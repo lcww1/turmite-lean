@@ -1,3 +1,31 @@
 -- This module serves as the root of the `TurmiteLean` library.
 -- Import modules here that should be built as part of the library.
-import TurmiteLean.Basic
+import TurmiteLean.Matching
+import TurmiteLean.AlternatingGraph
+import TurmiteLean.OrbitCorrespondence
+import TurmiteLean.FiniteCycles
+import TurmiteLean.Examples
+import TurmiteLean.FiniteCardinality
+import TurmiteLean.ExchangedCells
+import TurmiteLean.SegmentExtraction
+import TurmiteLean.GeometricSkeleton
+import TurmiteLean.GeometricExamples
+import TurmiteLean.ReconstructionConnectivity
+import TurmiteLean.ReconstructionBijection
+import TurmiteLean.UnaffectedComponents
+import TurmiteLean.ReconstructionExamples
+import TurmiteLean.BoundingBox
+import TurmiteLean.SegmentGeometry
+import TurmiteLean.ExchangedArcGeometry
+import TurmiteLean.GeometricSupport
+import TurmiteLean.BoundingBoxReconstruction
+import TurmiteLean.BoundingBoxExamples
+import TurmiteLean.BoundingBoxCounterexamples
+import TurmiteLean.SequentialRepairing
+import TurmiteLean.ComponentCardinality
+import TurmiteLean.TruchetOrientation
+import TurmiteLean.LocalSurgery
+import TurmiteLean.AffectedPartition
+import TurmiteLean.JoinSplitIdentity
+import TurmiteLean.SurgeryComputation
+import TurmiteLean.JoinSplitExamples
