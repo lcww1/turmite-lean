@@ -1,0 +1,375 @@
+TurmiteLean.Phase2.entryFlag : (F : TurmiteLean.ExchangedCells) → F.Port → Bool
+TurmiteLean.Phase2.IsEntry : (F : TurmiteLean.ExchangedCells) → F.Port → Prop
+TurmiteLean.Phase2.IsExit : (F : TurmiteLean.ExchangedCells) → F.Port → Prop
+TurmiteLean.Phase2.EntryPort : TurmiteLean.ExchangedCells → Type
+TurmiteLean.Phase2.ExitPort : TurmiteLean.ExchangedCells → Type
+TurmiteLean.Phase2.Interval : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) → TurmiteLean.SegmentExtraction.Terminates T F → Type
+TurmiteLean.Phase2.entry_or_exit : ∀ (F : TurmiteLean.ExchangedCells) (p : F.Port),
+  TurmiteLean.Phase2.IsEntry F p ∨ TurmiteLean.Phase2.IsExit F p
+TurmiteLean.Phase2.entry_not_exit : ∀ (F : TurmiteLean.ExchangedCells) (p : TurmiteLean.Phase2.EntryPort F),
+  ¬TurmiteLean.Phase2.IsExit F p.val
+TurmiteLean.Phase2.exit_not_entry : ∀ (F : TurmiteLean.ExchangedCells) (p : TurmiteLean.Phase2.ExitPort F),
+  ¬TurmiteLean.Phase2.IsEntry F p.val
+TurmiteLean.Phase2.segment_flip : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (p : F.Port),
+  TurmiteLean.Phase2.entryFlag F ((TurmiteLean.SegmentExtraction.matching T F h).mate p) =
+    !TurmiteLean.Phase2.entryFlag F p
+TurmiteLean.Phase2.repairing_flip : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells) (p : F.Port),
+  TurmiteLean.Phase2.entryFlag F ((TurmiteLean.GeometricSkeleton.repairingMatching T F).mate p) =
+    !TurmiteLean.Phase2.entryFlag F p
+TurmiteLean.Phase2.old_pairing_flip : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells) (p : F.Port),
+  TurmiteLean.Phase2.entryFlag F ((TurmiteLean.SequentialRepairing.localMatching T F).mate p) =
+    !TurmiteLean.Phase2.entryFlag F p
+TurmiteLean.Phase2.empty_cross_flip : ∀ (F : TurmiteLean.ExchangedCells) (p q : F.Port),
+  TurmiteLean.cross (F.global p) = F.global q → TurmiteLean.Phase2.entryFlag F q = !TurmiteLean.Phase2.entryFlag F p
+TurmiteLean.Phase2.segmentEntryToExit : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    TurmiteLean.SegmentExtraction.Terminates T F → TurmiteLean.Phase2.EntryPort F → TurmiteLean.Phase2.ExitPort F
+TurmiteLean.Phase2.segmentExitToEntry : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    TurmiteLean.SegmentExtraction.Terminates T F → TurmiteLean.Phase2.ExitPort F → TurmiteLean.Phase2.EntryPort F
+TurmiteLean.Phase2.segmentEntryExitBijection : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    TurmiteLean.SegmentExtraction.Terminates T F →
+      TurmiteLean.Bijection (TurmiteLean.Phase2.EntryPort F) (TurmiteLean.Phase2.ExitPort F)
+TurmiteLean.Phase2.repairingEntryToExit : TurmiteLean.Configuration →
+  (F : TurmiteLean.ExchangedCells) → TurmiteLean.Phase2.EntryPort F → TurmiteLean.Phase2.ExitPort F
+TurmiteLean.Phase2.repairingExitToEntry : TurmiteLean.Configuration →
+  (F : TurmiteLean.ExchangedCells) → TurmiteLean.Phase2.ExitPort F → TurmiteLean.Phase2.EntryPort F
+TurmiteLean.Phase2.repairingEntryExitBijection : TurmiteLean.Configuration →
+  (F : TurmiteLean.ExchangedCells) →
+    TurmiteLean.Bijection (TurmiteLean.Phase2.EntryPort F) (TurmiteLean.Phase2.ExitPort F)
+TurmiteLean.Phase2.normalize : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) → TurmiteLean.SegmentExtraction.Terminates T F → F.Port → F.Port
+TurmiteLean.Phase2.normalize_entry : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (p : F.Port),
+  TurmiteLean.Phase2.IsEntry F (TurmiteLean.Phase2.normalize T F h p)
+TurmiteLean.Phase2.normalize_segment : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (p : F.Port),
+  TurmiteLean.Phase2.normalize T F h ((TurmiteLean.SegmentExtraction.matching T F h).mate p) =
+    TurmiteLean.Phase2.normalize T F h p
+TurmiteLean.Phase2.normalizedEntry : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    TurmiteLean.SegmentExtraction.Terminates T F → F.Port → TurmiteLean.Phase2.EntryPort F
+TurmiteLean.Phase2.intervalEntry : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (h : TurmiteLean.SegmentExtraction.Terminates T F) →
+      TurmiteLean.Phase2.Interval T F h → TurmiteLean.Phase2.EntryPort F
+TurmiteLean.Phase2.intervalOfEntry : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (h : TurmiteLean.SegmentExtraction.Terminates T F) →
+      TurmiteLean.Phase2.EntryPort F → TurmiteLean.Phase2.Interval T F h
+TurmiteLean.Phase2.intervalEntry_of_entry : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (p : TurmiteLean.Phase2.EntryPort F),
+  TurmiteLean.Phase2.intervalEntry T F h (TurmiteLean.Phase2.intervalOfEntry T F h p) = p
+TurmiteLean.Phase2.intervalOfEntry_entry : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (I : TurmiteLean.Phase2.Interval T F h),
+  TurmiteLean.Phase2.intervalOfEntry T F h (TurmiteLean.Phase2.intervalEntry T F h I) = I
+TurmiteLean.Phase2.intervalEntryBijection : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (h : TurmiteLean.SegmentExtraction.Terminates T F) →
+      TurmiteLean.Bijection (TurmiteLean.Phase2.Interval T F h) (TurmiteLean.Phase2.EntryPort F)
+TurmiteLean.Phase2.intervalEnd : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (h : TurmiteLean.SegmentExtraction.Terminates T F) →
+      TurmiteLean.Phase2.Interval T F h → TurmiteLean.Phase2.EntryPort F
+TurmiteLean.Phase2.intervalStart : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (h : TurmiteLean.SegmentExtraction.Terminates T F) →
+      TurmiteLean.Phase2.Interval T F h → TurmiteLean.Phase2.ExitPort F
+TurmiteLean.Phase2.intervalStartBijection : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (h : TurmiteLean.SegmentExtraction.Terminates T F) →
+      TurmiteLean.Bijection (TurmiteLean.Phase2.Interval T F h) (TurmiteLean.Phase2.ExitPort F)
+TurmiteLean.Phase2.interval_end_entry : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (I : TurmiteLean.Phase2.Interval T F h),
+  TurmiteLean.Phase2.IsEntry F (TurmiteLean.Phase2.intervalEnd T F h I).val
+TurmiteLean.Phase2.interval_start_exit : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (I : TurmiteLean.Phase2.Interval T F h),
+  TurmiteLean.Phase2.IsExit F (TurmiteLean.Phase2.intervalStart T F h I).val
+TurmiteLean.Phase2.interval_end_edge : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (I : TurmiteLean.Phase2.Interval T F h),
+  (TurmiteLean.SegmentExtraction.matching T F h).edge (TurmiteLean.Phase2.intervalEnd T F h I).val = I
+TurmiteLean.Phase2.interval_start_edge : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (I : TurmiteLean.Phase2.Interval T F h),
+  (TurmiteLean.SegmentExtraction.matching T F h).edge (TurmiteLean.Phase2.intervalStart T F h I).val = I
+TurmiteLean.Phase2.interval_endpoints_distinct : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (I : TurmiteLean.Phase2.Interval T F h),
+  (TurmiteLean.Phase2.intervalStart T F h I).val ≠ (TurmiteLean.Phase2.intervalEnd T F h I).val
+TurmiteLean.Phase2.interval_entry_unique : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (I : TurmiteLean.Phase2.Interval T F h)
+  (p : TurmiteLean.Phase2.EntryPort F),
+  (TurmiteLean.SegmentExtraction.matching T F h).edge p.val = I → p = TurmiteLean.Phase2.intervalEnd T F h I
+TurmiteLean.Phase2.interval_exit_unique : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (I : TurmiteLean.Phase2.Interval T F h)
+  (p : TurmiteLean.Phase2.ExitPort F),
+  (TurmiteLean.SegmentExtraction.matching T F h).edge p.val = I → p = TurmiteLean.Phase2.intervalStart T F h I
+TurmiteLean.Phase2.interval_exactly_one_entry_exit : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (I : TurmiteLean.Phase2.Interval T F h),
+  (∃ p,
+      (TurmiteLean.SegmentExtraction.matching T F h).edge p.val = I ∧
+        ∀ (q : TurmiteLean.Phase2.EntryPort F), (TurmiteLean.SegmentExtraction.matching T F h).edge q.val = I → q = p) ∧
+    ∃ p,
+      (TurmiteLean.SegmentExtraction.matching T F h).edge p.val = I ∧
+        ∀ (q : TurmiteLean.Phase2.ExitPort F), (TurmiteLean.SegmentExtraction.matching T F h).edge q.val = I → q = p
+TurmiteLean.Phase2.entry_port_cardinality : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells),
+  TurmiteLean.SegmentExtraction.Terminates T F →
+    TurmiteLean.HasCardinality (TurmiteLean.Phase2.EntryPort F) (2 * F.size)
+TurmiteLean.Phase2.exit_port_cardinality : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells),
+  TurmiteLean.SegmentExtraction.Terminates T F → TurmiteLean.HasCardinality (TurmiteLean.Phase2.ExitPort F) (2 * F.size)
+TurmiteLean.Phase2.oppositePort : (F : TurmiteLean.ExchangedCells) → F.Port → F.Port
+TurmiteLean.Phase2.opposite_flag : ∀ (F : TurmiteLean.ExchangedCells) (p : F.Port),
+  TurmiteLean.Phase2.entryFlag F (TurmiteLean.Phase2.oppositePort F p) = TurmiteLean.Phase2.entryFlag F p
+TurmiteLean.Phase2.oppositeEntry : (F : TurmiteLean.ExchangedCells) →
+  TurmiteLean.Phase2.EntryPort F → TurmiteLean.Phase2.EntryPort F
+TurmiteLean.Phase2.oppositeEntry_distinct : ∀ (F : TurmiteLean.ExchangedCells) (p : TurmiteLean.Phase2.EntryPort F),
+  TurmiteLean.Phase2.oppositeEntry F p ≠ p
+TurmiteLean.Phase2.entry_other_opposite : ∀ (F : TurmiteLean.ExchangedCells) (a c : TurmiteLean.Phase2.EntryPort F),
+  a.val.cell = c.val.cell → a ≠ c → c.val = TurmiteLean.Phase2.oppositePort F a.val
+TurmiteLean.Phase2.repairing_other_old_exit : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (p : F.Port),
+  (TurmiteLean.GeometricSkeleton.repairingMatching T F).mate p =
+    (TurmiteLean.SequentialRepairing.localMatching T F).mate (TurmiteLean.Phase2.oppositePort F p)
+TurmiteLean.Phase2.entryProduct : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    TurmiteLean.SegmentExtraction.Terminates T F → TurmiteLean.Phase2.EntryPort F → TurmiteLean.Phase2.EntryPort F
+TurmiteLean.Phase2.entryProductInverse : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    TurmiteLean.SegmentExtraction.Terminates T F → TurmiteLean.Phase2.EntryPort F → TurmiteLean.Phase2.EntryPort F
+TurmiteLean.Phase2.entry_product_val : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (p : TurmiteLean.Phase2.EntryPort F),
+  (TurmiteLean.Phase2.entryProduct T F h p).val = (TurmiteLean.GeometricSkeleton.graph T F h).Q p.val
+TurmiteLean.Phase2.entry_inverse_val : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (p : TurmiteLean.Phase2.EntryPort F),
+  (TurmiteLean.Phase2.entryProductInverse T F h p).val = (TurmiteLean.GeometricSkeleton.graph T F h).Qinv p.val
+TurmiteLean.Phase2.entry_product_left_inv : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (p : TurmiteLean.Phase2.EntryPort F),
+  TurmiteLean.Phase2.entryProductInverse T F h (TurmiteLean.Phase2.entryProduct T F h p) = p
+TurmiteLean.Phase2.entry_product_right_inv : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (p : TurmiteLean.Phase2.EntryPort F),
+  TurmiteLean.Phase2.entryProduct T F h (TurmiteLean.Phase2.entryProductInverse T F h p) = p
+TurmiteLean.Phase2.entryProductBijection : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    TurmiteLean.SegmentExtraction.Terminates T F →
+      TurmiteLean.Bijection (TurmiteLean.Phase2.EntryPort F) (TurmiteLean.Phase2.EntryPort F)
+TurmiteLean.Phase2.exitProductInverse : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    TurmiteLean.SegmentExtraction.Terminates T F → TurmiteLean.Phase2.ExitPort F → TurmiteLean.Phase2.ExitPort F
+TurmiteLean.Phase2.exitProduct : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    TurmiteLean.SegmentExtraction.Terminates T F → TurmiteLean.Phase2.ExitPort F → TurmiteLean.Phase2.ExitPort F
+TurmiteLean.Phase2.exit_product_val : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (p : TurmiteLean.Phase2.ExitPort F),
+  (TurmiteLean.Phase2.exitProduct T F h p).val = (TurmiteLean.GeometricSkeleton.graph T F h).Q p.val
+TurmiteLean.Phase2.exit_inverse_val : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (p : TurmiteLean.Phase2.ExitPort F),
+  (TurmiteLean.Phase2.exitProductInverse T F h p).val = (TurmiteLean.GeometricSkeleton.graph T F h).Qinv p.val
+TurmiteLean.Phase2.exitProductBijection : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    TurmiteLean.SegmentExtraction.Terminates T F →
+      TurmiteLean.Bijection (TurmiteLean.Phase2.ExitPort F) (TurmiteLean.Phase2.ExitPort F)
+TurmiteLean.Phase2.segmentPermutation : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (h : TurmiteLean.SegmentExtraction.Terminates T F) →
+      TurmiteLean.Bijection (TurmiteLean.Phase2.Interval T F h) (TurmiteLean.Phase2.Interval T F h)
+TurmiteLean.Phase2.intervalSuccessor : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (h : TurmiteLean.SegmentExtraction.Terminates T F) →
+      TurmiteLean.Phase2.Interval T F h → TurmiteLean.Phase2.Interval T F h
+TurmiteLean.Phase2.intervalPredecessor : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (h : TurmiteLean.SegmentExtraction.Terminates T F) →
+      TurmiteLean.Phase2.Interval T F h → TurmiteLean.Phase2.Interval T F h
+TurmiteLean.Phase2.segment_successor_conjugate_definition : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (h : TurmiteLean.SegmentExtraction.Terminates T F)
+  (I : TurmiteLean.Phase2.Interval T F h),
+  TurmiteLean.Phase2.intervalSuccessor T F h I =
+    TurmiteLean.Phase2.intervalOfEntry T F h
+      (TurmiteLean.Phase2.entryProduct T F h (TurmiteLean.Phase2.intervalEnd T F h I))
+TurmiteLean.Phase2.segment_predecessor_conjugate_definition : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (h : TurmiteLean.SegmentExtraction.Terminates T F)
+  (I : TurmiteLean.Phase2.Interval T F h),
+  TurmiteLean.Phase2.intervalPredecessor T F h I =
+    TurmiteLean.Phase2.intervalOfEntry T F h
+      (TurmiteLean.Phase2.entryProductInverse T F h (TurmiteLean.Phase2.intervalEnd T F h I))
+TurmiteLean.Phase2.segment_left_inv : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (I : TurmiteLean.Phase2.Interval T F h),
+  TurmiteLean.Phase2.intervalPredecessor T F h (TurmiteLean.Phase2.intervalSuccessor T F h I) = I
+TurmiteLean.Phase2.segment_right_inv : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (I : TurmiteLean.Phase2.Interval T F h),
+  TurmiteLean.Phase2.intervalSuccessor T F h (TurmiteLean.Phase2.intervalPredecessor T F h I) = I
+TurmiteLean.Phase2.segment_successor_formula : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (I : TurmiteLean.Phase2.Interval T F h),
+  TurmiteLean.Phase2.intervalSuccessor T F h I =
+    (TurmiteLean.SegmentExtraction.matching T F h).edge
+      ((TurmiteLean.GeometricSkeleton.repairingMatching T F).mate (TurmiteLean.Phase2.intervalEnd T F h I).val)
+TurmiteLean.Phase2.segment_successor_end : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (I : TurmiteLean.Phase2.Interval T F h),
+  TurmiteLean.Phase2.intervalEnd T F h (TurmiteLean.Phase2.intervalSuccessor T F h I) =
+    TurmiteLean.Phase2.entryProduct T F h (TurmiteLean.Phase2.intervalEnd T F h I)
+TurmiteLean.Phase2.segment_predecessor_end : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (I : TurmiteLean.Phase2.Interval T F h),
+  TurmiteLean.Phase2.intervalEnd T F h (TurmiteLean.Phase2.intervalPredecessor T F h I) =
+    TurmiteLean.Phase2.entryProductInverse T F h (TurmiteLean.Phase2.intervalEnd T F h I)
+TurmiteLean.Phase2.segment_successor_start_port : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (I : TurmiteLean.Phase2.Interval T F h),
+  (TurmiteLean.Phase2.intervalStart T F h (TurmiteLean.Phase2.intervalSuccessor T F h I)).val =
+    (TurmiteLean.GeometricSkeleton.repairingMatching T F).mate (TurmiteLean.Phase2.intervalEnd T F h I).val
+TurmiteLean.Phase2.segment_successor_start : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (I : TurmiteLean.Phase2.Interval T F h),
+  TurmiteLean.Phase2.intervalStart T F h (TurmiteLean.Phase2.intervalSuccessor T F h I) =
+    TurmiteLean.Phase2.exitProductInverse T F h (TurmiteLean.Phase2.intervalStart T F h I)
+TurmiteLean.Phase2.intervalPower : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (h : TurmiteLean.SegmentExtraction.Terminates T F) →
+      Nat → TurmiteLean.Phase2.Interval T F h → TurmiteLean.Phase2.Interval T F h
+TurmiteLean.Phase2.interval_power_zero : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (I : TurmiteLean.Phase2.Interval T F h),
+  TurmiteLean.Phase2.intervalPower T F h 0 I = I
+TurmiteLean.Phase2.interval_power_succ : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (n : Nat) (I : TurmiteLean.Phase2.Interval T F h),
+  TurmiteLean.Phase2.intervalPower T F h (n + 1) I =
+    TurmiteLean.Phase2.intervalSuccessor T F h (TurmiteLean.Phase2.intervalPower T F h n I)
+TurmiteLean.Phase2.interval_power_add : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (m n : Nat) (I : TurmiteLean.Phase2.Interval T F h),
+  TurmiteLean.Phase2.intervalPower T F h (m + n) I =
+    TurmiteLean.Phase2.intervalPower T F h m (TurmiteLean.Phase2.intervalPower T F h n I)
+TurmiteLean.Phase2.interval_power_end : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (n : Nat) (I : TurmiteLean.Phase2.Interval T F h),
+  (TurmiteLean.Phase2.intervalEnd T F h (TurmiteLean.Phase2.intervalPower T F h n I)).val =
+    (TurmiteLean.GeometricSkeleton.graph T F h).power n (TurmiteLean.Phase2.intervalEnd T F h I).val
+TurmiteLean.Phase2.IntervalOrbit : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (h : TurmiteLean.SegmentExtraction.Terminates T F) →
+      TurmiteLean.Phase2.Interval T F h → TurmiteLean.Phase2.Interval T F h → Prop
+TurmiteLean.Phase2.interval_orbit_refl : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (I : TurmiteLean.Phase2.Interval T F h),
+  TurmiteLean.Phase2.IntervalOrbit T F h I I
+TurmiteLean.Phase2.interval_orbit_symm : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) {I J : TurmiteLean.Phase2.Interval T F h},
+  TurmiteLean.Phase2.IntervalOrbit T F h I J → TurmiteLean.Phase2.IntervalOrbit T F h J I
+TurmiteLean.Phase2.interval_orbit_trans : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) {I J K : TurmiteLean.Phase2.Interval T F h},
+  TurmiteLean.Phase2.IntervalOrbit T F h I J →
+    TurmiteLean.Phase2.IntervalOrbit T F h J K → TurmiteLean.Phase2.IntervalOrbit T F h I K
+TurmiteLean.Phase2.intervalOrbitSetoid : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (h : TurmiteLean.SegmentExtraction.Terminates T F) → Setoid (TurmiteLean.Phase2.Interval T F h)
+TurmiteLean.Phase2.IntervalOrbitClass : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) → TurmiteLean.SegmentExtraction.Terminates T F → Type
+TurmiteLean.Phase2.intervalOrbitClass : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (h : TurmiteLean.SegmentExtraction.Terminates T F) →
+      TurmiteLean.Phase2.Interval T F h → TurmiteLean.Phase2.IntervalOrbitClass T F h
+TurmiteLean.Phase2.intervalOrbitClass_eq_iff : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (I J : TurmiteLean.Phase2.Interval T F h),
+  TurmiteLean.Phase2.intervalOrbitClass T F h I = TurmiteLean.Phase2.intervalOrbitClass T F h J ↔
+    TurmiteLean.Phase2.IntervalOrbit T F h I J
+TurmiteLean.Phase2.physical_local_routing : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (a c : TurmiteLean.Phase2.EntryPort F) (b d : F.Port),
+  a.val.cell = c.val.cell →
+    a ≠ c →
+      (TurmiteLean.SequentialRepairing.localMatching T F).mate a.val = b →
+        (TurmiteLean.SequentialRepairing.localMatching T F).mate c.val = d →
+          TurmiteLean.Phase2.intervalSuccessor T F h (TurmiteLean.Phase2.intervalOfEntry T F h a) =
+              (TurmiteLean.SegmentExtraction.matching T F h).edge d ∧
+            (TurmiteLean.Phase2.intervalStart T F h
+                    (TurmiteLean.Phase2.intervalSuccessor T F h (TurmiteLean.Phase2.intervalOfEntry T F h a))).val =
+                d ∧
+              TurmiteLean.Phase2.intervalSuccessor T F h (TurmiteLean.Phase2.intervalOfEntry T F h c) =
+                  (TurmiteLean.SegmentExtraction.matching T F h).edge b ∧
+                (TurmiteLean.Phase2.intervalStart T F h
+                      (TurmiteLean.Phase2.intervalSuccessor T F h (TurmiteLean.Phase2.intervalOfEntry T F h c))).val =
+                  b
+TurmiteLean.Phase2.parallel_interval_fixed : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (p : F.Port),
+  (TurmiteLean.SegmentExtraction.matching T F h).mate p = (TurmiteLean.GeometricSkeleton.repairingMatching T F).mate p →
+    TurmiteLean.Phase2.intervalSuccessor T F h ((TurmiteLean.SegmentExtraction.matching T F h).edge p) =
+      (TurmiteLean.SegmentExtraction.matching T F h).edge p
+TurmiteLean.Phase2.no_interval_of_empty : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F), F.cells = [] → ∀ (I : TurmiteLean.Phase2.Interval T F h), False
+TurmiteLean.Phase2.no_interval_orbit_of_empty : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F),
+  F.cells = [] → ∀ (O : TurmiteLean.Phase2.IntervalOrbitClass T F h), False
+TurmiteLean.Phase2.empty_orbit_cardinality : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F),
+  F.cells = [] → TurmiteLean.HasCardinality (TurmiteLean.Phase2.IntervalOrbitClass T F h) 0
+TurmiteLean.Phase2.intervals_of_distinct_entries : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (a c : TurmiteLean.Phase2.EntryPort F),
+  a ≠ c → TurmiteLean.Phase2.intervalOfEntry T F h a ≠ TurmiteLean.Phase2.intervalOfEntry T F h c
+TurmiteLean.Phase2.Examples.empty_labels : ∀ (T : TurmiteLean.Configuration),
+  TurmiteLean.HasCardinality (TurmiteLean.Phase2.Interval T TurmiteLean.GeometricExamples.empty ⋯) 0
+TurmiteLean.Phase2.Examples.empty_native_orbits : ∀ (T : TurmiteLean.Configuration),
+  TurmiteLean.HasCardinality (TurmiteLean.Phase2.IntervalOrbitClass T TurmiteLean.GeometricExamples.empty ⋯) 0
+TurmiteLean.Phase2.Examples.single_labels : TurmiteLean.HasCardinality
+  (TurmiteLean.Phase2.Interval TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.single ⋯) 2
+TurmiteLean.Phase2.Examples.adjacent_labels : TurmiteLean.HasCardinality
+  (TurmiteLean.Phase2.Interval TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.adjacent ⋯) 4
+TurmiteLean.Phase2.Examples.adjacent_empty_entry_end : (TurmiteLean.Phase2.intervalEnd
+      TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.adjacent ⋯
+      ((TurmiteLean.SegmentExtraction.matching TurmiteLean.GeometricExamples.blank
+            TurmiteLean.GeometricExamples.adjacent ⋯).edge
+        TurmiteLean.GeometricExamples.adjacentEast)).val =
+  TurmiteLean.GeometricExamples.adjacentWest
+TurmiteLean.Phase2.Examples.adjacent_empty_exit_start : (TurmiteLean.Phase2.intervalStart
+      TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.adjacent ⋯
+      ((TurmiteLean.SegmentExtraction.matching TurmiteLean.GeometricExamples.blank
+            TurmiteLean.GeometricExamples.adjacent ⋯).edge
+        TurmiteLean.GeometricExamples.adjacentEast)).val =
+  TurmiteLean.GeometricExamples.adjacentEast
+TurmiteLean.Phase2.Examples.adjacent_empty_retained : TurmiteLean.SegmentExtraction.FirstReturn
+    TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.adjacent
+    TurmiteLean.GeometricExamples.adjacentEast TurmiteLean.GeometricExamples.adjacentWest 0 ∧
+  (TurmiteLean.Phase2.intervalStart TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.adjacent ⋯
+        ((TurmiteLean.SegmentExtraction.matching TurmiteLean.GeometricExamples.blank
+              TurmiteLean.GeometricExamples.adjacent ⋯).edge
+          TurmiteLean.GeometricExamples.adjacentEast)).val ≠
+    (TurmiteLean.Phase2.intervalEnd TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.adjacent ⋯
+        ((TurmiteLean.SegmentExtraction.matching TurmiteLean.GeometricExamples.blank
+              TurmiteLean.GeometricExamples.adjacent ⋯).edge
+          TurmiteLean.GeometricExamples.adjacentEast)).val
+TurmiteLean.Phase2.Examples.shared_parallel_fixed : ∀ (p : TurmiteLean.GeometricExamples.single.Port),
+  TurmiteLean.Phase2.intervalSuccessor TurmiteLean.GeometricExamples.sharedOld TurmiteLean.GeometricExamples.single
+      TurmiteLean.GeometricExamples.shared_terminates
+      ((TurmiteLean.SegmentExtraction.matching TurmiteLean.GeometricExamples.sharedOld
+            TurmiteLean.GeometricExamples.single TurmiteLean.GeometricExamples.shared_terminates).edge
+        p) =
+    (TurmiteLean.SegmentExtraction.matching TurmiteLean.GeometricExamples.sharedOld TurmiteLean.GeometricExamples.single
+          TurmiteLean.GeometricExamples.shared_terminates).edge
+      p
+TurmiteLean.Phase2.Examples.separated_labels : TurmiteLean.HasCardinality
+  (TurmiteLean.Phase2.Interval TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.separated ⋯) 4
+TurmiteLean.Phase2.Examples.cluster_labels : TurmiteLean.HasCardinality
+  (TurmiteLean.Phase2.Interval TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.clusters ⋯) 8
+TurmiteLean.Phase2.Examples.separated_every_label : ∀
+  (I : TurmiteLean.Phase2.Interval TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.separated ⋯),
+  (TurmiteLean.SegmentExtraction.matching TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.separated
+            ⋯).edge
+        (TurmiteLean.Phase2.intervalEnd TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.separated ⋯
+            I).val =
+      I ∧
+    (TurmiteLean.SegmentExtraction.matching TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.separated
+            ⋯).edge
+        (TurmiteLean.Phase2.intervalStart TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.separated ⋯
+            I).val =
+      I
+TurmiteLean.Phase2.Examples.singleNorthEntry : TurmiteLean.Phase2.EntryPort TurmiteLean.GeometricExamples.single
+TurmiteLean.Phase2.Examples.singleSouthEntry : TurmiteLean.Phase2.EntryPort TurmiteLean.GeometricExamples.single
+TurmiteLean.Phase2.Examples.same_cell_distinct_intervals : TurmiteLean.Phase2.intervalOfEntry
+      TurmiteLean.GeometricExamples.sharedOld TurmiteLean.GeometricExamples.single
+      TurmiteLean.GeometricExamples.shared_terminates TurmiteLean.Phase2.Examples.singleNorthEntry ≠
+    TurmiteLean.Phase2.intervalOfEntry TurmiteLean.GeometricExamples.sharedOld TurmiteLean.GeometricExamples.single
+      TurmiteLean.GeometricExamples.shared_terminates TurmiteLean.Phase2.Examples.singleSouthEntry ∧
+  TurmiteLean.Phase2.Examples.singleNorthEntry.val.cell.val = TurmiteLean.Phase2.Examples.singleSouthEntry.val.cell.val
+TurmiteLean.Phase2.Examples.same_cell_distinct_new_arcs : (TurmiteLean.GeometricExamples.single.switchConfiguration
+          TurmiteLean.GeometricExamples.sharedOld).arc
+      (TurmiteLean.GeometricExamples.single.global TurmiteLean.Phase2.Examples.singleNorthEntry.val) ≠
+    (TurmiteLean.GeometricExamples.single.switchConfiguration TurmiteLean.GeometricExamples.sharedOld).arc
+      (TurmiteLean.GeometricExamples.single.global TurmiteLean.Phase2.Examples.singleSouthEntry.val) ∧
+  (TurmiteLean.GeometricExamples.single.switchConfiguration TurmiteLean.GeometricExamples.sharedOld).arcCell
+      ((TurmiteLean.GeometricExamples.single.switchConfiguration TurmiteLean.GeometricExamples.sharedOld).arc
+        (TurmiteLean.GeometricExamples.single.global TurmiteLean.Phase2.Examples.singleNorthEntry.val)) =
+    (TurmiteLean.GeometricExamples.single.switchConfiguration TurmiteLean.GeometricExamples.sharedOld).arcCell
+      ((TurmiteLean.GeometricExamples.single.switchConfiguration TurmiteLean.GeometricExamples.sharedOld).arc
+        (TurmiteLean.GeometricExamples.single.global TurmiteLean.Phase2.Examples.singleSouthEntry.val))

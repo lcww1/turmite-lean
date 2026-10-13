@@ -1,0 +1,489 @@
+TurmiteLean.Phase2.interval_labels_cover : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (I : TurmiteLean.Phase2.Interval T F h),
+  I ∈ TurmiteLean.Phase2.intervalLabels T F h
+TurmiteLean.Phase2.orbit_box_on_exact : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (O : TurmiteLean.Phase2.IntervalOrbitClass T F h)
+  (intervals : List (TurmiteLean.Phase2.Interval T F h)),
+  (∀ (I : TurmiteLean.Phase2.Interval T F h), I ∈ intervals) →
+    TurmiteLean.BoundingBox.Exact (TurmiteLean.Phase2.OrbitSupport T F h O)
+      (TurmiteLean.Phase2.orbitBoxOn T F h O intervals)
+TurmiteLean.Phase2.orbit_box_exact : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (O : TurmiteLean.Phase2.IntervalOrbitClass T F h),
+  TurmiteLean.BoundingBox.Exact (TurmiteLean.Phase2.OrbitSupport T F h O) (TurmiteLean.Phase2.orbitBox T F h O)
+TurmiteLean.Phase2.orbit_box_supportBox : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (O : TurmiteLean.Phase2.IntervalOrbitClass T F h),
+  TurmiteLean.Phase2.orbitBox T F h O = TurmiteLean.BoundingBox.supportBox (TurmiteLean.Phase2.OrbitSupport T F h O) ⋯
+TurmiteLean.Phase2.orbit_box_curveBox : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (O : TurmiteLean.Phase2.IntervalOrbitClass T F h),
+  TurmiteLean.Phase2.orbitBox T F h O =
+    TurmiteLean.BoundingBoxReconstruction.curveBox T F h
+      ((TurmiteLean.Phase2.intervalOrbitReconstructionBijection T F h).toFun O)
+TurmiteLean.Phase2.orbit_box_skeletonBox : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (O : TurmiteLean.Phase2.IntervalOrbitClass T F h),
+  TurmiteLean.Phase2.orbitBox T F h O =
+    TurmiteLean.BoundingBoxReconstruction.skeletonBox T F h (TurmiteLean.Phase2.intervalOrbitComponent T F h O)
+TurmiteLean.Phase2.orbit_box_extrema : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (O : TurmiteLean.Phase2.IntervalOrbitClass T F h),
+  TurmiteLean.BoundingBox.extrema (TurmiteLean.Phase2.orbitBox T F h O) =
+    TurmiteLean.BoundingBox.extrema
+      (TurmiteLean.BoundingBoxReconstruction.curveBox T F h
+        ((TurmiteLean.Phase2.intervalOrbitReconstructionBijection T F h).toFun O))
+TurmiteLean.Phase2.orbit_box_on_enumeration : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (O : TurmiteLean.Phase2.IntervalOrbitClass T F h)
+  (as bs : List (TurmiteLean.Phase2.Interval T F h)),
+  (∀ (I : TurmiteLean.Phase2.Interval T F h), I ∈ as) →
+    (∀ (I : TurmiteLean.Phase2.Interval T F h), I ∈ bs) →
+      TurmiteLean.Phase2.orbitBoxOn T F h O as = TurmiteLean.Phase2.orbitBoxOn T F h O bs
+TurmiteLean.Phase2.orbit_box_on_membership : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (O : TurmiteLean.Phase2.IntervalOrbitClass T F h)
+  (as bs : List (TurmiteLean.Phase2.Interval T F h)),
+  (∀ (I : TurmiteLean.Phase2.Interval T F h), I ∈ as ↔ I ∈ bs) →
+    TurmiteLean.Phase2.orbitBoxOn T F h O as = TurmiteLean.Phase2.orbitBoxOn T F h O bs
+TurmiteLean.Phase2.orbit_box_on_repeat : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (O : TurmiteLean.Phase2.IntervalOrbitClass T F h)
+  (I : TurmiteLean.Phase2.Interval T F h) (intervals : List (TurmiteLean.Phase2.Interval T F h)),
+  TurmiteLean.Phase2.orbitBoxOn T F h O (I :: I :: intervals) = TurmiteLean.Phase2.orbitBoxOn T F h O (I :: intervals)
+TurmiteLean.Phase2.orbit_box_representative : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (I J : TurmiteLean.Phase2.Interval T F h),
+  TurmiteLean.Phase2.IntervalOrbit T F h I J →
+    TurmiteLean.Phase2.orbitBox T F h (TurmiteLean.Phase2.intervalOrbitClass T F h I) =
+      TurmiteLean.Phase2.orbitBox T F h (TurmiteLean.Phase2.intervalOrbitClass T F h J)
+TurmiteLean.Phase2.orbit_box_orientation : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (p : F.Port),
+  TurmiteLean.Phase2.orbitBox T F h
+      (TurmiteLean.Phase2.intervalOrbitClass T F h
+        ((TurmiteLean.SegmentExtraction.matching T F h).edge ((TurmiteLean.SegmentExtraction.matching T F h).mate p))) =
+    TurmiteLean.Phase2.orbitBox T F h
+      (TurmiteLean.Phase2.intervalOrbitClass T F h ((TurmiteLean.SegmentExtraction.matching T F h).edge p))
+TurmiteLean.Phase2.orbit_box_nonempty : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (O : TurmiteLean.Phase2.IntervalOrbitClass T F h),
+  TurmiteLean.Phase2.orbitBox T F h O ≠ TurmiteLean.BoundingBox.empty
+TurmiteLean.Phase2.orbit_box_edge_skeleton : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (p : F.Port),
+  TurmiteLean.Phase2.orbitBox T F h
+      (TurmiteLean.Phase2.intervalOrbitClass T F h ((TurmiteLean.SegmentExtraction.matching T F h).edge p)) =
+    TurmiteLean.BoundingBoxReconstruction.skeletonBox T F h ((TurmiteLean.GeometricSkeleton.graph T F h).component p)
+TurmiteLean.Phase2.orbit_box_edge_curve : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (p : F.Port),
+  TurmiteLean.Phase2.orbitBox T F h
+      (TurmiteLean.Phase2.intervalOrbitClass T F h ((TurmiteLean.SegmentExtraction.matching T F h).edge p)) =
+    TurmiteLean.BoundingBoxReconstruction.curveBox T F h (TurmiteLean.Reconstruction.newComponent T F p)
+TurmiteLean.Phase2.BoxExamples.all_orbit_boxes : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F)
+  (expected : TurmiteLean.Phase2.Interval T F h → TurmiteLean.BoundingBox.OptionalBox),
+  (∀ (I : TurmiteLean.Phase2.Interval T F h),
+      TurmiteLean.Phase2.orbitBox T F h (TurmiteLean.Phase2.intervalOrbitClass T F h I) = expected I) →
+    ∀ (O : TurmiteLean.Phase2.IntervalOrbitClass T F h),
+      ∃ I, TurmiteLean.Phase2.InOrbit T F h O I ∧ TurmiteLean.Phase2.orbitBox T F h O = expected I
+TurmiteLean.Phase2.BoxExamples.empty_orbits_and_curves : ∀ (T : TurmiteLean.Configuration),
+  (∀ (_O : TurmiteLean.Phase2.IntervalOrbitClass T TurmiteLean.GeometricExamples.empty ⋯), False) ∧
+    ∀
+      (_C :
+        TurmiteLean.GeometricExamples.empty.AffectedComponents
+          (TurmiteLean.GeometricExamples.empty.switchConfiguration T)),
+      False
+TurmiteLean.Phase2.BoxExamples.empty_orbit_boxes : ∀ (T : TurmiteLean.Configuration)
+  (O : TurmiteLean.Phase2.IntervalOrbitClass T TurmiteLean.GeometricExamples.empty ⋯),
+  TurmiteLean.Phase2.orbitBox T TurmiteLean.GeometricExamples.empty ⋯ O = TurmiteLean.BoundingBox.empty
+TurmiteLean.Phase2.BoxExamples.single_orbit_boxes : ∀
+  (O :
+    TurmiteLean.Phase2.IntervalOrbitClass TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.single ⋯),
+  TurmiteLean.Phase2.orbitBox TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.single ⋯ O =
+    TurmiteLean.BoundingBoxExamples.joinedBox
+TurmiteLean.Phase2.BoxExamples.adjacent_orbit_boxes : ∀
+  (O :
+    TurmiteLean.Phase2.IntervalOrbitClass TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.adjacent ⋯),
+  TurmiteLean.Phase2.orbitBox TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.adjacent ⋯ O =
+    TurmiteLean.BoundingBoxExamples.adjacentBox
+TurmiteLean.Phase2.BoxExamples.separated_orbit_boxes : ∀
+  (I : TurmiteLean.Phase2.Interval TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.separated ⋯),
+  TurmiteLean.Phase2.orbitBox TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.separated ⋯
+      (TurmiteLean.Phase2.intervalOrbitClass TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.separated
+        ⋯ I) =
+    TurmiteLean.BoundingBoxExamples.around
+      (TurmiteLean.Phase2.intervalEnd TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.separated ⋯
+                I).val.cell.val.fst
+TurmiteLean.Phase2.BoxExamples.separated_port_boxes : ∀ (p : TurmiteLean.GeometricExamples.separated.Port),
+  TurmiteLean.Phase2.orbitBox TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.separated ⋯
+      (TurmiteLean.Phase2.BoxExamples.portOrbit TurmiteLean.GeometricExamples.blank
+        TurmiteLean.GeometricExamples.separated ⋯ p) =
+    TurmiteLean.BoundingBoxExamples.around p.cell.val.fst
+TurmiteLean.Phase2.BoxExamples.separated_all_orbit_boxes : ∀
+  (O :
+    TurmiteLean.Phase2.IntervalOrbitClass TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.separated
+      ⋯),
+  ∃ I,
+    TurmiteLean.Phase2.InOrbit TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.separated ⋯ O I ∧
+      TurmiteLean.Phase2.orbitBox TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.separated ⋯ O =
+        TurmiteLean.BoundingBoxExamples.around
+          (TurmiteLean.Phase2.intervalEnd TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.separated ⋯
+                    I).val.cell.val.fst
+TurmiteLean.Phase2.BoxExamples.separated_two_distinct_boxes : TurmiteLean.Phase2.orbitBox
+      TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.separated ⋯
+      (TurmiteLean.Phase2.BoxExamples.portOrbit TurmiteLean.GeometricExamples.blank
+        TurmiteLean.GeometricExamples.separated ⋯ TurmiteLean.BoundingBoxCounterexamples.firstSeparated) =
+    TurmiteLean.BoundingBoxExamples.around 0 ∧
+  TurmiteLean.Phase2.orbitBox TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.separated ⋯
+        (TurmiteLean.Phase2.BoxExamples.portOrbit TurmiteLean.GeometricExamples.blank
+          TurmiteLean.GeometricExamples.separated ⋯ TurmiteLean.Phase2.BoxExamples.secondSeparated) =
+      TurmiteLean.BoundingBoxExamples.around 4 ∧
+    TurmiteLean.Phase2.BoxExamples.portOrbit TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.separated
+        ⋯ TurmiteLean.BoundingBoxCounterexamples.firstSeparated ≠
+      TurmiteLean.Phase2.BoxExamples.portOrbit TurmiteLean.GeometricExamples.blank
+        TurmiteLean.GeometricExamples.separated ⋯ TurmiteLean.Phase2.BoxExamples.secondSeparated
+TurmiteLean.Phase2.BoxExamples.cluster_orbit_boxes : ∀
+  (I : TurmiteLean.Phase2.Interval TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.clusters ⋯),
+  TurmiteLean.Phase2.orbitBox TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.clusters ⋯
+      (TurmiteLean.Phase2.intervalOrbitClass TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.clusters
+        ⋯ I) =
+    TurmiteLean.BoundingBoxExamples.clusterBox
+      (TurmiteLean.Phase2.intervalEnd TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.clusters ⋯
+          I).val
+TurmiteLean.Phase2.BoxExamples.cluster_port_boxes : ∀ (p : TurmiteLean.GeometricExamples.clusters.Port),
+  TurmiteLean.Phase2.orbitBox TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.clusters ⋯
+      (TurmiteLean.Phase2.BoxExamples.portOrbit TurmiteLean.GeometricExamples.blank
+        TurmiteLean.GeometricExamples.clusters ⋯ p) =
+    TurmiteLean.BoundingBoxExamples.clusterBox p
+TurmiteLean.Phase2.BoxExamples.cluster_all_orbit_boxes : ∀
+  (O :
+    TurmiteLean.Phase2.IntervalOrbitClass TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.clusters ⋯),
+  ∃ I,
+    TurmiteLean.Phase2.InOrbit TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.clusters ⋯ O I ∧
+      TurmiteLean.Phase2.orbitBox TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.clusters ⋯ O =
+        TurmiteLean.BoundingBoxExamples.clusterBox
+          (TurmiteLean.Phase2.intervalEnd TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.clusters ⋯
+              I).val
+TurmiteLean.Phase2.BoxExamples.cluster_three_boxes : TurmiteLean.Phase2.orbitBox TurmiteLean.GeometricExamples.blank
+      TurmiteLean.GeometricExamples.clusters ⋯
+      (TurmiteLean.Phase2.BoxExamples.portOrbit TurmiteLean.GeometricExamples.blank
+        TurmiteLean.GeometricExamples.clusters ⋯ TurmiteLean.Phase2.BoxExamples.clusterLeft) =
+    TurmiteLean.BoundingBoxExamples.adjacentBox ∧
+  TurmiteLean.Phase2.orbitBox TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.clusters ⋯
+        (TurmiteLean.Phase2.BoxExamples.portOrbit TurmiteLean.GeometricExamples.blank
+          TurmiteLean.GeometricExamples.clusters ⋯ TurmiteLean.Phase2.BoxExamples.clusterMiddle) =
+      TurmiteLean.BoundingBoxExamples.around 4 ∧
+    TurmiteLean.Phase2.orbitBox TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.clusters ⋯
+        (TurmiteLean.Phase2.BoxExamples.portOrbit TurmiteLean.GeometricExamples.blank
+          TurmiteLean.GeometricExamples.clusters ⋯ TurmiteLean.Phase2.BoxExamples.clusterRight) =
+      TurmiteLean.BoundingBoxExamples.around 8
+TurmiteLean.Phase2.BoxExamples.cluster_three_distinct_orbits : TurmiteLean.Phase2.BoxExamples.portOrbit
+      TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.clusters ⋯
+      TurmiteLean.Phase2.BoxExamples.clusterLeft ≠
+    TurmiteLean.Phase2.BoxExamples.portOrbit TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.clusters
+      ⋯ TurmiteLean.Phase2.BoxExamples.clusterMiddle ∧
+  TurmiteLean.Phase2.BoxExamples.portOrbit TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.clusters ⋯
+        TurmiteLean.Phase2.BoxExamples.clusterLeft ≠
+      TurmiteLean.Phase2.BoxExamples.portOrbit TurmiteLean.GeometricExamples.blank
+        TurmiteLean.GeometricExamples.clusters ⋯ TurmiteLean.Phase2.BoxExamples.clusterRight ∧
+    TurmiteLean.Phase2.BoxExamples.portOrbit TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.clusters
+        ⋯ TurmiteLean.Phase2.BoxExamples.clusterMiddle ≠
+      TurmiteLean.Phase2.BoxExamples.portOrbit TurmiteLean.GeometricExamples.blank
+        TurmiteLean.GeometricExamples.clusters ⋯ TurmiteLean.Phase2.BoxExamples.clusterRight
+TurmiteLean.Phase2.BoxExamples.shared_orbit_boxes : ∀
+  (I :
+    TurmiteLean.Phase2.Interval TurmiteLean.GeometricExamples.sharedOld TurmiteLean.GeometricExamples.single
+      TurmiteLean.GeometricExamples.shared_terminates),
+  TurmiteLean.Phase2.orbitBox TurmiteLean.GeometricExamples.sharedOld TurmiteLean.GeometricExamples.single
+      TurmiteLean.GeometricExamples.shared_terminates
+      (TurmiteLean.Phase2.intervalOrbitClass TurmiteLean.GeometricExamples.sharedOld
+        TurmiteLean.GeometricExamples.single TurmiteLean.GeometricExamples.shared_terminates I) =
+    TurmiteLean.BoundingBoxExamples.sharedBox
+      (TurmiteLean.Phase2.intervalEnd TurmiteLean.GeometricExamples.sharedOld TurmiteLean.GeometricExamples.single
+            TurmiteLean.GeometricExamples.shared_terminates I).val.side
+TurmiteLean.Phase2.BoxExamples.shared_port_boxes : ∀ (p : TurmiteLean.GeometricExamples.single.Port),
+  TurmiteLean.Phase2.orbitBox TurmiteLean.GeometricExamples.sharedOld TurmiteLean.GeometricExamples.single
+      TurmiteLean.GeometricExamples.shared_terminates
+      (TurmiteLean.Phase2.BoxExamples.portOrbit TurmiteLean.GeometricExamples.sharedOld
+        TurmiteLean.GeometricExamples.single TurmiteLean.GeometricExamples.shared_terminates p) =
+    TurmiteLean.BoundingBoxExamples.sharedBox p.side
+TurmiteLean.Phase2.BoxExamples.shared_all_orbit_boxes : ∀
+  (O :
+    TurmiteLean.Phase2.IntervalOrbitClass TurmiteLean.GeometricExamples.sharedOld TurmiteLean.GeometricExamples.single
+      TurmiteLean.GeometricExamples.shared_terminates),
+  ∃ I,
+    TurmiteLean.Phase2.InOrbit TurmiteLean.GeometricExamples.sharedOld TurmiteLean.GeometricExamples.single
+        TurmiteLean.GeometricExamples.shared_terminates O I ∧
+      TurmiteLean.Phase2.orbitBox TurmiteLean.GeometricExamples.sharedOld TurmiteLean.GeometricExamples.single
+          TurmiteLean.GeometricExamples.shared_terminates O =
+        TurmiteLean.BoundingBoxExamples.sharedBox
+          (TurmiteLean.Phase2.intervalEnd TurmiteLean.GeometricExamples.sharedOld TurmiteLean.GeometricExamples.single
+                TurmiteLean.GeometricExamples.shared_terminates I).val.side
+TurmiteLean.Phase2.BoxExamples.shared_two_distinct_orbit_boxes : TurmiteLean.Phase2.orbitBox
+      TurmiteLean.GeometricExamples.sharedOld TurmiteLean.GeometricExamples.single
+      TurmiteLean.GeometricExamples.shared_terminates
+      (TurmiteLean.Phase2.BoxExamples.portOrbit TurmiteLean.GeometricExamples.sharedOld
+        TurmiteLean.GeometricExamples.single TurmiteLean.GeometricExamples.shared_terminates
+        (TurmiteLean.GeometricExamples.origin TurmiteLean.Side.north)) =
+    TurmiteLean.BoundingBoxExamples.northBox ∧
+  TurmiteLean.Phase2.orbitBox TurmiteLean.GeometricExamples.sharedOld TurmiteLean.GeometricExamples.single
+        TurmiteLean.GeometricExamples.shared_terminates
+        (TurmiteLean.Phase2.BoxExamples.portOrbit TurmiteLean.GeometricExamples.sharedOld
+          TurmiteLean.GeometricExamples.single TurmiteLean.GeometricExamples.shared_terminates
+          (TurmiteLean.GeometricExamples.origin TurmiteLean.Side.south)) =
+      TurmiteLean.BoundingBoxExamples.southBox ∧
+    TurmiteLean.Phase2.BoxExamples.portOrbit TurmiteLean.GeometricExamples.sharedOld
+        TurmiteLean.GeometricExamples.single TurmiteLean.GeometricExamples.shared_terminates
+        (TurmiteLean.GeometricExamples.origin TurmiteLean.Side.north) ≠
+      TurmiteLean.Phase2.BoxExamples.portOrbit TurmiteLean.GeometricExamples.sharedOld
+        TurmiteLean.GeometricExamples.single TurmiteLean.GeometricExamples.shared_terminates
+        (TurmiteLean.GeometricExamples.origin TurmiteLean.Side.south)
+TurmiteLean.Phase2.BoxExamples.far_empty_interval_shortcut : TurmiteLean.Phase2.intervalBox
+      TurmiteLean.GeometricExamples.blank TurmiteLean.BoundingBoxCounterexamples.farAdjacent ⋯
+      ((TurmiteLean.SegmentExtraction.matching TurmiteLean.GeometricExamples.blank
+            TurmiteLean.BoundingBoxCounterexamples.farAdjacent ⋯).edge
+        TurmiteLean.BoundingBoxCounterexamples.farEast) =
+    TurmiteLean.BoundingBox.empty ∧
+  (∀ (c : TurmiteLean.Cell),
+      ¬TurmiteLean.Phase2.IntervalSupport TurmiteLean.GeometricExamples.blank
+          TurmiteLean.BoundingBoxCounterexamples.farAdjacent ⋯
+          ((TurmiteLean.SegmentExtraction.matching TurmiteLean.GeometricExamples.blank
+                TurmiteLean.BoundingBoxCounterexamples.farAdjacent ⋯).edge
+            TurmiteLean.BoundingBoxCounterexamples.farEast)
+          c) ∧
+    TurmiteLean.Phase2.orbitBox TurmiteLean.GeometricExamples.blank TurmiteLean.BoundingBoxCounterexamples.farAdjacent ⋯
+          (TurmiteLean.Phase2.BoxExamples.portOrbit TurmiteLean.GeometricExamples.blank
+            TurmiteLean.BoundingBoxCounterexamples.farAdjacent ⋯ TurmiteLean.BoundingBoxCounterexamples.farEast) =
+        TurmiteLean.BoundingBoxCounterexamples.farBox ∧
+      TurmiteLean.Phase2.OrbitExchangedSupport TurmiteLean.GeometricExamples.blank
+          TurmiteLean.BoundingBoxCounterexamples.farAdjacent ⋯
+          (TurmiteLean.Phase2.BoxExamples.portOrbit TurmiteLean.GeometricExamples.blank
+            TurmiteLean.BoundingBoxCounterexamples.farAdjacent ⋯ TurmiteLean.BoundingBoxCounterexamples.farEast)
+          (10, 0) ∧
+        TurmiteLean.BoundingBox.hull
+            (TurmiteLean.Phase2.orbitBox TurmiteLean.GeometricExamples.blank
+              TurmiteLean.BoundingBoxCounterexamples.farAdjacent ⋯
+              (TurmiteLean.Phase2.BoxExamples.portOrbit TurmiteLean.GeometricExamples.blank
+                TurmiteLean.BoundingBoxCounterexamples.farAdjacent ⋯ TurmiteLean.BoundingBoxCounterexamples.farEast))
+            (TurmiteLean.BoundingBox.point (0, 0)) ≠
+          TurmiteLean.Phase2.orbitBox TurmiteLean.GeometricExamples.blank
+            TurmiteLean.BoundingBoxCounterexamples.farAdjacent ⋯
+            (TurmiteLean.Phase2.BoxExamples.portOrbit TurmiteLean.GeometricExamples.blank
+              TurmiteLean.BoundingBoxCounterexamples.farAdjacent ⋯ TurmiteLean.BoundingBoxCounterexamples.farEast)
+TurmiteLean.Phase2.BoxExamples.square_interval_empty : ∀
+  (I :
+    TurmiteLean.Phase2.Interval TurmiteLean.BoundingBoxCounterexamples.squareOld
+      TurmiteLean.BoundingBoxCounterexamples.square TurmiteLean.BoundingBoxCounterexamples.square_terminates),
+  TurmiteLean.Phase2.InOrbit TurmiteLean.BoundingBoxCounterexamples.squareOld
+      TurmiteLean.BoundingBoxCounterexamples.square TurmiteLean.BoundingBoxCounterexamples.square_terminates
+      TurmiteLean.Phase2.BoxExamples.squareOrbit I →
+    TurmiteLean.Phase2.intervalBox TurmiteLean.BoundingBoxCounterexamples.squareOld
+        TurmiteLean.BoundingBoxCounterexamples.square TurmiteLean.BoundingBoxCounterexamples.square_terminates I =
+      TurmiteLean.BoundingBox.empty
+TurmiteLean.Phase2.BoxExamples.square_orbit_segment_support_empty : ∀ (c : TurmiteLean.Cell),
+  ¬TurmiteLean.Phase2.OrbitSegmentSupport TurmiteLean.BoundingBoxCounterexamples.squareOld
+      TurmiteLean.BoundingBoxCounterexamples.square TurmiteLean.BoundingBoxCounterexamples.square_terminates
+      TurmiteLean.Phase2.BoxExamples.squareOrbit c
+TurmiteLean.Phase2.BoxExamples.square_segment_hull_empty : ∀
+  (intervals :
+    List
+      (TurmiteLean.Phase2.Interval TurmiteLean.BoundingBoxCounterexamples.squareOld
+        TurmiteLean.BoundingBoxCounterexamples.square TurmiteLean.BoundingBoxCounterexamples.square_terminates)),
+  TurmiteLean.Phase2.orbitSegmentBoxOn TurmiteLean.BoundingBoxCounterexamples.squareOld
+      TurmiteLean.BoundingBoxCounterexamples.square TurmiteLean.BoundingBoxCounterexamples.square_terminates
+      TurmiteLean.Phase2.BoxExamples.squareOrbit intervals =
+    TurmiteLean.BoundingBox.empty
+TurmiteLean.Phase2.BoxExamples.square_exchanged_support_reconstructs : ∀ (c : TurmiteLean.Cell),
+  TurmiteLean.Phase2.OrbitSupport TurmiteLean.BoundingBoxCounterexamples.squareOld
+      TurmiteLean.BoundingBoxCounterexamples.square TurmiteLean.BoundingBoxCounterexamples.square_terminates
+      TurmiteLean.Phase2.BoxExamples.squareOrbit c ↔
+    TurmiteLean.Phase2.OrbitExchangedSupport TurmiteLean.BoundingBoxCounterexamples.squareOld
+      TurmiteLean.BoundingBoxCounterexamples.square TurmiteLean.BoundingBoxCounterexamples.square_terminates
+      TurmiteLean.Phase2.BoxExamples.squareOrbit c
+TurmiteLean.Phase2.BoxExamples.square_native_box : TurmiteLean.Phase2.orbitBox
+    TurmiteLean.BoundingBoxCounterexamples.squareOld TurmiteLean.BoundingBoxCounterexamples.square
+    TurmiteLean.BoundingBoxCounterexamples.square_terminates TurmiteLean.Phase2.BoxExamples.squareOrbit =
+  TurmiteLean.BoundingBoxExamples.northBox
+TurmiteLean.Phase2.BoxExamples.omitted_exchanged_cells_native_wrong : ∀
+  (intervals :
+    List
+      (TurmiteLean.Phase2.Interval TurmiteLean.BoundingBoxCounterexamples.squareOld
+        TurmiteLean.BoundingBoxCounterexamples.square TurmiteLean.BoundingBoxCounterexamples.square_terminates)),
+  TurmiteLean.Phase2.orbitSegmentBoxOn TurmiteLean.BoundingBoxCounterexamples.squareOld
+        TurmiteLean.BoundingBoxCounterexamples.square TurmiteLean.BoundingBoxCounterexamples.square_terminates
+        TurmiteLean.Phase2.BoxExamples.squareOrbit intervals =
+      TurmiteLean.BoundingBox.empty ∧
+    TurmiteLean.Phase2.orbitBox TurmiteLean.BoundingBoxCounterexamples.squareOld
+        TurmiteLean.BoundingBoxCounterexamples.square TurmiteLean.BoundingBoxCounterexamples.square_terminates
+        TurmiteLean.Phase2.BoxExamples.squareOrbit ≠
+      TurmiteLean.BoundingBox.empty
+TurmiteLean.Phase2.BoxExamples.all_exchanged_cells_native_wrong : TurmiteLean.BoundingBox.hull
+    (TurmiteLean.Phase2.orbitBox TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.separated ⋯
+      (TurmiteLean.Phase2.BoxExamples.portOrbit TurmiteLean.GeometricExamples.blank
+        TurmiteLean.GeometricExamples.separated ⋯ TurmiteLean.BoundingBoxCounterexamples.firstSeparated))
+    (TurmiteLean.BoundingBox.ofCells TurmiteLean.GeometricExamples.separated.cells) ≠
+  TurmiteLean.Phase2.orbitBox TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.separated ⋯
+    (TurmiteLean.Phase2.BoxExamples.portOrbit TurmiteLean.GeometricExamples.blank
+      TurmiteLean.GeometricExamples.separated ⋯ TurmiteLean.BoundingBoxCounterexamples.firstSeparated)
+TurmiteLean.Phase2.BoxExamples.separated_other_cell_excluded : ¬TurmiteLean.Phase2.OrbitExchangedSupport
+    TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.separated ⋯
+    (TurmiteLean.Phase2.BoxExamples.portOrbit TurmiteLean.GeometricExamples.blank
+      TurmiteLean.GeometricExamples.separated ⋯ TurmiteLean.BoundingBoxCounterexamples.firstSeparated)
+    (4, 0)
+TurmiteLean.Phase2.BoxExamples.shared_cell_distinct_native_supports : TurmiteLean.Phase2.BoxExamples.portOrbit
+      TurmiteLean.GeometricExamples.sharedOld TurmiteLean.GeometricExamples.single
+      TurmiteLean.GeometricExamples.shared_terminates (TurmiteLean.GeometricExamples.origin TurmiteLean.Side.north) ≠
+    TurmiteLean.Phase2.BoxExamples.portOrbit TurmiteLean.GeometricExamples.sharedOld
+      TurmiteLean.GeometricExamples.single TurmiteLean.GeometricExamples.shared_terminates
+      (TurmiteLean.GeometricExamples.origin TurmiteLean.Side.south) ∧
+  TurmiteLean.Phase2.OrbitExchangedSupport TurmiteLean.GeometricExamples.sharedOld TurmiteLean.GeometricExamples.single
+      TurmiteLean.GeometricExamples.shared_terminates
+      (TurmiteLean.Phase2.BoxExamples.portOrbit TurmiteLean.GeometricExamples.sharedOld
+        TurmiteLean.GeometricExamples.single TurmiteLean.GeometricExamples.shared_terminates
+        (TurmiteLean.GeometricExamples.origin TurmiteLean.Side.north))
+      (0, 0) ∧
+    TurmiteLean.Phase2.OrbitExchangedSupport TurmiteLean.GeometricExamples.sharedOld
+        TurmiteLean.GeometricExamples.single TurmiteLean.GeometricExamples.shared_terminates
+        (TurmiteLean.Phase2.BoxExamples.portOrbit TurmiteLean.GeometricExamples.sharedOld
+          TurmiteLean.GeometricExamples.single TurmiteLean.GeometricExamples.shared_terminates
+          (TurmiteLean.GeometricExamples.origin TurmiteLean.Side.south))
+        (0, 0) ∧
+      (TurmiteLean.GeometricExamples.single.switchConfiguration TurmiteLean.GeometricExamples.sharedOld).arc
+          (TurmiteLean.GeometricExamples.single.global (TurmiteLean.GeometricExamples.origin TurmiteLean.Side.north)) ≠
+        (TurmiteLean.GeometricExamples.single.switchConfiguration TurmiteLean.GeometricExamples.sharedOld).arc
+          (TurmiteLean.GeometricExamples.single.global (TurmiteLean.GeometricExamples.origin TurmiteLean.Side.south))
+TurmiteLean.Phase2.interval_geometric_segment_edge : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (p : F.Port),
+  TurmiteLean.Phase2.intervalGeometricSegment T F h ((TurmiteLean.SegmentExtraction.matching T F h).edge p) =
+    TurmiteLean.SegmentExtraction.geometricSegment T F p
+TurmiteLean.Phase2.interval_geometric_segment_left_inv : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (h : TurmiteLean.SegmentExtraction.Terminates T F)
+  (I : TurmiteLean.Phase2.Interval T F h),
+  (TurmiteLean.Phase2.intervalGeometricSegmentBijection T F h).invFun
+      (TurmiteLean.Phase2.intervalGeometricSegment T F h I) =
+    I
+TurmiteLean.Phase2.interval_geometric_segment_right_inv : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (h : TurmiteLean.SegmentExtraction.Terminates T F)
+  (s : TurmiteLean.SegmentExtraction.GeometricSegment T F),
+  TurmiteLean.Phase2.intervalGeometricSegment T F h
+      ((TurmiteLean.Phase2.intervalGeometricSegmentBijection T F h).invFun s) =
+    s
+TurmiteLean.Phase2.interval_support_iff : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (I : TurmiteLean.Phase2.Interval T F h) (c : TurmiteLean.Cell),
+  TurmiteLean.Phase2.IntervalSupport T F h I c ↔
+    TurmiteLean.SegmentGeometry.Support T F (TurmiteLean.Phase2.intervalGeometricSegment T F h I) c
+TurmiteLean.Phase2.interval_support_finite : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (I : TurmiteLean.Phase2.Interval T F h),
+  TurmiteLean.BoundingBox.FiniteSupport (TurmiteLean.Phase2.IntervalSupport T F h I)
+TurmiteLean.Phase2.interval_box_exact : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (I : TurmiteLean.Phase2.Interval T F h),
+  TurmiteLean.BoundingBox.Exact (TurmiteLean.Phase2.IntervalSupport T F h I) (TurmiteLean.Phase2.intervalBox T F h I)
+TurmiteLean.Phase2.interval_support_outside : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (I : TurmiteLean.Phase2.Interval T F h) (c : TurmiteLean.Cell),
+  TurmiteLean.Phase2.IntervalSupport T F h I c → ¬F.Contains c
+TurmiteLean.Phase2.interval_geometry_at_endpoint : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (I : TurmiteLean.Phase2.Interval T F h) (p : F.Port),
+  (TurmiteLean.SegmentExtraction.matching T F h).edge p = I →
+    TurmiteLean.Phase2.intervalGeometricSegment T F h I = TurmiteLean.SegmentExtraction.geometricSegment T F p
+TurmiteLean.Phase2.interval_support_at_endpoint : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (I : TurmiteLean.Phase2.Interval T F h) (p : F.Port),
+  (TurmiteLean.SegmentExtraction.matching T F h).edge p = I →
+    ∀ (c : TurmiteLean.Cell),
+      TurmiteLean.Phase2.IntervalSupport T F h I c ↔
+        TurmiteLean.SegmentGeometry.Support T F (TurmiteLean.SegmentExtraction.geometricSegment T F p) c
+TurmiteLean.Phase2.interval_box_at_endpoint : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (I : TurmiteLean.Phase2.Interval T F h) (p : F.Port),
+  (TurmiteLean.SegmentExtraction.matching T F h).edge p = I →
+    TurmiteLean.Phase2.intervalBox T F h I =
+      TurmiteLean.SegmentGeometry.box T F h (TurmiteLean.SegmentExtraction.geometricSegment T F p)
+TurmiteLean.Phase2.interval_support_orientation : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) {p q : F.Port} {n : Nat},
+  TurmiteLean.SegmentExtraction.FirstReturn T F p q n →
+    ∀ (c : TurmiteLean.Cell),
+      TurmiteLean.Phase2.IntervalSupport T F h ((TurmiteLean.SegmentExtraction.matching T F h).edge p) c ↔
+        TurmiteLean.Phase2.IntervalSupport T F h ((TurmiteLean.SegmentExtraction.matching T F h).edge q) c
+TurmiteLean.Phase2.interval_box_orientation : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) {p q : F.Port} {n : Nat},
+  TurmiteLean.SegmentExtraction.FirstReturn T F p q n →
+    TurmiteLean.Phase2.intervalBox T F h ((TurmiteLean.SegmentExtraction.matching T F h).edge p) =
+      TurmiteLean.Phase2.intervalBox T F h ((TurmiteLean.SegmentExtraction.matching T F h).edge q)
+TurmiteLean.Phase2.interval_support_mate : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (p : F.Port) (c : TurmiteLean.Cell),
+  TurmiteLean.Phase2.IntervalSupport T F h
+      ((TurmiteLean.SegmentExtraction.matching T F h).edge ((TurmiteLean.SegmentExtraction.matching T F h).mate p)) c ↔
+    TurmiteLean.Phase2.IntervalSupport T F h ((TurmiteLean.SegmentExtraction.matching T F h).edge p) c
+TurmiteLean.Phase2.interval_box_mate : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (p : F.Port),
+  TurmiteLean.Phase2.intervalBox T F h
+      ((TurmiteLean.SegmentExtraction.matching T F h).edge ((TurmiteLean.SegmentExtraction.matching T F h).mate p)) =
+    TurmiteLean.Phase2.intervalBox T F h ((TurmiteLean.SegmentExtraction.matching T F h).edge p)
+TurmiteLean.Phase2.interval_empty_support : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) {I : TurmiteLean.Phase2.Interval T F h} {p q : F.Port},
+  TurmiteLean.SegmentExtraction.FirstReturn T F p q 0 →
+    (TurmiteLean.SegmentExtraction.matching T F h).edge p = I →
+      ∀ (c : TurmiteLean.Cell), ¬TurmiteLean.Phase2.IntervalSupport T F h I c
+TurmiteLean.Phase2.interval_empty_box : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) {I : TurmiteLean.Phase2.Interval T F h} {p q : F.Port},
+  TurmiteLean.SegmentExtraction.FirstReturn T F p q 0 →
+    (TurmiteLean.SegmentExtraction.matching T F h).edge p = I →
+      TurmiteLean.Phase2.intervalBox T F h I = TurmiteLean.BoundingBox.empty
+TurmiteLean.Phase2.inOrbit_class_iff_connected : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (I J : TurmiteLean.Phase2.Interval T F h),
+  TurmiteLean.Phase2.InOrbit T F h (TurmiteLean.Phase2.intervalOrbitClass T F h J) I ↔
+    (TurmiteLean.GeometricSkeleton.graph T F h).Connected (TurmiteLean.Phase2.intervalEnd T F h I).val
+      (TurmiteLean.Phase2.intervalEnd T F h J).val
+TurmiteLean.Phase2.interval_endpoint_component : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (I : TurmiteLean.Phase2.Interval T F h) (p : F.Port),
+  (TurmiteLean.SegmentExtraction.matching T F h).edge p = I →
+    (TurmiteLean.GeometricSkeleton.graph T F h).component (TurmiteLean.Phase2.intervalEnd T F h I).val =
+      (TurmiteLean.GeometricSkeleton.graph T F h).component p
+TurmiteLean.Phase2.inOrbit_iff_component : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (O : TurmiteLean.Phase2.IntervalOrbitClass T F h)
+  (I : TurmiteLean.Phase2.Interval T F h),
+  TurmiteLean.Phase2.InOrbit T F h O I ↔
+    (TurmiteLean.GeometricSkeleton.graph T F h).component (TurmiteLean.Phase2.intervalEnd T F h I).val =
+      TurmiteLean.Phase2.intervalOrbitComponent T F h O
+TurmiteLean.Phase2.inOrbit_iff_segmentIn : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (O : TurmiteLean.Phase2.IntervalOrbitClass T F h)
+  (I : TurmiteLean.Phase2.Interval T F h),
+  TurmiteLean.Phase2.InOrbit T F h O I ↔
+    TurmiteLean.GeometricSupport.SegmentIn T F h (TurmiteLean.Phase2.intervalOrbitComponent T F h O)
+      (TurmiteLean.Phase2.intervalGeometricSegment T F h I)
+TurmiteLean.Phase2.orbit_segment_support_iff : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (O : TurmiteLean.Phase2.IntervalOrbitClass T F h)
+  (c : TurmiteLean.Cell),
+  TurmiteLean.Phase2.OrbitSegmentSupport T F h O c ↔
+    ∃ s,
+      TurmiteLean.GeometricSupport.SegmentIn T F h (TurmiteLean.Phase2.intervalOrbitComponent T F h O) s ∧
+        TurmiteLean.SegmentGeometry.Support T F s c
+TurmiteLean.Phase2.orbit_exchanged_support_iff : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (O : TurmiteLean.Phase2.IntervalOrbitClass T F h)
+  (c : TurmiteLean.Cell),
+  TurmiteLean.Phase2.OrbitExchangedSupport T F h O c ↔
+    TurmiteLean.GeometricSupport.ExchangedSupport T F h (TurmiteLean.Phase2.intervalOrbitComponent T F h O) c
+TurmiteLean.Phase2.component_entry_at_same_cell : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (p : F.Port),
+  ∃ q,
+    (TurmiteLean.GeometricSkeleton.graph T F h).component q.val =
+        (TurmiteLean.GeometricSkeleton.graph T F h).component p ∧
+      q.val.cell.val = p.cell.val
+TurmiteLean.Phase2.orbit_exchanged_support_entry : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (O : TurmiteLean.Phase2.IntervalOrbitClass T F h)
+  (c : TurmiteLean.Cell),
+  TurmiteLean.Phase2.OrbitExchangedSupport T F h O c ↔
+    ∃ I, TurmiteLean.Phase2.InOrbit T F h O I ∧ (TurmiteLean.Phase2.intervalEnd T F h I).val.cell.val = c
+TurmiteLean.Phase2.orbit_support_reconstruction : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (O : TurmiteLean.Phase2.IntervalOrbitClass T F h)
+  (c : TurmiteLean.Cell),
+  TurmiteLean.Phase2.OrbitSupport T F h O c ↔
+    (F.switchConfiguration T).CurveSupport ((TurmiteLean.Phase2.intervalOrbitReconstructionBijection T F h).toFun O).val
+      c
+TurmiteLean.Phase2.orbit_support_finite : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (O : TurmiteLean.Phase2.IntervalOrbitClass T F h),
+  TurmiteLean.BoundingBox.FiniteSupport (TurmiteLean.Phase2.OrbitSupport T F h O)
+TurmiteLean.Phase2.orbit_support_intervals : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (O : TurmiteLean.Phase2.IntervalOrbitClass T F h)
+  (c : TurmiteLean.Cell),
+  TurmiteLean.Phase2.OrbitSupport T F h O c ↔
+    ∃ I,
+      TurmiteLean.Phase2.InOrbit T F h O I ∧
+        (TurmiteLean.Phase2.IntervalSupport T F h I c ∨ (TurmiteLean.Phase2.intervalEnd T F h I).val.cell.val = c)
+TurmiteLean.Phase2.orbit_has_interval : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (O : TurmiteLean.Phase2.IntervalOrbitClass T F h),
+  ∃ I, TurmiteLean.Phase2.InOrbit T F h O I
+TurmiteLean.Phase2.orbit_exchanged_support_nonempty : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (O : TurmiteLean.Phase2.IntervalOrbitClass T F h),
+  ∃ c, TurmiteLean.Phase2.OrbitExchangedSupport T F h O c
+TurmiteLean.Phase2.orbit_exchanged_support_port : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (p : F.Port),
+  TurmiteLean.Phase2.OrbitExchangedSupport T F h
+    (TurmiteLean.Phase2.intervalOrbitClass T F h ((TurmiteLean.SegmentExtraction.matching T F h).edge p)) p.cell.val

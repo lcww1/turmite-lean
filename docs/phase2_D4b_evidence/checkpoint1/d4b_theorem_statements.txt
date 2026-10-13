@@ -1,0 +1,68 @@
+TurmiteLean.Phase2.physical_pairing_table : ∀ (c : TurmiteLean.Cell) (t : TurmiteLean.Tile),
+  have a := if TurmiteLean.oddColour c = true then TurmiteLean.Side.east else TurmiteLean.Side.north;
+  have z := a.opposite;
+  TurmiteLean.TruchetOrientation.isEntry { cell := c, side := a } = true ∧
+    TurmiteLean.TruchetOrientation.isEntry { cell := c, side := z } = true ∧
+      TurmiteLean.TruchetOrientation.isEntry { cell := c, side := t.mate a } = false ∧
+        TurmiteLean.TruchetOrientation.isEntry { cell := c, side := t.mate z } = false ∧
+          t.switch.mate a = t.mate z ∧ t.switch.mate z = t.mate a
+TurmiteLean.Phase2.tile_toggle_right : ∀ (t : TurmiteLean.Tile) (a : TurmiteLean.Side),
+  t.switch.mate a = t.mate a.opposite
+TurmiteLean.Phase2.tile_toggle_left : ∀ (t : TurmiteLean.Tile) (a : TurmiteLean.Side),
+  t.switch.mate a = (t.mate a).opposite
+TurmiteLean.Phase2.cell_opposite_on : ∀ (F : TurmiteLean.ExchangedCells) (x : F.CellIn) (p : F.Port),
+  p.cell.val = x.val → TurmiteLean.Phase2.cellOpposite F x p = TurmiteLean.Phase2.oppositePort F p
+TurmiteLean.Phase2.cell_opposite_off : ∀ (F : TurmiteLean.ExchangedCells) (x : F.CellIn) (p : F.Port),
+  p.cell.val ≠ x.val → TurmiteLean.Phase2.cellOpposite F x p = p
+TurmiteLean.Phase2.cell_opposite_cell : ∀ (F : TurmiteLean.ExchangedCells) (x : F.CellIn) (p : F.Port),
+  (TurmiteLean.Phase2.cellOpposite F x p).cell = p.cell
+TurmiteLean.Phase2.cell_opposite_flag : ∀ (F : TurmiteLean.ExchangedCells) (x : F.CellIn) (p : F.Port),
+  TurmiteLean.Phase2.entryFlag F (TurmiteLean.Phase2.cellOpposite F x p) = TurmiteLean.Phase2.entryFlag F p
+TurmiteLean.Phase2.cell_switch_involutive : ∀ (F : TurmiteLean.ExchangedCells) (x : F.CellIn) (p : F.Port),
+  TurmiteLean.Phase2.cellOpposite F x (TurmiteLean.Phase2.cellOpposite F x p) = p
+TurmiteLean.Phase2.cell_opposite_support : ∀ (F : TurmiteLean.ExchangedCells) (x : F.CellIn) (p : F.Port),
+  TurmiteLean.Phase2.cellOpposite F x p ≠ p ↔ p.cell.val = x.val
+TurmiteLean.Phase2.cell_entry_switch_on : ∀ (F : TurmiteLean.ExchangedCells) (x : F.CellIn)
+  (p : TurmiteLean.Phase2.EntryPort F),
+  p.val.cell.val = x.val → TurmiteLean.Phase2.cellEntryMap F x p = TurmiteLean.Phase2.oppositeEntry F p
+TurmiteLean.Phase2.cell_entry_switch_off : ∀ (F : TurmiteLean.ExchangedCells) (x : F.CellIn)
+  (p : TurmiteLean.Phase2.EntryPort F), p.val.cell.val ≠ x.val → TurmiteLean.Phase2.cellEntryMap F x p = p
+TurmiteLean.Phase2.cell_exit_switch_on : ∀ (F : TurmiteLean.ExchangedCells) (x : F.CellIn)
+  (p : TurmiteLean.Phase2.ExitPort F),
+  p.val.cell.val = x.val → (TurmiteLean.Phase2.cellExitMap F x p).val = TurmiteLean.Phase2.oppositePort F p.val
+TurmiteLean.Phase2.cell_exit_switch_off : ∀ (F : TurmiteLean.ExchangedCells) (x : F.CellIn)
+  (p : TurmiteLean.Phase2.ExitPort F), p.val.cell.val ≠ x.val → TurmiteLean.Phase2.cellExitMap F x p = p
+TurmiteLean.Phase2.cell_entry_switch_support : ∀ (F : TurmiteLean.ExchangedCells) (x : F.CellIn)
+  (p : TurmiteLean.Phase2.EntryPort F), TurmiteLean.Phase2.cellEntryMap F x p ≠ p ↔ p.val.cell.val = x.val
+TurmiteLean.Phase2.cell_exit_switch_support : ∀ (F : TurmiteLean.ExchangedCells) (x : F.CellIn)
+  (p : TurmiteLean.Phase2.ExitPort F), TurmiteLean.Phase2.cellExitMap F x p ≠ p ↔ p.val.cell.val = x.val
+TurmiteLean.Phase2.cell_entries_distinct : ∀ (F : TurmiteLean.ExchangedCells) (x : F.CellIn),
+  TurmiteLean.Phase2.cellFirstEntry F x ≠ TurmiteLean.Phase2.cellSecondEntry F x
+TurmiteLean.Phase2.cell_exits_distinct : ∀ (F : TurmiteLean.ExchangedCells) (x : F.CellIn),
+  TurmiteLean.Phase2.cellFirstExit F x ≠ TurmiteLean.Phase2.cellSecondExit F x
+TurmiteLean.Phase2.cell_entry_pair : ∀ (F : TurmiteLean.ExchangedCells) (x : F.CellIn)
+  (p : TurmiteLean.Phase2.EntryPort F),
+  p.val.cell.val = x.val ↔ p = TurmiteLean.Phase2.cellFirstEntry F x ∨ p = TurmiteLean.Phase2.cellSecondEntry F x
+TurmiteLean.Phase2.cell_exit_pair : ∀ (F : TurmiteLean.ExchangedCells) (x : F.CellIn)
+  (p : TurmiteLean.Phase2.ExitPort F),
+  p.val.cell.val = x.val ↔ p = TurmiteLean.Phase2.cellFirstExit F x ∨ p = TurmiteLean.Phase2.cellSecondExit F x
+TurmiteLean.Phase2.current_pairing_toggle_right : ∀ (U : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (x : F.CellIn) (p : F.Port),
+  (TurmiteLean.SequentialRepairing.localMatching (TurmiteLean.SequentialRepairing.toggle U x.val) F).mate p =
+    (TurmiteLean.SequentialRepairing.localMatching U F).mate (TurmiteLean.Phase2.cellOpposite F x p)
+TurmiteLean.Phase2.current_pairing_toggle_left : ∀ (U : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (x : F.CellIn) (p : F.Port),
+  (TurmiteLean.SequentialRepairing.localMatching (TurmiteLean.SequentialRepairing.toggle U x.val) F).mate p =
+    TurmiteLean.Phase2.cellOpposite F x ((TurmiteLean.SequentialRepairing.localMatching U F).mate p)
+TurmiteLean.Phase2.current_pairing_commutes_cell_switch : ∀ (U : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (x : F.CellIn) (p : F.Port),
+  (TurmiteLean.SequentialRepairing.localMatching U F).mate (TurmiteLean.Phase2.cellOpposite F x p) =
+    TurmiteLean.Phase2.cellOpposite F x ((TurmiteLean.SequentialRepairing.localMatching U F).mate p)
+TurmiteLean.Phase2.current_entry_pairing_toggle_right : ∀ (U : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (x : F.CellIn) (p : TurmiteLean.Phase2.EntryPort F),
+  TurmiteLean.Phase2.currentEntryToExit (TurmiteLean.SequentialRepairing.toggle U x.val) F p =
+    TurmiteLean.Phase2.currentEntryToExit U F (TurmiteLean.Phase2.cellEntryMap F x p)
+TurmiteLean.Phase2.current_entry_pairing_toggle_left : ∀ (U : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (x : F.CellIn) (p : TurmiteLean.Phase2.EntryPort F),
+  TurmiteLean.Phase2.currentEntryToExit (TurmiteLean.SequentialRepairing.toggle U x.val) F p =
+    TurmiteLean.Phase2.cellExitMap F x (TurmiteLean.Phase2.currentEntryToExit U F p)
