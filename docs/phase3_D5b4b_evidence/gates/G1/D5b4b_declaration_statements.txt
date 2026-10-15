@@ -1,0 +1,249 @@
+TurmiteLean.Phase3.MarkedOldOrbit : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) → TurmiteLean.SegmentExtraction.Terminates T F → Type
+TurmiteLean.Phase3.ownerOld : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (h : TurmiteLean.SegmentExtraction.Terminates T F) →
+      TurmiteLean.Phase2.Interval T F h → TurmiteLean.Phase3.MarkedOldOrbit T F h
+TurmiteLean.Phase3.ownerOldVisit : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (h : TurmiteLean.SegmentExtraction.Terminates T F) →
+      TurmiteLean.Phase3.OldVisit F → TurmiteLean.Phase3.MarkedOldOrbit T F h
+TurmiteLean.Phase3.ownerOldArc : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (h : TurmiteLean.SegmentExtraction.Terminates T F) →
+      TurmiteLean.Phase3.OldArcInF T F → TurmiteLean.Phase3.MarkedOldOrbit T F h
+TurmiteLean.Phase3.owner_old_arc_at_visit : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (v : TurmiteLean.Phase3.OldVisit F),
+  TurmiteLean.Phase3.ownerOldArc T F h (TurmiteLean.Phase3.oldVisitArc T F v) = TurmiteLean.Phase3.ownerOldVisit T F h v
+TurmiteLean.Phase3.old_arc_owner_physical : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (a : TurmiteLean.Phase3.OldArcInF T F),
+  ((TurmiteLean.Phase2.currentIntervalOrbitReconstructionBijection T F h T ⋯).toFun
+        (TurmiteLean.Phase3.ownerOldArc T F h a)).val =
+    T.arcCurve a.val
+TurmiteLean.Phase3.owner_old_successor : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (J : TurmiteLean.Phase2.Interval T F h),
+  TurmiteLean.Phase3.ownerOld T F h (TurmiteLean.Phase2.currentSuccessor T F h T J) =
+    TurmiteLean.Phase3.ownerOld T F h J
+TurmiteLean.Phase3.owner_old_predecessor : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (J : TurmiteLean.Phase2.Interval T F h),
+  TurmiteLean.Phase3.ownerOld T F h (TurmiteLean.Phase2.currentPredecessor T F h T J) =
+    TurmiteLean.Phase3.ownerOld T F h J
+TurmiteLean.Phase3.owner_old_power : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (n : Nat) (J : TurmiteLean.Phase2.Interval T F h),
+  TurmiteLean.Phase3.ownerOld T F h (TurmiteLean.Phase2.currentIntervalPower T F h T n J) =
+    TurmiteLean.Phase3.ownerOld T F h J
+TurmiteLean.Phase3.owner_old_outgoing : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (v : TurmiteLean.Phase3.OldVisit F),
+  TurmiteLean.Phase3.ownerOld T F h (TurmiteLean.Phase3.outgoingOld T F h v) = TurmiteLean.Phase3.ownerOldVisit T F h v
+TurmiteLean.Phase3.owner_old_end_visit : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (J : TurmiteLean.Phase2.Interval T F h),
+  TurmiteLean.Phase3.ownerOldVisit T F h (TurmiteLean.Phase3.oldEndVisit T F h J) = TurmiteLean.Phase3.ownerOld T F h J
+TurmiteLean.Phase3.owner_old_start_visit : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (J : TurmiteLean.Phase2.Interval T F h),
+  TurmiteLean.Phase3.ownerOldVisit T F h (TurmiteLean.Phase3.oldStartVisit T F h J) =
+    TurmiteLean.Phase3.ownerOld T F h J
+TurmiteLean.Phase3.Star : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (h : TurmiteLean.SegmentExtraction.Terminates T F) → TurmiteLean.Phase3.MarkedOldOrbit T F h → Prop
+TurmiteLean.Phase3.SelfPredicate : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (h : TurmiteLean.SegmentExtraction.Terminates T F) → TurmiteLean.Phase3.MarkedOldOrbit T F h → F.CellIn → Prop
+TurmiteLean.Phase3.SinglePredicate : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (h : TurmiteLean.SegmentExtraction.Terminates T F) → TurmiteLean.Phase3.MarkedOldOrbit T F h → F.CellIn → Prop
+TurmiteLean.Phase3.SelfSite : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (h : TurmiteLean.SegmentExtraction.Terminates T F) → TurmiteLean.Phase3.MarkedOldOrbit T F h → Type
+TurmiteLean.Phase3.SingleSite : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (h : TurmiteLean.SegmentExtraction.Terminates T F) → TurmiteLean.Phase3.MarkedOldOrbit T F h → Type
+TurmiteLean.Phase3.owner_old_site_first : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (x : F.CellIn),
+  TurmiteLean.Phase3.ownerOld T F h (TurmiteLean.Phase3.siteInterval T F h x false) =
+    TurmiteLean.Phase3.ownerOldVisit T F h (TurmiteLean.Phase2.cellFirstEntry F x)
+TurmiteLean.Phase3.owner_old_site_second : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (x : F.CellIn),
+  TurmiteLean.Phase3.ownerOld T F h (TurmiteLean.Phase3.siteInterval T F h x true) =
+    TurmiteLean.Phase3.ownerOldVisit T F h (TurmiteLean.Phase2.cellSecondEntry F x)
+TurmiteLean.Phase3.star_iff_arc_coverage : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h),
+  TurmiteLean.Phase3.Star T F h γ ↔
+    ∀ (x : F.CellIn), ∃ a, T.arcCell a.val = x.val ∧ TurmiteLean.Phase3.ownerOldArc T F h a = γ
+TurmiteLean.Phase3.self_not_single : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h) (x : F.CellIn),
+  TurmiteLean.Phase3.SelfPredicate T F h γ x → ¬TurmiteLean.Phase3.SinglePredicate T F h γ x
+TurmiteLean.Phase3.star_site_classification : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h),
+  TurmiteLean.Phase3.Star T F h γ →
+    ∀ (x : F.CellIn),
+      (TurmiteLean.Phase3.SelfPredicate T F h γ x ∨ TurmiteLean.Phase3.SinglePredicate T F h γ x) ∧
+        ¬(TurmiteLean.Phase3.SelfPredicate T F h γ x ∧ TurmiteLean.Phase3.SinglePredicate T F h γ x)
+TurmiteLean.Phase3.single_iff_not_self : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h),
+  TurmiteLean.Phase3.Star T F h γ →
+    ∀ (x : F.CellIn), TurmiteLean.Phase3.SinglePredicate T F h γ x ↔ ¬TurmiteLean.Phase3.SelfPredicate T F h γ x
+TurmiteLean.Phase3.no_marked_old_orbit_of_empty : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h), F.cells = [] → False
+TurmiteLean.Phase3.gammaVisit : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (h : TurmiteLean.SegmentExtraction.Terminates T F) →
+      (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h) →
+        TurmiteLean.Phase3.SingleSite T F h γ → TurmiteLean.Phase3.OldVisit F
+TurmiteLean.Phase3.companionVisit : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (h : TurmiteLean.SegmentExtraction.Terminates T F) →
+      (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h) →
+        TurmiteLean.Phase3.SingleSite T F h γ → TurmiteLean.Phase3.OldVisit F
+TurmiteLean.Phase3.gamma_visit_cell : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (x : TurmiteLean.Phase3.SingleSite T F h γ), (TurmiteLean.Phase3.gammaVisit T F h γ x).val.cell.val = x.val.val
+TurmiteLean.Phase3.companion_visit_cell : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (x : TurmiteLean.Phase3.SingleSite T F h γ), (TurmiteLean.Phase3.companionVisit T F h γ x).val.cell.val = x.val.val
+TurmiteLean.Phase3.gamma_visit_owner : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (x : TurmiteLean.Phase3.SingleSite T F h γ),
+  TurmiteLean.Phase3.ownerOldVisit T F h (TurmiteLean.Phase3.gammaVisit T F h γ x) = γ
+TurmiteLean.Phase3.companion_visit_owner_ne : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (x : TurmiteLean.Phase3.SingleSite T F h γ),
+  TurmiteLean.Phase3.ownerOldVisit T F h (TurmiteLean.Phase3.companionVisit T F h γ x) ≠ γ
+TurmiteLean.Phase3.single_visits_distinct : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (x : TurmiteLean.Phase3.SingleSite T F h γ),
+  TurmiteLean.Phase3.gammaVisit T F h γ x ≠ TurmiteLean.Phase3.companionVisit T F h γ x
+TurmiteLean.Phase3.single_arcs_distinct : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (x : TurmiteLean.Phase3.SingleSite T F h γ),
+  TurmiteLean.Phase3.oldVisitArc T F (TurmiteLean.Phase3.gammaVisit T F h γ x) ≠
+    TurmiteLean.Phase3.oldVisitArc T F (TurmiteLean.Phase3.companionVisit T F h γ x)
+TurmiteLean.Phase3.companion_visit_opposite : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (x : TurmiteLean.Phase3.SingleSite T F h γ),
+  TurmiteLean.Phase2.oppositeEntry F (TurmiteLean.Phase3.companionVisit T F h γ x) =
+    TurmiteLean.Phase3.gammaVisit T F h γ x
+TurmiteLean.Phase3.single_visits_exhaust : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (x : TurmiteLean.Phase3.SingleSite T F h γ) (v : TurmiteLean.Phase3.OldVisit F),
+  v.val.cell.val = x.val.val →
+    v = TurmiteLean.Phase3.gammaVisit T F h γ x ∨ v = TurmiteLean.Phase3.companionVisit T F h γ x
+TurmiteLean.Phase3.gamma_visit_unique : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (x : TurmiteLean.Phase3.SingleSite T F h γ) (v : TurmiteLean.Phase3.OldVisit F),
+  v.val.cell.val = x.val.val →
+    TurmiteLean.Phase3.ownerOldVisit T F h v = γ → v = TurmiteLean.Phase3.gammaVisit T F h γ x
+TurmiteLean.Phase3.non_gamma_visit_unique : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (x : TurmiteLean.Phase3.SingleSite T F h γ) (v : TurmiteLean.Phase3.OldVisit F),
+  v.val.cell.val = x.val.val →
+    TurmiteLean.Phase3.ownerOldVisit T F h v ≠ γ → v = TurmiteLean.Phase3.companionVisit T F h γ x
+TurmiteLean.Phase3.GammaStarExamples.singleBlankGamma : Fin 2 →
+  TurmiteLean.Phase3.MarkedOldOrbit TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.single ⋯
+TurmiteLean.Phase3.GammaStarExamples.single_cell_unique : ∀ (x : TurmiteLean.GeometricExamples.single.CellIn),
+  x = TurmiteLean.Phase3.InteractionBlocksExamples.singleCell
+TurmiteLean.Phase3.GammaStarExamples.single_blank_star : ∀ (i : Fin 2),
+  TurmiteLean.Phase3.Star TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.single ⋯
+    (TurmiteLean.Phase3.GammaStarExamples.singleBlankGamma i)
+TurmiteLean.Phase3.GammaStarExamples.single_blank_single : ∀ (i : Fin 2),
+  TurmiteLean.Phase3.SinglePredicate TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.single ⋯
+    (TurmiteLean.Phase3.GammaStarExamples.singleBlankGamma i) TurmiteLean.Phase3.InteractionBlocksExamples.singleCell
+TurmiteLean.Phase3.GammaStarExamples.singleSharedGamma : TurmiteLean.Phase3.MarkedOldOrbit
+  TurmiteLean.GeometricExamples.sharedOld TurmiteLean.GeometricExamples.single
+  TurmiteLean.GeometricExamples.shared_terminates
+TurmiteLean.Phase3.GammaStarExamples.single_shared_owner_equal : TurmiteLean.Phase3.ownerOld
+    TurmiteLean.GeometricExamples.sharedOld TurmiteLean.GeometricExamples.single
+    TurmiteLean.GeometricExamples.shared_terminates
+    (TurmiteLean.Phase2.SwitchExamples.singleInterval TurmiteLean.GeometricExamples.sharedOld
+      TurmiteLean.GeometricExamples.shared_terminates 1) =
+  TurmiteLean.Phase3.GammaStarExamples.singleSharedGamma
+TurmiteLean.Phase3.GammaStarExamples.single_shared_self : ∀ (x : TurmiteLean.GeometricExamples.single.CellIn),
+  TurmiteLean.Phase3.SelfPredicate TurmiteLean.GeometricExamples.sharedOld TurmiteLean.GeometricExamples.single
+    TurmiteLean.GeometricExamples.shared_terminates TurmiteLean.Phase3.GammaStarExamples.singleSharedGamma x
+TurmiteLean.Phase3.GammaStarExamples.single_shared_star : TurmiteLean.Phase3.Star
+  TurmiteLean.GeometricExamples.sharedOld TurmiteLean.GeometricExamples.single
+  TurmiteLean.GeometricExamples.shared_terminates TurmiteLean.Phase3.GammaStarExamples.singleSharedGamma
+TurmiteLean.Phase3.GammaStarExamples.single_shared_distinct_gamma_arcs : TurmiteLean.Phase3.oldVisitArc
+      TurmiteLean.GeometricExamples.sharedOld TurmiteLean.GeometricExamples.single
+      (TurmiteLean.Phase2.SwitchExamples.singleEntry 0) ≠
+    TurmiteLean.Phase3.oldVisitArc TurmiteLean.GeometricExamples.sharedOld TurmiteLean.GeometricExamples.single
+      (TurmiteLean.Phase2.SwitchExamples.singleEntry 1) ∧
+  TurmiteLean.Phase3.ownerOldArc TurmiteLean.GeometricExamples.sharedOld TurmiteLean.GeometricExamples.single
+        TurmiteLean.GeometricExamples.shared_terminates
+        (TurmiteLean.Phase3.oldVisitArc TurmiteLean.GeometricExamples.sharedOld TurmiteLean.GeometricExamples.single
+          (TurmiteLean.Phase2.SwitchExamples.singleEntry 0)) =
+      TurmiteLean.Phase3.GammaStarExamples.singleSharedGamma ∧
+    TurmiteLean.Phase3.ownerOldArc TurmiteLean.GeometricExamples.sharedOld TurmiteLean.GeometricExamples.single
+        TurmiteLean.GeometricExamples.shared_terminates
+        (TurmiteLean.Phase3.oldVisitArc TurmiteLean.GeometricExamples.sharedOld TurmiteLean.GeometricExamples.single
+          (TurmiteLean.Phase2.SwitchExamples.singleEntry 1)) =
+      TurmiteLean.Phase3.GammaStarExamples.singleSharedGamma
+TurmiteLean.Phase3.GammaStarExamples.empty_no_marking : ∀ (T : TurmiteLean.Configuration)
+  (γ : TurmiteLean.Phase3.MarkedOldOrbit T TurmiteLean.GeometricExamples.empty ⋯), False
+TurmiteLean.Phase3.GammaStarExamples.c1Gamma : TurmiteLean.Phase3.MarkedOldOrbit
+  TurmiteLean.Phase3.InteractionBlocksExamples.c1Old TurmiteLean.Phase3.InteractionBlocksExamples.c1F
+  TurmiteLean.Phase3.InteractionBlocksExamples.c1_terminates
+TurmiteLean.Phase3.GammaStarExamples.c1_owner_iff : ∀ (i : Fin 4),
+  TurmiteLean.Phase3.ownerOld TurmiteLean.Phase3.InteractionBlocksExamples.c1Old
+        TurmiteLean.Phase3.InteractionBlocksExamples.c1F TurmiteLean.Phase3.InteractionBlocksExamples.c1_terminates
+        (TurmiteLean.Phase3.InteractionBlocksExamples.c1Interval i) =
+      TurmiteLean.Phase3.GammaStarExamples.c1Gamma ↔
+    TurmiteLean.Phase3.InteractionBlocksExamples.c1Parity i = 0
+TurmiteLean.Phase3.GammaStarExamples.c1_cell_cover : ∀ (x : TurmiteLean.Phase3.InteractionBlocksExamples.c1F.CellIn),
+  x = TurmiteLean.Phase3.InteractionBlocksExamples.c1X ∨ x = TurmiteLean.Phase3.InteractionBlocksExamples.c1Y
+TurmiteLean.Phase3.GammaStarExamples.c1_single : ∀ (x : TurmiteLean.Phase3.InteractionBlocksExamples.c1F.CellIn),
+  TurmiteLean.Phase3.SinglePredicate TurmiteLean.Phase3.InteractionBlocksExamples.c1Old
+    TurmiteLean.Phase3.InteractionBlocksExamples.c1F TurmiteLean.Phase3.InteractionBlocksExamples.c1_terminates
+    TurmiteLean.Phase3.GammaStarExamples.c1Gamma x
+TurmiteLean.Phase3.GammaStarExamples.c1_star : TurmiteLean.Phase3.Star
+  TurmiteLean.Phase3.InteractionBlocksExamples.c1Old TurmiteLean.Phase3.InteractionBlocksExamples.c1F
+  TurmiteLean.Phase3.InteractionBlocksExamples.c1_terminates TurmiteLean.Phase3.GammaStarExamples.c1Gamma
+TurmiteLean.Phase3.GammaStarExamples.adjacentGamma : Fin 4 →
+  TurmiteLean.Phase3.MarkedOldOrbit TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.adjacent ⋯
+TurmiteLean.Phase3.GammaStarExamples.adjOldLabel : Fin 4 → Fin 3
+TurmiteLean.Phase3.GammaStarExamples.adjOldColour : TurmiteLean.Phase2.Interval TurmiteLean.GeometricExamples.blank
+    TurmiteLean.GeometricExamples.adjacent ⋯ →
+  Fin 3
+TurmiteLean.Phase3.GammaStarExamples.adj_old_colour_at : ∀ (i : Fin 4),
+  TurmiteLean.Phase3.GammaStarExamples.adjOldColour (TurmiteLean.Phase2.SwitchExamples.adjInterval i) =
+    TurmiteLean.Phase3.GammaStarExamples.adjOldLabel i
+TurmiteLean.Phase3.GammaStarExamples.adj_old_colour_successor : ∀
+  (J : TurmiteLean.Phase2.Interval TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.adjacent ⋯),
+  TurmiteLean.Phase3.GammaStarExamples.adjOldColour
+      (TurmiteLean.Phase2.currentSuccessor TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.adjacent ⋯
+        TurmiteLean.GeometricExamples.blank J) =
+    TurmiteLean.Phase3.GammaStarExamples.adjOldColour J
+TurmiteLean.Phase3.GammaStarExamples.adj_old_colour_power : ∀ (n : Nat)
+  (J : TurmiteLean.Phase2.Interval TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.adjacent ⋯),
+  TurmiteLean.Phase3.GammaStarExamples.adjOldColour
+      (TurmiteLean.Phase2.currentIntervalPower TurmiteLean.GeometricExamples.blank
+        TurmiteLean.GeometricExamples.adjacent ⋯ TurmiteLean.GeometricExamples.blank n J) =
+    TurmiteLean.Phase3.GammaStarExamples.adjOldColour J
+TurmiteLean.Phase3.GammaStarExamples.adj_owner_colour : ∀ (i j : Fin 4),
+  TurmiteLean.Phase3.GammaStarExamples.adjacentGamma i = TurmiteLean.Phase3.GammaStarExamples.adjacentGamma j →
+    TurmiteLean.Phase3.GammaStarExamples.adjOldLabel i = TurmiteLean.Phase3.GammaStarExamples.adjOldLabel j
+TurmiteLean.Phase3.GammaStarExamples.adjacent_zero_owner_three : TurmiteLean.Phase3.GammaStarExamples.adjacentGamma 3 =
+  TurmiteLean.Phase3.GammaStarExamples.adjacentGamma 0
+TurmiteLean.Phase3.GammaStarExamples.adjacent_site_tables : TurmiteLean.Phase3.siteInterval
+      TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.adjacent ⋯
+      TurmiteLean.Phase2.SwitchExamples.adjX false =
+    TurmiteLean.Phase2.SwitchExamples.adjInterval 0 ∧
+  TurmiteLean.Phase3.siteInterval TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.adjacent ⋯
+        TurmiteLean.Phase2.SwitchExamples.adjX true =
+      TurmiteLean.Phase2.SwitchExamples.adjInterval 1 ∧
+    TurmiteLean.Phase3.siteInterval TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.adjacent ⋯
+          TurmiteLean.Phase2.SwitchExamples.adjY false =
+        TurmiteLean.Phase2.SwitchExamples.adjInterval 2 ∧
+      TurmiteLean.Phase3.siteInterval TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.adjacent ⋯
+          TurmiteLean.Phase2.SwitchExamples.adjY true =
+        TurmiteLean.Phase2.SwitchExamples.adjInterval 3
+TurmiteLean.Phase3.GammaStarExamples.adjacent_cell_cover : ∀ (x : TurmiteLean.GeometricExamples.adjacent.CellIn),
+  x = TurmiteLean.Phase2.SwitchExamples.adjX ∨ x = TurmiteLean.Phase2.SwitchExamples.adjY
+TurmiteLean.Phase3.GammaStarExamples.adjacent_star_positive : TurmiteLean.Phase3.Star
+  TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.adjacent ⋯
+  (TurmiteLean.Phase3.GammaStarExamples.adjacentGamma 0)
+TurmiteLean.Phase3.GammaStarExamples.adjacent_single_positive : ∀ (x : TurmiteLean.GeometricExamples.adjacent.CellIn),
+  TurmiteLean.Phase3.SinglePredicate TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.adjacent ⋯
+    (TurmiteLean.Phase3.GammaStarExamples.adjacentGamma 0) x
+TurmiteLean.Phase3.GammaStarExamples.adjacent_star_negative : ¬TurmiteLean.Phase3.Star
+    TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.adjacent ⋯
+    (TurmiteLean.Phase3.GammaStarExamples.adjacentGamma 1)

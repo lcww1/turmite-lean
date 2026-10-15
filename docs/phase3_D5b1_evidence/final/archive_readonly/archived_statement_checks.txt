@@ -1,0 +1,2368 @@
+TurmiteLean.AffectedPartition.Remaining : TurmiteLean.Configuration →
+  TurmiteLean.ExchangedCells → TurmiteLean.Cell → Type
+TurmiteLean.AffectedPartition.singleton_affected_mono : ∀ (U : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (x : TurmiteLean.Cell),
+  F.Contains x → ∀ (c : U.CurveComponent), (TurmiteLean.SequentialRepairing.singleton x).Affected U c → F.Affected U c
+TurmiteLean.AffectedPartition.partition : (U : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (x : TurmiteLean.Cell) →
+      F.Contains x →
+        TurmiteLean.Bijection (F.AffectedComponents U)
+          ((TurmiteLean.SequentialRepairing.singleton x).AffectedComponents U ⊕
+            TurmiteLean.AffectedPartition.Remaining U F x)
+TurmiteLean.AffectedPartition.remaining_finite : ∀ (U : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (x : TurmiteLean.Cell), TurmiteLean.FinitePorts (TurmiteLean.AffectedPartition.Remaining U F x)
+TurmiteLean.AffectedPartition.remaining_preserved : ∀ (U : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (x : TurmiteLean.Cell) (c : (TurmiteLean.SequentialRepairing.singleton x).UnaffectedComponents U),
+  F.Affected U c.val ↔
+    F.Affected (TurmiteLean.SequentialRepairing.toggle U x)
+      ((TurmiteLean.Reconstruction.unaffectedBijection U (TurmiteLean.SequentialRepairing.singleton x)).toFun c).val
+TurmiteLean.AffectedPartition.remainingBijection : (U : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (x : TurmiteLean.Cell) →
+      TurmiteLean.Bijection (TurmiteLean.AffectedPartition.Remaining U F x)
+        (TurmiteLean.AffectedPartition.Remaining (TurmiteLean.SequentialRepairing.toggle U x) F x)
+TurmiteLean.AffectedPartition.remainingCount : TurmiteLean.Configuration →
+  TurmiteLean.ExchangedCells → TurmiteLean.Cell → Nat
+TurmiteLean.AffectedPartition.count_partition : ∀ (U : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (x : TurmiteLean.Cell),
+  F.Contains x →
+    TurmiteLean.ComponentCardinality.affectedCount U F =
+      TurmiteLean.ComponentCardinality.affectedCount U (TurmiteLean.SequentialRepairing.singleton x) +
+        TurmiteLean.AffectedPartition.remainingCount U F x
+TurmiteLean.AffectedPartition.remaining_count_preserved : ∀ (U : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (x : TurmiteLean.Cell),
+  TurmiteLean.AffectedPartition.remainingCount U F x =
+    TurmiteLean.AffectedPartition.remainingCount (TurmiteLean.SequentialRepairing.toggle U x) F x
+TurmiteLean.AffectedPartition.local_surgery : ∀ (T U : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells),
+  TurmiteLean.SegmentExtraction.Terminates T F →
+    TurmiteLean.SequentialRepairing.AgreeOutside T U F →
+      ∀ (x : TurmiteLean.Cell),
+        F.Contains x →
+          TurmiteLean.LocalSurgery.Split U x ∧
+              TurmiteLean.ComponentCardinality.affectedCount (TurmiteLean.SequentialRepairing.toggle U x) F =
+                TurmiteLean.ComponentCardinality.affectedCount U F + 1 ∨
+            TurmiteLean.LocalSurgery.Join U x ∧
+              TurmiteLean.ComponentCardinality.affectedCount (TurmiteLean.SequentialRepairing.toggle U x) F + 1 =
+                TurmiteLean.ComponentCardinality.affectedCount U F
+TurmiteLean.AffectedPartition.split_iff_count_increases : ∀ (T U : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells),
+  TurmiteLean.SegmentExtraction.Terminates T F →
+    TurmiteLean.SequentialRepairing.AgreeOutside T U F →
+      ∀ (x : TurmiteLean.Cell),
+        F.Contains x →
+          (TurmiteLean.LocalSurgery.Split U x ↔
+            TurmiteLean.ComponentCardinality.affectedCount (TurmiteLean.SequentialRepairing.toggle U x) F =
+              TurmiteLean.ComponentCardinality.affectedCount U F + 1)
+TurmiteLean.AffectedPartition.join_iff_count_decreases : ∀ (T U : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells),
+  TurmiteLean.SegmentExtraction.Terminates T F →
+    TurmiteLean.SequentialRepairing.AgreeOutside T U F →
+      ∀ (x : TurmiteLean.Cell),
+        F.Contains x →
+          (TurmiteLean.LocalSurgery.Join U x ↔
+            TurmiteLean.ComponentCardinality.affectedCount (TurmiteLean.SequentialRepairing.toggle U x) F + 1 =
+              TurmiteLean.ComponentCardinality.affectedCount U F)
+TurmiteLean.AffectedPartition.no_neutral : ∀ (T U : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells),
+  TurmiteLean.SegmentExtraction.Terminates T F →
+    TurmiteLean.SequentialRepairing.AgreeOutside T U F →
+      ∀ (x : TurmiteLean.Cell),
+        F.Contains x →
+          TurmiteLean.ComponentCardinality.affectedCount (TurmiteLean.SequentialRepairing.toggle U x) F ≠
+            TurmiteLean.ComponentCardinality.affectedCount U F
+TurmiteLean.EdgeTag : Type
+TurmiteLean.AlternatingGraph : Type u_1 → Type u_1
+@TurmiteLean.AlternatingGraph.matching : {P : Type u_1} →
+  TurmiteLean.AlternatingGraph P → TurmiteLean.EdgeTag → TurmiteLean.PerfectMatching P
+@TurmiteLean.AlternatingGraph.Edge : {P : Type u_1} → TurmiteLean.AlternatingGraph P → Type u_1
+@TurmiteLean.AlternatingGraph.edgeAt : {P : Type u_1} →
+  (G : TurmiteLean.AlternatingGraph P) → P → TurmiteLean.EdgeTag → G.Edge
+@TurmiteLean.AlternatingGraph.Incident : {P : Type u_1} → (G : TurmiteLean.AlternatingGraph P) → P → G.Edge → Prop
+@TurmiteLean.AlternatingGraph.Incidence : {P : Type u_1} → TurmiteLean.AlternatingGraph P → P → Type u_1
+@TurmiteLean.AlternatingGraph.incident_endpoints : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P) (p q : P)
+  (tag : TurmiteLean.EdgeTag), G.Incident p (G.edgeAt q tag) ↔ p = q ∨ (G.matching tag).mate p = q
+@TurmiteLean.AlternatingGraph.incidenceBijection : {P : Type u_1} →
+  (G : TurmiteLean.AlternatingGraph P) → (p : P) → TurmiteLean.Bijection TurmiteLean.EdgeTag (G.Incidence p)
+@TurmiteLean.AlternatingGraph.parallel_edges_distinct : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P) (p : P),
+  G.edgeAt p TurmiteLean.EdgeTag.segment ≠ G.edgeAt p TurmiteLean.EdgeTag.repairing
+@TurmiteLean.AlternatingGraph.Connected : {P : Type u_1} → TurmiteLean.AlternatingGraph P → P → P → Prop
+@TurmiteLean.AlternatingGraph.connected_trans : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P) {p q r : P},
+  G.Connected p q → G.Connected q r → G.Connected p r
+@TurmiteLean.AlternatingGraph.connected_symm : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P) {p q : P},
+  G.Connected p q → G.Connected q p
+@TurmiteLean.AlternatingGraph.componentSetoid : {P : Type u_1} → TurmiteLean.AlternatingGraph P → Setoid P
+@TurmiteLean.AlternatingGraph.Component : {P : Type u_1} → TurmiteLean.AlternatingGraph P → Type u_1
+@TurmiteLean.AlternatingGraph.component : {P : Type u_1} → (G : TurmiteLean.AlternatingGraph P) → P → G.Component
+@TurmiteLean.AlternatingGraph.component_eq_iff : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P) (p q : P),
+  G.component p = G.component q ↔ G.Connected p q
+@TurmiteLean.AlternatingGraph.follow : {P : Type u_1} →
+  TurmiteLean.AlternatingGraph P → List TurmiteLean.EdgeTag → P → P
+@TurmiteLean.AlternatingGraph.connected_iff_word : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P) (p q : P),
+  G.Connected p q ↔ ∃ w, G.follow w p = q
+TurmiteLean.BoundingBox : Type
+TurmiteLean.BoundingBox.OptionalBox : Type
+TurmiteLean.BoundingBox.empty : TurmiteLean.BoundingBox.OptionalBox
+TurmiteLean.BoundingBox.point : TurmiteLean.Cell → TurmiteLean.BoundingBox.OptionalBox
+TurmiteLean.BoundingBox.hull : TurmiteLean.BoundingBox.OptionalBox →
+  TurmiteLean.BoundingBox.OptionalBox → TurmiteLean.BoundingBox.OptionalBox
+TurmiteLean.BoundingBox.Contains : TurmiteLean.BoundingBox.OptionalBox → TurmiteLean.Cell → Prop
+TurmiteLean.BoundingBox.Below : TurmiteLean.BoundingBox.OptionalBox → TurmiteLean.BoundingBox.OptionalBox → Prop
+@TurmiteLean.BoundingBox.ext : ∀ {a b : TurmiteLean.BoundingBox},
+  a.xmin = b.xmin → a.xmax = b.xmax → a.ymin = b.ymin → a.ymax = b.ymax → a = b
+TurmiteLean.BoundingBox.below_refl : ∀ (a : TurmiteLean.BoundingBox.OptionalBox), TurmiteLean.BoundingBox.Below a a
+@TurmiteLean.BoundingBox.below_trans : ∀ {a b c : TurmiteLean.BoundingBox.OptionalBox},
+  TurmiteLean.BoundingBox.Below a b → TurmiteLean.BoundingBox.Below b c → TurmiteLean.BoundingBox.Below a c
+@TurmiteLean.BoundingBox.below_antisymm : ∀ {a b : TurmiteLean.BoundingBox.OptionalBox},
+  TurmiteLean.BoundingBox.Below a b → TurmiteLean.BoundingBox.Below b a → a = b
+TurmiteLean.BoundingBox.point_below : ∀ (c : TurmiteLean.Cell) (b : TurmiteLean.BoundingBox.OptionalBox),
+  TurmiteLean.BoundingBox.Below (TurmiteLean.BoundingBox.point c) b ↔ TurmiteLean.BoundingBox.Contains b c
+TurmiteLean.BoundingBox.below_iff_contains : ∀ (a b : TurmiteLean.BoundingBox.OptionalBox),
+  TurmiteLean.BoundingBox.Below a b ↔
+    ∀ (c : TurmiteLean.Cell), TurmiteLean.BoundingBox.Contains a c → TurmiteLean.BoundingBox.Contains b c
+TurmiteLean.BoundingBox.hull_below : ∀ (a b c : TurmiteLean.BoundingBox.OptionalBox),
+  TurmiteLean.BoundingBox.Below (TurmiteLean.BoundingBox.hull a b) c ↔
+    TurmiteLean.BoundingBox.Below a c ∧ TurmiteLean.BoundingBox.Below b c
+TurmiteLean.BoundingBox.hull_left : ∀ (a b : TurmiteLean.BoundingBox.OptionalBox),
+  TurmiteLean.BoundingBox.Below a (TurmiteLean.BoundingBox.hull a b)
+TurmiteLean.BoundingBox.hull_right : ∀ (a b : TurmiteLean.BoundingBox.OptionalBox),
+  TurmiteLean.BoundingBox.Below b (TurmiteLean.BoundingBox.hull a b)
+TurmiteLean.BoundingBox.hull_comm : ∀ (a b : TurmiteLean.BoundingBox.OptionalBox),
+  TurmiteLean.BoundingBox.hull a b = TurmiteLean.BoundingBox.hull b a
+TurmiteLean.BoundingBox.hull_assoc : ∀ (a b c : TurmiteLean.BoundingBox.OptionalBox),
+  TurmiteLean.BoundingBox.hull (TurmiteLean.BoundingBox.hull a b) c =
+    TurmiteLean.BoundingBox.hull a (TurmiteLean.BoundingBox.hull b c)
+TurmiteLean.BoundingBox.hull_idem : ∀ (a : TurmiteLean.BoundingBox.OptionalBox), TurmiteLean.BoundingBox.hull a a = a
+TurmiteLean.BoundingBox.hull_empty_left : ∀ (a : TurmiteLean.BoundingBox.OptionalBox),
+  TurmiteLean.BoundingBox.hull TurmiteLean.BoundingBox.empty a = a
+TurmiteLean.BoundingBox.hull_empty_right : ∀ (a : TurmiteLean.BoundingBox.OptionalBox),
+  TurmiteLean.BoundingBox.hull a TurmiteLean.BoundingBox.empty = a
+TurmiteLean.BoundingBox.unionList : List TurmiteLean.BoundingBox.OptionalBox → TurmiteLean.BoundingBox.OptionalBox
+TurmiteLean.BoundingBox.unionList_below : ∀ (bs : List TurmiteLean.BoundingBox.OptionalBox)
+  (b : TurmiteLean.BoundingBox.OptionalBox),
+  TurmiteLean.BoundingBox.Below (TurmiteLean.BoundingBox.unionList bs) b ↔
+    ∀ (a : TurmiteLean.BoundingBox.OptionalBox), a ∈ bs → TurmiteLean.BoundingBox.Below a b
+TurmiteLean.BoundingBox.unionList_enumeration : ∀ (as bs : List TurmiteLean.BoundingBox.OptionalBox),
+  (∀ (a : TurmiteLean.BoundingBox.OptionalBox), a ∈ as ↔ a ∈ bs) →
+    TurmiteLean.BoundingBox.unionList as = TurmiteLean.BoundingBox.unionList bs
+TurmiteLean.BoundingBox.ofCells : List TurmiteLean.Cell → TurmiteLean.BoundingBox.OptionalBox
+TurmiteLean.BoundingBox.Bounds : (TurmiteLean.Cell → Prop) → TurmiteLean.BoundingBox.OptionalBox → Prop
+TurmiteLean.BoundingBox.Exact : (TurmiteLean.Cell → Prop) → TurmiteLean.BoundingBox.OptionalBox → Prop
+@TurmiteLean.BoundingBox.exact_unique : ∀ {support : TurmiteLean.Cell → Prop}
+  {a b : TurmiteLean.BoundingBox.OptionalBox},
+  TurmiteLean.BoundingBox.Exact support a → TurmiteLean.BoundingBox.Exact support b → a = b
+TurmiteLean.BoundingBox.ofCells_exact : ∀ (cs : List TurmiteLean.Cell),
+  TurmiteLean.BoundingBox.Exact (fun c => c ∈ cs) (TurmiteLean.BoundingBox.ofCells cs)
+TurmiteLean.BoundingBox.FiniteSupport : (TurmiteLean.Cell → Prop) → Prop
+TurmiteLean.BoundingBox.supportBox : (support : TurmiteLean.Cell → Prop) →
+  TurmiteLean.BoundingBox.FiniteSupport support → TurmiteLean.BoundingBox.OptionalBox
+TurmiteLean.BoundingBox.supportBox_exact : ∀ (support : TurmiteLean.Cell → Prop)
+  (finite : TurmiteLean.BoundingBox.FiniteSupport support),
+  TurmiteLean.BoundingBox.Exact support (TurmiteLean.BoundingBox.supportBox support finite)
+@TurmiteLean.BoundingBox.supportBox_eq : ∀ {P Q : TurmiteLean.Cell → Prop} (p : TurmiteLean.BoundingBox.FiniteSupport P)
+  (q : TurmiteLean.BoundingBox.FiniteSupport Q),
+  (∀ (c : TurmiteLean.Cell), P c ↔ Q c) →
+    TurmiteLean.BoundingBox.supportBox P p = TurmiteLean.BoundingBox.supportBox Q q
+TurmiteLean.BoundingBox.exact_empty : TurmiteLean.BoundingBox.Exact (fun x => False) TurmiteLean.BoundingBox.empty
+@TurmiteLean.BoundingBox.exact_hull : ∀ {P Q : TurmiteLean.Cell → Prop} {a b : TurmiteLean.BoundingBox.OptionalBox},
+  TurmiteLean.BoundingBox.Exact P a →
+    TurmiteLean.BoundingBox.Exact Q b →
+      TurmiteLean.BoundingBox.Exact (fun c => P c ∨ Q c) (TurmiteLean.BoundingBox.hull a b)
+@TurmiteLean.BoundingBox.exact_family : ∀ {A : Type u_1} (xs : List A) (P : A → TurmiteLean.Cell → Prop)
+  (box : A → TurmiteLean.BoundingBox.OptionalBox),
+  (∀ (a : A), a ∈ xs → TurmiteLean.BoundingBox.Exact (P a) (box a)) →
+    TurmiteLean.BoundingBox.Exact (fun c => ∃ a, a ∈ xs ∧ P a c) (TurmiteLean.BoundingBox.unionList (List.map box xs))
+TurmiteLean.BoundingBox.extrema : TurmiteLean.BoundingBox.OptionalBox → Option (Int × Int × Int × Int)
+TurmiteLean.BoundingBoxCounterexamples.farAdjacent : TurmiteLean.ExchangedCells
+TurmiteLean.BoundingBoxCounterexamples.farEast : TurmiteLean.BoundingBoxCounterexamples.farAdjacent.Port
+TurmiteLean.BoundingBoxCounterexamples.farWest : TurmiteLean.BoundingBoxCounterexamples.farAdjacent.Port
+TurmiteLean.BoundingBoxCounterexamples.farBox : TurmiteLean.BoundingBox.OptionalBox
+TurmiteLean.BoundingBoxCounterexamples.far_empty : TurmiteLean.SegmentExtraction.FirstReturn
+  TurmiteLean.GeometricExamples.blank TurmiteLean.BoundingBoxCounterexamples.farAdjacent
+  TurmiteLean.BoundingBoxCounterexamples.farEast TurmiteLean.BoundingBoxCounterexamples.farWest 0
+TurmiteLean.BoundingBoxCounterexamples.far_curve_box : TurmiteLean.BoundingBoxReconstruction.curveBox
+    TurmiteLean.GeometricExamples.blank TurmiteLean.BoundingBoxCounterexamples.farAdjacent ⋯
+    (TurmiteLean.Reconstruction.newComponent TurmiteLean.GeometricExamples.blank
+      TurmiteLean.BoundingBoxCounterexamples.farAdjacent TurmiteLean.BoundingBoxCounterexamples.farEast) =
+  TurmiteLean.BoundingBoxCounterexamples.farBox
+TurmiteLean.BoundingBoxCounterexamples.empty_origin_shortcut_wrong : TurmiteLean.SegmentGeometry.box
+      TurmiteLean.GeometricExamples.blank TurmiteLean.BoundingBoxCounterexamples.farAdjacent ⋯
+      (TurmiteLean.SegmentExtraction.geometricSegment TurmiteLean.GeometricExamples.blank
+        TurmiteLean.BoundingBoxCounterexamples.farAdjacent TurmiteLean.BoundingBoxCounterexamples.farEast) =
+    TurmiteLean.BoundingBox.empty ∧
+  TurmiteLean.BoundingBox.hull
+      (TurmiteLean.BoundingBoxReconstruction.curveBox TurmiteLean.GeometricExamples.blank
+        TurmiteLean.BoundingBoxCounterexamples.farAdjacent ⋯
+        (TurmiteLean.Reconstruction.newComponent TurmiteLean.GeometricExamples.blank
+          TurmiteLean.BoundingBoxCounterexamples.farAdjacent TurmiteLean.BoundingBoxCounterexamples.farEast))
+      (TurmiteLean.BoundingBox.point (0, 0)) ≠
+    TurmiteLean.BoundingBoxReconstruction.curveBox TurmiteLean.GeometricExamples.blank
+      TurmiteLean.BoundingBoxCounterexamples.farAdjacent ⋯
+      (TurmiteLean.Reconstruction.newComponent TurmiteLean.GeometricExamples.blank
+        TurmiteLean.BoundingBoxCounterexamples.farAdjacent TurmiteLean.BoundingBoxCounterexamples.farEast)
+TurmiteLean.BoundingBoxCounterexamples.square : TurmiteLean.ExchangedCells
+TurmiteLean.BoundingBoxCounterexamples.squareOld : TurmiteLean.Configuration
+TurmiteLean.BoundingBoxCounterexamples.squareNorth : TurmiteLean.BoundingBoxCounterexamples.square.Port
+TurmiteLean.BoundingBoxCounterexamples.square_new : TurmiteLean.BoundingBoxCounterexamples.square.switchConfiguration
+    TurmiteLean.BoundingBoxCounterexamples.squareOld =
+  TurmiteLean.GeometricExamples.blank
+TurmiteLean.BoundingBoxCounterexamples.square_terminates : TurmiteLean.SegmentExtraction.Terminates
+  TurmiteLean.BoundingBoxCounterexamples.squareOld TurmiteLean.BoundingBoxCounterexamples.square
+TurmiteLean.BoundingBoxCounterexamples.squareComponent : (TurmiteLean.GeometricSkeleton.graph
+    TurmiteLean.BoundingBoxCounterexamples.squareOld TurmiteLean.BoundingBoxCounterexamples.square
+    TurmiteLean.BoundingBoxCounterexamples.square_terminates).Component
+TurmiteLean.BoundingBoxCounterexamples.square_curve_box : TurmiteLean.BoundingBoxReconstruction.curveBox
+    TurmiteLean.BoundingBoxCounterexamples.squareOld TurmiteLean.BoundingBoxCounterexamples.square
+    TurmiteLean.BoundingBoxCounterexamples.square_terminates
+    (TurmiteLean.Reconstruction.newComponent TurmiteLean.BoundingBoxCounterexamples.squareOld
+      TurmiteLean.BoundingBoxCounterexamples.square TurmiteLean.BoundingBoxCounterexamples.squareNorth) =
+  TurmiteLean.BoundingBoxExamples.northBox
+TurmiteLean.BoundingBoxCounterexamples.square_support_inside : ∀ (c : TurmiteLean.Cell),
+  TurmiteLean.GeometricExamples.blank.CurveSupport
+      (TurmiteLean.GeometricExamples.blank.curveComponent
+        (TurmiteLean.BoundingBoxCounterexamples.square.global TurmiteLean.BoundingBoxCounterexamples.squareNorth))
+      c →
+    TurmiteLean.BoundingBoxCounterexamples.square.Contains c
+TurmiteLean.BoundingBoxCounterexamples.square_segment_empty : ∀
+  (s :
+    TurmiteLean.SegmentExtraction.GeometricSegment TurmiteLean.BoundingBoxCounterexamples.squareOld
+      TurmiteLean.BoundingBoxCounterexamples.square),
+  TurmiteLean.GeometricSupport.SegmentIn TurmiteLean.BoundingBoxCounterexamples.squareOld
+      TurmiteLean.BoundingBoxCounterexamples.square TurmiteLean.BoundingBoxCounterexamples.square_terminates
+      TurmiteLean.BoundingBoxCounterexamples.squareComponent s →
+    TurmiteLean.SegmentGeometry.box TurmiteLean.BoundingBoxCounterexamples.squareOld
+        TurmiteLean.BoundingBoxCounterexamples.square TurmiteLean.BoundingBoxCounterexamples.square_terminates s =
+      TurmiteLean.BoundingBox.empty
+TurmiteLean.BoundingBoxCounterexamples.omitted_exchanged_cells_wrong : ∀
+  (ports : List TurmiteLean.BoundingBoxCounterexamples.square.Port),
+  TurmiteLean.BoundingBox.unionList
+        (List.map
+          (TurmiteLean.BoundingBoxReconstruction.segmentContribution TurmiteLean.BoundingBoxCounterexamples.squareOld
+            TurmiteLean.BoundingBoxCounterexamples.square TurmiteLean.BoundingBoxCounterexamples.square_terminates
+            TurmiteLean.BoundingBoxCounterexamples.squareComponent)
+          ports) =
+      TurmiteLean.BoundingBox.empty ∧
+    TurmiteLean.BoundingBoxReconstruction.curveBox TurmiteLean.BoundingBoxCounterexamples.squareOld
+        TurmiteLean.BoundingBoxCounterexamples.square TurmiteLean.BoundingBoxCounterexamples.square_terminates
+        (TurmiteLean.Reconstruction.newComponent TurmiteLean.BoundingBoxCounterexamples.squareOld
+          TurmiteLean.BoundingBoxCounterexamples.square TurmiteLean.BoundingBoxCounterexamples.squareNorth) ≠
+      TurmiteLean.BoundingBox.empty
+TurmiteLean.BoundingBoxCounterexamples.firstSeparated : TurmiteLean.GeometricExamples.separated.Port
+TurmiteLean.BoundingBoxCounterexamples.all_exchanged_cells_wrong : TurmiteLean.BoundingBox.hull
+    (TurmiteLean.BoundingBoxReconstruction.curveBox TurmiteLean.GeometricExamples.blank
+      TurmiteLean.GeometricExamples.separated ⋯
+      (TurmiteLean.Reconstruction.newComponent TurmiteLean.GeometricExamples.blank
+        TurmiteLean.GeometricExamples.separated TurmiteLean.BoundingBoxCounterexamples.firstSeparated))
+    (TurmiteLean.BoundingBox.ofCells TurmiteLean.GeometricExamples.separated.cells) ≠
+  TurmiteLean.BoundingBoxReconstruction.curveBox TurmiteLean.GeometricExamples.blank
+    TurmiteLean.GeometricExamples.separated ⋯
+    (TurmiteLean.Reconstruction.newComponent TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.separated
+      TurmiteLean.BoundingBoxCounterexamples.firstSeparated)
+TurmiteLean.BoundingBoxCounterexamples.same_cell_distinct_arcs : (TurmiteLean.GeometricExamples.single.switchConfiguration
+          TurmiteLean.GeometricExamples.sharedOld).arc
+      (TurmiteLean.GeometricExamples.single.global (TurmiteLean.GeometricExamples.origin TurmiteLean.Side.north)) ≠
+    (TurmiteLean.GeometricExamples.single.switchConfiguration TurmiteLean.GeometricExamples.sharedOld).arc
+      (TurmiteLean.GeometricExamples.single.global (TurmiteLean.GeometricExamples.origin TurmiteLean.Side.south)) ∧
+  (TurmiteLean.GeometricExamples.single.switchConfiguration TurmiteLean.GeometricExamples.sharedOld).arcCell
+        ((TurmiteLean.GeometricExamples.single.switchConfiguration TurmiteLean.GeometricExamples.sharedOld).arc
+          (TurmiteLean.GeometricExamples.single.global (TurmiteLean.GeometricExamples.origin TurmiteLean.Side.north))) =
+      (TurmiteLean.GeometricExamples.single.switchConfiguration TurmiteLean.GeometricExamples.sharedOld).arcCell
+        ((TurmiteLean.GeometricExamples.single.switchConfiguration TurmiteLean.GeometricExamples.sharedOld).arc
+          (TurmiteLean.GeometricExamples.single.global (TurmiteLean.GeometricExamples.origin TurmiteLean.Side.south))) ∧
+    (TurmiteLean.GeometricExamples.single.switchConfiguration TurmiteLean.GeometricExamples.sharedOld).curveComponent
+          (TurmiteLean.GeometricExamples.single.global (TurmiteLean.GeometricExamples.origin TurmiteLean.Side.north)) ≠
+        (TurmiteLean.GeometricExamples.single.switchConfiguration
+              TurmiteLean.GeometricExamples.sharedOld).curveComponent
+          (TurmiteLean.GeometricExamples.single.global (TurmiteLean.GeometricExamples.origin TurmiteLean.Side.south)) ∧
+      (TurmiteLean.GeometricExamples.single.switchConfiguration TurmiteLean.GeometricExamples.sharedOld).CurveSupport
+          (TurmiteLean.Reconstruction.newComponent TurmiteLean.GeometricExamples.sharedOld
+              TurmiteLean.GeometricExamples.single (TurmiteLean.GeometricExamples.origin TurmiteLean.Side.north)).val
+          (0, 0) ∧
+        (TurmiteLean.GeometricExamples.single.switchConfiguration TurmiteLean.GeometricExamples.sharedOld).CurveSupport
+          (TurmiteLean.Reconstruction.newComponent TurmiteLean.GeometricExamples.sharedOld
+              TurmiteLean.GeometricExamples.single (TurmiteLean.GeometricExamples.origin TurmiteLean.Side.south)).val
+          (0, 0)
+TurmiteLean.BoundingBoxCounterexamples.shared_boxes_distinct : TurmiteLean.BoundingBoxReconstruction.curveBox
+    TurmiteLean.GeometricExamples.sharedOld TurmiteLean.GeometricExamples.single
+    TurmiteLean.GeometricExamples.shared_terminates
+    (TurmiteLean.Reconstruction.newComponent TurmiteLean.GeometricExamples.sharedOld
+      TurmiteLean.GeometricExamples.single (TurmiteLean.GeometricExamples.origin TurmiteLean.Side.north)) ≠
+  TurmiteLean.BoundingBoxReconstruction.curveBox TurmiteLean.GeometricExamples.sharedOld
+    TurmiteLean.GeometricExamples.single TurmiteLean.GeometricExamples.shared_terminates
+    (TurmiteLean.Reconstruction.newComponent TurmiteLean.GeometricExamples.sharedOld
+      TurmiteLean.GeometricExamples.single (TurmiteLean.GeometricExamples.origin TurmiteLean.Side.south))
+TurmiteLean.BoundingBoxExamples.actualArcs : (T : TurmiteLean.Configuration) →
+  TurmiteLean.LatticeHalfEdge → Nat → List T.Arc
+TurmiteLean.BoundingBoxExamples.actualCells : TurmiteLean.Configuration →
+  TurmiteLean.LatticeHalfEdge → Nat → List TurmiteLean.Cell
+TurmiteLean.BoundingBoxExamples.actualArcs_exact : ∀ (T : TurmiteLean.Configuration) (r : TurmiteLean.LatticeHalfEdge)
+  (n : Nat),
+  0 < n →
+    T.curveGraph.power n r = r →
+      T.curveGraph.power n (TurmiteLean.cross r) = TurmiteLean.cross r →
+        ∀ (a : T.Arc), T.CurveArcs (T.curveComponent r) a ↔ a ∈ TurmiteLean.BoundingBoxExamples.actualArcs T r n
+TurmiteLean.BoundingBoxExamples.actualCells_exact : ∀ (T : TurmiteLean.Configuration) (r : TurmiteLean.LatticeHalfEdge)
+  (n : Nat),
+  0 < n →
+    T.curveGraph.power n r = r →
+      T.curveGraph.power n (TurmiteLean.cross r) = TurmiteLean.cross r →
+        ∀ (c : TurmiteLean.Cell),
+          T.CurveSupport (T.curveComponent r) c ↔ c ∈ TurmiteLean.BoundingBoxExamples.actualCells T r n
+TurmiteLean.BoundingBoxExamples.actual_box : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (termination : TurmiteLean.SegmentExtraction.Terminates T F) (p : F.Port) (n : Nat),
+  0 < n →
+    (F.switchConfiguration T).curveGraph.power n (F.global p) = F.global p →
+      (F.switchConfiguration T).curveGraph.power n (TurmiteLean.cross (F.global p)) = TurmiteLean.cross (F.global p) →
+        TurmiteLean.BoundingBoxReconstruction.curveBox T F termination (TurmiteLean.Reconstruction.newComponent T F p) =
+          TurmiteLean.BoundingBox.ofCells
+            (TurmiteLean.BoundingBoxExamples.actualCells (F.switchConfiguration T) (F.global p) n)
+TurmiteLean.BoundingBoxExamples.rect : (xmin xmax ymin ymax : Int) →
+  xmin ≤ xmax → ymin ≤ ymax → TurmiteLean.BoundingBox.OptionalBox
+TurmiteLean.BoundingBoxExamples.joinedBox : TurmiteLean.BoundingBox.OptionalBox
+TurmiteLean.BoundingBoxExamples.adjacentBox : TurmiteLean.BoundingBox.OptionalBox
+TurmiteLean.BoundingBoxExamples.around : Int → TurmiteLean.BoundingBox.OptionalBox
+TurmiteLean.BoundingBoxExamples.northBox : TurmiteLean.BoundingBox.OptionalBox
+TurmiteLean.BoundingBoxExamples.southBox : TurmiteLean.BoundingBox.OptionalBox
+TurmiteLean.BoundingBoxExamples.empty_boxes : ∀ (T : TurmiteLean.Configuration)
+  (c :
+    TurmiteLean.GeometricExamples.empty.AffectedComponents (TurmiteLean.GeometricExamples.empty.switchConfiguration T)),
+  TurmiteLean.BoundingBoxReconstruction.curveBox T TurmiteLean.GeometricExamples.empty ⋯ c =
+    TurmiteLean.BoundingBox.empty
+TurmiteLean.BoundingBoxExamples.blank_boxes : ∀ (F : TurmiteLean.ExchangedCells)
+  (expected : F.Port → TurmiteLean.BoundingBox.OptionalBox),
+  (∀ (i : Fin F.size) (s : Fin 4),
+      (F.switchConfiguration TurmiteLean.GeometricExamples.blank).curveGraph.power 24
+            (F.global (TurmiteLean.ReconstructionExamples.indexedPort F i s)) =
+          F.global (TurmiteLean.ReconstructionExamples.indexedPort F i s) ∧
+        (F.switchConfiguration TurmiteLean.GeometricExamples.blank).curveGraph.power 24
+            (TurmiteLean.cross (F.global (TurmiteLean.ReconstructionExamples.indexedPort F i s))) =
+          TurmiteLean.cross (F.global (TurmiteLean.ReconstructionExamples.indexedPort F i s))) →
+    (∀ (i : Fin F.size) (s : Fin 4),
+        TurmiteLean.BoundingBox.ofCells
+            (TurmiteLean.BoundingBoxExamples.actualCells (F.switchConfiguration TurmiteLean.GeometricExamples.blank)
+              (F.global (TurmiteLean.ReconstructionExamples.indexedPort F i s)) 24) =
+          expected (TurmiteLean.ReconstructionExamples.indexedPort F i s)) →
+      ∀ (p : F.Port),
+        TurmiteLean.BoundingBoxReconstruction.curveBox TurmiteLean.GeometricExamples.blank F ⋯
+            (TurmiteLean.Reconstruction.newComponent TurmiteLean.GeometricExamples.blank F p) =
+          expected p
+TurmiteLean.BoundingBoxExamples.single_boxes : ∀ (p : TurmiteLean.GeometricExamples.single.Port),
+  TurmiteLean.BoundingBoxReconstruction.curveBox TurmiteLean.GeometricExamples.blank
+      TurmiteLean.GeometricExamples.single ⋯
+      (TurmiteLean.Reconstruction.newComponent TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.single
+        p) =
+    TurmiteLean.BoundingBoxExamples.joinedBox
+TurmiteLean.BoundingBoxExamples.adjacent_boxes : ∀ (p : TurmiteLean.GeometricExamples.adjacent.Port),
+  TurmiteLean.BoundingBoxReconstruction.curveBox TurmiteLean.GeometricExamples.blank
+      TurmiteLean.GeometricExamples.adjacent ⋯
+      (TurmiteLean.Reconstruction.newComponent TurmiteLean.GeometricExamples.blank
+        TurmiteLean.GeometricExamples.adjacent p) =
+    TurmiteLean.BoundingBoxExamples.adjacentBox
+TurmiteLean.BoundingBoxExamples.separated_boxes : ∀ (p : TurmiteLean.GeometricExamples.separated.Port),
+  TurmiteLean.BoundingBoxReconstruction.curveBox TurmiteLean.GeometricExamples.blank
+      TurmiteLean.GeometricExamples.separated ⋯
+      (TurmiteLean.Reconstruction.newComponent TurmiteLean.GeometricExamples.blank
+        TurmiteLean.GeometricExamples.separated p) =
+    TurmiteLean.BoundingBoxExamples.around p.cell.val.fst
+TurmiteLean.BoundingBoxExamples.clusterBox : TurmiteLean.GeometricExamples.clusters.Port →
+  TurmiteLean.BoundingBox.OptionalBox
+TurmiteLean.BoundingBoxExamples.cluster_boxes : ∀ (p : TurmiteLean.GeometricExamples.clusters.Port),
+  TurmiteLean.BoundingBoxReconstruction.curveBox TurmiteLean.GeometricExamples.blank
+      TurmiteLean.GeometricExamples.clusters ⋯
+      (TurmiteLean.Reconstruction.newComponent TurmiteLean.GeometricExamples.blank
+        TurmiteLean.GeometricExamples.clusters p) =
+    TurmiteLean.BoundingBoxExamples.clusterBox p
+TurmiteLean.BoundingBoxExamples.sharedBox : TurmiteLean.Side → TurmiteLean.BoundingBox.OptionalBox
+TurmiteLean.BoundingBoxExamples.shared_boxes : ∀ (p : TurmiteLean.GeometricExamples.single.Port),
+  TurmiteLean.BoundingBoxReconstruction.curveBox TurmiteLean.GeometricExamples.sharedOld
+      TurmiteLean.GeometricExamples.single TurmiteLean.GeometricExamples.shared_terminates
+      (TurmiteLean.Reconstruction.newComponent TurmiteLean.GeometricExamples.sharedOld
+        TurmiteLean.GeometricExamples.single p) =
+    TurmiteLean.BoundingBoxExamples.sharedBox p.side
+TurmiteLean.BoundingBoxExamples.skeleton_example_box : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (termination : TurmiteLean.SegmentExtraction.Terminates T F) (p : F.Port)
+  (ports : List F.Port),
+  (∀ (q : F.Port), q ∈ ports) →
+    TurmiteLean.BoundingBoxReconstruction.reconstructedBox T F termination
+        ((TurmiteLean.GeometricSkeleton.graph T F termination).component p) ports =
+      TurmiteLean.BoundingBoxReconstruction.curveBox T F termination (TurmiteLean.Reconstruction.newComponent T F p)
+TurmiteLean.BoundingBoxExamples.empty_skeleton_boxes : ∀ (T : TurmiteLean.Configuration)
+  (C : (TurmiteLean.GeometricSkeleton.graph T TurmiteLean.GeometricExamples.empty ⋯).Component),
+  TurmiteLean.BoundingBoxReconstruction.skeletonBox T TurmiteLean.GeometricExamples.empty ⋯ C =
+    TurmiteLean.BoundingBox.empty
+TurmiteLean.BoundingBoxExamples.single_skeleton_boxes : ∀
+  (C :
+    (TurmiteLean.GeometricSkeleton.graph TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.single
+        ⋯).Component),
+  TurmiteLean.BoundingBoxReconstruction.skeletonBox TurmiteLean.GeometricExamples.blank
+      TurmiteLean.GeometricExamples.single ⋯ C =
+    TurmiteLean.BoundingBoxExamples.joinedBox
+TurmiteLean.BoundingBoxExamples.adjacent_skeleton_boxes : ∀
+  (C :
+    (TurmiteLean.GeometricSkeleton.graph TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.adjacent
+        ⋯).Component),
+  TurmiteLean.BoundingBoxReconstruction.skeletonBox TurmiteLean.GeometricExamples.blank
+      TurmiteLean.GeometricExamples.adjacent ⋯ C =
+    TurmiteLean.BoundingBoxExamples.adjacentBox
+TurmiteLean.BoundingBoxExamples.separated_skeleton_boxes : ∀ (p : TurmiteLean.GeometricExamples.separated.Port),
+  TurmiteLean.BoundingBoxReconstruction.skeletonBox TurmiteLean.GeometricExamples.blank
+      TurmiteLean.GeometricExamples.separated ⋯
+      ((TurmiteLean.GeometricSkeleton.graph TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.separated
+            ⋯).component
+        p) =
+    TurmiteLean.BoundingBoxExamples.around p.cell.val.fst
+TurmiteLean.BoundingBoxExamples.cluster_skeleton_boxes : ∀ (p : TurmiteLean.GeometricExamples.clusters.Port),
+  TurmiteLean.BoundingBoxReconstruction.skeletonBox TurmiteLean.GeometricExamples.blank
+      TurmiteLean.GeometricExamples.clusters ⋯
+      ((TurmiteLean.GeometricSkeleton.graph TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.clusters
+            ⋯).component
+        p) =
+    TurmiteLean.BoundingBoxExamples.clusterBox p
+TurmiteLean.BoundingBoxExamples.shared_skeleton_boxes : ∀ (p : TurmiteLean.GeometricExamples.single.Port),
+  TurmiteLean.BoundingBoxReconstruction.skeletonBox TurmiteLean.GeometricExamples.sharedOld
+      TurmiteLean.GeometricExamples.single TurmiteLean.GeometricExamples.shared_terminates
+      ((TurmiteLean.GeometricSkeleton.graph TurmiteLean.GeometricExamples.sharedOld TurmiteLean.GeometricExamples.single
+            TurmiteLean.GeometricExamples.shared_terminates).component
+        p) =
+    TurmiteLean.BoundingBoxExamples.sharedBox p.side
+TurmiteLean.BoundingBoxExamples.all_affected_boxes : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (termination : TurmiteLean.SegmentExtraction.Terminates T F)
+  (expected : F.Port → TurmiteLean.BoundingBox.OptionalBox),
+  (∀ (p : F.Port),
+      TurmiteLean.BoundingBoxReconstruction.curveBox T F termination (TurmiteLean.Reconstruction.newComponent T F p) =
+        expected p) →
+    ∀ (c : F.AffectedComponents (F.switchConfiguration T)),
+      ∃ p,
+        TurmiteLean.Reconstruction.newComponent T F p = c ∧
+          TurmiteLean.BoundingBoxReconstruction.curveBox T F termination c = expected p
+TurmiteLean.BoundingBoxReconstruction.curveBox : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    TurmiteLean.SegmentExtraction.Terminates T F →
+      F.AffectedComponents (F.switchConfiguration T) → TurmiteLean.BoundingBox.OptionalBox
+TurmiteLean.BoundingBoxReconstruction.curveBox_exact : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (termination : TurmiteLean.SegmentExtraction.Terminates T F)
+  (c : F.AffectedComponents (F.switchConfiguration T)),
+  TurmiteLean.BoundingBox.Exact ((F.switchConfiguration T).CurveSupport c.val)
+    (TurmiteLean.BoundingBoxReconstruction.curveBox T F termination c)
+TurmiteLean.BoundingBoxReconstruction.segmentContribution : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (termination : TurmiteLean.SegmentExtraction.Terminates T F) →
+      (TurmiteLean.GeometricSkeleton.graph T F termination).Component → F.Port → TurmiteLean.BoundingBox.OptionalBox
+TurmiteLean.BoundingBoxReconstruction.exchangedContribution : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (termination : TurmiteLean.SegmentExtraction.Terminates T F) →
+      (TurmiteLean.GeometricSkeleton.graph T F termination).Component → F.Port → TurmiteLean.BoundingBox.OptionalBox
+TurmiteLean.BoundingBoxReconstruction.reconstructedBox : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (termination : TurmiteLean.SegmentExtraction.Terminates T F) →
+      (TurmiteLean.GeometricSkeleton.graph T F termination).Component →
+        List F.Port → TurmiteLean.BoundingBox.OptionalBox
+@TurmiteLean.BoundingBoxReconstruction.exact_restrict : ∀ {P : TurmiteLean.Cell → Prop}
+  {b : TurmiteLean.BoundingBox.OptionalBox},
+  TurmiteLean.BoundingBox.Exact P b →
+    ∀ (hit : Prop) [inst : Decidable hit],
+      TurmiteLean.BoundingBox.Exact (fun c => hit ∧ P c) (if hit then b else TurmiteLean.BoundingBox.empty)
+TurmiteLean.BoundingBoxReconstruction.exact_point : ∀ (x : TurmiteLean.Cell),
+  TurmiteLean.BoundingBox.Exact (fun c => x = c) (TurmiteLean.BoundingBox.point x)
+TurmiteLean.BoundingBoxReconstruction.reconstructedBox_exact : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (termination : TurmiteLean.SegmentExtraction.Terminates T F)
+  (C : (TurmiteLean.GeometricSkeleton.graph T F termination).Component) (ports : List F.Port),
+  (∀ (p : F.Port), p ∈ ports) →
+    TurmiteLean.BoundingBox.Exact
+      ((F.switchConfiguration T).CurveSupport
+        ((TurmiteLean.Reconstruction.reconstructionBijection T F termination).toFun C).val)
+      (TurmiteLean.BoundingBoxReconstruction.reconstructedBox T F termination C ports)
+TurmiteLean.BoundingBoxReconstruction.bounding_box_reconstruction_on : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (termination : TurmiteLean.SegmentExtraction.Terminates T F)
+  (C : (TurmiteLean.GeometricSkeleton.graph T F termination).Component) (ports : List F.Port),
+  (∀ (p : F.Port), p ∈ ports) →
+    TurmiteLean.BoundingBoxReconstruction.curveBox T F termination
+        ((TurmiteLean.Reconstruction.reconstructionBijection T F termination).toFun C) =
+      TurmiteLean.BoundingBoxReconstruction.reconstructedBox T F termination C ports
+TurmiteLean.BoundingBoxReconstruction.ports : (F : TurmiteLean.ExchangedCells) → List F.Port
+TurmiteLean.BoundingBoxReconstruction.ports_cover : ∀ (F : TurmiteLean.ExchangedCells) (p : F.Port),
+  p ∈ TurmiteLean.BoundingBoxReconstruction.ports F
+TurmiteLean.BoundingBoxReconstruction.segmentEdges : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (termination : TurmiteLean.SegmentExtraction.Terminates T F) →
+      List (TurmiteLean.SegmentExtraction.matching T F termination).Edge
+TurmiteLean.BoundingBoxReconstruction.repairingEdges : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) → List (TurmiteLean.GeometricSkeleton.repairingMatching T F).Edge
+TurmiteLean.BoundingBoxReconstruction.segmentEdges_cover : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (termination : TurmiteLean.SegmentExtraction.Terminates T F)
+  (e : (TurmiteLean.SegmentExtraction.matching T F termination).Edge),
+  e ∈ TurmiteLean.BoundingBoxReconstruction.segmentEdges T F termination
+TurmiteLean.BoundingBoxReconstruction.repairingEdges_cover : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (e : (TurmiteLean.GeometricSkeleton.repairingMatching T F).Edge),
+  e ∈ TurmiteLean.BoundingBoxReconstruction.repairingEdges T F
+TurmiteLean.BoundingBoxReconstruction.segmentEdgeContribution : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (termination : TurmiteLean.SegmentExtraction.Terminates T F) →
+      (TurmiteLean.GeometricSkeleton.graph T F termination).Component →
+        (TurmiteLean.SegmentExtraction.matching T F termination).Edge → TurmiteLean.BoundingBox.OptionalBox
+TurmiteLean.BoundingBoxReconstruction.repairingEdgeContribution : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (termination : TurmiteLean.SegmentExtraction.Terminates T F) →
+      (TurmiteLean.GeometricSkeleton.graph T F termination).Component →
+        (TurmiteLean.GeometricSkeleton.repairingMatching T F).Edge → TurmiteLean.BoundingBox.OptionalBox
+TurmiteLean.BoundingBoxReconstruction.skeletonBox : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (termination : TurmiteLean.SegmentExtraction.Terminates T F) →
+      (TurmiteLean.GeometricSkeleton.graph T F termination).Component → TurmiteLean.BoundingBox.OptionalBox
+TurmiteLean.BoundingBoxReconstruction.skeletonBox_exact : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (termination : TurmiteLean.SegmentExtraction.Terminates T F)
+  (C : (TurmiteLean.GeometricSkeleton.graph T F termination).Component),
+  TurmiteLean.BoundingBox.Exact
+    ((F.switchConfiguration T).CurveSupport
+      ((TurmiteLean.Reconstruction.reconstructionBijection T F termination).toFun C).val)
+    (TurmiteLean.BoundingBoxReconstruction.skeletonBox T F termination C)
+TurmiteLean.BoundingBoxReconstruction.bounding_box_reconstruction : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (termination : TurmiteLean.SegmentExtraction.Terminates T F)
+  (C : (TurmiteLean.GeometricSkeleton.graph T F termination).Component),
+  TurmiteLean.BoundingBoxReconstruction.curveBox T F termination
+      ((TurmiteLean.Reconstruction.reconstructionBijection T F termination).toFun C) =
+    TurmiteLean.BoundingBoxReconstruction.skeletonBox T F termination C
+TurmiteLean.BoundingBoxReconstruction.edge_port_boxes : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (termination : TurmiteLean.SegmentExtraction.Terminates T F)
+  (C : (TurmiteLean.GeometricSkeleton.graph T F termination).Component) (ps : List F.Port),
+  (∀ (p : F.Port), p ∈ ps) →
+    TurmiteLean.BoundingBoxReconstruction.skeletonBox T F termination C =
+      TurmiteLean.BoundingBoxReconstruction.reconstructedBox T F termination C ps
+TurmiteLean.BoundingBoxReconstruction.component_extrema_reconstruction : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (termination : TurmiteLean.SegmentExtraction.Terminates T F)
+  (C : (TurmiteLean.GeometricSkeleton.graph T F termination).Component),
+  TurmiteLean.BoundingBox.extrema
+      (TurmiteLean.BoundingBoxReconstruction.curveBox T F termination
+        ((TurmiteLean.Reconstruction.reconstructionBijection T F termination).toFun C)) =
+    TurmiteLean.BoundingBox.extrema (TurmiteLean.BoundingBoxReconstruction.skeletonBox T F termination C)
+TurmiteLean.BoundingBoxReconstruction.extrema_reconstruction : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (termination : TurmiteLean.SegmentExtraction.Terminates T F)
+  (C : (TurmiteLean.GeometricSkeleton.graph T F termination).Component) (ports : List F.Port),
+  (∀ (p : F.Port), p ∈ ports) →
+    TurmiteLean.BoundingBox.extrema
+        (TurmiteLean.BoundingBoxReconstruction.curveBox T F termination
+          ((TurmiteLean.Reconstruction.reconstructionBijection T F termination).toFun C)) =
+      TurmiteLean.BoundingBox.extrema (TurmiteLean.BoundingBoxReconstruction.reconstructedBox T F termination C ports)
+TurmiteLean.BoundingBoxReconstruction.enumeration_independent : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (termination : TurmiteLean.SegmentExtraction.Terminates T F)
+  (C : (TurmiteLean.GeometricSkeleton.graph T F termination).Component) (as bs : List F.Port),
+  (∀ (p : F.Port), p ∈ as) →
+    (∀ (p : F.Port), p ∈ bs) →
+      TurmiteLean.BoundingBoxReconstruction.reconstructedBox T F termination C as =
+        TurmiteLean.BoundingBoxReconstruction.reconstructedBox T F termination C bs
+TurmiteLean.BoundingBoxReconstruction.switch_enumeration_independent : ∀ (T : TurmiteLean.Configuration)
+  (F H : TurmiteLean.ExchangedCells),
+  (∀ (c : TurmiteLean.Cell), F.Contains c ↔ H.Contains c) → F.switchConfiguration T = H.switchConfiguration T
+TurmiteLean.BoundingBoxReconstruction.termination_enumeration : ∀ (T : TurmiteLean.Configuration)
+  (F H : TurmiteLean.ExchangedCells),
+  (∀ (c : TurmiteLean.Cell), F.Contains c ↔ H.Contains c) →
+    (TurmiteLean.SegmentExtraction.Terminates T F ↔ TurmiteLean.SegmentExtraction.Terminates T H)
+TurmiteLean.BoundingBoxReconstruction.exchanged_enumeration_boxes : ∀ (T : TurmiteLean.Configuration)
+  (F H : TurmiteLean.ExchangedCells),
+  (∀ (c : TurmiteLean.Cell), F.Contains c ↔ H.Contains c) →
+    ∀ (r : TurmiteLean.LatticeHalfEdge) (a b : TurmiteLean.BoundingBox.OptionalBox),
+      TurmiteLean.BoundingBox.Exact
+          ((F.switchConfiguration T).CurveSupport ((F.switchConfiguration T).curveComponent r)) a →
+        TurmiteLean.BoundingBox.Exact
+            ((H.switchConfiguration T).CurveSupport ((H.switchConfiguration T).curveComponent r)) b →
+          a = b
+TurmiteLean.BoundingBoxReconstruction.curveBox_exchange_enumeration : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (termination : TurmiteLean.SegmentExtraction.Terminates T F)
+  (H : TurmiteLean.ExchangedCells),
+  (∀ (c : TurmiteLean.Cell), F.Contains c ↔ H.Contains c) →
+    ∀ (hH : TurmiteLean.SegmentExtraction.Terminates T H) (p : F.Port) (q : H.Port),
+      F.global p = H.global q →
+        TurmiteLean.BoundingBoxReconstruction.curveBox T F termination (TurmiteLean.Reconstruction.newComponent T F p) =
+          TurmiteLean.BoundingBoxReconstruction.curveBox T H hH (TurmiteLean.Reconstruction.newComponent T H q)
+TurmiteLean.ComponentCardinality.count : (A : Type u_1) → TurmiteLean.FinitePorts A → Nat
+TurmiteLean.ComponentCardinality.count_spec : ∀ (A : Type u_1) (finite : TurmiteLean.FinitePorts A),
+  TurmiteLean.HasCardinality A (TurmiteLean.ComponentCardinality.count A finite)
+@TurmiteLean.ComponentCardinality.count_eq : ∀ {A : Type u_1} (finite : TurmiteLean.FinitePorts A) {n : Nat},
+  TurmiteLean.HasCardinality A n → TurmiteLean.ComponentCardinality.count A finite = n
+@TurmiteLean.ComponentCardinality.finite_image : ∀ {A : Type u_1} {B : Type u_2},
+  TurmiteLean.FinitePorts A → ∀ (f : A → B), (∀ (b : B), ∃ a, f a = b) → TurmiteLean.FinitePorts B
+@TurmiteLean.ComponentCardinality.finite_injection : ∀ {A : Type u_1} {B : Type u_2},
+  TurmiteLean.FinitePorts B → ∀ (f : A → B), (∀ (a b : A), f a = f b → a = b) → TurmiteLean.FinitePorts A
+@TurmiteLean.ComponentCardinality.finite_subtype : ∀ {A : Type u_1},
+  TurmiteLean.FinitePorts A → ∀ (P : A → Prop), TurmiteLean.FinitePorts { a // P a }
+@TurmiteLean.ComponentCardinality.restrict : {A : Type u_1} →
+  {B : Type u_2} →
+    (e : TurmiteLean.Bijection A B) →
+      (P : A → Prop) →
+        (Q : B → Prop) → (∀ (a : A), P a ↔ Q (e.toFun a)) → TurmiteLean.Bijection { a // P a } { b // Q b }
+@TurmiteLean.ComponentCardinality.sumBijection : {A : Type u_1} →
+  {B : Type u_2} →
+    {C : Type u_3} →
+      {D : Type u_4} → TurmiteLean.Bijection A C → TurmiteLean.Bijection B D → TurmiteLean.Bijection (A ⊕ B) (C ⊕ D)
+TurmiteLean.ComponentCardinality.finSum : (m n : Nat) → TurmiteLean.Bijection (Fin m ⊕ Fin n) (Fin (m + n))
+@TurmiteLean.ComponentCardinality.sum_cardinality : ∀ {A : Type u_1} {B : Type u_2} {m n : Nat},
+  TurmiteLean.HasCardinality A m → TurmiteLean.HasCardinality B n → TurmiteLean.HasCardinality (A ⊕ B) (m + n)
+@TurmiteLean.ComponentCardinality.count_bijection : ∀ {A : Type u_1} {B : Type u_2} (a : TurmiteLean.FinitePorts A)
+  (b : TurmiteLean.FinitePorts B) (e : TurmiteLean.Bijection A B),
+  TurmiteLean.ComponentCardinality.count A a = TurmiteLean.ComponentCardinality.count B b
+@TurmiteLean.ComponentCardinality.finite_components : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P),
+  TurmiteLean.FinitePorts P → TurmiteLean.FinitePorts G.Component
+TurmiteLean.ComponentCardinality.affectedCount : TurmiteLean.Configuration → TurmiteLean.ExchangedCells → Nat
+TurmiteLean.ComponentCardinality.affectedCount_spec : ∀ (U : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells),
+  TurmiteLean.HasCardinality (F.AffectedComponents U) (TurmiteLean.ComponentCardinality.affectedCount U F)
+TurmiteLean.ComponentCardinality.affectedCount_eq : ∀ (U : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  {n : Nat},
+  TurmiteLean.HasCardinality (F.AffectedComponents U) n → TurmiteLean.ComponentCardinality.affectedCount U F = n
+@TurmiteLean.ComponentCardinality.quotientBijection : {A : Type u_1} →
+  {B : Type u_2} →
+    (e : TurmiteLean.Bijection A B) →
+      (s : Setoid A) →
+        (t : Setoid B) →
+          (∀ (a b : A), Setoid.r a b ↔ Setoid.r (e.toFun a) (e.toFun b)) →
+            TurmiteLean.Bijection (Quotient s) (Quotient t)
+TurmiteLean.Examples.finite_fin : ∀ (n : Nat), TurmiteLean.FinitePorts (Fin n)
+TurmiteLean.Examples.sharedMatching : TurmiteLean.PerfectMatching (Fin 2)
+TurmiteLean.Examples.shared : TurmiteLean.AlternatingGraph (Fin 2)
+TurmiteLean.Examples.shared_edge_test : TurmiteLean.Examples.shared.edgeAt 0 TurmiteLean.EdgeTag.segment ≠
+    TurmiteLean.Examples.shared.edgeAt 0 TurmiteLean.EdgeTag.repairing ∧
+  (∀ (p q : Fin 2), TurmiteLean.Examples.shared.Connected p q) ∧
+    ∀ (p q : Fin 2), TurmiteLean.Examples.shared.Orbit p q ↔ p = q
+TurmiteLean.Examples.fourS : TurmiteLean.PerfectMatching (Fin 4)
+TurmiteLean.Examples.fourR : TurmiteLean.PerfectMatching (Fin 4)
+TurmiteLean.Examples.four : TurmiteLean.AlternatingGraph (Fin 4)
+TurmiteLean.Examples.four_orbit_partition : ∀ (p q : Fin 4), TurmiteLean.Examples.four.Orbit p q ↔ ↑p % 2 = ↑q % 2
+TurmiteLean.Examples.four_cycle_test : (∀ (p q : Fin 4), TurmiteLean.Examples.four.Connected p q) ∧
+  (∀ (p : Fin 4), TurmiteLean.Examples.four.power 2 p = p ∧ TurmiteLean.Examples.four.Q p ≠ p) ∧
+    TurmiteLean.Examples.four.orbitClass 0 ≠ TurmiteLean.Examples.four.orbitClass 1
+TurmiteLean.Examples.sixS : TurmiteLean.PerfectMatching (Fin 6)
+TurmiteLean.Examples.sixR : TurmiteLean.PerfectMatching (Fin 6)
+TurmiteLean.Examples.six : TurmiteLean.AlternatingGraph (Fin 6)
+TurmiteLean.Examples.six_orbit_partition : ∀ (p q : Fin 6), TurmiteLean.Examples.six.Orbit p q ↔ ↑p % 2 = ↑q % 2
+TurmiteLean.Examples.six_cycle_test : (∀ (p q : Fin 6), TurmiteLean.Examples.six.Connected p q) ∧
+  (∀ (p : Fin 6),
+      TurmiteLean.Examples.six.power 3 p = p ∧
+        TurmiteLean.Examples.six.Q p ≠ p ∧ TurmiteLean.Examples.six.power 2 p ≠ p) ∧
+    TurmiteLean.Examples.six.orbitClass 0 ≠ TurmiteLean.Examples.six.orbitClass 1
+TurmiteLean.Examples.disconnectedR : TurmiteLean.PerfectMatching (Fin 6)
+TurmiteLean.Examples.disconnected : TurmiteLean.AlternatingGraph (Fin 6)
+TurmiteLean.Examples.disconnectedOrbitLabel : Fin 6 → Fin 4
+TurmiteLean.Examples.disconnectedComponentLabel : Fin 6 → Fin 2
+TurmiteLean.Examples.disconnected_orbit_partition : ∀ (p q : Fin 6),
+  TurmiteLean.Examples.disconnected.Orbit p q ↔
+    TurmiteLean.Examples.disconnectedOrbitLabel p = TurmiteLean.Examples.disconnectedOrbitLabel q
+TurmiteLean.Examples.disconnected_component_partition : ∀ (p q : Fin 6),
+  TurmiteLean.Examples.disconnected.Connected p q ↔
+    TurmiteLean.Examples.disconnectedComponentLabel p = TurmiteLean.Examples.disconnectedComponentLabel q
+TurmiteLean.Examples.disconnected_test : ¬TurmiteLean.Examples.disconnected.Connected 0 2 ∧
+  TurmiteLean.Examples.disconnected.Connected 2 5 ∧
+    (∀ (q : Fin 6), TurmiteLean.Examples.disconnected.Connected 0 q ↔ q = 0 ∨ q = 1) ∧
+      ∀ (q : Fin 6), TurmiteLean.Examples.disconnected.Connected 2 q ↔ 2 ≤ ↑q
+@TurmiteLean.Examples.quotientClassification : {n : Nat} →
+  {P : Type u_1} →
+    (s : Setoid P) →
+      (label : P → Fin n) →
+        (representative : Fin n → P) →
+          (∀ (p q : P), Setoid.r p q ↔ label p = label q) →
+            (∀ (i : Fin n), label (representative i) = i) → TurmiteLean.Bijection (Quotient s) (Fin n)
+TurmiteLean.Examples.disconnectedComponentBijection : TurmiteLean.Bijection TurmiteLean.Examples.disconnected.Component
+  (Fin 2)
+TurmiteLean.Examples.disconnectedOrbitBijection : TurmiteLean.Bijection TurmiteLean.Examples.disconnected.OrbitClass
+  (Fin 4)
+TurmiteLean.Examples.sharedComponentBijection : TurmiteLean.Bijection TurmiteLean.Examples.shared.Component (Fin 1)
+TurmiteLean.Examples.sharedOrbitBijection : TurmiteLean.Bijection TurmiteLean.Examples.shared.OrbitClass (Fin 2)
+@TurmiteLean.Examples.parityLabel : {n : Nat} → Fin n → Fin 2
+TurmiteLean.Examples.fourComponentBijection : TurmiteLean.Bijection TurmiteLean.Examples.four.Component (Fin 1)
+TurmiteLean.Examples.fourOrbitBijection : TurmiteLean.Bijection TurmiteLean.Examples.four.OrbitClass (Fin 2)
+TurmiteLean.Examples.sixComponentBijection : TurmiteLean.Bijection TurmiteLean.Examples.six.Component (Fin 1)
+TurmiteLean.Examples.sixOrbitBijection : TurmiteLean.Bijection TurmiteLean.Examples.six.OrbitClass (Fin 2)
+TurmiteLean.Examples.finite_cycle_examples : Nonempty (TurmiteLean.Examples.shared.AlternatingCycle 0) ∧
+  Nonempty (TurmiteLean.Examples.four.AlternatingCycle 0) ∧
+    Nonempty (TurmiteLean.Examples.six.AlternatingCycle 0) ∧
+      Nonempty (TurmiteLean.Examples.disconnected.AlternatingCycle 2)
+TurmiteLean.Configuration.Arc : TurmiteLean.Configuration → Type
+TurmiteLean.Configuration.arc : (T : TurmiteLean.Configuration) → TurmiteLean.LatticeHalfEdge → T.Arc
+TurmiteLean.Configuration.arcCell : (T : TurmiteLean.Configuration) → T.Arc → TurmiteLean.Cell
+TurmiteLean.Configuration.arcCurve : (T : TurmiteLean.Configuration) → T.Arc → T.CurveComponent
+TurmiteLean.Configuration.arcCell_arc : ∀ (T : TurmiteLean.Configuration) (r : TurmiteLean.LatticeHalfEdge),
+  T.arcCell (T.arc r) = r.cell
+TurmiteLean.Configuration.arcCurve_arc : ∀ (T : TurmiteLean.Configuration) (r : TurmiteLean.LatticeHalfEdge),
+  T.arcCurve (T.arc r) = T.curveComponent r
+TurmiteLean.Configuration.arc_eq_iff : ∀ (T : TurmiteLean.Configuration) (r s : TurmiteLean.LatticeHalfEdge),
+  T.arc r = T.arc s ↔ r = s ∨ T.internal r = s
+TurmiteLean.Configuration.CurveArcs : (T : TurmiteLean.Configuration) → T.CurveComponent → T.Arc → Prop
+TurmiteLean.Configuration.CurveSupport : (T : TurmiteLean.Configuration) → T.CurveComponent → TurmiteLean.Cell → Prop
+TurmiteLean.Configuration.curveSupport_halfedge : ∀ (T : TurmiteLean.Configuration) (c : T.CurveComponent)
+  (x : TurmiteLean.Cell), T.CurveSupport c x ↔ ∃ r, T.curveComponent r = c ∧ r.cell = x
+TurmiteLean.ExchangedArcGeometry.exchangedArc : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (TurmiteLean.GeometricSkeleton.repairingMatching T F).Edge → (F.switchConfiguration T).Arc
+TurmiteLean.ExchangedArcGeometry.exchangedClass : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (termination : TurmiteLean.SegmentExtraction.Terminates T F) →
+      (TurmiteLean.GeometricSkeleton.repairingMatching T F).Edge →
+        (TurmiteLean.GeometricSkeleton.graph T F termination).Component
+TurmiteLean.ExchangedArcGeometry.exchangedArc_edge : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (p : F.Port),
+  TurmiteLean.ExchangedArcGeometry.exchangedArc T F ((TurmiteLean.GeometricSkeleton.repairingMatching T F).edge p) =
+    (F.switchConfiguration T).arc (F.global p)
+TurmiteLean.ExchangedArcGeometry.exchangedClass_edge : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (termination : TurmiteLean.SegmentExtraction.Terminates T F) (p : F.Port),
+  TurmiteLean.ExchangedArcGeometry.exchangedClass T F termination
+      ((TurmiteLean.GeometricSkeleton.repairingMatching T F).edge p) =
+    (TurmiteLean.GeometricSkeleton.graph T F termination).component p
+TurmiteLean.ExchangedArcGeometry.exchangedArc_cell : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (p : F.Port),
+  (F.switchConfiguration T).arcCell
+      (TurmiteLean.ExchangedArcGeometry.exchangedArc T F
+        ((TurmiteLean.GeometricSkeleton.repairingMatching T F).edge p)) =
+    p.cell.val
+TurmiteLean.ExchangedArcGeometry.exchangedArc_injective : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) {a b : (TurmiteLean.GeometricSkeleton.repairingMatching T F).Edge},
+  TurmiteLean.ExchangedArcGeometry.exchangedArc T F a = TurmiteLean.ExchangedArcGeometry.exchangedArc T F b → a = b
+TurmiteLean.ExchangedArcGeometry.exchangedArc_image : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (a : (F.switchConfiguration T).Arc),
+  F.Contains ((F.switchConfiguration T).arcCell a) ↔ ∃ e, TurmiteLean.ExchangedArcGeometry.exchangedArc T F e = a
+TurmiteLean.ExchangedArcGeometry.exchangedArc_reconstruction : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (termination : TurmiteLean.SegmentExtraction.Terminates T F)
+  (e : (TurmiteLean.GeometricSkeleton.repairingMatching T F).Edge),
+  (F.switchConfiguration T).arcCurve (TurmiteLean.ExchangedArcGeometry.exchangedArc T F e) =
+    ((TurmiteLean.Reconstruction.reconstructionBijection T F termination).toFun
+        (TurmiteLean.ExchangedArcGeometry.exchangedClass T F termination e)).val
+TurmiteLean.ExchangedArcGeometry.exchanged_arc_unique_component : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (termination : TurmiteLean.SegmentExtraction.Terminates T F)
+  (a : (F.switchConfiguration T).Arc),
+  F.Contains ((F.switchConfiguration T).arcCell a) →
+    ∃ C,
+      (F.switchConfiguration T).CurveArcs
+          ((TurmiteLean.Reconstruction.reconstructionBijection T F termination).toFun C).val a ∧
+        ∀ (D : (TurmiteLean.GeometricSkeleton.graph T F termination).Component),
+          (F.switchConfiguration T).CurveArcs
+              ((TurmiteLean.Reconstruction.reconstructionBijection T F termination).toFun D).val a →
+            D = C
+TurmiteLean.ExchangedCells : Type
+TurmiteLean.ExchangedCells.Contains : TurmiteLean.ExchangedCells → TurmiteLean.Cell → Prop
+TurmiteLean.ExchangedCells.size : TurmiteLean.ExchangedCells → Nat
+TurmiteLean.ExchangedCells.CellIn : TurmiteLean.ExchangedCells → Type
+TurmiteLean.ExchangedCells.Port : TurmiteLean.ExchangedCells → Type
+TurmiteLean.ExchangedCells.global : (F : TurmiteLean.ExchangedCells) → F.Port → TurmiteLean.LatticeHalfEdge
+TurmiteLean.ExchangedCells.global_injective : ∀ (F : TurmiteLean.ExchangedCells) {p q : F.Port},
+  F.global p = F.global q → p = q
+TurmiteLean.ExchangedCells.cellEnumeration : (F : TurmiteLean.ExchangedCells) →
+  TurmiteLean.Bijection (Fin F.size) F.CellIn
+TurmiteLean.ExchangedCells.portProduct : (F : TurmiteLean.ExchangedCells) →
+  TurmiteLean.Bijection F.Port (F.CellIn × TurmiteLean.Side)
+TurmiteLean.ExchangedCells.cell_cardinality : ∀ (F : TurmiteLean.ExchangedCells),
+  TurmiteLean.HasCardinality F.CellIn F.size
+TurmiteLean.ExchangedCells.port_cardinality : ∀ (F : TurmiteLean.ExchangedCells),
+  TurmiteLean.HasCardinality F.Port (4 * F.size)
+TurmiteLean.ExchangedCells.finite_ports : ∀ (F : TurmiteLean.ExchangedCells), TurmiteLean.FinitePorts F.Port
+TurmiteLean.ExchangedCells.switchConfiguration : TurmiteLean.ExchangedCells →
+  TurmiteLean.Configuration → TurmiteLean.Configuration
+TurmiteLean.ExchangedCells.unchanged_off_set : ∀ (F : TurmiteLean.ExchangedCells) (T : TurmiteLean.Configuration)
+  (c : TurmiteLean.Cell), ¬F.Contains c → F.switchConfiguration T c = T c
+TurmiteLean.ExchangedCells.switched_on_set : ∀ (F : TurmiteLean.ExchangedCells) (T : TurmiteLean.Configuration)
+  (c : TurmiteLean.Cell), F.Contains c → F.switchConfiguration T c = (T c).switch
+TurmiteLean.ExchangedCells.switchConfiguration_involutive : ∀ (F : TurmiteLean.ExchangedCells)
+  (T : TurmiteLean.Configuration), F.switchConfiguration (F.switchConfiguration T) = T
+TurmiteLean.ExchangedCells.Affected : TurmiteLean.ExchangedCells →
+  (T : TurmiteLean.Configuration) → T.CurveComponent → Prop
+TurmiteLean.ExchangedCells.AffectedComponents : TurmiteLean.ExchangedCells → TurmiteLean.Configuration → Type
+TurmiteLean.ExchangedCells.Unaffected : TurmiteLean.ExchangedCells →
+  (T : TurmiteLean.Configuration) → T.CurveComponent → Prop
+TurmiteLean.ExchangedCells.affected_iff_meets : ∀ (F : TurmiteLean.ExchangedCells) (T : TurmiteLean.Configuration)
+  (c : T.CurveComponent), F.Affected T c ↔ ∃ h, F.Contains h.cell ∧ T.curveComponent h = c
+@TurmiteLean.Bijection.symm : {A : Sort u_1} → {B : Sort u_2} → TurmiteLean.Bijection A B → TurmiteLean.Bijection B A
+@TurmiteLean.Bijection.trans : {A : Sort u_1} →
+  {B : Sort u_2} → {C : Sort u_3} → TurmiteLean.Bijection A B → TurmiteLean.Bijection B C → TurmiteLean.Bijection A C
+@TurmiteLean.Bijection.prod : {A : Type u_1} →
+  {B : Type u_2} →
+    {C : Type u_3} →
+      {D : Type u_4} → TurmiteLean.Bijection A B → TurmiteLean.Bijection C D → TurmiteLean.Bijection (A × C) (B × D)
+TurmiteLean.HasCardinality : Type u_1 → Nat → Prop
+TurmiteLean.boolBijection : TurmiteLean.Bijection Bool (Fin 2)
+TurmiteLean.finProduct : (m n : Nat) → TurmiteLean.Bijection (Fin m × Fin n) (Fin (m * n))
+@TurmiteLean.cardinality_unique : ∀ {A : Type u_1} {m n : Nat},
+  TurmiteLean.HasCardinality A m → TurmiteLean.HasCardinality A n → m = n
+@TurmiteLean.distinctList : {A : Type u_1} → [DecidableEq A] → List A → List A
+@TurmiteLean.mem_distinctList : ∀ {A : Type u_1} [inst : DecidableEq A] (a : A) (xs : List A),
+  a ∈ TurmiteLean.distinctList xs ↔ a ∈ xs
+@TurmiteLean.nodup_distinctList : ∀ {A : Type u_1} [inst : DecidableEq A] (xs : List A),
+  (TurmiteLean.distinctList xs).Nodup
+@TurmiteLean.listEnumeration : {A : Type u_1} →
+  (xs : List A) → xs.Nodup → (∀ (a : A), a ∈ xs) → TurmiteLean.Bijection (Fin xs.length) A
+@TurmiteLean.finite_cardinality_exists : ∀ {A : Type u_1},
+  TurmiteLean.FinitePorts A → ∃ n, TurmiteLean.HasCardinality A n
+@TurmiteLean.finite_of_cardinality : ∀ {A : Type u_1} {n : Nat},
+  TurmiteLean.HasCardinality A n → TurmiteLean.FinitePorts A
+@TurmiteLean.PerfectMatching.edge_has_representative : ∀ {P : Type u_1} (M : TurmiteLean.PerfectMatching P)
+  (e : M.Edge), ∃ p, M.edge p = e
+@TurmiteLean.PerfectMatching.edgeRepresentative : {P : Type u_1} → (M : TurmiteLean.PerfectMatching P) → M.Edge → P
+@TurmiteLean.PerfectMatching.edgeRepresentative_spec : ∀ {P : Type u_1} (M : TurmiteLean.PerfectMatching P)
+  (e : M.Edge), M.edge (M.edgeRepresentative e) = e
+@TurmiteLean.PerfectMatching.edgeEndpointBijection : {P : Type u_1} →
+  (M : TurmiteLean.PerfectMatching P) → TurmiteLean.Bijection (M.Edge × Bool) P
+@TurmiteLean.PerfectMatching.finite_edges : ∀ {P : Type u_1} (M : TurmiteLean.PerfectMatching P),
+  TurmiteLean.FinitePorts P → TurmiteLean.FinitePorts M.Edge
+@TurmiteLean.PerfectMatching.edge_cardinality : ∀ {P : Type u_1} (M : TurmiteLean.PerfectMatching P) {n : Nat},
+  TurmiteLean.HasCardinality P (2 * n) → TurmiteLean.HasCardinality M.Edge n
+@TurmiteLean.finite_sequence_repeats : ∀ {P : Type u_1},
+  TurmiteLean.FinitePorts P → ∀ (f : Nat → P), ∃ i j, i < j ∧ f i = f j
+TurmiteLean.exists_least_nat : ∀ (pred : Nat → Prop), (∃ n, pred n) → ∃ n, pred n ∧ ∀ (m : Nat), m < n → ¬pred m
+@TurmiteLean.AlternatingGraph.exists_positive_period : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P),
+  TurmiteLean.FinitePorts P → ∀ (p : P), ∃ n, 0 < n ∧ G.power n p = p
+@TurmiteLean.AlternatingGraph.exists_minimal_period : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P),
+  TurmiteLean.FinitePorts P →
+    ∀ (p : P), ∃ l, (0 < l ∧ G.power l p = p) ∧ ∀ (m : Nat), m < l → ¬(0 < m ∧ G.power m p = p)
+@TurmiteLean.AlternatingGraph.power_mul_period : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P) {p : P}
+  {l : Nat}, G.power l p = p → ∀ (n : Nat), G.power (l * n) p = p
+@TurmiteLean.AlternatingGraph.power_mod_period : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P) {p : P}
+  {l : Nat}, G.power l p = p → ∀ (n : Nat), G.power n p = G.power (n % l) p
+@TurmiteLean.AlternatingGraph.orbit_iff_period_representatives : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P)
+  {p : P} {l : Nat}, 0 < l → G.power l p = p → ∀ (q : P), G.Orbit p q ↔ ∃ i, G.power (↑i) p = q
+@TurmiteLean.AlternatingGraph.orbit_iff_forward : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P),
+  TurmiteLean.FinitePorts P → ∀ (p q : P), G.Orbit p q ↔ ∃ n, G.power n p = q
+@TurmiteLean.AlternatingGraph.period_representatives_injective : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P)
+  {p : P} {l : Nat},
+  (∀ (m : Nat), m < l → ¬(0 < m ∧ G.power m p = p)) → ∀ {i j : Fin l}, G.power (↑i) p = G.power (↑j) p → i = j
+@TurmiteLean.AlternatingGraph.AlternatingCycle : {P : Type u_1} → TurmiteLean.AlternatingGraph P → P → Type u_1
+@TurmiteLean.AlternatingGraph.component_alternating_cycle : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P),
+  TurmiteLean.FinitePorts P → ∀ (p : P), Nonempty (G.AlternatingCycle p)
+@TurmiteLean.AlternatingGraph.AlternatingCycle.coordinate : {P : Type u_1} →
+  {G : TurmiteLean.AlternatingGraph P} → {p : P} → (cycle : G.AlternatingCycle p) → Fin cycle.length × Bool → P
+@TurmiteLean.AlternatingGraph.AlternatingCycle.coordinate_injective : ∀ {P : Type u_1}
+  {G : TurmiteLean.AlternatingGraph P} {p : P} (cycle : G.AlternatingCycle p) {a b : Fin cycle.length × Bool},
+  cycle.coordinate a = cycle.coordinate b → a = b
+@TurmiteLean.AlternatingGraph.AlternatingCycle.coordinate_connected : ∀ {P : Type u_1}
+  {G : TurmiteLean.AlternatingGraph P} {p : P} (cycle : G.AlternatingCycle p) (c : Fin cycle.length × Bool),
+  G.Connected p (cycle.coordinate c)
+@TurmiteLean.AlternatingGraph.AlternatingCycle.coordinate_surjective : ∀ {P : Type u_1}
+  {G : TurmiteLean.AlternatingGraph P} {p : P} (cycle : G.AlternatingCycle p) (q : { q // G.Connected p q }),
+  ∃ c, cycle.coordinate c = q.val
+@TurmiteLean.AlternatingGraph.AlternatingCycle.componentBijection : {P : Type u_1} →
+  {G : TurmiteLean.AlternatingGraph P} →
+    {p : P} → (cycle : G.AlternatingCycle p) → TurmiteLean.Bijection (Fin cycle.length × Bool) { q // G.Connected p q }
+TurmiteLean.GeometricExamples.blank : TurmiteLean.Configuration
+TurmiteLean.GeometricExamples.blank_even : ∀ (x y : Int),
+  (x + y) % 2 = 0 → TurmiteLean.GeometricExamples.blank (x, y) = TurmiteLean.Tile.neSw
+TurmiteLean.GeometricExamples.blank_odd : ∀ (x y : Int),
+  (x + y) % 2 = 1 → TurmiteLean.GeometricExamples.blank (x, y) = TurmiteLean.Tile.nwSe
+TurmiteLean.GeometricExamples.blank_period_four : ∀ (p : TurmiteLean.LatticeHalfEdge),
+  TurmiteLean.GeometricExamples.blank.curveGraph.power 4 p = p
+TurmiteLean.GeometricExamples.blank_trajectory_three : ∀ (p : TurmiteLean.LatticeHalfEdge),
+  TurmiteLean.SegmentExtraction.trajectory TurmiteLean.GeometricExamples.blank p 3 =
+    TurmiteLean.GeometricExamples.blank.internal p
+TurmiteLean.GeometricExamples.blank_terminates : ∀ (F : TurmiteLean.ExchangedCells),
+  TurmiteLean.SegmentExtraction.Terminates TurmiteLean.GeometricExamples.blank F
+TurmiteLean.GeometricExamples.empty : TurmiteLean.ExchangedCells
+TurmiteLean.GeometricExamples.single : TurmiteLean.ExchangedCells
+TurmiteLean.GeometricExamples.adjacent : TurmiteLean.ExchangedCells
+TurmiteLean.GeometricExamples.separated : TurmiteLean.ExchangedCells
+TurmiteLean.GeometricExamples.clusters : TurmiteLean.ExchangedCells
+TurmiteLean.GeometricExamples.empty_terminates : ∀ (T : TurmiteLean.Configuration),
+  TurmiteLean.SegmentExtraction.Terminates T TurmiteLean.GeometricExamples.empty
+TurmiteLean.GeometricExamples.empty_segments : ∀ (T : TurmiteLean.Configuration),
+  TurmiteLean.HasCardinality (TurmiteLean.SegmentExtraction.GeometricSegment T TurmiteLean.GeometricExamples.empty) 0
+TurmiteLean.GeometricExamples.single_segments : TurmiteLean.HasCardinality
+  (TurmiteLean.SegmentExtraction.GeometricSegment TurmiteLean.GeometricExamples.blank
+    TurmiteLean.GeometricExamples.single)
+  2
+TurmiteLean.GeometricExamples.adjacent_segments : TurmiteLean.HasCardinality
+  (TurmiteLean.SegmentExtraction.GeometricSegment TurmiteLean.GeometricExamples.blank
+    TurmiteLean.GeometricExamples.adjacent)
+  4
+TurmiteLean.GeometricExamples.separated_segments : TurmiteLean.HasCardinality
+  (TurmiteLean.SegmentExtraction.GeometricSegment TurmiteLean.GeometricExamples.blank
+    TurmiteLean.GeometricExamples.separated)
+  4
+TurmiteLean.GeometricExamples.cluster_segments : TurmiteLean.HasCardinality
+  (TurmiteLean.SegmentExtraction.GeometricSegment TurmiteLean.GeometricExamples.blank
+    TurmiteLean.GeometricExamples.clusters)
+  8
+TurmiteLean.GeometricExamples.adjacentEast : TurmiteLean.GeometricExamples.adjacent.Port
+TurmiteLean.GeometricExamples.adjacentWest : TurmiteLean.GeometricExamples.adjacent.Port
+TurmiteLean.GeometricExamples.adjacent_empty_segment : ∀ (T : TurmiteLean.Configuration),
+  TurmiteLean.SegmentExtraction.FirstReturn T TurmiteLean.GeometricExamples.adjacent
+    TurmiteLean.GeometricExamples.adjacentEast TurmiteLean.GeometricExamples.adjacentWest 0
+TurmiteLean.GeometricExamples.adjacent_empty_endpoints_distinct : TurmiteLean.GeometricExamples.adjacentEast ≠
+  TurmiteLean.GeometricExamples.adjacentWest
+TurmiteLean.GeometricExamples.adjacent_extracted_empty : (TurmiteLean.SegmentExtraction.matching
+        TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.adjacent ⋯).mate
+    TurmiteLean.GeometricExamples.adjacentEast =
+  TurmiteLean.GeometricExamples.adjacentWest
+TurmiteLean.GeometricExamples.origin : TurmiteLean.Side → TurmiteLean.GeometricExamples.single.Port
+TurmiteLean.GeometricExamples.single_port : ∀ (p : TurmiteLean.GeometricExamples.single.Port),
+  p = TurmiteLean.GeometricExamples.origin p.side
+TurmiteLean.GeometricExamples.singleBlankEndpoint : TurmiteLean.Side → TurmiteLean.GeometricExamples.single.Port
+TurmiteLean.GeometricExamples.single_blank_return : ∀ (s : TurmiteLean.Side),
+  TurmiteLean.SegmentExtraction.FirstReturn TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.single
+    (TurmiteLean.GeometricExamples.origin s) (TurmiteLean.GeometricExamples.singleBlankEndpoint s) 3
+TurmiteLean.GeometricExamples.single_extracted : ∀ (s : TurmiteLean.Side),
+  (TurmiteLean.SegmentExtraction.matching TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.single
+          ⋯).mate
+      (TurmiteLean.GeometricExamples.origin s) =
+    TurmiteLean.GeometricExamples.singleBlankEndpoint s
+TurmiteLean.GeometricExamples.separated_no_empty : ∀ (p : TurmiteLean.GeometricExamples.separated.Port),
+  ¬TurmiteLean.GeometricExamples.separated.Contains
+      (TurmiteLean.cross (TurmiteLean.GeometricExamples.separated.global p)).cell
+@TurmiteLean.GeometricExamples.separated_positive_length : ∀ {p q : TurmiteLean.GeometricExamples.separated.Port}
+  {n : Nat},
+  TurmiteLean.SegmentExtraction.FirstReturn TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.separated
+      p q n →
+    0 < n
+TurmiteLean.GeometricExamples.cluster_adjacency : ∀ (c d : TurmiteLean.Cell),
+  TurmiteLean.GeometricExamples.clusters.Contains c →
+    TurmiteLean.GeometricExamples.clusters.Contains d →
+      TurmiteLean.Adjacent c d → c = (0, 0) ∧ d = (1, 0) ∨ c = (1, 0) ∧ d = (0, 0)
+TurmiteLean.GeometricExamples.sharedOld : TurmiteLean.Configuration
+TurmiteLean.GeometricExamples.shared_returns : ∀ (s : TurmiteLean.Side),
+  TurmiteLean.SegmentExtraction.FirstReturn TurmiteLean.GeometricExamples.sharedOld TurmiteLean.GeometricExamples.single
+    (TurmiteLean.GeometricExamples.origin s)
+    ((TurmiteLean.GeometricSkeleton.repairingMatching TurmiteLean.GeometricExamples.sharedOld
+          TurmiteLean.GeometricExamples.single).mate
+      (TurmiteLean.GeometricExamples.origin s))
+    3
+TurmiteLean.GeometricExamples.shared_terminates : TurmiteLean.SegmentExtraction.Terminates
+  TurmiteLean.GeometricExamples.sharedOld TurmiteLean.GeometricExamples.single
+TurmiteLean.GeometricExamples.shared_extracted_edge : ∀ (p : TurmiteLean.GeometricExamples.single.Port),
+  (TurmiteLean.SegmentExtraction.matching TurmiteLean.GeometricExamples.sharedOld TurmiteLean.GeometricExamples.single
+          TurmiteLean.GeometricExamples.shared_terminates).mate
+      p =
+    (TurmiteLean.GeometricSkeleton.repairingMatching TurmiteLean.GeometricExamples.sharedOld
+          TurmiteLean.GeometricExamples.single).mate
+      p
+TurmiteLean.GeometricExamples.shared_new_blank : TurmiteLean.GeometricExamples.single.switchConfiguration
+    TurmiteLean.GeometricExamples.sharedOld =
+  TurmiteLean.GeometricExamples.blank
+TurmiteLean.GeometricExamples.shared_segments : TurmiteLean.HasCardinality
+  (TurmiteLean.SegmentExtraction.GeometricSegment TurmiteLean.GeometricExamples.sharedOld
+    TurmiteLean.GeometricExamples.single)
+  2
+TurmiteLean.GeometricExamples.shared_skeleton_two_ports : ∀ (p q : TurmiteLean.GeometricExamples.single.Port),
+  (TurmiteLean.GeometricSkeleton.graph TurmiteLean.GeometricExamples.sharedOld TurmiteLean.GeometricExamples.single
+          TurmiteLean.GeometricExamples.shared_terminates).Connected
+      p q ↔
+    q = p ∨
+      q =
+        (TurmiteLean.GeometricSkeleton.repairingMatching TurmiteLean.GeometricExamples.sharedOld
+              TurmiteLean.GeometricExamples.single).mate
+          p
+TurmiteLean.GeometricExamples.shared_parallel_edges : ∀ (p : TurmiteLean.GeometricExamples.single.Port),
+  (TurmiteLean.GeometricSkeleton.graph TurmiteLean.GeometricExamples.sharedOld TurmiteLean.GeometricExamples.single
+          TurmiteLean.GeometricExamples.shared_terminates).edgeAt
+      p TurmiteLean.EdgeTag.segment ≠
+    (TurmiteLean.GeometricSkeleton.graph TurmiteLean.GeometricExamples.sharedOld TurmiteLean.GeometricExamples.single
+          TurmiteLean.GeometricExamples.shared_terminates).edgeAt
+      p TurmiteLean.EdgeTag.repairing
+TurmiteLean.GeometricExamples.uniform : TurmiteLean.Configuration
+TurmiteLean.GeometricExamples.uniform_step_invariant : ∀ (h : TurmiteLean.LatticeHalfEdge),
+  h.side = TurmiteLean.Side.north ∨ h.side = TurmiteLean.Side.west →
+    (TurmiteLean.cross (TurmiteLean.GeometricExamples.uniform.internal h)).side = TurmiteLean.Side.north ∨
+      (TurmiteLean.cross (TurmiteLean.GeometricExamples.uniform.internal h)).side = TurmiteLean.Side.west
+TurmiteLean.GeometricExamples.uniform_step_positive : ∀ (h : TurmiteLean.LatticeHalfEdge),
+  h.side = TurmiteLean.Side.north ∨ h.side = TurmiteLean.Side.west →
+    1 ≤ h.cell.fst → 1 ≤ (TurmiteLean.cross (TurmiteLean.GeometricExamples.uniform.internal h)).cell.fst
+TurmiteLean.GeometricExamples.uniform_trajectory_positive : ∀ (n : Nat),
+  1 ≤
+    (TurmiteLean.SegmentExtraction.trajectory TurmiteLean.GeometricExamples.uniform
+          (TurmiteLean.GeometricExamples.single.global (TurmiteLean.GeometricExamples.origin TurmiteLean.Side.east))
+          n).cell.fst
+TurmiteLean.GeometricExamples.uniform_not_terminates : ¬TurmiteLean.SegmentExtraction.Terminates
+    TurmiteLean.GeometricExamples.uniform TurmiteLean.GeometricExamples.single
+TurmiteLean.SegmentExtraction.geometricSegment : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) → F.Port → TurmiteLean.SegmentExtraction.GeometricSegment T F
+TurmiteLean.SegmentExtraction.geometricSegment_eq_iff : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (termination : TurmiteLean.SegmentExtraction.Terminates T F) (p q : F.Port),
+  TurmiteLean.SegmentExtraction.geometricSegment T F p = TurmiteLean.SegmentExtraction.geometricSegment T F q ↔
+    (TurmiteLean.SegmentExtraction.matching T F termination).edge p =
+      (TurmiteLean.SegmentExtraction.matching T F termination).edge q
+TurmiteLean.SegmentExtraction.unique_geometric_segment : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (p : F.Port),
+  ∃ c,
+    TurmiteLean.SegmentExtraction.survivingComponent T F (F.global p) = c.val ∧
+      ∀ (d : TurmiteLean.SegmentExtraction.GeometricSegment T F),
+        TurmiteLean.SegmentExtraction.survivingComponent T F (F.global p) = d.val → d = c
+TurmiteLean.SegmentExtraction.geometric_segment_two_ports : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells),
+  TurmiteLean.SegmentExtraction.Terminates T F →
+    ∀ (c : TurmiteLean.SegmentExtraction.GeometricSegment T F),
+      ∃ p q,
+        q ≠ p ∧
+          ∀ (r : F.Port), TurmiteLean.SegmentExtraction.survivingComponent T F (F.global r) = c.val ↔ r = p ∨ r = q
+TurmiteLean.SegmentExtraction.segmentEdgeBijection : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (termination : TurmiteLean.SegmentExtraction.Terminates T F) →
+      TurmiteLean.Bijection (TurmiteLean.SegmentExtraction.matching T F termination).Edge
+        (TurmiteLean.SegmentExtraction.GeometricSegment T F)
+TurmiteLean.SegmentExtraction.segment_edge_cardinality : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (termination : TurmiteLean.SegmentExtraction.Terminates T F),
+  TurmiteLean.HasCardinality (TurmiteLean.SegmentExtraction.matching T F termination).Edge (2 * F.size)
+TurmiteLean.SegmentExtraction.geometric_segment_cardinality : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells),
+  TurmiteLean.SegmentExtraction.Terminates T F →
+    TurmiteLean.HasCardinality (TurmiteLean.SegmentExtraction.GeometricSegment T F) (2 * F.size)
+TurmiteLean.GeometricSkeleton.repairingMate : TurmiteLean.Configuration →
+  (F : TurmiteLean.ExchangedCells) → F.Port → F.Port
+TurmiteLean.GeometricSkeleton.repairing_involutive : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (p : F.Port), TurmiteLean.GeometricSkeleton.repairingMate T F (TurmiteLean.GeometricSkeleton.repairingMate T F p) = p
+TurmiteLean.GeometricSkeleton.repairing_ne : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (p : F.Port), TurmiteLean.GeometricSkeleton.repairingMate T F p ≠ p
+TurmiteLean.GeometricSkeleton.repairingMatching : TurmiteLean.Configuration →
+  (F : TurmiteLean.ExchangedCells) → TurmiteLean.PerfectMatching F.Port
+TurmiteLean.GeometricSkeleton.repairing_is_new_arc : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (p : F.Port),
+  F.global ((TurmiteLean.GeometricSkeleton.repairingMatching T F).mate p) =
+    (F.switchConfiguration T).internal (F.global p)
+TurmiteLean.GeometricSkeleton.repairing_edge_cardinality : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells),
+  TurmiteLean.HasCardinality (TurmiteLean.GeometricSkeleton.repairingMatching T F).Edge (2 * F.size)
+TurmiteLean.GeometricSkeleton.graph : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) → TurmiteLean.SegmentExtraction.Terminates T F → TurmiteLean.AlternatingGraph F.Port
+TurmiteLean.GeometricSkeleton.skeleton_finite_cycles : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (termination : TurmiteLean.SegmentExtraction.Terminates T F) (p : F.Port),
+  Nonempty ((TurmiteLean.GeometricSkeleton.graph T F termination).AlternatingCycle p)
+TurmiteLean.GeometricSkeleton.skeleton_orbit_pair_bijection : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (termination : TurmiteLean.SegmentExtraction.Terminates T F) →
+      TurmiteLean.Bijection (TurmiteLean.GeometricSkeleton.graph T F termination).Component
+        (TurmiteLean.GeometricSkeleton.graph T F termination).OrbitPair
+TurmiteLean.GeometricSupport.SegmentIn : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (termination : TurmiteLean.SegmentExtraction.Terminates T F) →
+      (TurmiteLean.GeometricSkeleton.graph T F termination).Component →
+        TurmiteLean.SegmentExtraction.GeometricSegment T F → Prop
+TurmiteLean.GeometricSupport.SegmentArcs : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    TurmiteLean.SegmentExtraction.GeometricSegment T F → (F.switchConfiguration T).Arc → Prop
+TurmiteLean.GeometricSupport.RepairArcs : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (termination : TurmiteLean.SegmentExtraction.Terminates T F) →
+      (TurmiteLean.GeometricSkeleton.graph T F termination).Component → (F.switchConfiguration T).Arc → Prop
+TurmiteLean.GeometricSupport.segmentIn_edge : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (termination : TurmiteLean.SegmentExtraction.Terminates T F)
+  (C : (TurmiteLean.GeometricSkeleton.graph T F termination).Component)
+  (e : (TurmiteLean.SegmentExtraction.matching T F termination).Edge),
+  TurmiteLean.GeometricSupport.SegmentIn T F termination C
+      ((TurmiteLean.SegmentExtraction.segmentEdgeBijection T F termination).toFun e) ↔
+    ∃ p,
+      (TurmiteLean.SegmentExtraction.matching T F termination).edge p = e ∧
+        (TurmiteLean.GeometricSkeleton.graph T F termination).component p = C
+TurmiteLean.GeometricSupport.residual_new_class : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  {q : F.Port} {r : TurmiteLean.LatticeHalfEdge},
+  TurmiteLean.SegmentExtraction.survivingComponent T F r = (TurmiteLean.SegmentExtraction.geometricSegment T F q).val →
+    (F.switchConfiguration T).curveComponent r = (TurmiteLean.Reconstruction.newComponent T F q).val
+TurmiteLean.GeometricSupport.arc_decomposition : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (termination : TurmiteLean.SegmentExtraction.Terminates T F)
+  (C : (TurmiteLean.GeometricSkeleton.graph T F termination).Component) (a : (F.switchConfiguration T).Arc),
+  (F.switchConfiguration T).CurveArcs ((TurmiteLean.Reconstruction.reconstructionBijection T F termination).toFun C).val
+      a ↔
+    (∃ s,
+        TurmiteLean.GeometricSupport.SegmentIn T F termination C s ∧ TurmiteLean.GeometricSupport.SegmentArcs T F s a) ∨
+      TurmiteLean.GeometricSupport.RepairArcs T F termination C a
+TurmiteLean.GeometricSupport.ExchangedSupport : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (termination : TurmiteLean.SegmentExtraction.Terminates T F) →
+      (TurmiteLean.GeometricSkeleton.graph T F termination).Component → TurmiteLean.Cell → Prop
+TurmiteLean.GeometricSupport.support_decomposition : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (termination : TurmiteLean.SegmentExtraction.Terminates T F)
+  (C : (TurmiteLean.GeometricSkeleton.graph T F termination).Component) (c : TurmiteLean.Cell),
+  (F.switchConfiguration T).CurveSupport
+      ((TurmiteLean.Reconstruction.reconstructionBijection T F termination).toFun C).val c ↔
+    (∃ s, TurmiteLean.GeometricSupport.SegmentIn T F termination C s ∧ TurmiteLean.SegmentGeometry.Support T F s c) ∨
+      TurmiteLean.GeometricSupport.ExchangedSupport T F termination C c
+TurmiteLean.GeometricSupport.exchangedSupport_ports : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (termination : TurmiteLean.SegmentExtraction.Terminates T F)
+  (C : (TurmiteLean.GeometricSkeleton.graph T F termination).Component) (c : TurmiteLean.Cell),
+  TurmiteLean.GeometricSupport.ExchangedSupport T F termination C c ↔
+    ∃ p, (TurmiteLean.GeometricSkeleton.graph T F termination).component p = C ∧ p.cell.val = c
+TurmiteLean.GeometricSupport.PortSupport : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (termination : TurmiteLean.SegmentExtraction.Terminates T F) →
+      (TurmiteLean.GeometricSkeleton.graph T F termination).Component → F.Port → TurmiteLean.Cell → Prop
+TurmiteLean.GeometricSupport.support_ports : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (termination : TurmiteLean.SegmentExtraction.Terminates T F)
+  (C : (TurmiteLean.GeometricSkeleton.graph T F termination).Component) (c : TurmiteLean.Cell),
+  (F.switchConfiguration T).CurveSupport
+      ((TurmiteLean.Reconstruction.reconstructionBijection T F termination).toFun C).val c ↔
+    ∃ p, TurmiteLean.GeometricSupport.PortSupport T F termination C p c
+TurmiteLean.GeometricSupport.affected_support_finite : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (termination : TurmiteLean.SegmentExtraction.Terminates T F)
+  (C : (TurmiteLean.GeometricSkeleton.graph T F termination).Component),
+  TurmiteLean.BoundingBox.FiniteSupport
+    ((F.switchConfiguration T).CurveSupport
+      ((TurmiteLean.Reconstruction.reconstructionBijection T F termination).toFun C).val)
+TurmiteLean.GeometricSupport.every_affected_support_finite : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells),
+  TurmiteLean.SegmentExtraction.Terminates T F →
+    ∀ (c : F.AffectedComponents (F.switchConfiguration T)),
+      TurmiteLean.BoundingBox.FiniteSupport ((F.switchConfiguration T).CurveSupport c.val)
+TurmiteLean.JoinSplitExamples.adjacentReverse : TurmiteLean.SequentialRepairing.Order
+  TurmiteLean.GeometricExamples.adjacent
+TurmiteLean.JoinSplitExamples.trace : TurmiteLean.Configuration →
+  {F : TurmiteLean.ExchangedCells} → TurmiteLean.SequentialRepairing.Order F → List Nat
+TurmiteLean.JoinSplitExamples.single_stage_0 : TurmiteLean.ComponentCardinality.affectedCount
+    (TurmiteLean.SequentialRepairing.stage TurmiteLean.GeometricExamples.blank
+      (TurmiteLean.SequentialRepairing.canonicalOrder TurmiteLean.GeometricExamples.single) 0)
+    TurmiteLean.GeometricExamples.single =
+  2
+TurmiteLean.JoinSplitExamples.single_stage_1 : TurmiteLean.ComponentCardinality.affectedCount
+    (TurmiteLean.SequentialRepairing.stage TurmiteLean.GeometricExamples.blank
+      (TurmiteLean.SequentialRepairing.canonicalOrder TurmiteLean.GeometricExamples.single) 1)
+    TurmiteLean.GeometricExamples.single =
+  1
+TurmiteLean.JoinSplitExamples.single_trace : TurmiteLean.JoinSplitExamples.trace TurmiteLean.GeometricExamples.blank
+    (TurmiteLean.SequentialRepairing.canonicalOrder TurmiteLean.GeometricExamples.single) =
+  [2, 1]
+TurmiteLean.JoinSplitExamples.single_shared_stage_0 : TurmiteLean.ComponentCardinality.affectedCount
+    (TurmiteLean.SequentialRepairing.stage TurmiteLean.GeometricExamples.sharedOld
+      (TurmiteLean.SequentialRepairing.canonicalOrder TurmiteLean.GeometricExamples.single) 0)
+    TurmiteLean.GeometricExamples.single =
+  1
+TurmiteLean.JoinSplitExamples.single_shared_stage_1 : TurmiteLean.ComponentCardinality.affectedCount
+    (TurmiteLean.SequentialRepairing.stage TurmiteLean.GeometricExamples.sharedOld
+      (TurmiteLean.SequentialRepairing.canonicalOrder TurmiteLean.GeometricExamples.single) 1)
+    TurmiteLean.GeometricExamples.single =
+  2
+TurmiteLean.JoinSplitExamples.single_shared_trace : TurmiteLean.JoinSplitExamples.trace
+    TurmiteLean.GeometricExamples.sharedOld
+    (TurmiteLean.SequentialRepairing.canonicalOrder TurmiteLean.GeometricExamples.single) =
+  [1, 2]
+TurmiteLean.JoinSplitExamples.adjacent_stage_0 : TurmiteLean.ComponentCardinality.affectedCount
+    (TurmiteLean.SequentialRepairing.stage TurmiteLean.GeometricExamples.blank
+      (TurmiteLean.SequentialRepairing.canonicalOrder TurmiteLean.GeometricExamples.adjacent) 0)
+    TurmiteLean.GeometricExamples.adjacent =
+  3
+TurmiteLean.JoinSplitExamples.adjacent_stage_1 : TurmiteLean.ComponentCardinality.affectedCount
+    (TurmiteLean.SequentialRepairing.stage TurmiteLean.GeometricExamples.blank
+      (TurmiteLean.SequentialRepairing.canonicalOrder TurmiteLean.GeometricExamples.adjacent) 1)
+    TurmiteLean.GeometricExamples.adjacent =
+  2
+TurmiteLean.JoinSplitExamples.adjacent_stage_2 : TurmiteLean.ComponentCardinality.affectedCount
+    (TurmiteLean.SequentialRepairing.stage TurmiteLean.GeometricExamples.blank
+      (TurmiteLean.SequentialRepairing.canonicalOrder TurmiteLean.GeometricExamples.adjacent) 2)
+    TurmiteLean.GeometricExamples.adjacent =
+  1
+TurmiteLean.JoinSplitExamples.adjacent_trace : TurmiteLean.JoinSplitExamples.trace TurmiteLean.GeometricExamples.blank
+    (TurmiteLean.SequentialRepairing.canonicalOrder TurmiteLean.GeometricExamples.adjacent) =
+  [3, 2, 1]
+TurmiteLean.JoinSplitExamples.adjacent_shared_stage_0 : TurmiteLean.ComponentCardinality.affectedCount
+    (TurmiteLean.SequentialRepairing.stage TurmiteLean.GeometricExamples.sharedOld
+      (TurmiteLean.SequentialRepairing.canonicalOrder TurmiteLean.GeometricExamples.adjacent) 0)
+    TurmiteLean.GeometricExamples.adjacent =
+  2
+TurmiteLean.JoinSplitExamples.adjacent_shared_stage_1 : TurmiteLean.ComponentCardinality.affectedCount
+    (TurmiteLean.SequentialRepairing.stage TurmiteLean.GeometricExamples.sharedOld
+      (TurmiteLean.SequentialRepairing.canonicalOrder TurmiteLean.GeometricExamples.adjacent) 1)
+    TurmiteLean.GeometricExamples.adjacent =
+  3
+TurmiteLean.JoinSplitExamples.adjacent_shared_stage_2 : TurmiteLean.ComponentCardinality.affectedCount
+    (TurmiteLean.SequentialRepairing.stage TurmiteLean.GeometricExamples.sharedOld
+      (TurmiteLean.SequentialRepairing.canonicalOrder TurmiteLean.GeometricExamples.adjacent) 2)
+    TurmiteLean.GeometricExamples.adjacent =
+  2
+TurmiteLean.JoinSplitExamples.adjacent_shared_trace : TurmiteLean.JoinSplitExamples.trace
+    TurmiteLean.GeometricExamples.sharedOld
+    (TurmiteLean.SequentialRepairing.canonicalOrder TurmiteLean.GeometricExamples.adjacent) =
+  [2, 3, 2]
+TurmiteLean.JoinSplitExamples.adjacent_shared_reverse_stage_0 : TurmiteLean.ComponentCardinality.affectedCount
+    (TurmiteLean.SequentialRepairing.stage TurmiteLean.GeometricExamples.sharedOld
+      TurmiteLean.JoinSplitExamples.adjacentReverse 0)
+    TurmiteLean.GeometricExamples.adjacent =
+  2
+TurmiteLean.JoinSplitExamples.adjacent_shared_reverse_stage_1 : TurmiteLean.ComponentCardinality.affectedCount
+    (TurmiteLean.SequentialRepairing.stage TurmiteLean.GeometricExamples.sharedOld
+      TurmiteLean.JoinSplitExamples.adjacentReverse 1)
+    TurmiteLean.GeometricExamples.adjacent =
+  1
+TurmiteLean.JoinSplitExamples.adjacent_shared_reverse_stage_2 : TurmiteLean.ComponentCardinality.affectedCount
+    (TurmiteLean.SequentialRepairing.stage TurmiteLean.GeometricExamples.sharedOld
+      TurmiteLean.JoinSplitExamples.adjacentReverse 2)
+    TurmiteLean.GeometricExamples.adjacent =
+  2
+TurmiteLean.JoinSplitExamples.adjacent_shared_reverse_trace : TurmiteLean.JoinSplitExamples.trace
+    TurmiteLean.GeometricExamples.sharedOld TurmiteLean.JoinSplitExamples.adjacentReverse =
+  [2, 1, 2]
+TurmiteLean.JoinSplitExamples.separated_stage_0 : TurmiteLean.ComponentCardinality.affectedCount
+    (TurmiteLean.SequentialRepairing.stage TurmiteLean.GeometricExamples.blank
+      (TurmiteLean.SequentialRepairing.canonicalOrder TurmiteLean.GeometricExamples.separated) 0)
+    TurmiteLean.GeometricExamples.separated =
+  4
+TurmiteLean.JoinSplitExamples.separated_stage_1 : TurmiteLean.ComponentCardinality.affectedCount
+    (TurmiteLean.SequentialRepairing.stage TurmiteLean.GeometricExamples.blank
+      (TurmiteLean.SequentialRepairing.canonicalOrder TurmiteLean.GeometricExamples.separated) 1)
+    TurmiteLean.GeometricExamples.separated =
+  3
+TurmiteLean.JoinSplitExamples.separated_stage_2 : TurmiteLean.ComponentCardinality.affectedCount
+    (TurmiteLean.SequentialRepairing.stage TurmiteLean.GeometricExamples.blank
+      (TurmiteLean.SequentialRepairing.canonicalOrder TurmiteLean.GeometricExamples.separated) 2)
+    TurmiteLean.GeometricExamples.separated =
+  2
+TurmiteLean.JoinSplitExamples.separated_trace : TurmiteLean.JoinSplitExamples.trace TurmiteLean.GeometricExamples.blank
+    (TurmiteLean.SequentialRepairing.canonicalOrder TurmiteLean.GeometricExamples.separated) =
+  [4, 3, 2]
+TurmiteLean.JoinSplitExamples.clusters_stage_0 : TurmiteLean.ComponentCardinality.affectedCount
+    (TurmiteLean.SequentialRepairing.stage TurmiteLean.GeometricExamples.blank
+      (TurmiteLean.SequentialRepairing.canonicalOrder TurmiteLean.GeometricExamples.clusters) 0)
+    TurmiteLean.GeometricExamples.clusters =
+  7
+TurmiteLean.JoinSplitExamples.clusters_stage_1 : TurmiteLean.ComponentCardinality.affectedCount
+    (TurmiteLean.SequentialRepairing.stage TurmiteLean.GeometricExamples.blank
+      (TurmiteLean.SequentialRepairing.canonicalOrder TurmiteLean.GeometricExamples.clusters) 1)
+    TurmiteLean.GeometricExamples.clusters =
+  6
+TurmiteLean.JoinSplitExamples.clusters_stage_2 : TurmiteLean.ComponentCardinality.affectedCount
+    (TurmiteLean.SequentialRepairing.stage TurmiteLean.GeometricExamples.blank
+      (TurmiteLean.SequentialRepairing.canonicalOrder TurmiteLean.GeometricExamples.clusters) 2)
+    TurmiteLean.GeometricExamples.clusters =
+  5
+TurmiteLean.JoinSplitExamples.clusters_stage_3 : TurmiteLean.ComponentCardinality.affectedCount
+    (TurmiteLean.SequentialRepairing.stage TurmiteLean.GeometricExamples.blank
+      (TurmiteLean.SequentialRepairing.canonicalOrder TurmiteLean.GeometricExamples.clusters) 3)
+    TurmiteLean.GeometricExamples.clusters =
+  4
+TurmiteLean.JoinSplitExamples.clusters_stage_4 : TurmiteLean.ComponentCardinality.affectedCount
+    (TurmiteLean.SequentialRepairing.stage TurmiteLean.GeometricExamples.blank
+      (TurmiteLean.SequentialRepairing.canonicalOrder TurmiteLean.GeometricExamples.clusters) 4)
+    TurmiteLean.GeometricExamples.clusters =
+  3
+TurmiteLean.JoinSplitExamples.clusters_trace : TurmiteLean.JoinSplitExamples.trace TurmiteLean.GeometricExamples.blank
+    (TurmiteLean.SequentialRepairing.canonicalOrder TurmiteLean.GeometricExamples.clusters) =
+  [7, 6, 5, 4, 3]
+TurmiteLean.JoinSplitExamples.empty_trace : ∀ (T : TurmiteLean.Configuration),
+  TurmiteLean.JoinSplitExamples.trace T
+      (TurmiteLean.SequentialRepairing.canonicalOrder TurmiteLean.GeometricExamples.empty) =
+    [0]
+TurmiteLean.JoinSplitExamples.shared_adjacent_terminates : TurmiteLean.SegmentExtraction.Terminates
+  TurmiteLean.GeometricExamples.sharedOld TurmiteLean.GeometricExamples.adjacent
+TurmiteLean.JoinSplitExamples.single_events : TurmiteLean.JoinSplitIdentity.joinCount
+      TurmiteLean.GeometricExamples.blank
+      (TurmiteLean.SequentialRepairing.canonicalOrder TurmiteLean.GeometricExamples.single) =
+    1 ∧
+  TurmiteLean.JoinSplitIdentity.splitCount TurmiteLean.GeometricExamples.blank
+      (TurmiteLean.SequentialRepairing.canonicalOrder TurmiteLean.GeometricExamples.single) =
+    0
+TurmiteLean.JoinSplitExamples.single_shared_events : TurmiteLean.JoinSplitIdentity.joinCount
+      TurmiteLean.GeometricExamples.sharedOld
+      (TurmiteLean.SequentialRepairing.canonicalOrder TurmiteLean.GeometricExamples.single) =
+    0 ∧
+  TurmiteLean.JoinSplitIdentity.splitCount TurmiteLean.GeometricExamples.sharedOld
+      (TurmiteLean.SequentialRepairing.canonicalOrder TurmiteLean.GeometricExamples.single) =
+    1
+TurmiteLean.JoinSplitExamples.adjacent_events : TurmiteLean.JoinSplitIdentity.joinCount
+      TurmiteLean.GeometricExamples.blank
+      (TurmiteLean.SequentialRepairing.canonicalOrder TurmiteLean.GeometricExamples.adjacent) =
+    2 ∧
+  TurmiteLean.JoinSplitIdentity.splitCount TurmiteLean.GeometricExamples.blank
+      (TurmiteLean.SequentialRepairing.canonicalOrder TurmiteLean.GeometricExamples.adjacent) =
+    0
+TurmiteLean.JoinSplitExamples.separated_events : TurmiteLean.JoinSplitIdentity.joinCount
+      TurmiteLean.GeometricExamples.blank
+      (TurmiteLean.SequentialRepairing.canonicalOrder TurmiteLean.GeometricExamples.separated) =
+    2 ∧
+  TurmiteLean.JoinSplitIdentity.splitCount TurmiteLean.GeometricExamples.blank
+      (TurmiteLean.SequentialRepairing.canonicalOrder TurmiteLean.GeometricExamples.separated) =
+    0
+TurmiteLean.JoinSplitExamples.clusters_events : TurmiteLean.JoinSplitIdentity.joinCount
+      TurmiteLean.GeometricExamples.blank
+      (TurmiteLean.SequentialRepairing.canonicalOrder TurmiteLean.GeometricExamples.clusters) =
+    4 ∧
+  TurmiteLean.JoinSplitIdentity.splitCount TurmiteLean.GeometricExamples.blank
+      (TurmiteLean.SequentialRepairing.canonicalOrder TurmiteLean.GeometricExamples.clusters) =
+    0
+TurmiteLean.JoinSplitExamples.adjacent_shared_events : TurmiteLean.JoinSplitIdentity.joinCount
+      TurmiteLean.GeometricExamples.sharedOld
+      (TurmiteLean.SequentialRepairing.canonicalOrder TurmiteLean.GeometricExamples.adjacent) =
+    1 ∧
+  TurmiteLean.JoinSplitIdentity.splitCount TurmiteLean.GeometricExamples.sharedOld
+      (TurmiteLean.SequentialRepairing.canonicalOrder TurmiteLean.GeometricExamples.adjacent) =
+    1
+TurmiteLean.JoinSplitExamples.adjacent_shared_reverse_events : TurmiteLean.JoinSplitIdentity.joinCount
+      TurmiteLean.GeometricExamples.sharedOld TurmiteLean.JoinSplitExamples.adjacentReverse =
+    1 ∧
+  TurmiteLean.JoinSplitIdentity.splitCount TurmiteLean.GeometricExamples.sharedOld
+      TurmiteLean.JoinSplitExamples.adjacentReverse =
+    1
+TurmiteLean.JoinSplitExamples.adjacent_shared_split_0 : TurmiteLean.JoinSplitIdentity.splitAt
+  TurmiteLean.GeometricExamples.sharedOld
+  (TurmiteLean.SequentialRepairing.canonicalOrder TurmiteLean.GeometricExamples.adjacent) 0
+TurmiteLean.JoinSplitExamples.adjacent_shared_join_1 : TurmiteLean.JoinSplitIdentity.joinAt
+  TurmiteLean.GeometricExamples.sharedOld
+  (TurmiteLean.SequentialRepairing.canonicalOrder TurmiteLean.GeometricExamples.adjacent) 1
+TurmiteLean.JoinSplitExamples.adjacent_shared_reverse_join_0 : TurmiteLean.JoinSplitIdentity.joinAt
+  TurmiteLean.GeometricExamples.sharedOld TurmiteLean.JoinSplitExamples.adjacentReverse 0
+TurmiteLean.JoinSplitExamples.adjacent_shared_reverse_split_1 : TurmiteLean.JoinSplitIdentity.splitAt
+  TurmiteLean.GeometricExamples.sharedOld TurmiteLean.JoinSplitExamples.adjacentReverse 1
+TurmiteLean.JoinSplitExamples.two_orders : TurmiteLean.JoinSplitExamples.trace TurmiteLean.GeometricExamples.sharedOld
+      (TurmiteLean.SequentialRepairing.canonicalOrder TurmiteLean.GeometricExamples.adjacent) =
+    [2, 3, 2] ∧
+  TurmiteLean.JoinSplitExamples.trace TurmiteLean.GeometricExamples.sharedOld
+        TurmiteLean.JoinSplitExamples.adjacentReverse =
+      [2, 1, 2] ∧
+    TurmiteLean.JoinSplitIdentity.joinCount TurmiteLean.GeometricExamples.sharedOld
+          (TurmiteLean.SequentialRepairing.canonicalOrder TurmiteLean.GeometricExamples.adjacent) =
+        TurmiteLean.JoinSplitIdentity.joinCount TurmiteLean.GeometricExamples.sharedOld
+          TurmiteLean.JoinSplitExamples.adjacentReverse ∧
+      TurmiteLean.JoinSplitIdentity.splitCount TurmiteLean.GeometricExamples.sharedOld
+          (TurmiteLean.SequentialRepairing.canonicalOrder TurmiteLean.GeometricExamples.adjacent) =
+        TurmiteLean.JoinSplitIdentity.splitCount TurmiteLean.GeometricExamples.sharedOld
+          TurmiteLean.JoinSplitExamples.adjacentReverse
+TurmiteLean.JoinSplitExamples.adjacent_stages_retain_empty_segment : ∀ (k : Nat),
+  (TurmiteLean.SequentialRepairing.stageSkeleton TurmiteLean.GeometricExamples.blank
+            TurmiteLean.GeometricExamples.adjacent ⋯
+            (TurmiteLean.SequentialRepairing.canonicalOrder TurmiteLean.GeometricExamples.adjacent) k).segment.mate
+      TurmiteLean.GeometricExamples.adjacentEast =
+    TurmiteLean.GeometricExamples.adjacentWest
+TurmiteLean.JoinSplitExamples.empty_counts_and_events : ∀ (T : TurmiteLean.Configuration),
+  TurmiteLean.JoinSplitIdentity.initialCount T TurmiteLean.GeometricExamples.empty = 0 ∧
+    TurmiteLean.JoinSplitIdentity.finalCount T TurmiteLean.GeometricExamples.empty = 0 ∧
+      TurmiteLean.JoinSplitIdentity.joinCount T
+            (TurmiteLean.SequentialRepairing.canonicalOrder TurmiteLean.GeometricExamples.empty) =
+          0 ∧
+        TurmiteLean.JoinSplitIdentity.splitCount T
+            (TurmiteLean.SequentialRepairing.canonicalOrder TurmiteLean.GeometricExamples.empty) =
+          0
+TurmiteLean.JoinSplitIdentity.splitAt : TurmiteLean.Configuration →
+  {F : TurmiteLean.ExchangedCells} → TurmiteLean.SequentialRepairing.Order F → Nat → Prop
+TurmiteLean.JoinSplitIdentity.joinAt : TurmiteLean.Configuration →
+  {F : TurmiteLean.ExchangedCells} → TurmiteLean.SequentialRepairing.Order F → Nat → Prop
+TurmiteLean.JoinSplitIdentity.splitCountAt : TurmiteLean.Configuration →
+  {F : TurmiteLean.ExchangedCells} → TurmiteLean.SequentialRepairing.Order F → Nat → Nat
+TurmiteLean.JoinSplitIdentity.joinCountAt : TurmiteLean.Configuration →
+  {F : TurmiteLean.ExchangedCells} → TurmiteLean.SequentialRepairing.Order F → Nat → Nat
+TurmiteLean.JoinSplitIdentity.joinCount : TurmiteLean.Configuration →
+  {F : TurmiteLean.ExchangedCells} → TurmiteLean.SequentialRepairing.Order F → Nat
+TurmiteLean.JoinSplitIdentity.splitCount : TurmiteLean.Configuration →
+  {F : TurmiteLean.ExchangedCells} → TurmiteLean.SequentialRepairing.Order F → Nat
+TurmiteLean.JoinSplitIdentity.stageCount : TurmiteLean.Configuration →
+  {F : TurmiteLean.ExchangedCells} → TurmiteLean.SequentialRepairing.Order F → Nat → Nat
+TurmiteLean.JoinSplitIdentity.initialCount : TurmiteLean.Configuration → TurmiteLean.ExchangedCells → Nat
+TurmiteLean.JoinSplitIdentity.finalCount : TurmiteLean.Configuration → TurmiteLean.ExchangedCells → Nat
+TurmiteLean.JoinSplitIdentity.event_cases : ∀ (T : TurmiteLean.Configuration) {F : TurmiteLean.ExchangedCells}
+  (order : TurmiteLean.SequentialRepairing.Order F) (k : Nat),
+  k < order.cells.length →
+    TurmiteLean.JoinSplitIdentity.splitAt T order k ∧ ¬TurmiteLean.JoinSplitIdentity.joinAt T order k ∨
+      TurmiteLean.JoinSplitIdentity.joinAt T order k ∧ ¬TurmiteLean.JoinSplitIdentity.splitAt T order k
+TurmiteLean.JoinSplitIdentity.stage_local_surgery : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells),
+  TurmiteLean.SegmentExtraction.Terminates T F →
+    ∀ (order : TurmiteLean.SequentialRepairing.Order F) (i : Fin order.cells.length),
+      TurmiteLean.JoinSplitIdentity.splitAt T order ↑i ∧
+          TurmiteLean.JoinSplitIdentity.stageCount T order (↑i + 1) =
+            TurmiteLean.JoinSplitIdentity.stageCount T order ↑i + 1 ∨
+        TurmiteLean.JoinSplitIdentity.joinAt T order ↑i ∧
+          TurmiteLean.JoinSplitIdentity.stageCount T order (↑i + 1) + 1 =
+            TurmiteLean.JoinSplitIdentity.stageCount T order ↑i
+TurmiteLean.JoinSplitIdentity.splitAt_iff_count_increases : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells),
+  TurmiteLean.SegmentExtraction.Terminates T F →
+    ∀ (order : TurmiteLean.SequentialRepairing.Order F) (i : Fin order.cells.length),
+      TurmiteLean.JoinSplitIdentity.splitAt T order ↑i ↔
+        TurmiteLean.JoinSplitIdentity.stageCount T order (↑i + 1) =
+          TurmiteLean.JoinSplitIdentity.stageCount T order ↑i + 1
+TurmiteLean.JoinSplitIdentity.joinAt_iff_count_decreases : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells),
+  TurmiteLean.SegmentExtraction.Terminates T F →
+    ∀ (order : TurmiteLean.SequentialRepairing.Order F) (i : Fin order.cells.length),
+      TurmiteLean.JoinSplitIdentity.joinAt T order ↑i ↔
+        TurmiteLean.JoinSplitIdentity.stageCount T order (↑i + 1) + 1 =
+          TurmiteLean.JoinSplitIdentity.stageCount T order ↑i
+TurmiteLean.JoinSplitIdentity.prefix_identity : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells),
+  TurmiteLean.SegmentExtraction.Terminates T F →
+    ∀ (order : TurmiteLean.SequentialRepairing.Order F) (k : Nat),
+      k ≤ order.cells.length →
+        TurmiteLean.JoinSplitIdentity.stageCount T order k + TurmiteLean.JoinSplitIdentity.joinCountAt T order k =
+          TurmiteLean.JoinSplitIdentity.initialCount T F + TurmiteLean.JoinSplitIdentity.splitCountAt T order k
+TurmiteLean.JoinSplitIdentity.prefix_event_total : ∀ (T : TurmiteLean.Configuration) {F : TurmiteLean.ExchangedCells}
+  (order : TurmiteLean.SequentialRepairing.Order F) (k : Nat),
+  k ≤ order.cells.length →
+    TurmiteLean.JoinSplitIdentity.joinCountAt T order k + TurmiteLean.JoinSplitIdentity.splitCountAt T order k = k
+TurmiteLean.JoinSplitIdentity.endpoint_identity_nat : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells),
+  TurmiteLean.SegmentExtraction.Terminates T F →
+    ∀ (order : TurmiteLean.SequentialRepairing.Order F),
+      TurmiteLean.JoinSplitIdentity.finalCount T F + TurmiteLean.JoinSplitIdentity.joinCount T order =
+        TurmiteLean.JoinSplitIdentity.initialCount T F + TurmiteLean.JoinSplitIdentity.splitCount T order
+TurmiteLean.JoinSplitIdentity.endpoint_identity_int : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells),
+  TurmiteLean.SegmentExtraction.Terminates T F →
+    ∀ (order : TurmiteLean.SequentialRepairing.Order F),
+      ↑(TurmiteLean.JoinSplitIdentity.joinCount T order) - ↑(TurmiteLean.JoinSplitIdentity.splitCount T order) =
+        ↑(TurmiteLean.JoinSplitIdentity.initialCount T F) - ↑(TurmiteLean.JoinSplitIdentity.finalCount T F)
+TurmiteLean.JoinSplitIdentity.stage_endpoint_ledger : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells),
+  TurmiteLean.SegmentExtraction.Terminates T F →
+    ∀ (order : TurmiteLean.SequentialRepairing.Order F),
+      TurmiteLean.JoinSplitIdentity.stageCount T order order.cells.length +
+          TurmiteLean.JoinSplitIdentity.joinCount T order =
+        TurmiteLean.JoinSplitIdentity.stageCount T order 0 + TurmiteLean.JoinSplitIdentity.splitCount T order
+TurmiteLean.JoinSplitIdentity.event_total : ∀ (T : TurmiteLean.Configuration) {F : TurmiteLean.ExchangedCells}
+  (order : TurmiteLean.SequentialRepairing.Order F),
+  TurmiteLean.JoinSplitIdentity.joinCount T order + TurmiteLean.JoinSplitIdentity.splitCount T order =
+    order.cells.length
+@TurmiteLean.JoinSplitIdentity.order_length : ∀ {F : TurmiteLean.ExchangedCells}
+  (order : TurmiteLean.SequentialRepairing.Order F), order.cells.length = F.cells.length
+TurmiteLean.JoinSplitIdentity.endpoint_counts_order_independent : ∀ (T : TurmiteLean.Configuration)
+  {F : TurmiteLean.ExchangedCells} (a b : TurmiteLean.SequentialRepairing.Order F),
+  TurmiteLean.JoinSplitIdentity.stageCount T a 0 = TurmiteLean.JoinSplitIdentity.stageCount T b 0 ∧
+    TurmiteLean.JoinSplitIdentity.stageCount T a a.cells.length =
+      TurmiteLean.JoinSplitIdentity.stageCount T b b.cells.length
+TurmiteLean.JoinSplitIdentity.difference_order_independent : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells),
+  TurmiteLean.SegmentExtraction.Terminates T F →
+    ∀ (a b : TurmiteLean.SequentialRepairing.Order F),
+      ↑(TurmiteLean.JoinSplitIdentity.joinCount T a) - ↑(TurmiteLean.JoinSplitIdentity.splitCount T a) =
+        ↑(TurmiteLean.JoinSplitIdentity.joinCount T b) - ↑(TurmiteLean.JoinSplitIdentity.splitCount T b)
+TurmiteLean.JoinSplitIdentity.individual_counts_order_independent : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells),
+  TurmiteLean.SegmentExtraction.Terminates T F →
+    ∀ (a b : TurmiteLean.SequentialRepairing.Order F),
+      TurmiteLean.JoinSplitIdentity.joinCount T a = TurmiteLean.JoinSplitIdentity.joinCount T b ∧
+        TurmiteLean.JoinSplitIdentity.splitCount T a = TurmiteLean.JoinSplitIdentity.splitCount T b
+TurmiteLean.JoinSplitIdentity.stage_skeleton_count : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (order : TurmiteLean.SequentialRepairing.Order F) (k : Nat),
+  TurmiteLean.HasCardinality (TurmiteLean.SequentialRepairing.stageSkeleton T F h order k).Component
+    (TurmiteLean.JoinSplitIdentity.stageCount T order k)
+TurmiteLean.JoinSplitIdentity.empty_affected_count : ∀ (U : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells),
+  F.cells = [] → TurmiteLean.ComponentCardinality.affectedCount U F = 0
+TurmiteLean.JoinSplitIdentity.empty_events : ∀ (T : TurmiteLean.Configuration) {F : TurmiteLean.ExchangedCells}
+  (order : TurmiteLean.SequentialRepairing.Order F),
+  F.cells = [] →
+    TurmiteLean.JoinSplitIdentity.joinCount T order = 0 ∧ TurmiteLean.JoinSplitIdentity.splitCount T order = 0
+TurmiteLean.Cell : Type
+TurmiteLean.LatticeHalfEdge : Type
+TurmiteLean.Side.opposite : TurmiteLean.Side → TurmiteLean.Side
+TurmiteLean.Side.opposite_involutive : ∀ (s : TurmiteLean.Side), s.opposite.opposite = s
+TurmiteLean.Side.opposite_ne : ∀ (s : TurmiteLean.Side), s.opposite ≠ s
+TurmiteLean.Side.enumeration : TurmiteLean.Bijection TurmiteLean.Side (Fin 4)
+TurmiteLean.neighbour : TurmiteLean.Cell → TurmiteLean.Side → TurmiteLean.Cell
+TurmiteLean.cross : TurmiteLean.LatticeHalfEdge → TurmiteLean.LatticeHalfEdge
+TurmiteLean.cross_involutive : ∀ (p : TurmiteLean.LatticeHalfEdge), TurmiteLean.cross (TurmiteLean.cross p) = p
+TurmiteLean.cross_ne : ∀ (p : TurmiteLean.LatticeHalfEdge), TurmiteLean.cross p ≠ p
+TurmiteLean.externalMatching : TurmiteLean.PerfectMatching TurmiteLean.LatticeHalfEdge
+TurmiteLean.Adjacent : TurmiteLean.Cell → TurmiteLean.Cell → Prop
+@TurmiteLean.adjacency_symmetric : ∀ {c d : TurmiteLean.Cell}, TurmiteLean.Adjacent c d → TurmiteLean.Adjacent d c
+TurmiteLean.midpoint : TurmiteLean.LatticeHalfEdge → TurmiteLean.Cell
+TurmiteLean.cross_midpoint : ∀ (p : TurmiteLean.LatticeHalfEdge),
+  TurmiteLean.midpoint (TurmiteLean.cross p) = TurmiteLean.midpoint p
+TurmiteLean.shared_midpoint_distinct_labels : ∀ (p : TurmiteLean.LatticeHalfEdge),
+  TurmiteLean.midpoint (TurmiteLean.cross p) = TurmiteLean.midpoint p ∧ TurmiteLean.cross p ≠ p
+TurmiteLean.LocalSurgery.tileGraph : TurmiteLean.Tile → TurmiteLean.Tile → TurmiteLean.AlternatingGraph TurmiteLean.Side
+TurmiteLean.LocalSurgery.tileLabel : TurmiteLean.Tile → TurmiteLean.Side → Fin 2
+TurmiteLean.LocalSurgery.tileRepresentative : TurmiteLean.Tile → Fin 2 → TurmiteLean.Side
+TurmiteLean.LocalSurgery.tile_connectivity : ∀ (s r : TurmiteLean.Tile) (p q : TurmiteLean.Side),
+  (TurmiteLean.LocalSurgery.tileGraph s r).Connected p q ↔
+    s ≠ r ∨ TurmiteLean.LocalSurgery.tileLabel r p = TurmiteLean.LocalSurgery.tileLabel r q
+TurmiteLean.LocalSurgery.tile_graph_same_count : ∀ (t : TurmiteLean.Tile),
+  TurmiteLean.HasCardinality (TurmiteLean.LocalSurgery.tileGraph t t).Component 2
+TurmiteLean.LocalSurgery.tile_graph_different_count : ∀ (s r : TurmiteLean.Tile),
+  s ≠ r → TurmiteLean.HasCardinality (TurmiteLean.LocalSurgery.tileGraph s r).Component 1
+TurmiteLean.LocalSurgery.singletonGraph : (U : TurmiteLean.Configuration) →
+  (x : TurmiteLean.Cell) →
+    TurmiteLean.SegmentExtraction.Terminates U (TurmiteLean.SequentialRepairing.singleton x) →
+      TurmiteLean.AlternatingGraph TurmiteLean.Side
+TurmiteLean.LocalSurgery.singleton_graph_connectivity : ∀ (U : TurmiteLean.Configuration) (x : TurmiteLean.Cell)
+  (h : TurmiteLean.SegmentExtraction.Terminates U (TurmiteLean.SequentialRepairing.singleton x))
+  (p q : (TurmiteLean.SequentialRepairing.singleton x).Port),
+  (TurmiteLean.SequentialRepairing.fixedSkeleton U (TurmiteLean.SequentialRepairing.singleton x) h U).Connected p q ↔
+    (TurmiteLean.LocalSurgery.singletonGraph U x h).Connected p.side q.side
+TurmiteLean.LocalSurgery.singletonComponentBijection : (U : TurmiteLean.Configuration) →
+  (x : TurmiteLean.Cell) →
+    (h : TurmiteLean.SegmentExtraction.Terminates U (TurmiteLean.SequentialRepairing.singleton x)) →
+      TurmiteLean.Bijection (TurmiteLean.LocalSurgery.singletonGraph U x h).Component
+        ((TurmiteLean.SequentialRepairing.singleton x).AffectedComponents U)
+TurmiteLean.LocalSurgery.singleton_curve_connectivity : ∀ (U : TurmiteLean.Configuration) (x : TurmiteLean.Cell)
+  (h : TurmiteLean.SegmentExtraction.Terminates U (TurmiteLean.SequentialRepairing.singleton x))
+  (p q : TurmiteLean.Side),
+  U.CurveConnected { cell := x, side := p } { cell := x, side := q } ↔
+    (TurmiteLean.LocalSurgery.singletonGraph U x h).Connected p q
+TurmiteLean.LocalSurgery.Split : TurmiteLean.Configuration → TurmiteLean.Cell → Prop
+TurmiteLean.LocalSurgery.Join : TurmiteLean.Configuration → TurmiteLean.Cell → Prop
+TurmiteLean.LocalSurgery.singleton_graph_eq : ∀ (U : TurmiteLean.Configuration) (x : TurmiteLean.Cell)
+  (h : TurmiteLean.SegmentExtraction.Terminates U (TurmiteLean.SequentialRepairing.singleton x)) (s : TurmiteLean.Tile),
+  TurmiteLean.TruchetOrientation.sideMatching U x h = s.matching →
+    TurmiteLean.LocalSurgery.singletonGraph U x h = TurmiteLean.LocalSurgery.tileGraph s (U x)
+TurmiteLean.LocalSurgery.split_iff_segments_different : ∀ (U : TurmiteLean.Configuration) (x : TurmiteLean.Cell)
+  (h : TurmiteLean.SegmentExtraction.Terminates U (TurmiteLean.SequentialRepairing.singleton x)) (s : TurmiteLean.Tile),
+  TurmiteLean.TruchetOrientation.sideMatching U x h = s.matching → (TurmiteLean.LocalSurgery.Split U x ↔ s ≠ U x)
+TurmiteLean.LocalSurgery.singleton_count : ∀ (U : TurmiteLean.Configuration) (x : TurmiteLean.Cell),
+  TurmiteLean.SegmentExtraction.Terminates U (TurmiteLean.SequentialRepairing.singleton x) →
+    TurmiteLean.LocalSurgery.Split U x ∧
+        TurmiteLean.ComponentCardinality.affectedCount U (TurmiteLean.SequentialRepairing.singleton x) = 1 ∨
+      TurmiteLean.LocalSurgery.Join U x ∧
+        TurmiteLean.ComponentCardinality.affectedCount U (TurmiteLean.SequentialRepairing.singleton x) = 2
+TurmiteLean.LocalSurgery.toggle_outside : ∀ (U : TurmiteLean.Configuration) (x : TurmiteLean.Cell),
+  TurmiteLean.SequentialRepairing.AgreeOutside U (TurmiteLean.SequentialRepairing.toggle U x)
+    (TurmiteLean.SequentialRepairing.singleton x)
+TurmiteLean.LocalSurgery.toggle_at : ∀ (U : TurmiteLean.Configuration) (x : TurmiteLean.Cell),
+  TurmiteLean.SequentialRepairing.toggle U x x = (U x).switch
+TurmiteLean.LocalSurgery.toggle_side_matching : ∀ (U : TurmiteLean.Configuration) (x : TurmiteLean.Cell)
+  (h : TurmiteLean.SegmentExtraction.Terminates U (TurmiteLean.SequentialRepairing.singleton x))
+  (h' :
+    TurmiteLean.SegmentExtraction.Terminates (TurmiteLean.SequentialRepairing.toggle U x)
+      (TurmiteLean.SequentialRepairing.singleton x)),
+  TurmiteLean.TruchetOrientation.sideMatching (TurmiteLean.SequentialRepairing.toggle U x) x h' =
+    TurmiteLean.TruchetOrientation.sideMatching U x h
+TurmiteLean.LocalSurgery.singleton_surgery : ∀ (U : TurmiteLean.Configuration) (x : TurmiteLean.Cell),
+  TurmiteLean.SegmentExtraction.Terminates U (TurmiteLean.SequentialRepairing.singleton x) →
+    TurmiteLean.LocalSurgery.Split U x ∧
+        TurmiteLean.ComponentCardinality.affectedCount U (TurmiteLean.SequentialRepairing.singleton x) = 1 ∧
+          TurmiteLean.ComponentCardinality.affectedCount (TurmiteLean.SequentialRepairing.toggle U x)
+              (TurmiteLean.SequentialRepairing.singleton x) =
+            2 ∨
+      TurmiteLean.LocalSurgery.Join U x ∧
+        TurmiteLean.ComponentCardinality.affectedCount U (TurmiteLean.SequentialRepairing.singleton x) = 2 ∧
+          TurmiteLean.ComponentCardinality.affectedCount (TurmiteLean.SequentialRepairing.toggle U x)
+              (TurmiteLean.SequentialRepairing.singleton x) =
+            1
+TurmiteLean.LocalSurgery.four_port_patterns : ∀ (U : TurmiteLean.Configuration) (x : TurmiteLean.Cell),
+  TurmiteLean.SegmentExtraction.Terminates U (TurmiteLean.SequentialRepairing.singleton x) →
+    ∀ (p q : TurmiteLean.Side),
+      U.CurveConnected { cell := x, side := p } { cell := x, side := q } ↔
+        TurmiteLean.LocalSurgery.Split U x ∨
+          TurmiteLean.LocalSurgery.tileLabel (U x) p = TurmiteLean.LocalSurgery.tileLabel (U x) q
+TurmiteLean.LocalSurgery.opposite_criteria_equivalent : ∀ (U : TurmiteLean.Configuration) (x : TurmiteLean.Cell),
+  TurmiteLean.SegmentExtraction.Terminates U (TurmiteLean.SequentialRepairing.singleton x) →
+    (TurmiteLean.LocalSurgery.Split U x ↔
+      U.CurveConnected { cell := x, side := TurmiteLean.Side.east } { cell := x, side := TurmiteLean.Side.west })
+TurmiteLean.LocalSurgery.entrySides : TurmiteLean.Cell → TurmiteLean.Side × TurmiteLean.Side
+TurmiteLean.LocalSurgery.entry_sides : ∀ (x : TurmiteLean.Cell),
+  TurmiteLean.TruchetOrientation.isEntry { cell := x, side := (TurmiteLean.LocalSurgery.entrySides x).fst } = true ∧
+    TurmiteLean.TruchetOrientation.isEntry { cell := x, side := (TurmiteLean.LocalSurgery.entrySides x).snd } = true
+TurmiteLean.LocalSurgery.split_iff_entry_sides_connected : ∀ (U : TurmiteLean.Configuration) (x : TurmiteLean.Cell),
+  TurmiteLean.SegmentExtraction.Terminates U (TurmiteLean.SequentialRepairing.singleton x) →
+    (TurmiteLean.LocalSurgery.Split U x ↔
+      U.CurveConnected { cell := x, side := (TurmiteLean.LocalSurgery.entrySides x).fst }
+        { cell := x, side := (TurmiteLean.LocalSurgery.entrySides x).snd })
+TurmiteLean.LocalSurgery.oppositeMatching : TurmiteLean.PerfectMatching TurmiteLean.Side
+TurmiteLean.LocalSurgery.neutralGraph : TurmiteLean.Tile → TurmiteLean.AlternatingGraph TurmiteLean.Side
+TurmiteLean.LocalSurgery.neutral_connected : ∀ (t : TurmiteLean.Tile) (p q : TurmiteLean.Side),
+  (TurmiteLean.LocalSurgery.neutralGraph t).Connected p q
+TurmiteLean.LocalSurgery.abstract_neutral_count : ∀ (t : TurmiteLean.Tile),
+  TurmiteLean.HasCardinality (TurmiteLean.LocalSurgery.neutralGraph t).Component 1
+TurmiteLean.LocalSurgery.abstract_neutral_switch : TurmiteLean.HasCardinality
+    (TurmiteLean.LocalSurgery.neutralGraph TurmiteLean.Tile.neSw).Component 1 ∧
+  TurmiteLean.HasCardinality (TurmiteLean.LocalSurgery.neutralGraph TurmiteLean.Tile.nwSe).Component 1
+TurmiteLean.FinitePorts : Type u_1 → Prop
+TurmiteLean.Side : Type
+TurmiteLean.HalfEdge : Type u_1 → Type u_1
+@TurmiteLean.finite_halfEdges : ∀ {Cell : Type u_1},
+  TurmiteLean.FinitePorts Cell → TurmiteLean.FinitePorts (TurmiteLean.HalfEdge Cell)
+TurmiteLean.Bijection : Sort u_1 → Sort u_2 → Sort (max (max 1 u_1) u_2)
+TurmiteLean.PerfectMatching : Type u_1 → Type u_1
+@TurmiteLean.PerfectMatching.injective : ∀ {P : Type u_1} (M : TurmiteLean.PerfectMatching P) {p q : P},
+  M.mate p = M.mate q → p = q
+@TurmiteLean.PerfectMatching.surjective : ∀ {P : Type u_1} (M : TurmiteLean.PerfectMatching P) (p : P),
+  ∃ q, M.mate q = p
+@TurmiteLean.PerfectMatching.matching_symmetry : ∀ {P : Type u_1} (M : TurmiteLean.PerfectMatching P) (p q : P),
+  M.mate p = q ↔ M.mate q = p
+@TurmiteLean.PerfectMatching.bijection : {P : Type u_1} → TurmiteLean.PerfectMatching P → TurmiteLean.Bijection P P
+@TurmiteLean.PerfectMatching.edgeSetoid : {P : Type u_1} → TurmiteLean.PerfectMatching P → Setoid P
+@TurmiteLean.PerfectMatching.Edge : {P : Type u_1} → TurmiteLean.PerfectMatching P → Type u_1
+@TurmiteLean.PerfectMatching.edge : {P : Type u_1} → (M : TurmiteLean.PerfectMatching P) → P → M.Edge
+@TurmiteLean.PerfectMatching.edge_eq_iff : ∀ {P : Type u_1} (M : TurmiteLean.PerfectMatching P) (p q : P),
+  M.edge p = M.edge q ↔ p = q ∨ M.mate p = q
+@TurmiteLean.PerfectMatching.edge_mate : ∀ {P : Type u_1} (M : TurmiteLean.PerfectMatching P) (p : P),
+  M.edge (M.mate p) = M.edge p
+@TurmiteLean.AlternatingGraph.Q : {P : Type u_1} → TurmiteLean.AlternatingGraph P → P → P
+@TurmiteLean.AlternatingGraph.Qinv : {P : Type u_1} → TurmiteLean.AlternatingGraph P → P → P
+@TurmiteLean.AlternatingGraph.qinv_q : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P) (p : P), G.Qinv (G.Q p) = p
+@TurmiteLean.AlternatingGraph.q_qinv : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P) (p : P), G.Q (G.Qinv p) = p
+@TurmiteLean.AlternatingGraph.productPermutation : {P : Type u_1} →
+  TurmiteLean.AlternatingGraph P → TurmiteLean.Bijection P P
+@TurmiteLean.AlternatingGraph.q_injective : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P) {p q : P},
+  G.Q p = G.Q q → p = q
+@TurmiteLean.AlternatingGraph.power : {P : Type u_1} → TurmiteLean.AlternatingGraph P → Nat → P → P
+@TurmiteLean.AlternatingGraph.power_zero : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P) (p : P),
+  G.power 0 p = p
+@TurmiteLean.AlternatingGraph.power_succ : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P) (n : Nat) (p : P),
+  G.power (n + 1) p = G.Q (G.power n p)
+@TurmiteLean.AlternatingGraph.power_succ_right : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P) (n : Nat)
+  (p : P), G.power (n + 1) p = G.power n (G.Q p)
+@TurmiteLean.AlternatingGraph.power_add : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P) (m n : Nat) (p : P),
+  G.power (m + n) p = G.power m (G.power n p)
+@TurmiteLean.AlternatingGraph.power_injective : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P) (n : Nat)
+  {p q : P}, G.power n p = G.power n q → p = q
+@TurmiteLean.AlternatingGraph.Orbit : {P : Type u_1} → TurmiteLean.AlternatingGraph P → P → P → Prop
+@TurmiteLean.AlternatingGraph.orbit_refl : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P) (p : P), G.Orbit p p
+@TurmiteLean.AlternatingGraph.orbit_symm : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P) {p q : P},
+  G.Orbit p q → G.Orbit q p
+@TurmiteLean.AlternatingGraph.orbit_trans : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P) {p q r : P},
+  G.Orbit p q → G.Orbit q r → G.Orbit p r
+@TurmiteLean.AlternatingGraph.orbit_power : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P) (p : P) (n : Nat),
+  G.Orbit p (G.power n p)
+@TurmiteLean.AlternatingGraph.orbit_q : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P) (p : P), G.Orbit p (G.Q p)
+@TurmiteLean.AlternatingGraph.orbit_iff_forward_or_backward : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P)
+  (p q : P), G.Orbit p q ↔ (∃ n, G.power n p = q) ∨ ∃ n, G.power n q = p
+@TurmiteLean.AlternatingGraph.q_segment_q : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P) (p : P),
+  G.Q (G.segment.mate (G.Q p)) = G.segment.mate p
+@TurmiteLean.AlternatingGraph.power_segment_power : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P) (n : Nat)
+  (p : P), G.power n (G.segment.mate (G.power n p)) = G.segment.mate p
+@TurmiteLean.AlternatingGraph.segment_power_orbit : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P) (n : Nat)
+  (p : P), G.Orbit (G.segment.mate p) (G.segment.mate (G.power n p))
+@TurmiteLean.AlternatingGraph.orbit_segment : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P) {p q : P},
+  G.Orbit p q → G.Orbit (G.segment.mate p) (G.segment.mate q)
+@TurmiteLean.AlternatingGraph.power_ne_segment : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P) (n : Nat)
+  (p : P), G.power n p ≠ G.segment.mate p
+@TurmiteLean.AlternatingGraph.not_orbit_segment : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P) (p : P),
+  ¬G.Orbit p (G.segment.mate p)
+@TurmiteLean.AlternatingGraph.repairing_same_exchanged_orbit : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P)
+  (p : P), G.Orbit (G.segment.mate p) (G.repairing.mate p)
+@TurmiteLean.AlternatingGraph.exchangedOrbitBijection : {P : Type u_1} →
+  (G : TurmiteLean.AlternatingGraph P) →
+    (p : P) → TurmiteLean.Bijection { q // G.Orbit p q } { q // G.Orbit (G.segment.mate p) q }
+@TurmiteLean.AlternatingGraph.connected_power : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P) (p : P) (n : Nat),
+  G.Connected p (G.power n p)
+@TurmiteLean.AlternatingGraph.orbit_connected : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P) {p q : P},
+  G.Orbit p q → G.Connected p q
+@TurmiteLean.AlternatingGraph.connected_iff_two_orbits : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P)
+  (p q : P), G.Connected p q ↔ G.Orbit p q ∨ G.Orbit (G.segment.mate p) q
+@TurmiteLean.AlternatingGraph.orbitSetoid : {P : Type u_1} → TurmiteLean.AlternatingGraph P → Setoid P
+@TurmiteLean.AlternatingGraph.OrbitClass : {P : Type u_1} → TurmiteLean.AlternatingGraph P → Type u_1
+@TurmiteLean.AlternatingGraph.orbitClass : {P : Type u_1} → (G : TurmiteLean.AlternatingGraph P) → P → G.OrbitClass
+@TurmiteLean.AlternatingGraph.orbitClass_eq_iff : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P) (p q : P),
+  G.orbitClass p = G.orbitClass q ↔ G.Orbit p q
+@TurmiteLean.AlternatingGraph.exchangeOrbit : {P : Type u_1} →
+  (G : TurmiteLean.AlternatingGraph P) → G.OrbitClass → G.OrbitClass
+@TurmiteLean.AlternatingGraph.exchangeOrbit_class : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P) (p : P),
+  G.exchangeOrbit (G.orbitClass p) = G.orbitClass (G.segment.mate p)
+@TurmiteLean.AlternatingGraph.exchangeOrbit_involutive : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P)
+  (o : G.OrbitClass), G.exchangeOrbit (G.exchangeOrbit o) = o
+@TurmiteLean.AlternatingGraph.exchangeOrbit_fixedPointFree : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P)
+  (o : G.OrbitClass), G.exchangeOrbit o ≠ o
+@TurmiteLean.AlternatingGraph.orbitComponent : {P : Type u_1} →
+  (G : TurmiteLean.AlternatingGraph P) → G.OrbitClass → G.Component
+@TurmiteLean.AlternatingGraph.component_exactly_two_orbits : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P)
+  (p : P),
+  G.orbitClass p ≠ G.orbitClass (G.segment.mate p) ∧
+    ∀ (o : G.OrbitClass), G.orbitComponent o = G.component p ↔ o = G.orbitClass p ∨ o = G.orbitClass (G.segment.mate p)
+@TurmiteLean.AlternatingGraph.componentOrbitFiberBijection : {P : Type u_1} →
+  (G : TurmiteLean.AlternatingGraph P) →
+    (p : P) → TurmiteLean.Bijection Bool { o // G.orbitComponent o = G.component p }
+@TurmiteLean.AlternatingGraph.orbitMatching : {P : Type u_1} →
+  (G : TurmiteLean.AlternatingGraph P) → TurmiteLean.PerfectMatching G.OrbitClass
+@TurmiteLean.AlternatingGraph.OrbitPair : {P : Type u_1} → TurmiteLean.AlternatingGraph P → Type u_1
+@TurmiteLean.AlternatingGraph.orbitPair : {P : Type u_1} →
+  (G : TurmiteLean.AlternatingGraph P) → G.OrbitClass → G.OrbitPair
+@TurmiteLean.AlternatingGraph.PairContains : {P : Type u_1} →
+  (G : TurmiteLean.AlternatingGraph P) → G.OrbitPair → G.OrbitClass → Prop
+@TurmiteLean.AlternatingGraph.orbitPair_members : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P)
+  (o t : G.OrbitClass), G.PairContains (G.orbitPair o) t ↔ t = o ∨ t = G.exchangeOrbit o
+@TurmiteLean.AlternatingGraph.orbitPair_exactly_two : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P)
+  (pair : G.OrbitPair),
+  ∃ o, o ≠ G.exchangeOrbit o ∧ ∀ (t : G.OrbitClass), G.PairContains pair t ↔ t = o ∨ t = G.exchangeOrbit o
+@TurmiteLean.AlternatingGraph.exchangeOrbit_component : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P)
+  (o : G.OrbitClass), G.orbitComponent (G.exchangeOrbit o) = G.orbitComponent o
+@TurmiteLean.AlternatingGraph.pairComponent : {P : Type u_1} →
+  (G : TurmiteLean.AlternatingGraph P) → G.OrbitPair → G.Component
+@TurmiteLean.AlternatingGraph.componentPair : {P : Type u_1} →
+  (G : TurmiteLean.AlternatingGraph P) → G.Component → G.OrbitPair
+@TurmiteLean.AlternatingGraph.componentOrbitPairBijection : {P : Type u_1} →
+  (G : TurmiteLean.AlternatingGraph P) → TurmiteLean.Bijection G.Component G.OrbitPair
+@TurmiteLean.AlternatingGraph.shared_edge_two_singletons : ∀ {P : Type u_1} (G : TurmiteLean.AlternatingGraph P)
+  (p : P),
+  G.segment.mate p = G.repairing.mate p →
+    G.Q p = p ∧
+      G.Q (G.segment.mate p) = G.segment.mate p ∧
+        (∀ (q : P), G.Connected p q ↔ q = p ∨ q = G.segment.mate p) ∧ ∀ (q : P), G.Orbit p q ↔ q = p
+TurmiteLean.Reconstruction.newComponent : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) → F.Port → F.AffectedComponents (F.switchConfiguration T)
+TurmiteLean.Reconstruction.affected_component_has_port : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (c : F.AffectedComponents (F.switchConfiguration T)),
+  ∃ p, (F.switchConfiguration T).curveComponent (F.global p) = c.val
+TurmiteLean.Reconstruction.newComponent_eq_iff : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (termination : TurmiteLean.SegmentExtraction.Terminates T F) (p q : F.Port),
+  TurmiteLean.Reconstruction.newComponent T F p = TurmiteLean.Reconstruction.newComponent T F q ↔
+    (TurmiteLean.GeometricSkeleton.graph T F termination).component p =
+      (TurmiteLean.GeometricSkeleton.graph T F termination).component q
+TurmiteLean.Reconstruction.reconstructionBijection : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (termination : TurmiteLean.SegmentExtraction.Terminates T F) →
+      TurmiteLean.Bijection (TurmiteLean.GeometricSkeleton.graph T F termination).Component
+        (F.AffectedComponents (F.switchConfiguration T))
+TurmiteLean.Reconstruction.reconstruction_port : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (termination : TurmiteLean.SegmentExtraction.Terminates T F) (p : F.Port),
+  (TurmiteLean.Reconstruction.reconstructionBijection T F termination).toFun
+      ((TurmiteLean.GeometricSkeleton.graph T F termination).component p) =
+    TurmiteLean.Reconstruction.newComponent T F p
+TurmiteLean.Reconstruction.reconstruction_injective : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (termination : TurmiteLean.SegmentExtraction.Terminates T F)
+  {c d : (TurmiteLean.GeometricSkeleton.graph T F termination).Component},
+  (TurmiteLean.Reconstruction.reconstructionBijection T F termination).toFun c =
+      (TurmiteLean.Reconstruction.reconstructionBijection T F termination).toFun d →
+    c = d
+TurmiteLean.Reconstruction.reconstruction_surjective : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (termination : TurmiteLean.SegmentExtraction.Terminates T F)
+  (c : F.AffectedComponents (F.switchConfiguration T)),
+  ∃ d, (TurmiteLean.Reconstruction.reconstructionBijection T F termination).toFun d = c
+TurmiteLean.Reconstruction.reconstruction_of_finite : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (finite : TurmiteLean.SegmentExtraction.AffectedOldFinite T F) →
+      TurmiteLean.Bijection (TurmiteLean.GeometricSkeleton.graph T F ⋯).Component
+        (F.AffectedComponents (F.switchConfiguration T))
+TurmiteLean.Reconstruction.affectedOrbitPairBijection : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (termination : TurmiteLean.SegmentExtraction.Terminates T F) →
+      TurmiteLean.Bijection (F.AffectedComponents (F.switchConfiguration T))
+        (TurmiteLean.GeometricSkeleton.graph T F termination).OrbitPair
+TurmiteLean.ReconstructionConnectivity.portAt : (F : TurmiteLean.ExchangedCells) →
+  (r : TurmiteLean.LatticeHalfEdge) → F.Contains r.cell → F.Port
+TurmiteLean.ReconstructionConnectivity.global_portAt : ∀ (F : TurmiteLean.ExchangedCells)
+  (r : TurmiteLean.LatticeHalfEdge) (hit : F.Contains r.cell),
+  F.global (TurmiteLean.ReconstructionConnectivity.portAt F r hit) = r
+TurmiteLean.ReconstructionConnectivity.internal_unchanged : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (r : TurmiteLean.LatticeHalfEdge),
+  ¬F.Contains r.cell → (F.switchConfiguration T).internal r = T.internal r
+TurmiteLean.ReconstructionConnectivity.surviving_connected_new : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) {r s : TurmiteLean.LatticeHalfEdge},
+  TurmiteLean.SegmentExtraction.SurvivingConnected T F r s → (F.switchConfiguration T).CurveConnected r s
+TurmiteLean.ReconstructionConnectivity.segment_connected_new : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (termination : TurmiteLean.SegmentExtraction.Terminates T F) (p : F.Port),
+  (F.switchConfiguration T).CurveConnected (F.global p)
+    (F.global ((TurmiteLean.SegmentExtraction.matching T F termination).mate p))
+TurmiteLean.ReconstructionConnectivity.repairing_connected_new : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (p : F.Port),
+  (F.switchConfiguration T).CurveConnected (F.global p)
+    (F.global ((TurmiteLean.GeometricSkeleton.repairingMatching T F).mate p))
+TurmiteLean.ReconstructionConnectivity.skeleton_connected_new : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (termination : TurmiteLean.SegmentExtraction.Terminates T F) {p q : F.Port},
+  (TurmiteLean.GeometricSkeleton.graph T F termination).Connected p q →
+    (F.switchConfiguration T).CurveConnected (F.global p) (F.global q)
+TurmiteLean.ReconstructionConnectivity.ResidualTail : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    TurmiteLean.SegmentExtraction.Terminates T F → F.Port → TurmiteLean.LatticeHalfEdge → Prop
+TurmiteLean.ReconstructionConnectivity.tail_at_port : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (termination : TurmiteLean.SegmentExtraction.Terminates T F) {p q : F.Port},
+  TurmiteLean.ReconstructionConnectivity.ResidualTail T F termination p (F.global q) →
+    (TurmiteLean.GeometricSkeleton.graph T F termination).Connected p q
+TurmiteLean.ReconstructionConnectivity.new_path_decomposition : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (termination : TurmiteLean.SegmentExtraction.Terminates T F) (p : F.Port)
+  {r : TurmiteLean.LatticeHalfEdge},
+  (F.switchConfiguration T).CurveConnected (F.global p) r →
+    TurmiteLean.ReconstructionConnectivity.ResidualTail T F termination p r
+TurmiteLean.ReconstructionConnectivity.new_curve_connected_skeleton : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (termination : TurmiteLean.SegmentExtraction.Terminates T F) {p q : F.Port},
+  (F.switchConfiguration T).CurveConnected (F.global p) (F.global q) →
+    (TurmiteLean.GeometricSkeleton.graph T F termination).Connected p q
+TurmiteLean.ReconstructionConnectivity.skeleton_connected_iff_new_curve_connected : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (termination : TurmiteLean.SegmentExtraction.Terminates T F) (p q : F.Port),
+  (TurmiteLean.GeometricSkeleton.graph T F termination).Connected p q ↔
+    (F.switchConfiguration T).CurveConnected (F.global p) (F.global q)
+TurmiteLean.ReconstructionExamples.empty_skeleton_elim : ∀ (T : TurmiteLean.Configuration)
+  (c : (TurmiteLean.GeometricSkeleton.graph T TurmiteLean.GeometricExamples.empty ⋯).Component), False
+TurmiteLean.ReconstructionExamples.empty_affected_elim : ∀ (T : TurmiteLean.Configuration)
+  (c :
+    TurmiteLean.GeometricExamples.empty.AffectedComponents (TurmiteLean.GeometricExamples.empty.switchConfiguration T)),
+  False
+TurmiteLean.ReconstructionExamples.empty_component_counts : ∀ (T : TurmiteLean.Configuration),
+  TurmiteLean.HasCardinality (TurmiteLean.GeometricSkeleton.graph T TurmiteLean.GeometricExamples.empty ⋯).Component 0 ∧
+    TurmiteLean.HasCardinality
+      (TurmiteLean.GeometricExamples.empty.AffectedComponents
+        (TurmiteLean.GeometricExamples.empty.switchConfiguration T))
+      0
+TurmiteLean.ReconstructionExamples.firstHit : (F : TurmiteLean.ExchangedCells) → F.Port → Nat
+TurmiteLean.ReconstructionExamples.firstHit_hits : ∀ (F : TurmiteLean.ExchangedCells) (p : F.Port),
+  F.Contains
+    (TurmiteLean.SegmentExtraction.trajectory TurmiteLean.GeometricExamples.blank (F.global p)
+        (TurmiteLean.ReconstructionExamples.firstHit F p)).cell
+TurmiteLean.ReconstructionExamples.firstHit_min : ∀ (F : TurmiteLean.ExchangedCells) (p : F.Port) (k : Nat),
+  k < TurmiteLean.ReconstructionExamples.firstHit F p →
+    ¬F.Contains (TurmiteLean.SegmentExtraction.trajectory TurmiteLean.GeometricExamples.blank (F.global p) k).cell
+TurmiteLean.ReconstructionExamples.computedEndpoint : (F : TurmiteLean.ExchangedCells) → F.Port → F.Port
+TurmiteLean.ReconstructionExamples.computed_firstReturn : ∀ (F : TurmiteLean.ExchangedCells) (p : F.Port),
+  TurmiteLean.SegmentExtraction.FirstReturn TurmiteLean.GeometricExamples.blank F p
+    (TurmiteLean.ReconstructionExamples.computedEndpoint F p) (TurmiteLean.ReconstructionExamples.firstHit F p)
+TurmiteLean.ReconstructionExamples.computed_matches_extraction : ∀ (F : TurmiteLean.ExchangedCells) (p : F.Port),
+  (TurmiteLean.SegmentExtraction.matching TurmiteLean.GeometricExamples.blank F ⋯).mate p =
+    TurmiteLean.ReconstructionExamples.computedEndpoint F p
+TurmiteLean.ReconstructionExamples.portDecidableEq : (F : TurmiteLean.ExchangedCells) → DecidableEq F.Port
+TurmiteLean.ReconstructionExamples.indexedPort : (F : TurmiteLean.ExchangedCells) → Fin F.size → Fin 4 → F.Port
+TurmiteLean.ReconstructionExamples.indexed_port_cover : ∀ (F : TurmiteLean.ExchangedCells) (p : F.Port),
+  ∃ i s, p = TurmiteLean.ReconstructionExamples.indexedPort F i s
+TurmiteLean.ReconstructionExamples.computedPower : (F : TurmiteLean.ExchangedCells) → Nat → F.Port → F.Port
+TurmiteLean.ReconstructionExamples.power_computed : ∀ (F : TurmiteLean.ExchangedCells) (n : Nat) (p : F.Port),
+  (TurmiteLean.GeometricSkeleton.graph TurmiteLean.GeometricExamples.blank F ⋯).power n p =
+    TurmiteLean.ReconstructionExamples.computedPower F n p
+TurmiteLean.ReconstructionExamples.ComputedConnected : (F : TurmiteLean.ExchangedCells) → F.Port → F.Port → Prop
+TurmiteLean.ReconstructionExamples.computedConnectedDecidable : (F : TurmiteLean.ExchangedCells) →
+  (p q : F.Port) → Decidable (TurmiteLean.ReconstructionExamples.ComputedConnected F p q)
+@TurmiteLean.ReconstructionExamples.computed_component_classification : ∀ {n : Nat} (F : TurmiteLean.ExchangedCells)
+  (label : F.Port → Fin n),
+  (∀ (i : Fin F.size) (s : Fin 4),
+      TurmiteLean.ReconstructionExamples.computedPower F 4 (TurmiteLean.ReconstructionExamples.indexedPort F i s) =
+        TurmiteLean.ReconstructionExamples.indexedPort F i s) →
+    (∀ (i : Fin F.size) (s : Fin 4) (j : Fin F.size) (t : Fin 4),
+        TurmiteLean.ReconstructionExamples.ComputedConnected F (TurmiteLean.ReconstructionExamples.indexedPort F i s)
+            (TurmiteLean.ReconstructionExamples.indexedPort F j t) ↔
+          label (TurmiteLean.ReconstructionExamples.indexedPort F i s) =
+            label (TurmiteLean.ReconstructionExamples.indexedPort F j t)) →
+      ∀ (p q : F.Port),
+        (TurmiteLean.GeometricSkeleton.graph TurmiteLean.GeometricExamples.blank F ⋯).Connected p q ↔ label p = label q
+TurmiteLean.ReconstructionExamples.separatedLabel : TurmiteLean.GeometricExamples.separated.Port → Fin 2
+TurmiteLean.ReconstructionExamples.clusterLabel : TurmiteLean.GeometricExamples.clusters.Port → Fin 3
+TurmiteLean.ReconstructionExamples.singleComponentBijection : TurmiteLean.Bijection
+  (TurmiteLean.GeometricSkeleton.graph TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.single
+      ⋯).Component
+  (Fin 1)
+TurmiteLean.ReconstructionExamples.adjacentComponentBijection : TurmiteLean.Bijection
+  (TurmiteLean.GeometricSkeleton.graph TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.adjacent
+      ⋯).Component
+  (Fin 1)
+TurmiteLean.ReconstructionExamples.separatedComponentBijection : TurmiteLean.Bijection
+  (TurmiteLean.GeometricSkeleton.graph TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.separated
+      ⋯).Component
+  (Fin 2)
+TurmiteLean.ReconstructionExamples.clusterComponentBijection : TurmiteLean.Bijection
+  (TurmiteLean.GeometricSkeleton.graph TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.clusters
+      ⋯).Component
+  (Fin 3)
+TurmiteLean.ReconstructionExamples.sharedLabel : TurmiteLean.GeometricExamples.single.Port → Fin 2
+TurmiteLean.ReconstructionExamples.shared_component_classification : ∀
+  (p q : TurmiteLean.GeometricExamples.single.Port),
+  (TurmiteLean.GeometricSkeleton.graph TurmiteLean.GeometricExamples.sharedOld TurmiteLean.GeometricExamples.single
+          TurmiteLean.GeometricExamples.shared_terminates).Connected
+      p q ↔
+    TurmiteLean.ReconstructionExamples.sharedLabel p = TurmiteLean.ReconstructionExamples.sharedLabel q
+TurmiteLean.ReconstructionExamples.sharedComponentBijection : TurmiteLean.Bijection
+  (TurmiteLean.GeometricSkeleton.graph TurmiteLean.GeometricExamples.sharedOld TurmiteLean.GeometricExamples.single
+      TurmiteLean.GeometricExamples.shared_terminates).Component
+  (Fin 2)
+@TurmiteLean.ReconstructionExamples.reconstruction_counts : ∀ {n : Nat} (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (termination : TurmiteLean.SegmentExtraction.Terminates T F)
+  (e : TurmiteLean.Bijection (TurmiteLean.GeometricSkeleton.graph T F termination).Component (Fin n)),
+  TurmiteLean.HasCardinality (TurmiteLean.GeometricSkeleton.graph T F termination).Component n ∧
+    TurmiteLean.HasCardinality (F.AffectedComponents (F.switchConfiguration T)) n
+TurmiteLean.ReconstructionExamples.single_reconstruction_count : TurmiteLean.HasCardinality
+    (TurmiteLean.GeometricSkeleton.graph TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.single
+        ⋯).Component
+    1 ∧
+  TurmiteLean.HasCardinality
+    (TurmiteLean.GeometricExamples.single.AffectedComponents
+      (TurmiteLean.GeometricExamples.single.switchConfiguration TurmiteLean.GeometricExamples.blank))
+    1
+TurmiteLean.ReconstructionExamples.adjacent_reconstruction_count : TurmiteLean.HasCardinality
+    (TurmiteLean.GeometricSkeleton.graph TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.adjacent
+        ⋯).Component
+    1 ∧
+  TurmiteLean.HasCardinality
+    (TurmiteLean.GeometricExamples.adjacent.AffectedComponents
+      (TurmiteLean.GeometricExamples.adjacent.switchConfiguration TurmiteLean.GeometricExamples.blank))
+    1
+TurmiteLean.ReconstructionExamples.separated_reconstruction_count : TurmiteLean.HasCardinality
+    (TurmiteLean.GeometricSkeleton.graph TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.separated
+        ⋯).Component
+    2 ∧
+  TurmiteLean.HasCardinality
+    (TurmiteLean.GeometricExamples.separated.AffectedComponents
+      (TurmiteLean.GeometricExamples.separated.switchConfiguration TurmiteLean.GeometricExamples.blank))
+    2
+TurmiteLean.ReconstructionExamples.cluster_reconstruction_count : TurmiteLean.HasCardinality
+    (TurmiteLean.GeometricSkeleton.graph TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.clusters
+        ⋯).Component
+    3 ∧
+  TurmiteLean.HasCardinality
+    (TurmiteLean.GeometricExamples.clusters.AffectedComponents
+      (TurmiteLean.GeometricExamples.clusters.switchConfiguration TurmiteLean.GeometricExamples.blank))
+    3
+TurmiteLean.ReconstructionExamples.shared_reconstruction_count : TurmiteLean.HasCardinality
+    (TurmiteLean.GeometricSkeleton.graph TurmiteLean.GeometricExamples.sharedOld TurmiteLean.GeometricExamples.single
+        TurmiteLean.GeometricExamples.shared_terminates).Component
+    2 ∧
+  TurmiteLean.HasCardinality
+    (TurmiteLean.GeometricExamples.single.AffectedComponents
+      (TurmiteLean.GeometricExamples.single.switchConfiguration TurmiteLean.GeometricExamples.sharedOld))
+    2
+TurmiteLean.ReconstructionExamples.adjacent_empty_new_connection : (TurmiteLean.GeometricExamples.adjacent.switchConfiguration
+      TurmiteLean.GeometricExamples.blank).CurveConnected
+  (TurmiteLean.GeometricExamples.adjacent.global TurmiteLean.GeometricExamples.adjacentEast)
+  (TurmiteLean.GeometricExamples.adjacent.global TurmiteLean.GeometricExamples.adjacentWest)
+TurmiteLean.ReconstructionExamples.shared_one_curve : ∀ (p q : TurmiteLean.GeometricExamples.single.Port),
+  (TurmiteLean.GeometricExamples.single.switchConfiguration TurmiteLean.GeometricExamples.sharedOld).CurveConnected
+      (TurmiteLean.GeometricExamples.single.global p) (TurmiteLean.GeometricExamples.single.global q) ↔
+    q = p ∨
+      q =
+        (TurmiteLean.GeometricSkeleton.repairingMatching TurmiteLean.GeometricExamples.sharedOld
+              TurmiteLean.GeometricExamples.single).mate
+          p
+TurmiteLean.ReconstructionExamples.shared_curves_distinct : (TurmiteLean.GeometricExamples.single.switchConfiguration
+        TurmiteLean.GeometricExamples.sharedOld).curveComponent
+    (TurmiteLean.GeometricExamples.single.global (TurmiteLean.GeometricExamples.origin TurmiteLean.Side.north)) ≠
+  (TurmiteLean.GeometricExamples.single.switchConfiguration TurmiteLean.GeometricExamples.sharedOld).curveComponent
+    (TurmiteLean.GeometricExamples.single.global (TurmiteLean.GeometricExamples.origin TurmiteLean.Side.south))
+TurmiteLean.SegmentExtraction.trajectory : TurmiteLean.Configuration →
+  TurmiteLean.LatticeHalfEdge → Nat → TurmiteLean.LatticeHalfEdge
+TurmiteLean.SegmentExtraction.trajectory_zero : ∀ (T : TurmiteLean.Configuration) (p : TurmiteLean.LatticeHalfEdge),
+  TurmiteLean.SegmentExtraction.trajectory T p 0 = TurmiteLean.cross p
+TurmiteLean.SegmentExtraction.trajectory_succ : ∀ (T : TurmiteLean.Configuration) (p : TurmiteLean.LatticeHalfEdge)
+  (n : Nat),
+  TurmiteLean.SegmentExtraction.trajectory T p (n + 1) =
+    TurmiteLean.cross (T.internal (TurmiteLean.SegmentExtraction.trajectory T p n))
+TurmiteLean.SegmentExtraction.FirstReturn : TurmiteLean.Configuration →
+  (F : TurmiteLean.ExchangedCells) → F.Port → F.Port → Nat → Prop
+TurmiteLean.SegmentExtraction.Segment : TurmiteLean.Configuration →
+  (F : TurmiteLean.ExchangedCells) → F.Port → F.Port → Prop
+TurmiteLean.SegmentExtraction.Terminates : TurmiteLean.Configuration → TurmiteLean.ExchangedCells → Prop
+TurmiteLean.SegmentExtraction.AffectedOldFinite : TurmiteLean.Configuration → TurmiteLean.ExchangedCells → Prop
+TurmiteLean.SegmentExtraction.finite_affected_implies_termination : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells),
+  TurmiteLean.SegmentExtraction.AffectedOldFinite T F → TurmiteLean.SegmentExtraction.Terminates T F
+TurmiteLean.SegmentExtraction.firstReturn_exists : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells),
+  TurmiteLean.SegmentExtraction.Terminates T F →
+    ∀ (p : F.Port), ∃ q n, TurmiteLean.SegmentExtraction.FirstReturn T F p q n
+TurmiteLean.SegmentExtraction.firstReturn_unique : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  {p q r : F.Port} {n m : Nat},
+  TurmiteLean.SegmentExtraction.FirstReturn T F p q n →
+    TurmiteLean.SegmentExtraction.FirstReturn T F p r m → n = m ∧ q = r
+TurmiteLean.SegmentExtraction.firstReturn_ne : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  {p q : F.Port} {n : Nat}, TurmiteLean.SegmentExtraction.FirstReturn T F p q n → q ≠ p
+TurmiteLean.SegmentExtraction.reverse_endpoint : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  {p q : F.Port} {n : Nat},
+  TurmiteLean.SegmentExtraction.FirstReturn T F p q n →
+    TurmiteLean.SegmentExtraction.trajectory T (F.global q) n = F.global p
+TurmiteLean.SegmentExtraction.reverse_interior : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  {p q : F.Port} {n k j : Nat},
+  TurmiteLean.SegmentExtraction.FirstReturn T F p q n →
+    n = k + (j + 1) →
+      TurmiteLean.SegmentExtraction.trajectory T (F.global q) k =
+        T.internal (TurmiteLean.SegmentExtraction.trajectory T (F.global p) j)
+TurmiteLean.SegmentExtraction.firstReturn_symm : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  {p q : F.Port} {n : Nat},
+  TurmiteLean.SegmentExtraction.FirstReturn T F p q n → TurmiteLean.SegmentExtraction.FirstReturn T F q p n
+TurmiteLean.SegmentExtraction.SurvivingConnected : TurmiteLean.Configuration →
+  TurmiteLean.ExchangedCells → TurmiteLean.LatticeHalfEdge → TurmiteLean.LatticeHalfEdge → Prop
+TurmiteLean.SegmentExtraction.surviving_trans : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  {p q r : TurmiteLean.LatticeHalfEdge},
+  TurmiteLean.SegmentExtraction.SurvivingConnected T F p q →
+    TurmiteLean.SegmentExtraction.SurvivingConnected T F q r → TurmiteLean.SegmentExtraction.SurvivingConnected T F p r
+TurmiteLean.SegmentExtraction.surviving_symm : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  {p q : TurmiteLean.LatticeHalfEdge},
+  TurmiteLean.SegmentExtraction.SurvivingConnected T F p q → TurmiteLean.SegmentExtraction.SurvivingConnected T F q p
+TurmiteLean.SegmentExtraction.survivingSetoid : TurmiteLean.Configuration →
+  TurmiteLean.ExchangedCells → Setoid TurmiteLean.LatticeHalfEdge
+TurmiteLean.SegmentExtraction.survivingComponent : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    TurmiteLean.LatticeHalfEdge → Quotient (TurmiteLean.SegmentExtraction.survivingSetoid T F)
+TurmiteLean.SegmentExtraction.GeometricSegment : TurmiteLean.Configuration → TurmiteLean.ExchangedCells → Type
+TurmiteLean.SegmentExtraction.firstReturn_trajectory_connected : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) {p q : F.Port} {n : Nat},
+  TurmiteLean.SegmentExtraction.FirstReturn T F p q n →
+    ∀ (k : Nat),
+      k ≤ n →
+        TurmiteLean.SegmentExtraction.SurvivingConnected T F (F.global p)
+          (TurmiteLean.SegmentExtraction.trajectory T (F.global p) k)
+TurmiteLean.SegmentExtraction.firstReturn_connected : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  {p q : F.Port} {n : Nat},
+  TurmiteLean.SegmentExtraction.FirstReturn T F p q n →
+    TurmiteLean.SegmentExtraction.SurvivingConnected T F (F.global p) (F.global q)
+TurmiteLean.SegmentExtraction.OnTrace : TurmiteLean.Configuration →
+  (F : TurmiteLean.ExchangedCells) → F.Port → F.Port → Nat → TurmiteLean.LatticeHalfEdge → Prop
+TurmiteLean.SegmentExtraction.onTrace_cross : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  {p q : F.Port} {n : Nat},
+  TurmiteLean.SegmentExtraction.FirstReturn T F p q n →
+    ∀ {r : TurmiteLean.LatticeHalfEdge},
+      TurmiteLean.SegmentExtraction.OnTrace T F p q n r →
+        TurmiteLean.SegmentExtraction.OnTrace T F p q n (TurmiteLean.cross r)
+TurmiteLean.SegmentExtraction.onTrace_internal : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  {p q : F.Port} {n : Nat},
+  TurmiteLean.SegmentExtraction.FirstReturn T F p q n →
+    ∀ {r : TurmiteLean.LatticeHalfEdge},
+      TurmiteLean.SegmentExtraction.OnTrace T F p q n r →
+        ¬F.Contains r.cell → TurmiteLean.SegmentExtraction.OnTrace T F p q n (T.internal r)
+TurmiteLean.SegmentExtraction.firstReturn_trace_iff : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  {p q : F.Port} {n : Nat},
+  TurmiteLean.SegmentExtraction.FirstReturn T F p q n →
+    ∀ (r : TurmiteLean.LatticeHalfEdge),
+      TurmiteLean.SegmentExtraction.SurvivingConnected T F (F.global p) r ↔
+        TurmiteLean.SegmentExtraction.OnTrace T F p q n r
+TurmiteLean.SegmentExtraction.firstReturn_component_finite : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) {p q : F.Port} {n : Nat},
+  TurmiteLean.SegmentExtraction.FirstReturn T F p q n →
+    TurmiteLean.FinitePorts { r // TurmiteLean.SegmentExtraction.SurvivingConnected T F (F.global p) r }
+TurmiteLean.SegmentExtraction.firstReturn_two_ports : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  {p q : F.Port} {n : Nat},
+  TurmiteLean.SegmentExtraction.FirstReturn T F p q n →
+    ∀ (r : F.Port), TurmiteLean.SegmentExtraction.SurvivingConnected T F (F.global p) (F.global r) ↔ r = p ∨ r = q
+TurmiteLean.SegmentExtraction.endpoint : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) → TurmiteLean.SegmentExtraction.Terminates T F → F.Port → F.Port
+TurmiteLean.SegmentExtraction.endpoint_segment : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (termination : TurmiteLean.SegmentExtraction.Terminates T F) (p : F.Port),
+  TurmiteLean.SegmentExtraction.Segment T F p (TurmiteLean.SegmentExtraction.endpoint T F termination p)
+TurmiteLean.SegmentExtraction.segment_endpoint_iff : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (termination : TurmiteLean.SegmentExtraction.Terminates T F) (p q : F.Port),
+  TurmiteLean.SegmentExtraction.Segment T F p q ↔ TurmiteLean.SegmentExtraction.endpoint T F termination p = q
+TurmiteLean.SegmentExtraction.endpoint_involutive : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (termination : TurmiteLean.SegmentExtraction.Terminates T F) (p : F.Port),
+  TurmiteLean.SegmentExtraction.endpoint T F termination (TurmiteLean.SegmentExtraction.endpoint T F termination p) = p
+TurmiteLean.SegmentExtraction.endpoint_ne : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (termination : TurmiteLean.SegmentExtraction.Terminates T F) (p : F.Port),
+  TurmiteLean.SegmentExtraction.endpoint T F termination p ≠ p
+TurmiteLean.SegmentExtraction.matching : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) → TurmiteLean.SegmentExtraction.Terminates T F → TurmiteLean.PerfectMatching F.Port
+TurmiteLean.SegmentExtraction.surviving_ports_iff : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (termination : TurmiteLean.SegmentExtraction.Terminates T F) (p q : F.Port),
+  TurmiteLean.SegmentExtraction.SurvivingConnected T F (F.global p) (F.global q) ↔
+    p = q ∨ (TurmiteLean.SegmentExtraction.matching T F termination).mate p = q
+TurmiteLean.SegmentExtraction.empty_segment : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (p q : F.Port), TurmiteLean.cross (F.global p) = F.global q → TurmiteLean.SegmentExtraction.FirstReturn T F p q 0
+TurmiteLean.SegmentExtraction.empty_segment_endpoint : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (termination : TurmiteLean.SegmentExtraction.Terminates T F) (p q : F.Port),
+  TurmiteLean.cross (F.global p) = F.global q → (TurmiteLean.SegmentExtraction.matching T F termination).mate p = q
+TurmiteLean.SegmentGeometry.Support : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) → TurmiteLean.SegmentExtraction.GeometricSegment T F → TurmiteLean.Cell → Prop
+TurmiteLean.SegmentGeometry.support_trace : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  {p q : F.Port} {n : Nat},
+  TurmiteLean.SegmentExtraction.FirstReturn T F p q n →
+    ∀ (c : TurmiteLean.Cell),
+      TurmiteLean.SegmentGeometry.Support T F (TurmiteLean.SegmentExtraction.geometricSegment T F p) c ↔
+        ∃ j, j < n ∧ (TurmiteLean.SegmentExtraction.trajectory T (F.global p) j).cell = c
+TurmiteLean.SegmentGeometry.traceCells : TurmiteLean.Configuration →
+  (F : TurmiteLean.ExchangedCells) → F.Port → Nat → List TurmiteLean.Cell
+TurmiteLean.SegmentGeometry.traceCells_exact : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  {p q : F.Port} {n : Nat},
+  TurmiteLean.SegmentExtraction.FirstReturn T F p q n →
+    ∀ (c : TurmiteLean.Cell),
+      TurmiteLean.SegmentGeometry.Support T F (TurmiteLean.SegmentExtraction.geometricSegment T F p) c ↔
+        c ∈ TurmiteLean.SegmentGeometry.traceCells T F p n
+TurmiteLean.SegmentGeometry.support_finite : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells),
+  TurmiteLean.SegmentExtraction.Terminates T F →
+    ∀ (s : TurmiteLean.SegmentExtraction.GeometricSegment T F),
+      TurmiteLean.BoundingBox.FiniteSupport (TurmiteLean.SegmentGeometry.Support T F s)
+TurmiteLean.SegmentGeometry.box : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    TurmiteLean.SegmentExtraction.Terminates T F →
+      TurmiteLean.SegmentExtraction.GeometricSegment T F → TurmiteLean.BoundingBox.OptionalBox
+TurmiteLean.SegmentGeometry.box_exact : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (termination : TurmiteLean.SegmentExtraction.Terminates T F) (s : TurmiteLean.SegmentExtraction.GeometricSegment T F),
+  TurmiteLean.BoundingBox.Exact (TurmiteLean.SegmentGeometry.Support T F s)
+    (TurmiteLean.SegmentGeometry.box T F termination s)
+TurmiteLean.SegmentGeometry.box_trace : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (termination : TurmiteLean.SegmentExtraction.Terminates T F) {p q : F.Port} {n : Nat},
+  TurmiteLean.SegmentExtraction.FirstReturn T F p q n →
+    TurmiteLean.SegmentGeometry.box T F termination (TurmiteLean.SegmentExtraction.geometricSegment T F p) =
+      TurmiteLean.BoundingBox.ofCells (TurmiteLean.SegmentGeometry.traceCells T F p n)
+TurmiteLean.SegmentGeometry.empty_support : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  {p q : F.Port},
+  TurmiteLean.SegmentExtraction.FirstReturn T F p q 0 →
+    ∀ (c : TurmiteLean.Cell),
+      ¬TurmiteLean.SegmentGeometry.Support T F (TurmiteLean.SegmentExtraction.geometricSegment T F p) c
+TurmiteLean.SegmentGeometry.empty_box : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (termination : TurmiteLean.SegmentExtraction.Terminates T F) {p q : F.Port},
+  TurmiteLean.SegmentExtraction.FirstReturn T F p q 0 →
+    TurmiteLean.SegmentGeometry.box T F termination (TurmiteLean.SegmentExtraction.geometricSegment T F p) =
+      TurmiteLean.BoundingBox.empty
+TurmiteLean.SegmentGeometry.reverse_segment : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  {p q : F.Port} {n : Nat},
+  TurmiteLean.SegmentExtraction.FirstReturn T F p q n →
+    TurmiteLean.SegmentExtraction.geometricSegment T F p = TurmiteLean.SegmentExtraction.geometricSegment T F q
+TurmiteLean.SegmentGeometry.orientation_support : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  {p q : F.Port} {n : Nat},
+  TurmiteLean.SegmentExtraction.FirstReturn T F p q n →
+    ∀ (c : TurmiteLean.Cell),
+      TurmiteLean.SegmentGeometry.Support T F (TurmiteLean.SegmentExtraction.geometricSegment T F p) c ↔
+        TurmiteLean.SegmentGeometry.Support T F (TurmiteLean.SegmentExtraction.geometricSegment T F q) c
+TurmiteLean.SegmentGeometry.orientation_box : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (termination : TurmiteLean.SegmentExtraction.Terminates T F) {p q : F.Port} {n : Nat},
+  TurmiteLean.SegmentExtraction.FirstReturn T F p q n →
+    TurmiteLean.SegmentGeometry.box T F termination (TurmiteLean.SegmentExtraction.geometricSegment T F p) =
+      TurmiteLean.SegmentGeometry.box T F termination (TurmiteLean.SegmentExtraction.geometricSegment T F q)
+TurmiteLean.SegmentGeometry.reversed_trace_box : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  {p q : F.Port} {n : Nat},
+  TurmiteLean.SegmentExtraction.FirstReturn T F p q n →
+    TurmiteLean.BoundingBox.ofCells (TurmiteLean.SegmentGeometry.traceCells T F p n) =
+      TurmiteLean.BoundingBox.ofCells (TurmiteLean.SegmentGeometry.traceCells T F q n)
+TurmiteLean.SequentialRepairing.AgreeOutside : TurmiteLean.Configuration →
+  TurmiteLean.Configuration → TurmiteLean.ExchangedCells → Prop
+@TurmiteLean.SequentialRepairing.matching_ext : ∀ {P : Type u_1} {M N : TurmiteLean.PerfectMatching P},
+  (∀ (p : P), M.mate p = N.mate p) → M = N
+TurmiteLean.SequentialRepairing.firstReturn_transport : ∀ (T U : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells),
+  TurmiteLean.SequentialRepairing.AgreeOutside T U F →
+    ∀ {p q : F.Port} {n : Nat},
+      TurmiteLean.SegmentExtraction.FirstReturn T F p q n → TurmiteLean.SegmentExtraction.FirstReturn U F p q n
+TurmiteLean.SequentialRepairing.termination_transport : ∀ (T U : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells),
+  TurmiteLean.SequentialRepairing.AgreeOutside T U F →
+    TurmiteLean.SegmentExtraction.Terminates T F → TurmiteLean.SegmentExtraction.Terminates U F
+TurmiteLean.SequentialRepairing.segment_matching_transport : ∀ (T U : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells),
+  TurmiteLean.SequentialRepairing.AgreeOutside T U F →
+    ∀ (hT : TurmiteLean.SegmentExtraction.Terminates T F) (hU : TurmiteLean.SegmentExtraction.Terminates U F),
+      TurmiteLean.SegmentExtraction.matching U F hU = TurmiteLean.SegmentExtraction.matching T F hT
+TurmiteLean.SequentialRepairing.localMate : TurmiteLean.Configuration →
+  (F : TurmiteLean.ExchangedCells) → F.Port → F.Port
+TurmiteLean.SequentialRepairing.localMatching : TurmiteLean.Configuration →
+  (F : TurmiteLean.ExchangedCells) → TurmiteLean.PerfectMatching F.Port
+TurmiteLean.SequentialRepairing.fixedSkeleton : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    TurmiteLean.SegmentExtraction.Terminates T F → TurmiteLean.Configuration → TurmiteLean.AlternatingGraph F.Port
+TurmiteLean.SequentialRepairing.unswitch_agrees : ∀ (T U : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells),
+  TurmiteLean.SequentialRepairing.AgreeOutside T U F →
+    TurmiteLean.SequentialRepairing.AgreeOutside T (F.switchConfiguration U) F
+TurmiteLean.SequentialRepairing.unswitch_matching : ∀ (U : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells),
+  TurmiteLean.GeometricSkeleton.repairingMatching (F.switchConfiguration U) F =
+    TurmiteLean.SequentialRepairing.localMatching U F
+TurmiteLean.SequentialRepairing.fixedSkeleton_unswitch : ∀ (T U : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (h : TurmiteLean.SegmentExtraction.Terminates T F)
+  (agree : TurmiteLean.SequentialRepairing.AgreeOutside T U F),
+  TurmiteLean.SequentialRepairing.fixedSkeleton T F h U =
+    TurmiteLean.GeometricSkeleton.graph (F.switchConfiguration U) F ⋯
+TurmiteLean.SequentialRepairing.intermediateBijection : (T U : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (h : TurmiteLean.SegmentExtraction.Terminates T F) →
+      TurmiteLean.SequentialRepairing.AgreeOutside T U F →
+        TurmiteLean.Bijection (TurmiteLean.SequentialRepairing.fixedSkeleton T F h U).Component (F.AffectedComponents U)
+TurmiteLean.SequentialRepairing.intermediate_port_connectivity : ∀ (T U : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (h : TurmiteLean.SegmentExtraction.Terminates T F),
+  TurmiteLean.SequentialRepairing.AgreeOutside T U F →
+    ∀ (p q : F.Port),
+      (TurmiteLean.SequentialRepairing.fixedSkeleton T F h U).Connected p q ↔ U.CurveConnected (F.global p) (F.global q)
+TurmiteLean.SequentialRepairing.affected_finite : ∀ (U : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells),
+  TurmiteLean.FinitePorts (F.AffectedComponents U)
+TurmiteLean.SequentialRepairing.intermediate_support_finite : ∀ (T U : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells),
+  TurmiteLean.SegmentExtraction.Terminates T F →
+    TurmiteLean.SequentialRepairing.AgreeOutside T U F →
+      ∀ (c : F.AffectedComponents U), TurmiteLean.BoundingBox.FiniteSupport (U.CurveSupport c.val)
+TurmiteLean.SequentialRepairing.Order : TurmiteLean.ExchangedCells → Type
+TurmiteLean.SequentialRepairing.canonicalOrder : (F : TurmiteLean.ExchangedCells) →
+  TurmiteLean.SequentialRepairing.Order F
+TurmiteLean.SequentialRepairing.partialConfiguration : TurmiteLean.Configuration →
+  List TurmiteLean.Cell → TurmiteLean.Configuration
+TurmiteLean.SequentialRepairing.stage : TurmiteLean.Configuration →
+  {F : TurmiteLean.ExchangedCells} → TurmiteLean.SequentialRepairing.Order F → Nat → TurmiteLean.Configuration
+TurmiteLean.SequentialRepairing.singleton : TurmiteLean.Cell → TurmiteLean.ExchangedCells
+TurmiteLean.SequentialRepairing.toggle : TurmiteLean.Configuration → TurmiteLean.Cell → TurmiteLean.Configuration
+TurmiteLean.SequentialRepairing.stage_zero : ∀ (T : TurmiteLean.Configuration) {F : TurmiteLean.ExchangedCells}
+  (order : TurmiteLean.SequentialRepairing.Order F), TurmiteLean.SequentialRepairing.stage T order 0 = T
+TurmiteLean.SequentialRepairing.stage_final : ∀ (T : TurmiteLean.Configuration) {F : TurmiteLean.ExchangedCells}
+  (order : TurmiteLean.SequentialRepairing.Order F),
+  TurmiteLean.SequentialRepairing.stage T order order.cells.length = F.switchConfiguration T
+TurmiteLean.SequentialRepairing.stage_agrees : ∀ (T : TurmiteLean.Configuration) {F : TurmiteLean.ExchangedCells}
+  (order : TurmiteLean.SequentialRepairing.Order F) (k : Nat),
+  TurmiteLean.SequentialRepairing.AgreeOutside T (TurmiteLean.SequentialRepairing.stage T order k) F
+@TurmiteLean.SequentialRepairing.next_not_switched : ∀ {F : TurmiteLean.ExchangedCells}
+  (order : TurmiteLean.SequentialRepairing.Order F) (i : Fin order.cells.length),
+  ¬order.cells[↑i] ∈ List.take (↑i) order.cells
+TurmiteLean.SequentialRepairing.stage_step : ∀ (T : TurmiteLean.Configuration) {F : TurmiteLean.ExchangedCells}
+  (order : TurmiteLean.SequentialRepairing.Order F) (i : Fin order.cells.length),
+  TurmiteLean.SequentialRepairing.stage T order (↑i + 1) =
+    TurmiteLean.SequentialRepairing.toggle (TurmiteLean.SequentialRepairing.stage T order ↑i) order.cells[↑i]
+@TurmiteLean.SequentialRepairing.stage_next_in_F : ∀ {F : TurmiteLean.ExchangedCells}
+  (order : TurmiteLean.SequentialRepairing.Order F) (i : Fin order.cells.length), F.Contains order.cells[↑i]
+@TurmiteLean.SequentialRepairing.each_cell_once : ∀ {F : TurmiteLean.ExchangedCells}
+  (order : TurmiteLean.SequentialRepairing.Order F) (x : TurmiteLean.Cell),
+  F.Contains x → ∃ i, order.cells[↑i] = x ∧ ∀ (j : Fin order.cells.length), order.cells[↑j] = x → j = i
+TurmiteLean.SequentialRepairing.initial_local_matching : ∀ (T : TurmiteLean.Configuration)
+  {F : TurmiteLean.ExchangedCells} (order : TurmiteLean.SequentialRepairing.Order F),
+  TurmiteLean.SequentialRepairing.localMatching (TurmiteLean.SequentialRepairing.stage T order 0) F =
+    TurmiteLean.SequentialRepairing.localMatching T F
+TurmiteLean.SequentialRepairing.stageSkeleton : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    TurmiteLean.SegmentExtraction.Terminates T F →
+      TurmiteLean.SequentialRepairing.Order F → Nat → TurmiteLean.AlternatingGraph F.Port
+TurmiteLean.SequentialRepairing.stageBijection : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (h : TurmiteLean.SegmentExtraction.Terminates T F) →
+      (order : TurmiteLean.SequentialRepairing.Order F) →
+        (k : Nat) →
+          TurmiteLean.Bijection (TurmiteLean.SequentialRepairing.stageSkeleton T F h order k).Component
+            (F.AffectedComponents (TurmiteLean.SequentialRepairing.stage T order k))
+TurmiteLean.SequentialRepairing.final_local_matching : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells),
+  TurmiteLean.SequentialRepairing.localMatching (F.switchConfiguration T) F =
+    TurmiteLean.GeometricSkeleton.repairingMatching T F
+TurmiteLean.SurgeryComputation.computedPower : TurmiteLean.Configuration →
+  (F : TurmiteLean.ExchangedCells) → Nat → F.Port → F.Port
+TurmiteLean.SurgeryComputation.power_computed : ∀ (U : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (n : Nat) (p : F.Port),
+  (TurmiteLean.SequentialRepairing.fixedSkeleton TurmiteLean.GeometricExamples.blank F ⋯ U).power n p =
+    TurmiteLean.SurgeryComputation.computedPower U F n p
+TurmiteLean.SurgeryComputation.Connected12 : TurmiteLean.Configuration →
+  (F : TurmiteLean.ExchangedCells) → F.Port → F.Port → Prop
+TurmiteLean.SurgeryComputation.connected12Decidable : (U : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) → (p q : F.Port) → Decidable (TurmiteLean.SurgeryComputation.Connected12 U F p q)
+@TurmiteLean.SurgeryComputation.classification : ∀ {n : Nat} (U : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (label : F.Port → Fin n),
+  (∀ (i : Fin F.size) (s : Fin 4),
+      TurmiteLean.SurgeryComputation.computedPower U F 12 (TurmiteLean.ReconstructionExamples.indexedPort F i s) =
+        TurmiteLean.ReconstructionExamples.indexedPort F i s) →
+    (∀ (i : Fin F.size) (s : Fin 4) (j : Fin F.size) (t : Fin 4),
+        TurmiteLean.SurgeryComputation.Connected12 U F (TurmiteLean.ReconstructionExamples.indexedPort F i s)
+            (TurmiteLean.ReconstructionExamples.indexedPort F j t) ↔
+          label (TurmiteLean.ReconstructionExamples.indexedPort F i s) =
+            label (TurmiteLean.ReconstructionExamples.indexedPort F j t)) →
+      ∀ (p q : F.Port),
+        (TurmiteLean.SequentialRepairing.fixedSkeleton TurmiteLean.GeometricExamples.blank F ⋯ U).Connected p q ↔
+          label p = label q
+@TurmiteLean.SurgeryComputation.configuration_count : ∀ {n : Nat} (U : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells),
+  TurmiteLean.SequentialRepairing.AgreeOutside TurmiteLean.GeometricExamples.blank U F →
+    ∀ (label : F.Port → Fin n) (representative : Fin n → F.Port),
+      (∀ (i : Fin F.size) (s : Fin 4),
+          TurmiteLean.SurgeryComputation.computedPower U F 12 (TurmiteLean.ReconstructionExamples.indexedPort F i s) =
+            TurmiteLean.ReconstructionExamples.indexedPort F i s) →
+        (∀ (i : Fin F.size) (s : Fin 4) (j : Fin F.size) (t : Fin 4),
+            TurmiteLean.SurgeryComputation.Connected12 U F (TurmiteLean.ReconstructionExamples.indexedPort F i s)
+                (TurmiteLean.ReconstructionExamples.indexedPort F j t) ↔
+              label (TurmiteLean.ReconstructionExamples.indexedPort F i s) =
+                label (TurmiteLean.ReconstructionExamples.indexedPort F j t)) →
+          (∀ (i : Fin n), label (representative i) = i) → TurmiteLean.ComponentCardinality.affectedCount U F = n
+@TurmiteLean.SurgeryComputation.tableLabel : {n : Nat} →
+  (F : TurmiteLean.ExchangedCells) → List (Fin n) → Fin n → F.Port → Fin n
+TurmiteLean.SurgeryComputation.flatPort : (F : TurmiteLean.ExchangedCells) → Fin (4 * F.size) → F.Port
+@TurmiteLean.SurgeryComputation.tableRepresentative : {n : Nat} →
+  (F : TurmiteLean.ExchangedCells) → List (Fin (4 * F.size)) → Fin (4 * F.size) → Fin n → F.Port
+@TurmiteLean.SurgeryComputation.table_count : ∀ {n : Nat} (U : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells),
+  TurmiteLean.SequentialRepairing.AgreeOutside TurmiteLean.GeometricExamples.blank U F →
+    ∀ (labels : List (Fin n)) (default : Fin n) (reps : List (Fin (4 * F.size))) (fallback : Fin (4 * F.size)),
+      (∀ (i : Fin F.size) (s : Fin 4),
+          TurmiteLean.SurgeryComputation.computedPower U F 12 (TurmiteLean.ReconstructionExamples.indexedPort F i s) =
+            TurmiteLean.ReconstructionExamples.indexedPort F i s) →
+        (∀ (i : Fin F.size) (s : Fin 4) (j : Fin F.size) (t : Fin 4),
+            TurmiteLean.SurgeryComputation.Connected12 U F (TurmiteLean.ReconstructionExamples.indexedPort F i s)
+                (TurmiteLean.ReconstructionExamples.indexedPort F j t) ↔
+              TurmiteLean.SurgeryComputation.tableLabel F labels default
+                  (TurmiteLean.ReconstructionExamples.indexedPort F i s) =
+                TurmiteLean.SurgeryComputation.tableLabel F labels default
+                  (TurmiteLean.ReconstructionExamples.indexedPort F j t)) →
+          (∀ (i : Fin n),
+              TurmiteLean.SurgeryComputation.tableLabel F labels default
+                  (TurmiteLean.SurgeryComputation.tableRepresentative F reps fallback i) =
+                i) →
+            TurmiteLean.ComponentCardinality.affectedCount U F = n
+TurmiteLean.SurgeryComputation.shared_agrees : ∀ (F : TurmiteLean.ExchangedCells),
+  F.Contains (0, 0) →
+    TurmiteLean.SequentialRepairing.AgreeOutside TurmiteLean.GeometricExamples.blank
+      TurmiteLean.GeometricExamples.sharedOld F
+TurmiteLean.SurgeryComputation.shared_stage_agrees : ∀ (F : TurmiteLean.ExchangedCells),
+  F.Contains (0, 0) →
+    ∀ (order : TurmiteLean.SequentialRepairing.Order F) (k : Nat),
+      TurmiteLean.SequentialRepairing.AgreeOutside TurmiteLean.GeometricExamples.blank
+        (TurmiteLean.SequentialRepairing.stage TurmiteLean.GeometricExamples.sharedOld order k) F
+TurmiteLean.Configuration.internal : TurmiteLean.Configuration →
+  TurmiteLean.LatticeHalfEdge → TurmiteLean.LatticeHalfEdge
+TurmiteLean.Configuration.internal_cell : ∀ (T : TurmiteLean.Configuration) (p : TurmiteLean.LatticeHalfEdge),
+  (T.internal p).cell = p.cell
+TurmiteLean.Configuration.internal_involutive : ∀ (T : TurmiteLean.Configuration) (p : TurmiteLean.LatticeHalfEdge),
+  T.internal (T.internal p) = p
+TurmiteLean.Configuration.internal_ne : ∀ (T : TurmiteLean.Configuration) (p : TurmiteLean.LatticeHalfEdge),
+  T.internal p ≠ p
+TurmiteLean.Configuration.internalMatching : TurmiteLean.Configuration →
+  TurmiteLean.PerfectMatching TurmiteLean.LatticeHalfEdge
+TurmiteLean.Configuration.curveGraph : TurmiteLean.Configuration →
+  TurmiteLean.AlternatingGraph TurmiteLean.LatticeHalfEdge
+TurmiteLean.Configuration.CurveConnected : TurmiteLean.Configuration →
+  TurmiteLean.LatticeHalfEdge → TurmiteLean.LatticeHalfEdge → Prop
+TurmiteLean.Configuration.curve_equivalence : ∀ (T : TurmiteLean.Configuration), Equivalence T.CurveConnected
+TurmiteLean.Configuration.CurveComponent : TurmiteLean.Configuration → Type
+TurmiteLean.Configuration.curveComponent : (T : TurmiteLean.Configuration) →
+  TurmiteLean.LatticeHalfEdge → T.CurveComponent
+TurmiteLean.TruchetOrientation.isEntry : TurmiteLean.LatticeHalfEdge → Bool
+TurmiteLean.TruchetOrientation.cross_entry : ∀ (r : TurmiteLean.LatticeHalfEdge),
+  TurmiteLean.TruchetOrientation.isEntry (TurmiteLean.cross r) = !TurmiteLean.TruchetOrientation.isEntry r
+TurmiteLean.TruchetOrientation.internal_entry : ∀ (T : TurmiteLean.Configuration) (r : TurmiteLean.LatticeHalfEdge),
+  TurmiteLean.TruchetOrientation.isEntry (T.internal r) = !TurmiteLean.TruchetOrientation.isEntry r
+TurmiteLean.TruchetOrientation.opposite_entry : ∀ (c : TurmiteLean.Cell) (s : TurmiteLean.Side),
+  TurmiteLean.TruchetOrientation.isEntry { cell := c, side := s.opposite } =
+    TurmiteLean.TruchetOrientation.isEntry { cell := c, side := s }
+TurmiteLean.TruchetOrientation.power_entry : ∀ (T : TurmiteLean.Configuration) (n : Nat)
+  (r : TurmiteLean.LatticeHalfEdge),
+  TurmiteLean.TruchetOrientation.isEntry (T.curveGraph.power n r) = TurmiteLean.TruchetOrientation.isEntry r
+TurmiteLean.TruchetOrientation.segment_entry : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (p : F.Port),
+  TurmiteLean.TruchetOrientation.isEntry (F.global ((TurmiteLean.SegmentExtraction.matching T F h).mate p)) =
+    !TurmiteLean.TruchetOrientation.isEntry (F.global p)
+TurmiteLean.TruchetOrientation.singleton_cell : ∀ (x : TurmiteLean.Cell)
+  (p : (TurmiteLean.SequentialRepairing.singleton x).Port), p.cell.val = x
+TurmiteLean.TruchetOrientation.atSide : (x : TurmiteLean.Cell) →
+  TurmiteLean.Side → (TurmiteLean.SequentialRepairing.singleton x).Port
+TurmiteLean.TruchetOrientation.singleton_side_spec : ∀ (x : TurmiteLean.Cell)
+  (p : (TurmiteLean.SequentialRepairing.singleton x).Port), TurmiteLean.TruchetOrientation.atSide x p.side = p
+TurmiteLean.TruchetOrientation.sideBijection : (x : TurmiteLean.Cell) →
+  TurmiteLean.Bijection (TurmiteLean.SequentialRepairing.singleton x).Port TurmiteLean.Side
+TurmiteLean.TruchetOrientation.sideMatching : (T : TurmiteLean.Configuration) →
+  (x : TurmiteLean.Cell) →
+    TurmiteLean.SegmentExtraction.Terminates T (TurmiteLean.SequentialRepairing.singleton x) →
+      TurmiteLean.PerfectMatching TurmiteLean.Side
+TurmiteLean.TruchetOrientation.sideMatching_noncrossing : ∀ (T : TurmiteLean.Configuration) (x : TurmiteLean.Cell)
+  (h : TurmiteLean.SegmentExtraction.Terminates T (TurmiteLean.SequentialRepairing.singleton x)) (s : TurmiteLean.Side),
+  (TurmiteLean.TruchetOrientation.sideMatching T x h).mate s ≠ s.opposite
+TurmiteLean.TruchetOrientation.component_finite : ∀ (T U : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells),
+  TurmiteLean.SegmentExtraction.Terminates T F →
+    TurmiteLean.SequentialRepairing.AgreeOutside T U F →
+      ∀ (r : TurmiteLean.LatticeHalfEdge), F.Contains r.cell → TurmiteLean.FinitePorts { s // U.CurveConnected r s }
+TurmiteLean.TruchetOrientation.singleton_termination : ∀ (T U : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells),
+  TurmiteLean.SegmentExtraction.Terminates T F →
+    TurmiteLean.SequentialRepairing.AgreeOutside T U F →
+      ∀ (x : TurmiteLean.Cell),
+        F.Contains x → TurmiteLean.SegmentExtraction.Terminates U (TurmiteLean.SequentialRepairing.singleton x)
+TurmiteLean.TruchetOrientation.matching_is_tile : ∀ (M : TurmiteLean.PerfectMatching TurmiteLean.Side),
+  (∀ (s : TurmiteLean.Side), M.mate s ≠ s.opposite) → ∃ t, M = t.matching
+TurmiteLean.TruchetOrientation.singleton_segments_are_tile : ∀ (T : TurmiteLean.Configuration) (x : TurmiteLean.Cell)
+  (h : TurmiteLean.SegmentExtraction.Terminates T (TurmiteLean.SequentialRepairing.singleton x)),
+  ∃ t, TurmiteLean.TruchetOrientation.sideMatching T x h = t.matching
+TurmiteLean.Tile : Type
+TurmiteLean.Corner : Type
+TurmiteLean.Rotor : Type
+TurmiteLean.Tile.mate : TurmiteLean.Tile → TurmiteLean.Side → TurmiteLean.Side
+TurmiteLean.Tile.switch : TurmiteLean.Tile → TurmiteLean.Tile
+TurmiteLean.Tile.mate_involutive : ∀ (t : TurmiteLean.Tile) (s : TurmiteLean.Side), t.mate (t.mate s) = s
+TurmiteLean.Tile.mate_ne : ∀ (t : TurmiteLean.Tile) (s : TurmiteLean.Side), t.mate s ≠ s
+TurmiteLean.Tile.matching : TurmiteLean.Tile → TurmiteLean.PerfectMatching TurmiteLean.Side
+TurmiteLean.Tile.unique_partner : ∀ (t : TurmiteLean.Tile) (s : TurmiteLean.Side),
+  ∃ r, t.mate s = r ∧ ∀ (r' : TurmiteLean.Side), t.mate s = r' → r' = r
+TurmiteLean.Tile.switch_involutive : ∀ (t : TurmiteLean.Tile), t.switch.switch = t
+TurmiteLean.Tile.switch_distinct : ∀ (t : TurmiteLean.Tile), t.switch ≠ t
+TurmiteLean.Tile.pairings_distinct : ∀ (s : TurmiteLean.Side),
+  TurmiteLean.Tile.neSw.mate s ≠ TurmiteLean.Tile.nwSe.mate s
+TurmiteLean.Tile.switch_partner_distinct : ∀ (t : TurmiteLean.Tile) (s : TurmiteLean.Side), t.switch.mate s ≠ t.mate s
+TurmiteLean.Tile.noncrossing_partner : ∀ (t : TurmiteLean.Tile) (s : TurmiteLean.Side), t.mate s ≠ s.opposite
+TurmiteLean.Tile.corner : TurmiteLean.Tile → TurmiteLean.Side → TurmiteLean.Corner
+TurmiteLean.Tile.partner_same_corner : ∀ (t : TurmiteLean.Tile) (s : TurmiteLean.Side), t.corner (t.mate s) = t.corner s
+TurmiteLean.Tile.ofRotor : Bool → TurmiteLean.Rotor → TurmiteLean.Tile
+TurmiteLean.Tile.switchRotor : TurmiteLean.Rotor → TurmiteLean.Rotor
+TurmiteLean.Tile.rotor_switch_table : ∀ (colour : Bool) (r : TurmiteLean.Rotor),
+  TurmiteLean.Tile.ofRotor colour (TurmiteLean.Tile.switchRotor r) = (TurmiteLean.Tile.ofRotor colour r).switch
+TurmiteLean.oddColour : TurmiteLean.Cell → Bool
+TurmiteLean.Configuration : Type
+TurmiteLean.rotorConfiguration : (TurmiteLean.Cell → TurmiteLean.Rotor) → TurmiteLean.Configuration
+TurmiteLean.ExchangedCells.UnaffectedComponents : TurmiteLean.ExchangedCells → TurmiteLean.Configuration → Type
+TurmiteLean.Reconstruction.unaffected_iff_avoids : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (p : TurmiteLean.LatticeHalfEdge),
+  F.Unaffected T (T.curveComponent p) ↔ ∀ (r : TurmiteLean.LatticeHalfEdge), T.CurveConnected p r → ¬F.Contains r.cell
+TurmiteLean.Reconstruction.unaffected_old_path_new : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (p : TurmiteLean.LatticeHalfEdge),
+  F.Unaffected T (T.curveComponent p) →
+    ∀ {r : TurmiteLean.LatticeHalfEdge}, T.CurveConnected p r → (F.switchConfiguration T).CurveConnected p r
+TurmiteLean.Reconstruction.unaffected_new_path_old : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (p : TurmiteLean.LatticeHalfEdge),
+  F.Unaffected T (T.curveComponent p) →
+    ∀ {r : TurmiteLean.LatticeHalfEdge}, (F.switchConfiguration T).CurveConnected p r → T.CurveConnected p r
+TurmiteLean.Reconstruction.unaffected_connected_iff : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (p : TurmiteLean.LatticeHalfEdge),
+  F.Unaffected T (T.curveComponent p) →
+    ∀ (r : TurmiteLean.LatticeHalfEdge), T.CurveConnected p r ↔ (F.switchConfiguration T).CurveConnected p r
+TurmiteLean.Reconstruction.unaffected_switch : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (p : TurmiteLean.LatticeHalfEdge),
+  F.Unaffected T (T.curveComponent p) →
+    F.Unaffected (F.switchConfiguration T) ((F.switchConfiguration T).curveComponent p)
+TurmiteLean.Reconstruction.unaffected_switch_iff : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (p : TurmiteLean.LatticeHalfEdge),
+  F.Unaffected T (T.curveComponent p) ↔
+    F.Unaffected (F.switchConfiguration T) ((F.switchConfiguration T).curveComponent p)
+TurmiteLean.Reconstruction.curve_component_has_representative : ∀ (T : TurmiteLean.Configuration)
+  (c : T.CurveComponent), ∃ p, T.curveComponent p = c
+TurmiteLean.Reconstruction.curveRepresentative : (T : TurmiteLean.Configuration) →
+  T.CurveComponent → TurmiteLean.LatticeHalfEdge
+TurmiteLean.Reconstruction.curveRepresentative_spec : ∀ (T : TurmiteLean.Configuration) (c : T.CurveComponent),
+  T.curveComponent (TurmiteLean.Reconstruction.curveRepresentative T c) = c
+TurmiteLean.Reconstruction.unaffectedForward : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) → F.UnaffectedComponents T → F.UnaffectedComponents (F.switchConfiguration T)
+TurmiteLean.Reconstruction.unaffectedBackward : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) → F.UnaffectedComponents (F.switchConfiguration T) → F.UnaffectedComponents T
+TurmiteLean.Reconstruction.unaffected_forward_component : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (p : TurmiteLean.LatticeHalfEdge) (unaffected : F.Unaffected T (T.curveComponent p)),
+  (TurmiteLean.Reconstruction.unaffectedForward T F ⟨T.curveComponent p, unaffected⟩).val =
+    (F.switchConfiguration T).curveComponent p
+TurmiteLean.Reconstruction.unaffected_backward_component : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (p : TurmiteLean.LatticeHalfEdge)
+  (unaffected : F.Unaffected (F.switchConfiguration T) ((F.switchConfiguration T).curveComponent p)),
+  (TurmiteLean.Reconstruction.unaffectedBackward T F ⟨(F.switchConfiguration T).curveComponent p, unaffected⟩).val =
+    T.curveComponent p
+TurmiteLean.Reconstruction.unaffectedBijection : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    TurmiteLean.Bijection (F.UnaffectedComponents T) (F.UnaffectedComponents (F.switchConfiguration T))

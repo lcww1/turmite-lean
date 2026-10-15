@@ -1,0 +1,1076 @@
+TurmiteLean.Phase3.final_non_gamma_neighbours : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h),
+  TurmiteLean.Phase3.Star T F h γ →
+    ∀ (J : TurmiteLean.Phase2.Interval T F h),
+      TurmiteLean.Phase3.ownerOld T F h J ≠ γ →
+        TurmiteLean.Phase3.ownerOld T F h (TurmiteLean.Phase2.currentSuccessor T F h (F.switchConfiguration T) J) = γ ∧
+          TurmiteLean.Phase3.ownerOld T F h (TurmiteLean.Phase2.currentPredecessor T F h (F.switchConfiguration T) J) =
+            γ
+TurmiteLean.Phase3.final_no_consecutive_non_gamma : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h),
+  TurmiteLean.Phase3.Star T F h γ →
+    ∀ (J : TurmiteLean.Phase2.Interval T F h),
+      TurmiteLean.Phase3.ownerOld T F h J ≠ γ →
+        ¬TurmiteLean.Phase3.ownerOld T F h (TurmiteLean.Phase2.currentSuccessor T F h (F.switchConfiguration T) J) ≠ γ
+TurmiteLean.Phase3.gammaReturnTime : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (h : TurmiteLean.SegmentExtraction.Terminates T F) →
+      (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h) → TurmiteLean.Phase3.GammaInterval T F h γ → Nat
+TurmiteLean.Phase3.gammaReturnBackwardTime : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (h : TurmiteLean.SegmentExtraction.Terminates T F) →
+      (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h) → TurmiteLean.Phase3.GammaInterval T F h γ → Nat
+TurmiteLean.Phase3.gamma_return_time_bounds : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (I : TurmiteLean.Phase3.GammaInterval T F h γ),
+  1 ≤ TurmiteLean.Phase3.gammaReturnTime T F h γ I ∧ TurmiteLean.Phase3.gammaReturnTime T F h γ I ≤ 2
+TurmiteLean.Phase3.gamma_return_backward_time_bounds : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (h : TurmiteLean.SegmentExtraction.Terminates T F)
+  (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h) (I : TurmiteLean.Phase3.GammaInterval T F h γ),
+  1 ≤ TurmiteLean.Phase3.gammaReturnBackwardTime T F h γ I ∧ TurmiteLean.Phase3.gammaReturnBackwardTime T F h γ I ≤ 2
+TurmiteLean.Phase3.gammaReturnForward : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (h : TurmiteLean.SegmentExtraction.Terminates T F) →
+      (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h) →
+        TurmiteLean.Phase3.Star T F h γ →
+          TurmiteLean.Phase3.GammaInterval T F h γ → TurmiteLean.Phase3.GammaInterval T F h γ
+TurmiteLean.Phase3.gammaReturnBackward : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (h : TurmiteLean.SegmentExtraction.Terminates T F) →
+      (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h) →
+        TurmiteLean.Phase3.Star T F h γ →
+          TurmiteLean.Phase3.GammaInterval T F h γ → TurmiteLean.Phase3.GammaInterval T F h γ
+TurmiteLean.Phase3.gamma_return_forward_one : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (star : TurmiteLean.Phase3.Star T F h γ) (I : TurmiteLean.Phase3.GammaInterval T F h γ)
+  (hit :
+    TurmiteLean.Phase3.ownerOld T F h (TurmiteLean.Phase2.currentSuccessor T F h (F.switchConfiguration T) I.val) = γ),
+  TurmiteLean.Phase3.gammaReturnForward T F h γ star I =
+    ⟨TurmiteLean.Phase2.currentSuccessor T F h (F.switchConfiguration T) I.val, hit⟩
+TurmiteLean.Phase3.gamma_return_forward_two : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (star : TurmiteLean.Phase3.Star T F h γ) (I : TurmiteLean.Phase3.GammaInterval T F h γ),
+  TurmiteLean.Phase3.ownerOld T F h (TurmiteLean.Phase2.currentSuccessor T F h (F.switchConfiguration T) I.val) ≠ γ →
+    (TurmiteLean.Phase3.gammaReturnForward T F h γ star I).val =
+      TurmiteLean.Phase2.currentSuccessor T F h (F.switchConfiguration T)
+        (TurmiteLean.Phase2.currentSuccessor T F h (F.switchConfiguration T) I.val)
+TurmiteLean.Phase3.gamma_return_backward_one : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (star : TurmiteLean.Phase3.Star T F h γ) (I : TurmiteLean.Phase3.GammaInterval T F h γ)
+  (hit :
+    TurmiteLean.Phase3.ownerOld T F h (TurmiteLean.Phase2.currentPredecessor T F h (F.switchConfiguration T) I.val) =
+      γ),
+  TurmiteLean.Phase3.gammaReturnBackward T F h γ star I =
+    ⟨TurmiteLean.Phase2.currentPredecessor T F h (F.switchConfiguration T) I.val, hit⟩
+TurmiteLean.Phase3.gamma_return_backward_two : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (star : TurmiteLean.Phase3.Star T F h γ) (I : TurmiteLean.Phase3.GammaInterval T F h γ),
+  TurmiteLean.Phase3.ownerOld T F h (TurmiteLean.Phase2.currentPredecessor T F h (F.switchConfiguration T) I.val) ≠ γ →
+    (TurmiteLean.Phase3.gammaReturnBackward T F h γ star I).val =
+      TurmiteLean.Phase2.currentPredecessor T F h (F.switchConfiguration T)
+        (TurmiteLean.Phase2.currentPredecessor T F h (F.switchConfiguration T) I.val)
+TurmiteLean.Phase3.gamma_return_left_inv : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (star : TurmiteLean.Phase3.Star T F h γ) (I : TurmiteLean.Phase3.GammaInterval T F h γ),
+  TurmiteLean.Phase3.gammaReturnBackward T F h γ star (TurmiteLean.Phase3.gammaReturnForward T F h γ star I) = I
+TurmiteLean.Phase3.gamma_return_right_inv : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (star : TurmiteLean.Phase3.Star T F h γ) (I : TurmiteLean.Phase3.GammaInterval T F h γ),
+  TurmiteLean.Phase3.gammaReturnForward T F h γ star (TurmiteLean.Phase3.gammaReturnBackward T F h γ star I) = I
+TurmiteLean.Phase3.gammaReturnPermutation : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (h : TurmiteLean.SegmentExtraction.Terminates T F) →
+      (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h) →
+        TurmiteLean.Phase3.Star T F h γ →
+          TurmiteLean.Bijection (TurmiteLean.Phase3.GammaInterval T F h γ) (TurmiteLean.Phase3.GammaInterval T F h γ)
+TurmiteLean.Phase3.gamma_return_forward_value : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (star : TurmiteLean.Phase3.Star T F h γ) (I : TurmiteLean.Phase3.GammaInterval T F h γ),
+  ((TurmiteLean.Phase3.gammaReturnPermutation T F h γ star).toFun I).val =
+    TurmiteLean.Phase2.currentIntervalPower T F h (F.switchConfiguration T)
+      (TurmiteLean.Phase3.gammaReturnTime T F h γ I) I.val
+TurmiteLean.Phase3.gammaFinalBackwardPower : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (h : TurmiteLean.SegmentExtraction.Terminates T F) →
+      Nat → TurmiteLean.Phase2.Interval T F h → TurmiteLean.Phase2.Interval T F h
+TurmiteLean.Phase3.gamma_return_backward_value : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (star : TurmiteLean.Phase3.Star T F h γ) (I : TurmiteLean.Phase3.GammaInterval T F h γ),
+  ((TurmiteLean.Phase3.gammaReturnPermutation T F h γ star).invFun I).val =
+    TurmiteLean.Phase3.gammaFinalBackwardPower T F h (TurmiteLean.Phase3.gammaReturnBackwardTime T F h γ I) I.val
+TurmiteLean.Phase3.gamma_return_first_positive : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h),
+  TurmiteLean.Phase3.Star T F h γ →
+    ∀ (I : TurmiteLean.Phase3.GammaInterval T F h γ),
+      TurmiteLean.Phase3.ownerOld T F h
+            (TurmiteLean.Phase2.currentIntervalPower T F h (F.switchConfiguration T)
+              (TurmiteLean.Phase3.gammaReturnTime T F h γ I) I.val) =
+          γ ∧
+        ∀ (k : Nat),
+          0 < k →
+            k < TurmiteLean.Phase3.gammaReturnTime T F h γ I →
+              TurmiteLean.Phase3.ownerOld T F h
+                  (TurmiteLean.Phase2.currentIntervalPower T F h (F.switchConfiguration T) k I.val) ≠
+                γ
+TurmiteLean.Phase3.gamma_return_backward_first_positive : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (h : TurmiteLean.SegmentExtraction.Terminates T F)
+  (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h),
+  TurmiteLean.Phase3.Star T F h γ →
+    ∀ (I : TurmiteLean.Phase3.GammaInterval T F h γ),
+      TurmiteLean.Phase3.ownerOld T F h
+            (TurmiteLean.Phase3.gammaFinalBackwardPower T F h (TurmiteLean.Phase3.gammaReturnBackwardTime T F h γ I)
+              I.val) =
+          γ ∧
+        ∀ (k : Nat),
+          0 < k →
+            k < TurmiteLean.Phase3.gammaReturnBackwardTime T F h γ I →
+              TurmiteLean.Phase3.ownerOld T F h (TurmiteLean.Phase3.gammaFinalBackwardPower T F h k I.val) ≠ γ
+TurmiteLean.Phase3.gamma_return_from_one_step : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (star : TurmiteLean.Phase3.Star T F h γ) (I J : TurmiteLean.Phase3.GammaInterval T F h γ),
+  TurmiteLean.Phase2.currentSuccessor T F h (F.switchConfiguration T) I.val = J.val →
+    (TurmiteLean.Phase3.gammaReturnPermutation T F h γ star).toFun I = J
+TurmiteLean.Phase3.gamma_return_from_two_steps : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (star : TurmiteLean.Phase3.Star T F h γ) (I J : TurmiteLean.Phase3.GammaInterval T F h γ),
+  TurmiteLean.Phase3.ownerOld T F h (TurmiteLean.Phase2.currentSuccessor T F h (F.switchConfiguration T) I.val) ≠ γ →
+    TurmiteLean.Phase2.currentSuccessor T F h (F.switchConfiguration T)
+          (TurmiteLean.Phase2.currentSuccessor T F h (F.switchConfiguration T) I.val) =
+        J.val →
+      (TurmiteLean.Phase3.gammaReturnPermutation T F h γ star).toFun I = J
+TurmiteLean.Phase3.final_orbit_meets_gamma : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h),
+  TurmiteLean.Phase3.Star T F h γ →
+    ∀ (O : TurmiteLean.Phase2.CurrentIntervalOrbitClass T F h (F.switchConfiguration T)),
+      ∃ I, TurmiteLean.Phase2.currentIntervalOrbitClass T F h (F.switchConfiguration T) I.val = O
+@TurmiteLean.Phase3.GammaReturnExamples.returnIndex : {n : Nat} → (Fin n → Fin n) → (Fin n → Bool) → Fin n → Fin n
+TurmiteLean.Phase3.GammaReturnExamples.return_from_finite_table : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (h : TurmiteLean.SegmentExtraction.Terminates T F)
+  (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h) (star : TurmiteLean.Phase3.Star T F h γ) {n : Nat}
+  (point : Fin n → TurmiteLean.Phase2.Interval T F h) (owned : Fin n → Bool)
+  (owners : ∀ (i : Fin n), TurmiteLean.Phase3.ownerOld T F h (point i) = γ ↔ owned i = true) (next : Fin n → Fin n),
+  (∀ (i : Fin n), TurmiteLean.Phase2.currentSuccessor T F h (F.switchConfiguration T) (point i) = point (next i)) →
+    ∀ (i : Fin n) (hi : owned i = true),
+      ((TurmiteLean.Phase3.gammaReturnPermutation T F h γ star).toFun ⟨point i, ⋯⟩).val =
+        point (TurmiteLean.Phase3.GammaReturnExamples.returnIndex next owned i)
+TurmiteLean.Phase3.GammaReturnExamples.time_from_finite_table : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (h : TurmiteLean.SegmentExtraction.Terminates T F)
+  (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h) {n : Nat} (point : Fin n → TurmiteLean.Phase2.Interval T F h)
+  (owned : Fin n → Bool) (owners : ∀ (i : Fin n), TurmiteLean.Phase3.ownerOld T F h (point i) = γ ↔ owned i = true)
+  (next : Fin n → Fin n),
+  (∀ (i : Fin n), TurmiteLean.Phase2.currentSuccessor T F h (F.switchConfiguration T) (point i) = point (next i)) →
+    ∀ (i : Fin n) (hi : owned i = true),
+      TurmiteLean.Phase3.gammaReturnTime T F h γ ⟨point i, ⋯⟩ = if owned (next i) = true then 1 else 2
+TurmiteLean.Phase3.GammaReturnExamples.inverse_from_forward_table : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (h : TurmiteLean.SegmentExtraction.Terminates T F)
+  (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h) (star : TurmiteLean.Phase3.Star T F h γ)
+  (I J : TurmiteLean.Phase3.GammaInterval T F h γ),
+  (TurmiteLean.Phase3.gammaReturnPermutation T F h γ star).toFun I = J →
+    (TurmiteLean.Phase3.gammaReturnPermutation T F h γ star).invFun J = I
+TurmiteLean.Phase3.GammaReturnExamples.singleGammaFlag : Fin 2 → Bool
+TurmiteLean.Phase3.GammaReturnExamples.single_blank_owners : ∀ (i : Fin 2),
+  TurmiteLean.Phase3.ownerOld TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.single ⋯
+        (TurmiteLean.Phase2.SwitchExamples.singleInterval TurmiteLean.GeometricExamples.blank ⋯ i) =
+      TurmiteLean.Phase3.GammaStarExamples.singleBlankGamma 0 ↔
+    TurmiteLean.Phase3.GammaReturnExamples.singleGammaFlag i = true
+TurmiteLean.Phase3.GammaReturnExamples.blankGammaInterval : TurmiteLean.Phase3.GammaInterval
+  TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.single ⋯
+  (TurmiteLean.Phase3.GammaStarExamples.singleBlankGamma 0)
+TurmiteLean.Phase3.GammaReturnExamples.blank_return_two_steps : (TurmiteLean.Phase3.gammaReturnPermutation
+          TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.single ⋯
+          (TurmiteLean.Phase3.GammaStarExamples.singleBlankGamma 0) ⋯).toFun
+      TurmiteLean.Phase3.GammaReturnExamples.blankGammaInterval =
+    TurmiteLean.Phase3.GammaReturnExamples.blankGammaInterval ∧
+  TurmiteLean.Phase3.gammaReturnTime TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.single ⋯
+      (TurmiteLean.Phase3.GammaStarExamples.singleBlankGamma 0)
+      TurmiteLean.Phase3.GammaReturnExamples.blankGammaInterval =
+    2
+TurmiteLean.Phase3.GammaReturnExamples.blank_backward_two_steps : (TurmiteLean.Phase3.gammaReturnPermutation
+        TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.single ⋯
+        (TurmiteLean.Phase3.GammaStarExamples.singleBlankGamma 0) ⋯).invFun
+    TurmiteLean.Phase3.GammaReturnExamples.blankGammaInterval =
+  TurmiteLean.Phase3.GammaReturnExamples.blankGammaInterval
+TurmiteLean.Phase3.GammaReturnExamples.shared_return_one_step : ∀ (i : Fin 2),
+  (TurmiteLean.Phase3.gammaReturnPermutation TurmiteLean.GeometricExamples.sharedOld
+            TurmiteLean.GeometricExamples.single TurmiteLean.GeometricExamples.shared_terminates
+            TurmiteLean.Phase3.GammaStarExamples.singleSharedGamma
+            TurmiteLean.Phase3.GammaStarExamples.single_shared_star).toFun
+        (TurmiteLean.Phase3.GammaStarExamples.singleSharedInterval i) =
+      TurmiteLean.Phase3.GammaStarExamples.singleSharedInterval i ∧
+    TurmiteLean.Phase3.gammaReturnTime TurmiteLean.GeometricExamples.sharedOld TurmiteLean.GeometricExamples.single
+        TurmiteLean.GeometricExamples.shared_terminates TurmiteLean.Phase3.GammaStarExamples.singleSharedGamma
+        (TurmiteLean.Phase3.GammaStarExamples.singleSharedInterval i) =
+      1
+TurmiteLean.Phase3.GammaReturnExamples.adjacentGammaFlag : Fin 4 → Bool
+TurmiteLean.Phase3.GammaReturnExamples.adjacent_owners : ∀ (i : Fin 4),
+  TurmiteLean.Phase3.ownerOld TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.adjacent ⋯
+        (TurmiteLean.Phase2.SwitchExamples.adjInterval i) =
+      TurmiteLean.Phase3.GammaStarExamples.adjacentGamma 0 ↔
+    TurmiteLean.Phase3.GammaReturnExamples.adjacentGammaFlag i = true
+TurmiteLean.Phase3.GammaReturnExamples.adjacentGammaInterval : (i : Fin 4) →
+  TurmiteLean.Phase3.GammaReturnExamples.adjacentGammaFlag i = true →
+    TurmiteLean.Phase3.GammaInterval TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.adjacent ⋯
+      (TurmiteLean.Phase3.GammaStarExamples.adjacentGamma 0)
+TurmiteLean.Phase3.GammaReturnExamples.adjacent_return_table : ∀ (i : Fin 4)
+  (hi : TurmiteLean.Phase3.GammaReturnExamples.adjacentGammaFlag i = true),
+  ((TurmiteLean.Phase3.gammaReturnPermutation TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.adjacent
+            ⋯ (TurmiteLean.Phase3.GammaStarExamples.adjacentGamma 0)
+            TurmiteLean.Phase3.GammaStarExamples.adjacent_star_positive).toFun
+        (TurmiteLean.Phase3.GammaReturnExamples.adjacentGammaInterval i hi)).val =
+    TurmiteLean.Phase2.SwitchExamples.adjInterval (TurmiteLean.Phase2.SwitchExamples.piNone i)
+TurmiteLean.Phase3.GammaReturnExamples.adjacent_return_times : ∀ (i : Fin 4)
+  (hi : TurmiteLean.Phase3.GammaReturnExamples.adjacentGammaFlag i = true),
+  TurmiteLean.Phase3.gammaReturnTime TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.adjacent ⋯
+      (TurmiteLean.Phase3.GammaStarExamples.adjacentGamma 0)
+      (TurmiteLean.Phase3.GammaReturnExamples.adjacentGammaInterval i hi) =
+    2
+TurmiteLean.Phase3.GammaReturnExamples.c1GammaFlag : Fin 4 → Bool
+TurmiteLean.Phase3.GammaReturnExamples.c1_owners : ∀ (i : Fin 4),
+  TurmiteLean.Phase3.ownerOld TurmiteLean.Phase3.InteractionBlocksExamples.c1Old
+        TurmiteLean.Phase3.InteractionBlocksExamples.c1F TurmiteLean.Phase3.InteractionBlocksExamples.c1_terminates
+        (TurmiteLean.Phase3.InteractionBlocksExamples.c1Interval i) =
+      TurmiteLean.Phase3.GammaStarExamples.c1Gamma ↔
+    TurmiteLean.Phase3.GammaReturnExamples.c1GammaFlag i = true
+TurmiteLean.Phase3.GammaReturnExamples.c1GammaInterval : (i : Fin 4) →
+  TurmiteLean.Phase3.GammaReturnExamples.c1GammaFlag i = true →
+    TurmiteLean.Phase3.GammaInterval TurmiteLean.Phase3.InteractionBlocksExamples.c1Old
+      TurmiteLean.Phase3.InteractionBlocksExamples.c1F TurmiteLean.Phase3.InteractionBlocksExamples.c1_terminates
+      TurmiteLean.Phase3.GammaStarExamples.c1Gamma
+TurmiteLean.Phase3.GammaReturnExamples.c1_full_successor : ∀ (i : Fin 4),
+  TurmiteLean.Phase2.currentSuccessor TurmiteLean.Phase3.InteractionBlocksExamples.c1Old
+      TurmiteLean.Phase3.InteractionBlocksExamples.c1F TurmiteLean.Phase3.InteractionBlocksExamples.c1_terminates
+      (TurmiteLean.Phase3.InteractionBlocksExamples.c1F.switchConfiguration
+        TurmiteLean.Phase3.InteractionBlocksExamples.c1Old)
+      (TurmiteLean.Phase3.InteractionBlocksExamples.c1Interval i) =
+    TurmiteLean.Phase3.InteractionBlocksExamples.c1Interval (TurmiteLean.Phase3.InteractionBlocksExamples.c1FinalNext i)
+TurmiteLean.Phase3.GammaReturnExamples.c1_return_fixed : ∀ (i : Fin 4)
+  (hi : TurmiteLean.Phase3.GammaReturnExamples.c1GammaFlag i = true),
+  (TurmiteLean.Phase3.gammaReturnPermutation TurmiteLean.Phase3.InteractionBlocksExamples.c1Old
+          TurmiteLean.Phase3.InteractionBlocksExamples.c1F TurmiteLean.Phase3.InteractionBlocksExamples.c1_terminates
+          TurmiteLean.Phase3.GammaStarExamples.c1Gamma TurmiteLean.Phase3.GammaStarExamples.c1_star).toFun
+      (TurmiteLean.Phase3.GammaReturnExamples.c1GammaInterval i hi) =
+    TurmiteLean.Phase3.GammaReturnExamples.c1GammaInterval i hi
+TurmiteLean.Phase3.GammaReturnExamples.c1_return_times : ∀ (i : Fin 4)
+  (hi : TurmiteLean.Phase3.GammaReturnExamples.c1GammaFlag i = true),
+  TurmiteLean.Phase3.gammaReturnTime TurmiteLean.Phase3.InteractionBlocksExamples.c1Old
+      TurmiteLean.Phase3.InteractionBlocksExamples.c1F TurmiteLean.Phase3.InteractionBlocksExamples.c1_terminates
+      TurmiteLean.Phase3.GammaStarExamples.c1Gamma (TurmiteLean.Phase3.GammaReturnExamples.c1GammaInterval i hi) =
+    2
+TurmiteLean.Phase3.GammaReturnExamples.tripleGammaFlag : Fin 6 → Bool
+TurmiteLean.Phase3.GammaReturnExamples.triple_owners : ∀ (i : Fin 6),
+  TurmiteLean.Phase3.ownerOld TurmiteLean.Phase3.GammaPhysicalExamples.tripleOld
+        TurmiteLean.Phase3.GammaPhysicalExamples.tripleF TurmiteLean.Phase3.GammaPhysicalExamples.triple_terminates
+        (TurmiteLean.Phase3.GammaPhysicalExamples.tripleInterval TurmiteLean.Phase3.GammaPhysicalExamples.tripleOld
+          TurmiteLean.Phase3.GammaPhysicalExamples.triple_terminates i) =
+      TurmiteLean.Phase3.GammaPhysicalExamples.tripleGamma ↔
+    TurmiteLean.Phase3.GammaReturnExamples.tripleGammaFlag i = true
+TurmiteLean.Phase3.GammaReturnExamples.tripleGammaInterval : (i : Fin 6) →
+  TurmiteLean.Phase3.GammaReturnExamples.tripleGammaFlag i = true →
+    TurmiteLean.Phase3.GammaInterval TurmiteLean.Phase3.GammaPhysicalExamples.tripleOld
+      TurmiteLean.Phase3.GammaPhysicalExamples.tripleF TurmiteLean.Phase3.GammaPhysicalExamples.triple_terminates
+      TurmiteLean.Phase3.GammaPhysicalExamples.tripleGamma
+TurmiteLean.Phase3.GammaReturnExamples.triple_return_fixed : ∀ (i : Fin 6)
+  (hi : TurmiteLean.Phase3.GammaReturnExamples.tripleGammaFlag i = true),
+  (TurmiteLean.Phase3.gammaReturnPermutation TurmiteLean.Phase3.GammaPhysicalExamples.tripleOld
+          TurmiteLean.Phase3.GammaPhysicalExamples.tripleF TurmiteLean.Phase3.GammaPhysicalExamples.triple_terminates
+          TurmiteLean.Phase3.GammaPhysicalExamples.tripleGamma
+          TurmiteLean.Phase3.GammaPhysicalExamples.triple_star).toFun
+      (TurmiteLean.Phase3.GammaReturnExamples.tripleGammaInterval i hi) =
+    TurmiteLean.Phase3.GammaReturnExamples.tripleGammaInterval i hi
+TurmiteLean.Phase3.GammaReturnExamples.triple_return_times : ∀ (i : Fin 6)
+  (hi : TurmiteLean.Phase3.GammaReturnExamples.tripleGammaFlag i = true),
+  TurmiteLean.Phase3.gammaReturnTime TurmiteLean.Phase3.GammaPhysicalExamples.tripleOld
+      TurmiteLean.Phase3.GammaPhysicalExamples.tripleF TurmiteLean.Phase3.GammaPhysicalExamples.triple_terminates
+      TurmiteLean.Phase3.GammaPhysicalExamples.tripleGamma
+      (TurmiteLean.Phase3.GammaReturnExamples.tripleGammaInterval i hi) =
+    2
+TurmiteLean.Phase3.GammaReturnExamples.twoPieceFinalNext : Fin 6 → Fin 6
+TurmiteLean.Phase3.GammaReturnExamples.two_piece_full_final_table : ∀ (i : Fin 6),
+  TurmiteLean.Phase2.currentSuccessor TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceOld
+      TurmiteLean.Phase3.GammaPhysicalExamples.tripleF TurmiteLean.Phase3.GammaPhysicalExamples.two_piece_terminates
+      (TurmiteLean.Phase3.GammaPhysicalExamples.tripleF.switchConfiguration
+        TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceOld)
+      (TurmiteLean.Phase3.GammaPhysicalExamples.tripleInterval TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceOld
+        TurmiteLean.Phase3.GammaPhysicalExamples.two_piece_terminates i) =
+    TurmiteLean.Phase3.GammaPhysicalExamples.tripleInterval TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceOld
+      TurmiteLean.Phase3.GammaPhysicalExamples.two_piece_terminates
+      (TurmiteLean.Phase3.GammaReturnExamples.twoPieceFinalNext i)
+TurmiteLean.Phase3.GammaReturnExamples.twoPieceGammaFlag : Fin 6 → Bool
+TurmiteLean.Phase3.GammaReturnExamples.two_piece_owners : ∀ (i : Fin 6),
+  TurmiteLean.Phase3.ownerOld TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceOld
+        TurmiteLean.Phase3.GammaPhysicalExamples.tripleF TurmiteLean.Phase3.GammaPhysicalExamples.two_piece_terminates
+        (TurmiteLean.Phase3.GammaPhysicalExamples.tripleInterval TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceOld
+          TurmiteLean.Phase3.GammaPhysicalExamples.two_piece_terminates i) =
+      TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceGamma ↔
+    TurmiteLean.Phase3.GammaReturnExamples.twoPieceGammaFlag i = true
+TurmiteLean.Phase3.GammaReturnExamples.twoPieceInterval : (i : Fin 6) →
+  TurmiteLean.Phase3.GammaReturnExamples.twoPieceGammaFlag i = true →
+    TurmiteLean.Phase3.GammaInterval TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceOld
+      TurmiteLean.Phase3.GammaPhysicalExamples.tripleF TurmiteLean.Phase3.GammaPhysicalExamples.two_piece_terminates
+      TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceGamma
+TurmiteLean.Phase3.GammaReturnExamples.twoPieceReturnNext : Fin 6 → Fin 6
+TurmiteLean.Phase3.GammaReturnExamples.two_piece_return_table : ∀ (i : Fin 6)
+  (hi : TurmiteLean.Phase3.GammaReturnExamples.twoPieceGammaFlag i = true),
+  ((TurmiteLean.Phase3.gammaReturnPermutation TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceOld
+            TurmiteLean.Phase3.GammaPhysicalExamples.tripleF
+            TurmiteLean.Phase3.GammaPhysicalExamples.two_piece_terminates
+            TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceGamma
+            TurmiteLean.Phase3.GammaPhysicalExamples.two_piece_star).toFun
+        (TurmiteLean.Phase3.GammaReturnExamples.twoPieceInterval i hi)).val =
+    TurmiteLean.Phase3.GammaPhysicalExamples.tripleInterval TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceOld
+      TurmiteLean.Phase3.GammaPhysicalExamples.two_piece_terminates
+      (TurmiteLean.Phase3.GammaReturnExamples.twoPieceReturnNext i)
+TurmiteLean.Phase3.GammaReturnExamples.two_piece_return_times : ∀ (i : Fin 6)
+  (hi : TurmiteLean.Phase3.GammaReturnExamples.twoPieceGammaFlag i = true),
+  TurmiteLean.Phase3.gammaReturnTime TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceOld
+      TurmiteLean.Phase3.GammaPhysicalExamples.tripleF TurmiteLean.Phase3.GammaPhysicalExamples.two_piece_terminates
+      TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceGamma
+      (TurmiteLean.Phase3.GammaReturnExamples.twoPieceInterval i hi) =
+    if i = 0 ∨ i = 1 then 1 else 2
+TurmiteLean.Phase3.GammaReturnExamples.shared_backward_table : ∀ (i : Fin 2),
+  (TurmiteLean.Phase3.gammaReturnPermutation TurmiteLean.GeometricExamples.sharedOld
+          TurmiteLean.GeometricExamples.single TurmiteLean.GeometricExamples.shared_terminates
+          TurmiteLean.Phase3.GammaStarExamples.singleSharedGamma
+          TurmiteLean.Phase3.GammaStarExamples.single_shared_star).invFun
+      (TurmiteLean.Phase3.GammaStarExamples.singleSharedInterval i) =
+    TurmiteLean.Phase3.GammaStarExamples.singleSharedInterval i
+TurmiteLean.Phase3.GammaReturnExamples.c1_backward_table : ∀ (i : Fin 4)
+  (hi : TurmiteLean.Phase3.GammaReturnExamples.c1GammaFlag i = true),
+  (TurmiteLean.Phase3.gammaReturnPermutation TurmiteLean.Phase3.InteractionBlocksExamples.c1Old
+          TurmiteLean.Phase3.InteractionBlocksExamples.c1F TurmiteLean.Phase3.InteractionBlocksExamples.c1_terminates
+          TurmiteLean.Phase3.GammaStarExamples.c1Gamma TurmiteLean.Phase3.GammaStarExamples.c1_star).invFun
+      (TurmiteLean.Phase3.GammaReturnExamples.c1GammaInterval i hi) =
+    TurmiteLean.Phase3.GammaReturnExamples.c1GammaInterval i hi
+TurmiteLean.Phase3.GammaReturnExamples.triple_backward_table : ∀ (i : Fin 6)
+  (hi : TurmiteLean.Phase3.GammaReturnExamples.tripleGammaFlag i = true),
+  (TurmiteLean.Phase3.gammaReturnPermutation TurmiteLean.Phase3.GammaPhysicalExamples.tripleOld
+          TurmiteLean.Phase3.GammaPhysicalExamples.tripleF TurmiteLean.Phase3.GammaPhysicalExamples.triple_terminates
+          TurmiteLean.Phase3.GammaPhysicalExamples.tripleGamma
+          TurmiteLean.Phase3.GammaPhysicalExamples.triple_star).invFun
+      (TurmiteLean.Phase3.GammaReturnExamples.tripleGammaInterval i hi) =
+    TurmiteLean.Phase3.GammaReturnExamples.tripleGammaInterval i hi
+TurmiteLean.Phase3.GammaReturnExamples.adjacent_backward_table : ∀ (i : Fin 4)
+  (hi : TurmiteLean.Phase3.GammaReturnExamples.adjacentGammaFlag i = true),
+  ((TurmiteLean.Phase3.gammaReturnPermutation TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.adjacent
+            ⋯ (TurmiteLean.Phase3.GammaStarExamples.adjacentGamma 0)
+            TurmiteLean.Phase3.GammaStarExamples.adjacent_star_positive).invFun
+        (TurmiteLean.Phase3.GammaReturnExamples.adjacentGammaInterval i hi)).val =
+    TurmiteLean.Phase2.SwitchExamples.adjInterval (TurmiteLean.Phase2.SwitchExamples.piNone i)
+TurmiteLean.Phase3.GammaReturnExamples.twoPieceReturnPrev : Fin 6 → Fin 6
+TurmiteLean.Phase3.GammaReturnExamples.two_piece_backward_table : ∀ (i : Fin 6)
+  (hi : TurmiteLean.Phase3.GammaReturnExamples.twoPieceGammaFlag i = true),
+  ((TurmiteLean.Phase3.gammaReturnPermutation TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceOld
+            TurmiteLean.Phase3.GammaPhysicalExamples.tripleF
+            TurmiteLean.Phase3.GammaPhysicalExamples.two_piece_terminates
+            TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceGamma
+            TurmiteLean.Phase3.GammaPhysicalExamples.two_piece_star).invFun
+        (TurmiteLean.Phase3.GammaReturnExamples.twoPieceInterval i hi)).val =
+    TurmiteLean.Phase3.GammaPhysicalExamples.tripleInterval TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceOld
+      TurmiteLean.Phase3.GammaPhysicalExamples.two_piece_terminates
+      (TurmiteLean.Phase3.GammaReturnExamples.twoPieceReturnPrev i)
+TurmiteLean.Phase3.single_factor_off_self : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (x : TurmiteLean.Phase3.SingleSite T F h γ) (J : TurmiteLean.Phase2.Interval T F h),
+  TurmiteLean.Phase3.SelfPredicate T F h γ (TurmiteLean.Phase2.intervalEnd T F h J).val.cell →
+    TurmiteLean.Phase2.intervalEndSwitch T F h x.val J = J
+TurmiteLean.Phase3.single_product_off_self : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h) (xs : List F.CellIn),
+  (∀ (x : F.CellIn), x ∈ xs → TurmiteLean.Phase3.SinglePredicate T F h γ x) →
+    ∀ (J : TurmiteLean.Phase2.Interval T F h),
+      TurmiteLean.Phase3.SelfPredicate T F h γ (TurmiteLean.Phase2.intervalEnd T F h J).val.cell →
+        TurmiteLean.Phase2.endSwitchProduct T F h (List.map Subtype.val xs) J = J
+TurmiteLean.Phase3.final_successor_off_slots : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h),
+  TurmiteLean.Phase3.Star T F h γ →
+    ∀ (I : TurmiteLean.Phase3.GammaInterval T F h γ),
+      (¬∃ x, TurmiteLean.Phase3.gammaIncoming T F h γ x = I) →
+        TurmiteLean.Phase2.currentSuccessor T F h (F.switchConfiguration T) I.val =
+          ((TurmiteLean.Phase3.gammaRestriction T F h γ).toFun I).val
+TurmiteLean.Phase3.gamma_return_off_slots : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (star : TurmiteLean.Phase3.Star T F h γ) (I : TurmiteLean.Phase3.GammaInterval T F h γ),
+  (¬∃ x, TurmiteLean.Phase3.gammaIncoming T F h γ x = I) →
+    (TurmiteLean.Phase3.gammaReturnPermutation T F h γ star).toFun I =
+      (TurmiteLean.Phase3.gammaRestriction T F h γ).toFun I
+TurmiteLean.Phase3.gamma_return_at_slot : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (star : TurmiteLean.Phase3.Star T F h γ) (K : TurmiteLean.Phase3.Companion T F h γ)
+  (x : TurmiteLean.Phase3.CompanionSite T F h γ K),
+  (TurmiteLean.Phase3.gammaReturnPermutation T F h γ star).toFun (TurmiteLean.Phase3.gammaIncoming T F h γ x.val) =
+    (TurmiteLean.Phase3.gammaRestriction T F h γ).toFun
+      (TurmiteLean.Phase3.gammaIncoming T F h γ ((TurmiteLean.Phase3.companionSiteRotation T F h γ star K).toFun x).val)
+TurmiteLean.Phase3.gamma_return_factorisation_pointwise : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (h : TurmiteLean.SegmentExtraction.Terminates T F)
+  (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h) (star : TurmiteLean.Phase3.Star T F h γ)
+  (I : TurmiteLean.Phase3.GammaInterval T F h γ),
+  (TurmiteLean.Phase3.gammaReturnPermutation T F h γ star).toFun I =
+    (TurmiteLean.Phase3.gammaRestriction T F h γ).toFun ((TurmiteLean.Phase3.companionSlotProduct T F h γ star).toFun I)
+TurmiteLean.Phase3.gamma_return_inverse_factorisation : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (h : TurmiteLean.SegmentExtraction.Terminates T F)
+  (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h) (star : TurmiteLean.Phase3.Star T F h γ)
+  (I : TurmiteLean.Phase3.GammaInterval T F h γ),
+  (TurmiteLean.Phase3.gammaReturnPermutation T F h γ star).invFun I =
+    (TurmiteLean.Phase3.companionSlotProduct T F h γ star).invFun
+      ((TurmiteLean.Phase3.gammaRestriction T F h γ).invFun I)
+TurmiteLean.Phase3.gamma_return_factorisation : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (star : TurmiteLean.Phase3.Star T F h γ),
+  TurmiteLean.Phase3.gammaReturnPermutation T F h γ star =
+    (TurmiteLean.Phase3.companionSlotProduct T F h γ star).trans (TurmiteLean.Phase3.gammaRestriction T F h γ)
+@TurmiteLean.Phase3.GammaReturnFactorisationExamples.controlPower : {A : Type} → (A → A) → Nat → A → A
+@TurmiteLean.Phase3.GammaReturnFactorisationExamples.control_add : ∀ {A : Type} (f : A → A) (m n : Nat) (x : A),
+  TurmiteLean.Phase3.GammaReturnFactorisationExamples.controlPower f (m + n) x =
+    TurmiteLean.Phase3.GammaReturnFactorisationExamples.controlPower f m
+      (TurmiteLean.Phase3.GammaReturnFactorisationExamples.controlPower f n x)
+@TurmiteLean.Phase3.GammaReturnFactorisationExamples.ControlOrbit : {A : Type} → (A → A) → A → A → Prop
+@TurmiteLean.Phase3.GammaReturnFactorisationExamples.controlSetoid : {A : Type} → (A → A) → Setoid A
+@TurmiteLean.Phase3.GammaReturnFactorisationExamples.control_fixed : ∀ {A : Type} (f : A → A),
+  (∀ (x : A), f x = x) → ∀ (x y : A), TurmiteLean.Phase3.GammaReturnFactorisationExamples.ControlOrbit f x y ↔ x = y
+TurmiteLean.Phase3.GammaReturnFactorisationExamples.tripleSlot : Fin 3 →
+  TurmiteLean.Phase3.GammaInterval TurmiteLean.Phase3.GammaPhysicalExamples.tripleOld
+    TurmiteLean.Phase3.GammaPhysicalExamples.tripleF TurmiteLean.Phase3.GammaPhysicalExamples.triple_terminates
+    TurmiteLean.Phase3.GammaPhysicalExamples.tripleGamma
+TurmiteLean.Phase3.GammaReturnFactorisationExamples.triple_slot_value : ∀ (i : Fin 3),
+  (TurmiteLean.Phase3.GammaReturnFactorisationExamples.tripleSlot i).val =
+    TurmiteLean.Phase3.GammaPhysicalExamples.tripleInterval TurmiteLean.Phase3.GammaPhysicalExamples.tripleOld
+      TurmiteLean.Phase3.GammaPhysicalExamples.triple_terminates
+      (TurmiteLean.Phase3.GammaPhysicalExamples.tripleGammaLabel i)
+TurmiteLean.Phase3.GammaReturnFactorisationExamples.triple_slot_cover : ∀
+  (I :
+    TurmiteLean.Phase3.GammaInterval TurmiteLean.Phase3.GammaPhysicalExamples.tripleOld
+      TurmiteLean.Phase3.GammaPhysicalExamples.tripleF TurmiteLean.Phase3.GammaPhysicalExamples.triple_terminates
+      TurmiteLean.Phase3.GammaPhysicalExamples.tripleGamma),
+  ∃ i, TurmiteLean.Phase3.GammaReturnFactorisationExamples.tripleSlot i = I
+@TurmiteLean.Phase3.GammaReturnFactorisationExamples.triple_slot_injective : ∀ {i j : Fin 3},
+  TurmiteLean.Phase3.GammaReturnFactorisationExamples.tripleSlot i =
+      TurmiteLean.Phase3.GammaReturnFactorisationExamples.tripleSlot j →
+    i = j
+TurmiteLean.Phase3.GammaReturnFactorisationExamples.tripleSlotBijection : TurmiteLean.Bijection (Fin 3)
+  (TurmiteLean.Phase3.GammaInterval TurmiteLean.Phase3.GammaPhysicalExamples.tripleOld
+    TurmiteLean.Phase3.GammaPhysicalExamples.tripleF TurmiteLean.Phase3.GammaPhysicalExamples.triple_terminates
+    TurmiteLean.Phase3.GammaPhysicalExamples.tripleGamma)
+TurmiteLean.Phase3.GammaReturnFactorisationExamples.triple_physical_fixed : ∀
+  (I :
+    TurmiteLean.Phase3.GammaInterval TurmiteLean.Phase3.GammaPhysicalExamples.tripleOld
+      TurmiteLean.Phase3.GammaPhysicalExamples.tripleF TurmiteLean.Phase3.GammaPhysicalExamples.triple_terminates
+      TurmiteLean.Phase3.GammaPhysicalExamples.tripleGamma),
+  (TurmiteLean.Phase3.gammaReturnPermutation TurmiteLean.Phase3.GammaPhysicalExamples.tripleOld
+          TurmiteLean.Phase3.GammaPhysicalExamples.tripleF TurmiteLean.Phase3.GammaPhysicalExamples.triple_terminates
+          TurmiteLean.Phase3.GammaPhysicalExamples.tripleGamma
+          TurmiteLean.Phase3.GammaPhysicalExamples.triple_star).toFun
+      I =
+    I
+TurmiteLean.Phase3.GammaReturnFactorisationExamples.tripleWrongDirection : TurmiteLean.Bijection
+  (TurmiteLean.Phase3.GammaInterval TurmiteLean.Phase3.GammaPhysicalExamples.tripleOld
+    TurmiteLean.Phase3.GammaPhysicalExamples.tripleF TurmiteLean.Phase3.GammaPhysicalExamples.triple_terminates
+    TurmiteLean.Phase3.GammaPhysicalExamples.tripleGamma)
+  (TurmiteLean.Phase3.GammaInterval TurmiteLean.Phase3.GammaPhysicalExamples.tripleOld
+    TurmiteLean.Phase3.GammaPhysicalExamples.tripleF TurmiteLean.Phase3.GammaPhysicalExamples.triple_terminates
+    TurmiteLean.Phase3.GammaPhysicalExamples.tripleGamma)
+TurmiteLean.Phase3.GammaReturnFactorisationExamples.triplePrevSite : Fin 3 → Fin 3
+TurmiteLean.Phase3.GammaReturnFactorisationExamples.triple_delta_slot : ∀ (i : Fin 3),
+  (TurmiteLean.Phase3.gammaRestriction TurmiteLean.Phase3.GammaPhysicalExamples.tripleOld
+          TurmiteLean.Phase3.GammaPhysicalExamples.tripleF TurmiteLean.Phase3.GammaPhysicalExamples.triple_terminates
+          TurmiteLean.Phase3.GammaPhysicalExamples.tripleGamma).toFun
+      (TurmiteLean.Phase3.GammaReturnFactorisationExamples.tripleSlot i) =
+    TurmiteLean.Phase3.GammaReturnFactorisationExamples.tripleSlot
+      (TurmiteLean.Phase3.GammaReturnFactorisationExamples.triplePrevSite i)
+TurmiteLean.Phase3.GammaReturnFactorisationExamples.triple_wrong_direction_table : ∀ (i : Fin 3),
+  TurmiteLean.Phase3.GammaReturnFactorisationExamples.tripleWrongDirection.toFun
+      (TurmiteLean.Phase3.GammaReturnFactorisationExamples.tripleSlot i) =
+    TurmiteLean.Phase3.GammaReturnFactorisationExamples.tripleSlot
+      (TurmiteLean.Phase3.GammaPhysicalExamples.tripleNextSite i)
+TurmiteLean.Phase3.GammaReturnFactorisationExamples.triple_correct_control_count : TurmiteLean.HasCardinality
+  (Quotient
+    (TurmiteLean.Phase3.GammaReturnFactorisationExamples.controlSetoid
+      (TurmiteLean.Phase3.gammaReturnPermutation TurmiteLean.Phase3.GammaPhysicalExamples.tripleOld
+          TurmiteLean.Phase3.GammaPhysicalExamples.tripleF TurmiteLean.Phase3.GammaPhysicalExamples.triple_terminates
+          TurmiteLean.Phase3.GammaPhysicalExamples.tripleGamma
+          TurmiteLean.Phase3.GammaPhysicalExamples.triple_star).toFun))
+  3
+TurmiteLean.Phase3.GammaReturnFactorisationExamples.triple_wrong_control_count : TurmiteLean.HasCardinality
+  (Quotient
+    (TurmiteLean.Phase3.GammaReturnFactorisationExamples.controlSetoid
+      TurmiteLean.Phase3.GammaReturnFactorisationExamples.tripleWrongDirection.toFun))
+  1
+TurmiteLean.Phase3.GammaReturnFactorisationExamples.twoPieceTheta : TurmiteLean.Bijection
+  (TurmiteLean.Phase3.GammaInterval TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceOld
+    TurmiteLean.Phase3.GammaPhysicalExamples.tripleF TurmiteLean.Phase3.GammaPhysicalExamples.two_piece_terminates
+    TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceGamma)
+  (TurmiteLean.Phase3.GammaInterval TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceOld
+    TurmiteLean.Phase3.GammaPhysicalExamples.tripleF TurmiteLean.Phase3.GammaPhysicalExamples.two_piece_terminates
+    TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceGamma)
+TurmiteLean.Phase3.GammaReturnFactorisationExamples.twoPieceDelta : TurmiteLean.Bijection
+  (TurmiteLean.Phase3.GammaInterval TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceOld
+    TurmiteLean.Phase3.GammaPhysicalExamples.tripleF TurmiteLean.Phase3.GammaPhysicalExamples.two_piece_terminates
+    TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceGamma)
+  (TurmiteLean.Phase3.GammaInterval TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceOld
+    TurmiteLean.Phase3.GammaPhysicalExamples.tripleF TurmiteLean.Phase3.GammaPhysicalExamples.two_piece_terminates
+    TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceGamma)
+TurmiteLean.Phase3.GammaReturnFactorisationExamples.twoPiecePsi : TurmiteLean.Bijection
+  (TurmiteLean.Phase3.GammaInterval TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceOld
+    TurmiteLean.Phase3.GammaPhysicalExamples.tripleF TurmiteLean.Phase3.GammaPhysicalExamples.two_piece_terminates
+    TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceGamma)
+  (TurmiteLean.Phase3.GammaInterval TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceOld
+    TurmiteLean.Phase3.GammaPhysicalExamples.tripleF TurmiteLean.Phase3.GammaPhysicalExamples.two_piece_terminates
+    TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceGamma)
+TurmiteLean.Phase3.GammaReturnFactorisationExamples.two_piece_off_zero : ¬∃ x,
+    TurmiteLean.Phase3.gammaIncoming TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceOld
+        TurmiteLean.Phase3.GammaPhysicalExamples.tripleF TurmiteLean.Phase3.GammaPhysicalExamples.two_piece_terminates
+        TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceGamma x =
+      TurmiteLean.Phase3.GammaReturnExamples.twoPieceInterval 0 ⋯
+TurmiteLean.Phase3.GammaReturnFactorisationExamples.two_piece_theta_zero : TurmiteLean.Phase3.GammaReturnFactorisationExamples.twoPieceTheta.toFun
+    (TurmiteLean.Phase3.GammaReturnExamples.twoPieceInterval 0 ⋯) =
+  TurmiteLean.Phase3.GammaReturnExamples.twoPieceInterval 0 ⋯
+TurmiteLean.Phase3.GammaReturnFactorisationExamples.two_piece_theta_three : TurmiteLean.Phase3.GammaReturnFactorisationExamples.twoPieceTheta.toFun
+    (TurmiteLean.Phase3.GammaReturnExamples.twoPieceInterval 3 ⋯) =
+  TurmiteLean.Phase3.GammaReturnExamples.twoPieceInterval 4 ⋯
+TurmiteLean.Phase3.GammaReturnFactorisationExamples.two_piece_delta_zero : TurmiteLean.Phase3.GammaReturnFactorisationExamples.twoPieceDelta.toFun
+    (TurmiteLean.Phase3.GammaReturnExamples.twoPieceInterval 0 ⋯) =
+  TurmiteLean.Phase3.GammaReturnExamples.twoPieceInterval 3 ⋯
+TurmiteLean.Phase3.GammaReturnFactorisationExamples.two_piece_wrong_order : (TurmiteLean.Phase3.GammaReturnFactorisationExamples.twoPieceDelta.trans
+          TurmiteLean.Phase3.GammaReturnFactorisationExamples.twoPieceTheta).toFun
+      (TurmiteLean.Phase3.GammaReturnExamples.twoPieceInterval 0 ⋯) =
+    TurmiteLean.Phase3.GammaReturnExamples.twoPieceInterval 4 ⋯ ∧
+  TurmiteLean.Phase3.GammaReturnFactorisationExamples.twoPiecePsi.toFun
+        (TurmiteLean.Phase3.GammaReturnExamples.twoPieceInterval 0 ⋯) =
+      TurmiteLean.Phase3.GammaReturnExamples.twoPieceInterval 3 ⋯ ∧
+    TurmiteLean.Phase3.GammaReturnExamples.twoPieceInterval 4 ⋯ ≠
+      TurmiteLean.Phase3.GammaReturnExamples.twoPieceInterval 3 ⋯
+TurmiteLean.Phase3.GammaReturnFactorisationExamples.two_piece_same_piece : TurmiteLean.Phase3.pieceOf
+    TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceOld TurmiteLean.Phase3.GammaPhysicalExamples.tripleF
+    TurmiteLean.Phase3.GammaPhysicalExamples.two_piece_terminates TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceGamma
+    (TurmiteLean.Phase3.GammaReturnExamples.twoPieceInterval 0 ⋯) =
+  TurmiteLean.Phase3.pieceOf TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceOld
+    TurmiteLean.Phase3.GammaPhysicalExamples.tripleF TurmiteLean.Phase3.GammaPhysicalExamples.two_piece_terminates
+    TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceGamma (TurmiteLean.Phase3.GammaReturnExamples.twoPieceInterval 3 ⋯)
+TurmiteLean.Phase3.GammaReturnFactorisationExamples.two_piece_not_descending : TurmiteLean.Phase3.pieceOf
+      TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceOld TurmiteLean.Phase3.GammaPhysicalExamples.tripleF
+      TurmiteLean.Phase3.GammaPhysicalExamples.two_piece_terminates
+      TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceGamma
+      (TurmiteLean.Phase3.GammaReturnExamples.twoPieceInterval 0 ⋯) =
+    TurmiteLean.Phase3.pieceOf TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceOld
+      TurmiteLean.Phase3.GammaPhysicalExamples.tripleF TurmiteLean.Phase3.GammaPhysicalExamples.two_piece_terminates
+      TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceGamma
+      (TurmiteLean.Phase3.GammaReturnExamples.twoPieceInterval 3 ⋯) ∧
+  TurmiteLean.Phase3.pieceOf TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceOld
+        TurmiteLean.Phase3.GammaPhysicalExamples.tripleF TurmiteLean.Phase3.GammaPhysicalExamples.two_piece_terminates
+        TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceGamma
+        (TurmiteLean.Phase3.GammaReturnFactorisationExamples.twoPieceTheta.toFun
+          (TurmiteLean.Phase3.GammaReturnExamples.twoPieceInterval 0 ⋯)) ≠
+      TurmiteLean.Phase3.pieceOf TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceOld
+        TurmiteLean.Phase3.GammaPhysicalExamples.tripleF TurmiteLean.Phase3.GammaPhysicalExamples.two_piece_terminates
+        TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceGamma
+        (TurmiteLean.Phase3.GammaReturnFactorisationExamples.twoPieceTheta.toFun
+          (TurmiteLean.Phase3.GammaReturnExamples.twoPieceInterval 3 ⋯)) ∧
+    TurmiteLean.Phase3.pieceOf TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceOld
+        TurmiteLean.Phase3.GammaPhysicalExamples.tripleF TurmiteLean.Phase3.GammaPhysicalExamples.two_piece_terminates
+        TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceGamma
+        (TurmiteLean.Phase3.GammaReturnFactorisationExamples.twoPiecePsi.toFun
+          (TurmiteLean.Phase3.GammaReturnExamples.twoPieceInterval 0 ⋯)) ≠
+      TurmiteLean.Phase3.pieceOf TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceOld
+        TurmiteLean.Phase3.GammaPhysicalExamples.tripleF TurmiteLean.Phase3.GammaPhysicalExamples.two_piece_terminates
+        TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceGamma
+        (TurmiteLean.Phase3.GammaReturnFactorisationExamples.twoPiecePsi.toFun
+          (TurmiteLean.Phase3.GammaReturnExamples.twoPieceInterval 3 ⋯))
+@TurmiteLean.Phase3.GammaReturnFactorisationExamples.control_conjugacy : ∀ {A B : Type} (f : A → A) (g : B → B)
+  (e : TurmiteLean.Bijection A B),
+  (∀ (x : A), e.toFun (f x) = g (e.toFun x)) →
+    ∀ (x y : A),
+      TurmiteLean.Phase3.GammaReturnFactorisationExamples.ControlOrbit f x y ↔
+        TurmiteLean.Phase3.GammaReturnFactorisationExamples.ControlOrbit g (e.toFun x) (e.toFun y)
+TurmiteLean.Phase3.GammaReturnFactorisationExamples.two_piece_gamma_cover : ∀
+  (I :
+    TurmiteLean.Phase3.GammaInterval TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceOld
+      TurmiteLean.Phase3.GammaPhysicalExamples.tripleF TurmiteLean.Phase3.GammaPhysicalExamples.two_piece_terminates
+      TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceGamma),
+  ∃ i hi, TurmiteLean.Phase3.GammaReturnExamples.twoPieceInterval i hi = I
+TurmiteLean.Phase3.GammaReturnFactorisationExamples.two_piece_control_related : ∀
+  (I J :
+    TurmiteLean.Phase3.GammaInterval TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceOld
+      TurmiteLean.Phase3.GammaPhysicalExamples.tripleF TurmiteLean.Phase3.GammaPhysicalExamples.two_piece_terminates
+      TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceGamma),
+  TurmiteLean.Phase3.GammaReturnFactorisationExamples.ControlOrbit
+    TurmiteLean.Phase3.GammaReturnFactorisationExamples.twoPiecePsi.toFun I J
+@TurmiteLean.Phase3.GammaReturnFactorisationExamples.control_one_count : ∀ {A : Type} (f : A → A) (base : A),
+  (∀ (x y : A), TurmiteLean.Phase3.GammaReturnFactorisationExamples.ControlOrbit f x y) →
+    TurmiteLean.HasCardinality (Quotient (TurmiteLean.Phase3.GammaReturnFactorisationExamples.controlSetoid f)) 1
+TurmiteLean.Phase3.GammaReturnFactorisationExamples.two_piece_correct_and_wrong_counts : TurmiteLean.HasCardinality
+    (Quotient
+      (TurmiteLean.Phase3.GammaReturnFactorisationExamples.controlSetoid
+        TurmiteLean.Phase3.GammaReturnFactorisationExamples.twoPiecePsi.toFun))
+    1 ∧
+  TurmiteLean.HasCardinality
+    (Quotient
+      (TurmiteLean.Phase3.GammaReturnFactorisationExamples.controlSetoid
+        (TurmiteLean.Phase3.GammaReturnFactorisationExamples.twoPieceDelta.trans
+            TurmiteLean.Phase3.GammaReturnFactorisationExamples.twoPieceTheta).toFun))
+    1
+TurmiteLean.Phase3.GammaReturnFactorisationExamples.adjacent_ids_retained : TurmiteLean.Phase3.GammaStarExamples.adjacentCompanionX ≠
+    TurmiteLean.Phase3.GammaStarExamples.adjacentCompanionY ∧
+  ∀
+    (I :
+      TurmiteLean.Phase3.GammaInterval TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.adjacent ⋯
+        (TurmiteLean.Phase3.GammaStarExamples.adjacentGamma 0)),
+    TurmiteLean.Phase3.CompanionSlotPredicate TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.adjacent
+        ⋯ (TurmiteLean.Phase3.GammaStarExamples.adjacentGamma 0) TurmiteLean.Phase3.GammaStarExamples.adjacentCompanionX
+        I →
+      ¬TurmiteLean.Phase3.CompanionSlotPredicate TurmiteLean.GeometricExamples.blank
+          TurmiteLean.GeometricExamples.adjacent ⋯ (TurmiteLean.Phase3.GammaStarExamples.adjacentGamma 0)
+          TurmiteLean.Phase3.GammaStarExamples.adjacentCompanionY I
+TurmiteLean.Phase3.GammaSlotExamples.unary_occupied_slot : TurmiteLean.Phase3.CompanionSlotPredicate
+  TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.single ⋯
+  (TurmiteLean.Phase3.GammaStarExamples.singleBlankGamma 0) TurmiteLean.Phase3.GammaStarExamples.singleBlankCompanion
+  (TurmiteLean.Phase3.gammaIncoming TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.single ⋯
+    (TurmiteLean.Phase3.GammaStarExamples.singleBlankGamma 0) TurmiteLean.Phase3.GammaStarExamples.singleBlankSite)
+TurmiteLean.Phase3.GammaSlotExamples.unary_slot_rotation_identity : ∀
+  (I :
+    TurmiteLean.Phase3.GammaInterval TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.single ⋯
+      (TurmiteLean.Phase3.GammaStarExamples.singleBlankGamma 0)),
+  (TurmiteLean.Phase3.companionSlotRotation TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.single ⋯
+          (TurmiteLean.Phase3.GammaStarExamples.singleBlankGamma 0) ⋯
+          TurmiteLean.Phase3.GammaStarExamples.singleBlankCompanion).toFun
+      I =
+    I
+TurmiteLean.Phase3.GammaSlotExamples.c1_slots_distinct : TurmiteLean.Phase3.gammaIncoming
+    TurmiteLean.Phase3.InteractionBlocksExamples.c1Old TurmiteLean.Phase3.InteractionBlocksExamples.c1F
+    TurmiteLean.Phase3.InteractionBlocksExamples.c1_terminates TurmiteLean.Phase3.GammaStarExamples.c1Gamma
+    TurmiteLean.Phase3.GammaStarExamples.c1SingleX ≠
+  TurmiteLean.Phase3.gammaIncoming TurmiteLean.Phase3.InteractionBlocksExamples.c1Old
+    TurmiteLean.Phase3.InteractionBlocksExamples.c1F TurmiteLean.Phase3.InteractionBlocksExamples.c1_terminates
+    TurmiteLean.Phase3.GammaStarExamples.c1Gamma TurmiteLean.Phase3.GammaStarExamples.c1SingleY
+TurmiteLean.Phase3.GammaSlotExamples.c1_slot_rotation : (TurmiteLean.Phase3.companionSlotRotation
+          TurmiteLean.Phase3.InteractionBlocksExamples.c1Old TurmiteLean.Phase3.InteractionBlocksExamples.c1F
+          TurmiteLean.Phase3.InteractionBlocksExamples.c1_terminates TurmiteLean.Phase3.GammaStarExamples.c1Gamma
+          TurmiteLean.Phase3.GammaStarExamples.c1_star TurmiteLean.Phase3.GammaStarExamples.c1Companion).toFun
+      (TurmiteLean.Phase3.gammaIncoming TurmiteLean.Phase3.InteractionBlocksExamples.c1Old
+        TurmiteLean.Phase3.InteractionBlocksExamples.c1F TurmiteLean.Phase3.InteractionBlocksExamples.c1_terminates
+        TurmiteLean.Phase3.GammaStarExamples.c1Gamma TurmiteLean.Phase3.GammaStarExamples.c1SingleX) =
+    TurmiteLean.Phase3.gammaIncoming TurmiteLean.Phase3.InteractionBlocksExamples.c1Old
+      TurmiteLean.Phase3.InteractionBlocksExamples.c1F TurmiteLean.Phase3.InteractionBlocksExamples.c1_terminates
+      TurmiteLean.Phase3.GammaStarExamples.c1Gamma TurmiteLean.Phase3.GammaStarExamples.c1SingleY ∧
+  (TurmiteLean.Phase3.companionSlotRotation TurmiteLean.Phase3.InteractionBlocksExamples.c1Old
+          TurmiteLean.Phase3.InteractionBlocksExamples.c1F TurmiteLean.Phase3.InteractionBlocksExamples.c1_terminates
+          TurmiteLean.Phase3.GammaStarExamples.c1Gamma TurmiteLean.Phase3.GammaStarExamples.c1_star
+          TurmiteLean.Phase3.GammaStarExamples.c1Companion).toFun
+      (TurmiteLean.Phase3.gammaIncoming TurmiteLean.Phase3.InteractionBlocksExamples.c1Old
+        TurmiteLean.Phase3.InteractionBlocksExamples.c1F TurmiteLean.Phase3.InteractionBlocksExamples.c1_terminates
+        TurmiteLean.Phase3.GammaStarExamples.c1Gamma TurmiteLean.Phase3.GammaStarExamples.c1SingleY) =
+    TurmiteLean.Phase3.gammaIncoming TurmiteLean.Phase3.InteractionBlocksExamples.c1Old
+      TurmiteLean.Phase3.InteractionBlocksExamples.c1F TurmiteLean.Phase3.InteractionBlocksExamples.c1_terminates
+      TurmiteLean.Phase3.GammaStarExamples.c1Gamma TurmiteLean.Phase3.GammaStarExamples.c1SingleX
+TurmiteLean.Phase3.GammaSlotExamples.c1_product_uses_one_companion : TurmiteLean.Phase3.companionEnumeration
+    TurmiteLean.Phase3.InteractionBlocksExamples.c1Old TurmiteLean.Phase3.InteractionBlocksExamples.c1F
+    TurmiteLean.Phase3.InteractionBlocksExamples.c1_terminates TurmiteLean.Phase3.GammaStarExamples.c1Gamma =
+  [TurmiteLean.Phase3.GammaStarExamples.c1Companion]
+TurmiteLean.Phase3.GammaSlotExamples.adjacent_identical_support_disjoint_slots : TurmiteLean.Phase3.GammaStarExamples.adjacentCompanionX ≠
+    TurmiteLean.Phase3.GammaStarExamples.adjacentCompanionY ∧
+  ∀
+    (I :
+      TurmiteLean.Phase3.GammaInterval TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.adjacent ⋯
+        (TurmiteLean.Phase3.GammaStarExamples.adjacentGamma 0)),
+    TurmiteLean.Phase3.CompanionSlotPredicate TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.adjacent
+        ⋯ (TurmiteLean.Phase3.GammaStarExamples.adjacentGamma 0) TurmiteLean.Phase3.GammaStarExamples.adjacentCompanionX
+        I →
+      ¬TurmiteLean.Phase3.CompanionSlotPredicate TurmiteLean.GeometricExamples.blank
+          TurmiteLean.GeometricExamples.adjacent ⋯ (TurmiteLean.Phase3.GammaStarExamples.adjacentGamma 0)
+          TurmiteLean.Phase3.GammaStarExamples.adjacentCompanionY I
+TurmiteLean.Phase3.GammaSlotExamples.adjacent_empty_slot : (TurmiteLean.Phase3.gammaIncoming
+        TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.adjacent ⋯
+        (TurmiteLean.Phase3.GammaStarExamples.adjacentGamma 0)
+        TurmiteLean.Phase3.GammaStarExamples.adjacentSingleY).val =
+    TurmiteLean.Phase2.SwitchExamples.adjInterval 3 ∧
+  TurmiteLean.SegmentExtraction.FirstReturn TurmiteLean.GeometricExamples.blank TurmiteLean.GeometricExamples.adjacent
+    (TurmiteLean.Phase2.SwitchExamples.adjEntry 3).val TurmiteLean.GeometricExamples.adjacentEast 0
+TurmiteLean.Phase3.GammaSlotExamples.triple_slot_rotation : ∀ (i : Fin 3),
+  (TurmiteLean.Phase3.companionSlotRotation TurmiteLean.Phase3.GammaPhysicalExamples.tripleOld
+          TurmiteLean.Phase3.GammaPhysicalExamples.tripleF TurmiteLean.Phase3.GammaPhysicalExamples.triple_terminates
+          TurmiteLean.Phase3.GammaPhysicalExamples.tripleGamma TurmiteLean.Phase3.GammaPhysicalExamples.triple_star
+          TurmiteLean.Phase3.GammaPhysicalExamples.tripleCompanion).toFun
+      (TurmiteLean.Phase3.gammaIncoming TurmiteLean.Phase3.GammaPhysicalExamples.tripleOld
+        TurmiteLean.Phase3.GammaPhysicalExamples.tripleF TurmiteLean.Phase3.GammaPhysicalExamples.triple_terminates
+        TurmiteLean.Phase3.GammaPhysicalExamples.tripleGamma
+        (TurmiteLean.Phase3.GammaPhysicalExamples.tripleSingle i)) =
+    TurmiteLean.Phase3.gammaIncoming TurmiteLean.Phase3.GammaPhysicalExamples.tripleOld
+      TurmiteLean.Phase3.GammaPhysicalExamples.tripleF TurmiteLean.Phase3.GammaPhysicalExamples.triple_terminates
+      TurmiteLean.Phase3.GammaPhysicalExamples.tripleGamma
+      (TurmiteLean.Phase3.GammaPhysicalExamples.tripleSingle
+        (TurmiteLean.Phase3.GammaPhysicalExamples.tripleNextSite i))
+TurmiteLean.Phase3.GammaSlotExamples.two_piece_site_rotation_y : (TurmiteLean.Phase3.companionSiteRotation
+        TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceOld TurmiteLean.Phase3.GammaPhysicalExamples.tripleF
+        TurmiteLean.Phase3.GammaPhysicalExamples.two_piece_terminates
+        TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceGamma TurmiteLean.Phase3.GammaPhysicalExamples.two_piece_star
+        TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceCompanion).toFun
+    TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceSiteY =
+  TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceSiteZ
+TurmiteLean.Phase3.GammaSlotExamples.two_piece_site_rotation_z : (TurmiteLean.Phase3.companionSiteRotation
+        TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceOld TurmiteLean.Phase3.GammaPhysicalExamples.tripleF
+        TurmiteLean.Phase3.GammaPhysicalExamples.two_piece_terminates
+        TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceGamma TurmiteLean.Phase3.GammaPhysicalExamples.two_piece_star
+        TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceCompanion).toFun
+    TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceSiteZ =
+  TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceSiteY
+TurmiteLean.Phase3.GammaSlotExamples.two_piece_slot_rotation : (TurmiteLean.Phase3.companionSlotRotation
+          TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceOld TurmiteLean.Phase3.GammaPhysicalExamples.tripleF
+          TurmiteLean.Phase3.GammaPhysicalExamples.two_piece_terminates
+          TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceGamma TurmiteLean.Phase3.GammaPhysicalExamples.two_piece_star
+          TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceCompanion).toFun
+      (TurmiteLean.Phase3.gammaIncoming TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceOld
+        TurmiteLean.Phase3.GammaPhysicalExamples.tripleF TurmiteLean.Phase3.GammaPhysicalExamples.two_piece_terminates
+        TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceGamma
+        TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceSingleY) =
+    TurmiteLean.Phase3.gammaIncoming TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceOld
+      TurmiteLean.Phase3.GammaPhysicalExamples.tripleF TurmiteLean.Phase3.GammaPhysicalExamples.two_piece_terminates
+      TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceGamma TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceSingleZ ∧
+  TurmiteLean.Phase3.sitePiece TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceOld
+      TurmiteLean.Phase3.GammaPhysicalExamples.tripleF TurmiteLean.Phase3.GammaPhysicalExamples.two_piece_terminates
+      TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceGamma TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceSingleY ≠
+    TurmiteLean.Phase3.sitePiece TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceOld
+      TurmiteLean.Phase3.GammaPhysicalExamples.tripleF TurmiteLean.Phase3.GammaPhysicalExamples.two_piece_terminates
+      TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceGamma TurmiteLean.Phase3.GammaPhysicalExamples.twoPieceSingleZ
+TurmiteLean.Phase3.GammaSlotExamples.shared_no_companion_product : ∀
+  (I :
+    TurmiteLean.Phase3.GammaInterval TurmiteLean.GeometricExamples.sharedOld TurmiteLean.GeometricExamples.single
+      TurmiteLean.GeometricExamples.shared_terminates TurmiteLean.Phase3.GammaStarExamples.singleSharedGamma),
+  TurmiteLean.Phase3.companionEnumeration TurmiteLean.GeometricExamples.sharedOld TurmiteLean.GeometricExamples.single
+        TurmiteLean.GeometricExamples.shared_terminates TurmiteLean.Phase3.GammaStarExamples.singleSharedGamma =
+      [] ∧
+    (TurmiteLean.Phase3.companionSlotProduct TurmiteLean.GeometricExamples.sharedOld
+            TurmiteLean.GeometricExamples.single TurmiteLean.GeometricExamples.shared_terminates
+            TurmiteLean.Phase3.GammaStarExamples.singleSharedGamma
+            TurmiteLean.Phase3.GammaStarExamples.single_shared_star).toFun
+        I =
+      I
+TurmiteLean.Phase3.gamma_slot_end : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (x : TurmiteLean.Phase3.SingleSite T F h γ),
+  TurmiteLean.Phase2.intervalEnd T F h (TurmiteLean.Phase3.gammaIncoming T F h γ x).val =
+    TurmiteLean.Phase3.gammaVisit T F h γ x
+TurmiteLean.Phase3.gamma_slot_cell : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (x : TurmiteLean.Phase3.SingleSite T F h γ),
+  (TurmiteLean.Phase2.intervalEnd T F h (TurmiteLean.Phase3.gammaIncoming T F h γ x).val).val.cell = x.val
+TurmiteLean.Phase3.gammaIncoming_injective : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  {x y : TurmiteLean.Phase3.SingleSite T F h γ},
+  TurmiteLean.Phase3.gammaIncoming T F h γ x = TurmiteLean.Phase3.gammaIncoming T F h γ y → x = y
+TurmiteLean.Phase3.CompanionSlotPredicate : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (h : TurmiteLean.SegmentExtraction.Terminates T F) →
+      (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h) →
+        TurmiteLean.Phase3.Companion T F h γ → TurmiteLean.Phase3.GammaInterval T F h γ → Prop
+TurmiteLean.Phase3.CompanionSlot : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (h : TurmiteLean.SegmentExtraction.Terminates T F) →
+      (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h) → TurmiteLean.Phase3.Companion T F h γ → Type
+TurmiteLean.Phase3.companionSiteToSlot : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (h : TurmiteLean.SegmentExtraction.Terminates T F) →
+      (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h) →
+        (K : TurmiteLean.Phase3.Companion T F h γ) →
+          TurmiteLean.Phase3.CompanionSite T F h γ K → TurmiteLean.Phase3.CompanionSlot T F h γ K
+TurmiteLean.Phase3.companion_site_slot_injective : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (K : TurmiteLean.Phase3.Companion T F h γ) {x y : TurmiteLean.Phase3.CompanionSite T F h γ K},
+  TurmiteLean.Phase3.companionSiteToSlot T F h γ K x = TurmiteLean.Phase3.companionSiteToSlot T F h γ K y → x = y
+TurmiteLean.Phase3.companion_site_slot_surjective : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (K : TurmiteLean.Phase3.Companion T F h γ) (I : TurmiteLean.Phase3.CompanionSlot T F h γ K),
+  ∃ x, TurmiteLean.Phase3.companionSiteToSlot T F h γ K x = I
+TurmiteLean.Phase3.companionSlotBijection : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (h : TurmiteLean.SegmentExtraction.Terminates T F) →
+      (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h) →
+        (K : TurmiteLean.Phase3.Companion T F h γ) →
+          TurmiteLean.Bijection (TurmiteLean.Phase3.CompanionSite T F h γ K)
+            (TurmiteLean.Phase3.CompanionSlot T F h γ K)
+TurmiteLean.Phase3.companion_slot_left_inv : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (K : TurmiteLean.Phase3.Companion T F h γ) (x : TurmiteLean.Phase3.CompanionSite T F h γ K),
+  (TurmiteLean.Phase3.companionSlotBijection T F h γ K).invFun
+      ((TurmiteLean.Phase3.companionSlotBijection T F h γ K).toFun x) =
+    x
+TurmiteLean.Phase3.companion_slot_right_inv : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (K : TurmiteLean.Phase3.Companion T F h γ) (I : TurmiteLean.Phase3.CompanionSlot T F h γ K),
+  (TurmiteLean.Phase3.companionSlotBijection T F h γ K).toFun
+      ((TurmiteLean.Phase3.companionSlotBijection T F h γ K).invFun I) =
+    I
+TurmiteLean.Phase3.companion_slot_disjoint : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (K L : TurmiteLean.Phase3.Companion T F h γ),
+  K ≠ L →
+    ∀ (I : TurmiteLean.Phase3.GammaInterval T F h γ),
+      TurmiteLean.Phase3.CompanionSlotPredicate T F h γ K I → ¬TurmiteLean.Phase3.CompanionSlotPredicate T F h γ L I
+TurmiteLean.Phase3.gamma_single_slot_iff : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (I : TurmiteLean.Phase3.GammaInterval T F h γ),
+  (∃ x, TurmiteLean.Phase3.gammaIncoming T F h γ x = I) ↔
+    TurmiteLean.Phase3.SinglePredicate T F h γ (TurmiteLean.Phase2.intervalEnd T F h I.val).val.cell
+TurmiteLean.Phase3.gamma_end_self_or_single : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (I : TurmiteLean.Phase3.GammaInterval T F h γ),
+  TurmiteLean.Phase3.SelfPredicate T F h γ (TurmiteLean.Phase2.intervalEnd T F h I.val).val.cell ∨
+    TurmiteLean.Phase3.SinglePredicate T F h γ (TurmiteLean.Phase2.intervalEnd T F h I.val).val.cell
+TurmiteLean.Phase3.gamma_off_slots_self : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (I : TurmiteLean.Phase3.GammaInterval T F h γ),
+  (¬∃ x, TurmiteLean.Phase3.gammaIncoming T F h γ x = I) →
+    TurmiteLean.Phase3.SelfPredicate T F h γ (TurmiteLean.Phase2.intervalEnd T F h I.val).val.cell
+TurmiteLean.Phase3.companionSlotCarrierRotation : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (h : TurmiteLean.SegmentExtraction.Terminates T F) →
+      (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h) →
+        TurmiteLean.Phase3.Star T F h γ →
+          (K : TurmiteLean.Phase3.Companion T F h γ) →
+            TurmiteLean.Bijection (TurmiteLean.Phase3.CompanionSlot T F h γ K)
+              (TurmiteLean.Phase3.CompanionSlot T F h γ K)
+TurmiteLean.Phase3.companionSlotForward : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (h : TurmiteLean.SegmentExtraction.Terminates T F) →
+      (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h) →
+        TurmiteLean.Phase3.Star T F h γ →
+          TurmiteLean.Phase3.Companion T F h γ →
+            TurmiteLean.Phase3.GammaInterval T F h γ → TurmiteLean.Phase3.GammaInterval T F h γ
+TurmiteLean.Phase3.companionSlotBackward : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (h : TurmiteLean.SegmentExtraction.Terminates T F) →
+      (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h) →
+        TurmiteLean.Phase3.Star T F h γ →
+          TurmiteLean.Phase3.Companion T F h γ →
+            TurmiteLean.Phase3.GammaInterval T F h γ → TurmiteLean.Phase3.GammaInterval T F h γ
+TurmiteLean.Phase3.companion_slot_forward_off : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (star : TurmiteLean.Phase3.Star T F h γ) (K : TurmiteLean.Phase3.Companion T F h γ)
+  (I : TurmiteLean.Phase3.GammaInterval T F h γ),
+  ¬TurmiteLean.Phase3.CompanionSlotPredicate T F h γ K I → TurmiteLean.Phase3.companionSlotForward T F h γ star K I = I
+TurmiteLean.Phase3.companion_slot_backward_off : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (star : TurmiteLean.Phase3.Star T F h γ) (K : TurmiteLean.Phase3.Companion T F h γ)
+  (I : TurmiteLean.Phase3.GammaInterval T F h γ),
+  ¬TurmiteLean.Phase3.CompanionSlotPredicate T F h γ K I → TurmiteLean.Phase3.companionSlotBackward T F h γ star K I = I
+TurmiteLean.Phase3.companion_slot_forward_hit : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (star : TurmiteLean.Phase3.Star T F h γ) (K : TurmiteLean.Phase3.Companion T F h γ)
+  (I : TurmiteLean.Phase3.CompanionSlot T F h γ K),
+  TurmiteLean.Phase3.companionSlotForward T F h γ star K I.val =
+    ((TurmiteLean.Phase3.companionSlotCarrierRotation T F h γ star K).toFun I).val
+TurmiteLean.Phase3.companion_slot_backward_hit : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (star : TurmiteLean.Phase3.Star T F h γ) (K : TurmiteLean.Phase3.Companion T F h γ)
+  (I : TurmiteLean.Phase3.CompanionSlot T F h γ K),
+  TurmiteLean.Phase3.companionSlotBackward T F h γ star K I.val =
+    ((TurmiteLean.Phase3.companionSlotCarrierRotation T F h γ star K).invFun I).val
+TurmiteLean.Phase3.companion_slot_rotation_left_inv : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (star : TurmiteLean.Phase3.Star T F h γ) (K : TurmiteLean.Phase3.Companion T F h γ)
+  (I : TurmiteLean.Phase3.GammaInterval T F h γ),
+  TurmiteLean.Phase3.companionSlotBackward T F h γ star K (TurmiteLean.Phase3.companionSlotForward T F h γ star K I) = I
+TurmiteLean.Phase3.companion_slot_rotation_right_inv : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (h : TurmiteLean.SegmentExtraction.Terminates T F)
+  (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h) (star : TurmiteLean.Phase3.Star T F h γ)
+  (K : TurmiteLean.Phase3.Companion T F h γ) (I : TurmiteLean.Phase3.GammaInterval T F h γ),
+  TurmiteLean.Phase3.companionSlotForward T F h γ star K (TurmiteLean.Phase3.companionSlotBackward T F h γ star K I) = I
+TurmiteLean.Phase3.companionSlotRotation : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (h : TurmiteLean.SegmentExtraction.Terminates T F) →
+      (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h) →
+        TurmiteLean.Phase3.Star T F h γ →
+          TurmiteLean.Phase3.Companion T F h γ →
+            TurmiteLean.Bijection (TurmiteLean.Phase3.GammaInterval T F h γ) (TurmiteLean.Phase3.GammaInterval T F h γ)
+TurmiteLean.Phase3.companion_slot_rotation_on : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (star : TurmiteLean.Phase3.Star T F h γ) (K : TurmiteLean.Phase3.Companion T F h γ)
+  (x : TurmiteLean.Phase3.CompanionSite T F h γ K),
+  (TurmiteLean.Phase3.companionSlotRotation T F h γ star K).toFun (TurmiteLean.Phase3.gammaIncoming T F h γ x.val) =
+    TurmiteLean.Phase3.gammaIncoming T F h γ ((TurmiteLean.Phase3.companionSiteRotation T F h γ star K).toFun x).val
+TurmiteLean.Phase3.companion_slot_rotation_inverse_on : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (h : TurmiteLean.SegmentExtraction.Terminates T F)
+  (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h) (star : TurmiteLean.Phase3.Star T F h γ)
+  (K : TurmiteLean.Phase3.Companion T F h γ) (x : TurmiteLean.Phase3.CompanionSite T F h γ K),
+  (TurmiteLean.Phase3.companionSlotRotation T F h γ star K).invFun (TurmiteLean.Phase3.gammaIncoming T F h γ x.val) =
+    TurmiteLean.Phase3.gammaIncoming T F h γ ((TurmiteLean.Phase3.companionSiteRotation T F h γ star K).invFun x).val
+TurmiteLean.Phase3.companion_slot_rotation_off : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (star : TurmiteLean.Phase3.Star T F h γ) (K : TurmiteLean.Phase3.Companion T F h γ)
+  (I : TurmiteLean.Phase3.GammaInterval T F h γ),
+  ¬TurmiteLean.Phase3.CompanionSlotPredicate T F h γ K I →
+    (TurmiteLean.Phase3.companionSlotRotation T F h γ star K).toFun I = I
+TurmiteLean.Phase3.companion_slot_rotation_inverse_off : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (h : TurmiteLean.SegmentExtraction.Terminates T F)
+  (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h) (star : TurmiteLean.Phase3.Star T F h γ)
+  (K : TurmiteLean.Phase3.Companion T F h γ) (I : TurmiteLean.Phase3.GammaInterval T F h γ),
+  ¬TurmiteLean.Phase3.CompanionSlotPredicate T F h γ K I →
+    (TurmiteLean.Phase3.companionSlotRotation T F h γ star K).invFun I = I
+TurmiteLean.Phase3.companion_slot_rotation_preserves_slots : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (h : TurmiteLean.SegmentExtraction.Terminates T F)
+  (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h) (star : TurmiteLean.Phase3.Star T F h γ)
+  (K : TurmiteLean.Phase3.Companion T F h γ) (I : TurmiteLean.Phase3.GammaInterval T F h γ),
+  TurmiteLean.Phase3.CompanionSlotPredicate T F h γ K
+      ((TurmiteLean.Phase3.companionSlotRotation T F h γ star K).toFun I) ↔
+    TurmiteLean.Phase3.CompanionSlotPredicate T F h γ K I
+TurmiteLean.Phase3.companion_slot_rotation_eq_id_of_sites_fixed : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (h : TurmiteLean.SegmentExtraction.Terminates T F)
+  (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h) (star : TurmiteLean.Phase3.Star T F h γ)
+  (K : TurmiteLean.Phase3.Companion T F h γ),
+  (∀ (x : TurmiteLean.Phase3.CompanionSite T F h γ K),
+      (TurmiteLean.Phase3.companionSiteRotation T F h γ star K).toFun x = x) →
+    ∀ (I : TurmiteLean.Phase3.GammaInterval T F h γ),
+      (TurmiteLean.Phase3.companionSlotRotation T F h γ star K).toFun I = I
+TurmiteLean.Phase3.companion_slot_inverse_preserves_slots : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (h : TurmiteLean.SegmentExtraction.Terminates T F)
+  (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h) (star : TurmiteLean.Phase3.Star T F h γ)
+  (K : TurmiteLean.Phase3.Companion T F h γ) (I : TurmiteLean.Phase3.GammaInterval T F h γ),
+  TurmiteLean.Phase3.CompanionSlotPredicate T F h γ K
+      ((TurmiteLean.Phase3.companionSlotRotation T F h γ star K).invFun I) ↔
+    TurmiteLean.Phase3.CompanionSlotPredicate T F h γ K I
+TurmiteLean.Phase3.companion_slot_rotations_commute : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (star : TurmiteLean.Phase3.Star T F h γ) (K L : TurmiteLean.Phase3.Companion T F h γ),
+  K ≠ L →
+    ∀ (I : TurmiteLean.Phase3.GammaInterval T F h γ),
+      (TurmiteLean.Phase3.companionSlotRotation T F h γ star K).toFun
+          ((TurmiteLean.Phase3.companionSlotRotation T F h γ star L).toFun I) =
+        (TurmiteLean.Phase3.companionSlotRotation T F h γ star L).toFun
+          ((TurmiteLean.Phase3.companionSlotRotation T F h γ star K).toFun I)
+TurmiteLean.Phase3.companion_slot_rotations_commute_all : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (h : TurmiteLean.SegmentExtraction.Terminates T F)
+  (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h) (star : TurmiteLean.Phase3.Star T F h γ)
+  (K L : TurmiteLean.Phase3.Companion T F h γ) (I : TurmiteLean.Phase3.GammaInterval T F h γ),
+  (TurmiteLean.Phase3.companionSlotRotation T F h γ star K).toFun
+      ((TurmiteLean.Phase3.companionSlotRotation T F h γ star L).toFun I) =
+    (TurmiteLean.Phase3.companionSlotRotation T F h γ star L).toFun
+      ((TurmiteLean.Phase3.companionSlotRotation T F h γ star K).toFun I)
+@TurmiteLean.Phase3.slot_erase_dups_nodup : ∀ {A : Type u_1} [inst : BEq A] [LawfulBEq A] (xs : List A),
+  xs.eraseDups.Nodup
+TurmiteLean.Phase3.allSingleSites : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (h : TurmiteLean.SegmentExtraction.Terminates T F) →
+      (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h) → List (TurmiteLean.Phase3.SingleSite T F h γ)
+TurmiteLean.Phase3.all_single_sites_mem : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (x : TurmiteLean.Phase3.SingleSite T F h γ), x ∈ TurmiteLean.Phase3.allSingleSites T F h γ
+TurmiteLean.Phase3.companionEnumeration : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (h : TurmiteLean.SegmentExtraction.Terminates T F) →
+      (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h) → List (TurmiteLean.Phase3.Companion T F h γ)
+TurmiteLean.Phase3.companion_enumeration_nodup : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h),
+  (TurmiteLean.Phase3.companionEnumeration T F h γ).Nodup
+TurmiteLean.Phase3.companion_enumeration_mem : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h),
+  TurmiteLean.Phase3.Star T F h γ →
+    ∀ (K : TurmiteLean.Phase3.Companion T F h γ), K ∈ TurmiteLean.Phase3.companionEnumeration T F h γ
+TurmiteLean.Phase3.companionSlotProductFor : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (h : TurmiteLean.SegmentExtraction.Terminates T F) →
+      (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h) →
+        TurmiteLean.Phase3.Star T F h γ →
+          List (TurmiteLean.Phase3.Companion T F h γ) →
+            TurmiteLean.Bijection (TurmiteLean.Phase3.GammaInterval T F h γ) (TurmiteLean.Phase3.GammaInterval T F h γ)
+TurmiteLean.Phase3.companion_slot_product_cons : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (star : TurmiteLean.Phase3.Star T F h γ) (K : TurmiteLean.Phase3.Companion T F h γ)
+  (L : List (TurmiteLean.Phase3.Companion T F h γ)) (I : TurmiteLean.Phase3.GammaInterval T F h γ),
+  (TurmiteLean.Phase3.companionSlotProductFor T F h γ star (K :: L)).toFun I =
+    (TurmiteLean.Phase3.companionSlotRotation T F h γ star K).toFun
+      ((TurmiteLean.Phase3.companionSlotProductFor T F h γ star L).toFun I)
+TurmiteLean.Phase3.companion_slot_product_inverse_cons : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (h : TurmiteLean.SegmentExtraction.Terminates T F)
+  (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h) (star : TurmiteLean.Phase3.Star T F h γ)
+  (K : TurmiteLean.Phase3.Companion T F h γ) (L : List (TurmiteLean.Phase3.Companion T F h γ))
+  (I : TurmiteLean.Phase3.GammaInterval T F h γ),
+  (TurmiteLean.Phase3.companionSlotProductFor T F h γ star (K :: L)).invFun I =
+    (TurmiteLean.Phase3.companionSlotProductFor T F h γ star L).invFun
+      ((TurmiteLean.Phase3.companionSlotRotation T F h γ star K).invFun I)
+TurmiteLean.Phase3.companion_slot_product_order : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (star : TurmiteLean.Phase3.Star T F h γ) {L M : List (TurmiteLean.Phase3.Companion T F h γ)},
+  L.Perm M →
+    ∀ (I : TurmiteLean.Phase3.GammaInterval T F h γ),
+      (TurmiteLean.Phase3.companionSlotProductFor T F h γ star L).toFun I =
+        (TurmiteLean.Phase3.companionSlotProductFor T F h γ star M).toFun I
+TurmiteLean.Phase3.companion_slot_product_inverse_order : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (h : TurmiteLean.SegmentExtraction.Terminates T F)
+  (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h) (star : TurmiteLean.Phase3.Star T F h γ)
+  {L M : List (TurmiteLean.Phase3.Companion T F h γ)},
+  L.Perm M →
+    ∀ (I : TurmiteLean.Phase3.GammaInterval T F h γ),
+      (TurmiteLean.Phase3.companionSlotProductFor T F h γ star L).invFun I =
+        (TurmiteLean.Phase3.companionSlotProductFor T F h γ star M).invFun I
+TurmiteLean.Phase3.companionSlotProduct : (T : TurmiteLean.Configuration) →
+  (F : TurmiteLean.ExchangedCells) →
+    (h : TurmiteLean.SegmentExtraction.Terminates T F) →
+      (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h) →
+        TurmiteLean.Phase3.Star T F h γ →
+          TurmiteLean.Bijection (TurmiteLean.Phase3.GammaInterval T F h γ) (TurmiteLean.Phase3.GammaInterval T F h γ)
+TurmiteLean.Phase3.companion_slot_product_left_inv : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (star : TurmiteLean.Phase3.Star T F h γ) (I : TurmiteLean.Phase3.GammaInterval T F h γ),
+  (TurmiteLean.Phase3.companionSlotProduct T F h γ star).invFun
+      ((TurmiteLean.Phase3.companionSlotProduct T F h γ star).toFun I) =
+    I
+TurmiteLean.Phase3.companion_slot_product_right_inv : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (star : TurmiteLean.Phase3.Star T F h γ) (I : TurmiteLean.Phase3.GammaInterval T F h γ),
+  (TurmiteLean.Phase3.companionSlotProduct T F h γ star).toFun
+      ((TurmiteLean.Phase3.companionSlotProduct T F h γ star).invFun I) =
+    I
+TurmiteLean.Phase3.companion_slot_product_complete : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (star : TurmiteLean.Phase3.Star T F h γ) (L : List (TurmiteLean.Phase3.Companion T F h γ)),
+  L.Nodup →
+    (∀ (K : TurmiteLean.Phase3.Companion T F h γ), K ∈ L) →
+      TurmiteLean.Phase3.companionSlotProductFor T F h γ star L = TurmiteLean.Phase3.companionSlotProduct T F h γ star
+TurmiteLean.Phase3.companion_slot_other_companion : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (star : TurmiteLean.Phase3.Star T F h γ) (K L : TurmiteLean.Phase3.Companion T F h γ),
+  K ≠ L →
+    ∀ (x : TurmiteLean.Phase3.CompanionSite T F h γ K),
+      (TurmiteLean.Phase3.companionSlotRotation T F h γ star L).toFun (TurmiteLean.Phase3.gammaIncoming T F h γ x.val) =
+        TurmiteLean.Phase3.gammaIncoming T F h γ x.val
+TurmiteLean.Phase3.companion_slot_product_away : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (star : TurmiteLean.Phase3.Star T F h γ) (K : TurmiteLean.Phase3.Companion T F h γ)
+  (L : List (TurmiteLean.Phase3.Companion T F h γ)),
+  ¬K ∈ L →
+    ∀ (x : TurmiteLean.Phase3.CompanionSite T F h γ K),
+      (TurmiteLean.Phase3.companionSlotProductFor T F h γ star L).toFun
+          (TurmiteLean.Phase3.gammaIncoming T F h γ x.val) =
+        TurmiteLean.Phase3.gammaIncoming T F h γ x.val
+TurmiteLean.Phase3.companion_slot_product_for_on : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (star : TurmiteLean.Phase3.Star T F h γ) (L : List (TurmiteLean.Phase3.Companion T F h γ)),
+  L.Nodup →
+    ∀ (K : TurmiteLean.Phase3.Companion T F h γ),
+      K ∈ L →
+        ∀ (x : TurmiteLean.Phase3.CompanionSite T F h γ K),
+          (TurmiteLean.Phase3.companionSlotProductFor T F h γ star L).toFun
+              (TurmiteLean.Phase3.gammaIncoming T F h γ x.val) =
+            TurmiteLean.Phase3.gammaIncoming T F h γ
+              ((TurmiteLean.Phase3.companionSiteRotation T F h γ star K).toFun x).val
+TurmiteLean.Phase3.companion_slot_product_on : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (star : TurmiteLean.Phase3.Star T F h γ) (K : TurmiteLean.Phase3.Companion T F h γ)
+  (x : TurmiteLean.Phase3.CompanionSite T F h γ K),
+  (TurmiteLean.Phase3.companionSlotProduct T F h γ star).toFun (TurmiteLean.Phase3.gammaIncoming T F h γ x.val) =
+    TurmiteLean.Phase3.gammaIncoming T F h γ ((TurmiteLean.Phase3.companionSiteRotation T F h γ star K).toFun x).val
+TurmiteLean.Phase3.companion_slot_product_for_off : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (star : TurmiteLean.Phase3.Star T F h γ) (L : List (TurmiteLean.Phase3.Companion T F h γ))
+  (I : TurmiteLean.Phase3.GammaInterval T F h γ),
+  (¬∃ x, TurmiteLean.Phase3.gammaIncoming T F h γ x = I) →
+    (TurmiteLean.Phase3.companionSlotProductFor T F h γ star L).toFun I = I
+TurmiteLean.Phase3.companion_slot_product_off : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h)
+  (star : TurmiteLean.Phase3.Star T F h γ) (I : TurmiteLean.Phase3.GammaInterval T F h γ),
+  (¬∃ x, TurmiteLean.Phase3.gammaIncoming T F h γ x = I) →
+    (TurmiteLean.Phase3.companionSlotProduct T F h γ star).toFun I = I
+TurmiteLean.Phase3.companion_enumeration_empty : ∀ (T : TurmiteLean.Configuration) (F : TurmiteLean.ExchangedCells)
+  (h : TurmiteLean.SegmentExtraction.Terminates T F) (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h),
+  (∀ (K : TurmiteLean.Phase3.Companion T F h γ), False) → TurmiteLean.Phase3.companionEnumeration T F h γ = []
+TurmiteLean.Phase3.companion_slot_product_no_companions : ∀ (T : TurmiteLean.Configuration)
+  (F : TurmiteLean.ExchangedCells) (h : TurmiteLean.SegmentExtraction.Terminates T F)
+  (γ : TurmiteLean.Phase3.MarkedOldOrbit T F h) (star : TurmiteLean.Phase3.Star T F h γ),
+  (∀ (K : TurmiteLean.Phase3.Companion T F h γ), False) →
+    ∀ (I : TurmiteLean.Phase3.GammaInterval T F h γ), (TurmiteLean.Phase3.companionSlotProduct T F h γ star).toFun I = I

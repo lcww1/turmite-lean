@@ -1,0 +1,14 @@
+import TurmiteLean.Phase3.LocalIncidence
+import TurmiteLean.Phase3.LocalIncidenceExamples
+import TurmiteLean.Phase3.RoutingHypergraph
+import TurmiteLean.Phase3.RoutingHypergraphExamples
+import TurmiteLean.Phase3.InteractionBlocks
+import TurmiteLean.Phase3.InteractionBlocksExamples
+import TurmiteLean.Phase3.GammaStar
+import TurmiteLean.Phase3.GammaStarExamples
+import TurmiteLean.Phase3.GammaPieces
+import TurmiteLean.Phase3.CompanionIncidence
+import TurmiteLean.Phase3.GammaPhysicalExamples
+import TurmiteLean.Phase3.CompanionHypergraph
+import TurmiteLean.Phase3.GammaSlots
+import TurmiteLean.Phase3.GammaSlotExamples
