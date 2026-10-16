@@ -34,7 +34,7 @@ theorem shared_boxes (i : Fin 2) : gammaReturnBox sharedOld single shared_termin
   exact hc i
 
 theorem adjacent_box (i : Fin 4) (hi : adjacentGammaFlag i = true) :
-    gammaReturnBox blank adjacent (blank_terminates adjacent) (adjacentGamma 0) adjacent_star0
+    gammaReturnBox blank adjacent (blank_terminates adjacent) (adjacentGamma 0) TurmiteLean.Phase3.GammaStarExamples.adjacent_star_positive
       (gammaReturnClass _ _ _ _ _ (adjacentGammaInterval i hi)) = adjacentBox := by
   rw [gamma_return_box_at_entry]
   exact adjacent_boxes _

@@ -1,0 +1,34 @@
+--- before/verify_adjacent_box_M2.py
++++ after/verify_adjacent_box_M2.py
+@@ -55,0 +56,21 @@
++
++
++def foundation_memberships(records):
++    assert isinstance(records, dict), 'Foundation records must be a dictionary'
++    canonical = {}
++    for name, raw in records.items():
++        assert isinstance(name, str), 'Foundation declaration names must be strings'
++        assert isinstance(raw, list), 'Foundation entries must be lists'
++        assert all(isinstance(ax, str) for ax in raw), 'Foundation names must be strings'
++        assert len(raw) == len(set(raw)), 'Duplicate foundation names'
++        names = frozenset(raw)
++        assert names <= FOUNDATIONS, 'Unapproved foundation name'
++        canonical[name] = names
++    return canonical
++
++
++def assert_same_foundations(expected, actual):
++    left = foundation_memberships(expected)
++    right = foundation_memberships(actual)
++    assert left.keys() == right.keys(), 'Foundation declaration keys differ'
++    assert left == right, 'Foundation memberships differ'
+@@ -216 +237 @@
+-                assert bc == ac and b['foundations'] == a['foundations'], n
++                assert bc == ac, n
+@@ -223,0 +245,2 @@
++        assert_same_foundations({n: before[n]['foundations'] for n in project},
++                                {n: after[n]['foundations'] for n in project})
+@@ -229 +252,2 @@
+-        assert {n: after[n]['foundations'] for n in project if n.startswith('TurmiteLean.')} == frozen_foundations
++        assert_same_foundations(frozen_foundations,
++                                {n: after[n]['foundations'] for n in project if n.startswith('TurmiteLean.')})
