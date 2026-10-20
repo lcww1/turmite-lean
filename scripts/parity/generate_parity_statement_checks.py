@@ -5,7 +5,7 @@ import re
 root = Path(__file__).resolve().parents[2]
 declaration = re.compile(
     r"^(?:@\[[^\]]*\]\s*)?(?:noncomputable\s+)?"
-    r"(?:def|theorem|abbrev|structure|inductive|instance)\s+([\w.]+)\b"
+    r"(?:def|theorem|abbrev|structure|inductive|instance)\s+([\w.']+)"
 )
 names = []
 for path in sorted((root / "TurmiteLean/Parity").glob("*.lean")):

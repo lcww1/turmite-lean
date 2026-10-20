@@ -4,3 +4,6 @@ import TurmiteLean.Parity.Lap
 import TurmiteLean.Parity.Propagation
 import TurmiteLean.Parity.Transport
 import TurmiteLean.Parity.Decision
+import TurmiteLean.Parity.Walker
+import TurmiteLean.Parity.Itinerary
+import TurmiteLean.Parity.Realisation
