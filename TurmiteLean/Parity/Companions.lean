@@ -9,8 +9,10 @@ M7_PARITY_REDUCTION.md §1.2):
 * `AttachedAt σ x u`: `x` is a site of the lap of `σ` — passed once by the origin curve Γ(σ) and exchanged by
   the lap — and `⟨x, u⟩` is a half-edge of its other arc (off Γ(σ));
 * `OnCompanion σ p`: `p` lies on a companion attached by the lap: the curve component, in the tiling of `σ`,
-  of a site's other arc. Two arcs of one cell may lie on one companion, and a companion may pass a site
-  twice; no uniqueness is imposed;
+  of a site's other arc. At a singly passed attachment site the companion occupies the other arc and passes
+  that site once (the site's origin-curve arc is on Γ, and a curve through it would be Γ — see
+  `companion_site_once` in `Anchors.lean`); a companion may pass other cells twice and may have several
+  attachment sites; no uniqueness is imposed;
 * `GammaCell`, `CompanionCell`: the cell sets.
 
 No parity label enters these definitions. The one-lap confinement lemma `onGamma_lap_confined` — every

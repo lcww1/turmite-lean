@@ -13,3 +13,5 @@ import TurmiteLean.Parity.Returns
 import TurmiteLean.Parity.History
 import TurmiteLean.Parity.Companions
 import TurmiteLean.Parity.DecisionDomains
+import TurmiteLean.Parity.Observable
+import TurmiteLean.Parity.Anchors
