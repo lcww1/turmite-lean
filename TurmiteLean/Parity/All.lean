@@ -34,3 +34,6 @@ import TurmiteLean.Parity.FoldProvenance
 import TurmiteLean.Parity.ParityInput
 import TurmiteLean.Parity.CompletionFold
 import TurmiteLean.Parity.CompletionProvenance
+import TurmiteLean.Parity.Erasure
+import TurmiteLean.Parity.RequestSchedule
+import TurmiteLean.Parity.VectorInterface
