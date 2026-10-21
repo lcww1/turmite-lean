@@ -268,9 +268,10 @@ theorem visitedLookup_correct_arcs (σ₀ : SymbolField) (hb : BlockAligned σ�
     visitedLookup R.erase o u = (W σ₀ (returnTime σ₀ hb.finiteRotorSupport i)).visited u :=
   visitedLookup_correct σ₀ hb i R.erase hR.erase_realises o ho u
 
-/-- **Extensionality across returns.** Two actual block-aligned returns realising the same refined record,
-with oracles agreeing at a cell off the material, have the same geometry lookup there at all three stages;
-on the material the lookups agree whatever the oracles. -/
+/-- **Extensionality across returns (T_i).** Two actual block-aligned returns realising the same refined
+record, with oracles agreeing at a cell off the material, have the same T_i rotor at that cell; on the
+material the lookups agree whatever the oracles. (The conclusion is the T_i stage only; the T_{i+1} and
+T_{i+2} corollaries are `rotorLookup1_ext_returns` and `rotorLookup2_ext_returns` in `Tracing.lean`.) -/
 theorem rotorLookup_ext_returns (σ₀ σ₀' : SymbolField) (hb : BlockAligned σ₀) (hb' : BlockAligned σ₀')
     (i i' : Nat) (R : StoredArcState) (hR : RealisesArcs R σ₀ i) (hR' : RealisesArcs R σ₀' i')
     (o o' : {c : Cell // ¬ R.Material c} → Rotor) (ho : RotorOracleCorrect σ₀ hb i R o)

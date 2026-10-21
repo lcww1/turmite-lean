@@ -17,3 +17,6 @@ import TurmiteLean.Parity.Observable
 import TurmiteLean.Parity.Anchors
 import TurmiteLean.Parity.StoredArcs
 import TurmiteLean.Parity.Lookups
+import TurmiteLean.Parity.CurvePeriod
+import TurmiteLean.Parity.Tracing
+import TurmiteLean.Parity.TracingQueries
