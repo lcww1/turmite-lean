@@ -28,3 +28,6 @@ import TurmiteLean.Parity.CurveCache
 import TurmiteLean.Parity.TracingC
 import TurmiteLean.Parity.TracingCQueries
 import TurmiteLean.Parity.ContextFold
+import TurmiteLean.Parity.PathPrefix
+import TurmiteLean.Parity.FoldQueries
+import TurmiteLean.Parity.FoldProvenance
