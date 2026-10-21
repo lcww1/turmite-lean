@@ -37,3 +37,6 @@ import TurmiteLean.Parity.CompletionProvenance
 import TurmiteLean.Parity.Erasure
 import TurmiteLean.Parity.RequestSchedule
 import TurmiteLean.Parity.VectorInterface
+import TurmiteLean.Parity.Reflection
+import TurmiteLean.Parity.ReflectionLap
+import TurmiteLean.Parity.ReflectionVector

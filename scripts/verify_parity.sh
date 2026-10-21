@@ -1,8 +1,8 @@
 #!/bin/sh
 # Parity verification entry point (the parity-certificate, one-lap realisation, finite-rotor-support,
 # return-induction, decision-domain, anchor-recovery, stored-arcs, curve-tracing, decision-anchor,
-# curve-cache, fold-provenance, parity-input and request-schedule milestones). Usage — the evidence
-# destination is REQUIRED and must be genuinely new:
+# curve-cache, fold-provenance, parity-input, request-schedule and reflection-symmetry milestones). Usage —
+# the evidence destination is REQUIRED and must be genuinely new:
 #     EVIDENCE=docs/<milestone>_evidence sh scripts/verify_parity.sh
 # EVIDENCE is resolved against the repository root (dot segments, absolute paths and symlinks in existing
 # parents are resolved); it must lie under docs/, must not be a historical evidence archive
@@ -10,8 +10,8 @@
 # docs/verification_path_check_evidence, docs/return_induction_evidence, docs/decision_domain_evidence,
 # docs/anchor_recovery_evidence, docs/stored_arcs_evidence, docs/curve_tracing_evidence,
 # docs/decision_anchor_evidence, docs/curve_cache_evidence, docs/fold_provenance_evidence,
-# docs/parity_input_evidence) or a path beneath one, and must not exist yet as a file, directory or symlink.
-# Every check runs before any
+# docs/parity_input_evidence, docs/request_schedule_evidence) or a path beneath one, and must not exist yet
+# as a file, directory or symlink. Every check runs before any
 # directory is created, anything is built or regenerated, or any evidence is written; a refusal exits 2.
 #
 # Verification: it builds the root library and the Parity sub-root, compiles each
@@ -45,7 +45,7 @@ historical = ['docs/parity_certificate_evidence', 'docs/one_lap_realisation_evid
               'docs/anchor_recovery_evidence', 'docs/stored_arcs_evidence',
               'docs/curve_tracing_evidence', 'docs/decision_anchor_evidence',
               'docs/curve_cache_evidence', 'docs/fold_provenance_evidence',
-              'docs/parity_input_evidence']
+              'docs/parity_input_evidence', 'docs/request_schedule_evidence']
 for name in historical:
     archive = os.path.realpath(os.path.join(root, name))
     if resolved == archive or resolved.startswith(archive + os.sep):
@@ -64,7 +64,7 @@ mkdir -p "$EVIDENCE"
 } > "$EVIDENCE/toolchain.txt"
 lake build
 lake build TurmiteLean.Parity.All
-for module in Symbols Certificate Lap Propagation Transport Decision Walker Itinerary Realisation FiniteSupport LapPreservation Returns History Companions DecisionDomains Observable Anchors StoredArcs Lookups CurvePeriod Tracing TracingQueries SemanticClosure DecisionAnchor TracingE TracingEQueries CurveCache TracingC TracingCQueries ContextFold PathPrefix FoldQueries FoldProvenance ParityInput CompletionFold CompletionProvenance Erasure RequestSchedule VectorInterface All; do
+for module in Symbols Certificate Lap Propagation Transport Decision Walker Itinerary Realisation FiniteSupport LapPreservation Returns History Companions DecisionDomains Observable Anchors StoredArcs Lookups CurvePeriod Tracing TracingQueries SemanticClosure DecisionAnchor TracingE TracingEQueries CurveCache TracingC TracingCQueries ContextFold PathPrefix FoldQueries FoldProvenance ParityInput CompletionFold CompletionProvenance Erasure RequestSchedule VectorInterface Reflection ReflectionLap ReflectionVector All; do
   lake env lean "TurmiteLean/Parity/$module.lean"
   echo "Compiled TurmiteLean/Parity/$module.lean"
 done
