@@ -1,11 +1,11 @@
 #!/bin/sh
-# Parity verification entry point (the parity-certificate, one-lap realisation, finite-rotor-support and
-# return-induction milestones). Usage — the evidence destination is REQUIRED and must be genuinely new:
+# Parity verification entry point (the parity-certificate, one-lap realisation, finite-rotor-support,
+# return-induction and decision-domain milestones). Usage — the evidence destination is REQUIRED and must be genuinely new:
 #     EVIDENCE=docs/<milestone>_evidence sh scripts/verify_parity.sh
 # EVIDENCE is resolved against the repository root (dot segments, absolute paths and symlinks in existing
 # parents are resolved); it must lie under docs/, must not be a historical evidence archive
-# (docs/parity_certificate_evidence, docs/one_lap_realisation_evidence, docs/finite_rotor_support_evidence)
-# or a path beneath one, and must not exist yet as a file, directory or symlink. Every check runs before any
+# (docs/parity_certificate_evidence, docs/one_lap_realisation_evidence, docs/finite_rotor_support_evidence,
+# docs/verification_path_check_evidence, docs/return_induction_evidence) or a path beneath one, and must not exist yet as a file, directory or symlink. Every check runs before any
 # directory is created, anything is built or regenerated, or any evidence is written; a refusal exits 2.
 #
 # Verification: it builds the root library and the Parity sub-root, compiles each
@@ -34,7 +34,8 @@ def refuse(message):
 if resolved == docs or not resolved.startswith(docs + os.sep):
     refuse(f'{dest!r} resolves to {resolved}, outside the authorised docs/ directory of the repository')
 historical = ['docs/parity_certificate_evidence', 'docs/one_lap_realisation_evidence',
-              'docs/finite_rotor_support_evidence']
+              'docs/finite_rotor_support_evidence', 'docs/verification_path_check_evidence',
+              'docs/return_induction_evidence']
 for name in historical:
     archive = os.path.realpath(os.path.join(root, name))
     if resolved == archive or resolved.startswith(archive + os.sep):
@@ -53,7 +54,7 @@ mkdir -p "$EVIDENCE"
 } > "$EVIDENCE/toolchain.txt"
 lake build
 lake build TurmiteLean.Parity.All
-for module in Symbols Certificate Lap Propagation Transport Decision Walker Itinerary Realisation FiniteSupport LapPreservation Returns History All; do
+for module in Symbols Certificate Lap Propagation Transport Decision Walker Itinerary Realisation FiniteSupport LapPreservation Returns History Companions DecisionDomains All; do
   lake env lean "TurmiteLean/Parity/$module.lean"
   echo "Compiled TurmiteLean/Parity/$module.lean"
 done

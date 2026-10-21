@@ -11,3 +11,5 @@ import TurmiteLean.Parity.FiniteSupport
 import TurmiteLean.Parity.LapPreservation
 import TurmiteLean.Parity.Returns
 import TurmiteLean.Parity.History
+import TurmiteLean.Parity.Companions
+import TurmiteLean.Parity.DecisionDomains
