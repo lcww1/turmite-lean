@@ -1,9 +1,12 @@
 #!/bin/sh
-# Parity verification entry point (the parity-certificate, one-lap realisation and finite-rotor-support
-# milestones). Usage — the evidence destination is REQUIRED and must be new:
+# Parity verification entry point (the parity-certificate, one-lap realisation, finite-rotor-support and
+# return-induction milestones). Usage — the evidence destination is REQUIRED and must be genuinely new:
 #     EVIDENCE=docs/<milestone>_evidence sh scripts/verify_parity.sh
-# Without EVIDENCE the script stops before any write; the historical evidence directories
-# docs/parity_certificate_evidence and docs/one_lap_realisation_evidence are refused.
+# EVIDENCE is resolved against the repository root (dot segments, absolute paths and symlinks in existing
+# parents are resolved); it must lie under docs/, must not be a historical evidence archive
+# (docs/parity_certificate_evidence, docs/one_lap_realisation_evidence, docs/finite_rotor_support_evidence)
+# or a path beneath one, and must not exist yet as a file, directory or symlink. Every check runs before any
+# directory is created, anything is built or regenerated, or any evidence is written; a refusal exits 2.
 #
 # Verification: it builds the root library and the Parity sub-root, compiles each
 # Parity module, writes the kernel dependency audit and the theorem signatures as evidence, scans the new
@@ -11,18 +14,38 @@
 # turmite-lean is read or written.
 set -eu
 cd "$(dirname "$0")/.."
+ROOT=$(pwd -P)
 if [ -z "${EVIDENCE:-}" ]; then
-  echo "verify_parity: EVIDENCE is not set; choose a new evidence directory, e.g." >&2
+  echo "verify_parity: refused: EVIDENCE is not set or empty; choose a new evidence directory, e.g." >&2
   echo "    EVIDENCE=docs/<milestone>_evidence sh scripts/verify_parity.sh" >&2
   echo "Nothing was built or written." >&2
   exit 2
 fi
-case "${EVIDENCE%/}" in
-  docs/parity_certificate_evidence|docs/one_lap_realisation_evidence)
-    echo "verify_parity: $EVIDENCE is a historical evidence directory, preserved byte-for-byte; choose a new destination." >&2
-    echo "Nothing was built or written." >&2
-    exit 2 ;;
-esac
+RESOLVED=$(python3 - "$ROOT" "$EVIDENCE" <<'PY'
+import os, sys
+root, dest = sys.argv[1], sys.argv[2]
+root = os.path.realpath(root)
+joined = dest if os.path.isabs(dest) else os.path.join(root, dest)
+resolved = os.path.realpath(joined)
+docs = os.path.join(root, 'docs')
+def refuse(message):
+    sys.stderr.write('verify_parity: refused: ' + message + '\nNothing was built or written.\n')
+    sys.exit(2)
+if resolved == docs or not resolved.startswith(docs + os.sep):
+    refuse(f'{dest!r} resolves to {resolved}, outside the authorised docs/ directory of the repository')
+historical = ['docs/parity_certificate_evidence', 'docs/one_lap_realisation_evidence',
+              'docs/finite_rotor_support_evidence']
+for name in historical:
+    archive = os.path.realpath(os.path.join(root, name))
+    if resolved == archive or resolved.startswith(archive + os.sep):
+        refuse(f'{dest!r} resolves to {resolved}, a historical evidence archive ({name}) or a path beneath it; '
+               'these archives are preserved byte-for-byte')
+if os.path.lexists(joined) or os.path.lexists(resolved):
+    refuse(f'{dest!r} already exists (file, directory or symlink); choose a genuinely new destination')
+print(resolved)
+PY
+) || exit 2
+EVIDENCE="$RESOLVED"
 mkdir -p "$EVIDENCE"
 {
   lean --version
