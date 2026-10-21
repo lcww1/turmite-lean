@@ -53,7 +53,7 @@ mkdir -p "$EVIDENCE"
 } > "$EVIDENCE/toolchain.txt"
 lake build
 lake build TurmiteLean.Parity.All
-for module in Symbols Certificate Lap Propagation Transport Decision Walker Itinerary Realisation FiniteSupport LapPreservation All; do
+for module in Symbols Certificate Lap Propagation Transport Decision Walker Itinerary Realisation FiniteSupport LapPreservation Returns History All; do
   lake env lean "TurmiteLean/Parity/$module.lean"
   echo "Compiled TurmiteLean/Parity/$module.lean"
 done
