@@ -11,6 +11,18 @@ record's own arc sets (`ArcCells`, `ObsPi`, `ObsK2`, `ObsN`): Π is the stored f
 origin curves (never narrowed to Γ_{i+2} or U_i), K2 = cells(Γ_i) ∪ cells(Γ_{i+1}) ∪ Π, dom(N) = K2 ∪ its
 4-neighbours. `N` and `π` are functions on the subtypes of those domains, so no off-domain payload exists.
 
+Representation and proved scope (clarification recorded in the stored-arcs milestone's report). The four
+curve fields G0, att, G1, fos are HALF-EDGE MEMBERSHIP predicates (`LatticeHalfEdge → Prop`), not the frozen
+validator's (cell, corner) arcs: a predicate records which half-edges lie on the stored curves and, when all
+four sides of a cell occur in one predicate (a cell passed twice by Γ_i, or carrying two arcs of one companion
+collection), it does not by itself say how the four sides pair into two arcs. Timing: G0, c0, F0, att describe
+the return T_i (lap i); G1, c1, F1, fos describe T_{i+1} (lap i+1); N and π are at T_i. Every theorem of this
+module and of `Anchors.lean` reads these fields only through membership tests at NAMED half-edges (the domain
+tests and the arc tests `G1 ⟨w, k⟩`, `fos ⟨w, k⟩`), which is all the parity-recovery and anchor results need;
+no theorem here recovers a tile or a rotor from them, and none is claimed. The faithful stored-arc
+representation (cell/corner arcs), its erasure to this record, and the K1 tile/rotor recovery are in
+`StoredArcs.lean`; the domain-restricted lookups in `Lookups.lean`.
+
 `Realises S σ₀ i` is the separate realisation relation: every field of `S` equals the corresponding field of
 the semantic projection `storedProjection σ₀ i` of the previous milestone (the partial fields on their
 coinciding domains). `observe σ₀ i` is the record of the actual return T_i of a block-aligned start — its

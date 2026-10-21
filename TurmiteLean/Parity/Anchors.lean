@@ -132,7 +132,9 @@ theorem anchor_next_gamma_other (C : Certificate σ V 1) (w : Cell) (hw : ¬ Gam
     · exact absurd ((exchanged_single_iff _ w hc).mpr h) hE
 
 /-- (B3, the named arc on a fossil). A cell off Γ(σ) whose named arc lies on a companion attached by the lap
-of σ (a fossil, in the odd-return reading): label 1 — the fossil label at the next return, transported to σ
+of `lapSymbols σ` — the hypothesis is `OnCompanion (lapSymbols σ) ⟨w, k⟩`, a curve of the tiling of
+`lapSymbols σ` through a site of THAT lap (for σ = T_i with i odd: the even lap i+1, so a fossil of Φ_i in
+the T_{i+1} tiling), not `OnCompanion σ`: label 1 — the fossil label at the next return, transported to σ
 through the untouched cell (P1). -/
 theorem anchor_fossil_arc (C : Certificate σ V 1) (w : Cell) (hw : ¬ GammaCell σ w) (q : LatticeHalfEdge)
     (k : Side) (hk : (tiling σ).CurveConnected q ⟨w, k⟩) (hf : OnCompanion (lapSymbols σ) ⟨w, k⟩) :
@@ -145,9 +147,11 @@ theorem anchor_fossil_arc (C : Certificate σ V 1) (w : Cell) (hw : ¬ GammaCell
   rw [C.constant_on_connected hk, ← untouched_labels hu C.τ k]
   exact hwk
 
-/-- (B3, the named arc not a fossil arc). A fossil cell off Γ(σ) whose named arc is not a fossil arc: the
-label is the symbol parity plus one — (PI) at σ with the fossil arc's label 1. The named arc may itself lie
-on the same curve as the fossil arc; nothing about that is assumed. -/
+/-- (B3, the named arc not a fossil arc). A cell off Γ(σ) carrying an arc of a companion attached by the lap
+of `lapSymbols σ` (`CompanionCell (lapSymbols σ) w`: a fossil cell, in the T_{i+1} tiling) whose named arc is
+not such an arc (`¬ OnCompanion (lapSymbols σ) ⟨w, k⟩`): the label is the symbol parity plus one — (PI) at σ
+with the fossil arc's label 1. The named arc may itself lie on the same curve as the fossil arc; nothing
+about that is assumed. -/
 theorem anchor_fossil_other (C : Certificate σ V 1) (w : Cell) (hw : ¬ GammaCell σ w)
     (hwf : CompanionCell (lapSymbols σ) w) (q : LatticeHalfEdge) (k : Side)
     (hk : (tiling σ).CurveConnected q ⟨w, k⟩) (hk1 : ¬ OnCompanion (lapSymbols σ) ⟨w, k⟩) :

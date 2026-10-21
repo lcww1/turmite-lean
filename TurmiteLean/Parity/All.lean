@@ -15,3 +15,5 @@ import TurmiteLean.Parity.Companions
 import TurmiteLean.Parity.DecisionDomains
 import TurmiteLean.Parity.Observable
 import TurmiteLean.Parity.Anchors
+import TurmiteLean.Parity.StoredArcs
+import TurmiteLean.Parity.Lookups
