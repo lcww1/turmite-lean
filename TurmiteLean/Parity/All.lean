@@ -7,3 +7,5 @@ import TurmiteLean.Parity.Decision
 import TurmiteLean.Parity.Walker
 import TurmiteLean.Parity.Itinerary
 import TurmiteLean.Parity.Realisation
+import TurmiteLean.Parity.FiniteSupport
+import TurmiteLean.Parity.LapPreservation
