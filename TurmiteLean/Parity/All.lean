@@ -24,3 +24,7 @@ import TurmiteLean.Parity.SemanticClosure
 import TurmiteLean.Parity.DecisionAnchor
 import TurmiteLean.Parity.TracingE
 import TurmiteLean.Parity.TracingEQueries
+import TurmiteLean.Parity.CurveCache
+import TurmiteLean.Parity.TracingC
+import TurmiteLean.Parity.TracingCQueries
+import TurmiteLean.Parity.ContextFold
