@@ -31,3 +31,6 @@ import TurmiteLean.Parity.ContextFold
 import TurmiteLean.Parity.PathPrefix
 import TurmiteLean.Parity.FoldQueries
 import TurmiteLean.Parity.FoldProvenance
+import TurmiteLean.Parity.ParityInput
+import TurmiteLean.Parity.CompletionFold
+import TurmiteLean.Parity.CompletionProvenance
