@@ -20,3 +20,7 @@ import TurmiteLean.Parity.Lookups
 import TurmiteLean.Parity.CurvePeriod
 import TurmiteLean.Parity.Tracing
 import TurmiteLean.Parity.TracingQueries
+import TurmiteLean.Parity.SemanticClosure
+import TurmiteLean.Parity.DecisionAnchor
+import TurmiteLean.Parity.TracingE
+import TurmiteLean.Parity.TracingEQueries

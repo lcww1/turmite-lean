@@ -437,9 +437,12 @@ theorem exists_sufficient_fuel (hR : RealisesArcs R σ₀ i) (hb : BlockAligned 
   obtain ⟨L⟩ := exists_curvePeriod_at_return σ₀ hb i (normalise R o p₀)
   exact ⟨L.length, trace_complete hR hb o ho ov p₀ L L.length (Nat.le_refl _)⟩
 
-/-- **The closure certificate.** A closed trace has probed every directed state of a period: no core anchor
-(B1)–(B3), (C) is recognised at any cell of the traced curve through any of its arcs. (Nothing is said about
-the (D)/(E) anchors of M7.) -/
+/-- **The closure certificate (recognition).** A closed trace has probed every directed state of a period: no
+core anchor (B1)–(B3), (C) is RECOGNISED by the probe — with the supplied visitedness oracle, whose
+correctness is not assumed here — at any cell of the traced curve through any of its arcs. The semantic
+reading under both oracle promises (every cell of the curve off cells(Γ_i), cells(Γ_{i+1}), cells(Φ_i) and
+visited at T_i) is `trace_closed_semantic` in `SemanticClosure.lean`. (Nothing is said about the (D)/(E)
+anchors of M7.) -/
 theorem trace_closed_certifies (hR : RealisesArcs R σ₀ i) (hb : BlockAligned σ₀)
     (o : {c : Cell // ¬ R.Material c} → Rotor) (ho : RotorOracleCorrect σ₀ hb i R o)
     (ov : {u : Cell // ¬ R.erase.NDom u} → Bool) (p₀ : LatticeHalfEdge) (fuel : Nat)
