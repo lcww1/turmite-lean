@@ -47,3 +47,9 @@ import TurmiteLean.Parity.AxisIncidence
 import TurmiteLean.Parity.AxisZero
 import TurmiteLean.Parity.TracingD
 import TurmiteLean.Parity.TracingDQueries
+import TurmiteLean.Parity.CompletionD
+import TurmiteLean.Parity.CompletionFoldD
+import TurmiteLean.Parity.CompletionProvenanceD
+import TurmiteLean.Parity.ErasureD
+import TurmiteLean.Parity.RequestScheduleD
+import TurmiteLean.Parity.VectorInterfaceD
