@@ -53,3 +53,6 @@ import TurmiteLean.Parity.CompletionProvenanceD
 import TurmiteLean.Parity.ErasureD
 import TurmiteLean.Parity.RequestScheduleD
 import TurmiteLean.Parity.VectorInterfaceD
+import TurmiteLean.Parity.MirrorRecognition
+import TurmiteLean.Parity.MirrorPartition
+import TurmiteLean.Parity.MirrorCompression
