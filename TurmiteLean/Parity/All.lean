@@ -60,3 +60,7 @@ import TurmiteLean.Parity.PrefixPresentation
 import TurmiteLean.Parity.PrefixTraversal
 import TurmiteLean.Parity.PrefixReconstruction
 import TurmiteLean.Parity.PrefixOutputs
+import TurmiteLean.Parity.CompanionLookup
+import TurmiteLean.Parity.CompanionTracing
+import TurmiteLean.Parity.CompanionFold
+import TurmiteLean.Parity.CompanionCoverage
