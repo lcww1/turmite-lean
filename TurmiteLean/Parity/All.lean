@@ -56,3 +56,7 @@ import TurmiteLean.Parity.VectorInterfaceD
 import TurmiteLean.Parity.MirrorRecognition
 import TurmiteLean.Parity.MirrorPartition
 import TurmiteLean.Parity.MirrorCompression
+import TurmiteLean.Parity.PrefixPresentation
+import TurmiteLean.Parity.PrefixTraversal
+import TurmiteLean.Parity.PrefixReconstruction
+import TurmiteLean.Parity.PrefixOutputs
