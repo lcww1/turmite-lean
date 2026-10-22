@@ -45,3 +45,5 @@ import TurmiteLean.Parity.AxisCrossings
 import TurmiteLean.Parity.AxisHistory
 import TurmiteLean.Parity.AxisIncidence
 import TurmiteLean.Parity.AxisZero
+import TurmiteLean.Parity.TracingD
+import TurmiteLean.Parity.TracingDQueries
