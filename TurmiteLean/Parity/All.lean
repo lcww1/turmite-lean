@@ -43,3 +43,5 @@ import TurmiteLean.Parity.ReflectionVector
 import TurmiteLean.Parity.AxisEdges
 import TurmiteLean.Parity.AxisCrossings
 import TurmiteLean.Parity.AxisHistory
+import TurmiteLean.Parity.AxisIncidence
+import TurmiteLean.Parity.AxisZero
