@@ -40,3 +40,6 @@ import TurmiteLean.Parity.VectorInterface
 import TurmiteLean.Parity.Reflection
 import TurmiteLean.Parity.ReflectionLap
 import TurmiteLean.Parity.ReflectionVector
+import TurmiteLean.Parity.AxisEdges
+import TurmiteLean.Parity.AxisCrossings
+import TurmiteLean.Parity.AxisHistory
