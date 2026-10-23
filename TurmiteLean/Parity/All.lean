@@ -72,3 +72,5 @@ import TurmiteLean.Parity.Node7Contexts
 import TurmiteLean.Parity.Node7Parity
 import TurmiteLean.Parity.Node7Schedule
 import TurmiteLean.Parity.Node7Pipeline
+import TurmiteLean.Parity.Node8Exchange
+import TurmiteLean.Parity.Node8Pipeline

@@ -3,8 +3,8 @@
 # return-induction, decision-domain, anchor-recovery, stored-arcs, curve-tracing, decision-anchor,
 # curve-cache, fold-provenance, parity-input, request-schedule, reflection-symmetry, axis-exclusion,
 # axis-zero, anchor-D-tracing, anchor-D-completion, mirror-orbit-compression, m6-prefix-reconstruction,
-# m6-node5-companion-tracing, m6-node6-gamma3-reconstruction, m6-node6-transcript-correction and
-# m6-node7-decision-contexts milestones). Usage — the
+# m6-node5-companion-tracing, m6-node6-gamma3-reconstruction, m6-node6-transcript-correction,
+# m6-node7-decision-contexts and m6-node8-exchange-sites milestones). Usage — the
 # evidence destination is REQUIRED and must be genuinely new:
 #     EVIDENCE=docs/<milestone>_evidence sh scripts/verify_parity.sh
 # EVIDENCE is resolved against the repository root (dot segments, absolute paths and symlinks in existing
@@ -17,7 +17,8 @@
 # docs/axis_exclusion_evidence, docs/axis_zero_evidence, docs/anchor_d_tracing_evidence,
 # docs/anchor_d_completion_evidence, docs/mirror_orbit_compression_evidence,
 # docs/m6_prefix_reconstruction_evidence, docs/m6_node5_companion_tracing_evidence,
-# docs/m6_node6_gamma3_reconstruction_evidence, docs/m6_node6_transcript_correction_evidence) or a path
+# docs/m6_node6_gamma3_reconstruction_evidence, docs/m6_node6_transcript_correction_evidence,
+# docs/m6_node7_decision_contexts_evidence) or a path
 # beneath one, and must not exist yet as a file, directory or symlink. Every check runs before any
 # directory is created, anything is built or regenerated, or any evidence is written; a refusal exits 2.
 #
@@ -57,7 +58,8 @@ historical = ['docs/parity_certificate_evidence', 'docs/one_lap_realisation_evid
               'docs/axis_zero_evidence', 'docs/anchor_d_tracing_evidence',
               'docs/anchor_d_completion_evidence', 'docs/mirror_orbit_compression_evidence',
               'docs/m6_prefix_reconstruction_evidence', 'docs/m6_node5_companion_tracing_evidence',
-              'docs/m6_node6_gamma3_reconstruction_evidence', 'docs/m6_node6_transcript_correction_evidence']
+              'docs/m6_node6_gamma3_reconstruction_evidence', 'docs/m6_node6_transcript_correction_evidence',
+              'docs/m6_node7_decision_contexts_evidence']
 for name in historical:
     archive = os.path.realpath(os.path.join(root, name))
     if resolved == archive or resolved.startswith(archive + os.sep):
@@ -76,7 +78,7 @@ mkdir -p "$EVIDENCE"
 } > "$EVIDENCE/toolchain.txt"
 lake build
 lake build TurmiteLean.Parity.All
-for module in Symbols Certificate Lap Propagation Transport Decision Walker Itinerary Realisation FiniteSupport LapPreservation Returns History Companions DecisionDomains Observable Anchors StoredArcs Lookups CurvePeriod Tracing TracingQueries SemanticClosure DecisionAnchor TracingE TracingEQueries CurveCache TracingC TracingCQueries ContextFold PathPrefix FoldQueries FoldProvenance ParityInput CompletionFold CompletionProvenance Erasure RequestSchedule VectorInterface Reflection ReflectionLap ReflectionVector AxisEdges AxisCrossings AxisHistory AxisIncidence AxisZero TracingD TracingDQueries CompletionD CompletionFoldD CompletionProvenanceD ErasureD RequestScheduleD VectorInterfaceD MirrorRecognition MirrorPartition MirrorCompression PrefixPresentation PrefixTraversal PrefixReconstruction PrefixOutputs CompanionLookup CompanionTracing CompanionFold CompanionCoverage ReplayTraversal Gamma3Bundle Gamma3Coverage Gamma3Transcript Node7Contexts Node7Parity Node7Schedule Node7Pipeline All; do
+for module in Symbols Certificate Lap Propagation Transport Decision Walker Itinerary Realisation FiniteSupport LapPreservation Returns History Companions DecisionDomains Observable Anchors StoredArcs Lookups CurvePeriod Tracing TracingQueries SemanticClosure DecisionAnchor TracingE TracingEQueries CurveCache TracingC TracingCQueries ContextFold PathPrefix FoldQueries FoldProvenance ParityInput CompletionFold CompletionProvenance Erasure RequestSchedule VectorInterface Reflection ReflectionLap ReflectionVector AxisEdges AxisCrossings AxisHistory AxisIncidence AxisZero TracingD TracingDQueries CompletionD CompletionFoldD CompletionProvenanceD ErasureD RequestScheduleD VectorInterfaceD MirrorRecognition MirrorPartition MirrorCompression PrefixPresentation PrefixTraversal PrefixReconstruction PrefixOutputs CompanionLookup CompanionTracing CompanionFold CompanionCoverage ReplayTraversal Gamma3Bundle Gamma3Coverage Gamma3Transcript Node7Contexts Node7Parity Node7Schedule Node7Pipeline Node8Exchange Node8Pipeline All; do
   lake env lean "TurmiteLean/Parity/$module.lean"
   echo "Compiled TurmiteLean/Parity/$module.lean"
 done

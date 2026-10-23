@@ -31,7 +31,7 @@ node-(6) output (`node7_node6_det`), hence the same preparation and the same gen
 (`node7_prepare_det`, `node7_contexts_det`); budgets are then transported (`transportBudgets`) and the item
 lists agree (`node7_items_det`); agreement on the preparation footprint's queries gives the same schedule
 (`node7_schedule_det`) and the vector is transported (`transportVec`); agreement on the completed fold's events
-gives the same fold (`node7_fold_det`) and finally the same run and the same executed transcript (`node7Run_det`,
+gives the same fold (`node7_fold_det`) and finally the same run and the same executed transcript (`node7Run_det_of`,
 `node7_det`). Nothing identifies dependent indices before the data equalities are proved.
 
 **At an actual return** with the node-(5) execution complete, the preparation is ready with the pipeline's

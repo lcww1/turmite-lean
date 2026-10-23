@@ -426,7 +426,8 @@ theorem node6_det (h : ∀ q ∈ node6Transcript R D o b, q.AgreesRotor R o') : 
   rw [receipts_det R D o o' b h]
 
 /-- The legacy potential fold footprint is the node-(5) combined transcript of the fold (the replay contributes
-no question); it equals the executed transcript exactly when the prefix reconstruction is closed
+no question); it equals the executed transcript when the prefix reconstruction is closed (a sufficient
+condition; no converse is proved)
 (`node6Executed_eq_legacy`, `Gamma3Transcript.lean`). -/
 theorem node6Transcript_eq : node6Transcript R D o b = SiteReceipt.combined (foldSites R o (siteListOf R D) b) := rfl
 

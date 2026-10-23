@@ -20,7 +20,8 @@ Missing recovery (`parityAt R x = none`) propagates as `none`; nothing substitut
 every `some` value is the actual σ_{i+3} parity (`knownParity3_correct`), every `some` lies on Γ_{i+3}
 (`knownParity3_domain`), and the partition is exhaustive (`knownParity3_or_context`): every cell of Γ_{i+3}
 either receives a known parity or carries a generated context — no doubly passed cell carries a context
-(`knownParity3_none_iff_context`). The inclusion cells(Γ_{i+2}) ⊆ K2 is DERIVED (`gamma2_subset_k2`), not
+(`knownParity3_none_of_context`: a generated context's cell has no known parity; `knownParity3_or_context`: every
+cell of Γ_{i+3} has a known parity or a generated context). The inclusion cells(Γ_{i+2}) ⊆ K2 is DERIVED (`gamma2_subset_k2`), not
 assumed, so the Γ_{i+2} branch's recovered parity is always available there.
 
 Time stamps: `parityAt` is σ_{i+2} mod 2 (T_{i+2}); the known parity is σ_{i+3} mod 2 (T_{i+3}); H1 is used at
