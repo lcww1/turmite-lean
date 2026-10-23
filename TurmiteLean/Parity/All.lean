@@ -74,3 +74,8 @@ import TurmiteLean.Parity.Node7Schedule
 import TurmiteLean.Parity.Node7Pipeline
 import TurmiteLean.Parity.Node8Exchange
 import TurmiteLean.Parity.Node8Pipeline
+import TurmiteLean.Parity.FossilLookup
+import TurmiteLean.Parity.FossilTracing
+import TurmiteLean.Parity.FossilFold
+import TurmiteLean.Parity.FossilCoverage
+import TurmiteLean.Parity.Node9Pipeline
