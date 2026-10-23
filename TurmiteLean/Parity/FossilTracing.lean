@@ -134,7 +134,7 @@ noncomputable def traverse3From (e₀ : LatticeHalfEdge) : Nat → LatticeHalfEd
           (traverse3From e₀ fuel (cross ⟨e.cell, (lookupTile3Q R D l o e.cell).1.mate e.side⟩)
             (⟨e, (lookupTile3Q R D l o e.cell).1⟩ :: path)).transcript⟩
 
-/-- Entry-side normalisation of a named start under the looked-up T_{i+2} tile, with its questions: an entry
+/-- Entry-side normalisation of a named start under the looked-up T_{i+3} tile, with its questions: an entry
 half-edge is kept and nothing is asked; an exit half-edge is replaced by its in-cell mate (the same tile
 arc), one lookup. -/
 noncomputable def normalise3Q (p : LatticeHalfEdge) : LatticeHalfEdge × List Query :=

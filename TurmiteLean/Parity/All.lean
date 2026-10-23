@@ -79,3 +79,7 @@ import TurmiteLean.Parity.FossilTracing
 import TurmiteLean.Parity.FossilFold
 import TurmiteLean.Parity.FossilCoverage
 import TurmiteLean.Parity.Node9Pipeline
+import TurmiteLean.Parity.Visited2Lookup
+import TurmiteLean.Parity.Visited2Domain
+import TurmiteLean.Parity.Visited2Table
+import TurmiteLean.Parity.Node10Pipeline
