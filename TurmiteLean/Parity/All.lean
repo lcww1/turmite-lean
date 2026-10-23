@@ -89,3 +89,6 @@ import TurmiteLean.Parity.Node11Pipeline
 import TurmiteLean.Parity.TargetState
 import TurmiteLean.Parity.ReentryAdapters
 import TurmiteLean.Parity.ReentryHandoff
+import TurmiteLean.Parity.AdaptedQueries
+import TurmiteLean.Parity.AdaptedTracing
+import TurmiteLean.Parity.AdaptedCompletion
