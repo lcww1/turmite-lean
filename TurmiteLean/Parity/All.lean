@@ -83,3 +83,6 @@ import TurmiteLean.Parity.Visited2Lookup
 import TurmiteLean.Parity.Visited2Domain
 import TurmiteLean.Parity.Visited2Table
 import TurmiteLean.Parity.Node10Pipeline
+import TurmiteLean.Parity.Node11Contexts
+import TurmiteLean.Parity.Node11Schedule
+import TurmiteLean.Parity.Node11Pipeline
