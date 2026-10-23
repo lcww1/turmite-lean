@@ -68,3 +68,7 @@ import TurmiteLean.Parity.ReplayTraversal
 import TurmiteLean.Parity.Gamma3Bundle
 import TurmiteLean.Parity.Gamma3Coverage
 import TurmiteLean.Parity.Gamma3Transcript
+import TurmiteLean.Parity.Node7Contexts
+import TurmiteLean.Parity.Node7Parity
+import TurmiteLean.Parity.Node7Schedule
+import TurmiteLean.Parity.Node7Pipeline

@@ -8,7 +8,7 @@ Branch `lean/m6-node6-transcript-correction-2026-10-23` from the reviewed baseli
 
 * `Node6Output.transcript : Node6Output → List Query` — `prefixIncomplete _ ↦ []`; `companionIncomplete rs ↦ SiteReceipt.combined rs`; `replayed _ rs _ ↦ SiteReceipt.combined rs`. An accessor on the captured receipts: it invokes no companion fold and no oracle (`transcript_prefixIncomplete`, `transcript_companionIncomplete`, `transcript_replayed`, `transcript_replayed_eq_incomplete`).
 * `node6Executed R D o b := (node6 R D o b).transcript` — the public executed transcript; `node6Q R D o b := (node6 R D o b, (node6 R D o b).transcript)` — the instrumented wrapper; **projection** `node6Q_fst : (node6Q R D o b).1 = node6 R D o b`, `node6Q_snd : (node6Q R D o b).2 = node6Executed R D o b`.
-* `node6Transcript` is retained as the LEGACY potential companion-fold footprint (docstring corrected in `Gamma3Bundle.lean`; `node6Transcript_eq`'s docstring corrected in `Gamma3Coverage.lean`): it agrees with the executed transcript exactly when the prefix is closed (`node6Executed_eq_legacy`) and does not describe a prefix failure.
+* `node6Transcript` is retained as the LEGACY potential companion-fold footprint (docstring corrected in `Gamma3Bundle.lean`; `node6Transcript_eq`'s docstring corrected in `Gamma3Coverage.lean`): it agrees with the executed transcript when the prefix is closed (`node6Executed_eq_legacy`, a sufficient condition — wording corrected at the node-(7) review, see `m6_node7_decision_contexts_report.md`) and does not describe a prefix failure.
 
 ## 2. Branch laws (arbitrary records and oracle functions; no actual-history premise)
 

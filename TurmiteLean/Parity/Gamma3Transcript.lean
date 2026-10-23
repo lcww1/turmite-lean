@@ -102,7 +102,8 @@ theorem node6Executed_of_closed (h : (reconstructGamma R D).outcome = .closed) :
   · rw [node6_of_closed_incomplete R D o b h hall]
     rfl
 
-/-- The legacy potential fold footprint agrees with the executed transcript exactly when the prefix is closed. -/
+/-- The legacy potential fold footprint agrees with the executed transcript when the prefix is closed (a
+sufficient condition; no converse is claimed). -/
 theorem node6Executed_eq_legacy (h : (reconstructGamma R D).outcome = .closed) :
     node6Executed R D o b = node6Transcript R D o b :=
   node6Executed_of_closed R D o b h
