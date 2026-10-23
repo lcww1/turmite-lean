@@ -92,3 +92,5 @@ import TurmiteLean.Parity.ReentryHandoff
 import TurmiteLean.Parity.AdaptedQueries
 import TurmiteLean.Parity.AdaptedTracing
 import TurmiteLean.Parity.AdaptedCompletion
+import TurmiteLean.Parity.AdaptedFold
+import TurmiteLean.Parity.AdaptedFoldProvenance
