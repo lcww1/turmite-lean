@@ -67,3 +67,4 @@ import TurmiteLean.Parity.CompanionCoverage
 import TurmiteLean.Parity.ReplayTraversal
 import TurmiteLean.Parity.Gamma3Bundle
 import TurmiteLean.Parity.Gamma3Coverage
+import TurmiteLean.Parity.Gamma3Transcript

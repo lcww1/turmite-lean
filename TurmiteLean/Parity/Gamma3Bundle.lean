@@ -28,8 +28,10 @@ the T_{i+2} rotors there flipped on F_{i+2}. Everything it needs is already capt
 * the pipeline `node6 R D o b`: the prefix reconstruction must be closed (else `prefixIncomplete`), the
   node-(5) fold is run and every receipt must be closed (else `companionIncomplete rs` — partial companion
   geometry is never treated as the complete carrier), and only then the bundle is prepared and replayed
-  (`replayed bundle rs result`). The node-(5) transcript is carried forward as the pipeline's transcript
-  (`node6Transcript`): the replay itself asks nothing.
+  (`replayed bundle rs result`). `node6Transcript` is the LEGACY potential companion-fold footprint — the
+  questions the node-(5) fold would ask, whether or not the pipeline ran it; the exact executed transcript
+  is `Node6Output.transcript` / `node6Executed` in `Gamma3Transcript.lean`, which agrees with it when the
+  prefix reconstruction is closed and is empty on a prefix failure. The replay itself asks nothing.
 
 Provenance: the semantic theorems of `Gamma3Coverage.lean` are stated for the receipts of the reviewed
 node-(5) execution `foldSites R o (siteListOf R D) b` and for the pipeline — never for arbitrary receipts
@@ -260,7 +262,10 @@ noncomputable def node6 (R : StoredArcState) (D : List Cell) (o : {c : Cell // �
   | .offDomain e => .prefixIncomplete (.offDomain e)
   | .missingGeometry e => .prefixIncomplete (.missingGeometry e)
 
-/-- The pipeline's transcript: the node-(5) combined transcript, carried forward; the replay asks nothing. -/
+/-- The LEGACY potential companion-fold footprint: the node-(5) combined transcript of the fold `foldSites R o
+(siteListOf R D) b`, whether or not the pipeline ran that fold. It agrees with the executed pipeline transcript
+(`node6Executed`, `Gamma3Transcript.lean`) when the prefix reconstruction is closed; on a prefix failure the
+pipeline traces nothing and its executed transcript is empty, which this footprint does not describe. -/
 noncomputable def node6Transcript (R : StoredArcState) (D : List Cell) (o : {c : Cell // ¬ R.Material c} → Rotor)
     (b : Fin (siteListOf R D).length → Nat) : List Query :=
   SiteReceipt.combined (foldSites R o (siteListOf R D) b)

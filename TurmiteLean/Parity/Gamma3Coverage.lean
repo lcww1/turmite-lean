@@ -27,7 +27,9 @@ correct restricted T_i rotor oracle and the node-(5) execution complete (`AllClo
   through `W_returnTime` (`replayArcs_iff_walker`, `passCount3_eq_walker`);
 * **the pipeline** at an actual return replays (`node6_actual`); **determinism** (`receipts_det`, `bundle_det`,
   `carrier_det`, `budget_det`, `replay_det`, `node6_det`, derived in that order for arbitrary oracles from
-  agreement on the node-(5) transcript); **invariance** under duplicate removal (`replay_dedupArcs`) and of the
+  agreement on the LEGACY potential fold footprint `node6Transcript` — the companion fold's questions whether
+  or not the pipeline ran it; the version from the exact executed transcript, prefix failures included, is
+  `node6_det_executed` in `Gamma3Transcript.lean`); **invariance** under duplicate removal (`replay_dedupArcs`) and of the
   mathematical outputs across runs at one return (`replay_outputs_ext`: equal arc sets and counts whatever
   the presentations, budgets and correct oracles — receipt and bundle order may differ).
 
@@ -413,13 +415,19 @@ theorem replay_det (h : ∀ q ∈ node6Transcript R D o b, q.AgreesRotor R o') :
   unfold replayGamma3
   rw [bundle_det R D o o' b h]
 
-/-- **Pipeline determinism**: agreement on the first execution's node-(5) answers gives the same node-(6)
-output — identical receipts, bundle, carrier, budget and replay. -/
+/-- **Pipeline determinism against the legacy potential fold footprint**: agreement on every question of the
+companion fold `foldSites R o (siteListOf R D) b` gives the same node-(6) output — identical receipts, bundle,
+carrier, budget and replay. Scope: the premise ranges over the fold's questions whether or not the pipeline
+ran the fold; on a prefix failure it mentions receipts the pipeline never produced. The theorem from the
+exact executed transcript, which needs no agreement on a prefix failure, is `node6_det_executed`
+(`Gamma3Transcript.lean`). -/
 theorem node6_det (h : ∀ q ∈ node6Transcript R D o b, q.AgreesRotor R o') : node6 R D o' b = node6 R D o b := by
   unfold node6
   rw [receipts_det R D o o' b h]
 
-/-- The pipeline's transcript is the node-(5) transcript: the replay contributes no question. -/
+/-- The legacy potential fold footprint is the node-(5) combined transcript of the fold (the replay contributes
+no question); it equals the executed transcript exactly when the prefix reconstruction is closed
+(`node6Executed_eq_legacy`, `Gamma3Transcript.lean`). -/
 theorem node6Transcript_eq : node6Transcript R D o b = SiteReceipt.combined (foldSites R o (siteListOf R D) b) := rfl
 
 end Determinism
