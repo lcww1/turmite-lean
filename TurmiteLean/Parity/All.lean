@@ -64,3 +64,6 @@ import TurmiteLean.Parity.CompanionLookup
 import TurmiteLean.Parity.CompanionTracing
 import TurmiteLean.Parity.CompanionFold
 import TurmiteLean.Parity.CompanionCoverage
+import TurmiteLean.Parity.ReplayTraversal
+import TurmiteLean.Parity.Gamma3Bundle
+import TurmiteLean.Parity.Gamma3Coverage
