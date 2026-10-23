@@ -7,7 +7,7 @@ import TurmiteLean.Parity.Node11Schedule
   retained replay `r` and the closed fossil receipts `rs9`) is processed — the target domain `piDomainList R D r
   rs9` and the contexts `node11Contexts R D r rs9` are generated from it; every other output (not ready, or a
   table whose preparation is not ready — type-admissible malformed payload) is `notReady` with no domain, no
-  context and no work (`node11Prepare_ready`, `node11Prepare_notReady`, `node11Prepare_ready_iff`). The
+  context and no work (`node11Prepare_ready`, `node11Prepare_notReady_of`, `node11Prepare_ready_iff`). The
   upstream output — geometry, receipts, caches, visitedness table and accounting — is retained on every
   branch (`node11Prepare_src`, `node11Run_src`).
 * **The run** `node11Run R D o ov out10 b11 w`: on a ready preparation the compressed parity fold over the
