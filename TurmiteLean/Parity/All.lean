@@ -94,3 +94,5 @@ import TurmiteLean.Parity.AdaptedTracing
 import TurmiteLean.Parity.AdaptedCompletion
 import TurmiteLean.Parity.AdaptedFold
 import TurmiteLean.Parity.AdaptedFoldProvenance
+import TurmiteLean.Parity.AdaptedSchedule
+import TurmiteLean.Parity.AdaptedScheduleCorrectness
