@@ -96,3 +96,7 @@ import TurmiteLean.Parity.AdaptedFold
 import TurmiteLean.Parity.AdaptedFoldProvenance
 import TurmiteLean.Parity.AdaptedSchedule
 import TurmiteLean.Parity.AdaptedScheduleCorrectness
+import TurmiteLean.Parity.AdaptedInterfaceClosure
+import TurmiteLean.Parity.StageProvenance
+import TurmiteLean.Parity.TwoStage
+import TurmiteLean.Parity.TwoStageAccounting
