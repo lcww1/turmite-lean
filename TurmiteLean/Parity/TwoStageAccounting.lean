@@ -39,6 +39,14 @@ import TurmiteLean.Parity.TwoStage
   `Fin.cast` transports along the derived equalities), equal folds, sites, domains, assembled states and
   transcripts; finally equal composed outputs and composed footprints. No equality of intermediate states,
   contexts, schedules or caches is assumed.
+
+Correction (2026-10-31): "equal composed outputs" above overstates the result. `twoStage_det_composed` does not
+prove the two composed outputs literally equal: it states each one separately, as a `continued` output carrying its
+own hand-off, `handoff R D P hok o₂ ov₂` and `handoff R D P hok o ov`. These hand-offs have equal states and
+presentations, but they retain different adapter closures (`rotorAdapter R o₂ R′` versus `rotorAdapter R o R′`, and
+likewise for visitedness), which need not be equal as functions off the queried cells. What is proved equal is the
+first-stage run, transcript and assembly (hence the payload), the handed state and presentation, the second-stage
+assembly output, the interpreted second target and the composed footprint.
 -/
 
 namespace TurmiteLean.Parity
@@ -761,7 +769,12 @@ theorem twoStage_det_second (P : TargetPayload) (hok : targetAvailable R D P = t
 first-stage footprint and its translated second-stage footprint only, the second execution — its first-stage inputs
 transported explicitly, its second-stage inputs the explicit transport of the first execution's at the hand-off
 (`hin`) — produces the same composed output (the same first-stage payload, the hand-off of the same state and
-presentation, the same second-stage assembly), the same interpreted second target and the same composed footprint. -/
+presentation, the same second-stage assembly), the same interpreted second target and the same composed footprint.
+Correction (2026-10-31): the two composed outputs are not literally equal — the statement gives each one
+separately, as a `continued` output carrying its own hand-off (`handoff R D P hok o₂ ov₂`, resp.
+`handoff R D P hok o ov`); the two hand-offs have equal states and presentations but retain different adapter
+closures, which need not be equal off the queried cells. Equal are the first-stage payload, the handed state and
+presentation, the second-stage assembly output, the interpreted second target and the composed footprint. -/
 theorem twoStage_det_composed (res : Node11Result) (P : TargetPayload) (hok : targetAvailable R D P = true)
     (hout : in1.assembled = .assembled res P hok)
     (hu1 : ∀ q, Event.query q ∈ in1.chronological → q.AgreesWith R o₂ ov₂)
