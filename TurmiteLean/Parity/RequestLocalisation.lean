@@ -42,9 +42,10 @@ reviewed `CompCorrect` is, by definition, about the actual crossing parity of ex
 restriction on what a coordinate is about, never on its value. `scheduleD_class_certificate` (the one theorem with
 `ReflInvariant σ₀`): the entry at a position and the entry at its representative are `SameOrbit`
 (`scheduleD_rep_sameOrbit`), each component certified in its own right (no reflection equivariance of the
-certificate is claimed or used). `compressed_input_certificate`: every recorded input of the compressed fold is a
-scheduled request at a position whose coordinate it carries (the reviewed `compressed_input_root_coordinate`), with
-certified components for the request, for its coordinate's representative and for its receipt's context.
+certificate is claimed or used). `compressed_input_certificate`: every recorded input `(req, v)` of the compressed
+fold is a scheduled request at some position a, and v is the supplied value `w (coord sched a)` of the request's
+coordinate, not the coordinate itself (the reviewed `compressed_input_root_coordinate`), with certified components
+for the request, for its coordinate's representative and for its receipt's context.
 
 **Unchanged execution.** This is an additive proof layer: no oracle question, transcript, cache behaviour or tracer
 is added, and the reviewed footprint and determinism results apply unchanged — `traceDX_det`, `foldDX_det`,
@@ -447,8 +448,9 @@ theorem scheduleD_class_certificate (hR : RealisesArcs R σ₀ i) (hb : BlockAli
     scheduleD_position_certificate hR hb o ho ov items (repPos _ a)⟩
 
 /-- **A recorded input of the compressed fold.** For the receipt at position j of `compressedFold` with recorded
-input `(req, v)`: the request is the scheduled request at some position a and `v` is the coordinate of a (the
-reviewed `compressed_input_root_coordinate`); the request's component, the component at the representative
+input `(req, v)`: the request is the scheduled request at some position a, and `v` is the supplied value
+`w (coord sched a)` of the request's coordinate (sched := `scheduleD R o ov items`), not the coordinate itself
+(the reviewed `compressed_input_root_coordinate`); the request's component, the component at the representative
 position of that coordinate and the component of the receipt's context are certified; and every entry
 representative of the request's component is a miss in the receipt's actual incoming cache. -/
 theorem compressed_input_certificate (hR : RealisesArcs R σ₀ i) (hb : BlockAligned σ₀)

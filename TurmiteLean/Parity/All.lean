@@ -124,3 +124,7 @@ import TurmiteLean.Parity.RequestClosure
 import TurmiteLean.Parity.RequestPersistence
 import TurmiteLean.Parity.RequestLocalisation
 import TurmiteLean.Parity.RequestInstances
+import TurmiteLean.Parity.ContactIndex
+import TurmiteLean.Parity.ContactPersistence
+import TurmiteLean.Parity.ContactParity
+import TurmiteLean.Parity.ContactRequests

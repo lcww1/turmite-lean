@@ -1,0 +1,52 @@
+1. printed statements (theorem_statements.txt), whitespace normalised:
+PASS  blank_traceDX_input_lastContact == traceDX_input_lastContact with {σ₀ : SymbolField} and (hb : BlockAligned σ₀) removed, σ₀ := blank, hb := blank_blockAligned (1113 / 1393 characters)
+PASS  blank_traceDX_input_decisionParity == traceDX_input_decisionParity with {σ₀ : SymbolField} and (hb : BlockAligned σ₀) removed, σ₀ := blank, hb := blank_blockAligned (1110 / 1317 characters)
+PASS  blank_scheduleD_request_lastContact == scheduleD_request_lastContact with {σ₀ : SymbolField} and (hb : BlockAligned σ₀) removed, σ₀ := blank, hb := blank_blockAligned (957 / 1237 characters)
+PASS  blank_compressed_representative_lastContact == compressed_representative_lastContact with {σ₀ : SymbolField} and (hb : BlockAligned σ₀) removed, σ₀ := blank, hb := blank_blockAligned (1410 / 1690 characters)
+2. the same four correspondences on the module sources:
+PASS  source signature of blank_traceDX_input_lastContact == that of traceDX_input_lastContact with (hb : BlockAligned σ₀) removed, σ₀ := blank, hb := blank_blockAligned
+PASS  source signature of blank_traceDX_input_decisionParity == that of traceDX_input_decisionParity with (hb : BlockAligned σ₀) removed, σ₀ := blank, hb := blank_blockAligned
+PASS  source signature of blank_scheduleD_request_lastContact == that of scheduleD_request_lastContact with (hb : BlockAligned σ₀) removed, σ₀ := blank, hb := blank_blockAligned
+PASS  source signature of blank_compressed_representative_lastContact == that of compressed_representative_lastContact with (hb : BlockAligned σ₀) removed, σ₀ := blank, hb := blank_blockAligned
+3. the semantic blank instances:
+PASS  blank_semantic_request_lastContact has the conclusion of blank_traceDX_input_lastContact (source)
+PASS  blank_semantic_request_lastContact: its request premise is that of blank_traceDX_input_lastContact with R, o, ov := the semantic record and the actual oracles
+PASS  blank_semantic_request_lastContact: no binder mentions RealisesArcs, RotorOracleCorrect or VisOracleCorrect
+PASS  blank_semantic_request_lastContact: hypotheses besides the request: [] (expected [])
+PASS  blank_semantic_request_lastContact: printed conclusion (after the request premise) == that of blank_traceDX_input_lastContact
+PASS  blank_semantic_request_decisionParity has the conclusion of blank_traceDX_input_decisionParity (source)
+PASS  blank_semantic_request_decisionParity: its request premise is that of blank_traceDX_input_decisionParity with R, o, ov := the semantic record and the actual oracles
+PASS  blank_semantic_request_decisionParity: no binder mentions RealisesArcs, RotorOracleCorrect or VisOracleCorrect
+PASS  blank_semantic_request_decisionParity: hypotheses besides the request: ['hi', 'hv'] (expected ['hi', 'hv'])
+PASS  blank_semantic_request_decisionParity: printed conclusion (after the request premise) == that of blank_traceDX_input_decisionParity
+4. the commission's if-formulas, literally:
+PASS  the two displayed formulas found in the verbatim commission record
+      commission formula 1: lapLabels σ C.τ ⟨w,s⟩ = if Exchanged σ w ∨ OnGamma σ ⟨w,s⟩ then o + 1 else o
+      commission formula 2: historyParity σ₀ hb (j+1) ⟨w,s⟩ = if Exchanged (lapIter j σ₀) w ∨ OnGamma (lapIter j σ₀) ⟨w,s⟩ then natParity (j+1) else natParity j
+PASS  Certificate.lapLabels_gammaCell's conclusion is commission formula 1
+PASS  historyParity_succ_gammaCell's conclusion is commission formula 2
+PASS  the body of contactValue is the right-hand side of commission formula 2
+PASS  contactValue_eq: contactValue σ₀ j w s = the right-hand side of commission formula 2
+5. request forms against certificate forms (sources):
+PASS  traceDX_input_lastContact: conclusion == exists_lastContact_value [p := req.entry] ∧ ComponentCertificate.lastContact_historyParity_later [p := req.entry]
+PASS  scheduleD_request_lastContact has exactly the conclusion of traceDX_input_lastContact
+PASS  compressed_representative_lastContact: the request conclusion with req.entry := the representative entry (bound k renamed n)
+PASS  traceDX_input_start_lastContact: the request conclusion with req.entry := ctx.start, plus the conjunct LastContact σ₀ i req.entry j
+PASS  the reviewed ValidContext.decisionParity_eq reads "decisionParity σ₀ i ctx = ctx.kind.bitOf (historyParity σ₀ hb i ctx.start)"
+PASS  traceDX_input_decisionParity ends with decisionParity_eq's conclusion with historyParity σ₀ hb i ctx.start := contactValue σ₀ j w s
+PASS  traceDX_input_decisionParity: bitOf occurs exactly once in the printed statement (and once in the source signature)
+PASS  blank_traceDX_input_decisionParity: bitOf occurs exactly once in the printed statement (and once in the source signature)
+PASS  blank_semantic_request_decisionParity: bitOf occurs exactly once in the printed statement (and once in the source signature)
+PASS  answerCorrect_iff_contactValue: conclusion ends with "AnswerCorrect σ₀ hb i req v ↔ v = contactValue σ₀ j w s"
+PASS  traceDX_input_answer_correct_iff: conclusion ends with "(AnswerCorrect σ₀ hb i req v ↔ v = contactValue σ₀ j w s)"
+PASS  scheduleD_answersCorrectOn_value: conclusion ends with "a req = contactValue σ₀ j w s" and carries the premise (ha : AnswersCorrectOn σ₀ hb i a (scheduleD R o ov items))
+PASS  scheduleD_vecCorrect_value: conclusion ends with "vec a = contactValue σ₀ j w s" and carries the premise (hvec : VecCorrect σ₀ hb i (scheduleD R o ov items) vec)
+PASS  compCorrect_value: conclusion ends with "w k = contactValue σ₀ j y s" and carries the premise (hw : CompCorrect σ₀ hb i (scheduleD R o ov items) w)
+6. hypothesis discipline (binder groups of the sources):
+PASS  VisOracleCorrect (hov) occurs in a binder of exactly 14 theorems: the request, schedule, compressed and decision theorems and their blank forms
+PASS  ValidContext occurs in a binder exactly in the three decision theorems
+PASS  "% 2 = 1" occurs in a binder exactly in the three decision theorems, always as i % 2 = 1
+PASS  no binder mentions ReflInvariant, Sound, AnswerCorrect, Adequate or Budget
+PASS  AnswersCorrectOn / VecCorrect / CompCorrect occur in binders only in the three equating corollaries
+PASS  no binder states the parity of the contact index (no "j % 2")
+statement correspondence checks PASSED
