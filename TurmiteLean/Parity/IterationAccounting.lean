@@ -14,18 +14,20 @@ of per-stage segments:
   records produced before it, the hand-off it ran at and its packet — and its segment is the stage's footprint
   translated through that k-link chain by the reviewed `chainUnderlyingEvents` from the ORIGINAL record and oracles;
   the account is the concatenation of the segments in order. The view's hand-off is the terminal hand-off of its
-  chain and is the hand-off reached after k advances (`PacketTrace.views_spec`), so the segment is the ACTUAL
-  stage's captured footprint translated through the chain of preceding records (`PacketTrace.segment_eq_stage`);
-  for a run its packet is the k-th packet (`runPackets_views_packet`). Nothing is run again to build it.
+  chain and is the hand-off reached after k advances (`PacketTrace.views_spec`), so the segment equals the
+  footprint of the stage at the hand-off actually reached, translated through the chain of preceding records
+  (`PacketTrace.segment_eq_stage`); for a run its packet is the k-th packet (`runPackets_views_packet`). The
+  segment is DEFINED by `chainStageSegment`, which evaluates `stageRun` at the chain's terminal record and oracles:
+  no stage outcome is stored or read (see the review correction below).
 * **Laws.** Zero stages (`PacketTrace.account_nil`), a stop (`PacketTrace.account_stop`), a step
   (`PacketTrace.account_step`); **append** after a prefix that did not stop (`PacketTrace.account_graft`,
   `runPackets_account_append`): the prefix's account, then the continuation's account translated through the
-  prefix's chain of records — the prefix is not run again.
+  prefix's chain of records — an equation between pure-function values.
 * **Boundaries, order, repetitions, inputs, questions before failure.** Stage boundaries: the segments, in order
   (`PacketTrace.segments_length`, `PacketTrace.mem_account_of_segment`); phase boundaries inside a decoded stage's
   segment: the reviewed seven phases translated one by one (`chainStageSegment_phases`); every executed stage,
-  failed ones included, satisfies the reviewed `StageAccounting` (`PacketTrace.views_accounting`), and a stop keeps
-  the failed stage's whole footprint (`PacketTrace.account_stop`); query order
+  failed ones included, satisfies the reviewed `StageAccounting` (`PacketTrace.views_accounting`), and the account of
+  a stop is the failed stage's whole footprint (`PacketTrace.account_stop`); query order
   and repetitions are the reviewed translation's (`chainUnderlyingEvents_append`, `chainUnderlying_repeat`); input
   values and positions are preserved (`PacketTrace.account_inputs`, `PacketTrace.account_input_retained`).
 * **Lawfulness and provenance from the actual outcomes** (`PacketTrace.account_lawful`,
@@ -53,6 +55,13 @@ of per-stage segments:
 
 Not claimed: execution on any trajectory; any packet population; infinite iteration; joint caches or vectors;
 automatic budgets; executable extraction; residual elimination; Addendum 4.
+
+**Review correction (2026-11-01).** The value-producing definitions of this module evaluate the reviewed stage
+again: `PacketTrace.segments` through `chainStageSegment` (which calls `stageRun`), `PacketTrace.footprintTotal`
+and `PacketTrace.stageBound` through `h.stage pk`. The theorems about them are theorems about these pure functions;
+the earlier wording that the segment is a "captured" footprint and that "nothing is run again" is withdrawn. The
+segments, phase accounts and bounds read from stored outcomes are in `CapturedProjections.lean`, with their
+correspondence to this module's definitions.
 -/
 
 namespace TurmiteLean.Parity
@@ -160,8 +169,9 @@ theorem chainStageSegment_eq_of_handoff (R₀ : StoredArcState) (o₀ : {c : Cel
   subst e
   exact ⟨_, rfl⟩
 
-/-- **The segment of a view is the ACTUAL stage's captured footprint translated through the chain of the records
-produced before it** (that chain is the first `index` produced records), from the starting record and oracles. -/
+/-- **The segment of a view is the footprint of the stage at the view's hand-off — evaluated by `Handoff.stage`, not
+stored — translated through the chain of the records produced before it** (that chain is the first `index`
+produced records), from the starting record and oracles. -/
 theorem PacketTrace.segment_eq_stage {h : Handoff} (t : PacketTrace h) (v : StageView) (hv : v ∈ t.views) :
     v.chain = t.records.take v.index ∧
       ∃ hl : ∀ ev ∈ (v.start.stage v.packet).footprint, ev.Lawful (chainRecord h.state v.chain),
@@ -261,7 +271,7 @@ theorem PacketTrace.segment_agrees_self {h : Handoff} (t : PacketTrace h) (seg :
 
 /-- **The append law after a prefix that did not stop**: the account of the grafted trace is the prefix's
 account, then the continuation's account translated through the prefix's chain of produced records by
-`chainUnderlyingEvents`. The prefix is not run again. -/
+`chainUnderlyingEvents` (an equation between pure-function values). -/
 theorem PacketTrace.account_graft {h : Handoff} (t : PacketTrace h) (t' : PacketTrace t.final) (hst : t.stopped = false) :
     (t.graft t').account = t.account ++ chainUnderlyingEvents h.state h.rotor h.vis t.records t'.account
       (fun ev hev => t.final_state_chain ▸ t'.account_lawful ev hev) := by

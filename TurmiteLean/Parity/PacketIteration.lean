@@ -10,9 +10,10 @@ of supplied data-only packets, by structural recursion on the list (termination 
 next packet is decoded by the reviewed `stageRun` at the state, presentation and oracles of the hand-off actually
 reached (`Handoff.stage`); the run advances only when that stage's reviewed `StageOutcome.handoffResult` yields a
 hand-off (`Handoff.next`), and otherwise stops — on a packet-shape failure, a pipeline stop, or a completed stage
-whose assembly is not `assembled` (`Handoff.next_none_iff`) — retaining the failed stage and every earlier result
-(`PacketTrace`). The operational definitions take no start σ₀, no actual history, no semantic correctness
-certificate and no supplied-input callback: their only inputs are a hand-off and a list of packets.
+whose assembly is not `assembled` (`Handoff.next_none_iff`) — recording the failed stage's hand-off and packet and
+every earlier hand-off, packet and transition equation (`PacketTrace`; no `StageOutcome` value is stored, see the
+review correction below). The operational definitions take no start σ₀, no actual history, no semantic
+correctness certificate and no supplied-input callback: their only inputs are a hand-off and a list of packets.
 
 * **The trace and its counts** (`PacketTrace`, with constructors `nil` — the list is exhausted —, `stop` — the
   failed stage's hand-off and packet, the proof that it handed nothing on, and the unconsumed suffix — and `step` —
@@ -34,15 +35,17 @@ certificate and no supplied-input callback: their only inputs are a hand-off and
   (`Handoff.next_some_iff`, `runPackets_reached_succ`).
 * **The composed account** (`PacketTrace.account`, through `PacketTrace.accountL`, which carries lawfulness at the
   starting record): the first stage's footprint, then the continuation's account translated by the reviewed
-  single-level `underlyingEvents` through the produced hand-off's adapters. Its segment form, laws, provenance and
-  bounds are in `IterationAccounting.lean`.
+  single-level `underlyingEvents` through the produced hand-off's adapters; each footprint is evaluated as
+  `(h.stage pk).footprint` from the stage's hand-off and packet. Its segment form, laws, provenance and bounds are
+  in `IterationAccounting.lean`.
 * **The empty list** (`runPackets_nil_spec`, `runPackets_nil_initial`): the initial hand-off, zero attempts, zero
   advances, no unconsumed packet and no event.
 * **The observation** (`ExecutedStages`, `PacketObservation`, `PacketTrace.executed`, `PacketTrace.observe`): the
   forgotten outcome of every executed stage (`StageOutcome.forget`: branch, failure information, captured results,
   run, assembly and footprint), the produced state and presentation as constructor DATA, and the composed
   account — indexed only by the starting record and presentation, with no oracle function and no decoded-input
-  type. Its determinism is in `IterationDeterminism.lean`.
+  type. Each forgotten outcome is `(h.stage pk).forget`, evaluated from the stage's hand-off and packet; "captured
+  results" are the `Capture*` fields of that outcome. Its determinism is in `IterationDeterminism.lean`.
 * **Correspondence** with the reviewed layers: one packet (`runPackets_single`, `runPackets_single_initial`) is
   `stageRun` and its hand-off; two packets (`runPackets_two_account`, `runPackets_two_handoffs`,
   `runPackets_two_state`, `runPackets_two_observe`, `runPackets_two_cases`) are the reviewed `twoStagePackets`
@@ -54,7 +57,8 @@ certificate and no supplied-input callback: their only inputs are a hand-off and
   retained metadata about the unused tail and is stated separately (`runPackets_append_stopped_unconsumed`).
 * **Continuation after a successful prefix** (`PacketTrace.graft`, `runPackets_append_of_complete`): the run on
   `l₁ ++ l₂` after a prefix that did not stop is the prefix's trace with the run on `l₂` FROM ITS FINAL HAND-OFF
-  grafted at its leaf; the prefix is not run again, and the projections add up (`PacketTrace.graft_attempted`,
+  grafted at its leaf — an equation between pure-function values, which by itself establishes nothing about what
+  an evaluation computes — and the projections add up (`PacketTrace.graft_attempted`,
   `PacketTrace.graft_advances`, `PacketTrace.graft_handoffs`, `PacketTrace.graft_records`,
   `PacketTrace.graft_stages`, `PacketTrace.graft_final`, `PacketTrace.graft_stopped`,
   `PacketTrace.graft_unconsumed`). Whatever the later packets do, the hand-offs a prefix reached are reached by the
@@ -64,6 +68,12 @@ certificate and no supplied-input callback: their only inputs are a hand-off and
 Not claimed: execution on any trajectory or construction of any packet population; infinite iteration; autonomous
 stored-state evolution; a fixed finite state space; bounded memory; residual elimination; eventual highway
 behaviour; joint caches or vectors; automatic budgets; executable extraction; Addendum 4.
+
+**Review correction (2026-11-01).** `PacketTrace` stores hand-offs, packets and transition equations, but no
+`StageOutcome` value: `PacketTrace.accountL` and `PacketTrace.executed` evaluate `h.stage pk` again for every
+stage, and the theorems about them are theorems about these pure functions. The refinement that stores the outcome
+of every attempted stage, with its provenance equation, and reads the observation and the accounting from the
+stored outcomes is in `CapturedIteration.lean`, `CapturedProjections.lean` and `CapturedTransfer.lean`.
 -/
 
 namespace TurmiteLean.Parity
@@ -254,8 +264,9 @@ theorem Handoff.vis_apply_of_eq {h₁ h₂ : Handoff} (e : h₁ = h₂) (u : Cel
 /-- **The trace of a finite packet-driven iteration from a hand-off.** `nil`: the packet list is exhausted at this
 hand-off. `stop`: the stage at this hand-off on packet `pk` handed nothing on (the proof is retained), and `rest`
 is the unconsumed suffix. `step`: the stage at this hand-off on packet `pk` handed on `h'` (the proof that `h'` IS
-its reviewed hand-off is retained) and the iteration continues from `h'`. Every earlier stage is retained by the
-enclosing `step`s; the failed stage is `h.stage pk` of the `stop`. -/
+its reviewed hand-off is retained) and the iteration continues from `h'`. Every earlier stage's hand-off and packet
+are retained by the enclosing `step`s. No stage outcome is stored: the failed stage's outcome is `h.stage pk`,
+evaluated again from the `stop`'s hand-off and packet (the refinement that stores it is `CapturedTrace`). -/
 inductive PacketTrace : Handoff → Type where
   | nil (h : Handoff) : PacketTrace h
   | stop (h : Handoff) (pk : InputPacket) (hn : h.next pk = none) (rest : List InputPacket) : PacketTrace h
@@ -371,7 +382,8 @@ def PacketTrace.reached : {h : Handoff} → PacketTrace h → Nat → Option Han
 /-- **The composed account of a trace, with its lawfulness at the starting record**: nothing for an exhausted
 list; the failed stage's footprint for a stop; for a step, the stage's footprint, then the continuation's account
 translated by the reviewed `underlyingEvents` through the produced hand-off's adapters. The hand-off itself adds
-no event. -/
+no event. Each footprint is evaluated as `(h.stage pk).footprint` (the stored-outcome form is
+`CapturedTrace.accountL`). -/
 noncomputable def PacketTrace.accountL : {h : Handoff} → PacketTrace h →
     {evs : List Event // ∀ ev ∈ evs, ev.Lawful h.state}
   | _, .nil _ => ⟨[], fun _ hev => by cases hev⟩
@@ -396,7 +408,8 @@ variable (h : Handoff) (pk : InputPacket)
 /-- **Zero stages, no event.** -/
 theorem PacketTrace.account_nil : (PacketTrace.nil h).account = [] := rfl
 
-/-- A stop retains the failed stage's whole footprint — every question asked before the failure. -/
+/-- The account of a stop IS the failed stage's whole footprint — every question asked before the failure —
+evaluated as `(h.stage pk).footprint`; no outcome is stored in the trace (see `CapturedTrace.account_stop`). -/
 theorem PacketTrace.account_stop (hn : h.next pk = none) (rest : List InputPacket) :
     (PacketTrace.stop h pk hn rest).account = (h.stage pk).footprint := rfl
 
@@ -467,7 +480,8 @@ def ExecutedStages.failure : {R : StoredArcState} → {D : List Cell} → Execut
 
 end ExecutedProjections
 
-/-- The executed stages of a trace: every outcome forgotten, every produced record and presentation kept. -/
+/-- The executed stages of a trace: every outcome forgotten, every produced record and presentation kept. Each
+outcome is `h.stage pk`, evaluated again (the stored-outcome form is `CapturedTrace.executed`). -/
 noncomputable def PacketTrace.executed : {h : Handoff} → PacketTrace h → ExecutedStages h.state h.presentation
   | _, .nil _ => .exhausted
   | _, .stop h pk _ _ => .stopped (h.stage pk).forget
@@ -1135,8 +1149,10 @@ def PacketTrace.graft : {h : Handoff} → (t : PacketTrace h) → PacketTrace t.
   | _, .step h pk h' hs t, t' => .step h pk h' hs (t.graft t')
 
 /-- **The prefix law**: after a prefix whose run did not stop, the run on `l₁ ++ l₂` is the prefix's trace with the
-run on `l₂` FROM THE PREFIX'S FINAL HAND-OFF grafted at its leaf. The prefix is not run again: its final hand-off,
-with its retained nested oracles, is where the continuation starts. -/
+run on `l₂` FROM THE PREFIX'S FINAL HAND-OFF grafted at its leaf. As an equation between pure-function values it
+says nothing about evaluation; its content is that the continuation starts at the prefix's final hand-off, with
+its retained nested oracles (the captured form, which keeps the prefix's stored outcomes, is
+`runCaptured_append_of_complete`). -/
 theorem runPackets_append_of_complete : ∀ (l₁ l₂ : List InputPacket) (h : Handoff),
     (runPackets h l₁).stopped = false →
     runPackets h (l₁ ++ l₂) = (runPackets h l₁).graft (runPackets (runPackets h l₁).final l₂) := by

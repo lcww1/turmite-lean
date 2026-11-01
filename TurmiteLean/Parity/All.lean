@@ -112,3 +112,6 @@ import TurmiteLean.Parity.IterationAccounting
 import TurmiteLean.Parity.IterationDeterminism
 import TurmiteLean.Parity.IterationSoundness
 import TurmiteLean.Parity.IterationCompletion
+import TurmiteLean.Parity.CapturedIteration
+import TurmiteLean.Parity.CapturedProjections
+import TurmiteLean.Parity.CapturedTransfer
