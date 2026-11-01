@@ -120,3 +120,7 @@ import TurmiteLean.Parity.CapturedExistence
 import TurmiteLean.Parity.SemanticState
 import TurmiteLean.Parity.SemanticAdequacy
 import TurmiteLean.Parity.SemanticHorizon
+import TurmiteLean.Parity.RequestClosure
+import TurmiteLean.Parity.RequestPersistence
+import TurmiteLean.Parity.RequestLocalisation
+import TurmiteLean.Parity.RequestInstances
