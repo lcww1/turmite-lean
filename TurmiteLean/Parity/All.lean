@@ -117,3 +117,6 @@ import TurmiteLean.Parity.CapturedProjections
 import TurmiteLean.Parity.CapturedTransfer
 import TurmiteLean.Parity.PacketExistence
 import TurmiteLean.Parity.CapturedExistence
+import TurmiteLean.Parity.SemanticState
+import TurmiteLean.Parity.SemanticAdequacy
+import TurmiteLean.Parity.SemanticHorizon
