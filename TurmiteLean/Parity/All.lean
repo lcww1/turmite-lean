@@ -115,3 +115,5 @@ import TurmiteLean.Parity.IterationCompletion
 import TurmiteLean.Parity.CapturedIteration
 import TurmiteLean.Parity.CapturedProjections
 import TurmiteLean.Parity.CapturedTransfer
+import TurmiteLean.Parity.PacketExistence
+import TurmiteLean.Parity.CapturedExistence
