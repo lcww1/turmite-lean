@@ -128,3 +128,6 @@ import TurmiteLean.Parity.ContactIndex
 import TurmiteLean.Parity.ContactPersistence
 import TurmiteLean.Parity.ContactParity
 import TurmiteLean.Parity.ContactRequests
+import TurmiteLean.Parity.StageRecord
+import TurmiteLean.Parity.ComponentToggle
+import TurmiteLean.Parity.CertifiedTwin

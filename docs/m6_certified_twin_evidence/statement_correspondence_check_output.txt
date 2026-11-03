@@ -1,0 +1,50 @@
+1. the commission's required conclusions in the printed statements:
+PASS  toggledCertificate_τ: the label law at EVERY half-edge: "(toggledCertificate C hK).τ q = C.τ q + memInd σ p q"
+PASS  certified_twin: the label law at every half-edge, inside Lemma B: "(∀ (q : LatticeHalfEdge), C'.τ q = C.τ q + memInd σ p q)"
+PASS  certified_twin: the record equality, inside Lemma B: "stageRecord (toggleComponent σ p) V = stageRecord σ V"
+PASS  certified_twin: equal rotor fields, inside Lemma B: "(∀ (x : Cell), rotorOf (toggleComponent σ p x) = rotorOf (σ x))"
+PASS  certified_twin: equal tilings, inside Lemma B: "tiling (toggleComponent σ p) = tiling σ"
+PASS  certified_twin: an arbitrary origin label o: "(o : Parity) (C : Certificate σ V o)"
+PASS  stageRecord_toggle: the record equality: "stageRecord (toggleComponent σ p) V = stageRecord σ V"
+PASS  observeArcs_eq_stageRecord: the bridge: "observeArcs σ₀ i = stageRecord (lapIter i σ₀) (visitedIter i σ₀ emptyVisited)"
+PASS  traceDX_input_twin_record: the twin's record is R: "stageRecord (toggleComponent (lapIter i σ₀) req.entry) (visitedIter i σ₀ emptyVisited) = R"
+PASS  twin_rotorOracle: the rotor answers: "o x = rotorOf (toggleComponent (lapIter i σ₀) p x.val)"
+PASS  twin_visOracle: the visitedness answers: "ov u = visitedIter i σ₀ emptyVisited u.val"
+PASS  traceDX_input_twin: the bundle: rotor answers at req.entry: "(∀ (x : { c // ¬R.Material c }), o x = rotorOf (toggleComponent (lapIter i σ₀) req.entry x.val))"
+PASS  traceDX_input_twin: the bundle: visitedness answers: "(∀ (u : { u // ¬R.erase.NDom u }), ov u = visitedIter i σ₀ emptyVisited u.val)"
+PASS  traceDX_input_twin_certificate: the complement label at req.entry: "C'.τ req.entry = historyParity σ₀ hb i req.entry + 1"
+PASS  traceDX_input_twin_certificate: the label law at every half-edge, request form: "(∀ (q : LatticeHalfEdge), C'.τ q = historyParity σ₀ hb i q + memInd (lapIter i σ₀) req.entry q)"
+PASS  traceDX_input_twin_certificate_odd: the complement label at req.entry, odd form: "C'.τ req.entry = historyParity σ₀ hb i req.entry + 1"
+PASS  traceDX_input_twin: the bundle: the complement label at req.entry: "C'.τ req.entry = historyParity σ₀ hb i req.entry + 1"
+PASS  traceDX_input_twin_answer: v meets the label only under AnswerCorrect: "AnswerCorrect σ₀ hb i req v → ∃ C', C'.τ req.entry = v + 1"
+2. sources: the certificate classes and the bundle:
+PASS  certified_twin: ∃ C' : Certificate (toggleComponent σ p) V o (the same arbitrary o)
+PASS  toggledCertificate : Certificate (toggleComponent σ p) V o
+PASS  traceDX_input_twin_certificate: the witness is a Certificate of the twin with the actual visited set and origin label originIter i 0
+PASS  traceDX_input_twin_answer: the witness is a Certificate of the twin with the actual visited set and origin label originIter i 0
+PASS  traceDX_input_twin: the witness is a Certificate of the twin with the actual visited set and origin label originIter i 0
+PASS  traceDX_input_twin_certificate_odd: the witness has origin label 1 and otherwise the conclusion of traceDX_input_twin_certificate
+PASS  traceDX_input_twin: its conclusion is twin_record ∧ (∀ x, twin_rotorOracle [p := req.entry]) ∧ (∀ u, twin_visOracle [S := R.erase]) ∧ twin_certificate
+3. definitions as proposed in §9 of the current-data report:
+PASS  def flip0: the module definition is the §9 probe's, character for character after whitespace normalisation (73 characters)
+PASS  noncomputable def toggleOn: the module definition is the §9 probe's, character for character after whitespace normalisation (121 characters)
+PASS  def OneArcOn: the module definition is the §9 probe's, character for character after whitespace normalisation (201 characters)
+PASS  noncomputable def toggleComponent: the module definition is the §9 probe's, character for character after whitespace normalisation (116 characters)
+PASS  noncomputable def stageRecord: the module definition is the §9 probe's, character for character after whitespace normalisation (461 characters)
+PASS  def StageAnchorFree: the module definition is the §9 probe's, character for character after whitespace normalisation (244 characters)
+4. blank forms:
+PASS  blank_traceDX_input_twin == traceDX_input_twin with {σ₀ : SymbolField} and (hb : BlockAligned σ₀) removed, σ₀ := blank, hb := blank_blockAligned (printed statements)
+PASS  the same on the module sources
+PASS  blank_semantic_request_twin: its conclusion is that of blank_traceDX_input_twin with R, o, ov := the semantic record and the actual oracles
+PASS  blank_semantic_request_twin: its request premise is that of blank_traceDX_input_twin with R, o, ov := the semantic record and the actual oracles
+PASS  blank_semantic_request_twin: no binder mentions RealisesArcs, RotorOracleCorrect or VisOracleCorrect
+PASS  blank_semantic_request_twin: the emitted request is its only hypothesis
+5. hypothesis discipline (binder groups of the sources):
+PASS  certified_twin binders: ['σ', 'V', 'o', 'C', 'p', 'hK'] (expected σ, V, o, C, p, hK — no origin-exclusion, unvisited-zero or record premise)
+PASS  VisOracleCorrect exactly in ['blank_traceDX_input_twin', 'traceDX_input_stageAnchorFree', 'traceDX_input_twin', 'traceDX_input_twin_answer', 'traceDX_input_twin_certificate', 'traceDX_input_twin_certificate_odd', 'traceDX_input_twin_record', 'twin_visOracle']
+PASS  "% 2 = 1" exactly in ['traceDX_input_twin_certificate_odd']
+PASS  AnswerCorrect exactly in ['traceDX_input_twin_answer']
+PASS  ReflInvariant, ValidContext, CurveCache.Sound, AnswersCorrectOn, VecCorrect, CompCorrect in no binder: []
+PASS  no binder of StageRecord or ComponentToggle mentions lapIter, BlockAligned, historyParity, W, returnTime or a correctness/realisation predicate: []
+declarations checked for hypotheses: 74
+ALL CORRESPONDENCE CHECKS PASSED
