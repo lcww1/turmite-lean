@@ -131,3 +131,6 @@ import TurmiteLean.Parity.ContactRequests
 import TurmiteLean.Parity.StageRecord
 import TurmiteLean.Parity.ComponentToggle
 import TurmiteLean.Parity.CertifiedTwin
+import TurmiteLean.Parity.CertificateUniqueness
+import TurmiteLean.Parity.AdmissibleChange
+import TurmiteLean.Parity.ChangeClassification

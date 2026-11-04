@@ -1,0 +1,89 @@
+Negative control of statement_correspondence_check.py (the failure exit): the same, unchanged checker is run against a
+scratch copy of its data in which ONE expected fact was altered. Nothing in the repository was mutated.
+time (GMT): 2026-11-04 23:28:40
+scratch root: /private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites/1e20a9d8-ce9f-4d83-9e75-3cf8264527d8/scratchpad/uniqueness/negroot
+data copied (rsync -a) at their relative paths: TurmiteLean/Parity/CertificateUniqueness.lean, TurmiteLean/Parity/AdmissibleChange.lean, TurmiteLean/Parity/ChangeClassification.lean, docs/m6_certificate_uniqueness_evidence/theorem_statements.txt
+mutated file: docs/m6_certificate_uniqueness_evidence/theorem_statements.txt (scratch copy only); lines changed: 1
+  before:   (TurmiteLean.Parity.changedCertificate C hδ).τ q = C.τ q + δ q
+  after:    (TurmiteLean.Parity.changedCertificate C hδ).τ q = C.τ q + 0
+  (the printed conclusion of changedCertificate_τ, the label law at every half-edge, now reads "+ 0" instead of "+ δ q")
+sha256 of the scratch copy before / after the mutation: bb59a1020c07cec5ea249571bb6f1fa9a5580323614da33faedb1e744b4d3ff7 / 9f4961ac1ce6e580cfa591a855bdd95230ac243cfe82b4568df8e368f7cae4b9
+sha256 of the repository file before / after the control: bb59a1020c07cec5ea249571bb6f1fa9a5580323614da33faedb1e744b4d3ff7 / bb59a1020c07cec5ea249571bb6f1fa9a5580323614da33faedb1e744b4d3ff7 (unchanged: True)
+command: CORRESPONDENCE_ROOT=/private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites/1e20a9d8-ce9f-4d83-9e75-3cf8264527d8/scratchpad/uniqueness/negroot python3 -I /Users/liamwelsh/Claude/turmite-lean/docs/m6_certificate_uniqueness_evidence/statement_correspondence_check.py
+expected: at least one FAIL line, the failure summary SOME CORRESPONDENCE CHECK FAILED, exit status 1
+--- complete output of the checker ---
+1. the commission's required conclusions in the printed statements:
+PASS  Certificate.τ_unique: uniqueness with two visited-set binders, arbitrary o: "∀ {σ : SymbolField} {V₁ V₂ : Cell → Bool} {o : Parity} (C₁ : Certificate σ V₁ o) (C₂ : Certificate σ V₂ o), C₁.τ = C₂.τ"
+PASS  Certificate.τ_unique_apply: uniqueness at a half-edge: "C₁.τ q = C₂.τ q"
+PASS  labels_unique: labels-only uniqueness from the two origin values: "τ₁ axisEdge = o → τ₂ axisEdge = o → τ₁ = τ₂"
+PASS  labels_cell_constant: the difference agrees on every side of a cell: "τ₁ { cell := x, side := s } + τ₂ { cell := x, side := s } = τ₁ { cell := x, side := u } + τ₂ { cell := x, side := u }"
+PASS  labels_neighbour_constant: the difference propagates to every side of the neighbour: "τ₁ { cell := neighbour x s, side := t } + τ₂ { cell := neighbour x s, side := t } = τ₁ { cell := x, side := s } + τ₂ { cell := x, side := s }"
+PASS  cell_reach: the lattice connectivity step, no connectivity premise: "∀ (Q : Cell → Prop), Q (0, 0) → (∀ (x : Cell) (s : Side), Q x → Q (neighbour x s)) → ∀ (c : Cell), Q c"
+PASS  toggleComponent_ne: the anchor-free twin differs from σ: "StageAnchorFree σ V p → toggleComponent σ p ≠ σ"
+PASS  exists_oneArcOn: the one-arc toggle set is nonempty: "StageAnchorFree σ V p → ∃ x, OneArcOn σ p x"
+FAIL  changedCertificate_τ: the label law at EVERY half-edge: "(changedCertificate C hδ).τ q = C.τ q + δ q"
+PASS  stageRecord_changedField: the full record unchanged, from admissibility alone: "AdmissibleChange σ V δ → stageRecord (changedField σ δ) V = stageRecord σ V"
+PASS  rotorOf_changedField: the rotor field unchanged: "rotorOf (changedField σ δ x) = rotorOf (σ x)"
+PASS  tiling_changedField: the tiling unchanged: "tiling (changedField σ δ) = tiling σ"
+PASS  changed_origin: the origin condition, derived: "AdmissibleChange σ V δ → changedLabels C δ axisEdge = o"
+PASS  simultaneous_change: the bundle: rotors: "(∀ (x : Cell), rotorOf (changedField σ δ x) = rotorOf (σ x))"
+PASS  simultaneous_change: the bundle: tiling: "tiling (changedField σ δ) = tiling σ"
+PASS  simultaneous_change: the bundle: record: "stageRecord (changedField σ δ) V = stageRecord σ V"
+PASS  simultaneous_change: the bundle: the label law at every half-edge: "∃ C', ∀ (q : LatticeHalfEdge), C'.τ q = C.τ q + δ q"
+PASS  simultaneous_change: the bundle: arbitrary origin label o: "(o : Parity) (C : Certificate σ V o) (δ : Labels), AdmissibleChange σ V δ →"
+PASS  changeMask_iff: the toggle mask: the two entry-side values differ: "changeMask δ x ↔ δ { cell := x, side := (entryPair (oddColour x)).fst } + δ { cell := x, side := (entryPair (oddColour x)).snd } = 1"
+PASS  not_changeMask_of_both: the cancelling case: both arcs change 1, no toggle: "δ { cell := x, side := (entryPair (oddColour x)).fst } = 1 → δ { cell := x, side := (entryPair (oddColour x)).snd } = 1 → ¬changeMask δ x"
+PASS  parity_changedField: the parity changes by the two arc changes: "parity (changedField σ δ x) = parity (σ x) + δ { cell := x, side := (entryPair (oddColour x)).fst } + δ { cell := x, side := (entryPair (oddColour x)).snd }"
+PASS  admissible_zero: the zero change is admissible: "AdmissibleChange σ V fun x => 0"
+PASS  changedField_zero: the zero change gives σ: "(changedField σ fun x => 0) = σ"
+PASS  changedLabels_zero: the zero change gives C.τ: "(changedLabels C fun x => 0) = C.τ"
+PASS  memInd_admissible: memInd under StageAnchorFree is admissible: "StageAnchorFree σ V p → AdmissibleChange σ V (memInd σ p)"
+PASS  changeMask_memInd: its mask is the one-arc set: "changeMask (memInd σ p) x ↔ OneArcOn σ p x"
+PASS  changedField_memInd: the single-component construction recovered: "changedField σ (memInd σ p) = toggleComponent σ p"
+PASS  changedLabels_memInd: its labels: "changedLabels C (memInd σ p) = toggledLabels C p"
+PASS  changedField_injective: distinct admissible changes give distinct fields: "AdmissibleChange σ V δ → AdmissibleChange σ V δ' → changedField σ δ = changedField σ δ' → δ = δ'"
+PASS  AdmissibleChange.add: admissible changes combine: "AdmissibleChange σ V δ → AdmissibleChange σ V δ' → AdmissibleChange σ V fun q => δ q + δ' q"
+PASS  delta_admissible: δ := C.τ + C'.τ is admissible, origin label 1: "(C : Certificate σ V 1) (C' : Certificate σ' V 1), (∀ (x : Cell), rotorOf (σ' x) = rotorOf (σ x)) → stageRecord σ V = stageRecord σ' V → AdmissibleChange σ V fun q => C.τ q + C'.τ q"
+PASS  converse_field: σ' is exactly the constructed field: "σ' = changedField σ fun q => C.τ q + C'.τ q"
+PASS  converse_labels: C'.τ is exactly the constructed labels: "C'.τ q = changedLabels C (fun q => C.τ q + C'.τ q) q"
+PASS  classification_converse: the converse bundle, its hypotheses: "(C : Certificate σ V 1) (C' : Certificate σ' V 1), (∀ (x : Cell), rotorOf (σ' x) = rotorOf (σ x)) → stageRecord σ V = stageRecord σ' V →"
+PASS  classification_converse: the converse bundle, its three conclusions: "(AdmissibleChange σ V fun q => C.τ q + C'.τ q) ∧ (σ' = changedField σ fun q => C.τ q + C'.τ q) ∧ ∀ (q : LatticeHalfEdge), C'.τ q = C.τ q + (C.τ q + C'.τ q)"
+PASS  classification_iff: the classification iff, origin label 1: "∀ {σ : SymbolField} {V : Cell → Bool} (C : Certificate σ V 1) (σ' : SymbolField), Nonempty (Certificate σ' V 1) ∧ (∀ (x : Cell), rotorOf (σ' x) = rotorOf (σ x)) ∧ stageRecord σ V = stageRecord σ' V ↔ ∃ δ, AdmissibleChange σ V δ ∧ σ' = changedField σ δ"
+PASS  converse_certificate_τ: the constructed certificate carries C's labels: "(changedCertificate C ⋯).τ = C'.τ"
+PASS  StoredArcState.π_congr: the dependent π domain, one membership proof per record: "R = R' → ∀ (x : Cell) (hx : ObsPi (arcHalfEdges R.arcs0) (arcHalfEdges R.arcs1) (arcHalfEdges R.arcsFos) x) (hx' : ObsPi (arcHalfEdges R'.arcs0) (arcHalfEdges R'.arcs1) (arcHalfEdges R'.arcsFos) x), R.π ⟨x, hx⟩ = R'.π ⟨x, hx'⟩"
+PASS  stageRecord_piDom_of: membership of the Π domain from stage facts: "CompanionCell (lapSymbols σ) x → ¬GammaCell σ x → ¬GammaCell (lapSymbols σ) x → (stageRecord σ V).erase.PiDom x"
+PASS  parity_eq_on_piDom: equal parities on the Π domain: "stageRecord σ V = stageRecord σ' V → ∀ (x : Cell), CompanionCell (lapSymbols σ) x → ¬GammaCell σ x → ¬GammaCell (lapSymbols σ) x → parity (σ x) = parity (σ' x)"
+PASS  cell_reach: the printed statement is exactly the connectivity step (no further premise)
+2. sources: the elided witness class, the definitions, the derived hypotheses, the anchors:
+PASS  simultaneous_change: ∃ C' : Certificate (changedField σ δ) V o (the same arbitrary o)
+PASS  changedCertificate : Certificate (changedField σ δ) V o
+PASS  AdmissibleChange (σ) (V) (δ) : Prop has exactly the six commissioned clauses: True
+PASS  changeMask: toggle exactly when the two entry sides carry different changes
+PASS  changedField: the reviewed toggleOn on the mask
+PASS  changedLabels: C.τ q + δ q at every half-edge
+PASS  stageRecord_changedField reuses stageRecord_toggleOn with the three hypotheses derived from admissibility
+PASS  changed_origin derives the origin condition from gamma_zero at the origin cell (0, 0)
+PASS  delta_zero_gamma uses the existing certificate-level anchors for both certificates and the shared field: ['C.gamma_label', "C'.gamma_label", 'C.anchor_gamma', "C'.anchor_gamma", 'exchanged_eq_of_record hrec']
+PASS  delta_zero_next_gamma_off uses the existing certificate-level anchors for both certificates and the shared field: ['C.anchor_next_gamma_arc', "C'.anchor_next_gamma_arc", 'C.anchor_next_gamma_other', "C'.anchor_next_gamma_other", 'exchanged_lap_eq_of_record hrec']
+PASS  delta_zero_fossil_off uses the existing certificate-level anchors for both certificates and the shared field: ['C.anchor_fossil_arc', "C'.anchor_fossil_arc", 'C.anchor_fossil_other', "C'.anchor_fossil_other", 'parity_eq_on_piDom hrot hrec']
+PASS  the record fields used: F0 (exchanged_eq_of_record), F1 (exchanged_lap_eq_of_record)
+PASS  the dependent π: parity_eq_on_piDom compares π through StoredArcState.π_congr with one membership proof per record
+PASS  converse_certificate_τ: the elided argument is delta_admissible C C' hrot hrec
+3. hypothesis discipline (binder groups of the sources):
+PASS  τ_unique binders: ['σ', 'V₁ V₂', 'o', 'C₁', 'C₂'] (expected V₁ V₂ as separate visited sets, C₁, C₂; no premise)
+PASS  cell_reach binders: ['Q', 'h0', 'hstep', 'c'] (expected Q, h0, hstep, c — no connectivity premise)
+PASS  labels_unique: no binder is a connectivity or label-equality premise (only the four label properties and the two origin values)
+PASS  item 3: every certificate binder of AdmissibleChange is a Certificate σ V o (or of the changed field) with an arbitrary o: ['changedCertificate', 'changedCertificate_memInd_τ', 'changedCertificate_unique', 'changedCertificate_τ', 'changedField_injective', 'changedLabels', 'changedLabels_memInd', 'changedLabels_zero', 'changed_arc_constant', 'changed_cell_equation', 'changed_cross_consistent', 'changed_origin', 'changed_unvisited', 'simultaneous_change']
+PASS  simultaneous_change binders: ['σ', 'V', 'o', 'C', 'δ', 'hδ'] (expected σ, V, o, C, δ, hδ)
+PASS  the construction assumes no record equality and no certificate of the changed field: []
+PASS  the converse: (C : Certificate σ V 1) and (C' : Certificate σ' V 1) exactly, in each of classification_converse, delta_admissible, delta_zero_gamma, delta_zero_next_gamma_off, delta_zero_next_gamma, delta_zero_fossil_off, delta_zero_companion, converse_certificate_τ
+PASS  the classification: (C : Certificate σ V 1) and σ' only
+PASS  the rotor hypothesis is the FULL rotor equality (∀ x, no footprint) wherever it occurs: ['classification_converse', 'converse_certificate_τ', 'converse_field', 'delta_admissible', 'delta_zero_companion', 'delta_zero_fossil_off', 'delta_zero_gamma', 'delta_zero_next_gamma', 'delta_zero_next_gamma_off', 'parity_eq_on_piDom', 'tiling_eq_of_rotor']
+PASS  the record hypothesis is stageRecord σ V = stageRecord σ' V wherever it occurs
+PASS  converse_field and converse_labels are stated for any two certificates (any visited sets and origin labels): the origin-label-1 restriction enters only through admissibility
+PASS  no binder (nor section variable) of the three modules mentions lapIter, BlockAligned, FiniteRotorSupport, ReflInvariant, historyParity, W, returnTime, RealisesArcs, ValidContext, CurveCache or a correctness predicate: []
+declarations checked for hypotheses: 85
+SOME CORRESPONDENCE CHECK FAILED
+--- end of output ---
+FAIL lines: 1; PASS lines: 66
+exit: 1
