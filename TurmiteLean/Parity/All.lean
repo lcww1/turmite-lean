@@ -134,3 +134,6 @@ import TurmiteLean.Parity.CertifiedTwin
 import TurmiteLean.Parity.CertificateUniqueness
 import TurmiteLean.Parity.AdmissibleChange
 import TurmiteLean.Parity.ChangeClassification
+import TurmiteLean.Parity.ReflectionLabels
+import TurmiteLean.Parity.SymmetricPair
+import TurmiteLean.Parity.ReflectionReturns

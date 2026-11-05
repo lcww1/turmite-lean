@@ -1,0 +1,90 @@
+1. the commission's required conclusions in the printed statements:
+PASS  Certificate.τ_reflect: label reflection: an arbitrary origin label o, NO visited-set hypothesis (the whole statement): "∀ {σ : SymbolField} {V : Cell → Bool} {o : Parity}, ReflInvariant σ → ∀ (C : Certificate σ V o) (q : LatticeHalfEdge), C.τ (reflectHalfEdge q) = C.τ q"
+PASS  Certificate.τ_reflect: label reflection: the conclusion: "C.τ (reflectHalfEdge q) = C.τ q"
+PASS  Certificate.τ_reflectEntry: label reflection on the entry-preserving representative: "C.τ (reflectEntry q) = C.τ q"
+PASS  reflInvariant_changedField_iff: the reflection criterion (arbitrary o): "(ReflInvariant (changedField σ δ) ↔ ∀ (q : LatticeHalfEdge), δ (reflectHalfEdge q) = δ q)"
+PASS  reflInvariant_changedField_iff: the criterion keeps the base certificate premise and admissibility: "ReflInvariant σ → ∀ (C : Certificate σ V o), AdmissibleChange σ V δ →"
+PASS  reflInvariant_changedField_iff_entry: the criterion, reflectEntry form: "(ReflInvariant (changedField σ δ) ↔ ∀ (q : LatticeHalfEdge), δ (reflectEntry q) = δ q)"
+PASS  reflectEntry_invariant_iff: the two forms are equivalent by cross consistency: "(∀ (p : LatticeHalfEdge), δ (cross p) = δ p) → ((∀ (q : LatticeHalfEdge), δ (reflectEntry q) = δ q) ↔ ∀ (q : LatticeHalfEdge), δ (reflectHalfEdge q) = δ q)"
+PASS  AdmissibleChange.reflect: reflecting an admissible change preserves admissibility: "ReflInvariant σ → VisitedReflInvariant V → AdmissibleChange σ V δ → AdmissibleChange σ V fun q => δ (reflectHalfEdge q)"
+PASS  gammaCell_reflect: the current origin-curve cells are mirrored: "GammaCell σ (reflectCell x) ↔ GammaCell σ x"
+PASS  gammaCell_lap_reflect: the next origin-curve cells are mirrored: "GammaCell (lapSymbols σ) (reflectCell x) ↔ GammaCell (lapSymbols σ) x"
+PASS  companionCell_lap_reflect: the next-stage companion cells are mirrored: "CompanionCell (lapSymbols σ) (reflectCell x) ↔ CompanionCell (lapSymbols σ) x"
+PASS  reflection_classification_iff: the classification iff at origin label 1, specialised to reflection-invariant alternatives: "∀ {σ : SymbolField} {V : Cell → Bool}, ReflInvariant σ → ∀ (C : Certificate σ V 1) (σ' : SymbolField), ReflInvariant σ' ∧ Nonempty (Certificate σ' V 1) ∧ (∀ (x : Cell), rotorOf (σ' x) = rotorOf (σ x)) ∧ stageRecord σ V = stageRecord σ' V ↔ ∃ δ, AdmissibleChange σ V δ ∧ (∀ (q : LatticeHalfEdge), δ (reflectHalfEdge q) = δ q) ∧ σ' = changedField σ δ"
+PASS  reflection_classification_converse: the converse bundle adds reflection invariance of δ := C.τ + C'.τ: "(∀ (q : LatticeHalfEdge), C.τ (reflectHalfEdge q) + C'.τ (reflectHalfEdge q) = C.τ q + C'.τ q)"
+PASS  reflection_compatible_add: simultaneous changes on several mirror orbits: closure under addition: "(AdmissibleChange σ V fun q => δ q + δ' q) ∧ ∀ (q : LatticeHalfEdge), δ (reflectHalfEdge q) + δ' (reflectHalfEdge q) = δ q + δ' q"
+PASS  not_connected_reflect_of_not_meetsLine: the geometric separation, any configuration (the whole statement): "∀ (T : Configuration) (p : LatticeHalfEdge), ¬MeetsLine T p → ¬T.CurveConnected p (reflectHalfEdge p)"
+PASS  not_connected_reflectEntry_of_not_meetsLine: the separation for the entry-preserving image: "¬MeetsLine T p → ¬T.CurveConnected p (reflectEntry p)"
+PASS  aboveLine_iff_of_connected_not_meetsLine: half-plane preservation along a connection avoiding the line: "∀ (T : Configuration) {p q : LatticeHalfEdge}, T.CurveConnected p q → ¬MeetsLine T p → (AboveLine q ↔ AboveLine p)"
+PASS  aboveLine_reflect: the raw reflection exchanges the half-planes: "AboveLine (reflectHalfEdge p) ↔ ¬AboveLine p"
+PASS  StageAnchorFree.reflect: anchor-freeness of the reflected component: "ReflInvariant σ → VisitedReflInvariant V → StageAnchorFree σ V p → StageAnchorFree σ V (reflectHalfEdge p)"
+PASS  pairChange_reflect: the paired change is reflection-invariant: "pairChange σ p (reflectHalfEdge q) = pairChange σ p q"
+PASS  pairChange_admissible: the paired change is admissible: "ReflInvariant σ → VisitedReflInvariant V → StageAnchorFree σ V p → AdmissibleChange σ V (pairChange σ p)"
+PASS  pairChange_self: under distinctness: 1 at p: "¬(tiling σ).CurveConnected p (reflectHalfEdge p) → pairChange σ p p = 1"
+PASS  pairChange_reflect_self: under distinctness: 1 at the raw image: "¬(tiling σ).CurveConnected p (reflectHalfEdge p) → pairChange σ p (reflectHalfEdge p) = 1"
+PASS  pairChange_of_connected: under distinctness: 1 on the component of p: "¬(tiling σ).CurveConnected p (reflectHalfEdge p) → ∀ {q : LatticeHalfEdge}, (tiling σ).CurveConnected p q → pairChange σ p q = 1"
+PASS  pairChange_of_connected_reflect: under distinctness: 1 on the mirror component: "¬(tiling σ).CurveConnected p (reflectHalfEdge p) → ∀ {q : LatticeHalfEdge}, (tiling σ).CurveConnected (reflectHalfEdge p) q → pairChange σ p q = 1"
+PASS  pairChange_off: off the union of the two components: 0: "¬(tiling σ).CurveConnected p q → ¬(tiling σ).CurveConnected (reflectHalfEdge p) q → pairChange σ p q = 0"
+PASS  pairChange_self_mirror: the self-mirror case cancels (zero, not a flip): "(tiling σ).CurveConnected p (reflectHalfEdge p) → ∀ (q : LatticeHalfEdge), pairChange σ p q = 0"
+PASS  changedField_pairChange_self_mirror: the self-mirror case gives σ itself: "(tiling σ).CurveConnected p (reflectHalfEdge p) → changedField σ (pairChange σ p) = σ"
+PASS  symmetric_alternative: the alternative is reflection-invariant: "ReflInvariant (changedField σ (pairChange σ p))"
+PASS  symmetric_alternative: the same full rotor field: "(∀ (x : Cell), rotorOf (changedField σ (pairChange σ p) x) = rotorOf (σ x))"
+PASS  symmetric_alternative: the same tiling: "tiling (changedField σ (pairChange σ p)) = tiling σ"
+PASS  symmetric_alternative: the same complete stored record (and visited set V): "stageRecord (changedField σ (pairChange σ p)) V = stageRecord σ V"
+PASS  symmetric_alternative: the label formula at every half-edge: "(∃ C', (∀ (q : LatticeHalfEdge), C'.τ q = C.τ q + pairChange σ p q) ∧ C'.τ p = C.τ p + 1 ∧ C'.τ (reflectHalfEdge p) = C.τ (reflectHalfEdge p) + 1 ∧"
+PASS  symmetric_alternative: unchanged off the union: "¬(tiling σ).CurveConnected p q → ¬(tiling σ).CurveConnected (reflectHalfEdge p) q → C'.τ q = C.τ q"
+PASS  symmetric_alternative: a symbol field different from σ: "changedField σ (pairChange σ p) ≠ σ"
+PASS  symmetric_alternative: its hypotheses (σ, V reflection-invariant, a certificate, StageAnchorFree, distinctness): "ReflInvariant σ → VisitedReflInvariant V → ∀ (C : Certificate σ V o), StageAnchorFree σ V p → ¬(tiling σ).CurveConnected p (reflectHalfEdge p) →"
+PASS  pairChange_zero_of_meetsLine: a component avoiding the line: the paired change vanishes on every component meeting it: "ReflInvariant σ → ¬MeetsLine (tiling σ) p → ∀ (q : LatticeHalfEdge), MeetsLine (tiling σ) q → pairChange σ p q = 0"
+PASS  symmetric_alternative_of_not_meetsLine: the alternative keeps the labels on components meeting the line: "∀ (q : LatticeHalfEdge), MeetsLine (tiling σ) q → C'.τ q = C.τ q"
+PASS  toggleComponent_not_reflInvariant: the single-component twin is not reflection-invariant: "ReflInvariant σ → ∀ (C : Certificate σ V o), StageAnchorFree σ V p → ¬(tiling σ).CurveConnected p (reflectHalfEdge p) → ¬ReflInvariant (toggleComponent σ p)"
+PASS  toggleComponent_not_reflInvariant_of_not_meetsLine: the exclusion for a component avoiding the line: "¬MeetsLine (tiling σ) p → ¬ReflInvariant (toggleComponent σ p)"
+PASS  returns_delta_admissible: the difference of the actual history labels is admissible: "AdmissibleChange (lapIter i σ₀) (visitedIter i σ₀ emptyVisited) fun q => historyParity σ₀ hb i q + historyParity σ₀' hb' j q"
+PASS  returns_delta_admissible: both starts, both absolute indices, oddness and the three supplied equalities: "∀ (σ₀ σ₀' : SymbolField) (hb : BlockAligned σ₀) (hb' : BlockAligned σ₀') (i j : Nat), i % 2 = 1 → j % 2 = 1 → visitedIter i σ₀ emptyVisited = visitedIter j σ₀' emptyVisited → (∀ (x : Cell), rotorOf (lapIter j σ₀' x) = rotorOf (lapIter i σ₀ x)) → stageRecord (lapIter i σ₀) (visitedIter i σ₀ emptyVisited) = stageRecord (lapIter j σ₀') (visitedIter j σ₀' emptyVisited) →"
+PASS  returns_field: the second stage field is exactly the changed first field: "lapIter j σ₀' = changedField (lapIter i σ₀) fun q => historyParity σ₀ hb i q + historyParity σ₀' hb' j q"
+PASS  returns_delta_reflect: the change is reflection-invariant: "historyParity σ₀ hb i (reflectHalfEdge q) + historyParity σ₀' hb' j (reflectHalfEdge q) = historyParity σ₀ hb i q + historyParity σ₀' hb' j q"
+PASS  returns_delta_zero_of_meetsLine: the change vanishes on components meeting the mirror line: "MeetsLine (tiling (lapIter i σ₀)) q → historyParity σ₀ hb i q + historyParity σ₀' hb' j q = 0"
+PASS  actual_returns_classification: the bundle: the field identity between the two given returns: "(lapIter j σ₀' = changedField (lapIter i σ₀) fun q => historyParity σ₀ hb i q + historyParity σ₀' hb' j q)"
+PASS  actual_returns_classification: the bundle: the zero on MeetsLine: "(∀ (q : LatticeHalfEdge), MeetsLine (tiling (lapIter i σ₀)) q → historyParity σ₀ hb i q + historyParity σ₀' hb' j q = 0)"
+PASS  blank_returns_classification: the same-blank-start specialisation, as a conditional: "∀ (i j : Nat), i % 2 = 1 → j % 2 = 1 → visitedIter i blank emptyVisited = visitedIter j blank emptyVisited →"
+PASS  traceDX_input_pair_distinct: the request component is distinct from its mirror (hin binder): "(traceDX R o ov a ctx c fuel).input = some (req, v) → ¬(tiling (lapIter i σ₀)).CurveConnected req.entry (reflectHalfEdge req.entry)"
+PASS  traceDX_input_pair_admissible: the paired change of the request component is admissible (hin binder): "(traceDX R o ov a ctx c fuel).input = some (req, v) → AdmissibleChange (lapIter i σ₀) (visitedIter i σ₀ emptyVisited) (pairChange (lapIter i σ₀) req.entry)"
+PASS  traceDX_input_symmetric_alternative: the symmetric alternative of an emitted request: invariant, record R (hin binder): "(traceDX R o ov a ctx c fuel).input = some (req, v) → ReflInvariant (changedField (lapIter i σ₀) (pairChange (lapIter i σ₀) req.entry)) ∧ stageRecord (changedField (lapIter i σ₀) (pairChange (lapIter i σ₀) req.entry)) (visitedIter i σ₀ emptyVisited) = R ∧"
+PASS  traceDX_input_symmetric_alternative: its labels: the actual crossing parity plus the paired change; unchanged on the line: "(∃ C', (∀ (q : LatticeHalfEdge), C'.τ q = historyParity σ₀ hb i q + pairChange (lapIter i σ₀) req.entry q) ∧ C'.τ req.entry = historyParity σ₀ hb i req.entry + 1 ∧ C'.τ (reflectHalfEdge req.entry) = historyParity σ₀ hb i (reflectHalfEdge req.entry) + 1 ∧ ∀ (q : LatticeHalfEdge), MeetsLine (tiling (lapIter i σ₀)) q → C'.τ q = historyParity σ₀ hb i q)"
+PASS  traceDX_input_symmetric_alternative: a field different from the actual stage field: "changedField (lapIter i σ₀) (pairChange (lapIter i σ₀) req.entry) ≠ lapIter i σ₀"
+PASS  traceDX_input_symmetric_alternative: σ₀, i and hi explicit: "∀ {R : StoredArcState} {σ₀ : SymbolField} {i : Nat}, RealisesArcs R σ₀ i → ∀ (hb : BlockAligned σ₀), ReflInvariant σ₀ → i % 2 = 1 →"
+PASS  traceDX_input_symmetric_alternative_stage: the stage form (hin binder): "(traceDX R o ov a ctx c fuel).input = some (req, v) → ReflInvariant (changedField (lapIter i σ₀) (pairChange (lapIter i σ₀) req.entry))"
+PASS  traceDX_input_single_twin_not_reflInvariant: the single-component twin of the request is excluded (hin binder): "(traceDX R o ov a ctx c fuel).input = some (req, v) → ¬ReflInvariant (toggleComponent (lapIter i σ₀) req.entry)"
+PASS  traceDX_input_symmetric_answer: the recorded answer meets a label only under AnswerCorrect: "(traceDX R o ov a ctx c fuel).input = some (req, v) → AnswerCorrect σ₀ hb i req v → ∃ C', (∀ (q : LatticeHalfEdge), C'.τ q = historyParity σ₀ hb i q + pairChange (lapIter i σ₀) req.entry q) ∧ C'.τ req.entry = v + 1"
+PASS  blank_traceDX_input_symmetric_alternative: the blank specialisation (hin binder): "(traceDX R o ov a ctx c fuel).input = some (req, v) → ReflInvariant (changedField (lapIter i blank) (pairChange (lapIter i blank) req.entry))"
+PASS  blank_traceDX_input_single_twin_not_reflInvariant: the blank exclusion (hin binder): "(traceDX R o ov a ctx c fuel).input = some (req, v) → ¬ReflInvariant (toggleComponent (lapIter i blank) req.entry)"
+2. sources: the elided witness classes, the definition, the derivations:
+PASS  symmetric_alternative: ∃ C' : Certificate (changedField σ (pairChange σ p)) V o (the same visited set V, the same arbitrary o)
+PASS  traceDX_input_symmetric_alternative: ∃ C' : Certificate (…) (visitedIter i σ₀ emptyVisited) 1
+PASS  traceDX_input_symmetric_alternative_stage: ∃ C' : Certificate (…) (visitedIter i σ₀ emptyVisited) (originIter i 0)
+PASS  pairChange: memInd σ p q + memInd σ (reflectHalfEdge p) q, the reviewed membership indicators
+PASS  τ_reflect: the reflected cell equation via Certificate.cell_equation_arcs at the image cell, the reflected origin condition via reflectHalfEdge_axis, then the reviewed labels_unique
+PASS  symmetric_alternative: the field differs from σ by changedField_injective against the zero change
+PASS  pairChange_admissible: AdmissibleChange.add of the two reviewed indicators (the mirror via StageAnchorFree.reflect)
+PASS  returns_delta_zero_of_meetsLine: the reviewed axis_zero at both returns off the origin component; gamma_label on it
+PASS  returns_delta_admissible: the certificate and record transports derived from hV (castVisited hV.symm, congrArg)
+PASS  Certificate.castVisited: only the unvisited clause is transported, along congrFun h
+PASS  the request alternative derives the item-3 hypotheses from the reviewed localisation and certified twin
+PASS  traceDX_input_not_meetsLine: the reviewed traceDX_input_certificate, notLine at k = 0
+3. hypothesis discipline (binder groups of the sources):
+PASS  no binder (nor section variable) of ReflectionLabels.lean or SymmetricPair.lean mentions BlockAligned, FiniteRotorSupport, lapIter, visitedIter, W, returnTime, historyParity, RealisesArcs, traceDX, a correctness predicate, ValidContext or CurveCache: []; nor does any other text of those modules: []
+PASS  label reflection binders: ['σ', 'V', 'o', 'hρ', 'C', 'q'] (σ, V, o implicit and arbitrary; hρ; C; q — no visited-set hypothesis)
+PASS  the criterion keeps the base certificate premise C : Certificate σ V o (arbitrary o) in both forms
+PASS  the specialised classification: ['σ', 'V', 'hρ', 'C', "σ'"] — (C : Certificate σ V 1) exactly
+PASS  VisitedReflInvariant occurs only where a visited-set clause needs it: ['AdmissibleChange.reflect', 'StageAnchorFree.reflect', 'pairChange_admissible', 'symmetric_alternative', 'symmetric_alternative_labels_on_line', 'symmetric_alternative_of_not_meetsLine']
+PASS  the geometric separation is pure geometry: no ReflInvariant binder in aboveLine_reflect, aboveLine_internal, aboveLine_cross_of_not_onMirrorLine, aboveLine_iff_of_connected_not_meetsLine, not_connected_reflect_of_not_meetsLine, not_connected_reflectEntry_of_not_meetsLine, onMirrorLine_reflect
+PASS  item 4 keeps both starts and both absolute indices explicit: (σ₀ σ₀' : SymbolField) and (i j : Nat) in returns_delta_admissible, returns_field, returns_delta_reflect, returns_delta_zero_of_meetsLine, actual_returns_classification
+PASS  the odd-return hypotheses hi, hj are explicit where the odd-return certificates are used: returns_delta_admissible, returns_delta_zero_of_meetsLine, actual_returns_classification, blank_returns_classification
+PASS  every request theorem carries the start σ₀ (or blank) and the absolute index i as binders: ['blank_semantic_request_symmetric_alternative', 'blank_traceDX_input_single_twin_not_reflInvariant', 'blank_traceDX_input_symmetric_alternative', 'traceDX_input_not_meetsLine', 'traceDX_input_pair_admissible', 'traceDX_input_pair_distinct', 'traceDX_input_single_twin_not_reflInvariant', 'traceDX_input_symmetric_alternative', 'traceDX_input_symmetric_alternative_stage', 'traceDX_input_symmetric_answer']
+PASS  hi : i % 2 = 1 is a binder exactly where the origin label 1 is concluded: traceDX_input_symmetric_alternative, traceDX_input_symmetric_answer, blank_traceDX_input_symmetric_alternative, blank_semantic_request_symmetric_alternative
+PASS  AnswerCorrect occurs only in the answer theorem (binders: ['traceDX_input_symmetric_answer']; every source line mentioning it lies in that declaration or its docstring: True)
+PASS  the rotor hypotheses are FULL rotor equalities (∀ x, no footprint): ['(hrot : ∀ x, rotorOf (lapIter j blank x) = rotorOf (lapIter i blank x))', "(hrot : ∀ x, rotorOf (lapIter j σ₀' x) = rotorOf (lapIter i σ₀ x))", "(hrot : ∀ x, rotorOf (σ' x) = rotorOf (σ x))"]
+PASS  no conclusion identifies a constructed field with a stage field, apart from returns_field's identity between the two GIVEN returns, restated in the two bundles: ['actual_returns_classification', 'blank_returns_classification', 'returns_field']
+declarations checked for hypotheses: 63
+ALL CORRESPONDENCE CHECKS PASSED
+exit: 0
