@@ -145,3 +145,6 @@ import TurmiteLean.Parity.Exploration
 import TurmiteLean.Parity.ExplorationInvariants
 import TurmiteLean.Parity.ExplorationCorrectness
 import TurmiteLean.Parity.ExplorationLabels
+import TurmiteLean.Parity.Observation
+import TurmiteLean.Parity.ObservationCorrectness
+import TurmiteLean.Parity.DeterminationEquivalence

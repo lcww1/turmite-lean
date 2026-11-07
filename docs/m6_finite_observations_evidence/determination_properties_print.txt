@@ -1,0 +1,43 @@
+def TurmiteLean.Parity.DeterminedByData : Prop :=
+∀ (j₁ j₂ : Nat) (R : TurmiteLean.Parity.StoredArcState) (o₁ o₂ : { c // ¬R.Material c } → TurmiteLean.Rotor)
+  (ov₁ ov₂ : { u // ¬R.erase.NDom u } → Bool) (e : TurmiteLean.LatticeHalfEdge),
+  j₁ % 2 = 1 →
+    j₂ % 2 = 1 →
+      TurmiteLean.Parity.RealisesArcs R TurmiteLean.Parity.blank j₁ →
+        TurmiteLean.Parity.RotorOracleCorrect TurmiteLean.Parity.blank TurmiteLean.Parity.blank_blockAligned j₁ R o₁ →
+          TurmiteLean.Parity.VisOracleCorrect TurmiteLean.Parity.blank TurmiteLean.Parity.blank_blockAligned j₁ R.erase
+              ov₁ →
+            TurmiteLean.Parity.RealisesArcs R TurmiteLean.Parity.blank j₂ →
+              TurmiteLean.Parity.RotorOracleCorrect TurmiteLean.Parity.blank TurmiteLean.Parity.blank_blockAligned j₂ R
+                  o₂ →
+                TurmiteLean.Parity.VisOracleCorrect TurmiteLean.Parity.blank TurmiteLean.Parity.blank_blockAligned j₂
+                    R.erase ov₂ →
+                  (∀ (c : { c // ¬R.Material c }), o₁ c = o₂ c) →
+                    (∀ (u : { u // ¬R.erase.NDom u }), ov₁ u = ov₂ u) →
+                      TurmiteLean.Parity.historyParity TurmiteLean.Parity.blank TurmiteLean.Parity.blank_blockAligned j₁
+                          e =
+                        TurmiteLean.Parity.historyParity TurmiteLean.Parity.blank TurmiteLean.Parity.blank_blockAligned
+                          j₂ e
+def TurmiteLean.Parity.DeterminedByFiniteObservations : Prop :=
+∀ (j₁ : Nat) (R : TurmiteLean.Parity.StoredArcState) (o₁ : { c // ¬R.Material c } → TurmiteLean.Rotor)
+  (ov₁ : { u // ¬R.erase.NDom u } → Bool) (e : TurmiteLean.LatticeHalfEdge),
+  j₁ % 2 = 1 →
+    TurmiteLean.Parity.RealisesArcs R TurmiteLean.Parity.blank j₁ →
+      TurmiteLean.Parity.RotorOracleCorrect TurmiteLean.Parity.blank TurmiteLean.Parity.blank_blockAligned j₁ R o₁ →
+        TurmiteLean.Parity.VisOracleCorrect TurmiteLean.Parity.blank TurmiteLean.Parity.blank_blockAligned j₁ R.erase
+            ov₁ →
+          ∃ Q,
+            (∀ (q : TurmiteLean.Parity.Query),
+                q ∈ Q → TurmiteLean.Parity.Query.Lawful R q ∧ TurmiteLean.Parity.Query.AgreesWith R o₁ ov₁ q) ∧
+              ∀ (j₂ : Nat) (o₂ : { c // ¬R.Material c } → TurmiteLean.Rotor) (ov₂ : { u // ¬R.erase.NDom u } → Bool),
+                j₂ % 2 = 1 →
+                  TurmiteLean.Parity.RealisesArcs R TurmiteLean.Parity.blank j₂ →
+                    TurmiteLean.Parity.RotorOracleCorrect TurmiteLean.Parity.blank TurmiteLean.Parity.blank_blockAligned
+                        j₂ R o₂ →
+                      TurmiteLean.Parity.VisOracleCorrect TurmiteLean.Parity.blank TurmiteLean.Parity.blank_blockAligned
+                          j₂ R.erase ov₂ →
+                        (∀ (q : TurmiteLean.Parity.Query), q ∈ Q → TurmiteLean.Parity.Query.AgreesWith R o₂ ov₂ q) →
+                          TurmiteLean.Parity.historyParity TurmiteLean.Parity.blank
+                              TurmiteLean.Parity.blank_blockAligned j₂ e =
+                            TurmiteLean.Parity.historyParity TurmiteLean.Parity.blank
+                              TurmiteLean.Parity.blank_blockAligned j₁ e

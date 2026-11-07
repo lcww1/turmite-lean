@@ -9,7 +9,7 @@
 # m6-adapted-schedule, m6-two-stage, m6-input-packets, m6-adapter-chains, m6-packet-iteration,
 # m6-captured-outcomes, m6-packet-existence, m6-semantic-adequacy, m6-request-localisation,
 # m6-last-contact-parity, m6-certified-twin, m6-certificate-uniqueness, m6-reflection-changes,
-# m6-finite-projection and m6-lawful-exploration milestones).
+# m6-finite-projection, m6-lawful-exploration and m6-finite-observations milestones).
 # Usage — the evidence destination is REQUIRED and must be genuinely new:
 #     EVIDENCE=docs/<milestone>_evidence sh scripts/verify_parity.sh
 # EVIDENCE is resolved against the repository root (dot segments, absolute paths and symlinks in existing
@@ -33,7 +33,7 @@
 # docs/m6_semantic_adequacy_evidence, docs/m6_request_localisation_evidence,
 # docs/m6_last_contact_parity_evidence, docs/m6_certified_twin_evidence,
 # docs/m6_certificate_uniqueness_evidence, docs/m6_reflection_changes_evidence,
-# docs/m6_finite_projection_evidence) or a path
+# docs/m6_finite_projection_evidence, docs/m6_lawful_exploration_evidence) or a path
 # beneath one, and must not exist yet as a file, directory or symlink. Every check runs before any
 # directory is created, anything is built or regenerated, or any evidence is written; a refusal exits 2.
 #
@@ -85,7 +85,7 @@ historical = ['docs/parity_certificate_evidence', 'docs/one_lap_realisation_evid
               'docs/m6_semantic_adequacy_evidence', 'docs/m6_request_localisation_evidence',
               'docs/m6_last_contact_parity_evidence', 'docs/m6_certified_twin_evidence',
               'docs/m6_certificate_uniqueness_evidence', 'docs/m6_reflection_changes_evidence',
-              'docs/m6_finite_projection_evidence']
+              'docs/m6_finite_projection_evidence', 'docs/m6_lawful_exploration_evidence']
 for name in historical:
     archive = os.path.realpath(os.path.join(root, name))
     if resolved == archive or resolved.startswith(archive + os.sep):
@@ -104,7 +104,7 @@ mkdir -p "$EVIDENCE"
 } > "$EVIDENCE/toolchain.txt"
 lake build
 lake build TurmiteLean.Parity.All
-for module in Symbols Certificate Lap Propagation Transport Decision Walker Itinerary Realisation FiniteSupport LapPreservation Returns History Companions DecisionDomains Observable Anchors StoredArcs Lookups CurvePeriod Tracing TracingQueries SemanticClosure DecisionAnchor TracingE TracingEQueries CurveCache TracingC TracingCQueries ContextFold PathPrefix FoldQueries FoldProvenance ParityInput CompletionFold CompletionProvenance Erasure RequestSchedule VectorInterface Reflection ReflectionLap ReflectionVector AxisEdges AxisCrossings AxisHistory AxisIncidence AxisZero TracingD TracingDQueries CompletionD CompletionFoldD CompletionProvenanceD ErasureD RequestScheduleD VectorInterfaceD MirrorRecognition MirrorPartition MirrorCompression PrefixPresentation PrefixTraversal PrefixReconstruction PrefixOutputs CompanionLookup CompanionTracing CompanionFold CompanionCoverage ReplayTraversal Gamma3Bundle Gamma3Coverage Gamma3Transcript Node7Contexts Node7Parity Node7Schedule Node7Pipeline Node8Exchange Node8Pipeline FossilLookup FossilTracing FossilFold FossilCoverage Node9Pipeline Visited2Lookup Visited2Domain Visited2Table Node10Pipeline Node11Contexts Node11Schedule Node11Pipeline TargetState ReentryAdapters ReentryHandoff AdaptedQueries AdaptedTracing AdaptedCompletion AdaptedFold AdaptedFoldProvenance AdaptedSchedule AdaptedScheduleCorrectness AdaptedInterfaceClosure StageProvenance TwoStage TwoStageAccounting InputPackets InputPacketDeterminism TwoStagePackets AdapterChains ChainDeterminism ChainHistory SecondHandoff PacketIteration IterationAccounting IterationDeterminism IterationSoundness IterationCompletion CapturedIteration CapturedProjections CapturedTransfer PacketExistence CapturedExistence SemanticState SemanticAdequacy SemanticHorizon RequestClosure RequestPersistence RequestLocalisation RequestInstances ContactIndex ContactPersistence ContactParity ContactRequests StageRecord ComponentToggle CertifiedTwin CertificateUniqueness AdmissibleChange ChangeClassification ReflectionLabels SymmetricPair ReflectionReturns VisitedSet FiniteProjection BoundedReturns BoundedLabels Exploration ExplorationInvariants ExplorationCorrectness ExplorationLabels All; do
+for module in Symbols Certificate Lap Propagation Transport Decision Walker Itinerary Realisation FiniteSupport LapPreservation Returns History Companions DecisionDomains Observable Anchors StoredArcs Lookups CurvePeriod Tracing TracingQueries SemanticClosure DecisionAnchor TracingE TracingEQueries CurveCache TracingC TracingCQueries ContextFold PathPrefix FoldQueries FoldProvenance ParityInput CompletionFold CompletionProvenance Erasure RequestSchedule VectorInterface Reflection ReflectionLap ReflectionVector AxisEdges AxisCrossings AxisHistory AxisIncidence AxisZero TracingD TracingDQueries CompletionD CompletionFoldD CompletionProvenanceD ErasureD RequestScheduleD VectorInterfaceD MirrorRecognition MirrorPartition MirrorCompression PrefixPresentation PrefixTraversal PrefixReconstruction PrefixOutputs CompanionLookup CompanionTracing CompanionFold CompanionCoverage ReplayTraversal Gamma3Bundle Gamma3Coverage Gamma3Transcript Node7Contexts Node7Parity Node7Schedule Node7Pipeline Node8Exchange Node8Pipeline FossilLookup FossilTracing FossilFold FossilCoverage Node9Pipeline Visited2Lookup Visited2Domain Visited2Table Node10Pipeline Node11Contexts Node11Schedule Node11Pipeline TargetState ReentryAdapters ReentryHandoff AdaptedQueries AdaptedTracing AdaptedCompletion AdaptedFold AdaptedFoldProvenance AdaptedSchedule AdaptedScheduleCorrectness AdaptedInterfaceClosure StageProvenance TwoStage TwoStageAccounting InputPackets InputPacketDeterminism TwoStagePackets AdapterChains ChainDeterminism ChainHistory SecondHandoff PacketIteration IterationAccounting IterationDeterminism IterationSoundness IterationCompletion CapturedIteration CapturedProjections CapturedTransfer PacketExistence CapturedExistence SemanticState SemanticAdequacy SemanticHorizon RequestClosure RequestPersistence RequestLocalisation RequestInstances ContactIndex ContactPersistence ContactParity ContactRequests StageRecord ComponentToggle CertifiedTwin CertificateUniqueness AdmissibleChange ChangeClassification ReflectionLabels SymmetricPair ReflectionReturns VisitedSet FiniteProjection BoundedReturns BoundedLabels Exploration ExplorationInvariants ExplorationCorrectness ExplorationLabels Observation ObservationCorrectness DeterminationEquivalence All; do
   lake env lean "TurmiteLean/Parity/$module.lean"
   echo "Compiled TurmiteLean/Parity/$module.lean"
 done
