@@ -137,3 +137,7 @@ import TurmiteLean.Parity.ChangeClassification
 import TurmiteLean.Parity.ReflectionLabels
 import TurmiteLean.Parity.SymmetricPair
 import TurmiteLean.Parity.ReflectionReturns
+import TurmiteLean.Parity.VisitedSet
+import TurmiteLean.Parity.FiniteProjection
+import TurmiteLean.Parity.BoundedReturns
+import TurmiteLean.Parity.BoundedLabels
