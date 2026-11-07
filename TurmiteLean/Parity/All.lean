@@ -141,3 +141,7 @@ import TurmiteLean.Parity.VisitedSet
 import TurmiteLean.Parity.FiniteProjection
 import TurmiteLean.Parity.BoundedReturns
 import TurmiteLean.Parity.BoundedLabels
+import TurmiteLean.Parity.Exploration
+import TurmiteLean.Parity.ExplorationInvariants
+import TurmiteLean.Parity.ExplorationCorrectness
+import TurmiteLean.Parity.ExplorationLabels
