@@ -148,3 +148,7 @@ import TurmiteLean.Parity.ExplorationLabels
 import TurmiteLean.Parity.Observation
 import TurmiteLean.Parity.ObservationCorrectness
 import TurmiteLean.Parity.DeterminationEquivalence
+import TurmiteLean.Parity.StageCongruence
+import TurmiteLean.Parity.CandidateCriterion
+import TurmiteLean.Parity.CriterionFinite
+import TurmiteLean.Parity.CriterionObservation

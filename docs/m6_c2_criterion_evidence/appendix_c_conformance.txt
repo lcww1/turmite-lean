@@ -1,0 +1,81 @@
+Appendix C conformance probe of the m6-c2-criterion milestone, run 2026-11-07 17:44:52 GMT with
+`cd /Users/liamwelsh/Claude/turmite-lean && lake env lean <scratch>/appendix_c_conformance.lean`, after
+`lake build TurmiteLean.Parity.All` (the probe itself lives in the milestone's scratch directory, not in the repository).
+The probe imports TurmiteLean.Parity.StageCongruence and TurmiteLean.Parity.CandidateCriterion. It contains the L7' and
+L7'' blocks of Appendix C of docs/m6_finite_reduction_audit_report.md (lines 505-509 and 512-521, each an
+`open TurmiteLean TurmiteLean.Parity in` line followed by the `#check` expression), COPIED from that file by the scratch
+script make_conformance.py, not retyped; then two term-mode `example`s whose TYPE is each copied expression and whose
+proof is the BARE theorem name (TurmiteLean.Parity.stageRecord_congr, TurmiteLean.Parity.candidateCriterion — no
+lambda, no argument reordering was needed); then `#print axioms` of both. Exit status 0 means the elaborator accepted
+each bare name at the Appendix C type: the two theorems' statements ARE the Appendix C statements L7' and L7''. The two
+`#check` outputs below are Lean's own printing of the copied Appendix C expressions (used by the correspondence
+checker's textual comparison, section (a)).
+probe source sha256: 28c6cafea4d787b93f607066a3004d43582c1818351ab14ab7d892412dd33be6
+===== probe source =====
+import TurmiteLean.Parity.StageCongruence
+import TurmiteLean.Parity.CandidateCriterion
+
+-- Appendix C (L7'), lines 505-509 of docs/m6_finite_reduction_audit_report.md, copied:
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (σ σ' : SymbolField) (V : Cell → Bool), tiling σ' = tiling σ → Exchanged σ' = Exchanged σ →
+  Exchanged (lapSymbols σ') = Exchanged (lapSymbols σ) →
+  (∀ x : Cell, (stageRecord σ V).erase.PiDom x → parity (σ' x) = parity (σ x)) →
+  stageRecord σ' V = stageRecord σ V)
+
+-- Appendix C (L7''), lines 512-521, copied:
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (i j : Nat) (R : StoredArcState) (o : {c : Cell // ¬ R.Material c} → Rotor),
+  RealisesArcs R blank i → RotorOracleCorrect blank blank_blockAligned i R o →
+  visitedIter j blank emptyVisited = visitedIter i blank emptyVisited →
+  ((RealisesArcs R blank j ∧ RotorOracleCorrect blank blank_blockAligned j R o) ↔
+    ((∀ x : Cell, visitedIter i blank emptyVisited x = true → R.rotorLookup o x = rotorOf (lapIter j blank x)) ∧
+      (∀ x : Cell, visitCount (lapIter j blank) x = 1 → (R.F0 x ↔ Exchanged (lapIter j blank) x)) ∧
+      (∀ x : Cell, visitCount (lapIter (j + 1) blank) x = 1 → (R.F1 x ↔ Exchanged (lapIter (j + 1) blank) x)) ∧
+      (∀ x : Cell, (observeArcs blank j).erase.PiDom x → ∀ hx : R.erase.PiDom x,
+        R.π ⟨x, hx⟩ = parity (lapIter j blank x)))))
+
+-- the type of each example IS the Appendix C expression; the proof is the bare theorem name:
+open TurmiteLean TurmiteLean.Parity in
+example : (∀ (σ σ' : SymbolField) (V : Cell → Bool), tiling σ' = tiling σ → Exchanged σ' = Exchanged σ →
+  Exchanged (lapSymbols σ') = Exchanged (lapSymbols σ) →
+  (∀ x : Cell, (stageRecord σ V).erase.PiDom x → parity (σ' x) = parity (σ x)) →
+  stageRecord σ' V = stageRecord σ V) :=
+  TurmiteLean.Parity.stageRecord_congr
+
+open TurmiteLean TurmiteLean.Parity in
+example : (∀ (i j : Nat) (R : StoredArcState) (o : {c : Cell // ¬ R.Material c} → Rotor),
+  RealisesArcs R blank i → RotorOracleCorrect blank blank_blockAligned i R o →
+  visitedIter j blank emptyVisited = visitedIter i blank emptyVisited →
+  ((RealisesArcs R blank j ∧ RotorOracleCorrect blank blank_blockAligned j R o) ↔
+    ((∀ x : Cell, visitedIter i blank emptyVisited x = true → R.rotorLookup o x = rotorOf (lapIter j blank x)) ∧
+      (∀ x : Cell, visitCount (lapIter j blank) x = 1 → (R.F0 x ↔ Exchanged (lapIter j blank) x)) ∧
+      (∀ x : Cell, visitCount (lapIter (j + 1) blank) x = 1 → (R.F1 x ↔ Exchanged (lapIter (j + 1) blank) x)) ∧
+      (∀ x : Cell, (observeArcs blank j).erase.PiDom x → ∀ hx : R.erase.PiDom x,
+        R.π ⟨x, hx⟩ = parity (lapIter j blank x))))) :=
+  TurmiteLean.Parity.candidateCriterion
+
+#print axioms TurmiteLean.Parity.stageRecord_congr
+#print axioms TurmiteLean.Parity.candidateCriterion
+===== lean output =====
+∀ (σ σ' : SymbolField) (V : Cell → Bool),
+  tiling σ' = tiling σ →
+    Exchanged σ' = Exchanged σ →
+      Exchanged (lapSymbols σ') = Exchanged (lapSymbols σ) →
+        (∀ (x : Cell), (stageRecord σ V).erase.PiDom x → parity (σ' x) = parity (σ x)) →
+          stageRecord σ' V = stageRecord σ V : Prop
+∀ (i j : Nat) (R : StoredArcState) (o : { c // ¬R.Material c } → Rotor),
+  RealisesArcs R blank i →
+    RotorOracleCorrect blank blank_blockAligned i R o →
+      visitedIter j blank emptyVisited = visitedIter i blank emptyVisited →
+        (RealisesArcs R blank j ∧ RotorOracleCorrect blank blank_blockAligned j R o ↔
+          (∀ (x : Cell), visitedIter i blank emptyVisited x = true → R.rotorLookup o x = rotorOf (lapIter j blank x)) ∧
+            (∀ (x : Cell), visitCount (lapIter j blank) x = 1 → (R.F0 x ↔ Exchanged (lapIter j blank) x)) ∧
+              (∀ (x : Cell),
+                  visitCount (lapIter (j + 1) blank) x = 1 → (R.F1 x ↔ Exchanged (lapIter (j + 1) blank) x)) ∧
+                ∀ (x : Cell),
+                  (observeArcs blank j).erase.PiDom x →
+                    ∀ (hx : R.erase.PiDom x), R.π ⟨x, hx⟩ = parity (lapIter j blank x)) : Prop
+'TurmiteLean.Parity.stageRecord_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.candidateCriterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+===== exit status =====
+exit=0
