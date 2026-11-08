@@ -1,0 +1,164 @@
+Operational purity probe of the m6-blank-replay milestone (scratch probe; nothing in the repository was written by it).
+Run: cd /Users/liamwelsh/Claude/turmite-lean && lake env lean <scratch>/operational_purity.lean (2026-11-08 10:53:26 GMT, after lake build TurmiteLean.Parity.All).
+Reading: no operational definition of the replay depends on Classical.choice or Quot.sound. Twelve operational definitions and
+data types depend on no axioms; eleven depend on propext only, which enters exclusively through the Fin 4 numerals of the
+public rules used as constants under M2: the numeral 1 of the symbol update + 1 (its NeZero 4 instance, Nat.instNeZeroSucc,
+abstracted as blankReplayStep._proof_1) and the numeral 0 of the blank start blank. The reviewed step and blank carry the same
+footprint [propext] (Part 2). The list-membership decision used by every table lookup is the structural blankReplayMemDec,
+which depends on no axioms. Core's default decision List.instDecidableMemOfLawfulBEq depends on propext and, applied to cell
+lists, also on Quot.sound (through Int.instLawfulBEq, [propext, Quot.sound], inside the LawfulBEq instance of Int × Int; scratch
+probes probe4/probe5 of this milestone); it is not used by any operational definition.
+===== probe source =====
+import TurmiteLean.Parity.BlankReplayObservation
+-- Operational purity probe of the m6-blank-replay milestone (scratch; its output is evidence). Part 1: the axioms of
+-- every operational definition and data type of the replay. Part 2: context — the reviewed public rules the replay
+-- uses as constants under M2, the numeral instance they carry, and core's default list-membership decision (which
+-- the replay does NOT use). Part 3: the axioms of the main theorems (proofs may use them). Part 4: the full types of
+-- the operational definitions (no record, oracle, index or history parameter).
+open TurmiteLean TurmiteLean.Parity
+-- Part 1
+#print axioms TurmiteLean.Parity.blankReplayMemDec
+#print axioms TurmiteLean.Parity.dedupCells
+#print axioms TurmiteLean.Parity.BlankReplayState
+#print axioms TurmiteLean.Parity.BlankReplayState.mk
+#print axioms TurmiteLean.Parity.blankReplayInit
+#print axioms TurmiteLean.Parity.BlankReplayState.exitSide
+#print axioms TurmiteLean.Parity.blankReplayStep
+#print axioms TurmiteLean.Parity.blankReplayParity
+#print axioms TurmiteLean.Parity.blankReplaySymbols
+#print axioms TurmiteLean.Parity.blankReplayVisited
+#print axioms TurmiteLean.Parity.blankReplayAllVisited
+#print axioms TurmiteLean.Parity.blankReplayAdvance
+#print axioms TurmiteLean.Parity.blankReplayTraj
+#print axioms TurmiteLean.Parity.blankReplayInside
+#print axioms TurmiteLean.Parity.blankReplayFirstExit
+#print axioms TurmiteLean.Parity.blankReplayInspected
+#print axioms TurmiteLean.Parity.blankReplayIsCandidate
+#print axioms TurmiteLean.Parity.blankReplayCandidates
+#print axioms TurmiteLean.Parity.BlankExitReason
+#print axioms TurmiteLean.Parity.BlankReplayRun
+#print axioms TurmiteLean.Parity.BlankReplayRun.mk
+#print axioms TurmiteLean.Parity.blankReplayRunWith
+#print axioms TurmiteLean.Parity.blankReplay
+-- Part 2
+#print axioms TurmiteLean.Parity.step
+#print axioms TurmiteLean.Parity.blank
+#print axioms TurmiteLean.Parity.turn
+#print axioms TurmiteLean.Parity.rotorOf
+#print axioms TurmiteLean.neighbour
+#print axioms TurmiteLean.cross
+#print axioms TurmiteLean.Parity.projectedStateBound
+#print axioms TurmiteLean.Parity.axisEdge
+#print axioms Fin.instOfNat
+#print axioms Fin.add
+#print axioms Nat.instNeZeroSucc
+#print axioms List.instDecidableMemOfLawfulBEq
+-- Part 3
+#print axioms TurmiteLean.Parity.blankReplayStep_represents
+#print axioms TurmiteLean.Parity.blankReplayStep_consistent
+#print axioms TurmiteLean.Parity.blankReplayParity_cross
+#print axioms TurmiteLean.Parity.blankReplayTraj_represents
+#print axioms TurmiteLean.Parity.blankReplay_reconstruct
+#print axioms TurmiteLean.Parity.blankReplayRun_leftDomain
+#print axioms TurmiteLean.Parity.blankReplayRun_capReached
+#print axioms TurmiteLean.Parity.blankReplayCandidate_odd_return
+#print axioms TurmiteLean.Parity.blankReplay_covers
+#print axioms TurmiteLean.Parity.blankReplay_exit_excludes
+#print axioms TurmiteLean.Parity.blankReplay_covers_compatible
+#print axioms TurmiteLean.Parity.blankReplay_candidate_sound
+#print axioms TurmiteLean.Parity.blankReplay_congr
+-- Part 4
+#check @TurmiteLean.Parity.blankReplayMemDec
+#check @TurmiteLean.Parity.dedupCells
+#check @TurmiteLean.Parity.blankReplayInit
+#check @TurmiteLean.Parity.BlankReplayState.exitSide
+#check @TurmiteLean.Parity.blankReplayStep
+#check @TurmiteLean.Parity.blankReplayParity
+#check @TurmiteLean.Parity.blankReplaySymbols
+#check @TurmiteLean.Parity.blankReplayVisited
+#check @TurmiteLean.Parity.blankReplayAllVisited
+#check @TurmiteLean.Parity.blankReplayAdvance
+#check @TurmiteLean.Parity.blankReplayTraj
+#check @TurmiteLean.Parity.blankReplayInside
+#check @TurmiteLean.Parity.blankReplayFirstExit
+#check @TurmiteLean.Parity.blankReplayInspected
+#check @TurmiteLean.Parity.blankReplayIsCandidate
+#check @TurmiteLean.Parity.blankReplayCandidates
+#check @TurmiteLean.Parity.blankReplayRunWith
+#check @TurmiteLean.Parity.blankReplay
+#check @TurmiteLean.Parity.BlankReplayState.mk
+#check @TurmiteLean.Parity.BlankReplayRun.mk
+===== lean output =====
+'TurmiteLean.Parity.blankReplayMemDec' does not depend on any axioms
+'TurmiteLean.Parity.dedupCells' does not depend on any axioms
+'TurmiteLean.Parity.BlankReplayState' does not depend on any axioms
+'TurmiteLean.Parity.BlankReplayState.mk' does not depend on any axioms
+'TurmiteLean.Parity.blankReplayInit' depends on axioms: [propext]
+'TurmiteLean.Parity.BlankReplayState.exitSide' does not depend on any axioms
+'TurmiteLean.Parity.blankReplayStep' depends on axioms: [propext]
+'TurmiteLean.Parity.blankReplayParity' does not depend on any axioms
+'TurmiteLean.Parity.blankReplaySymbols' depends on axioms: [propext]
+'TurmiteLean.Parity.blankReplayVisited' does not depend on any axioms
+'TurmiteLean.Parity.blankReplayAllVisited' does not depend on any axioms
+'TurmiteLean.Parity.blankReplayAdvance' depends on axioms: [propext]
+'TurmiteLean.Parity.blankReplayTraj' depends on axioms: [propext]
+'TurmiteLean.Parity.blankReplayInside' depends on axioms: [propext]
+'TurmiteLean.Parity.blankReplayFirstExit' depends on axioms: [propext]
+'TurmiteLean.Parity.blankReplayInspected' depends on axioms: [propext]
+'TurmiteLean.Parity.blankReplayIsCandidate' does not depend on any axioms
+'TurmiteLean.Parity.blankReplayCandidates' depends on axioms: [propext]
+'TurmiteLean.Parity.BlankExitReason' does not depend on any axioms
+'TurmiteLean.Parity.BlankReplayRun' does not depend on any axioms
+'TurmiteLean.Parity.BlankReplayRun.mk' does not depend on any axioms
+'TurmiteLean.Parity.blankReplayRunWith' depends on axioms: [propext]
+'TurmiteLean.Parity.blankReplay' depends on axioms: [propext]
+'TurmiteLean.Parity.step' depends on axioms: [propext]
+'TurmiteLean.Parity.blank' depends on axioms: [propext]
+'TurmiteLean.Parity.turn' does not depend on any axioms
+'TurmiteLean.Parity.rotorOf' does not depend on any axioms
+'TurmiteLean.neighbour' does not depend on any axioms
+'TurmiteLean.cross' does not depend on any axioms
+'TurmiteLean.Parity.projectedStateBound' does not depend on any axioms
+'TurmiteLean.Parity.axisEdge' does not depend on any axioms
+'Fin.instOfNat' does not depend on any axioms
+'Fin.add' does not depend on any axioms
+'Nat.instNeZeroSucc' depends on axioms: [propext]
+'List.instDecidableMemOfLawfulBEq' depends on axioms: [propext]
+'TurmiteLean.Parity.blankReplayStep_represents' depends on axioms: [propext, Quot.sound]
+'TurmiteLean.Parity.blankReplayStep_consistent' depends on axioms: [propext]
+'TurmiteLean.Parity.blankReplayParity_cross' depends on axioms: [propext]
+'TurmiteLean.Parity.blankReplayTraj_represents' depends on axioms: [propext, Quot.sound]
+'TurmiteLean.Parity.blankReplay_reconstruct' depends on axioms: [propext, Quot.sound]
+'TurmiteLean.Parity.blankReplayRun_leftDomain' depends on axioms: [propext]
+'TurmiteLean.Parity.blankReplayRun_capReached' depends on axioms: [propext]
+'TurmiteLean.Parity.blankReplayCandidate_odd_return' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.blankReplay_covers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.blankReplay_exit_excludes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.blankReplay_covers_compatible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.blankReplay_candidate_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.blankReplay_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+blankReplayMemDec : (x : Cell) → (D : List Cell) → Decidable (x ∈ D)
+dedupCells : List Cell → List Cell
+blankReplayInit : (D : List Cell) → BlankReplayState D
+@BlankReplayState.exitSide : {D : List Cell} → (st : BlankReplayState D) → st.cell ∈ D → Side
+@blankReplayStep : {D : List Cell} → (st : BlankReplayState D) → st.cell ∈ D → BlankReplayState D
+@blankReplayParity : {D : List Cell} → BlankReplayState D → LatticeHalfEdge → Bool
+@blankReplaySymbols : {D : List Cell} → BlankReplayState D → SymbolField
+@blankReplayVisited : {D : List Cell} → BlankReplayState D → Cell → Bool
+@blankReplayAllVisited : {D : List Cell} → BlankReplayState D → Bool
+@blankReplayAdvance : {D : List Cell} → BlankReplayState D → BlankReplayState D
+blankReplayTraj : (D : List Cell) → Nat → BlankReplayState D
+blankReplayInside : List Cell → Nat → Bool
+blankReplayFirstExit : List Cell → Nat → Option Nat
+blankReplayInspected : List Cell → Nat → Nat
+blankReplayIsCandidate : (D : List Cell) → BlankReplayState D → Bool
+blankReplayCandidates : (D : List Cell) → Nat → List (Nat × BlankReplayState D)
+blankReplayRunWith : (D : List Cell) → Nat → BlankReplayRun D
+blankReplay : (D₀ : List Cell) → BlankReplayRun (dedupCells D₀)
+@BlankReplayState.mk : {D : List Cell} →
+  ({ x // x ∈ D } → Symbol) →
+    ({ x // x ∈ D } → Bool) → ({ x // x ∈ D } → Side → Bool) → Cell → Side → BlankReplayState D
+@BlankReplayRun.mk : {D : List Cell} →
+  Nat → Nat → Nat → BlankReplayState D → BlankExitReason → List (Nat × BlankReplayState D) → BlankReplayRun D
+===== exit status =====
+exit=0

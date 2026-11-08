@@ -152,3 +152,8 @@ import TurmiteLean.Parity.StageCongruence
 import TurmiteLean.Parity.CandidateCriterion
 import TurmiteLean.Parity.CriterionFinite
 import TurmiteLean.Parity.CriterionObservation
+import TurmiteLean.Parity.BlankReplayState
+import TurmiteLean.Parity.BlankReplayCorrespondence
+import TurmiteLean.Parity.BlankReplayCandidates
+import TurmiteLean.Parity.BlankReplayCoverage
+import TurmiteLean.Parity.BlankReplayObservation
