@@ -157,3 +157,9 @@ import TurmiteLean.Parity.BlankReplayCorrespondence
 import TurmiteLean.Parity.BlankReplayCandidates
 import TurmiteLean.Parity.BlankReplayCoverage
 import TurmiteLean.Parity.BlankReplayObservation
+import TurmiteLean.Parity.SymbolTable
+import TurmiteLean.Parity.TableTrace
+import TurmiteLean.Parity.TableTraceCorrespondence
+import TurmiteLean.Parity.TableLap
+import TurmiteLean.Parity.TablePipeline
+import TurmiteLean.Parity.TableCandidateCurves

@@ -1,0 +1,253 @@
+Operational purity probe of the m6-curve-tracing milestone (scratch probe; nothing in the repository was written by it).
+Run: cd /Users/liamwelsh/Claude/turmite-lean && lake env lean <scratch>/operational_purity.lean (2026-11-08 13:54:32 GMT, after lake build TurmiteLean.Parity.All).
+Reading: no operational definition or operational data type depends on Classical.choice or Quot.sound. Fifteen (Part 1) depend on no
+axioms: SymbolTable with SymbolTable.mk, tableOfSnapshot, the four readers tracePassCount, traceCells, traceCountOne, traceArcs, the
+lap cover tableLapCover, and the two outcome types TableLapOutcome and TablePipelineOutcome with their five constructors. Twelve depend
+on propext only: the decoder tableSymbols, whose value off the cover is the reviewed blank start's symbol blank x (blank itself is
+[propext], as is the reviewed decoder blankReplaySymbols; Part 3), and the eleven definitions that read it: tableTile, tableTiles,
+tableVisit, tableTraceFrom, tableTrace, tableOriginTrace, tableLapTable, tableExchanged, tableExchangedList, tableLap, tablePipeline.
+The reused tracer replayFrom, replay and stepTable, and ReplayResult, ReplayOutcome, Visit, Visit.arc, dedupCells and the structural
+membership decision blankReplayMemDec, depend on no axioms (Part 3); core's default membership decision List.instDecidableMemOfLawfulBEq
+(itself [propext]) is not the instance of tableSymbols, whose footprint is exactly blank's. Part 2: the statement-side definitions —
+orbitSegment, Lap.toCurvePeriod and PipelineEquiv [propext], and DescribesOrigin [propext, Classical.choice, Quot.sound] (a proposition
+that mentions the classical visitCount) — occur in theorem statements only; no operational definition reads them. Part 4: the main
+theorems use only propext, Classical.choice and Quot.sound. Part 5: the operational signatures take only a SymbolTable, a Nat fuel, a
+LatticeHalfEdge base, a ReplayResult, a Cell, a BlankReplayState D, List Visit / List Cell and the subtype-indexed entries — no record,
+oracle, index, period, history or correctness-proof parameter.
+===== probe source =====
+import TurmiteLean.Parity.TableCandidateCurves
+-- Operational purity probe of the m6-curve-tracing milestone (scratch; its output is evidence). Part 1: the axioms of
+-- every operational definition and data type (with the constructors). Part 2: the statement-side definitions
+-- (propositions and proof devices used in theorem statements only; no operational definition reads them). Part 3:
+-- context: the reviewed constants the construction uses, the numeral instance, and core default list-membership
+-- decision (NOT used). Part 4: the axioms of the main theorems (proofs may use them). Part 5: the full types of the
+-- operational definitions (no record, oracle, index, period, history or correctness-proof parameter).
+open TurmiteLean TurmiteLean.Parity
+-- Part 1
+#print axioms TurmiteLean.Parity.SymbolTable
+#print axioms TurmiteLean.Parity.SymbolTable.mk
+#print axioms TurmiteLean.Parity.tableSymbols
+#print axioms TurmiteLean.Parity.tableOfSnapshot
+#print axioms TurmiteLean.Parity.tableTile
+#print axioms TurmiteLean.Parity.tableTiles
+#print axioms TurmiteLean.Parity.tableVisit
+#print axioms TurmiteLean.Parity.tableTraceFrom
+#print axioms TurmiteLean.Parity.tableTrace
+#print axioms TurmiteLean.Parity.tableOriginTrace
+#print axioms TurmiteLean.Parity.tracePassCount
+#print axioms TurmiteLean.Parity.traceCells
+#print axioms TurmiteLean.Parity.traceCountOne
+#print axioms TurmiteLean.Parity.traceArcs
+#print axioms TurmiteLean.Parity.tableLapCover
+#print axioms TurmiteLean.Parity.tableLapTable
+#print axioms TurmiteLean.Parity.tableExchanged
+#print axioms TurmiteLean.Parity.tableExchangedList
+#print axioms TurmiteLean.Parity.TableLapOutcome
+#print axioms TurmiteLean.Parity.TableLapOutcome.incomplete
+#print axioms TurmiteLean.Parity.TableLapOutcome.complete
+#print axioms TurmiteLean.Parity.tableLap
+#print axioms TurmiteLean.Parity.TablePipelineOutcome
+#print axioms TurmiteLean.Parity.TablePipelineOutcome.firstIncomplete
+#print axioms TurmiteLean.Parity.TablePipelineOutcome.secondIncomplete
+#print axioms TurmiteLean.Parity.TablePipelineOutcome.complete
+#print axioms TurmiteLean.Parity.tablePipeline
+-- Part 2
+#print axioms TurmiteLean.Parity.orbitSegment
+#print axioms TurmiteLean.Parity.Lap.toCurvePeriod
+#print axioms TurmiteLean.Parity.DescribesOrigin
+#print axioms TurmiteLean.Parity.PipelineEquiv
+-- Part 3
+#print axioms TurmiteLean.Parity.replayFrom
+#print axioms TurmiteLean.Parity.replay
+#print axioms TurmiteLean.Parity.stepTable
+#print axioms TurmiteLean.Parity.ReplayResult
+#print axioms TurmiteLean.Parity.ReplayOutcome
+#print axioms TurmiteLean.Parity.Visit
+#print axioms TurmiteLean.Parity.Visit.arc
+#print axioms TurmiteLean.Parity.blank
+#print axioms TurmiteLean.Parity.blankReplaySymbols
+#print axioms TurmiteLean.Parity.blankReplayMemDec
+#print axioms TurmiteLean.Parity.dedupCells
+#print axioms TurmiteLean.Parity.rotorOf
+#print axioms TurmiteLean.Parity.increment
+#print axioms TurmiteLean.Parity.axisEdge
+#print axioms TurmiteLean.Parity.tiling
+#print axioms TurmiteLean.Tile.ofRotor
+#print axioms TurmiteLean.oddColour
+#print axioms TurmiteLean.cross
+#print axioms Fin.add
+#print axioms Fin.instOfNat
+#print axioms Nat.instNeZeroSucc
+#print axioms List.instDecidableMemOfLawfulBEq
+-- Part 4
+#print axioms TurmiteLean.Parity.tableSymbols_finiteRotorSupport
+#print axioms TurmiteLean.Parity.tableOfSnapshot_symbols
+#print axioms TurmiteLean.Parity.tableTraceFrom_not_missing
+#print axioms TurmiteLean.Parity.tableTraceFrom_mem
+#print axioms TurmiteLean.Parity.tableTraceFrom_mem_lt
+#print axioms TurmiteLean.Parity.tableTrace_closed_iff
+#print axioms TurmiteLean.Parity.tableTrace_closed_first_return
+#print axioms TurmiteLean.Parity.tableTrace_exists_fuel
+#print axioms TurmiteLean.Parity.tableTrace_exhausted_eq
+#print axioms TurmiteLean.Parity.tableOriginTrace_exists_fuel
+#print axioms TurmiteLean.Parity.tableOriginTrace_path
+#print axioms TurmiteLean.Parity.tableOriginTrace_nodup
+#print axioms TurmiteLean.Parity.tableOriginTrace_mem
+#print axioms TurmiteLean.Parity.tableOriginTrace_halfEdge
+#print axioms TurmiteLean.Parity.tableOriginTrace_arcs
+#print axioms TurmiteLean.Parity.tableOriginTrace_passCount
+#print axioms TurmiteLean.Parity.tableOriginTrace_countOne
+#print axioms TurmiteLean.Parity.tableOriginTrace_describes
+#print axioms TurmiteLean.Parity.tableLapTable_symbols_apply
+#print axioms TurmiteLean.Parity.tableLapTable_symbols
+#print axioms TurmiteLean.Parity.tableExchanged_iff
+#print axioms TurmiteLean.Parity.tableLap_incomplete_spec
+#print axioms TurmiteLean.Parity.tablePipeline_complete_spec
+#print axioms TurmiteLean.Parity.tablePipeline_firstIncomplete_spec
+#print axioms TurmiteLean.Parity.tablePipeline_secondIncomplete_spec
+#print axioms TurmiteLean.Parity.tablePipeline_exists_fuel
+#print axioms TurmiteLean.Parity.tablePipeline_stable
+#print axioms TurmiteLean.Parity.tablePipeline_ext
+#print axioms TurmiteLean.Parity.candidate_curves
+#print axioms TurmiteLean.Parity.candidate_curves_walker
+#print axioms TurmiteLean.Parity.candidate_curves_exists_fuel
+#print axioms TurmiteLean.Parity.candidate_curves_observation
+#print axioms TurmiteLean.Parity.candidate_curves_criterion
+-- Part 5
+#check @TurmiteLean.Parity.SymbolTable.mk
+#check @TurmiteLean.Parity.tableSymbols
+#check @TurmiteLean.Parity.tableOfSnapshot
+#check @TurmiteLean.Parity.tableTile
+#check @TurmiteLean.Parity.tableTiles
+#check @TurmiteLean.Parity.tableVisit
+#check @TurmiteLean.Parity.tableTraceFrom
+#check @TurmiteLean.Parity.tableTrace
+#check @TurmiteLean.Parity.tableOriginTrace
+#check @TurmiteLean.Parity.tracePassCount
+#check @TurmiteLean.Parity.traceCells
+#check @TurmiteLean.Parity.traceCountOne
+#check @TurmiteLean.Parity.traceArcs
+#check @TurmiteLean.Parity.tableLapCover
+#check @TurmiteLean.Parity.tableLapTable
+#check @TurmiteLean.Parity.tableExchanged
+#check @TurmiteLean.Parity.tableExchangedList
+#check @TurmiteLean.Parity.TableLapOutcome.incomplete
+#check @TurmiteLean.Parity.TableLapOutcome.complete
+#check @TurmiteLean.Parity.tableLap
+#check @TurmiteLean.Parity.TablePipelineOutcome.firstIncomplete
+#check @TurmiteLean.Parity.TablePipelineOutcome.secondIncomplete
+#check @TurmiteLean.Parity.TablePipelineOutcome.complete
+#check @TurmiteLean.Parity.tablePipeline
+===== lean output =====
+'TurmiteLean.Parity.SymbolTable' does not depend on any axioms
+'TurmiteLean.Parity.SymbolTable.mk' does not depend on any axioms
+'TurmiteLean.Parity.tableSymbols' depends on axioms: [propext]
+'TurmiteLean.Parity.tableOfSnapshot' does not depend on any axioms
+'TurmiteLean.Parity.tableTile' depends on axioms: [propext]
+'TurmiteLean.Parity.tableTiles' depends on axioms: [propext]
+'TurmiteLean.Parity.tableVisit' depends on axioms: [propext]
+'TurmiteLean.Parity.tableTraceFrom' depends on axioms: [propext]
+'TurmiteLean.Parity.tableTrace' depends on axioms: [propext]
+'TurmiteLean.Parity.tableOriginTrace' depends on axioms: [propext]
+'TurmiteLean.Parity.tracePassCount' does not depend on any axioms
+'TurmiteLean.Parity.traceCells' does not depend on any axioms
+'TurmiteLean.Parity.traceCountOne' does not depend on any axioms
+'TurmiteLean.Parity.traceArcs' does not depend on any axioms
+'TurmiteLean.Parity.tableLapCover' does not depend on any axioms
+'TurmiteLean.Parity.tableLapTable' depends on axioms: [propext]
+'TurmiteLean.Parity.tableExchanged' depends on axioms: [propext]
+'TurmiteLean.Parity.tableExchangedList' depends on axioms: [propext]
+'TurmiteLean.Parity.TableLapOutcome' does not depend on any axioms
+'TurmiteLean.Parity.TableLapOutcome.incomplete' does not depend on any axioms
+'TurmiteLean.Parity.TableLapOutcome.complete' does not depend on any axioms
+'TurmiteLean.Parity.tableLap' depends on axioms: [propext]
+'TurmiteLean.Parity.TablePipelineOutcome' does not depend on any axioms
+'TurmiteLean.Parity.TablePipelineOutcome.firstIncomplete' does not depend on any axioms
+'TurmiteLean.Parity.TablePipelineOutcome.secondIncomplete' does not depend on any axioms
+'TurmiteLean.Parity.TablePipelineOutcome.complete' does not depend on any axioms
+'TurmiteLean.Parity.tablePipeline' depends on axioms: [propext]
+'TurmiteLean.Parity.orbitSegment' depends on axioms: [propext]
+'TurmiteLean.Parity.Lap.toCurvePeriod' depends on axioms: [propext]
+'TurmiteLean.Parity.DescribesOrigin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.PipelineEquiv' depends on axioms: [propext]
+'TurmiteLean.Parity.replayFrom' does not depend on any axioms
+'TurmiteLean.Parity.replay' does not depend on any axioms
+'TurmiteLean.Parity.stepTable' does not depend on any axioms
+'TurmiteLean.Parity.ReplayResult' does not depend on any axioms
+'TurmiteLean.Parity.ReplayOutcome' does not depend on any axioms
+'TurmiteLean.Parity.Visit' does not depend on any axioms
+'TurmiteLean.Parity.Visit.arc' does not depend on any axioms
+'TurmiteLean.Parity.blank' depends on axioms: [propext]
+'TurmiteLean.Parity.blankReplaySymbols' depends on axioms: [propext]
+'TurmiteLean.Parity.blankReplayMemDec' does not depend on any axioms
+'TurmiteLean.Parity.dedupCells' does not depend on any axioms
+'TurmiteLean.Parity.rotorOf' does not depend on any axioms
+'TurmiteLean.Parity.increment' does not depend on any axioms
+'TurmiteLean.Parity.axisEdge' does not depend on any axioms
+'TurmiteLean.Parity.tiling' does not depend on any axioms
+'TurmiteLean.Tile.ofRotor' does not depend on any axioms
+'TurmiteLean.oddColour' does not depend on any axioms
+'TurmiteLean.cross' does not depend on any axioms
+'Fin.add' does not depend on any axioms
+'Fin.instOfNat' does not depend on any axioms
+'Nat.instNeZeroSucc' depends on axioms: [propext]
+'List.instDecidableMemOfLawfulBEq' depends on axioms: [propext]
+'TurmiteLean.Parity.tableSymbols_finiteRotorSupport' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.tableOfSnapshot_symbols' depends on axioms: [propext]
+'TurmiteLean.Parity.tableTraceFrom_not_missing' depends on axioms: [propext, Quot.sound]
+'TurmiteLean.Parity.tableTraceFrom_mem' depends on axioms: [propext, Quot.sound]
+'TurmiteLean.Parity.tableTraceFrom_mem_lt' depends on axioms: [propext, Quot.sound]
+'TurmiteLean.Parity.tableTrace_closed_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.tableTrace_closed_first_return' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.tableTrace_exists_fuel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.tableTrace_exhausted_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.tableOriginTrace_exists_fuel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.tableOriginTrace_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.tableOriginTrace_nodup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.tableOriginTrace_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.tableOriginTrace_halfEdge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.tableOriginTrace_arcs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.tableOriginTrace_passCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.tableOriginTrace_countOne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.tableOriginTrace_describes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.tableLapTable_symbols_apply' depends on axioms: [propext, Quot.sound]
+'TurmiteLean.Parity.tableLapTable_symbols' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.tableExchanged_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.tableLap_incomplete_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.tablePipeline_complete_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.tablePipeline_firstIncomplete_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.tablePipeline_secondIncomplete_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.tablePipeline_exists_fuel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.tablePipeline_stable' depends on axioms: [propext, Quot.sound]
+'TurmiteLean.Parity.tablePipeline_ext' depends on axioms: [propext, Quot.sound]
+'TurmiteLean.Parity.candidate_curves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.candidate_curves_walker' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.candidate_curves_exists_fuel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.candidate_curves_observation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.candidate_curves_criterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+SymbolTable.mk : (cover : List Cell) → ({ x // x ∈ cover } → Symbol) → SymbolTable
+tableSymbols : SymbolTable → SymbolField
+@tableOfSnapshot : {D : List Cell} → BlankReplayState D → SymbolTable
+tableTile : SymbolTable → Cell → Tile
+tableTiles : SymbolTable → Cell → Option Tile
+tableVisit : SymbolTable → LatticeHalfEdge → Visit
+tableTraceFrom : SymbolTable → LatticeHalfEdge → Nat → LatticeHalfEdge → List Visit → ReplayResult
+tableTrace : SymbolTable → LatticeHalfEdge → Nat → ReplayResult
+tableOriginTrace : SymbolTable → Nat → ReplayResult
+tracePassCount : ReplayResult → Cell → Nat
+traceCells : ReplayResult → List Cell
+traceCountOne : ReplayResult → List Cell
+traceArcs : ReplayResult → List StoredArc
+tableLapCover : SymbolTable → ReplayResult → List Cell
+tableLapTable : SymbolTable → ReplayResult → SymbolTable
+tableExchanged : SymbolTable → ReplayResult → Cell → Bool
+tableExchangedList : SymbolTable → ReplayResult → List Cell
+TableLapOutcome.incomplete : ReplayResult → TableLapOutcome
+TableLapOutcome.complete : ReplayResult → SymbolTable → TableLapOutcome
+tableLap : SymbolTable → Nat → TableLapOutcome
+TablePipelineOutcome.firstIncomplete : ReplayResult → TablePipelineOutcome
+TablePipelineOutcome.secondIncomplete : ReplayResult → SymbolTable → ReplayResult → TablePipelineOutcome
+TablePipelineOutcome.complete : ReplayResult → SymbolTable → ReplayResult → TablePipelineOutcome
+tablePipeline : SymbolTable → Nat → TablePipelineOutcome
+===== exit status =====
+exit=0
