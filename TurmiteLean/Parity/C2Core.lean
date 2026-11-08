@@ -30,7 +30,9 @@ the exact guarded π clause on the record's own reads (`c2PiOk_readsOf_iff`, `c2
 F1 clauses (`c2F0Ok_readsOf_iff`, `c2F1Ok_readsOf_iff`); the executed-read account — every read in its generated
 domain at its generated position with the answer used (`mem_c2ReadsF0`, `mem_c2ReadsF1`, `mem_c2ReadsPi`,
 `c2Core_reads_mem`, `c2Core_reads_agrees`), π values read only inside R's own domain (`c2ReadsPi_pi_in_dom`), each
-π value preceded at its position by its own positive domain decision (`c2ReadsPi_pi_guarded`), the exact and the
+π value accompanied at its position by its own positive domain decision (`c2ReadsPi_pi_guarded`, a co-membership
+statement; the list ORDER — the decision immediately before its value — is `c2ReadsPi_pi_adjacent` in
+`C2ReadOrder.lean`), the exact and the
 bounded read counts (`c2Core_reads_length`, `c2Core_reads_length_le`); and determinism on the recorded reads
 (`c2Core_det`: agreement on the recorded reads gives the same verdicts AND the same account).
 
@@ -396,8 +398,9 @@ theorem c2ReadsPi_pi_some (I : C2Reads) (k : Nat) (L : List Cell) (n : Nat) (x :
     subst hv
     exact ⟨hw, List.getElem_mem hm⟩
 
-/-- **The guard precedes the value**: every guarded value event is accompanied, at the same position and cell, by a
-positive domain decision. -/
+/-- **The guard accompanies the value** (co-membership, NOT order): every guarded value event has, at the same
+position and cell, a positive domain decision somewhere in the same account. This theorem proves membership only;
+the list order (the decision immediately before its value) is `c2ReadsPi_pi_adjacent` in `C2ReadOrder.lean`. -/
 theorem c2ReadsPi_pi_guarded (I : C2Reads) (k : Nat) (L : List Cell) (n : Nat) (x : Cell) (v : Parity)
     (h : C2Read.pi n x v ∈ c2ReadsPi I k L) : C2Read.piDom n x true ∈ c2ReadsPi I k L := by
   obtain ⟨m, hm, h' | ⟨w, hw, h'⟩⟩ := (mem_c2ReadsPi I k L _).mp h

@@ -345,3 +345,55 @@ span of this report outside code is classified against the new evidence's printe
 four new modules' sources, the root statements, the tracked paths, the evidence outputs, and a short list of command
 words (a branch name, scratch file names, quoted text of the edited verifier); a name the report states to be absent
 is checked to be absent; any other span is reported as unresolved. Result: every span resolved, none unresolved.
+
+## Correction (2026-11-08, appended by the m6-c2-population milestone): the read-order claim
+
+This section was appended by the follow-up milestone (branch `lean/m6-c2-population-2026-11-08`; its commission is
+recorded in `docs/m6_c2_population_instruction_verbatim.md`). Every byte above this section is unchanged.
+
+**What was claimed.** §A above (the executed-read account) says "each value preceded at its position by its own
+positive domain decision (`c2ReadsPi_pi_guarded`)". The module header of `TurmiteLean/Parity/C2Core.lean` said "each
+π value preceded at its position by its own positive domain decision (`c2ReadsPi_pi_guarded`)", and the theorem's
+docstring said "**The guard precedes the value**: every guarded value event is accompanied, at the same position and
+cell, by a positive domain decision." The words "preceded" and "precedes" claim an ORDER in the list.
+
+**What `c2ReadsPi_pi_guarded` actually proves.** Its statement (unchanged, and printed correctly in this milestone's
+archive `docs/m6_c2_comparison_evidence/theorem_statements.txt`) is
+
+    theorem c2ReadsPi_pi_guarded (I : C2Reads) (k : Nat) (L : List Cell) (n : Nat) (x : Cell) (v : Parity)
+        (h : C2Read.pi n x v ∈ c2ReadsPi I k L) : C2Read.piDom n x true ∈ c2ReadsPi I k L
+
+From the membership of a guarded value event it concludes the MEMBERSHIP of the matching positive domain event, at
+the same position n and cell x, in the same list. That is co-membership only: it says nothing about the relative
+order of the two events in the list (neither that the decision comes first nor that it comes immediately before the
+value). The theorem is correct and stays unchanged; the overclaim was in prose only.
+
+**The order, now proved.** The follow-up milestone proves the order as a new theorem in
+`TurmiteLean/Parity/C2ReadOrder.lean`, for the existing construction and with no distinctness assumption on the list:
+
+    theorem c2ReadsPi_pi_adjacent (I : C2Reads) (k : Nat) (L : List Cell) (n : Nat) (x : Cell) (v : Parity)
+        (h : C2Read.pi n x v ∈ c2ReadsPi I k L) :
+        ∃ pre post : List C2Read, c2ReadsPi I k L = pre ++ [C2Read.piDom n x true, C2Read.pi n x v] ++ post
+
+This is an equation of the whole account: the positive decision sits immediately before its value. It is lifted to
+the core account (`c2Core_pi_adjacent`, the same shape on `(c2Core I rotors F r₁ F₁ r₂ pi).reads`) and to the
+accepted and rejected accounts of the public wrapper (`c2Compare_pi_adjacent`, the same shape on
+`(c2Compare R obs F fuel).reads`; the four incomplete outcomes have the empty account). The follow-up's report,
+`docs/m6_c2_population_report.md`, names the commit.
+
+**Text corrected.** The two sentences in `C2Core.lean` were corrected as text only (no statement, proof, definition,
+import or blank line changed). The header now reads "each π value accompanied at its position by its own positive
+domain decision (`c2ReadsPi_pi_guarded`, a co-membership statement; the list ORDER — the decision immediately before
+its value — is `c2ReadsPi_pi_adjacent` in `C2ReadOrder.lean`)", and the docstring now reads "**The guard accompanies
+the value** (co-membership, NOT order): every guarded value event has, at the same position and cell, a positive
+domain decision somewhere in the same account. This theorem proves membership only; the list order (the decision
+immediately before its value) is `c2ReadsPi_pi_adjacent` in `C2ReadOrder.lean`." The sentence of §A above is not
+edited; this section supersedes it. Two further docstrings describe the order of the construction without citing a
+theorem: `C2Read` in `C2Reads.lean` ("A `pi` event follows a `piDom … true` event at the same position") and
+`C2Read.check` in `C2Core.lean` ("the value event that follows carries the check"). They are accurate descriptions of
+`c2PiReadsAt`, now backed by `c2ReadsPi_pi_adjacent`, and were left unchanged.
+
+**The archive is unchanged.** Nothing in `docs/m6_c2_comparison_evidence/` was altered: its `theorem_statements.txt`
+prints the old theorem correctly. The follow-up milestone's verification, reported in
+`docs/m6_c2_population_report.md`, checks every archived file by sha256 and checks that the printed statement and the
+kernel record of `c2ReadsPi_pi_guarded` are unchanged by the text correction.

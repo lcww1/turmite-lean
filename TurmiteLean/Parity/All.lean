@@ -173,3 +173,7 @@ import TurmiteLean.Parity.C2Reads
 import TurmiteLean.Parity.C2Core
 import TurmiteLean.Parity.C2Compare
 import TurmiteLean.Parity.C2Correctness
+import TurmiteLean.Parity.C2ReadOrder
+import TurmiteLean.Parity.C2Population
+import TurmiteLean.Parity.C2PopulationFuel
+import TurmiteLean.Parity.C2Coverage

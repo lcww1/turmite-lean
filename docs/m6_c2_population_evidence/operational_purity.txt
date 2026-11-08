@@ -1,0 +1,260 @@
+Operational purity probe of the m6-c2-population milestone (scratch probe; nothing in the repository was written by it).
+Run: cd /Users/liamwelsh/Claude/turmite-lean && lake env lean <scratch>/operational_purity.lean (2026-11-08 23:42:09 GMT, after the verifier's lake build on the final sources; exit 0; identical to the 23:26:36 run).
+Reading. Part 1, the finite population layer: all 24 entries depend on NO axioms -- C2Receipt with C2Receipt.mk and its two fields
+(candidate, outcome), C2Population with its two constructors (observationIncomplete, assembled), the projections C2Population.observation,
+.transcript, .outcomes, .ready, .acceptedPositions, .rejectedPositions, .incompletePositions, .reads and .readBound, the constructor tests
+C2Outcome.isDefinitive, .isAcceptedB, .isRejectedB, .isIncompleteB, the reviewed per-candidate bound C2Outcome.readBound, and the list
+functions c2AcceptedPositions, c2PositionsOf and c2TagReads. Part 1b: the statement-side PROVENANCE projections C2Population.times and
+C2Population.tables depend on no axioms (used in theorem statements only). Part 2: the three boundary users c2Receipts, c2Population and
+c2Survey depend on [propext, Classical.choice, Quot.sound], as expected and documented: c2Receipts and c2Population only through the
+reviewed c2Compare (hence the M1 boundary c2ReadsOf) and the reviewed blankReplay ([propext]); c2Survey also through the reviewed
+observation. Part 3: the reviewed constants read: c2Compare, c2ReadsOf and observation [propext, Classical.choice, Quot.sound];
+blankReplay [propext]; tableOfSnapshot, traceCountOne, Observation.transcript, Observation.state, ExploreState.positives and
+C2Outcome.reads depend on no axioms. Part 4: the main theorems use only propext, Classical.choice and Quot.sound. Part 5: the operational
+signatures: c2Survey takes R, the two original restricted oracles and one Nat (the public fuel); c2Population takes StoredArcState,
+Observation, Nat; c2Receipts takes StoredArcState, an Observation and a Nat -- no index, period, certificate, history, budget,
+compatibility decision, correctness proof or record-read oracle parameter.
+===== probe source =====
+import TurmiteLean.Parity.All
+-- Operational purity probe of the m6-c2-population milestone (scratch; its output is evidence).
+-- Part 1: the finite population layer -- every new operational definition, data type, constructor and
+-- projection that is NOT a boundary user (expected: no axioms, or [propext] only).
+-- Part 1b: the statement-side PROVENANCE projections (times, tables).
+-- Part 2: the three boundary users (expected: [propext, Classical.choice, Quot.sound], through the reviewed
+-- c2Compare -> c2ReadsOf and, for c2Survey, the reviewed observation).
+-- Part 3: context, the reviewed constants read.
+-- Part 4: the main theorems (proofs may use classical logic).
+-- Part 5: the full types of the operational definitions.
+open TurmiteLean TurmiteLean.Parity
+-- Part 1
+#print axioms TurmiteLean.Parity.C2Receipt
+#print axioms TurmiteLean.Parity.C2Receipt.mk
+#print axioms TurmiteLean.Parity.C2Receipt.candidate
+#print axioms TurmiteLean.Parity.C2Receipt.outcome
+#print axioms TurmiteLean.Parity.C2Population
+#print axioms TurmiteLean.Parity.C2Population.observationIncomplete
+#print axioms TurmiteLean.Parity.C2Population.assembled
+#print axioms TurmiteLean.Parity.C2Population.observation
+#print axioms TurmiteLean.Parity.C2Population.transcript
+#print axioms TurmiteLean.Parity.C2Population.outcomes
+#print axioms TurmiteLean.Parity.C2Outcome.isDefinitive
+#print axioms TurmiteLean.Parity.C2Outcome.isAcceptedB
+#print axioms TurmiteLean.Parity.C2Outcome.isRejectedB
+#print axioms TurmiteLean.Parity.C2Outcome.isIncompleteB
+#print axioms TurmiteLean.Parity.C2Outcome.readBound
+#print axioms TurmiteLean.Parity.C2Population.ready
+#print axioms TurmiteLean.Parity.c2AcceptedPositions
+#print axioms TurmiteLean.Parity.C2Population.acceptedPositions
+#print axioms TurmiteLean.Parity.c2PositionsOf
+#print axioms TurmiteLean.Parity.C2Population.rejectedPositions
+#print axioms TurmiteLean.Parity.C2Population.incompletePositions
+#print axioms TurmiteLean.Parity.c2TagReads
+#print axioms TurmiteLean.Parity.C2Population.reads
+#print axioms TurmiteLean.Parity.C2Population.readBound
+-- Part 1b
+#print axioms TurmiteLean.Parity.C2Population.times
+#print axioms TurmiteLean.Parity.C2Population.tables
+-- Part 2
+#print axioms TurmiteLean.Parity.c2Receipts
+#print axioms TurmiteLean.Parity.c2Population
+#print axioms TurmiteLean.Parity.c2Survey
+-- Part 3
+#print axioms TurmiteLean.Parity.c2Compare
+#print axioms TurmiteLean.Parity.c2ReadsOf
+#print axioms TurmiteLean.Parity.observation
+#print axioms TurmiteLean.Parity.blankReplay
+#print axioms TurmiteLean.Parity.tableOfSnapshot
+#print axioms TurmiteLean.Parity.traceCountOne
+#print axioms TurmiteLean.Parity.Observation.transcript
+#print axioms TurmiteLean.Parity.Observation.state
+#print axioms TurmiteLean.Parity.ExploreState.positives
+#print axioms TurmiteLean.Parity.C2Outcome.reads
+-- Part 4
+#print axioms TurmiteLean.Parity.c2ReadsPi_pi_adjacent
+#print axioms TurmiteLean.Parity.c2Core_pi_adjacent
+#print axioms TurmiteLean.Parity.c2Compare_pi_adjacent
+#print axioms TurmiteLean.Parity.c2Compare_reads_cases
+#print axioms TurmiteLean.Parity.c2Core_pi_in_dom
+#print axioms TurmiteLean.Parity.c2Compare_pi_in_dom
+#print axioms TurmiteLean.Parity.c2Compare_reads_mem
+#print axioms TurmiteLean.Parity.c2Compare_reads_length_le_bound
+#print axioms TurmiteLean.Parity.c2Compare_reads_agrees
+#print axioms TurmiteLean.Parity.c2Population_reads_agrees
+#print axioms TurmiteLean.Parity.c2Receipts_getElem
+#print axioms TurmiteLean.Parity.c2Receipts_candidates
+#print axioms TurmiteLean.Parity.c2Population_ready_iff
+#print axioms TurmiteLean.Parity.c2Population_ready_of_exhausted
+#print axioms TurmiteLean.Parity.c2Population_ready_of_nil
+#print axioms TurmiteLean.Parity.c2Population_not_ready_of_incomplete
+#print axioms TurmiteLean.Parity.c2Population_mem_positions
+#print axioms TurmiteLean.Parity.c2Population_ready_iff_incomplete_nil
+#print axioms TurmiteLean.Parity.c2Population_transcript
+#print axioms TurmiteLean.Parity.c2Survey_transcript
+#print axioms TurmiteLean.Parity.mem_c2TagReads
+#print axioms TurmiteLean.Parity.c2TagReads_length
+#print axioms TurmiteLean.Parity.c2TagReads_cons_incomplete
+#print axioms TurmiteLean.Parity.c2TagReads_map_snd
+#print axioms TurmiteLean.Parity.c2TagReads_eq_flatMap
+#print axioms TurmiteLean.Parity.c2Population_reads_concat
+#print axioms TurmiteLean.Parity.c2Population_reads_mem_dom
+#print axioms TurmiteLean.Parity.c2Population_reads_pi_in_dom
+#print axioms TurmiteLean.Parity.c2Population_reads_pi_adjacent
+#print axioms TurmiteLean.Parity.c2Population_reads_pi_adjacent_tagged
+#print axioms TurmiteLean.Parity.c2Population_reads_length_le
+#print axioms TurmiteLean.Parity.c2_candidates_heq
+#print axioms TurmiteLean.Parity.c2Survey_det_chain
+#print axioms TurmiteLean.Parity.c2_exists_common_fuel
+#print axioms TurmiteLean.Parity.c2Population_exists_fuel
+#print axioms TurmiteLean.Parity.c2Receipts_stable
+#print axioms TurmiteLean.Parity.c2Population_stable
+#print axioms TurmiteLean.Parity.c2Survey_observation_stable
+#print axioms TurmiteLean.Parity.c2Survey_eventually_ready
+#print axioms TurmiteLean.Parity.c2Survey_candidate_compatibility
+#print axioms TurmiteLean.Parity.c2Survey_receipt_compatibility
+#print axioms TurmiteLean.Parity.c2Survey_position_compatibility
+#print axioms TurmiteLean.Parity.c2Survey_acceptedPositions_iff
+#print axioms TurmiteLean.Parity.c2Survey_covers_compatible
+#print axioms TurmiteLean.Parity.c2Survey_accepted_nonempty
+#print axioms TurmiteLean.Parity.c2Survey_eventually_covers
+-- Part 5
+#check @c2Survey
+#check @c2Population
+#check @c2Receipts
+#check @C2Receipt
+#check @C2Receipt.mk
+#check @C2Population
+#check @C2Population.observationIncomplete
+#check @C2Population.assembled
+#check @C2Population.observation
+#check @C2Population.transcript
+#check @C2Population.outcomes
+#check @C2Population.times
+#check @C2Population.tables
+#check @C2Outcome.isDefinitive
+#check @C2Outcome.isAcceptedB
+#check @C2Outcome.isRejectedB
+#check @C2Outcome.isIncompleteB
+#check @C2Outcome.readBound
+#check @C2Population.ready
+#check @c2AcceptedPositions
+#check @C2Population.acceptedPositions
+#check @c2PositionsOf
+#check @C2Population.rejectedPositions
+#check @C2Population.incompletePositions
+#check @c2TagReads
+#check @C2Population.reads
+#check @C2Population.readBound
+===== probe output =====
+'TurmiteLean.Parity.C2Receipt' does not depend on any axioms
+'TurmiteLean.Parity.C2Receipt.mk' does not depend on any axioms
+'TurmiteLean.Parity.C2Receipt.candidate' does not depend on any axioms
+'TurmiteLean.Parity.C2Receipt.outcome' does not depend on any axioms
+'TurmiteLean.Parity.C2Population' does not depend on any axioms
+'TurmiteLean.Parity.C2Population.observationIncomplete' does not depend on any axioms
+'TurmiteLean.Parity.C2Population.assembled' does not depend on any axioms
+'TurmiteLean.Parity.C2Population.observation' does not depend on any axioms
+'TurmiteLean.Parity.C2Population.transcript' does not depend on any axioms
+'TurmiteLean.Parity.C2Population.outcomes' does not depend on any axioms
+'TurmiteLean.Parity.C2Outcome.isDefinitive' does not depend on any axioms
+'TurmiteLean.Parity.C2Outcome.isAcceptedB' does not depend on any axioms
+'TurmiteLean.Parity.C2Outcome.isRejectedB' does not depend on any axioms
+'TurmiteLean.Parity.C2Outcome.isIncompleteB' does not depend on any axioms
+'TurmiteLean.Parity.C2Outcome.readBound' does not depend on any axioms
+'TurmiteLean.Parity.C2Population.ready' does not depend on any axioms
+'TurmiteLean.Parity.c2AcceptedPositions' does not depend on any axioms
+'TurmiteLean.Parity.C2Population.acceptedPositions' does not depend on any axioms
+'TurmiteLean.Parity.c2PositionsOf' does not depend on any axioms
+'TurmiteLean.Parity.C2Population.rejectedPositions' does not depend on any axioms
+'TurmiteLean.Parity.C2Population.incompletePositions' does not depend on any axioms
+'TurmiteLean.Parity.c2TagReads' does not depend on any axioms
+'TurmiteLean.Parity.C2Population.reads' does not depend on any axioms
+'TurmiteLean.Parity.C2Population.readBound' does not depend on any axioms
+'TurmiteLean.Parity.C2Population.times' does not depend on any axioms
+'TurmiteLean.Parity.C2Population.tables' does not depend on any axioms
+'TurmiteLean.Parity.c2Receipts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Population' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Survey' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2ReadsOf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.observation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.blankReplay' depends on axioms: [propext]
+'TurmiteLean.Parity.tableOfSnapshot' does not depend on any axioms
+'TurmiteLean.Parity.traceCountOne' does not depend on any axioms
+'TurmiteLean.Parity.Observation.transcript' does not depend on any axioms
+'TurmiteLean.Parity.Observation.state' does not depend on any axioms
+'TurmiteLean.Parity.ExploreState.positives' does not depend on any axioms
+'TurmiteLean.Parity.C2Outcome.reads' does not depend on any axioms
+'TurmiteLean.Parity.c2ReadsPi_pi_adjacent' depends on axioms: [propext]
+'TurmiteLean.Parity.c2Core_pi_adjacent' depends on axioms: [propext]
+'TurmiteLean.Parity.c2Compare_pi_adjacent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Compare_reads_cases' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Core_pi_in_dom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Compare_pi_in_dom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Compare_reads_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Compare_reads_length_le_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Compare_reads_agrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Population_reads_agrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Receipts_getElem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Receipts_candidates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Population_ready_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Population_ready_of_exhausted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Population_ready_of_nil' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Population_not_ready_of_incomplete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Population_mem_positions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Population_ready_iff_incomplete_nil' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Population_transcript' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Survey_transcript' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.mem_c2TagReads' depends on axioms: [propext, Quot.sound]
+'TurmiteLean.Parity.c2TagReads_length' depends on axioms: [propext]
+'TurmiteLean.Parity.c2TagReads_cons_incomplete' does not depend on any axioms
+'TurmiteLean.Parity.c2TagReads_map_snd' depends on axioms: [propext, Quot.sound]
+'TurmiteLean.Parity.c2TagReads_eq_flatMap' depends on axioms: [propext]
+'TurmiteLean.Parity.c2Population_reads_concat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Population_reads_mem_dom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Population_reads_pi_in_dom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Population_reads_pi_adjacent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Population_reads_pi_adjacent_tagged' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Population_reads_length_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2_candidates_heq' depends on axioms: [propext]
+'TurmiteLean.Parity.c2Survey_det_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2_exists_common_fuel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Population_exists_fuel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Receipts_stable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Population_stable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Survey_observation_stable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Survey_eventually_ready' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Survey_candidate_compatibility' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Survey_receipt_compatibility' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Survey_position_compatibility' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Survey_acceptedPositions_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Survey_covers_compatible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Survey_accepted_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Survey_eventually_covers' depends on axioms: [propext, Classical.choice, Quot.sound]
+c2Survey : (R : StoredArcState) →
+  ({ c // ¬R.Material c } → Rotor) → ({ u // ¬R.erase.NDom u } → Bool) → Nat → C2Population
+c2Population : StoredArcState → Observation → Nat → C2Population
+c2Receipts : StoredArcState → (obs : Observation) → Nat → List (C2Receipt obs.state.positives)
+C2Receipt : List Cell → Type
+@C2Receipt.mk : {D : List Cell} → Nat × BlankReplayState (dedupCells D) → C2Outcome → C2Receipt D
+C2Population : Type
+C2Population.observationIncomplete : ExploreState → C2Population
+C2Population.assembled : (obs : Observation) → List (C2Receipt obs.state.positives) → C2Population
+C2Population.observation : C2Population → Observation
+C2Population.transcript : C2Population → List Query
+C2Population.outcomes : C2Population → List C2Outcome
+C2Population.times : C2Population → List Nat
+C2Population.tables : C2Population → List SymbolTable
+C2Outcome.isDefinitive : C2Outcome → Bool
+C2Outcome.isAcceptedB : C2Outcome → Bool
+C2Outcome.isRejectedB : C2Outcome → Bool
+C2Outcome.isIncompleteB : C2Outcome → Bool
+C2Outcome.readBound : C2Outcome → Nat
+C2Population.ready : C2Population → Bool
+c2AcceptedPositions : Nat → List C2Outcome → List Nat
+C2Population.acceptedPositions : C2Population → List Nat
+c2PositionsOf : (C2Outcome → Bool) → Nat → List C2Outcome → List Nat
+C2Population.rejectedPositions : C2Population → List Nat
+C2Population.incompletePositions : C2Population → List Nat
+c2TagReads : Nat → List C2Outcome → List (Nat × C2Read)
+C2Population.reads : C2Population → List (Nat × C2Read)
+C2Population.readBound : C2Population → Nat
