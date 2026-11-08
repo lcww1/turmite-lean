@@ -169,3 +169,7 @@ import TurmiteLean.Parity.TableCompanionCollection
 import TurmiteLean.Parity.TableCompanions
 import TurmiteLean.Parity.TableFossils
 import TurmiteLean.Parity.TableCandidateFossils
+import TurmiteLean.Parity.C2Reads
+import TurmiteLean.Parity.C2Core
+import TurmiteLean.Parity.C2Compare
+import TurmiteLean.Parity.C2Correctness
