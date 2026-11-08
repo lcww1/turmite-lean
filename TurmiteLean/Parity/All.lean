@@ -163,3 +163,9 @@ import TurmiteLean.Parity.TableTraceCorrespondence
 import TurmiteLean.Parity.TableLap
 import TurmiteLean.Parity.TablePipeline
 import TurmiteLean.Parity.TableCandidateCurves
+import TurmiteLean.Parity.TableSites
+import TurmiteLean.Parity.TableComponentTrace
+import TurmiteLean.Parity.TableCompanionCollection
+import TurmiteLean.Parity.TableCompanions
+import TurmiteLean.Parity.TableFossils
+import TurmiteLean.Parity.TableCandidateFossils

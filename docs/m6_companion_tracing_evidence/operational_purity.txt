@@ -1,0 +1,187 @@
+Operational purity probe of the m6-companion-tracing milestone (scratch probe; nothing in the repository was written by it).
+Run: cd /Users/liamwelsh/Claude/turmite-lean && lake env lean <scratch>/operational_purity.lean (2026-11-08 18:16:04 GMT, after lake build TurmiteLean.Parity.All on the final sources; exit 0).
+Reading: no operational definition or operational data type depends on Classical.choice or Quot.sound. Eighteen of the 22 entries of Part 1
+depend on no axioms: traceStates, the reused otherEntry, TableSiteReceipt with TableSiteReceipt.mk, tableOutcomeClosed,
+tableReceiptsClosed, tableCompanionArcs, tableCompanionCells, tablePiList, and the two outcome types TableCompanionOutcome and
+TableFossilOutcome with their seven constructors. Four depend on propext only: tableSites (it reads the reviewed decision
+tableExchanged), tableSiteReceipts (it reads the reviewed tableTrace), tableCompanions (tableOriginTrace, tableSites,
+tableSiteReceipts) and tableFossilPipeline (the reviewed tablePipeline, tableSites, tableSiteReceipts); their single propext is the
+footprint of the reviewed decoder tableSymbols (the numeral of the reviewed blank start blank), Part 3. Part 2: the statement-side
+definitions DescribesComponent and FossilEquiv are [propext]; they occur in theorem statements only and no operational definition
+reads them. Part 3: the reviewed constants read by the construction: tableExchanged, tableTrace, tableOriginTrace, tablePipeline,
+tableSymbols and blank are [propext]; tracePassCount, traceCells, traceArcs, dedupCells, entryPair, Visit.arc and ReplayResult depend
+on no axioms. Part 4: the main theorems use only propext, Classical.choice and Quot.sound. Part 5: the operational signatures take only
+a SymbolTable, a Nat fuel, a ReplayResult, a list of sites List (Cell × Side), a list of receipts List TableSiteReceipt, a Cell, a Side
+and a ReplayOutcome; the outcome constructors carry ReplayResults, SymbolTables, site lists, receipt lists and a cell list — no record,
+oracle, index, period, budget vector, history or correctness-proof parameter.
+===== probe source =====
+import TurmiteLean.Parity.TableCandidateFossils
+-- Operational purity probe of the m6-companion-tracing milestone (scratch; its output is evidence). Part 1: the
+-- footprint of every operational definition and data type (with the constructors) and of the reused otherEntry.
+-- Part 2: the statement-side definitions (propositions used in theorem statements only; no operational definition
+-- reads them). Part 3: context, the reviewed constants the construction reads. Part 4: the footprints of the main
+-- theorems (proofs may use classical logic). Part 5: the full types of the operational definitions (no record,
+-- oracle, index, period, budget vector, history or correctness-proof parameter).
+open TurmiteLean TurmiteLean.Parity
+-- Part 1
+#print axioms TurmiteLean.Parity.traceStates
+#print axioms TurmiteLean.Parity.tableSites
+#print axioms TurmiteLean.Parity.otherEntry
+#print axioms TurmiteLean.Parity.TableSiteReceipt
+#print axioms TurmiteLean.Parity.TableSiteReceipt.mk
+#print axioms TurmiteLean.Parity.tableSiteReceipts
+#print axioms TurmiteLean.Parity.tableOutcomeClosed
+#print axioms TurmiteLean.Parity.tableReceiptsClosed
+#print axioms TurmiteLean.Parity.tableCompanionArcs
+#print axioms TurmiteLean.Parity.tableCompanionCells
+#print axioms TurmiteLean.Parity.TableCompanionOutcome
+#print axioms TurmiteLean.Parity.TableCompanionOutcome.originIncomplete
+#print axioms TurmiteLean.Parity.TableCompanionOutcome.incomplete
+#print axioms TurmiteLean.Parity.TableCompanionOutcome.complete
+#print axioms TurmiteLean.Parity.tableCompanions
+#print axioms TurmiteLean.Parity.TableFossilOutcome
+#print axioms TurmiteLean.Parity.TableFossilOutcome.firstIncomplete
+#print axioms TurmiteLean.Parity.TableFossilOutcome.secondIncomplete
+#print axioms TurmiteLean.Parity.TableFossilOutcome.fossilsIncomplete
+#print axioms TurmiteLean.Parity.TableFossilOutcome.complete
+#print axioms TurmiteLean.Parity.tablePiList
+#print axioms TurmiteLean.Parity.tableFossilPipeline
+-- Part 2
+#print axioms TurmiteLean.Parity.DescribesComponent
+#print axioms TurmiteLean.Parity.FossilEquiv
+-- Part 3
+#print axioms TurmiteLean.Parity.tableExchanged
+#print axioms TurmiteLean.Parity.tableTrace
+#print axioms TurmiteLean.Parity.tableOriginTrace
+#print axioms TurmiteLean.Parity.tablePipeline
+#print axioms TurmiteLean.Parity.tableSymbols
+#print axioms TurmiteLean.Parity.tracePassCount
+#print axioms TurmiteLean.Parity.traceCells
+#print axioms TurmiteLean.Parity.traceArcs
+#print axioms TurmiteLean.Parity.dedupCells
+#print axioms TurmiteLean.Parity.entryPair
+#print axioms TurmiteLean.Parity.Visit.arc
+#print axioms TurmiteLean.Parity.ReplayResult
+#print axioms TurmiteLean.Parity.blank
+-- Part 4
+#print axioms TurmiteLean.Parity.tableSites_sound
+#print axioms TurmiteLean.Parity.tableSites_complete
+#print axioms TurmiteLean.Parity.tableSites_onCompanion_iff
+#print axioms TurmiteLean.Parity.tableSites_cells_nodup
+#print axioms TurmiteLean.Parity.tableTrace_closed_mem
+#print axioms TurmiteLean.Parity.tableTrace_closed_halfEdge
+#print axioms TurmiteLean.Parity.tableTrace_closed_arcs
+#print axioms TurmiteLean.Parity.tableCompanionArcs_iff
+#print axioms TurmiteLean.Parity.tableCompanionCells_iff
+#print axioms TurmiteLean.Parity.tableCompanions_complete_spec
+#print axioms TurmiteLean.Parity.tableCompanions_incomplete_spec
+#print axioms TurmiteLean.Parity.tableCompanions_exists_fuel
+#print axioms TurmiteLean.Parity.tableCompanions_ext
+#print axioms TurmiteLean.Parity.tableFossilPipeline_complete_spec
+#print axioms TurmiteLean.Parity.tableFossilPipeline_piDom
+#print axioms TurmiteLean.Parity.tableFossilPipeline_fossilsIncomplete_spec
+#print axioms TurmiteLean.Parity.tableFossilPipeline_exists_fuel
+#print axioms TurmiteLean.Parity.tableFossilPipeline_ext
+#print axioms TurmiteLean.Parity.candidate_fossils
+#print axioms TurmiteLean.Parity.candidate_fossils_criterion
+-- Part 5
+#check @TurmiteLean.Parity.traceStates
+#check @TurmiteLean.Parity.tableSites
+#check @TurmiteLean.Parity.TableSiteReceipt.mk
+#check @TurmiteLean.Parity.tableSiteReceipts
+#check @TurmiteLean.Parity.tableOutcomeClosed
+#check @TurmiteLean.Parity.tableReceiptsClosed
+#check @TurmiteLean.Parity.tableCompanionArcs
+#check @TurmiteLean.Parity.tableCompanionCells
+#check @TurmiteLean.Parity.TableCompanionOutcome.originIncomplete
+#check @TurmiteLean.Parity.TableCompanionOutcome.incomplete
+#check @TurmiteLean.Parity.TableCompanionOutcome.complete
+#check @TurmiteLean.Parity.tableCompanions
+#check @TurmiteLean.Parity.TableFossilOutcome.firstIncomplete
+#check @TurmiteLean.Parity.TableFossilOutcome.secondIncomplete
+#check @TurmiteLean.Parity.TableFossilOutcome.fossilsIncomplete
+#check @TurmiteLean.Parity.TableFossilOutcome.complete
+#check @TurmiteLean.Parity.tablePiList
+#check @TurmiteLean.Parity.tableFossilPipeline
+#check @TurmiteLean.Parity.otherEntry
+===== probe output (exit 0) =====
+'TurmiteLean.Parity.traceStates' does not depend on any axioms
+'TurmiteLean.Parity.tableSites' depends on axioms: [propext]
+'TurmiteLean.Parity.otherEntry' does not depend on any axioms
+'TurmiteLean.Parity.TableSiteReceipt' does not depend on any axioms
+'TurmiteLean.Parity.TableSiteReceipt.mk' does not depend on any axioms
+'TurmiteLean.Parity.tableSiteReceipts' depends on axioms: [propext]
+'TurmiteLean.Parity.tableOutcomeClosed' does not depend on any axioms
+'TurmiteLean.Parity.tableReceiptsClosed' does not depend on any axioms
+'TurmiteLean.Parity.tableCompanionArcs' does not depend on any axioms
+'TurmiteLean.Parity.tableCompanionCells' does not depend on any axioms
+'TurmiteLean.Parity.TableCompanionOutcome' does not depend on any axioms
+'TurmiteLean.Parity.TableCompanionOutcome.originIncomplete' does not depend on any axioms
+'TurmiteLean.Parity.TableCompanionOutcome.incomplete' does not depend on any axioms
+'TurmiteLean.Parity.TableCompanionOutcome.complete' does not depend on any axioms
+'TurmiteLean.Parity.tableCompanions' depends on axioms: [propext]
+'TurmiteLean.Parity.TableFossilOutcome' does not depend on any axioms
+'TurmiteLean.Parity.TableFossilOutcome.firstIncomplete' does not depend on any axioms
+'TurmiteLean.Parity.TableFossilOutcome.secondIncomplete' does not depend on any axioms
+'TurmiteLean.Parity.TableFossilOutcome.fossilsIncomplete' does not depend on any axioms
+'TurmiteLean.Parity.TableFossilOutcome.complete' does not depend on any axioms
+'TurmiteLean.Parity.tablePiList' does not depend on any axioms
+'TurmiteLean.Parity.tableFossilPipeline' depends on axioms: [propext]
+'TurmiteLean.Parity.DescribesComponent' depends on axioms: [propext]
+'TurmiteLean.Parity.FossilEquiv' depends on axioms: [propext]
+'TurmiteLean.Parity.tableExchanged' depends on axioms: [propext]
+'TurmiteLean.Parity.tableTrace' depends on axioms: [propext]
+'TurmiteLean.Parity.tableOriginTrace' depends on axioms: [propext]
+'TurmiteLean.Parity.tablePipeline' depends on axioms: [propext]
+'TurmiteLean.Parity.tableSymbols' depends on axioms: [propext]
+'TurmiteLean.Parity.tracePassCount' does not depend on any axioms
+'TurmiteLean.Parity.traceCells' does not depend on any axioms
+'TurmiteLean.Parity.traceArcs' does not depend on any axioms
+'TurmiteLean.Parity.dedupCells' does not depend on any axioms
+'TurmiteLean.Parity.entryPair' does not depend on any axioms
+'TurmiteLean.Parity.Visit.arc' does not depend on any axioms
+'TurmiteLean.Parity.ReplayResult' does not depend on any axioms
+'TurmiteLean.Parity.blank' depends on axioms: [propext]
+'TurmiteLean.Parity.tableSites_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.tableSites_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.tableSites_onCompanion_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.tableSites_cells_nodup' depends on axioms: [propext, Quot.sound]
+'TurmiteLean.Parity.tableTrace_closed_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.tableTrace_closed_halfEdge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.tableTrace_closed_arcs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.tableCompanionArcs_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.tableCompanionCells_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.tableCompanions_complete_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.tableCompanions_incomplete_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.tableCompanions_exists_fuel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.tableCompanions_ext' depends on axioms: [propext, Quot.sound]
+'TurmiteLean.Parity.tableFossilPipeline_complete_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.tableFossilPipeline_piDom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.tableFossilPipeline_fossilsIncomplete_spec' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TurmiteLean.Parity.tableFossilPipeline_exists_fuel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.tableFossilPipeline_ext' depends on axioms: [propext, Quot.sound]
+'TurmiteLean.Parity.candidate_fossils' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.candidate_fossils_criterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+traceStates : ReplayResult → List LatticeHalfEdge
+tableSites : SymbolTable → ReplayResult → List (Cell × Side)
+TableSiteReceipt.mk : Cell × Side → ReplayResult → TableSiteReceipt
+tableSiteReceipts : SymbolTable → List (Cell × Side) → Nat → List TableSiteReceipt
+tableOutcomeClosed : ReplayOutcome → Bool
+tableReceiptsClosed : List TableSiteReceipt → Bool
+tableCompanionArcs : List TableSiteReceipt → List StoredArc
+tableCompanionCells : List TableSiteReceipt → List Cell
+TableCompanionOutcome.originIncomplete : ReplayResult → TableCompanionOutcome
+TableCompanionOutcome.incomplete : ReplayResult → List (Cell × Side) → List TableSiteReceipt → TableCompanionOutcome
+TableCompanionOutcome.complete : ReplayResult → List (Cell × Side) → List TableSiteReceipt → TableCompanionOutcome
+tableCompanions : SymbolTable → Nat → TableCompanionOutcome
+TableFossilOutcome.firstIncomplete : ReplayResult → TableFossilOutcome
+TableFossilOutcome.secondIncomplete : ReplayResult → SymbolTable → ReplayResult → TableFossilOutcome
+TableFossilOutcome.fossilsIncomplete : ReplayResult →
+  SymbolTable → ReplayResult → List (Cell × Side) → List TableSiteReceipt → TableFossilOutcome
+TableFossilOutcome.complete : ReplayResult →
+  SymbolTable → ReplayResult → List (Cell × Side) → List TableSiteReceipt → List Cell → TableFossilOutcome
+tablePiList : ReplayResult → ReplayResult → List TableSiteReceipt → List Cell
+tableFossilPipeline : SymbolTable → Nat → TableFossilOutcome
+otherEntry : Cell → Side → Side
