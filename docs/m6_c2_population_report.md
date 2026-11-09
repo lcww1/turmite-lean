@@ -306,3 +306,39 @@ Fable 5.1 session. Citation check (scratch `citation_check.py`, adapted from the
 span of this report outside code is classified against the new evidence's printed statements and kernel audit, the
 four new modules' sources, the root statements, the tracked paths, the evidence outputs, and a short list of command
 words; any span not resolved is reported. Result: every one of the 328 backticked spans resolved, none unresolved (`citation_final.txt`).
+
+## Correction (2026-11-09, appended by the m6-c2-labels milestone): the anchoring claim "one Bash call per message"
+
+This section was appended by the follow-up milestone (branch `lean/m6-c2-labels-2026-11-09`; its commission is
+recorded in `docs/m6_c2_labels_instruction_verbatim.md`). Every byte above this section is unchanged.
+
+**What was claimed.** One sentence of the provenance paragraph above (lines 24–27) reads: "Anchoring: one Bash call
+per message; every command began with `cd` into the repository or this agent's scratch directory; every git command
+was `git -C /Users/liamwelsh/Claude/turmite-lean …`, with `rev-parse --show-toplevel` checked in the same command
+before `git add` and before `git commit`."
+
+**What the orchestrating session found.** After the hand-back, the orchestrating Claude Fable 5.1 session audited the
+implementing agent's transcript (its re-verification clock entry: 2026-11-09 00:11:19 GMT). Of the agent's 173
+assistant messages that carried Bash tool calls, 171 carried exactly one; two messages carried three and two Bash
+calls respectively (176 calls in all). All five calls of those two messages were read-only, and each began with
+`cd /Users/liamwelsh/Claude/turmite-lean`. The same audit found no command anchored outside the repository or the
+agent's scratch directory (0 of 176), every `python3` invocation (41) run with `-I`, and every git mutation (`add`,
+`commit`) preceded in the same command by the toplevel check.
+
+**What is withdrawn and what stands.** The universal clause "one Bash call per message" is withdrawn. The disclosed
+exceptions are recorded here: two messages contained three and two read-only Bash calls respectively. The other
+clauses of the sentence (every command beginning with `cd` into the repository or the agent's scratch directory;
+every git command targeted at the absolute repository path with `git -C`; the toplevel check in the same command
+before `git add` and before `git commit`) were not contradicted by the orchestrating session's audit.
+
+**What this milestone reproduced.** The transcript audit is the orchestrating session's finding: the transcript lies
+outside the repository, and this milestone did not and cannot reproduce it. This milestone re-checked only the
+repository-side facts of the earlier milestone, at its own preflight (2026-11-09, 20:47:53–20:50:18 GMT): the 441
+files of the 55 evidence archives (the verifier's 54 `historical` entries plus `docs/m6_c2_population_evidence`)
+against the orchestrating session's baseline list (`shasum -a 256 -c`: 441 OK); the 4,636 tracked files of commit
+`b7a29a9e4c7a2a661d5334dae63dfee8ad456c6d` against the orchestrating session's list (4,636 OK); and this report's
+27,131 bytes and its sha256 `bdcd7e03150c775173ebc1a76be816c47cb3e530fc0360bd015a6c2f25f7c8c2` before this append.
+
+**Scope.** This correction changes no Lean statement, proof or declaration. The committed sources, the printed
+statements, the proofs, the evidence archive `docs/m6_c2_population_evidence/` and the verification results of the
+earlier milestone are unaffected; nothing in the archive was altered. No other housekeeping is done here.

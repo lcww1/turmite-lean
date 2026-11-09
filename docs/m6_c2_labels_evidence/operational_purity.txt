@@ -1,0 +1,246 @@
+Operational purity probe of the m6-c2-labels milestone (scratch probe; nothing in the repository was written by it).
+Run: cd /Users/liamwelsh/Claude/turmite-lean && lake env lean <scratch>/operational_purity.lean (2026-11-09 21:32:20 GMT, after the verifier's lake build on the final sources; exit 0).
+Reading. Part 1, the finite label layer: all 17 entries depend on NO axioms -- the raw bit conversion parityOfBit, the receipt label
+C2Receipt.label, the tagged contributions c2AcceptedLabels, the canonical label set c2LabelSet, the readout type C2LabelReadout with its two
+constructors (incomplete, complete) and its projections population, transcript, reads, readBound, isComplete, IsComplete, contributions and
+labels, the inner contributions c2Contributions and the gated inner readout c2LabelReadout. Part 1b: the statement-side predicate
+C2LabelReadout.HasLabel depends on no axioms. Part 2: the one boundary user c2LabelSurvey depends on [propext, Classical.choice, Quot.sound],
+as expected and documented, only through the reviewed c2Survey (hence the reviewed c2Compare/c2ReadsOf and observation). Part 3: the reviewed
+constants read: the decoder blankReplayParity, C2Population.ready, C2Outcome.isAcceptedB, the receipt fields, the population projections,
+c2AcceptedPositions, instDecidableEqFin (the decidable equality of Fin 2 used by c2LabelSet's two tests) and List.any depend on no axioms;
+c2Survey, c2Compare, c2ReadsOf and observation on [propext, Classical.choice, Quot.sound]; blankReplay and tableFossilPipeline on [propext].
+Part 4: the main theorems use only propext, Classical.choice and Quot.sound. Part 5: the operational signatures: c2LabelSurvey takes R, the
+two original restricted oracles, the half-edge and one Nat (the public fuel); c2LabelReadout takes a C2Population and a half-edge only -- no
+record, index, oracle, period, certificate, history, budget or proof enters the readout. Part 6: the only proof terms inside an operational
+definition are parityOfBit's two abstracted Fin 2 bounds (0 < Nat.succ 1, 1 < Nat.succ 1), axiom-free, which c2LabelSet reuses.
+Note (measured in this milestone, scratch numeral_probe.lean): the brief's literal arms `| false => 0 | true => 1` and the numerals in
+c2LabelSet made parityOfBit, C2Receipt.label, c2AcceptedLabels, c2LabelSet, c2Contributions and c2LabelReadout depend on [propext], through
+the abstracted NeZero 2 instance proof of the Fin 2 numerals (`def probeZero : Fin 2 := 0` depends on [propext]; `⟨0, Nat.zero_lt_succ 1⟩`
+on none); the two values are therefore written as explicit Fin 2 elements, and parityOfBit_false, parityOfBit_true and c2LabelSet_spec
+state the equalities with the numerals (all rfl).
+===== probe source =====
+import TurmiteLean.Parity.All
+-- Operational purity probe of the m6-c2-labels milestone (scratch; its output is evidence).
+-- Part 1: the finite label layer -- every new operational definition, data type, constructor and projection
+-- that is NOT the boundary user (expected: no axioms).
+-- Part 1b: the statement-side predicates (HasLabel; IsComplete is also listed in Part 1).
+-- Part 2: the one boundary user c2LabelSurvey (expected: propext, Classical.choice, Quot.sound, through the
+-- reviewed c2Survey).
+-- Part 3: context, the reviewed constants read (and the decidable equality of Fin used by c2LabelSet).
+-- Part 4: the main theorems (proofs may use classical logic).
+-- Part 5: the full types of the operational definitions.
+-- Part 6: the two abstracted proofs of parityOfBit (the Fin 2 bounds of its two values) and the elaborated
+-- c2LabelSet, which reuses them (no other proof term occurs in an operational definition).
+open TurmiteLean TurmiteLean.Parity
+-- Part 1
+#print axioms TurmiteLean.Parity.parityOfBit
+#print axioms TurmiteLean.Parity.C2Receipt.label
+#print axioms TurmiteLean.Parity.c2AcceptedLabels
+#print axioms TurmiteLean.Parity.c2LabelSet
+#print axioms TurmiteLean.Parity.C2LabelReadout
+#print axioms TurmiteLean.Parity.C2LabelReadout.incomplete
+#print axioms TurmiteLean.Parity.C2LabelReadout.complete
+#print axioms TurmiteLean.Parity.C2LabelReadout.population
+#print axioms TurmiteLean.Parity.C2LabelReadout.transcript
+#print axioms TurmiteLean.Parity.C2LabelReadout.reads
+#print axioms TurmiteLean.Parity.C2LabelReadout.readBound
+#print axioms TurmiteLean.Parity.C2LabelReadout.isComplete
+#print axioms TurmiteLean.Parity.C2LabelReadout.IsComplete
+#print axioms TurmiteLean.Parity.C2LabelReadout.contributions
+#print axioms TurmiteLean.Parity.C2LabelReadout.labels
+#print axioms TurmiteLean.Parity.c2Contributions
+#print axioms TurmiteLean.Parity.c2LabelReadout
+-- Part 1b
+#print axioms TurmiteLean.Parity.C2LabelReadout.HasLabel
+-- Part 2
+#print axioms TurmiteLean.Parity.c2LabelSurvey
+-- Part 3
+#print axioms TurmiteLean.Parity.blankReplayParity
+#print axioms TurmiteLean.Parity.C2Population.ready
+#print axioms TurmiteLean.Parity.C2Outcome.isAcceptedB
+#print axioms TurmiteLean.Parity.C2Receipt.candidate
+#print axioms TurmiteLean.Parity.C2Receipt.outcome
+#print axioms TurmiteLean.Parity.C2Population.transcript
+#print axioms TurmiteLean.Parity.C2Population.reads
+#print axioms TurmiteLean.Parity.C2Population.readBound
+#print axioms TurmiteLean.Parity.C2Population.acceptedPositions
+#print axioms TurmiteLean.Parity.c2AcceptedPositions
+#print axioms instDecidableEqFin
+#print axioms List.any
+#print axioms TurmiteLean.Parity.c2Survey
+#print axioms TurmiteLean.Parity.c2Compare
+#print axioms TurmiteLean.Parity.c2ReadsOf
+#print axioms TurmiteLean.Parity.observation
+#print axioms TurmiteLean.Parity.blankReplay
+#print axioms TurmiteLean.Parity.tableFossilPipeline
+-- Part 4
+#print axioms TurmiteLean.Parity.parityOfBit_val
+#print axioms TurmiteLean.Parity.parityOfBit_eq_of_val
+#print axioms TurmiteLean.Parity.mem_c2AcceptedLabels
+#print axioms TurmiteLean.Parity.mem_c2LabelSet
+#print axioms TurmiteLean.Parity.c2LabelSet_cases
+#print axioms TurmiteLean.Parity.c2Contributions_positions
+#print axioms TurmiteLean.Parity.c2Label_own_endpoint
+#print axioms TurmiteLean.Parity.c2Label_opposite_endpoint
+#print axioms TurmiteLean.Parity.c2Label_neither_endpoint
+#print axioms TurmiteLean.Parity.c2Candidate_label_history
+#print axioms TurmiteLean.Parity.c2Candidate_label_history_neither
+#print axioms TurmiteLean.Parity.c2Survey_contributions_iff
+#print axioms TurmiteLean.Parity.c2Survey_ready_complete
+#print axioms TurmiteLean.Parity.c2Survey_receipt_label
+#print axioms TurmiteLean.Parity.c2Survey_position_label
+#print axioms TurmiteLean.Parity.c2Survey_contribution_history
+#print axioms TurmiteLean.Parity.c2LabelReadout_transcript
+#print axioms TurmiteLean.Parity.c2LabelReadout_reads
+#print axioms TurmiteLean.Parity.c2LabelReadout_isComplete_iff
+#print axioms TurmiteLean.Parity.c2LabelReadout_labels_of_not_ready
+#print axioms TurmiteLean.Parity.c2LabelSurvey_transcript
+#print axioms TurmiteLean.Parity.c2LabelSurvey_reads
+#print axioms TurmiteLean.Parity.c2LabelSurvey_det
+#print axioms TurmiteLean.Parity.c2LabelSurvey_det_chain
+#print axioms TurmiteLean.Parity.c2Survey_stable
+#print axioms TurmiteLean.Parity.c2LabelSurvey_stable
+#print axioms TurmiteLean.Parity.c2LabelSurvey_hasLabel_iff
+#print axioms TurmiteLean.Parity.c2LabelSurvey_labels_iff
+#print axioms TurmiteLean.Parity.c2LabelSurvey_own
+#print axioms TurmiteLean.Parity.c2LabelSurvey_labels_ne_nil
+#print axioms TurmiteLean.Parity.c2LabelSurvey_eventually
+#print axioms TurmiteLean.Parity.c2LabelSurvey_singleton
+#print axioms TurmiteLean.Parity.c2LabelSurvey_singleton_own
+#print axioms TurmiteLean.Parity.c2LabelSurvey_two_labels
+#print axioms TurmiteLean.Parity.c2LabelSurvey_two_labels_not_determined
+#print axioms TurmiteLean.Parity.determinedByData_eventually_singleton
+-- Part 5
+#check @c2LabelSurvey
+#check @c2LabelReadout
+#check @c2Contributions
+#check @c2LabelSet
+#check @c2AcceptedLabels
+#check @C2Receipt.label
+#check @parityOfBit
+#check @C2LabelReadout.incomplete
+#check @C2LabelReadout.complete
+#check @C2LabelReadout.population
+#check @C2LabelReadout.transcript
+#check @C2LabelReadout.reads
+#check @C2LabelReadout.readBound
+#check @C2LabelReadout.isComplete
+#check @C2LabelReadout.IsComplete
+#check @C2LabelReadout.contributions
+#check @C2LabelReadout.labels
+#check @C2LabelReadout.HasLabel
+-- Part 6
+#check @TurmiteLean.Parity.parityOfBit._proof_1
+#check @TurmiteLean.Parity.parityOfBit._proof_2
+#print axioms TurmiteLean.Parity.parityOfBit._proof_1
+#print axioms TurmiteLean.Parity.parityOfBit._proof_2
+set_option pp.proofs true in
+#print TurmiteLean.Parity.c2LabelSet
+set_option pp.proofs true in
+#print TurmiteLean.Parity.parityOfBit
+===== probe output =====
+'TurmiteLean.Parity.parityOfBit' does not depend on any axioms
+'TurmiteLean.Parity.C2Receipt.label' does not depend on any axioms
+'TurmiteLean.Parity.c2AcceptedLabels' does not depend on any axioms
+'TurmiteLean.Parity.c2LabelSet' does not depend on any axioms
+'TurmiteLean.Parity.C2LabelReadout' does not depend on any axioms
+'TurmiteLean.Parity.C2LabelReadout.incomplete' does not depend on any axioms
+'TurmiteLean.Parity.C2LabelReadout.complete' does not depend on any axioms
+'TurmiteLean.Parity.C2LabelReadout.population' does not depend on any axioms
+'TurmiteLean.Parity.C2LabelReadout.transcript' does not depend on any axioms
+'TurmiteLean.Parity.C2LabelReadout.reads' does not depend on any axioms
+'TurmiteLean.Parity.C2LabelReadout.readBound' does not depend on any axioms
+'TurmiteLean.Parity.C2LabelReadout.isComplete' does not depend on any axioms
+'TurmiteLean.Parity.C2LabelReadout.IsComplete' does not depend on any axioms
+'TurmiteLean.Parity.C2LabelReadout.contributions' does not depend on any axioms
+'TurmiteLean.Parity.C2LabelReadout.labels' does not depend on any axioms
+'TurmiteLean.Parity.c2Contributions' does not depend on any axioms
+'TurmiteLean.Parity.c2LabelReadout' does not depend on any axioms
+'TurmiteLean.Parity.C2LabelReadout.HasLabel' does not depend on any axioms
+'TurmiteLean.Parity.c2LabelSurvey' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.blankReplayParity' does not depend on any axioms
+'TurmiteLean.Parity.C2Population.ready' does not depend on any axioms
+'TurmiteLean.Parity.C2Outcome.isAcceptedB' does not depend on any axioms
+'TurmiteLean.Parity.C2Receipt.candidate' does not depend on any axioms
+'TurmiteLean.Parity.C2Receipt.outcome' does not depend on any axioms
+'TurmiteLean.Parity.C2Population.transcript' does not depend on any axioms
+'TurmiteLean.Parity.C2Population.reads' does not depend on any axioms
+'TurmiteLean.Parity.C2Population.readBound' does not depend on any axioms
+'TurmiteLean.Parity.C2Population.acceptedPositions' does not depend on any axioms
+'TurmiteLean.Parity.c2AcceptedPositions' does not depend on any axioms
+'instDecidableEqFin' does not depend on any axioms
+'List.any' does not depend on any axioms
+'TurmiteLean.Parity.c2Survey' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2ReadsOf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.observation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.blankReplay' depends on axioms: [propext]
+'TurmiteLean.Parity.tableFossilPipeline' depends on axioms: [propext]
+'TurmiteLean.Parity.parityOfBit_val' does not depend on any axioms
+'TurmiteLean.Parity.parityOfBit_eq_of_val' does not depend on any axioms
+'TurmiteLean.Parity.mem_c2AcceptedLabels' depends on axioms: [propext, Quot.sound]
+'TurmiteLean.Parity.mem_c2LabelSet' depends on axioms: [propext, Quot.sound]
+'TurmiteLean.Parity.c2LabelSet_cases' depends on axioms: [propext]
+'TurmiteLean.Parity.c2Contributions_positions' depends on axioms: [propext]
+'TurmiteLean.Parity.c2Label_own_endpoint' does not depend on any axioms
+'TurmiteLean.Parity.c2Label_opposite_endpoint' does not depend on any axioms
+'TurmiteLean.Parity.c2Label_neither_endpoint' depends on axioms: [propext]
+'TurmiteLean.Parity.c2Candidate_label_history' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Candidate_label_history_neither' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Survey_contributions_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Survey_ready_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Survey_receipt_label' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Survey_position_label' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Survey_contribution_history' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2LabelReadout_transcript' does not depend on any axioms
+'TurmiteLean.Parity.c2LabelReadout_reads' does not depend on any axioms
+'TurmiteLean.Parity.c2LabelReadout_isComplete_iff' does not depend on any axioms
+'TurmiteLean.Parity.c2LabelReadout_labels_of_not_ready' does not depend on any axioms
+'TurmiteLean.Parity.c2LabelSurvey_transcript' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2LabelSurvey_reads' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2LabelSurvey_det' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2LabelSurvey_det_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Survey_stable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2LabelSurvey_stable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2LabelSurvey_hasLabel_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2LabelSurvey_labels_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2LabelSurvey_own' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2LabelSurvey_labels_ne_nil' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2LabelSurvey_eventually' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2LabelSurvey_singleton' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2LabelSurvey_singleton_own' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2LabelSurvey_two_labels' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2LabelSurvey_two_labels_not_determined' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.determinedByData_eventually_singleton' depends on axioms: [propext, Classical.choice, Quot.sound]
+c2LabelSurvey : (R : StoredArcState) →
+  ({ c // ¬R.Material c } → Rotor) → ({ u // ¬R.erase.NDom u } → Bool) → LatticeHalfEdge → Nat → C2LabelReadout
+c2LabelReadout : C2Population → LatticeHalfEdge → C2LabelReadout
+c2Contributions : C2Population → LatticeHalfEdge → List (Nat × Parity)
+c2LabelSet : List (Nat × Parity) → List Parity
+@c2AcceptedLabels : {D : List Cell} → LatticeHalfEdge → Nat → List (C2Receipt D) → List (Nat × Parity)
+@C2Receipt.label : {D : List Cell} → C2Receipt D → LatticeHalfEdge → Parity
+parityOfBit : Bool → Parity
+C2LabelReadout.incomplete : C2Population → C2LabelReadout
+C2LabelReadout.complete : C2Population → List (Nat × Parity) → List Parity → C2LabelReadout
+C2LabelReadout.population : C2LabelReadout → C2Population
+C2LabelReadout.transcript : C2LabelReadout → List Query
+C2LabelReadout.reads : C2LabelReadout → List (Nat × C2Read)
+C2LabelReadout.readBound : C2LabelReadout → Nat
+C2LabelReadout.isComplete : C2LabelReadout → Bool
+C2LabelReadout.IsComplete : C2LabelReadout → Prop
+C2LabelReadout.contributions : C2LabelReadout → Option (List (Nat × Parity))
+C2LabelReadout.labels : C2LabelReadout → Option (List Parity)
+C2LabelReadout.HasLabel : C2LabelReadout → Parity → Prop
+parityOfBit._proof_1 : 0 < Nat.succ 1
+parityOfBit._proof_2 : 1 < Nat.succ 1
+'TurmiteLean.Parity.parityOfBit._proof_1' does not depend on any axioms
+'TurmiteLean.Parity.parityOfBit._proof_2' does not depend on any axioms
+def TurmiteLean.Parity.c2LabelSet : List (Nat × Parity) → List Parity :=
+fun cs =>
+  (if (cs.any fun q => decide (q.snd = ⟨0, parityOfBit._proof_1⟩)) = true then [⟨0, parityOfBit._proof_1⟩] else []) ++
+    if (cs.any fun q => decide (q.snd = ⟨1, parityOfBit._proof_2⟩)) = true then [⟨1, parityOfBit._proof_2⟩] else []
+def TurmiteLean.Parity.parityOfBit : Bool → Parity :=
+fun x =>
+  match x with
+  | false => ⟨0, parityOfBit._proof_1⟩
+  | true => ⟨1, parityOfBit._proof_2⟩
