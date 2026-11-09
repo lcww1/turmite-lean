@@ -181,3 +181,8 @@ import TurmiteLean.Parity.C2Labels
 import TurmiteLean.Parity.C2LabelHistory
 import TurmiteLean.Parity.C2LabelCorrespondence
 import TurmiteLean.Parity.C2LabelDetermination
+import TurmiteLean.Parity.C2Selector
+import TurmiteLean.Parity.C2Search
+import TurmiteLean.Parity.C2SearchAccount
+import TurmiteLean.Parity.C2SearchCorrectness
+import TurmiteLean.Parity.C2RecoveryEquivalence

@@ -362,3 +362,61 @@ Fable 5.1 session. Citation check (scratch `citation_check.py`, adapted from the
 span of this report outside code is classified against the new evidence's printed statements and kernel audit, the
 four new modules' sources, the prior evidence, the root statements, the tracked paths, the evidence outputs, and a
 short list of command words; any span not resolved is reported. Result: every one of the 385 backticked spans resolved, none unresolved (`citation_final.txt`, in this agent's scratch).
+
+## Correction (2026-11-09, appended by the m6-c2-recovery milestone): soundness versus completeness of a singleton selector
+
+This section was appended by the follow-up milestone (branch `lean/m6-c2-recovery-2026-11-09`; its commission is
+recorded in `docs/m6_c2_recovery_instruction_verbatim.md`). Every byte above this section is unchanged.
+
+**What was claimed.** Item (1) of "What remains: the recovery-contract obligations of (c)" above (lines 251–252)
+reads: "(1) a rule f SELECTING a value is not defined — the readout returns the canonical set, and selecting from it
+is correct only under (a), which is not proved;"
+
+**What is withdrawn, and why.** The clause "correct only under (a)" is withdrawn. The reviewed theorem
+`c2LabelSurvey_singleton_own` (`TurmiteLean/Parity/C2LabelDetermination.lean`), printed at line 10031 of
+`docs/m6_c2_labels_evidence/theorem_statements.txt` as
+
+```
+TurmiteLean.Parity.c2LabelSurvey_singleton_own : ∀ (i : Nat) (R : TurmiteLean.Parity.StoredArcState)
+  (o : { c // ¬R.Material c } → TurmiteLean.Rotor) (ov : { u // ¬R.erase.NDom u } → Bool)
+  (e : TurmiteLean.LatticeHalfEdge) (fuel : Nat),
+  i % 2 = 1 →
+    TurmiteLean.Parity.RealisesArcs R TurmiteLean.Parity.blank i →
+      TurmiteLean.Parity.RotorOracleCorrect TurmiteLean.Parity.blank TurmiteLean.Parity.blank_blockAligned i R o →
+        TurmiteLean.Parity.VisOracleCorrect TurmiteLean.Parity.blank TurmiteLean.Parity.blank_blockAligned i R.erase
+            ov →
+          ∀ (v : TurmiteLean.Parity.Parity),
+            (TurmiteLean.Parity.c2LabelSurvey R o ov e fuel).labels = some [v] →
+              TurmiteLean.Parity.historyParity TurmiteLean.Parity.blank TurmiteLean.Parity.blank_blockAligned i e = v
+```
+
+carries no `DeterminedByData` hypothesis: at an authentic odd input, a completed singleton result `[v]`, at any public
+fuel, is the input's own actual crossing label at e. A selector that returns `some v` only for a completed singleton
+`[v]` (and `none` for an incomplete readout, a completed-empty result and the completed two-label result) is therefore
+sound without that global hypothesis: whenever it returns a value at an authentic odd input, the value is the actual
+label. What stands: that milestone defined no selecting rule, the readout returns the canonical set, and (a) is not
+proved; the commit message of `63e34609391e129c77eb4771a738d34eb7be4691` lists "a selecting rule" among the remaining
+obligations, which also stands.
+
+**What determination is needed for.** Guaranteed recovery: that such a selector eventually returns a value at EVERY
+authentic odd input (correctness with termination, as opposed to soundness). One direction is the reviewed
+`determinedByData_eventually_singleton`; a completed two-label result, at which a singleton selector returns `none`,
+contradicts (a) (`c2LabelSurvey_two_labels_not_determined`).
+
+**The remaining obligations, separated.** Five distinct obligations, none interchangeable with another: (i) the
+concrete selector, a pure rule on a captured readout that returns `some v` exactly for a completed singleton `[v]`;
+(ii) an operational stopping mechanism, deciding from captured results alone when the label set is complete; (iii)
+the mathematical M1/M2 recovery contract of (c): a rule defined from the permitted inputs, reading the oracles only
+through lawful recorded questions, with footprint determinism, stability in n and correctness with termination; (iv)
+elementary-step accounting: the public fuel, a search limit and an attempt count are budget parameters of the
+mathematical model, and none of them is an elementary-step count; (v) an executable record representation (U1), an
+implementation obligation. Resolving U1 is not necessary merely to prove a theorem in the existing mathematical access
+model, and item (4) above, which lists U1 among the obligations of (c), is not a claim that it is. The follow-up
+milestone's modules address (i) (`TurmiteLean/Parity/C2Selector.lean`), (ii) (`C2Search.lean`,
+`C2SearchAccount.lean`, `C2SearchCorrectness.lean`) and (iii) (`C2Selector.lean` for the rule's properties,
+`C2RecoveryEquivalence.lean` for the relation of correctness with termination to (a)); (iv) and (v) are not addressed
+there. What those modules prove, and what they do not, is recorded in `docs/m6_c2_recovery_report.md`, not in this file.
+
+**Scope.** This correction changes no Lean statement, proof or declaration. The committed sources, the printed
+statements, the proofs, the evidence archive `docs/m6_c2_labels_evidence/` and the verification results of the
+m6-c2-labels milestone are unaffected; nothing in the archive was altered. No other housekeeping is done here.

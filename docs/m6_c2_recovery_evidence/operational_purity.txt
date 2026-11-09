@@ -1,0 +1,278 @@
+Operational purity probe of the m6-c2-recovery milestone (scratch probe; nothing in the repository was written by it).
+Run: cd /Users/liamwelsh/Claude/turmite-lean && lake env lean <scratch>/operational_purity.lean (2026-11-09 23:17:13 GMT, after the verifier's lake build on the final sources; exit 0; the output is byte-identical to the first run of the same probe at 22:56:38 GMT and its re-run at 22:59:21 GMT).
+Reading. Part 1, the finite layer: all 23 entries depend on NO axioms -- the singleton selector C2LabelReadout.selectSingleton and its matcher,
+the recovery record C2Recovery with its constructor mk, its field readout and its projections answer, transcript, reads and readBound, the
+attempt record C2SearchAttempt with mk and its fields fuel and readout, the search-result type C2SearchResult with its constructors exhausted
+and found and its projections attempts, isFound, stopFuel and result, and the whole-search accounting C2SearchResult.transcript, reads and
+readBound. Part 1b: the statement-side predicate C2SearchResult.IsFound depends on no axioms. Part 2: the two boundary users c2Recover and
+c2LabelSearch depend on [propext, Classical.choice, Quot.sound], as expected and documented, only through the reviewed c2LabelSurvey (hence the
+reviewed c2Survey, c2Compare/c2ReadsOf and observation); the search's matcher c2LabelSearch.match_1 depends on none. Part 2b: the
+statement-side Prop C2EventualRecovery depends on [propext, Classical.choice, Quot.sound] (through c2Recover and historyParity). Part 3: the
+reviewed constants read: c2LabelSurvey, c2Survey, observation, historyParity, DeterminedByData and DeterminedByFiniteObservations classical;
+C2LabelReadout with its isComplete, labels, transcript, reads and readBound none; List.flatten, List.flatMap, List.range, List.sum, List.map,
+List.append and instDecidableEqBool none. Part 4: the main theorems use only propext, Classical.choice and Quot.sound
+(C2LabelReadout.isComplete_iff and selectSingleton_eq_some_iff none; selectSingleton_eq_none_iff [propext, Quot.sound], through omega). Part 5:
+the operational signatures: c2Recover takes R, the two original restricted oracles, the half-edge and one Nat (the public fuel); c2LabelSearch
+takes the same four inputs and one Nat (the search limit); C2LabelReadout.selectSingleton takes a captured readout only -- no index, proof,
+oracle correctness, determination hypothesis or threshold enters. Part 6: the elaborated selector (four arms) and the search (structural
+recursion, `Nat.brecOn` with the functional c2LabelSearch._f).
+Note (measured in this milestone, scratch selprobe.lean at 22:53 GMT): the brief's overlapping three-arm selector (a final wildcard arm after the
+singleton arm) compiles in Lean 4.34.1 through sparse case-analysis auxiliaries (selThree._sparseCasesOn_1/_2) and depends on [propext]
+(selThree, selThree.match_1; the nested form and a list-level selector likewise), while the exhaustive non-overlapping four-arm form and its
+matcher depend on none; the selector is therefore written with four arms: the commission's three cases, its "any other label list" case
+being the two remaining list shapes [] and _ :: _ :: _.
+===== probe source =====
+import TurmiteLean.Parity.All
+-- Operational purity probe of the m6-c2-recovery milestone (scratch; its output is evidence).
+-- Part 1: the finite layer -- every new operational definition, data type, constructor, field and projection that
+-- is NOT a boundary user (expected: no axioms), and the selector's matcher.
+-- Part 1b: the statement-side predicate C2SearchResult.IsFound (expected: no axioms).
+-- Part 2: the two boundary users c2Recover and c2LabelSearch (expected: propext, Classical.choice, Quot.sound,
+-- through the reviewed c2LabelSurvey), and the search's matcher.
+-- Part 2b: the statement-side Prop C2EventualRecovery (classical through c2Recover and historyParity).
+-- Part 3: context, the reviewed constants read and the core list functions used.
+-- Part 4: the main theorems (proofs may use classical logic).
+-- Part 5: the full types of the operational definitions (no index, proof, oracle correctness, determination
+-- hypothesis or threshold enters).
+-- Part 6: the elaborated selector and search.
+open TurmiteLean TurmiteLean.Parity
+-- Part 1
+#print axioms TurmiteLean.Parity.C2LabelReadout.selectSingleton
+#print axioms TurmiteLean.Parity.C2LabelReadout.selectSingleton.match_1
+#print axioms TurmiteLean.Parity.C2Recovery
+#print axioms TurmiteLean.Parity.C2Recovery.mk
+#print axioms TurmiteLean.Parity.C2Recovery.readout
+#print axioms TurmiteLean.Parity.C2Recovery.answer
+#print axioms TurmiteLean.Parity.C2Recovery.transcript
+#print axioms TurmiteLean.Parity.C2Recovery.reads
+#print axioms TurmiteLean.Parity.C2Recovery.readBound
+#print axioms TurmiteLean.Parity.C2SearchAttempt
+#print axioms TurmiteLean.Parity.C2SearchAttempt.mk
+#print axioms TurmiteLean.Parity.C2SearchAttempt.fuel
+#print axioms TurmiteLean.Parity.C2SearchAttempt.readout
+#print axioms TurmiteLean.Parity.C2SearchResult
+#print axioms TurmiteLean.Parity.C2SearchResult.exhausted
+#print axioms TurmiteLean.Parity.C2SearchResult.found
+#print axioms TurmiteLean.Parity.C2SearchResult.attempts
+#print axioms TurmiteLean.Parity.C2SearchResult.isFound
+#print axioms TurmiteLean.Parity.C2SearchResult.stopFuel
+#print axioms TurmiteLean.Parity.C2SearchResult.result
+#print axioms TurmiteLean.Parity.C2SearchResult.transcript
+#print axioms TurmiteLean.Parity.C2SearchResult.reads
+#print axioms TurmiteLean.Parity.C2SearchResult.readBound
+-- Part 1b
+#print axioms TurmiteLean.Parity.C2SearchResult.IsFound
+-- Part 2
+#print axioms TurmiteLean.Parity.c2Recover
+#print axioms TurmiteLean.Parity.c2LabelSearch
+#print axioms TurmiteLean.Parity.c2LabelSearch.match_1
+-- Part 2b
+#print axioms TurmiteLean.Parity.C2EventualRecovery
+-- Part 3
+#print axioms TurmiteLean.Parity.c2LabelSurvey
+#print axioms TurmiteLean.Parity.C2LabelReadout
+#print axioms TurmiteLean.Parity.C2LabelReadout.isComplete
+#print axioms TurmiteLean.Parity.C2LabelReadout.labels
+#print axioms TurmiteLean.Parity.C2LabelReadout.transcript
+#print axioms TurmiteLean.Parity.C2LabelReadout.reads
+#print axioms TurmiteLean.Parity.C2LabelReadout.readBound
+#print axioms TurmiteLean.Parity.c2Survey
+#print axioms TurmiteLean.Parity.observation
+#print axioms TurmiteLean.Parity.historyParity
+#print axioms TurmiteLean.Parity.DeterminedByData
+#print axioms TurmiteLean.Parity.DeterminedByFiniteObservations
+#print axioms List.flatten
+#print axioms List.flatMap
+#print axioms List.range
+#print axioms List.sum
+#print axioms List.map
+#print axioms List.append
+#print axioms instDecidableEqBool
+-- Part 4
+#print axioms TurmiteLean.Parity.C2LabelReadout.isComplete_iff
+#print axioms TurmiteLean.Parity.selectSingleton_eq_some_iff
+#print axioms TurmiteLean.Parity.selectSingleton_eq_none_iff
+#print axioms TurmiteLean.Parity.c2Recover_answer_eq_some_iff
+#print axioms TurmiteLean.Parity.c2Recover_answer_none_cases
+#print axioms TurmiteLean.Parity.c2Recover_transcript
+#print axioms TurmiteLean.Parity.c2Recover_reads
+#print axioms TurmiteLean.Parity.c2Recover_det
+#print axioms TurmiteLean.Parity.c2Recover_sound
+#print axioms TurmiteLean.Parity.c2Recover_sound_compatible
+#print axioms TurmiteLean.Parity.c2Recover_persist
+#print axioms TurmiteLean.Parity.determinedByData_c2Recover_eventually
+#print axioms TurmiteLean.Parity.c2LabelSearch_closed_form
+#print axioms TurmiteLean.Parity.c2LabelSearch_found_iff
+#print axioms TurmiteLean.Parity.c2LabelSearch_exhausted_iff
+#print axioms TurmiteLean.Parity.c2LabelSearch_found_of_complete
+#print axioms TurmiteLean.Parity.c2LabelSearch_found_mono
+#print axioms TurmiteLean.Parity.c2LabelSearch_found_least
+#print axioms TurmiteLean.Parity.c2LabelSearch_attempts_provenance
+#print axioms TurmiteLean.Parity.c2LabelSearch_attempts_fuel
+#print axioms TurmiteLean.Parity.c2LabelSearch_attempts_length_le
+#print axioms TurmiteLean.Parity.c2LabelSearch_transcript_eq
+#print axioms TurmiteLean.Parity.mem_c2LabelSearch_transcript
+#print axioms TurmiteLean.Parity.c2LabelSearch_transcript_lawful
+#print axioms TurmiteLean.Parity.c2LabelSearch_transcript_agrees
+#print axioms TurmiteLean.Parity.c2LabelSearch_transcript_length_le
+#print axioms TurmiteLean.Parity.c2LabelSearch_reads_length_le
+#print axioms TurmiteLean.Parity.c2LabelSearch_det
+#print axioms TurmiteLean.Parity.c2LabelSearch_det_chain
+#print axioms TurmiteLean.Parity.c2LabelSearch_eventually_found
+#print axioms TurmiteLean.Parity.c2LabelSearch_found_exact
+#print axioms TurmiteLean.Parity.c2LabelSearch_found_stable
+#print axioms TurmiteLean.Parity.c2LabelSearch_found_labels_ne_nil
+#print axioms TurmiteLean.Parity.c2LabelSearch_found_labels_cases
+#print axioms TurmiteLean.Parity.determinedByData_c2LabelSearch_eventually
+#print axioms TurmiteLean.Parity.determinedByData_c2LabelSearch_selection
+#print axioms TurmiteLean.Parity.c2EventualRecovery_imp_determinedByData
+#print axioms TurmiteLean.Parity.determinedByData_iff_c2EventualRecovery
+#print axioms TurmiteLean.Parity.determinedByFiniteObservations_iff_c2EventualRecovery
+-- Part 5
+#check @c2Recover
+#check @c2LabelSearch
+#check @C2LabelReadout.selectSingleton
+#check @C2Recovery.mk
+#check @C2Recovery.answer
+#check @C2Recovery.transcript
+#check @C2Recovery.reads
+#check @C2Recovery.readBound
+#check @C2SearchAttempt.mk
+#check @C2SearchResult.exhausted
+#check @C2SearchResult.found
+#check @C2SearchResult.attempts
+#check @C2SearchResult.isFound
+#check @C2SearchResult.IsFound
+#check @C2SearchResult.stopFuel
+#check @C2SearchResult.result
+#check @C2SearchResult.transcript
+#check @C2SearchResult.reads
+#check @C2SearchResult.readBound
+#check @C2EventualRecovery
+-- Part 6
+#print TurmiteLean.Parity.C2LabelReadout.selectSingleton
+#print TurmiteLean.Parity.c2LabelSearch
+===== probe output =====
+'TurmiteLean.Parity.C2LabelReadout.selectSingleton' does not depend on any axioms
+'TurmiteLean.Parity.C2LabelReadout.selectSingleton.match_1' does not depend on any axioms
+'TurmiteLean.Parity.C2Recovery' does not depend on any axioms
+'TurmiteLean.Parity.C2Recovery.mk' does not depend on any axioms
+'TurmiteLean.Parity.C2Recovery.readout' does not depend on any axioms
+'TurmiteLean.Parity.C2Recovery.answer' does not depend on any axioms
+'TurmiteLean.Parity.C2Recovery.transcript' does not depend on any axioms
+'TurmiteLean.Parity.C2Recovery.reads' does not depend on any axioms
+'TurmiteLean.Parity.C2Recovery.readBound' does not depend on any axioms
+'TurmiteLean.Parity.C2SearchAttempt' does not depend on any axioms
+'TurmiteLean.Parity.C2SearchAttempt.mk' does not depend on any axioms
+'TurmiteLean.Parity.C2SearchAttempt.fuel' does not depend on any axioms
+'TurmiteLean.Parity.C2SearchAttempt.readout' does not depend on any axioms
+'TurmiteLean.Parity.C2SearchResult' does not depend on any axioms
+'TurmiteLean.Parity.C2SearchResult.exhausted' does not depend on any axioms
+'TurmiteLean.Parity.C2SearchResult.found' does not depend on any axioms
+'TurmiteLean.Parity.C2SearchResult.attempts' does not depend on any axioms
+'TurmiteLean.Parity.C2SearchResult.isFound' does not depend on any axioms
+'TurmiteLean.Parity.C2SearchResult.stopFuel' does not depend on any axioms
+'TurmiteLean.Parity.C2SearchResult.result' does not depend on any axioms
+'TurmiteLean.Parity.C2SearchResult.transcript' does not depend on any axioms
+'TurmiteLean.Parity.C2SearchResult.reads' does not depend on any axioms
+'TurmiteLean.Parity.C2SearchResult.readBound' does not depend on any axioms
+'TurmiteLean.Parity.C2SearchResult.IsFound' does not depend on any axioms
+'TurmiteLean.Parity.c2Recover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2LabelSearch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2LabelSearch.match_1' does not depend on any axioms
+'TurmiteLean.Parity.C2EventualRecovery' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2LabelSurvey' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.C2LabelReadout' does not depend on any axioms
+'TurmiteLean.Parity.C2LabelReadout.isComplete' does not depend on any axioms
+'TurmiteLean.Parity.C2LabelReadout.labels' does not depend on any axioms
+'TurmiteLean.Parity.C2LabelReadout.transcript' does not depend on any axioms
+'TurmiteLean.Parity.C2LabelReadout.reads' does not depend on any axioms
+'TurmiteLean.Parity.C2LabelReadout.readBound' does not depend on any axioms
+'TurmiteLean.Parity.c2Survey' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.observation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.historyParity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.DeterminedByData' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.DeterminedByFiniteObservations' depends on axioms: [propext, Classical.choice, Quot.sound]
+'List.flatten' does not depend on any axioms
+'List.flatMap' does not depend on any axioms
+'List.range' does not depend on any axioms
+'List.sum' does not depend on any axioms
+'List.map' does not depend on any axioms
+'List.append' does not depend on any axioms
+'instDecidableEqBool' does not depend on any axioms
+'TurmiteLean.Parity.C2LabelReadout.isComplete_iff' does not depend on any axioms
+'TurmiteLean.Parity.selectSingleton_eq_some_iff' does not depend on any axioms
+'TurmiteLean.Parity.selectSingleton_eq_none_iff' depends on axioms: [propext, Quot.sound]
+'TurmiteLean.Parity.c2Recover_answer_eq_some_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Recover_answer_none_cases' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Recover_transcript' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Recover_reads' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Recover_det' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Recover_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Recover_sound_compatible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2Recover_persist' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.determinedByData_c2Recover_eventually' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2LabelSearch_closed_form' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2LabelSearch_found_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2LabelSearch_exhausted_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2LabelSearch_found_of_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2LabelSearch_found_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2LabelSearch_found_least' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2LabelSearch_attempts_provenance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2LabelSearch_attempts_fuel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2LabelSearch_attempts_length_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2LabelSearch_transcript_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.mem_c2LabelSearch_transcript' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2LabelSearch_transcript_lawful' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2LabelSearch_transcript_agrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2LabelSearch_transcript_length_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2LabelSearch_reads_length_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2LabelSearch_det' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2LabelSearch_det_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2LabelSearch_eventually_found' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2LabelSearch_found_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2LabelSearch_found_stable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2LabelSearch_found_labels_ne_nil' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2LabelSearch_found_labels_cases' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.determinedByData_c2LabelSearch_eventually' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TurmiteLean.Parity.determinedByData_c2LabelSearch_selection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.c2EventualRecovery_imp_determinedByData' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.determinedByData_iff_c2EventualRecovery' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Parity.determinedByFiniteObservations_iff_c2EventualRecovery' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+c2Recover : (R : StoredArcState) →
+  ({ c // ¬R.Material c } → Rotor) → ({ u // ¬R.erase.NDom u } → Bool) → LatticeHalfEdge → Nat → C2Recovery
+c2LabelSearch : (R : StoredArcState) →
+  ({ c // ¬R.Material c } → Rotor) → ({ u // ¬R.erase.NDom u } → Bool) → LatticeHalfEdge → Nat → C2SearchResult
+C2LabelReadout.selectSingleton : C2LabelReadout → Option Parity
+C2Recovery.mk : C2LabelReadout → C2Recovery
+C2Recovery.answer : C2Recovery → Option Parity
+C2Recovery.transcript : C2Recovery → List Query
+C2Recovery.reads : C2Recovery → List (Nat × C2Read)
+C2Recovery.readBound : C2Recovery → Nat
+C2SearchAttempt.mk : Nat → C2LabelReadout → C2SearchAttempt
+C2SearchResult.exhausted : List C2SearchAttempt → C2SearchResult
+C2SearchResult.found : List C2SearchAttempt → Nat → C2LabelReadout → C2SearchResult
+C2SearchResult.attempts : C2SearchResult → List C2SearchAttempt
+C2SearchResult.isFound : C2SearchResult → Bool
+C2SearchResult.IsFound : C2SearchResult → Prop
+C2SearchResult.stopFuel : C2SearchResult → Option Nat
+C2SearchResult.result : C2SearchResult → Option C2LabelReadout
+C2SearchResult.transcript : C2SearchResult → List Query
+C2SearchResult.reads : C2SearchResult → List (Nat × Nat × C2Read)
+C2SearchResult.readBound : C2SearchResult → Nat
+C2EventualRecovery : Prop
+def TurmiteLean.Parity.C2LabelReadout.selectSingleton : C2LabelReadout → Option Parity :=
+fun x =>
+  match x with
+  | C2LabelReadout.incomplete p => none
+  | C2LabelReadout.complete p cs [] => none
+  | C2LabelReadout.complete p cs [v] => some v
+  | C2LabelReadout.complete p cs (head :: head_1 :: tail) => none
+def TurmiteLean.Parity.c2LabelSearch : (R : StoredArcState) →
+  ({ c // ¬R.Material c } → Rotor) → ({ u // ¬R.erase.NDom u } → Bool) → LatticeHalfEdge → Nat → C2SearchResult :=
+fun R o ov e x => Nat.brecOn x (c2LabelSearch._f R o ov e)
+exit=0
