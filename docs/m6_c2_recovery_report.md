@@ -352,3 +352,103 @@ Fable 5.1 session. Citation check (scratch `citation_check.py`, adapted from the
 span of this report outside code is classified against the new evidence's printed statements and kernel audit, the
 five new modules' and the reviewed modules' sources, the prior evidence, the root statements, the tracked paths, the
 evidence outputs, and a short list of command words; any span not resolved is reported. Result: every one of the 383 backticked spans resolved, none unresolved (`citation_final.txt`, in this agent's scratch).
+
+## Correction 1 (2026-11-10, appended by the m6-actual-return-collisions milestone): the threshold clause of §D
+
+This section and Correction 2 below were appended by the follow-up milestone (branch
+`lean/m6-actual-return-collisions-2026-11-10`; its commission is recorded in
+`docs/m6_actual_return_collisions_instruction_verbatim.md`). Every byte above this section is unchanged, and the
+evidence archive `docs/m6_c2_recovery_evidence/` is untouched.
+
+**What was claimed.** The bullet of §D at lines 234–237 reads:
+
+```
+* "with N_S computed from the permitted data, or, if supplied, named as an extra input" — not provided: N_S is an
+  existential witness. The bounded search gives a data-driven observable stop for COMPLETENESS of the label set
+  (`c2LabelSearch_eventually_found`), but its limit is an input, and a value results only when the completed set is a
+  singleton (the remaining interpretation obligation);
+```
+
+It conflates two different numbers, a sufficient search limit whose existence is proved and the stopping fuel that the
+search returns, and so understates what the reviewed theorems give. Five things are separated below; the printed
+statements are those at lines 11274, 11079, 11293 and 11361 of `docs/m6_c2_recovery_evidence/theorem_statements.txt`.
+
+1. **The existential sufficient search limit, inside the termination proof.** `c2LabelSearch_eventually_found` assumes
+   `RealisesArcs R blank i`, `RotorOracleCorrect blank blank_blockAligned i R o` and
+   `VisOracleCorrect blank blank_blockAligned i R.erase ov` (authenticity at a blank return i; no oddness) and
+   concludes `∃ L atts f r, ∀ limit, L ≤ limit → c2LabelSearch R o ov e limit = .found atts f r`. Its L is a
+   sufficient search LIMIT whose existence is asserted; in the proof it is the witness of the reviewed
+   `c2LabelSurvey_eventually`. L is not an argument of `c2LabelSearch`, not a component of the returned result and not
+   the returned stopping fuel (the result found at limit L has f ≤ L, by `c2LabelSearch_found_le`); the theorem asserts
+   only that such an L exists, and no definition computes it.
+2. **The stopping fuel actually returned.** In `.found atts f r` the fuel f is produced by the search.
+   `c2LabelSearch_found_least`, from the equation `c2LabelSearch R o ov e limit = .found atts f r` alone (no
+   authenticity hypothesis), gives `∀ k, k < f → (c2LabelSurvey R o ov e k).isComplete = false`, and the trial at f is
+   complete (`c2LabelSearch_found_complete`): f is the least completed trial fuel, decided from captured readouts by the
+   Boolean completion test, the definition's only stopping test.
+3. **Certified stability of the captured readout.** `c2LabelSearch_found_stable`, again from that equation alone,
+   gives `∀ fuel', f ≤ fuel' → c2LabelSurvey R o ov e fuel' = r`: every trial fuel at least f yields the same reviewed
+   readout r.
+4. **Under `DeterminedByData`, the returned fuel is a recovery threshold.** `determinedByData_c2LabelSearch_selection`
+   (hypotheses `DeterminedByData`, `i % 2 = 1` and the three authenticity hypotheses) gives `∃ L atts f` such that every
+   limit at least L returns `.found atts f (c2LabelSurvey R o ov e f)`, the selector applied to that captured readout is
+   `some (historyParity blank blank_blockAligned i e)`, and
+   `∀ fuel', f ≤ fuel' → (c2Recover R o ov e fuel').answer = some (historyParity blank blank_blockAligned i e)`. So the
+   f returned by the search is itself a threshold N_S for that input: the concrete rule returns the actual label at
+   every fuel ≥ f. It is produced by the search from the permitted inputs R, o, ov, e and a search limit; it is not
+   supplied, and it is not merely an adequacy witness. What remains an input is the search limit `limit`: the theorem's
+   `∃ L` says that every limit ≥ L returns this one result, not what L is (a smaller limit returns `.exhausted` or the
+   same result, a one-line consequence of `c2LabelSearch_found_mono`).
+5. **Executable representation and elementary-step accounting stay separate.** `c2LabelSearch` is a noncomputable
+   definition of the mathematical model (structural recursion on the limit, through the reviewed `c2LabelSurvey`); no
+   total program is extracted; no search over unbounded limits is defined as a function, the termination content at
+   authentic inputs being the "every limit ≥ L" of item 1; and no elementary-step bound is stated (trial fuel, search
+   limit, attempt count and elementary execution time remain four different quantities). U1 remains open.
+
+**What is withdrawn and what stands.** Withdrawn: "not provided: N_S is an existential witness", which took the
+existential limit of item 1 for the only threshold. Under `DeterminedByData` the stopping fuel returned by the search is
+a recovery threshold N_S for its input (item 4), computed by the search in the mathematical model from the permitted
+data together with the named extra input `limit`; what is not provided is a computed sufficient limit (item 1), and
+hence no total procedure that returns N_S from the permitted data alone. Stands: the stop is data-driven and
+observable; the limit is an input; the selector returns a value only for a completed singleton. The words "the
+remaining interpretation obligation" are made precise: whether every authentic odd input completes as a singleton is
+exactly `C2EventualRecovery`, equivalent to `DeterminedByData` (§C), an open mathematical question rather than an
+interpretation obligation. Not claimed: that `DeterminedByData` holds (item 4 is conditional on it); that the
+authenticity hypotheses of items 1 and 4 can be tested by any procedure; an extracted total program; an
+elementary-step bound.
+
+## Correction 2 (2026-11-10, appended by the m6-actual-return-collisions milestone): the one-Bash-call-per-message claim
+
+**What was claimed.** The anchoring sentence of the Provenance paragraph (lines 29–30) states that "every assistant
+message of this agent that carried a Bash call carried exactly one"; this agent's hand-back repeated it ("one Bash call
+per message, about 174 calls by my own count").
+
+**What the original transcript shows.** The orchestrating session supplied a byte copy of this agent's original
+transcript (4,541,807 bytes, sha256 1be615d3f8cf387900c46b39633bd2f1ca90aa221fbb21ce63f796645378a546). The agent of the
+m6-actual-return-collisions milestone counted it with its own script, run as `python3 -I`: records of type `assistant`
+grouped by `message.id`, their `tool_use` blocks named `Bash`, and the commands as submitted, from each record's
+top-level `wireToolInputs`. Result: 178 assistant messages carried a Bash call, 177 of them exactly one and ONE of them
+two; 179 Bash calls in all. The exception is message `msg_011Cgt9biPKfxYqzs5qUTTez` (2026-11-09, 22:33 GMT), the message
+that appended the correction to `docs/m6_c2_labels_report.md`. Its two calls, both beginning with
+`cd /Users/liamwelsh/Claude/turmite-lean &&`, were (1) the authorised append itself, `cat` of the scratch file
+`item1_correction.md` with `>>` onto `/Users/liamwelsh/Claude/turmite-lean/docs/m6_c2_labels_report.md`, then
+`date -u`, a repository WRITE, result stamped 22:33:09.959Z; and (2) the read-only verification of that append (`wc`,
+`head -c 33875` piped into `cmp` against the baseline copy, `tail -c +33876` piped into `cmp` against the scratch text,
+`shasum -a 256`) together with one line appended to the agent's scratch clock, result stamped 22:33:10.051Z (422 lines,
+38,561 bytes, "prefix 33875 identical", "appended tail identical to scratch text"). The orchestrating session's own
+audit of the same transcript reports the same counts and the same message.
+
+**The disclosure.** The orchestrating session found the exception in its review and disclosed it to the author; by its
+own account its relay described the exception as "two read-only calls". That description was inaccurate for the first
+call, which was the append, a repository write. Until this append the exception was recorded only in the orchestrating
+session's memory and in its relay to the author: the repository report had not been corrected, and no repository file
+named the message.
+
+**What is withdrawn, and what is not affected.** The universal claim of lines 29–30 is withdrawn and replaced by the
+counts above. Not affected: the append-only property of `docs/m6_c2_labels_report.md`, verified by the second call of
+the same message, by this agent's later tracked-file check (its scratch clock, 23:20:18 GMT), by the orchestrating
+session's review (by its own account) and again by the agent of this milestone (the first 33,875 bytes are
+`cmp`-identical to the blob at 63e34609391e129c77eb4771a738d34eb7be4691); and no Lean source, statement, evidence file
+or verification result. The other clauses of the same sentence (the leading `cd`, `git -C`, the top-level check before
+`git add` and `git commit`, `python3 -I`) are not contradicted by the transcript's wire commands; that check is
+reported in §7 of `docs/m6_actual_return_collisions_report.md`.
