@@ -1,0 +1,132 @@
+negative control s26_mod4: printed [S26] with `c = 0` replaced by `c % 4 = 0` (natural counts)
+mutated block of corner_avoidance (scratch copy copy_s26_mod4.txt):
+TurmiteLean.Parity.corner_avoidance : ∀ (i j : Nat),
+  i < j →
+    TurmiteLean.Parity.visitedIter i TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited =
+        TurmiteLean.Parity.visitedIter j TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited →
+      (∀ (x : TurmiteLean.Cell),
+          TurmiteLean.Parity.rotorOf (TurmiteLean.Parity.lapIter j TurmiteLean.Parity.blank x) =
+            TurmiteLean.Parity.rotorOf (TurmiteLean.Parity.lapIter i TurmiteLean.Parity.blank x)) →
+        ∀ (c : TurmiteLean.Cell),
+          TurmiteLean.Parity.IsCornerCell
+              (TurmiteLean.Parity.visitedIter i TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited) c →
+            TurmiteLean.Parity.lapIter i TurmiteLean.Parity.blank c =
+                TurmiteLean.Parity.lapIter j TurmiteLean.Parity.blank c ∧
+              TurmiteLean.Parity.departureCount TurmiteLean.Parity.blank
+                    (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank ⋯ i)
+                    (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank ⋯ j -
+                      TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank ⋯ i)
+                    c =
+                  0 ∧
+                ∀ (n : Nat),
+                  TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank ⋯ i ≤ n →
+                    n < TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank ⋯ j →
+                      (TurmiteLean.Parity.W TurmiteLean.Parity.blank n).cell ≠ c
+--- became ---
+TurmiteLean.Parity.corner_avoidance : ∀ (i j : Nat), i < j → TurmiteLean.Parity.visitedIter i TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited = TurmiteLean.Parity.visitedIter j TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited → (∀ (x : TurmiteLean.Cell), TurmiteLean.Parity.rotorOf (TurmiteLean.Parity.lapIter j TurmiteLean.Parity.blank x) = TurmiteLean.Parity.rotorOf (TurmiteLean.Parity.lapIter i TurmiteLean.Parity.blank x)) → ∀ (c : TurmiteLean.Cell), TurmiteLean.Parity.IsCornerCell (TurmiteLean.Parity.visitedIter i TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited) c → TurmiteLean.Parity.lapIter i TurmiteLean.Parity.blank c = TurmiteLean.Parity.lapIter j TurmiteLean.Parity.blank c ∧ TurmiteLean.Parity.departureCount TurmiteLean.Parity.blank (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank ⋯ i) (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank ⋯ j - TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank ⋯ i) c % 4 = 0 ∧ ∀ (n : Nat), TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank ⋯ i ≤ n → n < TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank ⋯ j → (TurmiteLean.Parity.W TurmiteLean.Parity.blank n).cell ≠ c
+checker exit status: 1 (expected 1)
+targeted FAIL lines found: ['FAIL  (a) [S26] corner_avoidance', 'FAIL  (e) printed [S26] and [S27] carry', 'FAIL  (g) none of printed [S12], [S19], [S24]-[S27] contains `% 4`'] (expected ['FAIL  (a) [S26] corner_avoidance', 'FAIL  (e) printed [S26] and [S27] carry', 'FAIL  (g) none of printed [S12], [S19], [S24]-[S27] contains `% 4`'])
+evidence files and module sources of the root unchanged (sha256 of the listing before/after): True (e3266e1e40d6c7ea)
+VERDICT: PASS (the checker rejects the mutation)
+--- checker output ---
+PASS  brief_statements.txt holds [D1], [S1]-[S28] and names the brief sha256
+PASS  brief_statements.txt equals a fresh extraction from the brief (present in scratch, sha256 checked)
+PASS  every new declaration is printed (29 declarations)
+PASS  (i) the conformance source imports exactly TurmiteLean.Parity.All
+PASS  (i) every open line is `open TurmiteLean TurmiteLean.Parity in` (56 lines)
+PASS  (i) twenty-eight #check lines and twenty-eight examples closed by the bare theorem names, in the order [S1]-[S28]
+PASS  (i) the twenty-eight #check texts are the extracted blocks of section 9, byte for byte
+PASS  (i) the twenty-eight example statements are the blocks without the outer parentheses and ` : Prop`
+PASS  (i) the conformance output carries no error and no warning
+PASS  (i) the conformance output has exactly twenty-eight printed types, each ending in `: Prop` (28)
+PASS  (i) the Lean-level negative controls: 7 examples, output exactly seven errors, each `Type mismatch`, no warning (7)
+PASS  (a) [S1] isCornerCell_iff: printed statement = printed type of its #check in layer (i)
+PASS  (a) [S2] adjacent_sides_iff_pairs: printed statement = printed type of its #check in layer (i)
+PASS  (a) [S3] isCornerCell_iff_pairs: printed statement = printed type of its #check in layer (i)
+PASS  (a) [S4] isCornerCell_of_absent_pair: printed statement = printed type of its #check in layer (i)
+PASS  (a) [S5] corner_forced_table: printed statement = printed type of its #check in layer (i)
+PASS  (a) [S6] corner_forced_unique: printed statement = printed type of its #check in layer (i)
+PASS  (a) [S7] visit_avoids_absent_side: printed statement = printed type of its #check in layer (i)
+PASS  (a) [S8] corner_visit_forced_table: printed statement = printed type of its #check in layer (i)
+PASS  (a) [S9] corner_visit_reads_agree: printed statement = printed type of its #check in layer (i)
+PASS  (a) [S10] corner_visit_count: printed statement = printed type of its #check in layer (i)
+PASS  (a) [S11] corner_cell_visits: printed statement = printed type of its #check in layer (i)
+PASS  (a) [S12] departureCount_add: printed statement = printed type of its #check in layer (i)
+PASS  (a) [S13] blank_return_closedPose: printed statement = printed type of its #check in layer (i)
+PASS  (a) [S14] visitedIter_blank_iff_walkFootprint: printed statement = printed type of its #check in layer (i)
+PASS  (a) [S15] no_corner_at_zero_return: printed statement = printed type of its #check in layer (i)
+PASS  (a) [S16] blank_corner_footprint: printed statement = printed type of its #check in layer (i)
+PASS  (a) [S17] blank_start_symbol: printed statement = printed type of its #check in layer (i)
+PASS  (a) [S18] blank_return_symbol_eq_increment: printed statement = printed type of its #check in layer (i)
+PASS  (a) [S19] blank_corner_departureCount: printed statement = printed type of its #check in layer (i)
+PASS  (a) [S20] blank_corner_symbol: printed statement = printed type of its #check in layer (i)
+PASS  (a) [S21] corner_symbol_table: printed statement = printed type of its #check in layer (i)
+PASS  (a) [S22] blank_corner_symbol_of_rotor: printed statement = printed type of its #check in layer (i)
+PASS  (a) [S23] blank_corner_parity_of_rotor: printed statement = printed type of its #check in layer (i)
+PASS  (a) [S24] blank_return_count_decomposition: printed statement = printed type of its #check in layer (i)
+PASS  (a) [S25] corner_prefix_counts_agree: printed statement = printed type of its #check in layer (i)
+FAIL  (a) [S26] corner_avoidance: printed statement = printed type of its #check in layer (i)
+PASS  (a) [S27] corner_avoidance_of_blankReturnDataEq: printed statement = printed type of its #check in layer (i)
+PASS  (a) [S28] origin_not_corner_of_common_visited: printed statement = printed type of its #check in layer (i)
+PASS  (a) every theorem of the modules is stated with exactly the section-9 text (whitespace-normalised; mismatches [])
+PASS  (b) [D1] source in CornerCells.lean = the section-9 text (whitespace-normalised)
+PASS  (b) [D1] source contains `s ≠ t ∧ s ≠ t.opposite` (adjacent: distinct and not opposite)
+PASS  (b) [D1] is printed with type (Cell → Bool) → Cell → Prop
+PASS  (b) printed [S2]: distinct and not opposite ↔ exactly the eight ordered pairs, in order
+PASS  (b) printed [S3]: D c = true ∧ exactly the four disjuncts north/east, east/south, south/west, west/north
+PASS  (b) printed [S5]: on the arrival class, four components with the pairs north/east, east/south, south/west, west/north and the eight forced (heading, rotor) values (odd | even): (east, right | north, left), (east, left | south, right), (west, right | south, left), (west, left | north, right)
+PASS  (b) printed [S8]: at a visit n ∈ [a, b) to the prescribed c, four components with the four pairs absent from the footprint and the same eight forced values at oddColour c
+PASS  (b) no `rotate`, `rotation`, `reflect` or `symmetry` identifier outside comments in the new modules (0)
+PASS  (c) printed S7, S8, S9, S10, S11, S16, S19, S20, S22, S23, S25, S26, S27 bind the cell universally, `∀ (c : Cell)` (offenders [])
+PASS  (c) none of the twenty-eight printed statements contains `∃ c` or `∃ x` (offenders [])
+PASS  (c) the module sources name none of extremal_single_visit, extremal_cell_visits, exists_topRight, exists_lexMax outside comments (0)
+PASS  (d) printed [S14] is ∀ (k : Nat) (x : Cell), visitedIter k blank emptyVisited x = true ↔ x ∈ walkFootprint blank 0 (returnTime blank ⋯ k)
+PASS  (d) the proof of [S14] uses the exact visited-set theorem W_visited_iff (with W_returnTime_visited, mem_walkFootprint)
+PASS  (d) the proof of [S16] takes membership and absence from [S14] (visitedIter_blank_iff_walkFootprint) and from no other source
+PASS  (d) the proof of [S19] takes membership and absence from [S16] (blank_corner_footprint) and from no other source
+PASS  (d) printed statements and kernel records of W_visited_iff, walkFootprint, mem_walkFootprint, departureCount identical to the prior evidence (changed or missing: [])
+PASS  (e) printed [S7] and [S8] carry `a ≤ n → n < b`; printed [S9] carries `a ≤ n → n < b` and `a ≤ m → m < b`
+FAIL  (e) printed [S26] and [S27] carry `returnTime blank ⋯ i ≤ n → n < returnTime blank ⋯ j` and the count `departureCount blank (returnTime blank ⋯ i) (returnTime blank ⋯ j - returnTime blank ⋯ i) c = 0`
+PASS  (e) printed [S28] is present: under V_i = V_j and equal rotors, ¬IsCornerCell (visitedIter i blank emptyVisited) (0, 0)
+PASS  (e) the proof of [S7] uses pred_mem_walkFootprint_start (the predecessor of the closing arrival), pred_mem_walkFootprint_later and succ_mem_walkFootprint
+PASS  (f) printed [S17] is ∀ (x : Cell), (W blank 0).symbols x = 0
+PASS  (f) printed [S18] is ∀ (k : Nat) (x : Cell), lapIter k blank x = increment (departureCount blank 0 (returnTime blank ⋯ k) x)
+PASS  (f) the proof of [S18] uses blank_start_symbol and W_symbols_interval
+PASS  (g) printed [S12] is an exact equality of departureCount terms with `+`, without increment or `% 4`
+PASS  (g) printed [S24] concludes departureCount … T_j = departureCount … T_i + departureCount blank T_i (T_j - T_i) c, without increment or `% 4`
+PASS  (g) printed [S25] concludes an equality of two departureCount terms
+PASS  (g) the proof of [S26] uses blank_return_count_decomposition and corner_prefix_counts_agree
+FAIL  (g) none of printed [S12], [S19], [S24]-[S27] contains `% 4` (offenders ['S26'])
+PASS  (h) no new printed statement and no non-comment source line of the new modules contains `% 2` (offenders [])
+PASS  (h) none of the twenty-eight printed statements contains stageRecord, StoredArcState, RealisesArcs, RotorOracleCorrect or VisOracleCorrect (offenders [])
+PASS  (h) BlankReturnDataEq occurs in printed [S27] only (['corner_avoidance_of_blankReturnDataEq'])
+PASS  (h) printed [S25] has exactly the hypotheses V_i = V_j and the rotor equality (no i < j, no oddness, no record)
+PASS  (h) printed [S26] has exactly the hypotheses i < j, V_i = V_j and the rotor equality
+PASS  (h) printed [S28] has exactly the hypotheses i < j, V_i = V_j and the rotor equality
+PASS  (h) printed [S27] has exactly the hypotheses i < j and BlankReturnDataEq i j
+PASS  (i) no new printed statement mentions OddBlankReturnDataInjective, DeterminedByData, DeterminedByFiniteObservations, C2EventualRecovery or historyParity (offenders [])
+PASS  (i) no new printed statement concludes `i = j`, `False` or `¬BlankReturnDataEq` (offenders [])
+PASS  (j) the 22 reviewed names keep their printed statements and kernel records (changed or missing: [])
+PASS  (j) the 274 .lean files tracked at the baseline under TurmiteLean/ and scripts/parity/, compared with git show 156d65b6:<path>: exactly TurmiteLean/Parity/All.lean and scripts/parity/TheoremStatements.lean differ
+PASS  (k) the new modules declare no def other than [D1] and no instance ([('CornerCells', 'IsCornerCell')])
+PASS  (k) no new module mentions Decidable or instance
+PASS  (l) the 16 scope sentences are present in the module headers (missing: [])
+PASS  (l) the 16 scope sentences are present in the report (missing: [])
+     CornerCells: imports ['import TurmiteLean.Lattice']; declarations 5 (def 1, theorem 4)
+PASS  (m) CornerCells: imports and declaration counts as recorded
+PASS  (m) CornerCells: no #eval, #reduce, example or placeholder (docstrings included)
+     CornerVisits: imports ['import TurmiteLean.Parity.NonRepetition']; declarations 8 (def 0, theorem 8)
+PASS  (m) CornerVisits: imports and declaration counts as recorded
+PASS  (m) CornerVisits: no #eval, #reduce, example or placeholder (docstrings included)
+     BlankReturnCorners: imports ['import TurmiteLean.Parity.CornerCells', 'import TurmiteLean.Parity.CornerVisits', 'import TurmiteLean.Parity.History']; declarations 11 (def 0, theorem 11)
+PASS  (m) BlankReturnCorners: imports and declaration counts as recorded
+PASS  (m) BlankReturnCorners: no #eval, #reduce, example or placeholder (docstrings included)
+     CornerAvoidance: imports ['import TurmiteLean.Parity.BlankReturnCorners', 'import TurmiteLean.Parity.BoundedReturns', 'import TurmiteLean.Parity.ReturnDataBridge']; declarations 5 (def 0, theorem 5)
+PASS  (m) CornerAvoidance: imports and declaration counts as recorded
+PASS  (m) CornerAvoidance: no #eval, #reduce, example or placeholder (docstrings included)
+PASS  (m) `decide` occurs only in the proofs of the closed finite facts over Side, Rotor, Bool and Symbol (['adjacent_sides_iff_pairs', 'blank_corner_symbol', 'blank_return_symbol_eq_increment', 'corner_forced_table', 'corner_forced_unique', 'corner_prefix_counts_agree', 'corner_symbol_table', 'isCornerCell_iff_pairs'])
+PASS  (m) the permitted-data-bridge report keeps its 24,500-byte prefix (sha256 1fbdb2fe…2406) and only grew
+PASS  (m) that prefix is byte-identical to git show 156d65b6:docs/m6_permitted_data_bridge_report.md (24,500 bytes)
+PASS  (m) the verbatim record ends with the 117-line commission (sha256 77766fc5…fc20)
+passed: 92; failed: 3
+SOME CORRESPONDENCE CHECK FAILED

@@ -318,3 +318,27 @@ existing file changed.
 Written by a Claude Opus 5.5 subagent at max effort under a brief from, and reviewed by, the orchestrating Claude Fable
 5.2 session. Citation check (scratch `citation_check.py`, `python3 -I`): every backticked span outside fenced code
 resolves, and the 40 citations of the form name (File.lean:N) point at the declaring lines: PASS.
+
+## Clarification (2026-11-11, appended by the m6-corner-avoidance milestone): the draft chronology of §0
+
+This section was appended by the follow-up milestone (branch `lean/m6-corner-avoidance-2026-11-11`; its commission is
+recorded in `docs/m6_corner_avoidance_instruction_verbatim.md`); every byte above it is unchanged.
+
+What was written (§0, lines 51–52): "Lean run by THIS agent before its own append (18:51:36): only `lean --version` at
+its preflight (18:40:11) — no `#check` probe and no Lean file. Its first Lean file is the generated combined draft,
+compiled at 18:59:45 (round r01)."
+
+The transcript of this report's agent (byte copy, sha256 31495b15…d6af, read with the follow-up milestone's
+`transcript_item1.py`; Bash calls numbered from #0; GMT as submitted) shows, in order: #55 (18:51:26.590) the correction
+append and #56 (18:51:35.862; `date -u` 18:51:36) its prefix check; #60, #61, #62 (18:58:09.878, 18:58:52.316,
+18:59:04.463) the hand-written proof templates `templates/ReturnData{Bridge,Injectivity,Recovery}.lean.tmpl` (docstrings
+and proofs by hand, `@@…@@` placeholders for the statements); #63 (18:59:30.394) wrote and ran `gen_modules.py`, which
+inserted the statement texts extracted from the brief and wrote the generated combined draft `combined_r01.lean` (with a
+deliberately failing `decide` example); #64 (18:59:43.674; `date -u` 18:59:45, 18:59:49) the first compilation, `lake
+env lean` inside the repository: exit 1, exactly the deliberate `decide` error (round r01). 18:40:11 is the preflight's
+`date -u` line (#10). All agree with the orchestrating session's review.
+
+Clarified reading, narrowly: the first Lean text of the commissioned modules written by that agent was the hand-written
+proof templates, not the generated combined draft; the combined draft is the first Lean file that was compiled; both
+followed the correction append. §Verification's compile-rounds paragraph (line 237) already names the templates and the
+generator. Everything else in that §0 and in the report stands.

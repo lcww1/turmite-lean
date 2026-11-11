@@ -1,0 +1,59 @@
+import TurmiteLean.Parity.All
+
+-- negative control 1: [S10] without `neighbour c t ∉ walkFootprint σ₀ a b →` (one absent neighbour is not a corner); must NOT be corner_visit_count
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (σ₀ : SymbolField) (a b : Nat), (W σ₀ a).cell = (W σ₀ b).cell → (W σ₀ a).heading = (W σ₀ b).heading →
+    ∀ (c : Cell) (s t : Side), s ≠ t → s ≠ t.opposite → c ∈ walkFootprint σ₀ a b →
+    neighbour c s ∉ walkFootprint σ₀ a b → 
+      departureCount σ₀ a (b - a) c = 1 ∨ departureCount σ₀ a (b - a) c = 2 := corner_visit_count
+
+-- negative control 2: [S9] without `s ≠ t.opposite →` (opposite sides are not a corner); must NOT be corner_visit_reads_agree
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (σ₀ : SymbolField) (a b : Nat), (W σ₀ a).cell = (W σ₀ b).cell → (W σ₀ a).heading = (W σ₀ b).heading →
+    ∀ (c : Cell) (s t : Side), s ≠ t → 
+    neighbour c s ∉ walkFootprint σ₀ a b → neighbour c t ∉ walkFootprint σ₀ a b →
+    ∀ (n m : Nat), a ≤ n → n < b → (W σ₀ n).cell = c → a ≤ m → m < b → (W σ₀ m).cell = c →
+      (W σ₀ n).heading = (W σ₀ m).heading ∧
+      rotorOf ((W σ₀ n).symbols c) = rotorOf ((W σ₀ m).symbols c) := corner_visit_reads_agree
+
+-- negative control 3: [S3] without the west/north disjunct (all four pairs); must NOT be isCornerCell_iff_pairs
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (D : Cell → Bool) (c : Cell), IsCornerCell D c ↔
+    (D c = true ∧
+      ((D (neighbour c Side.north) = false ∧ D (neighbour c Side.east) = false) ∨
+       (D (neighbour c Side.east) = false ∧ D (neighbour c Side.south) = false) ∨
+       (D (neighbour c Side.south) = false ∧ D (neighbour c Side.west) = false))) := isCornerCell_iff_pairs
+
+-- negative control 4: [S19] with its conclusion replaced by `departureCount … c = 1`; must NOT be blank_corner_departureCount
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (k : Nat) (c : Cell), IsCornerCell (visitedIter k blank emptyVisited) c →
+    departureCount blank 0 (returnTime blank blank_blockAligned.finiteRotorSupport k) c = 1 := blank_corner_departureCount
+
+-- negative control 5: [S26] with `n < returnTime … j` replaced by `n ≤ returnTime … j` (the closing arrival is excluded); must NOT be corner_avoidance
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (i j : Nat), i < j → visitedIter i blank emptyVisited = visitedIter j blank emptyVisited →
+    (∀ x, rotorOf (lapIter j blank x) = rotorOf (lapIter i blank x)) →
+    ∀ c : Cell, IsCornerCell (visitedIter i blank emptyVisited) c →
+      lapIter i blank c = lapIter j blank c ∧
+      departureCount blank (returnTime blank blank_blockAligned.finiteRotorSupport i)
+        (returnTime blank blank_blockAligned.finiteRotorSupport j -
+          returnTime blank blank_blockAligned.finiteRotorSupport i) c = 0 ∧
+      ∀ n, returnTime blank blank_blockAligned.finiteRotorSupport i ≤ n →
+        n ≤ returnTime blank blank_blockAligned.finiteRotorSupport j → (W blank n).cell ≠ c := corner_avoidance
+
+-- negative control 6: [S26] without the visited-set hypothesis; must NOT be corner_avoidance
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (i j : Nat), i < j → 
+    (∀ x, rotorOf (lapIter j blank x) = rotorOf (lapIter i blank x)) →
+    ∀ c : Cell, IsCornerCell (visitedIter i blank emptyVisited) c →
+      lapIter i blank c = lapIter j blank c ∧
+      departureCount blank (returnTime blank blank_blockAligned.finiteRotorSupport i)
+        (returnTime blank blank_blockAligned.finiteRotorSupport j -
+          returnTime blank blank_blockAligned.finiteRotorSupport i) c = 0 ∧
+      ∀ n, returnTime blank blank_blockAligned.finiteRotorSupport i ≤ n →
+        n < returnTime blank blank_blockAligned.finiteRotorSupport j → (W blank n).cell ≠ c := corner_avoidance
+
+-- negative control 7: [S27] with its conclusion replaced by `False` (corner avoidance is not collision exclusion); must NOT be corner_avoidance_of_blankReturnDataEq
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (i j : Nat), i < j → BlankReturnDataEq i j →
+    ∀ c : Cell, IsCornerCell (visitedIter i blank emptyVisited) c → False := corner_avoidance_of_blankReturnDataEq

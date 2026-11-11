@@ -193,3 +193,7 @@ import TurmiteLean.Parity.ReturnSeparation
 import TurmiteLean.Parity.ReturnDataBridge
 import TurmiteLean.Parity.ReturnDataInjectivity
 import TurmiteLean.Parity.ReturnDataRecovery
+import TurmiteLean.Parity.CornerCells
+import TurmiteLean.Parity.CornerVisits
+import TurmiteLean.Parity.BlankReturnCorners
+import TurmiteLean.Parity.CornerAvoidance

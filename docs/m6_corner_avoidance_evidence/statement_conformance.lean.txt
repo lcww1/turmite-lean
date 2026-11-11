@@ -1,0 +1,387 @@
+import TurmiteLean.Parity.All
+
+-- [S1] isCornerCell_iff: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (D : Cell → Bool) (c : Cell), IsCornerCell D c ↔
+    (D c = true ∧ ∃ s t : Side, s ≠ t ∧ s ≠ t.opposite ∧
+      D (neighbour c s) = false ∧ D (neighbour c t) = false) : Prop)
+-- [S1]: the theorem isCornerCell_iff has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (D : Cell → Bool) (c : Cell), IsCornerCell D c ↔
+    (D c = true ∧ ∃ s t : Side, s ≠ t ∧ s ≠ t.opposite ∧
+      D (neighbour c s) = false ∧ D (neighbour c t) = false) := isCornerCell_iff
+
+-- [S2] adjacent_sides_iff_pairs: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (s t : Side), (s ≠ t ∧ s ≠ t.opposite) ↔
+    ((s = Side.north ∧ t = Side.east) ∨ (s = Side.east ∧ t = Side.north) ∨
+     (s = Side.east ∧ t = Side.south) ∨ (s = Side.south ∧ t = Side.east) ∨
+     (s = Side.south ∧ t = Side.west) ∨ (s = Side.west ∧ t = Side.south) ∨
+     (s = Side.west ∧ t = Side.north) ∨ (s = Side.north ∧ t = Side.west)) : Prop)
+-- [S2]: the theorem adjacent_sides_iff_pairs has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (s t : Side), (s ≠ t ∧ s ≠ t.opposite) ↔
+    ((s = Side.north ∧ t = Side.east) ∨ (s = Side.east ∧ t = Side.north) ∨
+     (s = Side.east ∧ t = Side.south) ∨ (s = Side.south ∧ t = Side.east) ∨
+     (s = Side.south ∧ t = Side.west) ∨ (s = Side.west ∧ t = Side.south) ∨
+     (s = Side.west ∧ t = Side.north) ∨ (s = Side.north ∧ t = Side.west)) := adjacent_sides_iff_pairs
+
+-- [S3] isCornerCell_iff_pairs: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (D : Cell → Bool) (c : Cell), IsCornerCell D c ↔
+    (D c = true ∧
+      ((D (neighbour c Side.north) = false ∧ D (neighbour c Side.east) = false) ∨
+       (D (neighbour c Side.east) = false ∧ D (neighbour c Side.south) = false) ∨
+       (D (neighbour c Side.south) = false ∧ D (neighbour c Side.west) = false) ∨
+       (D (neighbour c Side.west) = false ∧ D (neighbour c Side.north) = false))) : Prop)
+-- [S3]: the theorem isCornerCell_iff_pairs has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (D : Cell → Bool) (c : Cell), IsCornerCell D c ↔
+    (D c = true ∧
+      ((D (neighbour c Side.north) = false ∧ D (neighbour c Side.east) = false) ∨
+       (D (neighbour c Side.east) = false ∧ D (neighbour c Side.south) = false) ∨
+       (D (neighbour c Side.south) = false ∧ D (neighbour c Side.west) = false) ∨
+       (D (neighbour c Side.west) = false ∧ D (neighbour c Side.north) = false))) := isCornerCell_iff_pairs
+
+-- [S4] isCornerCell_of_absent_pair: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (D : Cell → Bool) (c : Cell) (s t : Side), D c = true → s ≠ t → s ≠ t.opposite →
+    D (neighbour c s) = false → D (neighbour c t) = false → IsCornerCell D c : Prop)
+-- [S4]: the theorem isCornerCell_of_absent_pair has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (D : Cell → Bool) (c : Cell) (s t : Side), D c = true → s ≠ t → s ≠ t.opposite →
+    D (neighbour c s) = false → D (neighbour c t) = false → IsCornerCell D c := isCornerCell_of_absent_pair
+
+-- [S5] corner_forced_table: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (odd : Bool) (h : Side) (r : Rotor), entryB odd h.opposite = true →
+    (h.opposite ≠ Side.north → h.opposite ≠ Side.east → turn r h ≠ Side.north → turn r h ≠ Side.east →
+      h = (if odd then Side.east else Side.north) ∧ r = (if odd then Rotor.right else Rotor.left)) ∧
+    (h.opposite ≠ Side.east → h.opposite ≠ Side.south → turn r h ≠ Side.east → turn r h ≠ Side.south →
+      h = (if odd then Side.east else Side.south) ∧ r = (if odd then Rotor.left else Rotor.right)) ∧
+    (h.opposite ≠ Side.south → h.opposite ≠ Side.west → turn r h ≠ Side.south → turn r h ≠ Side.west →
+      h = (if odd then Side.west else Side.south) ∧ r = (if odd then Rotor.right else Rotor.left)) ∧
+    (h.opposite ≠ Side.west → h.opposite ≠ Side.north → turn r h ≠ Side.west → turn r h ≠ Side.north →
+      h = (if odd then Side.west else Side.north) ∧ r = (if odd then Rotor.left else Rotor.right)) : Prop)
+-- [S5]: the theorem corner_forced_table has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (odd : Bool) (h : Side) (r : Rotor), entryB odd h.opposite = true →
+    (h.opposite ≠ Side.north → h.opposite ≠ Side.east → turn r h ≠ Side.north → turn r h ≠ Side.east →
+      h = (if odd then Side.east else Side.north) ∧ r = (if odd then Rotor.right else Rotor.left)) ∧
+    (h.opposite ≠ Side.east → h.opposite ≠ Side.south → turn r h ≠ Side.east → turn r h ≠ Side.south →
+      h = (if odd then Side.east else Side.south) ∧ r = (if odd then Rotor.left else Rotor.right)) ∧
+    (h.opposite ≠ Side.south → h.opposite ≠ Side.west → turn r h ≠ Side.south → turn r h ≠ Side.west →
+      h = (if odd then Side.west else Side.south) ∧ r = (if odd then Rotor.right else Rotor.left)) ∧
+    (h.opposite ≠ Side.west → h.opposite ≠ Side.north → turn r h ≠ Side.west → turn r h ≠ Side.north →
+      h = (if odd then Side.west else Side.north) ∧ r = (if odd then Rotor.left else Rotor.right)) := corner_forced_table
+
+-- [S6] corner_forced_unique: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (s t : Side) (odd : Bool) (h h' : Side) (r r' : Rotor), s ≠ t → s ≠ t.opposite →
+    entryB odd h.opposite = true → h.opposite ≠ s → h.opposite ≠ t → turn r h ≠ s → turn r h ≠ t →
+    entryB odd h'.opposite = true → h'.opposite ≠ s → h'.opposite ≠ t → turn r' h' ≠ s → turn r' h' ≠ t →
+    h = h' ∧ r = r' : Prop)
+-- [S6]: the theorem corner_forced_unique has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (s t : Side) (odd : Bool) (h h' : Side) (r r' : Rotor), s ≠ t → s ≠ t.opposite →
+    entryB odd h.opposite = true → h.opposite ≠ s → h.opposite ≠ t → turn r h ≠ s → turn r h ≠ t →
+    entryB odd h'.opposite = true → h'.opposite ≠ s → h'.opposite ≠ t → turn r' h' ≠ s → turn r' h' ≠ t →
+    h = h' ∧ r = r' := corner_forced_unique
+
+-- [S7] visit_avoids_absent_side: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (σ₀ : SymbolField) (a b : Nat), (W σ₀ a).cell = (W σ₀ b).cell → (W σ₀ a).heading = (W σ₀ b).heading →
+    ∀ (c : Cell) (u : Side), neighbour c u ∉ walkFootprint σ₀ a b →
+    ∀ (n : Nat), a ≤ n → n < b → (W σ₀ n).cell = c →
+      (W σ₀ n).heading.opposite ≠ u ∧ turn (rotorOf ((W σ₀ n).symbols c)) (W σ₀ n).heading ≠ u : Prop)
+-- [S7]: the theorem visit_avoids_absent_side has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (σ₀ : SymbolField) (a b : Nat), (W σ₀ a).cell = (W σ₀ b).cell → (W σ₀ a).heading = (W σ₀ b).heading →
+    ∀ (c : Cell) (u : Side), neighbour c u ∉ walkFootprint σ₀ a b →
+    ∀ (n : Nat), a ≤ n → n < b → (W σ₀ n).cell = c →
+      (W σ₀ n).heading.opposite ≠ u ∧ turn (rotorOf ((W σ₀ n).symbols c)) (W σ₀ n).heading ≠ u := visit_avoids_absent_side
+
+-- [S8] corner_visit_forced_table: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (σ₀ : SymbolField) (a b : Nat), (W σ₀ a).cell = (W σ₀ b).cell → (W σ₀ a).heading = (W σ₀ b).heading →
+    ∀ (c : Cell) (n : Nat), a ≤ n → n < b → (W σ₀ n).cell = c →
+    (neighbour c Side.north ∉ walkFootprint σ₀ a b → neighbour c Side.east ∉ walkFootprint σ₀ a b →
+      (W σ₀ n).heading = (if oddColour c then Side.east else Side.north) ∧
+      rotorOf ((W σ₀ n).symbols c) = (if oddColour c then Rotor.right else Rotor.left)) ∧
+    (neighbour c Side.east ∉ walkFootprint σ₀ a b → neighbour c Side.south ∉ walkFootprint σ₀ a b →
+      (W σ₀ n).heading = (if oddColour c then Side.east else Side.south) ∧
+      rotorOf ((W σ₀ n).symbols c) = (if oddColour c then Rotor.left else Rotor.right)) ∧
+    (neighbour c Side.south ∉ walkFootprint σ₀ a b → neighbour c Side.west ∉ walkFootprint σ₀ a b →
+      (W σ₀ n).heading = (if oddColour c then Side.west else Side.south) ∧
+      rotorOf ((W σ₀ n).symbols c) = (if oddColour c then Rotor.right else Rotor.left)) ∧
+    (neighbour c Side.west ∉ walkFootprint σ₀ a b → neighbour c Side.north ∉ walkFootprint σ₀ a b →
+      (W σ₀ n).heading = (if oddColour c then Side.west else Side.north) ∧
+      rotorOf ((W σ₀ n).symbols c) = (if oddColour c then Rotor.left else Rotor.right)) : Prop)
+-- [S8]: the theorem corner_visit_forced_table has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (σ₀ : SymbolField) (a b : Nat), (W σ₀ a).cell = (W σ₀ b).cell → (W σ₀ a).heading = (W σ₀ b).heading →
+    ∀ (c : Cell) (n : Nat), a ≤ n → n < b → (W σ₀ n).cell = c →
+    (neighbour c Side.north ∉ walkFootprint σ₀ a b → neighbour c Side.east ∉ walkFootprint σ₀ a b →
+      (W σ₀ n).heading = (if oddColour c then Side.east else Side.north) ∧
+      rotorOf ((W σ₀ n).symbols c) = (if oddColour c then Rotor.right else Rotor.left)) ∧
+    (neighbour c Side.east ∉ walkFootprint σ₀ a b → neighbour c Side.south ∉ walkFootprint σ₀ a b →
+      (W σ₀ n).heading = (if oddColour c then Side.east else Side.south) ∧
+      rotorOf ((W σ₀ n).symbols c) = (if oddColour c then Rotor.left else Rotor.right)) ∧
+    (neighbour c Side.south ∉ walkFootprint σ₀ a b → neighbour c Side.west ∉ walkFootprint σ₀ a b →
+      (W σ₀ n).heading = (if oddColour c then Side.west else Side.south) ∧
+      rotorOf ((W σ₀ n).symbols c) = (if oddColour c then Rotor.right else Rotor.left)) ∧
+    (neighbour c Side.west ∉ walkFootprint σ₀ a b → neighbour c Side.north ∉ walkFootprint σ₀ a b →
+      (W σ₀ n).heading = (if oddColour c then Side.west else Side.north) ∧
+      rotorOf ((W σ₀ n).symbols c) = (if oddColour c then Rotor.left else Rotor.right)) := corner_visit_forced_table
+
+-- [S9] corner_visit_reads_agree: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (σ₀ : SymbolField) (a b : Nat), (W σ₀ a).cell = (W σ₀ b).cell → (W σ₀ a).heading = (W σ₀ b).heading →
+    ∀ (c : Cell) (s t : Side), s ≠ t → s ≠ t.opposite →
+    neighbour c s ∉ walkFootprint σ₀ a b → neighbour c t ∉ walkFootprint σ₀ a b →
+    ∀ (n m : Nat), a ≤ n → n < b → (W σ₀ n).cell = c → a ≤ m → m < b → (W σ₀ m).cell = c →
+      (W σ₀ n).heading = (W σ₀ m).heading ∧
+      rotorOf ((W σ₀ n).symbols c) = rotorOf ((W σ₀ m).symbols c) : Prop)
+-- [S9]: the theorem corner_visit_reads_agree has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (σ₀ : SymbolField) (a b : Nat), (W σ₀ a).cell = (W σ₀ b).cell → (W σ₀ a).heading = (W σ₀ b).heading →
+    ∀ (c : Cell) (s t : Side), s ≠ t → s ≠ t.opposite →
+    neighbour c s ∉ walkFootprint σ₀ a b → neighbour c t ∉ walkFootprint σ₀ a b →
+    ∀ (n m : Nat), a ≤ n → n < b → (W σ₀ n).cell = c → a ≤ m → m < b → (W σ₀ m).cell = c →
+      (W σ₀ n).heading = (W σ₀ m).heading ∧
+      rotorOf ((W σ₀ n).symbols c) = rotorOf ((W σ₀ m).symbols c) := corner_visit_reads_agree
+
+-- [S10] corner_visit_count: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (σ₀ : SymbolField) (a b : Nat), (W σ₀ a).cell = (W σ₀ b).cell → (W σ₀ a).heading = (W σ₀ b).heading →
+    ∀ (c : Cell) (s t : Side), s ≠ t → s ≠ t.opposite → c ∈ walkFootprint σ₀ a b →
+    neighbour c s ∉ walkFootprint σ₀ a b → neighbour c t ∉ walkFootprint σ₀ a b →
+      departureCount σ₀ a (b - a) c = 1 ∨ departureCount σ₀ a (b - a) c = 2 : Prop)
+-- [S10]: the theorem corner_visit_count has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (σ₀ : SymbolField) (a b : Nat), (W σ₀ a).cell = (W σ₀ b).cell → (W σ₀ a).heading = (W σ₀ b).heading →
+    ∀ (c : Cell) (s t : Side), s ≠ t → s ≠ t.opposite → c ∈ walkFootprint σ₀ a b →
+    neighbour c s ∉ walkFootprint σ₀ a b → neighbour c t ∉ walkFootprint σ₀ a b →
+      departureCount σ₀ a (b - a) c = 1 ∨ departureCount σ₀ a (b - a) c = 2 := corner_visit_count
+
+-- [S11] corner_cell_visits: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (σ₀ : SymbolField) (a b : Nat), (W σ₀ a).cell = (W σ₀ b).cell → (W σ₀ a).heading = (W σ₀ b).heading →
+    ∀ (c : Cell) (s t : Side), s ≠ t → s ≠ t.opposite → c ∈ walkFootprint σ₀ a b →
+    neighbour c s ∉ walkFootprint σ₀ a b → neighbour c t ∉ walkFootprint σ₀ a b →
+      (∀ (n m : Nat), a ≤ n → n < b → (W σ₀ n).cell = c → a ≤ m → m < b → (W σ₀ m).cell = c →
+        rotorOf ((W σ₀ n).symbols c) = rotorOf ((W σ₀ m).symbols c)) ∧
+      (departureCount σ₀ a (b - a) c = 1 ∨ departureCount σ₀ a (b - a) c = 2) : Prop)
+-- [S11]: the theorem corner_cell_visits has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (σ₀ : SymbolField) (a b : Nat), (W σ₀ a).cell = (W σ₀ b).cell → (W σ₀ a).heading = (W σ₀ b).heading →
+    ∀ (c : Cell) (s t : Side), s ≠ t → s ≠ t.opposite → c ∈ walkFootprint σ₀ a b →
+    neighbour c s ∉ walkFootprint σ₀ a b → neighbour c t ∉ walkFootprint σ₀ a b →
+      (∀ (n m : Nat), a ≤ n → n < b → (W σ₀ n).cell = c → a ≤ m → m < b → (W σ₀ m).cell = c →
+        rotorOf ((W σ₀ n).symbols c) = rotorOf ((W σ₀ m).symbols c)) ∧
+      (departureCount σ₀ a (b - a) c = 1 ∨ departureCount σ₀ a (b - a) c = 2) := corner_cell_visits
+
+-- [S12] departureCount_add: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (σ₀ : SymbolField) (a m n : Nat) (c : Cell),
+    departureCount σ₀ a (m + n) c = departureCount σ₀ a m c + departureCount σ₀ (a + m) n c : Prop)
+-- [S12]: the theorem departureCount_add has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (σ₀ : SymbolField) (a m n : Nat) (c : Cell),
+    departureCount σ₀ a (m + n) c = departureCount σ₀ a m c + departureCount σ₀ (a + m) n c := departureCount_add
+
+-- [S13] blank_return_closedPose: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (k : Nat), (W blank 0).cell = (W blank (returnTime blank blank_blockAligned.finiteRotorSupport k)).cell ∧
+    (W blank 0).heading = (W blank (returnTime blank blank_blockAligned.finiteRotorSupport k)).heading : Prop)
+-- [S13]: the theorem blank_return_closedPose has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (k : Nat), (W blank 0).cell = (W blank (returnTime blank blank_blockAligned.finiteRotorSupport k)).cell ∧
+    (W blank 0).heading = (W blank (returnTime blank blank_blockAligned.finiteRotorSupport k)).heading := blank_return_closedPose
+
+-- [S14] visitedIter_blank_iff_walkFootprint: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (k : Nat) (x : Cell), visitedIter k blank emptyVisited x = true ↔
+    x ∈ walkFootprint blank 0 (returnTime blank blank_blockAligned.finiteRotorSupport k) : Prop)
+-- [S14]: the theorem visitedIter_blank_iff_walkFootprint has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (k : Nat) (x : Cell), visitedIter k blank emptyVisited x = true ↔
+    x ∈ walkFootprint blank 0 (returnTime blank blank_blockAligned.finiteRotorSupport k) := visitedIter_blank_iff_walkFootprint
+
+-- [S15] no_corner_at_zero_return: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (c : Cell), ¬ IsCornerCell (visitedIter 0 blank emptyVisited) c : Prop)
+-- [S15]: the theorem no_corner_at_zero_return has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (c : Cell), ¬ IsCornerCell (visitedIter 0 blank emptyVisited) c := no_corner_at_zero_return
+
+-- [S16] blank_corner_footprint: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (k : Nat) (c : Cell), IsCornerCell (visitedIter k blank emptyVisited) c →
+    c ∈ walkFootprint blank 0 (returnTime blank blank_blockAligned.finiteRotorSupport k) ∧
+    ∃ s t : Side, s ≠ t ∧ s ≠ t.opposite ∧
+      neighbour c s ∉ walkFootprint blank 0 (returnTime blank blank_blockAligned.finiteRotorSupport k) ∧
+      neighbour c t ∉ walkFootprint blank 0 (returnTime blank blank_blockAligned.finiteRotorSupport k) : Prop)
+-- [S16]: the theorem blank_corner_footprint has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (k : Nat) (c : Cell), IsCornerCell (visitedIter k blank emptyVisited) c →
+    c ∈ walkFootprint blank 0 (returnTime blank blank_blockAligned.finiteRotorSupport k) ∧
+    ∃ s t : Side, s ≠ t ∧ s ≠ t.opposite ∧
+      neighbour c s ∉ walkFootprint blank 0 (returnTime blank blank_blockAligned.finiteRotorSupport k) ∧
+      neighbour c t ∉ walkFootprint blank 0 (returnTime blank blank_blockAligned.finiteRotorSupport k) := blank_corner_footprint
+
+-- [S17] blank_start_symbol: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (x : Cell), (W blank 0).symbols x = 0 : Prop)
+-- [S17]: the theorem blank_start_symbol has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (x : Cell), (W blank 0).symbols x = 0 := blank_start_symbol
+
+-- [S18] blank_return_symbol_eq_increment: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (k : Nat) (x : Cell), lapIter k blank x =
+    increment (departureCount blank 0 (returnTime blank blank_blockAligned.finiteRotorSupport k) x) : Prop)
+-- [S18]: the theorem blank_return_symbol_eq_increment has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (k : Nat) (x : Cell), lapIter k blank x =
+    increment (departureCount blank 0 (returnTime blank blank_blockAligned.finiteRotorSupport k) x) := blank_return_symbol_eq_increment
+
+-- [S19] blank_corner_departureCount: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (k : Nat) (c : Cell), IsCornerCell (visitedIter k blank emptyVisited) c →
+    departureCount blank 0 (returnTime blank blank_blockAligned.finiteRotorSupport k) c = 1 ∨
+    departureCount blank 0 (returnTime blank blank_blockAligned.finiteRotorSupport k) c = 2 : Prop)
+-- [S19]: the theorem blank_corner_departureCount has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (k : Nat) (c : Cell), IsCornerCell (visitedIter k blank emptyVisited) c →
+    departureCount blank 0 (returnTime blank blank_blockAligned.finiteRotorSupport k) c = 1 ∨
+    departureCount blank 0 (returnTime blank blank_blockAligned.finiteRotorSupport k) c = 2 := blank_corner_departureCount
+
+-- [S20] blank_corner_symbol: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (k : Nat) (c : Cell), IsCornerCell (visitedIter k blank emptyVisited) c →
+    lapIter k blank c = 1 ∨ lapIter k blank c = 2 : Prop)
+-- [S20]: the theorem blank_corner_symbol has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (k : Nat) (c : Cell), IsCornerCell (visitedIter k blank emptyVisited) c →
+    lapIter k blank c = 1 ∨ lapIter k blank c = 2 := blank_corner_symbol
+
+-- [S21] corner_symbol_table: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (s : Symbol), s = 1 ∨ s = 2 →
+    (rotorOf s = Rotor.left → s = 1 ∧ parity s = 1) ∧
+    (rotorOf s = Rotor.right → s = 2 ∧ parity s = 0) : Prop)
+-- [S21]: the theorem corner_symbol_table has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (s : Symbol), s = 1 ∨ s = 2 →
+    (rotorOf s = Rotor.left → s = 1 ∧ parity s = 1) ∧
+    (rotorOf s = Rotor.right → s = 2 ∧ parity s = 0) := corner_symbol_table
+
+-- [S22] blank_corner_symbol_of_rotor: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (k : Nat) (c : Cell), IsCornerCell (visitedIter k blank emptyVisited) c →
+    (rotorOf (lapIter k blank c) = Rotor.left → lapIter k blank c = 1) ∧
+    (rotorOf (lapIter k blank c) = Rotor.right → lapIter k blank c = 2) : Prop)
+-- [S22]: the theorem blank_corner_symbol_of_rotor has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (k : Nat) (c : Cell), IsCornerCell (visitedIter k blank emptyVisited) c →
+    (rotorOf (lapIter k blank c) = Rotor.left → lapIter k blank c = 1) ∧
+    (rotorOf (lapIter k blank c) = Rotor.right → lapIter k blank c = 2) := blank_corner_symbol_of_rotor
+
+-- [S23] blank_corner_parity_of_rotor: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (k : Nat) (c : Cell), IsCornerCell (visitedIter k blank emptyVisited) c →
+    (rotorOf (lapIter k blank c) = Rotor.left → parity (lapIter k blank c) = 1) ∧
+    (rotorOf (lapIter k blank c) = Rotor.right → parity (lapIter k blank c) = 0) : Prop)
+-- [S23]: the theorem blank_corner_parity_of_rotor has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (k : Nat) (c : Cell), IsCornerCell (visitedIter k blank emptyVisited) c →
+    (rotorOf (lapIter k blank c) = Rotor.left → parity (lapIter k blank c) = 1) ∧
+    (rotorOf (lapIter k blank c) = Rotor.right → parity (lapIter k blank c) = 0) := blank_corner_parity_of_rotor
+
+-- [S24] blank_return_count_decomposition: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (i j : Nat), i < j → ∀ (c : Cell),
+    departureCount blank 0 (returnTime blank blank_blockAligned.finiteRotorSupport j) c =
+      departureCount blank 0 (returnTime blank blank_blockAligned.finiteRotorSupport i) c +
+      departureCount blank (returnTime blank blank_blockAligned.finiteRotorSupport i)
+        (returnTime blank blank_blockAligned.finiteRotorSupport j -
+          returnTime blank blank_blockAligned.finiteRotorSupport i) c : Prop)
+-- [S24]: the theorem blank_return_count_decomposition has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (i j : Nat), i < j → ∀ (c : Cell),
+    departureCount blank 0 (returnTime blank blank_blockAligned.finiteRotorSupport j) c =
+      departureCount blank 0 (returnTime blank blank_blockAligned.finiteRotorSupport i) c +
+      departureCount blank (returnTime blank blank_blockAligned.finiteRotorSupport i)
+        (returnTime blank blank_blockAligned.finiteRotorSupport j -
+          returnTime blank blank_blockAligned.finiteRotorSupport i) c := blank_return_count_decomposition
+
+-- [S25] corner_prefix_counts_agree: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (i j : Nat), visitedIter i blank emptyVisited = visitedIter j blank emptyVisited →
+    (∀ x, rotorOf (lapIter j blank x) = rotorOf (lapIter i blank x)) →
+    ∀ c : Cell, IsCornerCell (visitedIter i blank emptyVisited) c →
+      departureCount blank 0 (returnTime blank blank_blockAligned.finiteRotorSupport i) c =
+        departureCount blank 0 (returnTime blank blank_blockAligned.finiteRotorSupport j) c : Prop)
+-- [S25]: the theorem corner_prefix_counts_agree has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (i j : Nat), visitedIter i blank emptyVisited = visitedIter j blank emptyVisited →
+    (∀ x, rotorOf (lapIter j blank x) = rotorOf (lapIter i blank x)) →
+    ∀ c : Cell, IsCornerCell (visitedIter i blank emptyVisited) c →
+      departureCount blank 0 (returnTime blank blank_blockAligned.finiteRotorSupport i) c =
+        departureCount blank 0 (returnTime blank blank_blockAligned.finiteRotorSupport j) c := corner_prefix_counts_agree
+
+-- [S26] corner_avoidance: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (i j : Nat), i < j → visitedIter i blank emptyVisited = visitedIter j blank emptyVisited →
+    (∀ x, rotorOf (lapIter j blank x) = rotorOf (lapIter i blank x)) →
+    ∀ c : Cell, IsCornerCell (visitedIter i blank emptyVisited) c →
+      lapIter i blank c = lapIter j blank c ∧
+      departureCount blank (returnTime blank blank_blockAligned.finiteRotorSupport i)
+        (returnTime blank blank_blockAligned.finiteRotorSupport j -
+          returnTime blank blank_blockAligned.finiteRotorSupport i) c = 0 ∧
+      ∀ n, returnTime blank blank_blockAligned.finiteRotorSupport i ≤ n →
+        n < returnTime blank blank_blockAligned.finiteRotorSupport j → (W blank n).cell ≠ c : Prop)
+-- [S26]: the theorem corner_avoidance has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (i j : Nat), i < j → visitedIter i blank emptyVisited = visitedIter j blank emptyVisited →
+    (∀ x, rotorOf (lapIter j blank x) = rotorOf (lapIter i blank x)) →
+    ∀ c : Cell, IsCornerCell (visitedIter i blank emptyVisited) c →
+      lapIter i blank c = lapIter j blank c ∧
+      departureCount blank (returnTime blank blank_blockAligned.finiteRotorSupport i)
+        (returnTime blank blank_blockAligned.finiteRotorSupport j -
+          returnTime blank blank_blockAligned.finiteRotorSupport i) c = 0 ∧
+      ∀ n, returnTime blank blank_blockAligned.finiteRotorSupport i ≤ n →
+        n < returnTime blank blank_blockAligned.finiteRotorSupport j → (W blank n).cell ≠ c := corner_avoidance
+
+-- [S27] corner_avoidance_of_blankReturnDataEq: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (i j : Nat), i < j → BlankReturnDataEq i j →
+    ∀ c : Cell, IsCornerCell (visitedIter i blank emptyVisited) c →
+      lapIter i blank c = lapIter j blank c ∧
+      departureCount blank (returnTime blank blank_blockAligned.finiteRotorSupport i)
+        (returnTime blank blank_blockAligned.finiteRotorSupport j -
+          returnTime blank blank_blockAligned.finiteRotorSupport i) c = 0 ∧
+      ∀ n, returnTime blank blank_blockAligned.finiteRotorSupport i ≤ n →
+        n < returnTime blank blank_blockAligned.finiteRotorSupport j → (W blank n).cell ≠ c : Prop)
+-- [S27]: the theorem corner_avoidance_of_blankReturnDataEq has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (i j : Nat), i < j → BlankReturnDataEq i j →
+    ∀ c : Cell, IsCornerCell (visitedIter i blank emptyVisited) c →
+      lapIter i blank c = lapIter j blank c ∧
+      departureCount blank (returnTime blank blank_blockAligned.finiteRotorSupport i)
+        (returnTime blank blank_blockAligned.finiteRotorSupport j -
+          returnTime blank blank_blockAligned.finiteRotorSupport i) c = 0 ∧
+      ∀ n, returnTime blank blank_blockAligned.finiteRotorSupport i ≤ n →
+        n < returnTime blank blank_blockAligned.finiteRotorSupport j → (W blank n).cell ≠ c := corner_avoidance_of_blankReturnDataEq
+
+-- [S28] origin_not_corner_of_common_visited: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (i j : Nat), i < j → visitedIter i blank emptyVisited = visitedIter j blank emptyVisited →
+    (∀ x, rotorOf (lapIter j blank x) = rotorOf (lapIter i blank x)) →
+    ¬ IsCornerCell (visitedIter i blank emptyVisited) (0, 0) : Prop)
+-- [S28]: the theorem origin_not_corner_of_common_visited has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (i j : Nat), i < j → visitedIter i blank emptyVisited = visitedIter j blank emptyVisited →
+    (∀ x, rotorOf (lapIter j blank x) = rotorOf (lapIter i blank x)) →
+    ¬ IsCornerCell (visitedIter i blank emptyVisited) (0, 0) := origin_not_corner_of_common_visited
