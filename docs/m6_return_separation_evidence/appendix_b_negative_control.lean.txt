@@ -1,0 +1,12 @@
+import TurmiteLean.Parity.All
+
+-- negative control 1: A0 with an inserted hypothesis `BlockAligned σ₀ →` must NOT be core_state_no_repeat
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (σ₀ : SymbolField) (a b : Nat), BlockAligned σ₀ → a < b → (W σ₀ a).cell = (W σ₀ b).cell →
+  (W σ₀ a).heading = (W σ₀ b).heading → (W σ₀ a).symbols ≠ (W σ₀ b).symbols := core_state_no_repeat
+
+-- negative control 2: REC with an inserted `i % 2 = 1 →` must NOT be returns_label_separation
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i j : Nat), i % 2 = 1 → i < j →
+  (∀ x, rotorOf (lapIter j σ₀ x) = rotorOf (lapIter i σ₀ x)) →
+  ∃ e : LatticeHalfEdge, historyParity σ₀ hb i e ≠ historyParity σ₀ hb j e := returns_label_separation

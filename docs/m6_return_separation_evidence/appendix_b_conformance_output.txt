@@ -1,0 +1,20 @@
+∀ (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i j : Nat),
+  i < j →
+    (∀ (x : Cell), rotorOf (lapIter j σ₀ x) = rotorOf (lapIter i σ₀ x)) →
+      ∃ e, historyParity σ₀ hb i e ≠ historyParity σ₀ hb j e : Prop
+∀ (σ₀ : SymbolField) (a b : Nat),
+  a < b →
+    (W σ₀ a).cell = (W σ₀ b).cell → (W σ₀ a).heading = (W σ₀ b).heading → (W σ₀ a).symbols ≠ (W σ₀ b).symbols : Prop
+∀ (σ₀ : SymbolField) (a b : Nat),
+  a < b →
+    (W σ₀ a).cell = (W σ₀ b).cell →
+      (W σ₀ a).heading = (W σ₀ b).heading →
+        (∀ (x : Cell), rotorOf ((W σ₀ b).symbols x) = rotorOf ((W σ₀ a).symbols x)) →
+          ∃ c,
+            (W σ₀ b).symbols c = (W σ₀ a).symbols c + 1 ∧
+              parity ((W σ₀ a).symbols c) = 0 ∧
+                List.countP (fun k => decide ((W σ₀ (a + k)).cell = c)) (List.range (b - a)) = 1 : Prop
+∀ (σ₀ : SymbolField) (a n : Nat) (c : Cell),
+  (W σ₀ (a + n)).symbols c =
+    (W σ₀ a).symbols c + increment (List.countP (fun k => decide ((W σ₀ (a + k)).cell = c)) (List.range n)) : Prop
+∀ (i j : Nat), lapIter i blank = lapIter j blank → i = j : Prop

@@ -186,3 +186,7 @@ import TurmiteLean.Parity.C2Search
 import TurmiteLean.Parity.C2SearchAccount
 import TurmiteLean.Parity.C2SearchCorrectness
 import TurmiteLean.Parity.C2RecoveryEquivalence
+import TurmiteLean.Parity.IntervalVisits
+import TurmiteLean.Parity.ExtremalCell
+import TurmiteLean.Parity.NonRepetition
+import TurmiteLean.Parity.ReturnSeparation

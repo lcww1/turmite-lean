@@ -1,0 +1,54 @@
+import TurmiteLean.Parity.All
+
+-- REC: the Appendix B block, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i j : Nat), i < j →
+  (∀ x, rotorOf (lapIter j σ₀ x) = rotorOf (lapIter i σ₀ x)) →
+  ∃ e : LatticeHalfEdge, historyParity σ₀ hb i e ≠ historyParity σ₀ hb j e : Prop)
+-- REC: the theorem returns_label_separation has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i j : Nat), i < j →
+  (∀ x, rotorOf (lapIter j σ₀ x) = rotorOf (lapIter i σ₀ x)) →
+  ∃ e : LatticeHalfEdge, historyParity σ₀ hb i e ≠ historyParity σ₀ hb j e := returns_label_separation
+
+-- A0: the Appendix B block, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (σ₀ : SymbolField) (a b : Nat), a < b → (W σ₀ a).cell = (W σ₀ b).cell →
+  (W σ₀ a).heading = (W σ₀ b).heading → (W σ₀ a).symbols ≠ (W σ₀ b).symbols : Prop)
+-- A0: the theorem core_state_no_repeat has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (σ₀ : SymbolField) (a b : Nat), a < b → (W σ₀ a).cell = (W σ₀ b).cell →
+  (W σ₀ a).heading = (W σ₀ b).heading → (W σ₀ a).symbols ≠ (W σ₀ b).symbols := core_state_no_repeat
+
+-- A1: the Appendix B block, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (σ₀ : SymbolField) (a b : Nat), a < b → (W σ₀ a).cell = (W σ₀ b).cell →
+  (W σ₀ a).heading = (W σ₀ b).heading →
+  (∀ x, rotorOf ((W σ₀ b).symbols x) = rotorOf ((W σ₀ a).symbols x)) →
+  ∃ c : Cell, (W σ₀ b).symbols c = (W σ₀ a).symbols c + 1 ∧ parity ((W σ₀ a).symbols c) = 0 ∧
+    (List.range (b - a)).countP (fun k => decide ((W σ₀ (a + k)).cell = c)) = 1 : Prop)
+-- A1: the theorem extremal_single_visit has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (σ₀ : SymbolField) (a b : Nat), a < b → (W σ₀ a).cell = (W σ₀ b).cell →
+  (W σ₀ a).heading = (W σ₀ b).heading →
+  (∀ x, rotorOf ((W σ₀ b).symbols x) = rotorOf ((W σ₀ a).symbols x)) →
+  ∃ c : Cell, (W σ₀ b).symbols c = (W σ₀ a).symbols c + 1 ∧ parity ((W σ₀ a).symbols c) = 0 ∧
+    (List.range (b - a)).countP (fun k => decide ((W σ₀ (a + k)).cell = c)) = 1 := extremal_single_visit
+
+-- VISITS: the Appendix B block, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (σ₀ : SymbolField) (a n : Nat) (c : Cell),
+  (W σ₀ (a + n)).symbols c = (W σ₀ a).symbols c +
+    increment ((List.range n).countP (fun k => decide ((W σ₀ (a + k)).cell = c))) : Prop)
+-- VISITS: the theorem W_symbols_interval has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (σ₀ : SymbolField) (a n : Nat) (c : Cell),
+  (W σ₀ (a + n)).symbols c = (W σ₀ a).symbols c +
+    increment ((List.range n).countP (fun k => decide ((W σ₀ (a + k)).cell = c))) := W_symbols_interval
+
+-- COR-FIELDS: the Appendix B block, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ i j : Nat, lapIter i blank = lapIter j blank → i = j : Prop)
+-- COR-FIELDS: the theorem blank_stage_field_injective has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ i j : Nat, lapIter i blank = lapIter j blank → i = j := blank_stage_field_injective

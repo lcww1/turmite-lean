@@ -463,3 +463,58 @@ printed:
 ```lean
 (∀ i j : Nat, lapIter i blank = lapIter j blank → i = j : Prop)
 ```
+
+## Correction 1 (2026-11-10, appended by the m6-return-separation milestone): the statement about Bash calls per message in the provenance paragraph
+
+The two sections below were appended by the follow-up milestone (branch `lean/m6-return-separation-2026-11-10`; its
+commission is recorded in `docs/m6_return_separation_instruction_verbatim.md`); every byte above them is unchanged.
+
+Claimed (provenance paragraph, lines 35–36): "Anchoring, to this agent's knowledge (the orchestrating session's
+transcript audit supersedes this statement): this agent issued 0 assistant messages with more than one Bash call; …".
+The original transcript shows otherwise. Counted here, with this milestone's own script (`python3 -I`; `tool_use` blocks
+grouped by `message.id`, the submitted command text read from `wireToolInputs`), on a byte copy of it supplied by the
+orchestrating session (4,756,401 bytes, sha256 c7a13a565a60ac7c490b7f735131c32d0c47e273a8aadd20397ebd8fa0a3b1ce): 187
+Bash calls and one `SubagentHandback` (the hand-back, after the commit), no other tool; 186 assistant messages carry
+Bash calls, 185 of them one each and ONE two — `msg_011CguuCAPTDV4yUT4mreexu`, its two calls stamped 2026-11-10
+20:45:16.707 and 20:45:17.189 GMT, both read-only `sed -n` reads of
+`docs/m6_c2_recovery_evidence/theorem_statements.txt`, each submitted beginning with the `cd` into the repository
+(results at 20:45:18 GMT, neither an error). The exception was first found by the orchestrating session's review and
+relayed to the author on 2026-11-10; it is re-checked here against the transcript copy, and these counts agree with that
+review's. Withdrawn: "0 assistant messages with more than one Bash call". Stands, re-examined here on the submitted
+text: all 187 commands begin with `cd` into the repository or into that agent's scratch directory; the 48 `git`
+invocations at a shell command position and the 2 inside a quoted `$(…)` (heredoc bodies and other quoted text excluded)
+are all `git -C /Users/liamwelsh/Claude/turmite-lean …`, and the one `git add` and the one `git commit` each follow
+`rev-parse --show-toplevel` in the same command; the 65 `python3` invocations at a command position are all
+`python3 -I`; no tool other than Bash precedes the hand-back. Commands issued by Python scripts inside heredoc bodies
+were not examined. Nothing else in the report depends on the sentence.
+
+## Correction 2 (2026-11-10, appended by the m6-return-separation milestone): the duration of an interval with a fixed visited set (§3)
+
+Claimed (§3, lines 194–196): "It stops where an invariant separating two odd returns with the same visited set and rotor
+field would be needed: nothing here bounds how many laps can keep the visited set fixed, and the extremal-cell argument
+constrains each interval but excludes none." Withdrawn: the unqualified clause "nothing here bounds how many laps can
+keep the visited set fixed". Recorded instead, as a **PAPER DEDUCTION** from A₀ (§2, Appendix A.5) and confinement: for
+two returns i < j of a block-aligned start with the same finite visited set D, m = |D|,
+
+T_j − T_i < 2·m·4^m.
+
+Each step was re-derived here. (1) The inclusive interval [T_i, T_j] contains T_j − T_i + 1 times; by A₀ any two of them
+with the same head cell and heading have different symbol fields, so their core states (symbols, cell, heading) are
+pairwise distinct. (2) Confinement: the visited set is D throughout the interval (K1: `visited_mono_le`
+(VisitedSet.lean:108) between the visited sets D at T_i and at T_j); the head cell at every time of the interval lies in
+D (K2: `head_visited_upto_return` (BoundedReturns.lean:189), with T_j > 0 by `returnTime_lt` (Returns.lean:96)); a cell
+outside D is unvisited at T_j, hence at every earlier time (`unvisited_of_le` (VisitedSet.lean:114)), and keeps its
+start symbol (`unvisited_symbols_start` (VisitedSet.lean:80)), so the symbols outside D are fixed on the interval. (3)
+`Arrival` (Walker.lean:103) holds at every time (`arrival_initial` (Walker.lean:110), `arrival_run` (Walker.lean:136))
+and permits two headings per head cell — vertical at an even cell, horizontal at an odd one — so at most m · 2 · 4^m
+core states are available (a cell of D, one of its two headings, the symbols on D), and T_j − T_i + 1 ≤ 2·m·4^m. Each
+lap has positive length (`returnTime_lt`), so j − i ≤ T_j − T_i: how many laps can keep the visited set fixed IS bounded
+by a function of |D|. This is not the old representative bound and is not yet a kernel-checked counting theorem:
+`bounded_representative` (BoundedReturns.lean:266) bounds the time of a representative return with the same full symbol
+field, not the duration between two returns; the counting step (an injection of the times into a finite set of core
+states) is not formalised; and when this report was written A₀ was itself a PAPER DEDUCTION (its kernel-checking is the
+subject of the follow-up milestone: see `docs/m6_return_separation_report.md`). Stands: the rest of §3 — an invariant
+separating two odd returns with the same visited set and rotor field is still what the positive route needs; the bound
+limits durations and excludes no collision; K14 remains a CANDIDATE; nothing here asserts determination or
+non-determination. Attribution: the bound was pointed out by the orchestrating session's review and is recorded by the
+author's commission; re-derived here.

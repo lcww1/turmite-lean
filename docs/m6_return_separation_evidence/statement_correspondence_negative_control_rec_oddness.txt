@@ -1,0 +1,88 @@
+negative control rec_oddness: printed REC with an inserted `i % 2 = 1 →` (no oddness in REC)
+mutated block of returns_label_separation (scratch copy /private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites/1e20a9d8-ce9f-4d83-9e75-3cf8264527d8/scratchpad/return_separation/negctl_statements_rec_oddness.txt):
+TurmiteLean.Parity.returns_label_separation : ∀ (σ₀ : TurmiteLean.Parity.SymbolField)
+  (hb : TurmiteLean.Parity.BlockAligned σ₀) (i j : Nat),
+  i < j →
+    (∀ (x : TurmiteLean.Cell),
+        TurmiteLean.Parity.rotorOf (TurmiteLean.Parity.lapIter j σ₀ x) =
+          TurmiteLean.Parity.rotorOf (TurmiteLean.Parity.lapIter i σ₀ x)) →
+      ∃ e, TurmiteLean.Parity.historyParity σ₀ hb i e ≠ TurmiteLean.Parity.historyParity σ₀ hb j e
+--- became ---
+TurmiteLean.Parity.returns_label_separation : ∀ (σ₀ : TurmiteLean.Parity.SymbolField)
+  (hb : TurmiteLean.Parity.BlockAligned σ₀) (i j : Nat),
+  i % 2 = 1 → i < j →
+    (∀ (x : TurmiteLean.Cell),
+        TurmiteLean.Parity.rotorOf (TurmiteLean.Parity.lapIter j σ₀ x) =
+          TurmiteLean.Parity.rotorOf (TurmiteLean.Parity.lapIter i σ₀ x)) →
+      ∃ e, TurmiteLean.Parity.historyParity σ₀ hb i e ≠ TurmiteLean.Parity.historyParity σ₀ hb j e
+checker exit status: 1 (expected 1)
+targeted FAIL lines found: ['FAIL  (b) REC: exactly two antecedents', 'FAIL  (b) REC: none of'] (expected ['FAIL  (b) REC: exactly two antecedents', 'FAIL  (b) REC: none of'])
+evidence files of the root unchanged (sha256 of the evidence-directory listing before/after): True (c0b698a927f1fb71)
+VERDICT: PASS (the checker rejects the mutation)
+--- checker output ---
+PASS  VISITS: the fixed theorem name W_symbols_interval is printed in the regenerated statements
+PASS  list lemma: the fixed theorem name exists_topRight is printed in the regenerated statements
+PASS  A0: the fixed theorem name core_state_no_repeat is printed in the regenerated statements
+PASS  A1: the fixed theorem name extremal_single_visit is printed in the regenerated statements
+PASS  REC: the fixed theorem name returns_label_separation is printed in the regenerated statements
+PASS  injectivity: the fixed theorem name stage_field_injective is printed in the regenerated statements
+PASS  COR-FIELDS: the fixed theorem name blank_stage_field_injective is printed in the regenerated statements
+PASS  (i) the conformance source imports exactly TurmiteLean.Parity.All
+PASS  (i) every open line is `open TurmiteLean TurmiteLean.Parity in` (10 lines)
+PASS  (i) five #check lines and five examples closed by the bare theorem names, in the order REC, A0, A1, VISITS, COR-FIELDS
+PASS  (j) the collisions report keeps its 40,946-byte prefix (sha256 ba70ffec…59ad, the baseline blob)
+PASS  (i) the five #check texts of the conformance file are the Appendix B blocks, byte for byte (re-extracted here)
+PASS  (i) the five example statements are the Appendix B blocks without the outer parentheses and ` : Prop`
+PASS  (i) Appendix B quotes printed forms for REC and A0
+PASS  (i) the conformance output carries no error and no warning
+PASS  (i) the conformance output has exactly five printed types, each ending in `: Prop`
+FAIL  (a) REC: the printed statement of returns_label_separation equals the printed type of its Appendix B #check
+PASS  (a) A0: the printed statement of core_state_no_repeat equals the printed type of its Appendix B #check
+PASS  (a) A1: the printed statement of extremal_single_visit equals the printed type of its Appendix B #check
+PASS  (a) VISITS: the printed statement of W_symbols_interval equals the printed type of its Appendix B #check
+PASS  (a) COR-FIELDS: the printed statement of blank_stage_field_injective equals the printed type of its Appendix B #check
+FAIL  (a) REC: the printed statement of returns_label_separation equals the printed form quoted in Appendix B
+PASS  (a) A0: the printed statement of core_state_no_repeat equals the printed form quoted in Appendix B
+PASS  (b) A0: binders are exactly (σ₀ : SymbolField) (a b : Nat) [(σ₀ : SymbolField) (a b : Nat)]
+PASS  (b) A0: exactly three antecedents: a < b, the cell equality, the heading equality [3: ['a < b', '(W σ₀ a).cell = (W σ₀ b).cell', '(W σ₀ a).heading = (W σ₀ b).heading']]
+PASS  (b) A0: none of BlockAligned|FiniteRotorSupport|visited|Certificate|rotorOf|lapIter|returnTime|counters|% 2|ReflInvariant occurs
+PASS  (d) A0: the conclusion is (W σ₀ a).symbols ≠ (W σ₀ b).symbols [(W σ₀ a).symbols ≠ (W σ₀ b).symbols]
+PASS  (b) A1: binders are exactly (σ₀ : SymbolField) (a b : Nat) [(σ₀ : SymbolField) (a b : Nat)]
+PASS  (b) A1: exactly four antecedents (the three of A0 and the endpoint rotor equality) [4]
+PASS  (b) A1: the conclusion is ∃ c with exactly three conjuncts: + 1, parity … = 0, the count = 1 [['(W σ₀ b).symbols c = (W σ₀ a).symbols c + 1', 'parity ((W σ₀ a).symbols c) = 0', 'List.countP (fun k => decide ((W σ₀ (a + k)).cell = c)) (List.range (b - a)) = 1']]
+PASS  (b) A1: none of BlockAligned|FiniteRotorSupport|visited|Certificate|lapIter|returnTime|counters|% 2 occurs
+PASS  (b) VISITS: quantifies exactly (σ₀ : SymbolField) (a n : Nat) (c : Cell) [(σ₀ : SymbolField) (a n : Nat) (c : Cell)]
+PASS  (b) VISITS: no antecedent at all [0]
+PASS  (c) VISITS: the conclusion counts the departures at times a + k, k < n: (W σ₀ (a + n)).symbols c = (W σ₀ a).symbols c + increment (List.countP (fun k => decide ((W σ₀ (a + k)).cell = c)) (List.range n))
+PASS  (c) VISITS: neither `a + k + 1` nor `List.range (n + 1)` occurs
+PASS  (b) REC: binders are exactly (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i j : Nat) [(σ₀ : SymbolField) (hb : BlockAligned σ₀) (i j : Nat)]
+FAIL  (b) REC: exactly two antecedents, i < j and the rotor equality [3: ['i % 2 = 1', 'i < j', '(∀ (x : Cell), rotorOf (lapIter j σ₀ x) = rotorOf (lapIter i σ₀ x))']]
+PASS  (b) REC: the conclusion is ∃ e, historyParity σ₀ hb i e ≠ historyParity σ₀ hb j e [∃ e, historyParity σ₀ hb i e ≠ historyParity σ₀ hb j e]
+FAIL  (b) REC: none of % 2|ReflInvariant|visitedIter|stageRecord|RealisesArcs|OracleCorrect|traceDX occurs
+PASS  (b) COR-FIELDS as printed: ∀ (i j : Nat), lapIter i blank = lapIter j blank → i = j [∀ (i j : Nat), lapIter i blank = lapIter j blank → i = j]
+PASS  (b) stage_field_injective: binder (σ₀ : SymbolField) and the single hypothesis BlockAligned σ₀, then ∀ (i j : Nat), lapIter i σ₀ = lapIter j σ₀ → i = j [∀ (σ₀ : SymbolField), BlockAligned σ₀ → ∀ (i j : Nat), lapIter i σ₀ = lapIter j σ₀ → i = j]
+PASS  (d) NonRepetition.lean (and IntervalVisits.lean, ExtremalCell.lean) contain no `counters` outside comments
+PASS  (j) every new declaration is printed (37)
+PASS  (e) no new statement mentions `run ` or `WalkerState` without `Arrival` (offenders: [])
+PASS  (e) arrival_W is printed as ∀ (σ₀ : SymbolField) (n : Nat), Arrival (W σ₀ n) [∀ (σ₀ : SymbolField) (n : Nat), Arrival (W σ₀ n)]
+PASS  (f) exists_topRight: binder (L : List Cell) and the single hypothesis L ≠ [] [(L : List Cell); ['L ≠ []']]
+PASS  (f) exists_topRight: the five conjuncts: membership, the two maximality clauses, the two absences [['c ∈ L', '(∀ (d : Cell), d ∈ L → d.snd ≤ c.snd)', '(∀ (d : Cell), d ∈ L → d.snd = c.snd → d.fst ≤ c.fst)', '¬neighbour c Side.north ∈ L', '¬neighbour c Side.east ∈ L']]
+PASS  (g) no new statement mentions DeterminedByData, RealisesArcs, OracleCorrect or `4 ^` (offenders: [])
+PASS  (g) DeterminedByData: printed statement and kernel record identical to the prior evidence
+PASS  (h) the 36 reviewed blocks read by the proofs keep their printed statements and kernel records (changed or missing: [])
+PASS  (i) the scope sentences are present in the module headers (missing: [])
+PASS  (i) the scope sentences are present in the report (missing: [])
+     IntervalVisits: imports ['import TurmiteLean.Parity.Returns']; declarations 9 (def 1, theorem 8)
+PASS  (j) IntervalVisits: imports and declaration counts as recorded
+PASS  (j) IntervalVisits: no #eval, #reduce, example or placeholder
+     ExtremalCell: imports ['import TurmiteLean.Lattice']; declarations 4 (def 0, theorem 4)
+PASS  (j) ExtremalCell: imports and declaration counts as recorded
+PASS  (j) ExtremalCell: no #eval, #reduce, example or placeholder
+     NonRepetition: imports ['import TurmiteLean.Parity.IntervalVisits', 'import TurmiteLean.Parity.ExtremalCell']; declarations 20 (def 1, theorem 19)
+PASS  (j) NonRepetition: imports and declaration counts as recorded
+PASS  (j) NonRepetition: no #eval, #reduce, example or placeholder
+     ReturnSeparation: imports ['import TurmiteLean.Parity.NonRepetition', 'import TurmiteLean.Parity.ReflectionReturns', 'import TurmiteLean.Parity.BoundedReturns']; declarations 4 (def 0, theorem 4)
+PASS  (j) ReturnSeparation: imports and declaration counts as recorded
+PASS  (j) ReturnSeparation: no #eval, #reduce, example or placeholder
+passed: 56; failed: 4
+SOME CORRESPONDENCE CHECK FAILED
