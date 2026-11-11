@@ -332,3 +332,29 @@ the verifier. No other existing file changed.
 Written by a Claude Opus 5.5 subagent at max effort under a brief from, and reviewed by, the orchestrating Claude Fable
 5.2 session. Citation check (scratch `citation_check.py`, `python3 -I`): every backticked span outside fenced code
 resolves, and the 21 citations of the form name (File.lean:N) point at the declaring lines: PASS.
+
+## Correction (2026-11-11, appended by the m6-permitted-data-bridge milestone): "No Lean was written before the append" (§0)
+
+This section was appended by the follow-up milestone (branch `lean/m6-permitted-data-bridge-2026-11-11`; its commission
+is recorded in `docs/m6_permitted_data_bridge_instruction_verbatim.md`); every byte above it is unchanged.
+
+What was claimed: §0, line 41, "No Lean was written before the append." What the transcript shows (a byte copy of this
+milestone's agent transcript, 4,023,957 bytes, sha256 cac00863…379d, read by the follow-up milestone's agent with its
+own `transcript_item1.py`, `python3 -I`; Bash calls numbered from 0 in transcript order, times GMT as submitted; 155
+Bash calls and one `SubagentHandback`, no other tool): before the append, Lean ran twice — Bash call #13 (23:31:59.624),
+the preflight's `lean --version`, and #58 (23:42:47.426), which wrote the scratch file `probe_item1.lean` (two `import`
+lines, one `open` line and nine `#check @` lines of names cited in the corrections; no declaration, `example` or proof)
+and ran `lake env lean` on it inside the repository (its own `date -u` lines 23:42:48 and 23:42:52; exit 0, no error or
+warning); no other `.lean` file was written. The append is #61 (23:43:29.238; prefix verified at 23:43:40). The first
+Lean with declarations, the scratch draft `combined_r01.lean` of the commissioned modules (compile round r01), is #69
+(23:52:25.019; compiled 23:52:25–23:52:28); the four modules were placed in the repository by #78 (23:56:42.518).
+
+Separately and earlier, the orchestrating session ran its own scratch probe (23:22:35–23:22:39 by its clock; its output
+file was last modified at 23:22:39), which the provenance paragraph (lines 18–20) already discloses and attributes to
+it: `brief_probe.lean`, 93 lines — 14 proposed statements elaborated as propositions, 22 `#check @` lines of existing
+names and ten scratch `example`s (six closed by `decide`, two `rfl` facts and one `cross_involutive` fact about
+`neighbour`, one `omega` fact), none of them a commissioned theorem, and no commissioned statement proved; so "no proof
+or Lean probe preceded the append" would be false and is not claimed. Corrected reading: before the append, this
+milestone's agent wrote no module, definition, theorem or proof of the commissioned work; its `#check`-only probe (#58)
+and, earlier, the orchestrating session's statement and finite-table probe did precede it. These findings agree with the
+orchestrating session's review of the transcript. What stands: everything else in §0 and in this report.

@@ -1,0 +1,68 @@
+∀ (i j : Nat),
+  BlankReturnDataEq i j ↔
+    visitedIter i blank emptyVisited = visitedIter j blank emptyVisited ∧
+      (∀ (x : Cell), rotorOf (lapIter j blank x) = rotorOf (lapIter i blank x)) ∧
+        stageRecord (lapIter i blank) (visitedIter i blank emptyVisited) =
+          stageRecord (lapIter j blank) (visitedIter j blank emptyVisited) : Prop
+∀ (i : Nat), BlankReturnDataEq i i : Prop
+∀ (i j : Nat), BlankReturnDataEq i j → BlankReturnDataEq j i : Prop
+∀ (i j : Nat) (R : StoredArcState) (o₁ o₂ : { c // ¬R.Material c } → Rotor) (ov₁ ov₂ : { u // ¬R.erase.NDom u } → Bool),
+  RealisesArcs R blank i →
+    RotorOracleCorrect blank blank_blockAligned i R o₁ →
+      VisOracleCorrect blank blank_blockAligned i R.erase ov₁ →
+        RealisesArcs R blank j →
+          RotorOracleCorrect blank blank_blockAligned j R o₂ →
+            VisOracleCorrect blank blank_blockAligned j R.erase ov₂ →
+              (∀ (c : { c // ¬R.Material c }), o₁ c = o₂ c) →
+                (∀ (u : { u // ¬R.erase.NDom u }), ov₁ u = ov₂ u) → BlankReturnDataEq i j : Prop
+∀ (i j : Nat),
+  BlankReturnDataEq i j →
+    ∃ R o ov,
+      RealisesArcs R blank i ∧
+        RotorOracleCorrect blank blank_blockAligned i R o ∧
+          VisOracleCorrect blank blank_blockAligned i R.erase ov ∧
+            RealisesArcs R blank j ∧
+              RotorOracleCorrect blank blank_blockAligned j R o ∧
+                VisOracleCorrect blank blank_blockAligned j R.erase ov : Prop
+∀ (i j : Nat),
+  BlankReturnDataEq i j ↔
+    ∃ R o ov,
+      RealisesArcs R blank i ∧
+        RotorOracleCorrect blank blank_blockAligned i R o ∧
+          VisOracleCorrect blank blank_blockAligned i R.erase ov ∧
+            RealisesArcs R blank j ∧
+              RotorOracleCorrect blank blank_blockAligned j R o ∧
+                VisOracleCorrect blank blank_blockAligned j R.erase ov : Prop
+∀ (i j : Nat),
+  BlankReturnDataEq i j ↔
+    ∃ R o₁ o₂ ov₁ ov₂,
+      RealisesArcs R blank i ∧
+        RotorOracleCorrect blank blank_blockAligned i R o₁ ∧
+          VisOracleCorrect blank blank_blockAligned i R.erase ov₁ ∧
+            RealisesArcs R blank j ∧
+              RotorOracleCorrect blank blank_blockAligned j R o₂ ∧
+                VisOracleCorrect blank blank_blockAligned j R.erase ov₂ ∧
+                  (∀ (c : { c // ¬R.Material c }), o₁ c = o₂ c) ∧ ∀ (u : { u // ¬R.erase.NDom u }), ov₁ u = ov₂ u : Prop
+OddBlankReturnDataInjective ↔ ∀ (i j : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → i = j : Prop
+∀ (i j : Nat),
+  i < j →
+    BlankReturnDataEq i j →
+      ∃ e, historyParity blank blank_blockAligned i e ≠ historyParity blank blank_blockAligned j e : Prop
+∀ (i j : Nat),
+  i < j →
+    BlankReturnDataEq i j →
+      ∃ R o ov e,
+        RealisesArcs R blank i ∧
+          RotorOracleCorrect blank blank_blockAligned i R o ∧
+            VisOracleCorrect blank blank_blockAligned i R.erase ov ∧
+              RealisesArcs R blank j ∧
+                RotorOracleCorrect blank blank_blockAligned j R o ∧
+                  VisOracleCorrect blank blank_blockAligned j R.erase ov ∧
+                    historyParity blank blank_blockAligned i e ≠ historyParity blank blank_blockAligned j e : Prop
+OddBlankReturnDataInjective → DeterminedByData : Prop
+DeterminedByData → OddBlankReturnDataInjective : Prop
+DeterminedByData ↔ OddBlankReturnDataInjective : Prop
+¬DeterminedByData ↔ ∃ i j, i < j ∧ i % 2 = 1 ∧ j % 2 = 1 ∧ BlankReturnDataEq i j : Prop
+∀ (i j : Nat), i < j → i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → ¬DeterminedByData : Prop
+DeterminedByFiniteObservations ↔ OddBlankReturnDataInjective : Prop
+C2EventualRecovery ↔ OddBlankReturnDataInjective : Prop

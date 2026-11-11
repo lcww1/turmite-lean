@@ -190,3 +190,6 @@ import TurmiteLean.Parity.IntervalVisits
 import TurmiteLean.Parity.ExtremalCell
 import TurmiteLean.Parity.NonRepetition
 import TurmiteLean.Parity.ReturnSeparation
+import TurmiteLean.Parity.ReturnDataBridge
+import TurmiteLean.Parity.ReturnDataInjectivity
+import TurmiteLean.Parity.ReturnDataRecovery

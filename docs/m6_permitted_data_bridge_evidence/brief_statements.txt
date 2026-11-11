@@ -1,0 +1,104 @@
+Statement and definition texts extracted by make_conformance.py from section 9 of the brief
+(sha256 b9309ecade2b7973b5603e5591496ec3f2b9961f53e763542102c878fc8594b8); each [S] block is (<statement> : Prop), each [D] block is the definition source.
+
+[D1] BlankReturnDataEq
+def BlankReturnDataEq (i j : Nat) : Prop :=
+  visitedIter i blank emptyVisited = visitedIter j blank emptyVisited ∧
+  (∀ x, rotorOf (lapIter j blank x) = rotorOf (lapIter i blank x)) ∧
+  stageRecord (lapIter i blank) (visitedIter i blank emptyVisited) =
+    stageRecord (lapIter j blank) (visitedIter j blank emptyVisited)
+
+[D2] OddBlankReturnDataInjective
+def OddBlankReturnDataInjective : Prop :=
+  ∀ (i j : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → i = j
+
+[S1] blankReturnDataEq_iff
+(∀ (i j : Nat), BlankReturnDataEq i j ↔
+    (visitedIter i blank emptyVisited = visitedIter j blank emptyVisited ∧
+     (∀ x, rotorOf (lapIter j blank x) = rotorOf (lapIter i blank x)) ∧
+     stageRecord (lapIter i blank) (visitedIter i blank emptyVisited) =
+       stageRecord (lapIter j blank) (visitedIter j blank emptyVisited)) : Prop)
+
+[S2] blankReturnDataEq_refl
+(∀ (i : Nat), BlankReturnDataEq i i : Prop)
+
+[S3] blankReturnDataEq_symm
+(∀ (i j : Nat), BlankReturnDataEq i j → BlankReturnDataEq j i : Prop)
+
+[S4] blankReturnDataEq_of_package
+(∀ (i j : Nat) (R : StoredArcState)
+    (o₁ o₂ : {c : Cell // ¬ R.Material c} → Rotor) (ov₁ ov₂ : {u : Cell // ¬ R.erase.NDom u} → Bool),
+    RealisesArcs R blank i → RotorOracleCorrect blank blank_blockAligned i R o₁ →
+    VisOracleCorrect blank blank_blockAligned i R.erase ov₁ →
+    RealisesArcs R blank j → RotorOracleCorrect blank blank_blockAligned j R o₂ →
+    VisOracleCorrect blank blank_blockAligned j R.erase ov₂ →
+    (∀ c, o₁ c = o₂ c) → (∀ u, ov₁ u = ov₂ u) → BlankReturnDataEq i j : Prop)
+
+[S5] commonPackage_of_blankReturnDataEq
+(∀ (i j : Nat), BlankReturnDataEq i j →
+    ∃ (R : StoredArcState) (o : {c : Cell // ¬ R.Material c} → Rotor)
+      (ov : {u : Cell // ¬ R.erase.NDom u} → Bool),
+      RealisesArcs R blank i ∧ RotorOracleCorrect blank blank_blockAligned i R o ∧
+      VisOracleCorrect blank blank_blockAligned i R.erase ov ∧
+      RealisesArcs R blank j ∧ RotorOracleCorrect blank blank_blockAligned j R o ∧
+      VisOracleCorrect blank blank_blockAligned j R.erase ov : Prop)
+
+[S6] blankReturnDataEq_iff_commonPackage
+(∀ (i j : Nat), BlankReturnDataEq i j ↔
+    ∃ (R : StoredArcState) (o : {c : Cell // ¬ R.Material c} → Rotor)
+      (ov : {u : Cell // ¬ R.erase.NDom u} → Bool),
+      RealisesArcs R blank i ∧ RotorOracleCorrect blank blank_blockAligned i R o ∧
+      VisOracleCorrect blank blank_blockAligned i R.erase ov ∧
+      RealisesArcs R blank j ∧ RotorOracleCorrect blank blank_blockAligned j R o ∧
+      VisOracleCorrect blank blank_blockAligned j R.erase ov : Prop)
+
+[S7] blankReturnDataEq_iff_agreeingPackages
+(∀ (i j : Nat), BlankReturnDataEq i j ↔
+    ∃ (R : StoredArcState) (o₁ o₂ : {c : Cell // ¬ R.Material c} → Rotor)
+      (ov₁ ov₂ : {u : Cell // ¬ R.erase.NDom u} → Bool),
+      RealisesArcs R blank i ∧ RotorOracleCorrect blank blank_blockAligned i R o₁ ∧
+      VisOracleCorrect blank blank_blockAligned i R.erase ov₁ ∧
+      RealisesArcs R blank j ∧ RotorOracleCorrect blank blank_blockAligned j R o₂ ∧
+      VisOracleCorrect blank blank_blockAligned j R.erase ov₂ ∧
+      (∀ c, o₁ c = o₂ c) ∧ (∀ u, ov₁ u = ov₂ u) : Prop)
+
+[S8] oddBlankReturnDataInjective_iff
+(OddBlankReturnDataInjective ↔
+    ∀ (i j : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → i = j : Prop)
+
+[S9] collision_label_witness
+(∀ (i j : Nat), i < j → BlankReturnDataEq i j →
+    ∃ e : LatticeHalfEdge,
+      historyParity blank blank_blockAligned i e ≠ historyParity blank blank_blockAligned j e : Prop)
+
+[S10] collision_package_witness
+(∀ (i j : Nat), i < j → BlankReturnDataEq i j →
+    ∃ (R : StoredArcState) (o : {c : Cell // ¬ R.Material c} → Rotor)
+      (ov : {u : Cell // ¬ R.erase.NDom u} → Bool) (e : LatticeHalfEdge),
+      RealisesArcs R blank i ∧ RotorOracleCorrect blank blank_blockAligned i R o ∧
+      VisOracleCorrect blank blank_blockAligned i R.erase ov ∧
+      RealisesArcs R blank j ∧ RotorOracleCorrect blank blank_blockAligned j R o ∧
+      VisOracleCorrect blank blank_blockAligned j R.erase ov ∧
+      historyParity blank blank_blockAligned i e ≠ historyParity blank blank_blockAligned j e : Prop)
+
+[S11] determinedByData_of_oddBlankReturnDataInjective
+(OddBlankReturnDataInjective → DeterminedByData : Prop)
+
+[S12] oddBlankReturnDataInjective_of_determinedByData
+(DeterminedByData → OddBlankReturnDataInjective : Prop)
+
+[S13] determinedByData_iff_oddBlankReturnDataInjective
+(DeterminedByData ↔ OddBlankReturnDataInjective : Prop)
+
+[S14] not_determinedByData_iff_collision
+(¬ DeterminedByData ↔ ∃ (i j : Nat), i < j ∧ i % 2 = 1 ∧ j % 2 = 1 ∧ BlankReturnDataEq i j : Prop)
+
+[S15] not_determinedByData_of_collision
+(∀ (i j : Nat), i < j → i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → ¬ DeterminedByData : Prop)
+
+[S16] determinedByFiniteObservations_iff_oddBlankReturnDataInjective
+(DeterminedByFiniteObservations ↔ OddBlankReturnDataInjective : Prop)
+
+[S17] c2EventualRecovery_iff_oddBlankReturnDataInjective
+(C2EventualRecovery ↔ OddBlankReturnDataInjective : Prop)
+

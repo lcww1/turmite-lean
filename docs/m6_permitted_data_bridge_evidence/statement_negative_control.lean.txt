@@ -1,0 +1,21 @@
+import TurmiteLean.Parity.All
+
+-- negative control 1: [S4] with an inserted hypothesis `i % 2 = 1 →` must NOT be blankReturnDataEq_of_package
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (i j : Nat) (R : StoredArcState)
+    (o₁ o₂ : {c : Cell // ¬ R.Material c} → Rotor) (ov₁ ov₂ : {u : Cell // ¬ R.erase.NDom u} → Bool),
+    i % 2 = 1 → RealisesArcs R blank i → RotorOracleCorrect blank blank_blockAligned i R o₁ →
+    VisOracleCorrect blank blank_blockAligned i R.erase ov₁ →
+    RealisesArcs R blank j → RotorOracleCorrect blank blank_blockAligned j R o₂ →
+    VisOracleCorrect blank blank_blockAligned j R.erase ov₂ →
+    (∀ c, o₁ c = o₂ c) → (∀ u, ov₁ u = ov₂ u) → BlankReturnDataEq i j := blankReturnDataEq_of_package
+
+-- negative control 2: [S9] with `∃ e` replaced by `∀ e` must NOT be collision_label_witness
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (i j : Nat), i < j → BlankReturnDataEq i j →
+    ∀ e : LatticeHalfEdge,
+      historyParity blank blank_blockAligned i e ≠ historyParity blank blank_blockAligned j e := collision_label_witness
+
+-- negative control 3: [S13] with `↔` replaced by `→` must NOT be determinedByData_iff_oddBlankReturnDataInjective
+open TurmiteLean TurmiteLean.Parity in
+example : DeterminedByData → OddBlankReturnDataInjective := determinedByData_iff_oddBlankReturnDataInjective

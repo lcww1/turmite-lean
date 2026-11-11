@@ -1,0 +1,198 @@
+import TurmiteLean.Parity.All
+
+-- [S1] blankReturnDataEq_iff: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (i j : Nat), BlankReturnDataEq i j ↔
+    (visitedIter i blank emptyVisited = visitedIter j blank emptyVisited ∧
+     (∀ x, rotorOf (lapIter j blank x) = rotorOf (lapIter i blank x)) ∧
+     stageRecord (lapIter i blank) (visitedIter i blank emptyVisited) =
+       stageRecord (lapIter j blank) (visitedIter j blank emptyVisited)) : Prop)
+-- [S1]: the theorem blankReturnDataEq_iff has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (i j : Nat), BlankReturnDataEq i j ↔
+    (visitedIter i blank emptyVisited = visitedIter j blank emptyVisited ∧
+     (∀ x, rotorOf (lapIter j blank x) = rotorOf (lapIter i blank x)) ∧
+     stageRecord (lapIter i blank) (visitedIter i blank emptyVisited) =
+       stageRecord (lapIter j blank) (visitedIter j blank emptyVisited)) := blankReturnDataEq_iff
+
+-- [S2] blankReturnDataEq_refl: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (i : Nat), BlankReturnDataEq i i : Prop)
+-- [S2]: the theorem blankReturnDataEq_refl has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (i : Nat), BlankReturnDataEq i i := blankReturnDataEq_refl
+
+-- [S3] blankReturnDataEq_symm: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (i j : Nat), BlankReturnDataEq i j → BlankReturnDataEq j i : Prop)
+-- [S3]: the theorem blankReturnDataEq_symm has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (i j : Nat), BlankReturnDataEq i j → BlankReturnDataEq j i := blankReturnDataEq_symm
+
+-- [S4] blankReturnDataEq_of_package: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (i j : Nat) (R : StoredArcState)
+    (o₁ o₂ : {c : Cell // ¬ R.Material c} → Rotor) (ov₁ ov₂ : {u : Cell // ¬ R.erase.NDom u} → Bool),
+    RealisesArcs R blank i → RotorOracleCorrect blank blank_blockAligned i R o₁ →
+    VisOracleCorrect blank blank_blockAligned i R.erase ov₁ →
+    RealisesArcs R blank j → RotorOracleCorrect blank blank_blockAligned j R o₂ →
+    VisOracleCorrect blank blank_blockAligned j R.erase ov₂ →
+    (∀ c, o₁ c = o₂ c) → (∀ u, ov₁ u = ov₂ u) → BlankReturnDataEq i j : Prop)
+-- [S4]: the theorem blankReturnDataEq_of_package has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (i j : Nat) (R : StoredArcState)
+    (o₁ o₂ : {c : Cell // ¬ R.Material c} → Rotor) (ov₁ ov₂ : {u : Cell // ¬ R.erase.NDom u} → Bool),
+    RealisesArcs R blank i → RotorOracleCorrect blank blank_blockAligned i R o₁ →
+    VisOracleCorrect blank blank_blockAligned i R.erase ov₁ →
+    RealisesArcs R blank j → RotorOracleCorrect blank blank_blockAligned j R o₂ →
+    VisOracleCorrect blank blank_blockAligned j R.erase ov₂ →
+    (∀ c, o₁ c = o₂ c) → (∀ u, ov₁ u = ov₂ u) → BlankReturnDataEq i j := blankReturnDataEq_of_package
+
+-- [S5] commonPackage_of_blankReturnDataEq: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (i j : Nat), BlankReturnDataEq i j →
+    ∃ (R : StoredArcState) (o : {c : Cell // ¬ R.Material c} → Rotor)
+      (ov : {u : Cell // ¬ R.erase.NDom u} → Bool),
+      RealisesArcs R blank i ∧ RotorOracleCorrect blank blank_blockAligned i R o ∧
+      VisOracleCorrect blank blank_blockAligned i R.erase ov ∧
+      RealisesArcs R blank j ∧ RotorOracleCorrect blank blank_blockAligned j R o ∧
+      VisOracleCorrect blank blank_blockAligned j R.erase ov : Prop)
+-- [S5]: the theorem commonPackage_of_blankReturnDataEq has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (i j : Nat), BlankReturnDataEq i j →
+    ∃ (R : StoredArcState) (o : {c : Cell // ¬ R.Material c} → Rotor)
+      (ov : {u : Cell // ¬ R.erase.NDom u} → Bool),
+      RealisesArcs R blank i ∧ RotorOracleCorrect blank blank_blockAligned i R o ∧
+      VisOracleCorrect blank blank_blockAligned i R.erase ov ∧
+      RealisesArcs R blank j ∧ RotorOracleCorrect blank blank_blockAligned j R o ∧
+      VisOracleCorrect blank blank_blockAligned j R.erase ov := commonPackage_of_blankReturnDataEq
+
+-- [S6] blankReturnDataEq_iff_commonPackage: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (i j : Nat), BlankReturnDataEq i j ↔
+    ∃ (R : StoredArcState) (o : {c : Cell // ¬ R.Material c} → Rotor)
+      (ov : {u : Cell // ¬ R.erase.NDom u} → Bool),
+      RealisesArcs R blank i ∧ RotorOracleCorrect blank blank_blockAligned i R o ∧
+      VisOracleCorrect blank blank_blockAligned i R.erase ov ∧
+      RealisesArcs R blank j ∧ RotorOracleCorrect blank blank_blockAligned j R o ∧
+      VisOracleCorrect blank blank_blockAligned j R.erase ov : Prop)
+-- [S6]: the theorem blankReturnDataEq_iff_commonPackage has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (i j : Nat), BlankReturnDataEq i j ↔
+    ∃ (R : StoredArcState) (o : {c : Cell // ¬ R.Material c} → Rotor)
+      (ov : {u : Cell // ¬ R.erase.NDom u} → Bool),
+      RealisesArcs R blank i ∧ RotorOracleCorrect blank blank_blockAligned i R o ∧
+      VisOracleCorrect blank blank_blockAligned i R.erase ov ∧
+      RealisesArcs R blank j ∧ RotorOracleCorrect blank blank_blockAligned j R o ∧
+      VisOracleCorrect blank blank_blockAligned j R.erase ov := blankReturnDataEq_iff_commonPackage
+
+-- [S7] blankReturnDataEq_iff_agreeingPackages: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (i j : Nat), BlankReturnDataEq i j ↔
+    ∃ (R : StoredArcState) (o₁ o₂ : {c : Cell // ¬ R.Material c} → Rotor)
+      (ov₁ ov₂ : {u : Cell // ¬ R.erase.NDom u} → Bool),
+      RealisesArcs R blank i ∧ RotorOracleCorrect blank blank_blockAligned i R o₁ ∧
+      VisOracleCorrect blank blank_blockAligned i R.erase ov₁ ∧
+      RealisesArcs R blank j ∧ RotorOracleCorrect blank blank_blockAligned j R o₂ ∧
+      VisOracleCorrect blank blank_blockAligned j R.erase ov₂ ∧
+      (∀ c, o₁ c = o₂ c) ∧ (∀ u, ov₁ u = ov₂ u) : Prop)
+-- [S7]: the theorem blankReturnDataEq_iff_agreeingPackages has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (i j : Nat), BlankReturnDataEq i j ↔
+    ∃ (R : StoredArcState) (o₁ o₂ : {c : Cell // ¬ R.Material c} → Rotor)
+      (ov₁ ov₂ : {u : Cell // ¬ R.erase.NDom u} → Bool),
+      RealisesArcs R blank i ∧ RotorOracleCorrect blank blank_blockAligned i R o₁ ∧
+      VisOracleCorrect blank blank_blockAligned i R.erase ov₁ ∧
+      RealisesArcs R blank j ∧ RotorOracleCorrect blank blank_blockAligned j R o₂ ∧
+      VisOracleCorrect blank blank_blockAligned j R.erase ov₂ ∧
+      (∀ c, o₁ c = o₂ c) ∧ (∀ u, ov₁ u = ov₂ u) := blankReturnDataEq_iff_agreeingPackages
+
+-- [S8] oddBlankReturnDataInjective_iff: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (OddBlankReturnDataInjective ↔
+    ∀ (i j : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → i = j : Prop)
+-- [S8]: the theorem oddBlankReturnDataInjective_iff has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : OddBlankReturnDataInjective ↔
+    ∀ (i j : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → i = j := oddBlankReturnDataInjective_iff
+
+-- [S9] collision_label_witness: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (i j : Nat), i < j → BlankReturnDataEq i j →
+    ∃ e : LatticeHalfEdge,
+      historyParity blank blank_blockAligned i e ≠ historyParity blank blank_blockAligned j e : Prop)
+-- [S9]: the theorem collision_label_witness has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (i j : Nat), i < j → BlankReturnDataEq i j →
+    ∃ e : LatticeHalfEdge,
+      historyParity blank blank_blockAligned i e ≠ historyParity blank blank_blockAligned j e := collision_label_witness
+
+-- [S10] collision_package_witness: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (i j : Nat), i < j → BlankReturnDataEq i j →
+    ∃ (R : StoredArcState) (o : {c : Cell // ¬ R.Material c} → Rotor)
+      (ov : {u : Cell // ¬ R.erase.NDom u} → Bool) (e : LatticeHalfEdge),
+      RealisesArcs R blank i ∧ RotorOracleCorrect blank blank_blockAligned i R o ∧
+      VisOracleCorrect blank blank_blockAligned i R.erase ov ∧
+      RealisesArcs R blank j ∧ RotorOracleCorrect blank blank_blockAligned j R o ∧
+      VisOracleCorrect blank blank_blockAligned j R.erase ov ∧
+      historyParity blank blank_blockAligned i e ≠ historyParity blank blank_blockAligned j e : Prop)
+-- [S10]: the theorem collision_package_witness has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (i j : Nat), i < j → BlankReturnDataEq i j →
+    ∃ (R : StoredArcState) (o : {c : Cell // ¬ R.Material c} → Rotor)
+      (ov : {u : Cell // ¬ R.erase.NDom u} → Bool) (e : LatticeHalfEdge),
+      RealisesArcs R blank i ∧ RotorOracleCorrect blank blank_blockAligned i R o ∧
+      VisOracleCorrect blank blank_blockAligned i R.erase ov ∧
+      RealisesArcs R blank j ∧ RotorOracleCorrect blank blank_blockAligned j R o ∧
+      VisOracleCorrect blank blank_blockAligned j R.erase ov ∧
+      historyParity blank blank_blockAligned i e ≠ historyParity blank blank_blockAligned j e := collision_package_witness
+
+-- [S11] determinedByData_of_oddBlankReturnDataInjective: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (OddBlankReturnDataInjective → DeterminedByData : Prop)
+-- [S11]: the theorem determinedByData_of_oddBlankReturnDataInjective has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : OddBlankReturnDataInjective → DeterminedByData := determinedByData_of_oddBlankReturnDataInjective
+
+-- [S12] oddBlankReturnDataInjective_of_determinedByData: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (DeterminedByData → OddBlankReturnDataInjective : Prop)
+-- [S12]: the theorem oddBlankReturnDataInjective_of_determinedByData has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : DeterminedByData → OddBlankReturnDataInjective := oddBlankReturnDataInjective_of_determinedByData
+
+-- [S13] determinedByData_iff_oddBlankReturnDataInjective: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (DeterminedByData ↔ OddBlankReturnDataInjective : Prop)
+-- [S13]: the theorem determinedByData_iff_oddBlankReturnDataInjective has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : DeterminedByData ↔ OddBlankReturnDataInjective := determinedByData_iff_oddBlankReturnDataInjective
+
+-- [S14] not_determinedByData_iff_collision: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (¬ DeterminedByData ↔ ∃ (i j : Nat), i < j ∧ i % 2 = 1 ∧ j % 2 = 1 ∧ BlankReturnDataEq i j : Prop)
+-- [S14]: the theorem not_determinedByData_iff_collision has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ¬ DeterminedByData ↔ ∃ (i j : Nat), i < j ∧ i % 2 = 1 ∧ j % 2 = 1 ∧ BlankReturnDataEq i j := not_determinedByData_iff_collision
+
+-- [S15] not_determinedByData_of_collision: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (i j : Nat), i < j → i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → ¬ DeterminedByData : Prop)
+-- [S15]: the theorem not_determinedByData_of_collision has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (i j : Nat), i < j → i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → ¬ DeterminedByData := not_determinedByData_of_collision
+
+-- [S16] determinedByFiniteObservations_iff_oddBlankReturnDataInjective: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (DeterminedByFiniteObservations ↔ OddBlankReturnDataInjective : Prop)
+-- [S16]: the theorem determinedByFiniteObservations_iff_oddBlankReturnDataInjective has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : DeterminedByFiniteObservations ↔ OddBlankReturnDataInjective := determinedByFiniteObservations_iff_oddBlankReturnDataInjective
+
+-- [S17] c2EventualRecovery_iff_oddBlankReturnDataInjective: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (C2EventualRecovery ↔ OddBlankReturnDataInjective : Prop)
+-- [S17]: the theorem c2EventualRecovery_iff_oddBlankReturnDataInjective has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : C2EventualRecovery ↔ OddBlankReturnDataInjective := c2EventualRecovery_iff_oddBlankReturnDataInjective
