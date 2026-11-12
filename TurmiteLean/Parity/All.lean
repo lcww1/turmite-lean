@@ -197,3 +197,7 @@ import TurmiteLean.Parity.CornerCells
 import TurmiteLean.Parity.CornerVisits
 import TurmiteLean.Parity.BlankReturnCorners
 import TurmiteLean.Parity.CornerAvoidance
+import TurmiteLean.Parity.CarrierCode
+import TurmiteLean.Parity.ConfinedDuration
+import TurmiteLean.Parity.EqualVisitedDuration
+import TurmiteLean.Parity.CornerExcludedDuration

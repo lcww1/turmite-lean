@@ -1,0 +1,310 @@
+import TurmiteLean.Parity.All
+
+-- [S1] arrival_heading_cases: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (odd : Bool) (h : Side), entryB odd h.opposite = true →
+    h = (if odd then Side.east else Side.north) ∨ h = (if odd then Side.west else Side.south) : Prop)
+-- [S1]: the theorem arrival_heading_cases has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (odd : Bool) (h : Side), entryB odd h.opposite = true →
+    h = (if odd then Side.east else Side.north) ∨ h = (if odd then Side.west else Side.south) := arrival_heading_cases
+
+-- [S2] arrivalHeadingBit_injective: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (odd : Bool) (h h' : Side), entryB odd h.opposite = true → entryB odd h'.opposite = true →
+    arrivalHeadingBit h = arrivalHeadingBit h' → h = h' : Prop)
+-- [S2]: the theorem arrivalHeadingBit_injective has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (odd : Bool) (h h' : Side), entryB odd h.opposite = true → entryB odd h'.opposite = true →
+    arrivalHeadingBit h = arrivalHeadingBit h' → h = h' := arrivalHeadingBit_injective
+
+-- [S3] arrivalHeadingBit_lt_two: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (h : Side), arrivalHeadingBit h < 2 : Prop)
+-- [S3]: the theorem arrivalHeadingBit_lt_two has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (h : Side), arrivalHeadingBit h < 2 := arrivalHeadingBit_lt_two
+
+-- [S4] W_heading_cases: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (σ₀ : SymbolField) (n : Nat),
+    (W σ₀ n).heading = (if oddColour (W σ₀ n).cell then Side.east else Side.north) ∨
+    (W σ₀ n).heading = (if oddColour (W σ₀ n).cell then Side.west else Side.south) : Prop)
+-- [S4]: the theorem W_heading_cases has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (σ₀ : SymbolField) (n : Nat),
+    (W σ₀ n).heading = (if oddColour (W σ₀ n).cell then Side.east else Side.north) ∨
+    (W σ₀ n).heading = (if oddColour (W σ₀ n).cell then Side.west else Side.south) := W_heading_cases
+
+-- [S5] symbolBits_flatMap_length: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (w : WalkerState) (L : List Cell), (L.flatMap (symbolBits w)).length = 2 * L.length : Prop)
+-- [S5]: the theorem symbolBits_flatMap_length has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (w : WalkerState) (L : List Cell), (L.flatMap (symbolBits w)).length = 2 * L.length := symbolBits_flatMap_length
+
+-- [S6] symbolBits_value_lt: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (w : WalkerState) (L : List Cell), bitValue (L.flatMap (symbolBits w)) < 4 ^ L.length : Prop)
+-- [S6]: the theorem symbolBits_value_lt has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (w : WalkerState) (L : List Cell), bitValue (L.flatMap (symbolBits w)) < 4 ^ L.length := symbolBits_value_lt
+
+-- [S7] carrierCode_lt: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (L : List Cell) (w : WalkerState), w.cell ∈ L → carrierCode L w < 2 * L.length * 4 ^ L.length : Prop)
+-- [S7]: the theorem carrierCode_lt has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (L : List Cell) (w : WalkerState), w.cell ∈ L → carrierCode L w < 2 * L.length * 4 ^ L.length := carrierCode_lt
+
+-- [S8] carrierCode_decode: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (L : List Cell) (w w' : WalkerState), w.cell ∈ L → w'.cell ∈ L → carrierCode L w = carrierCode L w' →
+    w.cell = w'.cell ∧ arrivalHeadingBit w.heading = arrivalHeadingBit w'.heading ∧
+      ∀ (x : Cell), x ∈ L → w.symbols x = w'.symbols x : Prop)
+-- [S8]: the theorem carrierCode_decode has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (L : List Cell) (w w' : WalkerState), w.cell ∈ L → w'.cell ∈ L → carrierCode L w = carrierCode L w' →
+    w.cell = w'.cell ∧ arrivalHeadingBit w.heading = arrivalHeadingBit w'.heading ∧
+      ∀ (x : Cell), x ∈ L → w.symbols x = w'.symbols x := carrierCode_decode
+
+-- [S9] outside_carrier_no_departure: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (σ₀ : SymbolField) (a b : Nat) (L : List Cell), (∀ n, a ≤ n → n ≤ b → (W σ₀ n).cell ∈ L) →
+    ∀ (x : Cell), x ∉ L → ∀ (k : Nat), a + k ≤ b → departureCount σ₀ a k x = 0 : Prop)
+-- [S9]: the theorem outside_carrier_no_departure has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (σ₀ : SymbolField) (a b : Nat) (L : List Cell), (∀ n, a ≤ n → n ≤ b → (W σ₀ n).cell ∈ L) →
+    ∀ (x : Cell), x ∉ L → ∀ (k : Nat), a + k ≤ b → departureCount σ₀ a k x = 0 := outside_carrier_no_departure
+
+-- [S10] outside_carrier_symbols_stable: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (σ₀ : SymbolField) (a b : Nat) (L : List Cell), (∀ n, a ≤ n → n ≤ b → (W σ₀ n).cell ∈ L) →
+    ∀ (x : Cell), x ∉ L → ∀ (n : Nat), a ≤ n → n ≤ b → (W σ₀ n).symbols x = (W σ₀ a).symbols x : Prop)
+-- [S10]: the theorem outside_carrier_symbols_stable has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (σ₀ : SymbolField) (a b : Nat) (L : List Cell), (∀ n, a ≤ n → n ≤ b → (W σ₀ n).cell ∈ L) →
+    ∀ (x : Cell), x ∉ L → ∀ (n : Nat), a ≤ n → n ≤ b → (W σ₀ n).symbols x = (W σ₀ a).symbols x := outside_carrier_symbols_stable
+
+-- [S11] carrierCode_eq_core_state: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (σ₀ : SymbolField) (a b : Nat) (L : List Cell), (∀ n, a ≤ n → n ≤ b → (W σ₀ n).cell ∈ L) →
+    ∀ (p q : Nat), a ≤ p → p ≤ b → a ≤ q → q ≤ b → carrierCode L (W σ₀ p) = carrierCode L (W σ₀ q) →
+      (W σ₀ p).cell = (W σ₀ q).cell ∧ (W σ₀ p).heading = (W σ₀ q).heading ∧
+        (W σ₀ p).symbols = (W σ₀ q).symbols : Prop)
+-- [S11]: the theorem carrierCode_eq_core_state has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (σ₀ : SymbolField) (a b : Nat) (L : List Cell), (∀ n, a ≤ n → n ≤ b → (W σ₀ n).cell ∈ L) →
+    ∀ (p q : Nat), a ≤ p → p ≤ b → a ≤ q → q ≤ b → carrierCode L (W σ₀ p) = carrierCode L (W σ₀ q) →
+      (W σ₀ p).cell = (W σ₀ q).cell ∧ (W σ₀ p).heading = (W σ₀ q).heading ∧
+        (W σ₀ p).symbols = (W σ₀ q).symbols := carrierCode_eq_core_state
+
+-- [S12] confined_codes_distinct: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (σ₀ : SymbolField) (a b : Nat) (L : List Cell), (∀ n, a ≤ n → n ≤ b → (W σ₀ n).cell ∈ L) →
+    ∀ (p q : Nat), a ≤ p → p < q → q ≤ b → carrierCode L (W σ₀ p) ≠ carrierCode L (W σ₀ q) : Prop)
+-- [S12]: the theorem confined_codes_distinct has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (σ₀ : SymbolField) (a b : Nat) (L : List Cell), (∀ n, a ≤ n → n ≤ b → (W σ₀ n).cell ∈ L) →
+    ∀ (p q : Nat), a ≤ p → p < q → q ≤ b → carrierCode L (W σ₀ p) ≠ carrierCode L (W σ₀ q) := confined_codes_distinct
+
+-- [S13] confined_carrier_length_pos: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (σ₀ : SymbolField) (a b : Nat) (L : List Cell), a ≤ b → (∀ n, a ≤ n → n ≤ b → (W σ₀ n).cell ∈ L) →
+    0 < L.length : Prop)
+-- [S13]: the theorem confined_carrier_length_pos has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (σ₀ : SymbolField) (a b : Nat) (L : List Cell), a ≤ b → (∀ n, a ≤ n → n ≤ b → (W σ₀ n).cell ∈ L) →
+    0 < L.length := confined_carrier_length_pos
+
+-- [S14] empty_carrier_not_confining: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (σ₀ : SymbolField) (a b : Nat), a ≤ b →
+    ¬ (∀ n, a ≤ n → n ≤ b → (W σ₀ n).cell ∈ ([] : List Cell)) : Prop)
+-- [S14]: the theorem empty_carrier_not_confining has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (σ₀ : SymbolField) (a b : Nat), a ≤ b →
+    ¬ (∀ n, a ≤ n → n ≤ b → (W σ₀ n).cell ∈ ([] : List Cell)) := empty_carrier_not_confining
+
+-- [S15] confined_interval_states_le: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (σ₀ : SymbolField) (a b : Nat) (L : List Cell), a ≤ b → L.Nodup →
+    (∀ n, a ≤ n → n ≤ b → (W σ₀ n).cell ∈ L) → b - a + 1 ≤ 2 * L.length * 4 ^ L.length : Prop)
+-- [S15]: the theorem confined_interval_states_le has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (σ₀ : SymbolField) (a b : Nat) (L : List Cell), a ≤ b → L.Nodup →
+    (∀ n, a ≤ n → n ≤ b → (W σ₀ n).cell ∈ L) → b - a + 1 ≤ 2 * L.length * 4 ^ L.length := confined_interval_states_le
+
+-- [S16] confined_interval_duration_lt: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (σ₀ : SymbolField) (a b : Nat) (L : List Cell), a ≤ b → L.Nodup →
+    (∀ n, a ≤ n → n ≤ b → (W σ₀ n).cell ∈ L) → b - a < 2 * L.length * 4 ^ L.length : Prop)
+-- [S16]: the theorem confined_interval_duration_lt has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (σ₀ : SymbolField) (a b : Nat) (L : List Cell), a ≤ b → L.Nodup →
+    (∀ n, a ≤ n → n ≤ b → (W σ₀ n).cell ∈ L) → b - a < 2 * L.length * 4 ^ L.length := confined_interval_duration_lt
+
+-- [S17] confined_single_time: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (σ₀ : SymbolField) (a : Nat) (L : List Cell), L.Nodup → (W σ₀ a).cell ∈ L →
+    a - a + 1 ≤ 2 * L.length * 4 ^ L.length : Prop)
+-- [S17]: the theorem confined_single_time has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (σ₀ : SymbolField) (a : Nat) (L : List Cell), L.Nodup → (W σ₀ a).cell ∈ L →
+    a - a + 1 ≤ 2 * L.length * 4 ^ L.length := confined_single_time
+
+-- [S18] blank_head_visited_upto_return: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (j : Nat), 0 < j → ∀ (n : Nat), n ≤ returnTime blank blank_blockAligned.finiteRotorSupport j →
+    visitedIter j blank emptyVisited (W blank n).cell = true : Prop)
+-- [S18]: the theorem blank_head_visited_upto_return has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (j : Nat), 0 < j → ∀ (n : Nat), n ≤ returnTime blank blank_blockAligned.finiteRotorSupport j →
+    visitedIter j blank emptyVisited (W blank n).cell = true := blank_head_visited_upto_return
+
+-- [S19] equal_visited_returns_index_pos: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (i j : Nat), i < j → visitedIter i blank emptyVisited = visitedIter j blank emptyVisited → 0 < i : Prop)
+-- [S19]: the theorem equal_visited_returns_index_pos has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (i j : Nat), i < j → visitedIter i blank emptyVisited = visitedIter j blank emptyVisited → 0 < i := equal_visited_returns_index_pos
+
+-- [S20] equal_visited_returns_confined: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (i j : Nat), i < j → visitedIter i blank emptyVisited = visitedIter j blank emptyVisited →
+    ∀ (L : List Cell), (∀ x, visitedIter i blank emptyVisited x = true ↔ x ∈ L) →
+    ∀ (n : Nat), returnTime blank blank_blockAligned.finiteRotorSupport i ≤ n →
+      n ≤ returnTime blank blank_blockAligned.finiteRotorSupport j → (W blank n).cell ∈ L : Prop)
+-- [S20]: the theorem equal_visited_returns_confined has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (i j : Nat), i < j → visitedIter i blank emptyVisited = visitedIter j blank emptyVisited →
+    ∀ (L : List Cell), (∀ x, visitedIter i blank emptyVisited x = true ↔ x ∈ L) →
+    ∀ (n : Nat), returnTime blank blank_blockAligned.finiteRotorSupport i ≤ n →
+      n ≤ returnTime blank blank_blockAligned.finiteRotorSupport j → (W blank n).cell ∈ L := equal_visited_returns_confined
+
+-- [S21] equal_visited_returns_duration_lt: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (i j : Nat), i < j → visitedIter i blank emptyVisited = visitedIter j blank emptyVisited →
+    ∀ (L : List Cell), L.Nodup → (∀ x, visitedIter i blank emptyVisited x = true ↔ x ∈ L) →
+      returnTime blank blank_blockAligned.finiteRotorSupport j -
+          returnTime blank blank_blockAligned.finiteRotorSupport i < 2 * L.length * 4 ^ L.length : Prop)
+-- [S21]: the theorem equal_visited_returns_duration_lt has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (i j : Nat), i < j → visitedIter i blank emptyVisited = visitedIter j blank emptyVisited →
+    ∀ (L : List Cell), L.Nodup → (∀ x, visitedIter i blank emptyVisited x = true ↔ x ∈ L) →
+      returnTime blank blank_blockAligned.finiteRotorSupport j -
+          returnTime blank blank_blockAligned.finiteRotorSupport i < 2 * L.length * 4 ^ L.length := equal_visited_returns_duration_lt
+
+-- [S22] equal_visited_returns_duration_bound: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (i j : Nat), i < j → visitedIter i blank emptyVisited = visitedIter j blank emptyVisited →
+    ∃ L : List Cell, L.Nodup ∧ (∀ x, visitedIter i blank emptyVisited x = true ↔ x ∈ L) ∧
+      returnTime blank blank_blockAligned.finiteRotorSupport j -
+          returnTime blank blank_blockAligned.finiteRotorSupport i < 2 * L.length * 4 ^ L.length : Prop)
+-- [S22]: the theorem equal_visited_returns_duration_bound has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (i j : Nat), i < j → visitedIter i blank emptyVisited = visitedIter j blank emptyVisited →
+    ∃ L : List Cell, L.Nodup ∧ (∀ x, visitedIter i blank emptyVisited x = true ↔ x ∈ L) ∧
+      returnTime blank blank_blockAligned.finiteRotorSupport j -
+          returnTime blank blank_blockAligned.finiteRotorSupport i < 2 * L.length * 4 ^ L.length := equal_visited_returns_duration_bound
+
+-- [S23] cornerExcludedCarrier_iff: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (D : Cell → Bool) (c : Cell), CornerExcludedCarrier D c ↔ (D c = true ∧ ¬ IsCornerCell D c) : Prop)
+-- [S23]: the theorem cornerExcludedCarrier_iff has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (D : Cell → Bool) (c : Cell), CornerExcludedCarrier D c ↔ (D c = true ∧ ¬ IsCornerCell D c) := cornerExcludedCarrier_iff
+
+-- [S24] collision_head_mem_carrier: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (i j : Nat), i < j → visitedIter i blank emptyVisited = visitedIter j blank emptyVisited →
+    (∀ x, rotorOf (lapIter j blank x) = rotorOf (lapIter i blank x)) →
+    ∀ (n : Nat), returnTime blank blank_blockAligned.finiteRotorSupport i ≤ n →
+      n ≤ returnTime blank blank_blockAligned.finiteRotorSupport j →
+      CornerExcludedCarrier (visitedIter i blank emptyVisited) (W blank n).cell : Prop)
+-- [S24]: the theorem collision_head_mem_carrier has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (i j : Nat), i < j → visitedIter i blank emptyVisited = visitedIter j blank emptyVisited →
+    (∀ x, rotorOf (lapIter j blank x) = rotorOf (lapIter i blank x)) →
+    ∀ (n : Nat), returnTime blank blank_blockAligned.finiteRotorSupport i ≤ n →
+      n ≤ returnTime blank blank_blockAligned.finiteRotorSupport j →
+      CornerExcludedCarrier (visitedIter i blank emptyVisited) (W blank n).cell := collision_head_mem_carrier
+
+-- [S25] exists_cornerExcludedCarrier_presentation: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (i : Nat), ∃ K : List Cell, K.Nodup ∧
+    ∀ x, CornerExcludedCarrier (visitedIter i blank emptyVisited) x ↔ x ∈ K : Prop)
+-- [S25]: the theorem exists_cornerExcludedCarrier_presentation has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (i : Nat), ∃ K : List Cell, K.Nodup ∧
+    ∀ x, CornerExcludedCarrier (visitedIter i blank emptyVisited) x ↔ x ∈ K := exists_cornerExcludedCarrier_presentation
+
+-- [S26] corner_excluded_carrier_nonempty: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (i j : Nat), i < j → visitedIter i blank emptyVisited = visitedIter j blank emptyVisited →
+    (∀ x, rotorOf (lapIter j blank x) = rotorOf (lapIter i blank x)) →
+    ∀ (K : List Cell), (∀ x, CornerExcludedCarrier (visitedIter i blank emptyVisited) x ↔ x ∈ K) → K ≠ [] : Prop)
+-- [S26]: the theorem corner_excluded_carrier_nonempty has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (i j : Nat), i < j → visitedIter i blank emptyVisited = visitedIter j blank emptyVisited →
+    (∀ x, rotorOf (lapIter j blank x) = rotorOf (lapIter i blank x)) →
+    ∀ (K : List Cell), (∀ x, CornerExcludedCarrier (visitedIter i blank emptyVisited) x ↔ x ∈ K) → K ≠ [] := corner_excluded_carrier_nonempty
+
+-- [S27] corner_excluded_duration_lt: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (i j : Nat), i < j → visitedIter i blank emptyVisited = visitedIter j blank emptyVisited →
+    (∀ x, rotorOf (lapIter j blank x) = rotorOf (lapIter i blank x)) →
+    ∀ (K : List Cell), K.Nodup → (∀ x, CornerExcludedCarrier (visitedIter i blank emptyVisited) x ↔ x ∈ K) →
+      returnTime blank blank_blockAligned.finiteRotorSupport j -
+          returnTime blank blank_blockAligned.finiteRotorSupport i < 2 * K.length * 4 ^ K.length : Prop)
+-- [S27]: the theorem corner_excluded_duration_lt has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (i j : Nat), i < j → visitedIter i blank emptyVisited = visitedIter j blank emptyVisited →
+    (∀ x, rotorOf (lapIter j blank x) = rotorOf (lapIter i blank x)) →
+    ∀ (K : List Cell), K.Nodup → (∀ x, CornerExcludedCarrier (visitedIter i blank emptyVisited) x ↔ x ∈ K) →
+      returnTime blank blank_blockAligned.finiteRotorSupport j -
+          returnTime blank blank_blockAligned.finiteRotorSupport i < 2 * K.length * 4 ^ K.length := corner_excluded_duration_lt
+
+-- [S28] corner_excluded_duration_bound: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (i j : Nat), i < j → visitedIter i blank emptyVisited = visitedIter j blank emptyVisited →
+    (∀ x, rotorOf (lapIter j blank x) = rotorOf (lapIter i blank x)) →
+    ∃ K : List Cell, K.Nodup ∧ (∀ x, CornerExcludedCarrier (visitedIter i blank emptyVisited) x ↔ x ∈ K) ∧ K ≠ [] ∧
+      returnTime blank blank_blockAligned.finiteRotorSupport j -
+          returnTime blank blank_blockAligned.finiteRotorSupport i < 2 * K.length * 4 ^ K.length : Prop)
+-- [S28]: the theorem corner_excluded_duration_bound has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (i j : Nat), i < j → visitedIter i blank emptyVisited = visitedIter j blank emptyVisited →
+    (∀ x, rotorOf (lapIter j blank x) = rotorOf (lapIter i blank x)) →
+    ∃ K : List Cell, K.Nodup ∧ (∀ x, CornerExcludedCarrier (visitedIter i blank emptyVisited) x ↔ x ∈ K) ∧ K ≠ [] ∧
+      returnTime blank blank_blockAligned.finiteRotorSupport j -
+          returnTime blank blank_blockAligned.finiteRotorSupport i < 2 * K.length * 4 ^ K.length := corner_excluded_duration_bound
+
+-- [S29] corner_excluded_duration_of_blankReturnDataEq: the block of section 9 of the brief, verbatim
+open TurmiteLean TurmiteLean.Parity in
+#check (∀ (i j : Nat), i < j → BlankReturnDataEq i j →
+    ∀ (K : List Cell), K.Nodup → (∀ x, CornerExcludedCarrier (visitedIter i blank emptyVisited) x ↔ x ∈ K) →
+      K ≠ [] ∧ returnTime blank blank_blockAligned.finiteRotorSupport j -
+          returnTime blank blank_blockAligned.finiteRotorSupport i < 2 * K.length * 4 ^ K.length : Prop)
+-- [S29]: the theorem corner_excluded_duration_of_blankReturnDataEq has exactly this statement
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (i j : Nat), i < j → BlankReturnDataEq i j →
+    ∀ (K : List Cell), K.Nodup → (∀ x, CornerExcludedCarrier (visitedIter i blank emptyVisited) x ↔ x ∈ K) →
+      K ≠ [] ∧ returnTime blank blank_blockAligned.finiteRotorSupport j -
+          returnTime blank blank_blockAligned.finiteRotorSupport i < 2 * K.length * 4 ^ K.length := corner_excluded_duration_of_blankReturnDataEq
+
+-- [D1] symbolBits: the two symbol bits
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (w : WalkerState) (x : Cell), symbolBits w x = [(w.symbols x).val, (w.symbols x).val / 2].map (· % 2) := fun _ _ => rfl
+
+-- [D2] arrivalHeadingBit: north and east 0, south and west 1
+open TurmiteLean TurmiteLean.Parity in
+example : arrivalHeadingBit Side.north = 0 ∧ arrivalHeadingBit Side.east = 0 ∧ arrivalHeadingBit Side.south = 1 ∧ arrivalHeadingBit Side.west = 1 := ⟨rfl, rfl, rfl, rfl⟩
+
+-- [D3] carrierCode: index + m * (heading bit + 2 * bit value)
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (L : List Cell) (w : WalkerState), carrierCode L w = L.idxOf w.cell + L.length * (arrivalHeadingBit w.heading + 2 * bitValue (L.flatMap (symbolBits w))) := fun _ _ => rfl
+
+-- [D4] CornerExcludedCarrier: a member of D that is not a corner of D
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (D : Cell → Bool) (c : Cell), CornerExcludedCarrier D c ↔ (D c = true ∧ ¬ IsCornerCell D c) := fun _ _ => Iff.rfl

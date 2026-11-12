@@ -1,0 +1,57 @@
+import TurmiteLean.Parity.All
+
+-- negative control L1 [S15] with `b - a + 1 ≤` replaced by `b - a + 2 ≤` (both endpoint states, no more); must NOT be confined_interval_states_le
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (σ₀ : SymbolField) (a b : Nat) (L : List Cell), a ≤ b → L.Nodup →
+    (∀ n, a ≤ n → n ≤ b → (W σ₀ n).cell ∈ L) → b - a + 2 ≤ 2 * L.length * 4 ^ L.length := confined_interval_states_le
+
+-- negative control L2 [S15] with `2 * L.length * 4 ^ L.length` replaced by `L.length * 4 ^ L.length` (two headings); must NOT be confined_interval_states_le
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (σ₀ : SymbolField) (a b : Nat) (L : List Cell), a ≤ b → L.Nodup →
+    (∀ n, a ≤ n → n ≤ b → (W σ₀ n).cell ∈ L) → b - a + 1 ≤ L.length * 4 ^ L.length := confined_interval_states_le
+
+-- negative control L3 [S15] with `∀ (σ₀ : SymbolField) (a b : Nat)` replaced by `∀ (a b : Nat)` and every `σ₀` by `blank` (arbitrary start field); must NOT be confined_interval_states_le
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (a b : Nat) (L : List Cell), a ≤ b → L.Nodup →
+    (∀ n, a ≤ n → n ≤ b → (W blank n).cell ∈ L) → b - a + 1 ≤ 2 * L.length * 4 ^ L.length := confined_interval_states_le
+
+-- negative control L4 [S16] with `b - a <` replaced by `b - a + 1 <` (the strict bound is on b - a); must NOT be confined_interval_duration_lt
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (σ₀ : SymbolField) (a b : Nat) (L : List Cell), a ≤ b → L.Nodup →
+    (∀ n, a ≤ n → n ≤ b → (W σ₀ n).cell ∈ L) → b - a + 1 < 2 * L.length * 4 ^ L.length := confined_interval_duration_lt
+
+-- negative control L5 [S11] with the last conjunct `(W σ₀ p).symbols = (W σ₀ q).symbols` replaced by symbols equal on L only (FULL symbol fields); must NOT be carrierCode_eq_core_state
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (σ₀ : SymbolField) (a b : Nat) (L : List Cell), (∀ n, a ≤ n → n ≤ b → (W σ₀ n).cell ∈ L) →
+    ∀ (p q : Nat), a ≤ p → p ≤ b → a ≤ q → q ≤ b → carrierCode L (W σ₀ p) = carrierCode L (W σ₀ q) →
+      (W σ₀ p).cell = (W σ₀ q).cell ∧ (W σ₀ p).heading = (W σ₀ q).heading ∧
+        ∀ (x : Cell), x ∈ L → (W σ₀ p).symbols x = (W σ₀ q).symbols x := carrierCode_eq_core_state
+
+-- negative control L6 [S21] with the left side `T_j - T_i` replaced by `T_j` (the duration, not T_j); must NOT be equal_visited_returns_duration_lt
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (i j : Nat), i < j → visitedIter i blank emptyVisited = visitedIter j blank emptyVisited →
+    ∀ (L : List Cell), L.Nodup → (∀ x, visitedIter i blank emptyVisited x = true ↔ x ∈ L) →
+      returnTime blank blank_blockAligned.finiteRotorSupport j < 2 * L.length * 4 ^ L.length := equal_visited_returns_duration_lt
+
+-- negative control L7 [S21] with an inserted rotor hypothesis after the visited-set equality (no rotor hypothesis); must NOT be equal_visited_returns_duration_lt
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (i j : Nat), i < j → visitedIter i blank emptyVisited = visitedIter j blank emptyVisited → (∀ x, rotorOf (lapIter j blank x) = rotorOf (lapIter i blank x)) →
+    ∀ (L : List Cell), L.Nodup → (∀ x, visitedIter i blank emptyVisited x = true ↔ x ∈ L) →
+      returnTime blank blank_blockAligned.finiteRotorSupport j -
+          returnTime blank blank_blockAligned.finiteRotorSupport i < 2 * L.length * 4 ^ L.length := equal_visited_returns_duration_lt
+
+-- negative control L8 [S27] with `CornerExcludedCarrier (visitedIter i blank emptyVisited) x` replaced by `visitedIter i blank emptyVisited x = true` (the reduced carrier); must NOT be corner_excluded_duration_lt
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (i j : Nat), i < j → visitedIter i blank emptyVisited = visitedIter j blank emptyVisited →
+    (∀ x, rotorOf (lapIter j blank x) = rotorOf (lapIter i blank x)) →
+    ∀ (K : List Cell), K.Nodup → (∀ x, visitedIter i blank emptyVisited x = true ↔ x ∈ K) →
+      returnTime blank blank_blockAligned.finiteRotorSupport j -
+          returnTime blank blank_blockAligned.finiteRotorSupport i < 2 * K.length * 4 ^ K.length := corner_excluded_duration_lt
+
+-- negative control L9 [S24] with `n ≤ T_j` replaced by `n < T_j` (the closing arrival is included); must NOT be collision_head_mem_carrier
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (i j : Nat), i < j → visitedIter i blank emptyVisited = visitedIter j blank emptyVisited →
+    (∀ x, rotorOf (lapIter j blank x) = rotorOf (lapIter i blank x)) →
+    ∀ (n : Nat), returnTime blank blank_blockAligned.finiteRotorSupport i ≤ n →
+      n < returnTime blank blank_blockAligned.finiteRotorSupport j →
+      CornerExcludedCarrier (visitedIter i blank emptyVisited) (W blank n).cell := collision_head_mem_carrier

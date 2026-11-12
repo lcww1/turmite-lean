@@ -1,0 +1,109 @@
+∀ (odd : Bool) (h : Side),
+  entryB odd h.opposite = true →
+    (h = if odd = true then Side.east else Side.north) ∨ h = if odd = true then Side.west else Side.south : Prop
+∀ (odd : Bool) (h h' : Side),
+  entryB odd h.opposite = true →
+    entryB odd h'.opposite = true → arrivalHeadingBit h = arrivalHeadingBit h' → h = h' : Prop
+∀ (h : Side), arrivalHeadingBit h < 2 : Prop
+∀ (σ₀ : SymbolField) (n : Nat),
+  ((W σ₀ n).heading = if oddColour (W σ₀ n).cell = true then Side.east else Side.north) ∨
+    (W σ₀ n).heading = if oddColour (W σ₀ n).cell = true then Side.west else Side.south : Prop
+∀ (w : WalkerState) (L : List Cell), (List.flatMap (symbolBits w) L).length = 2 * L.length : Prop
+∀ (w : WalkerState) (L : List Cell), bitValue (List.flatMap (symbolBits w) L) < 4 ^ L.length : Prop
+∀ (L : List Cell) (w : WalkerState), w.cell ∈ L → carrierCode L w < 2 * L.length * 4 ^ L.length : Prop
+∀ (L : List Cell) (w w' : WalkerState),
+  w.cell ∈ L →
+    w'.cell ∈ L →
+      carrierCode L w = carrierCode L w' →
+        w.cell = w'.cell ∧
+          arrivalHeadingBit w.heading = arrivalHeadingBit w'.heading ∧
+            ∀ (x : Cell), x ∈ L → w.symbols x = w'.symbols x : Prop
+∀ (σ₀ : SymbolField) (a b : Nat) (L : List Cell),
+  (∀ (n : Nat), a ≤ n → n ≤ b → (W σ₀ n).cell ∈ L) →
+    ∀ (x : Cell), ¬x ∈ L → ∀ (k : Nat), a + k ≤ b → departureCount σ₀ a k x = 0 : Prop
+∀ (σ₀ : SymbolField) (a b : Nat) (L : List Cell),
+  (∀ (n : Nat), a ≤ n → n ≤ b → (W σ₀ n).cell ∈ L) →
+    ∀ (x : Cell), ¬x ∈ L → ∀ (n : Nat), a ≤ n → n ≤ b → (W σ₀ n).symbols x = (W σ₀ a).symbols x : Prop
+∀ (σ₀ : SymbolField) (a b : Nat) (L : List Cell),
+  (∀ (n : Nat), a ≤ n → n ≤ b → (W σ₀ n).cell ∈ L) →
+    ∀ (p q : Nat),
+      a ≤ p →
+        p ≤ b →
+          a ≤ q →
+            q ≤ b →
+              carrierCode L (W σ₀ p) = carrierCode L (W σ₀ q) →
+                (W σ₀ p).cell = (W σ₀ q).cell ∧
+                  (W σ₀ p).heading = (W σ₀ q).heading ∧ (W σ₀ p).symbols = (W σ₀ q).symbols : Prop
+∀ (σ₀ : SymbolField) (a b : Nat) (L : List Cell),
+  (∀ (n : Nat), a ≤ n → n ≤ b → (W σ₀ n).cell ∈ L) →
+    ∀ (p q : Nat), a ≤ p → p < q → q ≤ b → carrierCode L (W σ₀ p) ≠ carrierCode L (W σ₀ q) : Prop
+∀ (σ₀ : SymbolField) (a b : Nat) (L : List Cell),
+  a ≤ b → (∀ (n : Nat), a ≤ n → n ≤ b → (W σ₀ n).cell ∈ L) → 0 < L.length : Prop
+∀ (σ₀ : SymbolField) (a b : Nat), a ≤ b → ¬∀ (n : Nat), a ≤ n → n ≤ b → (W σ₀ n).cell ∈ [] : Prop
+∀ (σ₀ : SymbolField) (a b : Nat) (L : List Cell),
+  a ≤ b → L.Nodup → (∀ (n : Nat), a ≤ n → n ≤ b → (W σ₀ n).cell ∈ L) → b - a + 1 ≤ 2 * L.length * 4 ^ L.length : Prop
+∀ (σ₀ : SymbolField) (a b : Nat) (L : List Cell),
+  a ≤ b → L.Nodup → (∀ (n : Nat), a ≤ n → n ≤ b → (W σ₀ n).cell ∈ L) → b - a < 2 * L.length * 4 ^ L.length : Prop
+∀ (σ₀ : SymbolField) (a : Nat) (L : List Cell),
+  L.Nodup → (W σ₀ a).cell ∈ L → a - a + 1 ≤ 2 * L.length * 4 ^ L.length : Prop
+∀ (j : Nat),
+  0 < j → ∀ (n : Nat), n ≤ returnTime blank ⋯ j → visitedIter j blank emptyVisited (W blank n).cell = true : Prop
+∀ (i j : Nat), i < j → visitedIter i blank emptyVisited = visitedIter j blank emptyVisited → 0 < i : Prop
+∀ (i j : Nat),
+  i < j →
+    visitedIter i blank emptyVisited = visitedIter j blank emptyVisited →
+      ∀ (L : List Cell),
+        (∀ (x : Cell), visitedIter i blank emptyVisited x = true ↔ x ∈ L) →
+          ∀ (n : Nat), returnTime blank ⋯ i ≤ n → n ≤ returnTime blank ⋯ j → (W blank n).cell ∈ L : Prop
+∀ (i j : Nat),
+  i < j →
+    visitedIter i blank emptyVisited = visitedIter j blank emptyVisited →
+      ∀ (L : List Cell),
+        L.Nodup →
+          (∀ (x : Cell), visitedIter i blank emptyVisited x = true ↔ x ∈ L) →
+            returnTime blank ⋯ j - returnTime blank ⋯ i < 2 * L.length * 4 ^ L.length : Prop
+∀ (i j : Nat),
+  i < j →
+    visitedIter i blank emptyVisited = visitedIter j blank emptyVisited →
+      ∃ L,
+        L.Nodup ∧
+          (∀ (x : Cell), visitedIter i blank emptyVisited x = true ↔ x ∈ L) ∧
+            returnTime blank ⋯ j - returnTime blank ⋯ i < 2 * L.length * 4 ^ L.length : Prop
+∀ (D : Cell → Bool) (c : Cell), CornerExcludedCarrier D c ↔ D c = true ∧ ¬IsCornerCell D c : Prop
+∀ (i j : Nat),
+  i < j →
+    visitedIter i blank emptyVisited = visitedIter j blank emptyVisited →
+      (∀ (x : Cell), rotorOf (lapIter j blank x) = rotorOf (lapIter i blank x)) →
+        ∀ (n : Nat),
+          returnTime blank ⋯ i ≤ n →
+            n ≤ returnTime blank ⋯ j → CornerExcludedCarrier (visitedIter i blank emptyVisited) (W blank n).cell : Prop
+∀ (i : Nat), ∃ K, K.Nodup ∧ ∀ (x : Cell), CornerExcludedCarrier (visitedIter i blank emptyVisited) x ↔ x ∈ K : Prop
+∀ (i j : Nat),
+  i < j →
+    visitedIter i blank emptyVisited = visitedIter j blank emptyVisited →
+      (∀ (x : Cell), rotorOf (lapIter j blank x) = rotorOf (lapIter i blank x)) →
+        ∀ (K : List Cell),
+          (∀ (x : Cell), CornerExcludedCarrier (visitedIter i blank emptyVisited) x ↔ x ∈ K) → K ≠ [] : Prop
+∀ (i j : Nat),
+  i < j →
+    visitedIter i blank emptyVisited = visitedIter j blank emptyVisited →
+      (∀ (x : Cell), rotorOf (lapIter j blank x) = rotorOf (lapIter i blank x)) →
+        ∀ (K : List Cell),
+          K.Nodup →
+            (∀ (x : Cell), CornerExcludedCarrier (visitedIter i blank emptyVisited) x ↔ x ∈ K) →
+              returnTime blank ⋯ j - returnTime blank ⋯ i < 2 * K.length * 4 ^ K.length : Prop
+∀ (i j : Nat),
+  i < j →
+    visitedIter i blank emptyVisited = visitedIter j blank emptyVisited →
+      (∀ (x : Cell), rotorOf (lapIter j blank x) = rotorOf (lapIter i blank x)) →
+        ∃ K,
+          K.Nodup ∧
+            (∀ (x : Cell), CornerExcludedCarrier (visitedIter i blank emptyVisited) x ↔ x ∈ K) ∧
+              K ≠ [] ∧ returnTime blank ⋯ j - returnTime blank ⋯ i < 2 * K.length * 4 ^ K.length : Prop
+∀ (i j : Nat),
+  i < j →
+    BlankReturnDataEq i j →
+      ∀ (K : List Cell),
+        K.Nodup →
+          (∀ (x : Cell), CornerExcludedCarrier (visitedIter i blank emptyVisited) x ↔ x ∈ K) →
+            K ≠ [] ∧ returnTime blank ⋯ j - returnTime blank ⋯ i < 2 * K.length * 4 ^ K.length : Prop

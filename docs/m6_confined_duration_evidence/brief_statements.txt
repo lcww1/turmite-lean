@@ -1,0 +1,154 @@
+Statement and definition texts extracted by make_conformance.py from section 9 of the brief
+(sha256 2bb6951ba9e4192f4aabb53cc62561bd22780c76c5d11bb13f662134b2f96926); each [S] block is (<statement> : Prop), each [D] block is the definition source.
+
+[D1] symbolBits
+def symbolBits (w : WalkerState) (x : Cell) : List Nat :=
+  [(w.symbols x).val, (w.symbols x).val / 2].map (· % 2)
+
+[D2] arrivalHeadingBit
+def arrivalHeadingBit : Side → Nat
+  | Side.north => 0
+  | Side.east => 0
+  | Side.south => 1
+  | Side.west => 1
+
+[D3] carrierCode
+def carrierCode (L : List Cell) (w : WalkerState) : Nat :=
+  L.idxOf w.cell + L.length * (arrivalHeadingBit w.heading + 2 * bitValue (L.flatMap (symbolBits w)))
+
+[D4] CornerExcludedCarrier
+def CornerExcludedCarrier (D : Cell → Bool) (c : Cell) : Prop :=
+  D c = true ∧ ¬ IsCornerCell D c
+
+[S1] arrival_heading_cases
+(∀ (odd : Bool) (h : Side), entryB odd h.opposite = true →
+    h = (if odd then Side.east else Side.north) ∨ h = (if odd then Side.west else Side.south) : Prop)
+
+[S2] arrivalHeadingBit_injective
+(∀ (odd : Bool) (h h' : Side), entryB odd h.opposite = true → entryB odd h'.opposite = true →
+    arrivalHeadingBit h = arrivalHeadingBit h' → h = h' : Prop)
+
+[S3] arrivalHeadingBit_lt_two
+(∀ (h : Side), arrivalHeadingBit h < 2 : Prop)
+
+[S4] W_heading_cases
+(∀ (σ₀ : SymbolField) (n : Nat),
+    (W σ₀ n).heading = (if oddColour (W σ₀ n).cell then Side.east else Side.north) ∨
+    (W σ₀ n).heading = (if oddColour (W σ₀ n).cell then Side.west else Side.south) : Prop)
+
+[S5] symbolBits_flatMap_length
+(∀ (w : WalkerState) (L : List Cell), (L.flatMap (symbolBits w)).length = 2 * L.length : Prop)
+
+[S6] symbolBits_value_lt
+(∀ (w : WalkerState) (L : List Cell), bitValue (L.flatMap (symbolBits w)) < 4 ^ L.length : Prop)
+
+[S7] carrierCode_lt
+(∀ (L : List Cell) (w : WalkerState), w.cell ∈ L → carrierCode L w < 2 * L.length * 4 ^ L.length : Prop)
+
+[S8] carrierCode_decode
+(∀ (L : List Cell) (w w' : WalkerState), w.cell ∈ L → w'.cell ∈ L → carrierCode L w = carrierCode L w' →
+    w.cell = w'.cell ∧ arrivalHeadingBit w.heading = arrivalHeadingBit w'.heading ∧
+      ∀ (x : Cell), x ∈ L → w.symbols x = w'.symbols x : Prop)
+
+[S9] outside_carrier_no_departure
+(∀ (σ₀ : SymbolField) (a b : Nat) (L : List Cell), (∀ n, a ≤ n → n ≤ b → (W σ₀ n).cell ∈ L) →
+    ∀ (x : Cell), x ∉ L → ∀ (k : Nat), a + k ≤ b → departureCount σ₀ a k x = 0 : Prop)
+
+[S10] outside_carrier_symbols_stable
+(∀ (σ₀ : SymbolField) (a b : Nat) (L : List Cell), (∀ n, a ≤ n → n ≤ b → (W σ₀ n).cell ∈ L) →
+    ∀ (x : Cell), x ∉ L → ∀ (n : Nat), a ≤ n → n ≤ b → (W σ₀ n).symbols x = (W σ₀ a).symbols x : Prop)
+
+[S11] carrierCode_eq_core_state
+(∀ (σ₀ : SymbolField) (a b : Nat) (L : List Cell), (∀ n, a ≤ n → n ≤ b → (W σ₀ n).cell ∈ L) →
+    ∀ (p q : Nat), a ≤ p → p ≤ b → a ≤ q → q ≤ b → carrierCode L (W σ₀ p) = carrierCode L (W σ₀ q) →
+      (W σ₀ p).cell = (W σ₀ q).cell ∧ (W σ₀ p).heading = (W σ₀ q).heading ∧
+        (W σ₀ p).symbols = (W σ₀ q).symbols : Prop)
+
+[S12] confined_codes_distinct
+(∀ (σ₀ : SymbolField) (a b : Nat) (L : List Cell), (∀ n, a ≤ n → n ≤ b → (W σ₀ n).cell ∈ L) →
+    ∀ (p q : Nat), a ≤ p → p < q → q ≤ b → carrierCode L (W σ₀ p) ≠ carrierCode L (W σ₀ q) : Prop)
+
+[S13] confined_carrier_length_pos
+(∀ (σ₀ : SymbolField) (a b : Nat) (L : List Cell), a ≤ b → (∀ n, a ≤ n → n ≤ b → (W σ₀ n).cell ∈ L) →
+    0 < L.length : Prop)
+
+[S14] empty_carrier_not_confining
+(∀ (σ₀ : SymbolField) (a b : Nat), a ≤ b →
+    ¬ (∀ n, a ≤ n → n ≤ b → (W σ₀ n).cell ∈ ([] : List Cell)) : Prop)
+
+[S15] confined_interval_states_le
+(∀ (σ₀ : SymbolField) (a b : Nat) (L : List Cell), a ≤ b → L.Nodup →
+    (∀ n, a ≤ n → n ≤ b → (W σ₀ n).cell ∈ L) → b - a + 1 ≤ 2 * L.length * 4 ^ L.length : Prop)
+
+[S16] confined_interval_duration_lt
+(∀ (σ₀ : SymbolField) (a b : Nat) (L : List Cell), a ≤ b → L.Nodup →
+    (∀ n, a ≤ n → n ≤ b → (W σ₀ n).cell ∈ L) → b - a < 2 * L.length * 4 ^ L.length : Prop)
+
+[S17] confined_single_time
+(∀ (σ₀ : SymbolField) (a : Nat) (L : List Cell), L.Nodup → (W σ₀ a).cell ∈ L →
+    a - a + 1 ≤ 2 * L.length * 4 ^ L.length : Prop)
+
+[S18] blank_head_visited_upto_return
+(∀ (j : Nat), 0 < j → ∀ (n : Nat), n ≤ returnTime blank blank_blockAligned.finiteRotorSupport j →
+    visitedIter j blank emptyVisited (W blank n).cell = true : Prop)
+
+[S19] equal_visited_returns_index_pos
+(∀ (i j : Nat), i < j → visitedIter i blank emptyVisited = visitedIter j blank emptyVisited → 0 < i : Prop)
+
+[S20] equal_visited_returns_confined
+(∀ (i j : Nat), i < j → visitedIter i blank emptyVisited = visitedIter j blank emptyVisited →
+    ∀ (L : List Cell), (∀ x, visitedIter i blank emptyVisited x = true ↔ x ∈ L) →
+    ∀ (n : Nat), returnTime blank blank_blockAligned.finiteRotorSupport i ≤ n →
+      n ≤ returnTime blank blank_blockAligned.finiteRotorSupport j → (W blank n).cell ∈ L : Prop)
+
+[S21] equal_visited_returns_duration_lt
+(∀ (i j : Nat), i < j → visitedIter i blank emptyVisited = visitedIter j blank emptyVisited →
+    ∀ (L : List Cell), L.Nodup → (∀ x, visitedIter i blank emptyVisited x = true ↔ x ∈ L) →
+      returnTime blank blank_blockAligned.finiteRotorSupport j -
+          returnTime blank blank_blockAligned.finiteRotorSupport i < 2 * L.length * 4 ^ L.length : Prop)
+
+[S22] equal_visited_returns_duration_bound
+(∀ (i j : Nat), i < j → visitedIter i blank emptyVisited = visitedIter j blank emptyVisited →
+    ∃ L : List Cell, L.Nodup ∧ (∀ x, visitedIter i blank emptyVisited x = true ↔ x ∈ L) ∧
+      returnTime blank blank_blockAligned.finiteRotorSupport j -
+          returnTime blank blank_blockAligned.finiteRotorSupport i < 2 * L.length * 4 ^ L.length : Prop)
+
+[S23] cornerExcludedCarrier_iff
+(∀ (D : Cell → Bool) (c : Cell), CornerExcludedCarrier D c ↔ (D c = true ∧ ¬ IsCornerCell D c) : Prop)
+
+[S24] collision_head_mem_carrier
+(∀ (i j : Nat), i < j → visitedIter i blank emptyVisited = visitedIter j blank emptyVisited →
+    (∀ x, rotorOf (lapIter j blank x) = rotorOf (lapIter i blank x)) →
+    ∀ (n : Nat), returnTime blank blank_blockAligned.finiteRotorSupport i ≤ n →
+      n ≤ returnTime blank blank_blockAligned.finiteRotorSupport j →
+      CornerExcludedCarrier (visitedIter i blank emptyVisited) (W blank n).cell : Prop)
+
+[S25] exists_cornerExcludedCarrier_presentation
+(∀ (i : Nat), ∃ K : List Cell, K.Nodup ∧
+    ∀ x, CornerExcludedCarrier (visitedIter i blank emptyVisited) x ↔ x ∈ K : Prop)
+
+[S26] corner_excluded_carrier_nonempty
+(∀ (i j : Nat), i < j → visitedIter i blank emptyVisited = visitedIter j blank emptyVisited →
+    (∀ x, rotorOf (lapIter j blank x) = rotorOf (lapIter i blank x)) →
+    ∀ (K : List Cell), (∀ x, CornerExcludedCarrier (visitedIter i blank emptyVisited) x ↔ x ∈ K) → K ≠ [] : Prop)
+
+[S27] corner_excluded_duration_lt
+(∀ (i j : Nat), i < j → visitedIter i blank emptyVisited = visitedIter j blank emptyVisited →
+    (∀ x, rotorOf (lapIter j blank x) = rotorOf (lapIter i blank x)) →
+    ∀ (K : List Cell), K.Nodup → (∀ x, CornerExcludedCarrier (visitedIter i blank emptyVisited) x ↔ x ∈ K) →
+      returnTime blank blank_blockAligned.finiteRotorSupport j -
+          returnTime blank blank_blockAligned.finiteRotorSupport i < 2 * K.length * 4 ^ K.length : Prop)
+
+[S28] corner_excluded_duration_bound
+(∀ (i j : Nat), i < j → visitedIter i blank emptyVisited = visitedIter j blank emptyVisited →
+    (∀ x, rotorOf (lapIter j blank x) = rotorOf (lapIter i blank x)) →
+    ∃ K : List Cell, K.Nodup ∧ (∀ x, CornerExcludedCarrier (visitedIter i blank emptyVisited) x ↔ x ∈ K) ∧ K ≠ [] ∧
+      returnTime blank blank_blockAligned.finiteRotorSupport j -
+          returnTime blank blank_blockAligned.finiteRotorSupport i < 2 * K.length * 4 ^ K.length : Prop)
+
+[S29] corner_excluded_duration_of_blankReturnDataEq
+(∀ (i j : Nat), i < j → BlankReturnDataEq i j →
+    ∀ (K : List Cell), K.Nodup → (∀ x, CornerExcludedCarrier (visitedIter i blank emptyVisited) x ↔ x ∈ K) →
+      K ≠ [] ∧ returnTime blank blank_blockAligned.finiteRotorSupport j -
+          returnTime blank blank_blockAligned.finiteRotorSupport i < 2 * K.length * 4 ^ K.length : Prop)
+
