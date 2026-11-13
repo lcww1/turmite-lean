@@ -391,3 +391,48 @@ Written by a Claude Opus 5.5 subagent at max effort under a brief from, and revi
 5.2 session. Citation check (`citation_check.py`, `python3 -I`, run on the placed report): every backticked span outside
 fenced code resolves, and every citation of the form name (File.lean:N) points at the declaring line: PASS
 (`citation_check_output.txt`).
+
+## Correction (2026-11-13, appended by the m6-collision-paper milestone): absolute bounds; two failed file reads
+
+Every byte above this heading is unchanged; this milestone's record: `docs/m6_collision_paper_instruction_verbatim.md`.
+
+**The absolute bound.** For every j with 0 < j and every duplicate-free L presenting V_j exactly (m = L.length):
+T_j < 2 * m * 4 ^ m, hence j < 2 * m * 4 ^ m. Route (the commission's): `confined_interval_duration_lt`
+(ConfinedDuration.lean:124) with σ₀ = blank, a = 0, b = T_j, confined on [0, T_j] by `blank_head_visited_upto_return`
+(EqualVisitedDuration.lean:34) and the presentation; then j ≤ T_j (`returnTime_ge` (Returns.lean:103)). PAPER DEDUCTION,
+SCRATCH-CHECKED (no repository theorem, no verifier evidence): this milestone's agent's own `abs_bound.lean`, written
+before reading any other proof of the bound, was accepted by `lake env lean` in the repository at 10:09:46–10:09:47 GMT
+(exit 0; axioms `propext`, `Classical.choice`, `Quot.sound`; its first run, 10:09:18, failed on a missing
+`open TurmiteLean`). Codex's accepted scratch proof, read afterwards and not run here, has the same statements and
+route: `/private/tmp/m6-duration-review-iyu_s9qu/ReviewAbsoluteBound.lean`, sha256 4fc1997c…bd0f. Precisely:
+1. It bounds the ACTUAL positive return T_j and its index j, not a representative: `bounded_representative`
+   (BoundedReturns.lean:266) bounds the time of some return j' ≡ j (mod 2), not T_j.
+2. It needs no collision, rotor equality, stored-record equality or oddness: only 0 < j, `L.Nodup`, the presentation.
+3. The zero return needs separate treatment: V_0 is empty, so L = [] (`presentation_nil_iff` (BoundedReturns.lean:134))
+   and the bound is 2 * 0 * 4 ^ 0 = 0, which T_0 = 0 does not satisfy: both inequalities fail at j = 0, where the
+   confinement fails (the head at time 0 is not in V_0: `not_visited_at_zero` (ContactIndex.lean:56)); scratch-checked.
+4. The full visited set V_j supplies the carrier of the whole prefix [0, T_j], the closing arrival included.
+5. The corner-excluded carrier A is established only for the intervening collision interval [T_i, T_j] (i < j,
+   V_i = V_j, equal rotor fields): `collision_head_mem_carrier` (CornerExcludedDuration.lean:47). It cannot replace V_j
+   on the prefix: V_j is the footprint of [0, T_j) (`visitedIter_blank_iff_walkFootprint` (BlankReturnCorners.lean:49)),
+   so every corner of V_j is the head cell at some time before T_j, and for 0 < j the top-right cell of that footprint
+   (`exists_topRight` (ExtremalCell.lean:67)) is a corner of V_j (scratch-checked: `correction_checks.lean`).
+6. The wording came from Codex's commission, line 81 of `docs/m6_confined_duration_instruction_verbatim.md`: "It does
+   not bound T_i, T_j or the absolute return indices from these hypotheses."
+
+**L6** (line 337; line 34 of `docs/m6_confined_duration_evidence/statement_negative_control.lean.txt`), the Lean
+negative control "[S21] bounding T_j", was a bare-name conformance check: `equal_visited_returns_duration_lt`
+(EqualVisitedDuration.lean:65) lacks that type. It demonstrated only a statement mismatch, not that the absolute bound
+is false or unavailable; the L6 statement holds (scratch-checked).
+
+**Withdrawn**: the clause "it does not bound T_i, T_j or the return indices" (lines 205–206), as a statement of what
+this milestone's theorems imply: under [S21]'s hypotheses L presents V_j too, so T_i < T_j < 2 * m * 4 ^ m and
+i < j < 2 * m * 4 ^ m; the docstring of `TurmiteLean/Parity/EqualVisitedDuration.lean` (lines 23–25) repeats it,
+unchanged and superseded here. **Stands**: the milestone's theorems and statements, the table's rows on [S21], the rest
+of §C, §E (silent on absolute bounds, no error: it lists what was proved), the open questions.
+
+**Two failed file reads**, in neither "Failures and fixes" nor that agent's hand-back: at 2026-11-12 21:01:26.694Z and
+21:01:27.647Z its file-reading tool was called on `TurmiteLean/Walker.lean` and `TurmiteLean/Symbols.lean` (absolute
+repository paths; the modules are in `TurmiteLean/Parity/`); both results begin "File does not exist.". Found by the
+orchestrating session's review and disclosed in its relay; verified here by `transcript_reads.py` (`python3 -I`) on its
+transcript copy (sha256 7bf201fe…ceac): three errored tool results, these two and the disclosed 21:29:53 comparison.
