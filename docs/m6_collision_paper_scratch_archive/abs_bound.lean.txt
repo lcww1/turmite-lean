@@ -1,0 +1,76 @@
+import TurmiteLean.Parity.EqualVisitedDuration
+
+/-!
+Scratch check, m6-collision-paper milestone, item 1(a): the absolute bound for a positive blank return, deduced
+from repository declarations only (`confined_interval_duration_lt`, `blank_head_visited_upto_return`,
+`returnTime_ge`), written before reading any other proof of it. Outside the repository; not a repository theorem.
+Nothing is evaluated.
+-/
+
+namespace AbsBoundScratch
+
+open TurmiteLean TurmiteLean.Parity
+
+/-- T_j < 2 * m * 4 ^ m for 0 < j and a duplicate-free L presenting V_j exactly. -/
+theorem abs_returnTime_lt (j : Nat) (hj : 0 < j) (L : List Cell) (hnd : L.Nodup)
+    (hL : ∀ x, visitedIter j blank emptyVisited x = true ↔ x ∈ L) :
+    returnTime blank blank_blockAligned.finiteRotorSupport j < 2 * L.length * 4 ^ L.length := by
+  have hconf : ∀ n, 0 ≤ n → n ≤ returnTime blank blank_blockAligned.finiteRotorSupport j →
+      (W blank n).cell ∈ L :=
+    fun n _ hn => (hL _).mp (blank_head_visited_upto_return j hj n hn)
+  have h := confined_interval_duration_lt blank 0
+    (returnTime blank blank_blockAligned.finiteRotorSupport j) L (Nat.zero_le _) hnd hconf
+  omega
+
+/-- j < 2 * m * 4 ^ m under the same hypotheses, by `returnTime_ge`. -/
+theorem abs_index_lt (j : Nat) (hj : 0 < j) (L : List Cell) (hnd : L.Nodup)
+    (hL : ∀ x, visitedIter j blank emptyVisited x = true ↔ x ∈ L) :
+    j < 2 * L.length * 4 ^ L.length := by
+  have h1 := abs_returnTime_lt j hj L hnd hL
+  have h2 := returnTime_ge blank blank_blockAligned.finiteRotorSupport j
+  omega
+
+/-! ## The zero return, symbolically -/
+
+/-- At j = 0 every exact presentation of V_0 is the empty list (nothing is visited at T_0). -/
+theorem zero_presentation_nil (L : List Cell)
+    (hL : ∀ x, visitedIter 0 blank emptyVisited x = true ↔ x ∈ L) : L = [] := by
+  cases L with
+  | nil => rfl
+  | cons a t =>
+    exfalso
+    exact not_visited_at_zero blank a ((hL a).mpr (by simp))
+
+/-- The hypotheses other than 0 < j are satisfiable at j = 0, by L = []. -/
+theorem zero_hypotheses_satisfiable :
+    ([] : List Cell).Nodup ∧ ∀ x, visitedIter 0 blank emptyVisited x = true ↔ x ∈ ([] : List Cell) := by
+  refine ⟨List.nodup_nil, fun x => ?_⟩
+  constructor
+  · intro h
+    exact absurd h (not_visited_at_zero blank x)
+  · intro h
+    exact absurd h List.not_mem_nil
+
+/-- Both inequalities FAIL at j = 0 for every exact presentation: the bound is 2 * 0 * 4 ^ 0 = 0. -/
+theorem zero_return_bounds_fail (L : List Cell)
+    (hL : ∀ x, visitedIter 0 blank emptyVisited x = true ↔ x ∈ L) :
+    ¬ (returnTime blank blank_blockAligned.finiteRotorSupport 0 < 2 * L.length * 4 ^ L.length) ∧
+    ¬ ((0 : Nat) < 2 * L.length * 4 ^ L.length) := by
+  rw [zero_presentation_nil L hL, returnTime_zero]
+  simp
+
+/-- The confinement step fails at j = 0: the head at time 0 is not in any exact presentation of V_0. -/
+theorem zero_confinement_fails (L : List Cell)
+    (hL : ∀ x, visitedIter 0 blank emptyVisited x = true ↔ x ∈ L) :
+    (W blank 0).cell ∉ L := by
+  intro h
+  exact not_visited_at_zero blank _ ((hL _).mpr h)
+
+end AbsBoundScratch
+
+#print axioms AbsBoundScratch.abs_returnTime_lt
+#print axioms AbsBoundScratch.abs_index_lt
+#print axioms AbsBoundScratch.zero_presentation_nil
+#print axioms AbsBoundScratch.zero_hypotheses_satisfiable
+#print axioms AbsBoundScratch.zero_return_bounds_fail
+#print axioms AbsBoundScratch.zero_confinement_fails

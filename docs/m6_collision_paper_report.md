@@ -478,3 +478,52 @@ cell, `node11_has_fossil_arc` (DecisionDomains.lean:321), [Q5]; b by `exists_oth
 Written by a Claude Opus 5.5 subagent at max effort under a brief from, and reviewed by, the orchestrating Claude Fable
 5.2 session.
 
+
+## Corrections (2026-11-13, appended by the m6-frontier-history milestone)
+
+Every byte above this heading is unchanged, and where it and this section differ this section takes precedence. Labels
+as in the status paragraph; nothing below is a new theorem, and no paper deduction is promoted.
+
+(a) §3, lines 98–100: "equivalently" is withdrawn; the two quoted claims are separate. X1: some prescribed corner c of
+F lies in a cell of Γ_i, Γ_{i+1}, Γ_{i+2}, Γ_{i+3} or Φ_i. X2: the δ = 1 component (tiling of σ_i) through a prescribed
+corner c meets an anchored cell (an unvisited cell or a cell of Γ_i, Γ_{i+1}, Φ_i, where admissibility forces δ = 0
+on every side) or the mirror line; it is unique, as c ∈ M carries δ = 1 on exactly one arc. At a collision both are
+refuted for every prescribed corner: ¬X1 by [P14] (Γ_i, Γ_{i+1}, Φ_i, Γ_{i+2}; scratch-checked) and A.3 (Γ_{i+3};
+paper); ¬X2 by A.4 (paper, from the kernel-checked `delta_admissible` (ChangeClassification.lean:280) through
+`blank_returns_classification` (ReflectionReturns.lean:162), and `returns_delta_zero_of_meetsLine`
+(ReflectionReturns.lean:115)). Role: each is a candidate missing premise; either one, derived from the collision
+hypotheses by an independent argument, would contradict its refutation and exclude the collision; neither is supplied.
+Relation, for a corner carrying a δ = 1 half-edge (every prescribed corner of a collision does: c ∈ M by [P14]): the
+part of X1 naming Γ_i, Γ_{i+1}, Φ_i implies X2 for the same corner (its δ = 1 half-edge lies on the component, in an
+anchored cell); no implication from the part naming Γ_{i+2}, Γ_{i+3} to X2, or from X2 to X1 (the component may meet
+an anchor or the line away from c), is supplied. No equivalence is established; at a collision both are false.
+
+(b) Line 78 (§2 table) and lines 161–163 (A.2): cells(Γ_k) ⊆ F is asserted for i ≤ k < j only. Lap k runs in
+[T_k, T_{k+1}) ⊆ [T_i, T_j) exactly then, and a cell with vc_k ≥ 1 is departed in lap k (A.2's own step).
+
+(c) Line 133: COR-DET is the reviewed equivalence `determinedByData_iff_oddBlankReturnDataInjective`
+(ReturnDataInjectivity.lean:110) between `DeterminedByData` (DeterminationEquivalence.lean:47) and
+`OddBlankReturnDataInjective` (ReturnDataInjectivity.lean:47), a reduction, as line 133 classes it.
+
+(d) Line 447, "porcelain 19 lines after each": after the runs of abs_bound.lean at 10:09:18 and 10:09:46 and of
+correction_checks.lean at 10:15:27 the unfiltered count was 18 (17 and the record); 19 holds from the append at
+10:25:39 on. Lines 463–471: the failure list omits the two 481-line final assemblies (assembler commands at 11:22:00
+and 11:22:17, one line over the final 480), and its "each logged at once" fails for them: they were logged only in a
+late entry at 11:25:37, after the commit (11:24:41), which also first recorded citation-check run 4 (command at
+11:16:17, PASS) and the placing `cp` (11:22:55), neither a failure. Verified by a bounded script on that agent's
+transcript copy (its commands printed "porcelain lines: 18 / all: 1515" with results at 10:09:19, 10:09:47 and
+10:15:30, and 19 from 10:25:39 on; its assemblies printed 480, 480, 481, 481, 480 lines from 11:20:48 to 11:22:34);
+this agrees on every point with the orchestrating session's review, relayed 2026-11-13; nothing rests on it alone.
+
+(e) Lines 137–145 and 422–433 ([Q6]) and the caveat at lines 116–119: [Q6]'s domains are the SEMANTIC decision domains
+`Node7Domain` (DecisionDomains.lean:189) and `Node11Domain` (DecisionDomains.lean:193) of the actual stage fields, and
+its conclusion is about actual crossing parities, `historyParity` (DecisionDomains.lean:269). [Q6] does not assert
+that the transducer emits a request at its witness, and no request-level theorem is applied to it: those of
+`TurmiteLean/Parity/ContactRequests.lean` take an emitted request, a scheduled request or a schedule coordinate as
+premise, and the one without, `answerCorrect_iff_contactValue` (ContactRequests.lean:122), concerns a supplied answer.
+
+(f) The durable proof archive is `docs/m6_collision_paper_scratch_archive/`: byte-identical copies, as .lean.txt files,
+of orch_probe_ext.lean (sha256 c1578a69…dfc5), own_q6.lean (f73d6243…dae5), correction_checks.lean (dd43eff6…8f5d) and
+abs_bound.lean (b2823f31…1edd), with a manifest, checksums, fresh compilation outputs and, kept apart in a generated/
+subdirectory, conformance checks generated from this report. The scratch-checked labels [P1]–[P21] and [Q1]–[Q6] now
+refer to these archived scratch proofs; they are still not repository theorems.

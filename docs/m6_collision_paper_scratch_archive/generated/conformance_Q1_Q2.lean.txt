@@ -1,0 +1,90 @@
+import TurmiteLean.Parity.CornerExcludedDuration
+
+/-!
+Scratch checks, m6-collision-paper milestone, item 1, written after the blind check `abs_bound.lean`:
+(a) the statement text of the archived negative control L6 holds (as a statement; the archived control only showed
+that a bare name has another type); (b) the corner-excluded carrier of V_j cannot confine the prefix [0, T_j].
+Deduced from repository declarations; outside the repository; not repository theorems. Nothing is evaluated.
+-/
+
+namespace CorrectionScratch
+
+open TurmiteLean TurmiteLean.Parity
+
+/-- The L6 statement text holds: for i < j with V_i = V_j and L presenting V_i, T_j < 2 * m * 4 ^ m. -/
+theorem l6_statement_holds : ∀ (i j : Nat), i < j → visitedIter i blank emptyVisited = visitedIter j blank emptyVisited →
+    ∀ (L : List Cell), L.Nodup → (∀ x, visitedIter i blank emptyVisited x = true ↔ x ∈ L) →
+      returnTime blank blank_blockAligned.finiteRotorSupport j < 2 * L.length * 4 ^ L.length := by
+  intro i j hij hV L hnd hL
+  have hLj : ∀ x, visitedIter j blank emptyVisited x = true ↔ x ∈ L := by
+    intro x
+    rw [← hV]
+    exact hL x
+  have h := confined_interval_duration_lt blank 0
+    (returnTime blank blank_blockAligned.finiteRotorSupport j) L (Nat.zero_le _) hnd
+    (fun n _ hn => (hLj _).mp (blank_head_visited_upto_return j (by omega) n hn))
+  omega
+
+/-- Every corner of V_j is the head cell at some time n < T_j (V_j is the footprint of [0, T_j)). -/
+theorem corner_visited_in_prefix : ∀ (j : Nat) (c : Cell), IsCornerCell (visitedIter j blank emptyVisited) c →
+    ∃ n, n < returnTime blank blank_blockAligned.finiteRotorSupport j ∧ (W blank n).cell = c := by
+  intro j c hc
+  obtain ⟨k, hk, he⟩ := (mem_walkFootprint blank 0 _ c).mp ((visitedIter_blank_iff_walkFootprint j c).mp hc.1)
+  refine ⟨k, by omega, ?_⟩
+  rw [Nat.zero_add] at he
+  exact he
+
+/-- V_j has a corner for 0 < j: the top-right cell of the nonempty footprint of [0, T_j). -/
+theorem positive_return_has_corner : ∀ (j : Nat), 0 < j → ∃ c, IsCornerCell (visitedIter j blank emptyVisited) c := by
+  intro j hj
+  have hT : 0 < returnTime blank blank_blockAligned.finiteRotorSupport j :=
+    (returnTime_pos_iff blank blank_blockAligned.finiteRotorSupport j).mpr hj
+  obtain ⟨c, hcmem, -, -, hN, hE⟩ := exists_topRight _ (walkFootprint_ne_nil blank 0 _ hT)
+  have hNf : visitedIter j blank emptyVisited (neighbour c Side.north) = false := by
+    cases hv : visitedIter j blank emptyVisited (neighbour c Side.north)
+    · rfl
+    · exact absurd ((visitedIter_blank_iff_walkFootprint j _).mp hv) hN
+  have hEf : visitedIter j blank emptyVisited (neighbour c Side.east) = false := by
+    cases hv : visitedIter j blank emptyVisited (neighbour c Side.east)
+    · rfl
+    · exact absurd ((visitedIter_blank_iff_walkFootprint j _).mp hv) hE
+  exact ⟨c, isCornerCell_of_absent_pair _ c Side.north Side.east
+    ((visitedIter_blank_iff_walkFootprint j c).mpr hcmem) (by decide) (by decide) hNf hEf⟩
+
+/-- Hence, for 0 < j, the corner-excluded carrier of V_j does not confine the prefix [0, T_j]. -/
+theorem prefix_not_confined_to_carrier : ∀ (j : Nat), 0 < j →
+    ¬ (∀ n, n ≤ returnTime blank blank_blockAligned.finiteRotorSupport j →
+      CornerExcludedCarrier (visitedIter j blank emptyVisited) (W blank n).cell) := by
+  intro j hj hall
+  obtain ⟨c, hc⟩ := positive_return_has_corner j hj
+  obtain ⟨n, hn, he⟩ := corner_visited_in_prefix j c hc
+  have h := (hall n (Nat.le_of_lt hn)).2
+  rw [he] at h
+  exact h hc
+
+end CorrectionScratch
+
+#print axioms CorrectionScratch.l6_statement_holds
+#print axioms CorrectionScratch.corner_visited_in_prefix
+#print axioms CorrectionScratch.positive_return_has_corner
+#print axioms CorrectionScratch.prefix_not_confined_to_carrier
+
+/-! ## GENERATED conformance check (make_conformance3.py); everything above this line is the base proof file, verbatim -/
+open TurmiteLean TurmiteLean.Parity
+set_option maxRecDepth 4096
+
+namespace CollisionReportConformanceQ12
+-- [Q1] prefix_not_confined_to_carrier
+example : (∀ (j : Nat), 0 < j →
+    ¬ (∀ n, n ≤ returnTime blank blank_blockAligned.finiteRotorSupport j →
+      CornerExcludedCarrier (visitedIter j blank emptyVisited) (W blank n).cell)) := CorrectionScratch.prefix_not_confined_to_carrier
+
+-- [Q2] l6_statement_holds
+example : (∀ (i j : Nat), i < j → visitedIter i blank emptyVisited = visitedIter j blank emptyVisited →
+    ∀ (L : List Cell), L.Nodup → (∀ x, visitedIter i blank emptyVisited x = true ↔ x ∈ L) →
+      returnTime blank blank_blockAligned.finiteRotorSupport j < 2 * L.length * 4 ^ L.length) := CorrectionScratch.l6_statement_holds
+
+end CollisionReportConformanceQ12
+
+#print axioms CorrectionScratch.prefix_not_confined_to_carrier
+#print axioms CorrectionScratch.l6_statement_holds

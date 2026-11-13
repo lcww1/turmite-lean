@@ -1,0 +1,803 @@
+import TurmiteLean.Parity.All
+/-!
+Orchestrator scratch probe for the m6-collision-paper milestone (2026-11-13). OUTSIDE the repository.
+Purpose: check symbolic statements and deductions from existing reviewed theorems only. Nothing here evaluates
+the walk, a candidate or a stage field. Not part of the project; not a formalisation layer.
+-/
+open TurmiteLean TurmiteLean.Parity
+
+namespace OrchProbe
+
+/-! ## A. The absolute bounds (item 1 of the commission) -/
+
+theorem abs_time (j : Nat) (hj : 0 < j) (L : List Cell) (hnd : L.Nodup)
+    (hL : ∀ x, visitedIter j blank emptyVisited x = true ↔ x ∈ L) :
+    returnTime blank blank_blockAligned.finiteRotorSupport j < 2 * L.length * 4 ^ L.length := by
+  have h := confined_interval_duration_lt blank 0 (returnTime blank blank_blockAligned.finiteRotorSupport j) L
+    (Nat.zero_le _) hnd (fun n _ hn => (hL _).mp (blank_head_visited_upto_return j hj n hn))
+  rw [Nat.sub_zero] at h
+  exact h
+
+theorem abs_index (j : Nat) (hj : 0 < j) (L : List Cell) (hnd : L.Nodup)
+    (hL : ∀ x, visitedIter j blank emptyVisited x = true ↔ x ∈ L) :
+    j < 2 * L.length * 4 ^ L.length :=
+  Nat.lt_of_le_of_lt (returnTime_ge blank blank_blockAligned.finiteRotorSupport j) (abs_time j hj L hnd hL)
+
+/-- The zero return: every list presenting V_0 is empty, and the inequality then reads 0 < 0. -/
+theorem zero_return_presentation (L : List Cell)
+    (hL : ∀ x, visitedIter 0 blank emptyVisited x = true ↔ x ∈ L) : L = [] := by
+  cases L with
+  | nil => rfl
+  | cons a t =>
+    have h : visitedIter 0 blank emptyVisited a = true := (hL a).mpr (List.mem_cons_self)
+    exact absurd (show false = true from h) Bool.false_ne_true
+
+theorem zero_return_fails :
+    ¬ (returnTime blank blank_blockAligned.finiteRotorSupport 0 <
+        2 * ([] : List Cell).length * 4 ^ ([] : List Cell).length) := by
+  show ¬ (0 < 2 * 0 * 4 ^ 0)
+  decide
+
+/-! ## B. A prescribed corner of a closed-pose interval, under rotor equality at that cell -/
+
+theorem rot_add_two_ne : ∀ a : Symbol, rotorOf (a + increment 2) ≠ rotorOf a := by decide
+
+theorem parity_zero_of_rot_add_one : ∀ a : Symbol, rotorOf (a + increment 1) = rotorOf a → parity a = 0 := by
+  decide
+
+theorem add_one_ne : ∀ a : Symbol, a + increment 1 ≠ a := by decide
+
+theorem flip0_ne : ∀ a : Symbol, flip0 a ≠ a := by decide
+
+theorem prescribed_corner (σ₀ : SymbolField) (a b : Nat)
+    (hcell : (W σ₀ a).cell = (W σ₀ b).cell) (hhead : (W σ₀ a).heading = (W σ₀ b).heading)
+    (c : Cell) (s t : Side) (hst : s ≠ t) (hso : s ≠ t.opposite)
+    (hc : c ∈ walkFootprint σ₀ a b)
+    (hs : neighbour c s ∉ walkFootprint σ₀ a b) (ht : neighbour c t ∉ walkFootprint σ₀ a b)
+    (hrot : rotorOf ((W σ₀ b).symbols c) = rotorOf ((W σ₀ a).symbols c)) :
+    departureCount σ₀ a (b - a) c = 1 ∧ parity ((W σ₀ a).symbols c) = 0 ∧
+      (W σ₀ b).symbols c = (W σ₀ a).symbols c + increment 1 := by
+  have hab : a < b := by
+    obtain ⟨k, hk, _⟩ := (mem_walkFootprint σ₀ a b c).mp hc
+    omega
+  have hv := W_symbols_interval σ₀ a (b - a) c
+  change (W σ₀ (a + (b - a))).symbols c = (W σ₀ a).symbols c + increment (departureCount σ₀ a (b - a) c) at hv
+  have e : a + (b - a) = b := by omega
+  rw [e] at hv
+  rcases corner_visit_count σ₀ a b hcell hhead c s t hst hso hc hs ht with h1 | h2
+  · rw [h1] at hv
+    rw [hv] at hrot
+    exact ⟨h1, parity_zero_of_rot_add_one _ hrot, hv⟩
+  · rw [h2] at hv
+    rw [hv] at hrot
+    exact absurd hrot (rot_add_two_ne _)
+
+/-- At the single visit the symbol read is the symbol at time a (no earlier departure in the interval). -/
+theorem prescribed_corner_read (σ₀ : SymbolField) (a b : Nat)
+    (hcell : (W σ₀ a).cell = (W σ₀ b).cell) (hhead : (W σ₀ a).heading = (W σ₀ b).heading)
+    (c : Cell) (s t : Side) (hst : s ≠ t) (hso : s ≠ t.opposite)
+    (hc : c ∈ walkFootprint σ₀ a b)
+    (hs : neighbour c s ∉ walkFootprint σ₀ a b) (ht : neighbour c t ∉ walkFootprint σ₀ a b)
+    (hrot : rotorOf ((W σ₀ b).symbols c) = rotorOf ((W σ₀ a).symbols c))
+    (n : Nat) (han : a ≤ n) (hnb : n < b) (hn : (W σ₀ n).cell = c) :
+    (W σ₀ n).symbols c = (W σ₀ a).symbols c := by
+  have h1 := (prescribed_corner σ₀ a b hcell hhead c s t hst hso hc hs ht hrot).1
+  have hadd := departureCount_add σ₀ a (n - a) (b - n) c
+  have e1 : n - a + (b - n) = b - a := by omega
+  have e2 : a + (n - a) = n := by omega
+  rw [e1, e2, h1] at hadd
+  have hpos : 0 < departureCount σ₀ n (b - n) c :=
+    departureCount_pos σ₀ n (b - n) c 0 (by omega) (by rw [Nat.add_zero]; exact hn)
+  have hz : departureCount σ₀ a (n - a) c = 0 := by omega
+  have hv := W_symbols_interval σ₀ a (n - a) c
+  change (W σ₀ (a + (n - a))).symbols c = (W σ₀ a).symbols c + increment (departureCount σ₀ a (n - a) c) at hv
+  rw [e2, hz, add_increment_zero] at hv
+  exact hv
+
+/-- The forced initial symbol, four orientations (finite table on top of `corner_visit_forced_table`). -/
+theorem even_symbol_left : ∀ a : Symbol, parity a = 0 → rotorOf a = Rotor.left → a = 0 := by decide
+
+theorem even_symbol_right : ∀ a : Symbol, parity a = 0 → rotorOf a = Rotor.right → a = 2 := by decide
+
+theorem prescribed_corner_symbol (σ₀ : SymbolField) (a b : Nat)
+    (hcell : (W σ₀ a).cell = (W σ₀ b).cell) (hhead : (W σ₀ a).heading = (W σ₀ b).heading)
+    (c : Cell) (hc : c ∈ walkFootprint σ₀ a b)
+    (hrot : rotorOf ((W σ₀ b).symbols c) = rotorOf ((W σ₀ a).symbols c)) :
+    (neighbour c Side.north ∉ walkFootprint σ₀ a b → neighbour c Side.east ∉ walkFootprint σ₀ a b →
+      rotorOf ((W σ₀ a).symbols c) = (if oddColour c then Rotor.right else Rotor.left)) ∧
+    (neighbour c Side.east ∉ walkFootprint σ₀ a b → neighbour c Side.south ∉ walkFootprint σ₀ a b →
+      rotorOf ((W σ₀ a).symbols c) = (if oddColour c then Rotor.left else Rotor.right)) ∧
+    (neighbour c Side.south ∉ walkFootprint σ₀ a b → neighbour c Side.west ∉ walkFootprint σ₀ a b →
+      rotorOf ((W σ₀ a).symbols c) = (if oddColour c then Rotor.right else Rotor.left)) ∧
+    (neighbour c Side.west ∉ walkFootprint σ₀ a b → neighbour c Side.north ∉ walkFootprint σ₀ a b →
+      rotorOf ((W σ₀ a).symbols c) = (if oddColour c then Rotor.left else Rotor.right)) := by
+  obtain ⟨k, hk, hkc⟩ := (mem_walkFootprint σ₀ a b c).mp hc
+  have T := corner_visit_forced_table σ₀ a b hcell hhead c (a + k) (by omega) (by omega) hkc
+  refine ⟨fun hN hE => ?_, fun hE hS => ?_, fun hS hW => ?_, fun hW hN => ?_⟩
+  · have r := (T.1 hN hE).2
+    rw [prescribed_corner_read σ₀ a b hcell hhead c Side.north Side.east (by decide) (by decide) hc hN hE hrot
+      (a + k) (by omega) (by omega) hkc] at r
+    exact r
+  · have r := (T.2.1 hE hS).2
+    rw [prescribed_corner_read σ₀ a b hcell hhead c Side.east Side.south (by decide) (by decide) hc hE hS hrot
+      (a + k) (by omega) (by omega) hkc] at r
+    exact r
+  · have r := (T.2.2.1 hS hW).2
+    rw [prescribed_corner_read σ₀ a b hcell hhead c Side.south Side.west (by decide) (by decide) hc hS hW hrot
+      (a + k) (by omega) (by omega) hkc] at r
+    exact r
+  · have r := (T.2.2.2 hW hN).2
+    rw [prescribed_corner_read σ₀ a b hcell hhead c Side.west Side.north (by decide) (by decide) hc hW hN hrot
+      (a + k) (by omega) (by omega) hkc] at r
+    exact r
+
+/-! ## C. The three-lap shadow of a collision and the slide criterion -/
+
+/-- The difference of the actual crossing labels at two returns. -/
+noncomputable def delta (i j : Nat) : Labels :=
+  fun q => historyParity blank blank_blockAligned i q + historyParity blank blank_blockAligned j q
+
+theorem collision_data (i j : Nat) (hi : i % 2 = 1) (hj : j % 2 = 1) (h : BlankReturnDataEq i j) :
+    AdmissibleChange (lapIter i blank) (visitedIter i blank emptyVisited) (delta i j) ∧
+      lapIter j blank = toggleOn (lapIter i blank) (changeMask (delta i j)) := by
+  obtain ⟨hV, hrot, hrec⟩ := h
+  obtain ⟨hadm, hfield, _⟩ := blank_returns_classification i j hi hj hV hrot hrec
+  exact ⟨hadm, hfield⟩
+
+theorem mask_untouched (i j : Nat) (hi : i % 2 = 1) (hj : j % 2 = 1) (h : BlankReturnDataEq i j) :
+    (∀ x, changeMask (delta i j) x → visitCount (lapIter i blank) x = 0) ∧
+    (∀ x, changeMask (delta i j) x → visitCount (lapIter (i + 1) blank) x = 0) ∧
+    (∀ x, changeMask (delta i j) x → visitCount (lapIter (i + 2) blank) x = 0) ∧
+    (∀ x, CompanionCell (lapIter (i + 1) blank) x → ¬ changeMask (delta i j) x) := by
+  obtain ⟨hadm, _⟩ := collision_data i j hi hj h
+  have h0 := changeMask_visitCount_zero hadm
+  have h1 := changeMask_visitCount_lap_zero hadm
+  have hc := changeMask_not_companion hadm
+  rw [← lapIter_succ' i blank] at h1 hc
+  refine ⟨h0, h1, ?_, hc⟩
+  intro x hx
+  apply (not_gammaCell_iff (lapIter (i + 2) blank) x).mp
+  intro hg
+  have e : lapIter (i + 2) blank = lapSymbols (lapIter (i + 1) blank) := lapIter_succ' (i + 1) blank
+  rw [e] at hg
+  rcases gammaCell_lap_confined (lapIter (i + 1) blank) x hg with hg1 | hc1
+  · have hz := h1 x hx
+    have hpos := (gammaCell_iff (lapIter (i + 1) blank) x).mp hg1
+    omega
+  · exact hc x hc1 hx
+
+theorem shadow (i j : Nat) (hi : i % 2 = 1) (hj : j % 2 = 1) (h : BlankReturnDataEq i j) :
+    lapIter (j + 1) blank = toggleOn (lapIter (i + 1) blank) (changeMask (delta i j)) ∧
+    lapIter (j + 2) blank = toggleOn (lapIter (i + 2) blank) (changeMask (delta i j)) ∧
+    lapIter (j + 3) blank = toggleOn (lapIter (i + 3) blank) (changeMask (delta i j)) := by
+  obtain ⟨_, hf⟩ := collision_data i j hi hj h
+  obtain ⟨h0, h1, h2, _⟩ := mask_untouched i j hi hj h
+  have e1 : lapIter (j + 1) blank = toggleOn (lapIter (i + 1) blank) (changeMask (delta i j)) := by
+    rw [lapIter_succ' j blank, hf, lapSymbols_toggleOn _ _ h0, ← lapIter_succ' i blank]
+  have e2 : lapIter (j + 2) blank = toggleOn (lapIter (i + 2) blank) (changeMask (delta i j)) := by
+    have a : lapIter (j + 2) blank = lapSymbols (lapIter (j + 1) blank) := lapIter_succ' (j + 1) blank
+    have b : lapIter (i + 2) blank = lapSymbols (lapIter (i + 1) blank) := lapIter_succ' (i + 1) blank
+    rw [a, e1, lapSymbols_toggleOn _ _ h1, b]
+  have e3 : lapIter (j + 3) blank = toggleOn (lapIter (i + 3) blank) (changeMask (delta i j)) := by
+    have a : lapIter (j + 3) blank = lapSymbols (lapIter (j + 2) blank) := lapIter_succ' (j + 2) blank
+    have b : lapIter (i + 3) blank = lapSymbols (lapIter (i + 2) blank) := lapIter_succ' (i + 2) blank
+    rw [a, e2, lapSymbols_toggleOn _ _ h2, b]
+  exact ⟨e1, e2, e3⟩
+
+theorem visited_two (k : Nat) :
+    visitedIter (k + 2) blank emptyVisited =
+      lapVisited (lapIter (k + 1) blank) (lapVisited (lapIter k blank) (visitedIter k blank emptyVisited)) := by
+  have a : visitedIter (k + 2) blank emptyVisited =
+      lapVisited (lapIter (k + 1) blank) (visitedIter (k + 1) blank emptyVisited) :=
+    visitedIter_succ' (k + 1) blank emptyVisited
+  rw [a, visitedIter_succ' k blank emptyVisited]
+
+/-- **The slide criterion.** A collision (i, j) whose mask avoids the origin curve of stage i + 3 and the
+companions attached by lap i + 3 gives the collision (i + 2, j + 2). -/
+theorem slide (i j : Nat) (hi : i % 2 = 1) (hj : j % 2 = 1) (h : BlankReturnDataEq i j)
+    (H1 : ∀ x, changeMask (delta i j) x → visitCount (lapIter (i + 3) blank) x = 0)
+    (H2 : ∀ x, CompanionCell (lapIter (i + 3) blank) x → ¬ changeMask (delta i j) x) :
+    BlankReturnDataEq (i + 2) (j + 2) := by
+  obtain ⟨_, hf⟩ := collision_data i j hi hj h
+  obtain ⟨_, _, h2, _⟩ := mask_untouched i j hi hj h
+  obtain ⟨e1, e2, _⟩ := shadow i j hi hj h
+  have hV : visitedIter (i + 2) blank emptyVisited = visitedIter (j + 2) blank emptyVisited := by
+    rw [visited_two i, visited_two j, e1, hf, ← h.1]
+    unfold lapVisited
+    rw [visitCount_toggleOn, visitCount_toggleOn]
+  have hb3 : lapIter (i + 3) blank = lapSymbols (lapIter (i + 2) blank) := lapIter_succ' (i + 2) blank
+  rw [hb3] at H1 H2
+  have hrec : stageRecord (toggleOn (lapIter (i + 2) blank) (changeMask (delta i j)))
+      (visitedIter (i + 2) blank emptyVisited) =
+      stageRecord (lapIter (i + 2) blank) (visitedIter (i + 2) blank emptyVisited) :=
+    stageRecord_toggleOn _ _ _ h2 H1 H2
+  refine ⟨hV, fun x => ?_, ?_⟩
+  · rw [e2]
+    exact rotorOf_toggleOn _ _ x
+  · rw [← hV, e2]
+    exact hrec.symm
+
+/-! ## D. The shift-closure criterion (uses the absolute index bound) -/
+
+theorem visited_step (k : Nat) (x : Cell) (h : visitedIter k blank emptyVisited x = true) :
+    visitedIter (k + 1) blank emptyVisited x = true := by
+  rw [visitedIter_succ' k blank emptyVisited]
+  show (visitedIter k blank emptyVisited x || decide (0 < visitCount (lapIter k blank) x)) = true
+  rw [h]
+  rfl
+
+theorem visited_mono (k m : Nat) (x : Cell) (h : visitedIter k blank emptyVisited x = true) :
+    visitedIter (k + m) blank emptyVisited x = true := by
+  induction m with
+  | zero => exact h
+  | succ m ih => exact visited_step (k + m) x ih
+
+/-- If every collision i < j of odd returns shifts to (i + 2, j + 2), there is no such collision. -/
+theorem shift_closure
+    (hshift : ∀ i j : Nat, i % 2 = 1 → j % 2 = 1 → i < j → BlankReturnDataEq i j →
+      BlankReturnDataEq (i + 2) (j + 2)) :
+    ∀ i j : Nat, i % 2 = 1 → j % 2 = 1 → i < j → ¬ BlankReturnDataEq i j := by
+  intro i j hi hj hij h
+  obtain ⟨L, hnd, hL⟩ := exists_nodup_visited_list i
+  have key : ∀ n : Nat, BlankReturnDataEq (i + 2 * n) (j + 2 * n) ∧
+      ∀ x, visitedIter (i + 2 * n) blank emptyVisited x = true ↔ x ∈ L := by
+    intro n
+    induction n with
+    | zero => exact ⟨h, hL⟩
+    | succ n ih =>
+      obtain ⟨hc, hLn⟩ := ih
+      have hc' := hshift (i + 2 * n) (j + 2 * n) (by omega) (by omega) (by omega) hc
+      have ei : i + 2 * (n + 1) = i + 2 * n + 2 := by omega
+      have ej : j + 2 * (n + 1) = j + 2 * n + 2 := by omega
+      rw [ei, ej]
+      refine ⟨hc', fun x => ⟨fun hx => ?_, fun hx => ?_⟩⟩
+      · have e : j + 2 * n = (i + 2 * n + 2) + (j - i - 2) := by omega
+        have hx' := visited_mono (i + 2 * n + 2) (j - i - 2) x hx
+        rw [← e] at hx'
+        have hVx := congrFun hc.1 x
+        rw [← hVx] at hx'
+        exact (hLn x).mp hx'
+      · exact visited_mono (i + 2 * n) 2 x ((hLn x).mpr hx)
+  have hb := abs_index (i + 2 * (2 * L.length * 4 ^ L.length)) (by omega) L hnd (key _).2
+  omega
+
+theorem shift_closure_injective
+    (hshift : ∀ i j : Nat, i % 2 = 1 → j % 2 = 1 → i < j → BlankReturnDataEq i j →
+      BlankReturnDataEq (i + 2) (j + 2)) : OddBlankReturnDataInjective := by
+  intro i j hi hj h
+  rcases Nat.lt_trichotomy i j with hlt | heq | hgt
+  · exact absurd h (shift_closure hshift i j hi hj hlt)
+  · exact heq
+  · exact absurd (blankReturnDataEq_symm i j h) (shift_closure hshift j i hj hi hgt)
+
+/-- The converse is immediate: under injectivity there is no collision i < j to shift. -/
+theorem injective_shift_closure (hinj : OddBlankReturnDataInjective) :
+    ∀ i j : Nat, i % 2 = 1 → j % 2 = 1 → i < j → BlankReturnDataEq i j → BlankReturnDataEq (i + 2) (j + 2) := by
+  intro i j hi hj hij h
+  have e := hinj i j hi hj h
+  omega
+
+/-- Every collision slides forward to a frontier collision: one whose mask meets the origin curve of the
+fourth lap or a companion attached by it. -/
+theorem exists_frontier (i j : Nat) (hi : i % 2 = 1) (hj : j % 2 = 1) (hij : i < j) (h : BlankReturnDataEq i j) :
+    ∃ n : Nat, BlankReturnDataEq (i + 2 * n) (j + 2 * n) ∧
+      ¬ ((∀ x, changeMask (delta (i + 2 * n) (j + 2 * n)) x → visitCount (lapIter (i + 2 * n + 3) blank) x = 0) ∧
+        (∀ x, CompanionCell (lapIter (i + 2 * n + 3) blank) x → ¬ changeMask (delta (i + 2 * n) (j + 2 * n)) x)) := by
+  apply Classical.byContradiction
+  intro hno
+  have hall : ∀ n : Nat, BlankReturnDataEq (i + 2 * n) (j + 2 * n) := by
+    intro n
+    induction n with
+    | zero => exact h
+    | succ n ih =>
+      have hfr : (∀ x, changeMask (delta (i + 2 * n) (j + 2 * n)) x →
+            visitCount (lapIter (i + 2 * n + 3) blank) x = 0) ∧
+          (∀ x, CompanionCell (lapIter (i + 2 * n + 3) blank) x →
+            ¬ changeMask (delta (i + 2 * n) (j + 2 * n)) x) :=
+        Classical.byContradiction (fun hc => hno ⟨n, ih, hc⟩)
+      have hs := slide (i + 2 * n) (j + 2 * n) (by omega) (by omega) ih hfr.1 hfr.2
+      have ei : i + 2 * (n + 1) = i + 2 * n + 2 := by omega
+      have ej : j + 2 * (n + 1) = j + 2 * n + 2 := by omega
+      rw [ei, ej]
+      exact hs
+  obtain ⟨L, hnd, hL⟩ := exists_nodup_visited_list i
+  have key : ∀ n : Nat, ∀ x, visitedIter (i + 2 * n) blank emptyVisited x = true ↔ x ∈ L := by
+    intro n
+    induction n with
+    | zero => exact hL
+    | succ n ih =>
+      have ei : i + 2 * (n + 1) = i + 2 * n + 2 := by omega
+      rw [ei]
+      refine fun x => ⟨fun hx => ?_, fun hx => ?_⟩
+      · have e : j + 2 * n = (i + 2 * n + 2) + (j - i - 2) := by omega
+        have hx' := visited_mono (i + 2 * n + 2) (j - i - 2) x hx
+        rw [← e] at hx'
+        have hVx := congrFun (hall n).1 x
+        rw [← hVx] at hx'
+        exact (ih x).mp hx'
+      · exact visited_mono (i + 2 * n) 2 x ((ih x).mpr hx)
+  have hb := abs_index (i + 2 * (2 * L.length * 4 ^ L.length)) (by omega) L hnd (key _)
+  omega
+
+/-! ## E. Corners of the footprint of a collision interval; the mask lies in the footprint -/
+
+theorem collision_closedPose (i j : Nat) :
+    (W blank (returnTime blank blank_blockAligned.finiteRotorSupport i)).cell =
+      (W blank (returnTime blank blank_blockAligned.finiteRotorSupport j)).cell ∧
+    (W blank (returnTime blank blank_blockAligned.finiteRotorSupport i)).heading =
+      (W blank (returnTime blank blank_blockAligned.finiteRotorSupport j)).heading := by
+  obtain ⟨c1, h1⟩ := atOrigin_W_returnTime blank blank_blockAligned i
+  obtain ⟨c2, h2⟩ := atOrigin_W_returnTime blank blank_blockAligned j
+  exact ⟨c1.trans c2.symm, h1.trans h2.symm⟩
+
+theorem collision_corner (i j : Nat) (hi : i % 2 = 1) (hj : j % 2 = 1) (h : BlankReturnDataEq i j)
+    (c : Cell) (s t : Side) (hst : s ≠ t) (hso : s ≠ t.opposite)
+    (hc : c ∈ walkFootprint blank (returnTime blank blank_blockAligned.finiteRotorSupport i)
+      (returnTime blank blank_blockAligned.finiteRotorSupport j))
+    (hs : neighbour c s ∉ walkFootprint blank (returnTime blank blank_blockAligned.finiteRotorSupport i)
+      (returnTime blank blank_blockAligned.finiteRotorSupport j))
+    (ht : neighbour c t ∉ walkFootprint blank (returnTime blank blank_blockAligned.finiteRotorSupport i)
+      (returnTime blank blank_blockAligned.finiteRotorSupport j)) :
+    departureCount blank (returnTime blank blank_blockAligned.finiteRotorSupport i)
+        (returnTime blank blank_blockAligned.finiteRotorSupport j -
+          returnTime blank blank_blockAligned.finiteRotorSupport i) c = 1 ∧
+      parity (lapIter i blank c) = 0 ∧ lapIter j blank c = lapIter i blank c + increment 1 ∧
+      changeMask (delta i j) c ∧ ¬ GammaCell (lapIter i blank) c ∧ ¬ GammaCell (lapIter (i + 1) blank) c ∧
+      ¬ CompanionCell (lapIter (i + 1) blank) c ∧ ¬ GammaCell (lapIter (i + 2) blank) c := by
+  obtain ⟨hcell, hhead⟩ := collision_closedPose i j
+  have hrot : rotorOf ((W blank (returnTime blank blank_blockAligned.finiteRotorSupport j)).symbols c) =
+      rotorOf ((W blank (returnTime blank blank_blockAligned.finiteRotorSupport i)).symbols c) := by
+    rw [W_returnTime_symbols blank blank_blockAligned j, W_returnTime_symbols blank blank_blockAligned i]
+    exact h.2.1 c
+  obtain ⟨hcount, hpar, hsym⟩ := prescribed_corner blank _ _ hcell hhead c s t hst hso hc hs ht hrot
+  rw [W_returnTime_symbols blank blank_blockAligned i] at hpar hsym
+  rw [W_returnTime_symbols blank blank_blockAligned j] at hsym
+  obtain ⟨_, hf⟩ := collision_data i j hi hj h
+  obtain ⟨h0, h1, h2, hcomp⟩ := mask_untouched i j hi hj h
+  have hmask : changeMask (delta i j) c := by
+    apply Classical.byContradiction
+    intro hn
+    have e := congrFun hf c
+    rw [toggleOn_of_not _ hn, hsym] at e
+    exact add_one_ne _ e
+  refine ⟨hcount, hpar, hsym, hmask, ?_, ?_, ?_, ?_⟩
+  · intro hg
+    have hp := (gammaCell_iff _ c).mp hg
+    have hz := h0 c hmask
+    omega
+  · intro hg
+    have hp := (gammaCell_iff _ c).mp hg
+    have hz := h1 c hmask
+    omega
+  · exact fun hcc => hcomp c hcc hmask
+  · intro hg
+    have hp := (gammaCell_iff _ c).mp hg
+    have hz := h2 c hmask
+    omega
+
+theorem mask_in_footprint (i j : Nat) (hi : i % 2 = 1) (hj : j % 2 = 1) (hij : i < j) (h : BlankReturnDataEq i j)
+    (x : Cell) (hx : changeMask (delta i j) x) :
+    x ∈ walkFootprint blank (returnTime blank blank_blockAligned.finiteRotorSupport i)
+      (returnTime blank blank_blockAligned.finiteRotorSupport j) := by
+  apply Classical.byContradiction
+  intro hn
+  have hT := returnTime_lt_of_lt blank blank_blockAligned.finiteRotorSupport hij
+  have hno : ∀ k, k < returnTime blank blank_blockAligned.finiteRotorSupport j -
+      returnTime blank blank_blockAligned.finiteRotorSupport i →
+      (W blank (returnTime blank blank_blockAligned.finiteRotorSupport i + k)).cell ≠ x :=
+    fun k hk he => hn ((mem_walkFootprint blank _ _ x).mpr ⟨k, hk, he⟩)
+  have hv := W_symbols_of_no_departure blank _ _ x hno
+  have e : returnTime blank blank_blockAligned.finiteRotorSupport i +
+      (returnTime blank blank_blockAligned.finiteRotorSupport j -
+        returnTime blank blank_blockAligned.finiteRotorSupport i) =
+      returnTime blank blank_blockAligned.finiteRotorSupport j := by omega
+  rw [e, W_returnTime_symbols blank blank_blockAligned j, W_returnTime_symbols blank blank_blockAligned i] at hv
+  obtain ⟨_, hf⟩ := collision_data i j hi hj h
+  have e2 := congrFun hf x
+  rw [toggleOn_of _ hx, hv] at e2
+  exact flip0_ne _ e2.symm
+
+/-! ## F. Labels along the laps; the first four laps cross no changed half-edge; j ≥ i + 6 -/
+
+theorem hist_succ (k : Nat) (q : LatticeHalfEdge) :
+    historyParity blank blank_blockAligned (k + 1) q =
+      historyParity blank blank_blockAligned k q + gammaParity (lapIter k blank) q := by
+  have a : (stageCertificate blank blank_blockAligned (k + 1)).τ q =
+      historyParity blank blank_blockAligned (k + 1) q :=
+    stageCertificate_eq_history blank blank_blockAligned (k + 1) q
+  have b : (stageCertificate blank blank_blockAligned k).τ q = historyParity blank blank_blockAligned k q :=
+    stageCertificate_eq_history blank blank_blockAligned k q
+  rw [← a, stageCertificate_succ_τ, ← b]
+  rfl
+
+theorem label_const (k n : Nat) (q : LatticeHalfEdge)
+    (h : ∀ m, m < n → ¬ OnGamma (lapIter (k + m) blank) q) :
+    historyParity blank blank_blockAligned (k + n) q = historyParity blank blank_blockAligned k q := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    have e : historyParity blank blank_blockAligned (k + (n + 1)) q =
+        historyParity blank blank_blockAligned (k + n) q + gammaParity (lapIter (k + n) blank) q :=
+      hist_succ (k + n) q
+    rw [e, gammaParity_of_not _ _ (h n (Nat.lt_succ_self n)), ih (fun m hm => h m (by omega))]
+    exact parity_add_zero _
+
+theorem label_on_gamma (k : Nat) (q : LatticeHalfEdge) (hq : OnGamma (lapIter k blank) q) :
+    historyParity blank blank_blockAligned k q = originIter k 0 := by
+  have b : (stageCertificate blank blank_blockAligned k).τ q = historyParity blank blank_blockAligned k q :=
+    stageCertificate_eq_history blank blank_blockAligned k q
+  rw [← b]
+  exact (stageCertificate blank blank_blockAligned k).gamma_label hq
+
+theorem parity_cancel3 : ∀ x y a b c : Parity, x + a + b + c = y + a + b + c → x + y = 0 := by decide
+
+theorem parity_eq_of_add_zero : ∀ a b : Parity, a + b = 0 → a = b := by decide
+
+theorem gammaParity_toggleOn (σ : SymbolField) (M : Cell → Prop) (q : LatticeHalfEdge) :
+    gammaParity (toggleOn σ M) q = gammaParity σ q := by
+  unfold gammaParity
+  rw [onGamma_toggleOn]
+
+/-- The first four laps after T_i cross no half-edge on which the two label fields differ. -/
+theorem delta_zero_four (i j : Nat) (hi : i % 2 = 1) (hj : j % 2 = 1) (h : BlankReturnDataEq i j)
+    (m : Nat) (hm : m ≤ 3) (q : LatticeHalfEdge) (hq : OnGamma (lapIter (i + m) blank) q) : delta i j q = 0 := by
+  obtain ⟨hadm, hf⟩ := collision_data i j hi hj h
+  obtain ⟨e1, e2, e3⟩ := shadow i j hi hj h
+  have s1 : lapIter (i + 1) blank = lapSymbols (lapIter i blank) := lapIter_succ' i blank
+  have s2 : lapIter (i + 2) blank = lapSymbols (lapIter (i + 1) blank) := lapIter_succ' (i + 1) blank
+  match m, hm, hq with
+  | 0, _, hq => exact hadm.gamma_zero q.cell ⟨q.side, hq⟩ q.side
+  | 1, _, hq =>
+    rw [s1] at hq
+    exact hadm.next_gamma_zero q.cell ⟨q.side, hq⟩ q.side
+  | 2, _, hq =>
+    rw [s2] at hq
+    rcases gammaCell_lap_confined (lapIter (i + 1) blank) q.cell ⟨q.side, hq⟩ with hg | hcmp
+    · rw [s1] at hg
+      exact hadm.next_gamma_zero q.cell hg q.side
+    · rw [s1] at hcmp
+      exact hadm.companion_zero q.cell hcmp q.side
+  | 3, _, hq =>
+    have hq' : OnGamma (lapIter (j + 3) blank) q := by
+      rw [e3, onGamma_toggleOn]
+      exact hq
+    have li := label_on_gamma (i + 3) q hq
+    have lj := label_on_gamma (j + 3) q hq'
+    have ho : originIter (i + 3) 0 = originIter (j + 3) 0 := by
+      rw [originIter_eq, originIter_eq]
+      have hp : natParity (i + 3) = natParity (j + 3) := Fin.ext (by show (i + 3) % 2 = (j + 3) % 2; omega)
+      rw [hp]
+    have a3 : historyParity blank blank_blockAligned (i + 3) q =
+        historyParity blank blank_blockAligned i q + gammaParity (lapIter i blank) q +
+          gammaParity (lapIter (i + 1) blank) q + gammaParity (lapIter (i + 2) blank) q := by
+      have x3 := hist_succ (i + 2) q
+      have x2 := hist_succ (i + 1) q
+      have x1 := hist_succ i q
+      rw [x3, x2, x1]
+    have b3 : historyParity blank blank_blockAligned (j + 3) q =
+        historyParity blank blank_blockAligned j q + gammaParity (lapIter i blank) q +
+          gammaParity (lapIter (i + 1) blank) q + gammaParity (lapIter (i + 2) blank) q := by
+      have x3 := hist_succ (j + 2) q
+      have x2 := hist_succ (j + 1) q
+      have x1 := hist_succ j q
+      rw [x3, x2, x1, e2, e1, hf, gammaParity_toggleOn, gammaParity_toggleOn, gammaParity_toggleOn]
+    have heq : historyParity blank blank_blockAligned (i + 3) q = historyParity blank blank_blockAligned (j + 3) q := by
+      rw [li, lj, ho]
+    rw [a3, b3] at heq
+    exact parity_cancel3 _ _ _ _ _ heq
+
+/-- **The gap.** Two distinct odd blank returns with equal permitted data are at least six laps apart. -/
+theorem collision_gap (i j : Nat) (hi : i % 2 = 1) (hj : j % 2 = 1) (hij : i < j) (h : BlankReturnDataEq i j) :
+    i + 6 ≤ j := by
+  apply Classical.byContradiction
+  intro hlt
+  obtain ⟨e, he⟩ := collision_label_witness i j hij h
+  have hnone : ∀ m, m < j - i → ¬ OnGamma (lapIter (i + m) blank) e := by
+    intro m hm hq
+    have hz := delta_zero_four i j hi hj h m (by omega) e hq
+    exact he (parity_eq_of_add_zero _ _ hz)
+  have hc := label_const i (j - i) e hnone
+  have ej : i + (j - i) = j := by omega
+  rw [ej] at hc
+  exact he hc.symm
+
+#print axioms abs_time
+#print axioms abs_index
+#print axioms prescribed_corner
+#print axioms prescribed_corner_symbol
+#print axioms slide
+#print axioms shift_closure_injective
+#print axioms exists_frontier
+#print axioms collision_corner
+#print axioms mask_in_footprint
+#print axioms delta_zero_four
+#print axioms collision_gap
+
+end OrchProbe
+
+/-! ## G. The frontier cell is a decision cell of the reviewed M6 layer (addendum, 2026-11-13) -/
+namespace OrchProbe
+
+/-- The mask of a collision misses K2_i, the cells whose parity the record at i determines. -/
+theorem mask_off_K2 (i j : Nat) (hi : i % 2 = 1) (hj : j % 2 = 1) (h : BlankReturnDataEq i j)
+    (x : Cell) (hx : changeMask (delta i j) x) : ¬ K2 blank i x := by
+  obtain ⟨h0, h1, _, hc⟩ := mask_untouched i j hi hj h
+  intro hk
+  rcases hk with hg | hg | hpi
+  · have hp := (gammaCell_iff (lapIter i blank) x).mp hg
+    have hz := h0 x hx
+    omega
+  · have hp := (gammaCell_iff (lapIter (i + 1) blank) x).mp hg
+    have hz := h1 x hx
+    omega
+  · exact hc x hpi.1 hx
+
+/-- A collision at which the slide hypotheses fail has a mask cell in the node-(7) or the node-(11) domain. -/
+theorem frontier_decision_cell (i j : Nat) (hi : i % 2 = 1) (hj : j % 2 = 1) (h : BlankReturnDataEq i j)
+    (hfr : ¬ ((∀ x, changeMask (delta i j) x → visitCount (lapIter (i + 3) blank) x = 0) ∧
+        (∀ x, CompanionCell (lapIter (i + 3) blank) x → ¬ changeMask (delta i j) x))) :
+    ∃ x, changeMask (delta i j) x ∧ (Node7Domain blank i x ∨ Node11Domain blank i x) := by
+  obtain ⟨_, _, h2, _⟩ := mask_untouched i j hi hj h
+  have hng2 : ∀ x, changeMask (delta i j) x → ¬ GammaCells blank (i + 2) x := by
+    intro x hx hg
+    have hp := (gammaCell_iff (lapIter (i + 2) blank) x).mp hg
+    have hz := h2 x hx
+    omega
+  by_cases H1 : ∀ x, changeMask (delta i j) x → visitCount (lapIter (i + 3) blank) x = 0
+  · have hH2 : ¬ (∀ x, CompanionCell (lapIter (i + 3) blank) x → ¬ changeMask (delta i j) x) :=
+      fun H2 => hfr ⟨H1, H2⟩
+    apply Classical.byContradiction
+    intro hno
+    apply hH2
+    intro x hcx hx
+    apply hno
+    have hng3 : ¬ GammaCells blank (i + 2 + 1) x := by
+      intro hg
+      have hp := (gammaCell_iff (lapIter (i + 3) blank) x).mp hg
+      have hz := H1 x hx
+      omega
+    have hpi : PiDomain blank (i + 2) x := And.intro hcx (And.intro (hng2 x hx) hng3)
+    exact ⟨x, hx, Or.inr (And.intro hpi (mask_off_K2 i j hi hj h x hx))⟩
+  · apply Classical.byContradiction
+    intro hno
+    apply H1
+    intro x hx
+    apply Classical.byContradiction
+    intro hne
+    apply hno
+    have hpass : passCount blank (i + 3) x = 1 := by
+      show visitCount (lapIter (i + 3) blank) x = 1
+      rcases visitCount_cases (lapIter (i + 3) blank) x with v0 | v1 | v2
+      · exact absurd v0 hne
+      · exact v1
+      · exfalso
+        have hall := (visitCount_two_iff (lapIter (i + 3) blank) x).mp v2
+        have d1 := delta_zero_four i j hi hj h 3 (Nat.le_refl 3) ⟨x, (entryPair (oddColour x)).1⟩ (hall _)
+        have d2 := delta_zero_four i j hi hj h 3 (Nat.le_refl 3) ⟨x, (entryPair (oddColour x)).2⟩ (hall _)
+        exact hx (d1.trans d2.symm)
+    exact ⟨x, hx, Or.inl (And.intro hpass (And.intro (hng2 x hx) (mask_off_K2 i j hi hj h x hx)))⟩
+
+theorem parity_flip_table : ∀ p : Parity, (p = 1 ↔ ¬ (p + 1 = 1)) := by decide
+
+/-- At a mask cell of the node-(7) domain the two fourth laps take opposite exchange decisions. -/
+theorem node7_exchange_differs (i j : Nat) (hi : i % 2 = 1) (hj : j % 2 = 1) (h : BlankReturnDataEq i j)
+    (x : Cell) (hx : changeMask (delta i j) x) (h7 : Node7Domain blank i x) :
+    (Exchanged (lapIter (i + 3) blank) x ↔ ¬ Exchanged (lapIter (j + 3) blank) x) := by
+  obtain ⟨_, _, e3⟩ := shadow i j hi hj h
+  have hv : visitCount (lapIter (i + 3) blank) x = 1 := h7.1
+  have hv' : visitCount (lapIter (j + 3) blank) x = 1 := by
+    rw [e3, visitCount_toggleOn]
+    exact hv
+  rw [exchanged_single_iff _ x hv, exchanged_single_iff _ x hv', e3, toggleOn_of _ hx, parity_flip0]
+  exact parity_flip_table _
+
+/-- At a mask cell of the node-(11) domain the parities at T_{i+2} and T_{j+2} differ. -/
+theorem node11_parity_differs (i j : Nat) (hi : i % 2 = 1) (hj : j % 2 = 1) (h : BlankReturnDataEq i j)
+    (x : Cell) (hx : changeMask (delta i j) x) :
+    parity (lapIter (j + 2) blank x) = parity (lapIter (i + 2) blank x) + 1 := by
+  obtain ⟨_, e2, _⟩ := shadow i j hi hj h
+  rw [e2, toggleOn_of _ hx, parity_flip0]
+
+#print axioms mask_off_K2
+#print axioms frontier_decision_cell
+#print axioms node7_exchange_differs
+#print axioms node11_parity_differs
+
+end OrchProbe
+
+/-! ## H. Additions of the m6-collision-paper agent (scratch; deductions from repository declarations and the
+probe above; not repository theorems) -/
+namespace CollisionPaperAdditions
+open TurmiteLean TurmiteLean.Parity
+
+theorem hist_two (k : Nat) (q : LatticeHalfEdge) :
+    historyParity blank blank_blockAligned (k + 2) q =
+      historyParity blank blank_blockAligned k q + gammaParity (lapIter k blank) q +
+        gammaParity (lapIter (k + 1) blank) q := by
+  have h2 : historyParity blank blank_blockAligned (k + 2) q =
+      historyParity blank blank_blockAligned (k + 1) q + gammaParity (lapIter (k + 1) blank) q :=
+    OrchProbe.hist_succ (k + 1) q
+  rw [h2, OrchProbe.hist_succ k q]
+
+theorem parity_two_cancel : ∀ a b x y : Parity, (a + x + y) + (b + x + y) = a + b := by decide
+
+theorem par_ne_succ : ∀ p : Parity, p ≠ p + 1 := by decide
+
+theorem par_one_add_ne : ∀ p : Parity, 1 + p ≠ 1 + p + 1 := by decide
+
+/-- Two laps later the label difference of a collision is unchanged (the origin curves of the two pairs of laps
+coincide by the shadow). -/
+theorem delta_slide (i j : Nat) (hi : i % 2 = 1) (hj : j % 2 = 1) (h : BlankReturnDataEq i j) :
+    OrchProbe.delta (i + 2) (j + 2) = OrchProbe.delta i j := by
+  obtain ⟨_, hf⟩ := OrchProbe.collision_data i j hi hj h
+  obtain ⟨e1, _, _⟩ := OrchProbe.shadow i j hi hj h
+  funext q
+  show historyParity blank blank_blockAligned (i + 2) q + historyParity blank blank_blockAligned (j + 2) q =
+    historyParity blank blank_blockAligned i q + historyParity blank blank_blockAligned j q
+  rw [hist_two i q, hist_two j q, e1, hf, OrchProbe.gammaParity_toggleOn, OrchProbe.gammaParity_toggleOn]
+  exact parity_two_cancel _ _ _ _
+
+/-- [Q3] The converse of the slide: a slid collision satisfies the two slide hypotheses. -/
+theorem slide_converse (i j : Nat) (hi : i % 2 = 1) (hj : j % 2 = 1) (h : BlankReturnDataEq i j)
+    (h2 : BlankReturnDataEq (i + 2) (j + 2)) :
+    (∀ x, changeMask (OrchProbe.delta i j) x → visitCount (lapIter (i + 3) blank) x = 0) ∧
+    (∀ x, CompanionCell (lapIter (i + 3) blank) x → ¬ changeMask (OrchProbe.delta i j) x) := by
+  have hd := delta_slide i j hi hj h
+  obtain ⟨_, h1', _, hc'⟩ := OrchProbe.mask_untouched (i + 2) (j + 2) (by omega) (by omega) h2
+  rw [hd] at h1' hc'
+  exact ⟨h1', hc'⟩
+
+/-- K2 of the later return of a collision lies in K2 of the earlier one (through the shadow). -/
+theorem K2_shadow (i j : Nat) (hi : i % 2 = 1) (hj : j % 2 = 1) (h : BlankReturnDataEq i j) (y : Cell)
+    (hk : K2 blank j y) : K2 blank i y := by
+  obtain ⟨_, hf⟩ := OrchProbe.collision_data i j hi hj h
+  obtain ⟨e1, _, _⟩ := OrchProbe.shadow i j hi hj h
+  obtain ⟨_, h1, _, _⟩ := OrchProbe.mask_untouched i j hi hj h
+  unfold K2 PiDomain GammaCells AttachedCells at hk ⊢
+  rw [hf, e1, gammaCell_toggleOn, gammaCell_toggleOn, companionCell_toggleOn _ _ h1] at hk
+  exact hk
+
+/-- [Q4] At a mask cell of the node-(7) domain the two returns give different ACTUAL answers (the crossing parity
+of the cell's other arc), by `node7_history_blank` at both returns. -/
+theorem node7_answers_differ (i j : Nat) (hi : i % 2 = 1) (hj : j % 2 = 1) (h : BlankReturnDataEq i j)
+    (y : Cell) (hy : changeMask (OrchProbe.delta i j) y) (h7 : Node7Domain blank i y) (a : Side)
+    (ha : OnGamma (lapIter (i + 3) blank) ⟨y, a⟩) (b : Side) (hb1 : b ≠ a)
+    (hb2 : b ≠ (tiling (lapIter (i + 3) blank) y).mate a) :
+    historyParity blank blank_blockAligned i ⟨y, b⟩ ≠ historyParity blank blank_blockAligned j ⟨y, b⟩ := by
+  obtain ⟨_, e2, e3⟩ := OrchProbe.shadow i j hi hj h
+  have hp : passCount blank (j + 3) y = 1 := by
+    show visitCount (lapIter (j + 3) blank) y = 1
+    rw [e3, visitCount_toggleOn]
+    exact h7.1
+  have hg : ¬ GammaCells blank (j + 2) y := by
+    show ¬ GammaCell (lapIter (j + 2) blank) y
+    rw [e2, gammaCell_toggleOn]
+    exact h7.2.1
+  have h7j : Node7Domain blank j y :=
+    And.intro hp (And.intro hg (fun hk => h7.2.2 (K2_shadow i j hi hj h y hk)))
+  have haj : OnGamma (lapIter (j + 3) blank) ⟨y, a⟩ := by
+    rw [e3, onGamma_toggleOn]
+    exact ha
+  have hb2j : b ≠ (tiling (lapIter (j + 3) blank) y).mate a := by
+    rw [e3, tiling_toggleOn]
+    exact hb2
+  have hi7 := node7_history_blank i hi y h7 a ha b hb1 hb2
+  have hj7 := node7_history_blank j hj y h7j a haj b hb1 hb2j
+  have hpar : parity (lapIter (j + 3) blank y) = parity (lapIter (i + 3) blank y) + 1 := by
+    rw [e3, toggleOn_of _ hy, parity_flip0]
+  intro heq
+  rw [hi7, hj7, heq] at hpar
+  exact par_ne_succ _ hpar
+
+/-- [Q5] Under the first slide hypothesis, at a mask cell of the node-(11) domain the two returns give different
+ACTUAL answers, by `node11_history_blank` at both returns. -/
+theorem node11_answers_differ (i j : Nat) (hi : i % 2 = 1) (hj : j % 2 = 1) (h : BlankReturnDataEq i j)
+    (H1 : ∀ x, changeMask (OrchProbe.delta i j) x → visitCount (lapIter (i + 3) blank) x = 0)
+    (z : Cell) (hz : changeMask (OrchProbe.delta i j) z) (h11 : Node11Domain blank i z) (f : Side)
+    (hf : AttachedArcs blank (i + 3) ⟨z, f⟩) (b : Side) (hb1 : b ≠ f)
+    (hb2 : b ≠ (tiling (lapIter (i + 3) blank) z).mate f) :
+    historyParity blank blank_blockAligned i ⟨z, b⟩ ≠ historyParity blank blank_blockAligned j ⟨z, b⟩ := by
+  obtain ⟨_, e2, e3⟩ := OrchProbe.shadow i j hi hj h
+  obtain ⟨⟨hc, hg2, hg3⟩, hk⟩ := id h11
+  have hc' : CompanionCell (lapIter (j + 3) blank) z := by
+    rw [e3, companionCell_toggleOn _ _ H1]
+    exact hc
+  have hg2' : ¬ GammaCell (lapIter (j + 2) blank) z := by
+    rw [e2, gammaCell_toggleOn]
+    exact hg2
+  have hg3' : ¬ GammaCell (lapIter (j + 3) blank) z := by
+    rw [e3, gammaCell_toggleOn]
+    exact hg3
+  have h11j : Node11Domain blank j z :=
+    And.intro (And.intro hc' (And.intro hg2' hg3')) (fun hkj => hk (K2_shadow i j hi hj h z hkj))
+  have hfj : AttachedArcs blank (j + 3) ⟨z, f⟩ := by
+    show OnCompanion (lapIter (j + 3) blank) ⟨z, f⟩
+    rw [e3, onCompanion_toggleOn _ _ H1]
+    exact hf
+  have hb2j : b ≠ (tiling (lapIter (j + 3) blank) z).mate f := by
+    rw [e3, tiling_toggleOn]
+    exact hb2
+  have hi11 := node11_history_blank i hi z h11 f hf b hb1 hb2
+  have hj11 := node11_history_blank j hj z h11j f hfj b hb1 hb2j
+  have hpar := OrchProbe.node11_parity_differs i j hi hj h z hz
+  intro heq
+  rw [hi11, hj11, heq] at hpar
+  exact par_one_add_ne _ hpar
+
+end CollisionPaperAdditions
+
+#print axioms CollisionPaperAdditions.slide_converse
+#print axioms CollisionPaperAdditions.node7_answers_differ
+#print axioms CollisionPaperAdditions.node11_answers_differ
+
+/-! ## I. [Q6] the recommended next theorem, assembled (scratch; m6-collision-paper agent) -/
+namespace CollisionPaperAdditions
+open TurmiteLean TurmiteLean.Parity
+
+/-- [Q6] Every collision slides forward to a pair at which a node-(7) or node-(11) decision cell of the earlier
+return receives different ACTUAL answers (the crossing parity of the cell's other arc) at the two returns. -/
+theorem frontier_decision_answers (i j : Nat) (hi : i % 2 = 1) (hj : j % 2 = 1) (hij : i < j)
+    (h : BlankReturnDataEq i j) :
+    ∃ (n : Nat) (y : Cell) (a b : Side), BlankReturnDataEq (i + 2 * n) (j + 2 * n) ∧
+      ((Node7Domain blank (i + 2 * n) y ∧ OnGamma (lapIter (i + 2 * n + 3) blank) ⟨y, a⟩) ∨
+        (Node11Domain blank (i + 2 * n) y ∧ AttachedArcs blank (i + 2 * n + 3) ⟨y, a⟩)) ∧
+      b ≠ a ∧ b ≠ (tiling (lapIter (i + 2 * n + 3) blank) y).mate a ∧
+      historyParity blank blank_blockAligned (i + 2 * n) ⟨y, b⟩ ≠
+        historyParity blank blank_blockAligned (j + 2 * n) ⟨y, b⟩ := by
+  obtain ⟨n, hn, hfr⟩ := OrchProbe.exists_frontier i j hi hj hij h
+  have hi' : (i + 2 * n) % 2 = 1 := by omega
+  have hj' : (j + 2 * n) % 2 = 1 := by omega
+  obtain ⟨_, _, h2, _⟩ := OrchProbe.mask_untouched (i + 2 * n) (j + 2 * n) hi' hj' hn
+  have hng2 : ∀ x, changeMask (OrchProbe.delta (i + 2 * n) (j + 2 * n)) x →
+      ¬ GammaCells blank (i + 2 * n + 2) x := by
+    intro x hx hg
+    have hp := (gammaCell_iff (lapIter (i + 2 * n + 2) blank) x).mp hg
+    have hz := h2 x hx
+    omega
+  by_cases H1 : ∀ x, changeMask (OrchProbe.delta (i + 2 * n) (j + 2 * n)) x →
+      visitCount (lapIter (i + 2 * n + 3) blank) x = 0
+  · have hex : ∃ x, CompanionCell (lapIter (i + 2 * n + 3) blank) x ∧
+        changeMask (OrchProbe.delta (i + 2 * n) (j + 2 * n)) x := by
+      apply Classical.byContradiction
+      intro hno
+      exact hfr ⟨H1, fun x hc hm => hno ⟨x, hc, hm⟩⟩
+    obtain ⟨x, hcx, hx⟩ := hex
+    have hng3 : ¬ GammaCells blank (i + 2 * n + 2 + 1) x := by
+      intro hg
+      have hp := (gammaCell_iff (lapIter (i + 2 * n + 3) blank) x).mp hg
+      have hz := H1 x hx
+      omega
+    have h11 : Node11Domain blank (i + 2 * n) x :=
+      And.intro (And.intro hcx (And.intro (hng2 x hx) hng3)) (OrchProbe.mask_off_K2 _ _ hi' hj' hn x hx)
+    obtain ⟨f, hf⟩ := node11_has_fossil_arc blank (i + 2 * n) x h11
+    obtain ⟨b, hb1, hb2⟩ := exists_other_side (tiling (lapIter (i + 2 * n + 3) blank) x) f
+    exact ⟨n, x, f, b, hn, Or.inr ⟨h11, hf⟩, hb1, hb2,
+      node11_answers_differ _ _ hi' hj' hn H1 x hx h11 f hf b hb1 hb2⟩
+  · have hex : ∃ x, changeMask (OrchProbe.delta (i + 2 * n) (j + 2 * n)) x ∧
+        visitCount (lapIter (i + 2 * n + 3) blank) x ≠ 0 := by
+      apply Classical.byContradiction
+      intro hno
+      exact H1 (fun x hx => Classical.byContradiction (fun hne => hno ⟨x, hx, hne⟩))
+    obtain ⟨x, hx, hne⟩ := hex
+    have hpass : passCount blank (i + 2 * n + 3) x = 1 := by
+      show visitCount (lapIter (i + 2 * n + 3) blank) x = 1
+      rcases visitCount_cases (lapIter (i + 2 * n + 3) blank) x with v0 | v1 | v2
+      · exact absurd v0 hne
+      · exact v1
+      · exfalso
+        have hall := (visitCount_two_iff (lapIter (i + 2 * n + 3) blank) x).mp v2
+        have d1 := OrchProbe.delta_zero_four _ _ hi' hj' hn 3 (Nat.le_refl 3)
+          ⟨x, (entryPair (oddColour x)).1⟩ (hall _)
+        have d2 := OrchProbe.delta_zero_four _ _ hi' hj' hn 3 (Nat.le_refl 3)
+          ⟨x, (entryPair (oddColour x)).2⟩ (hall _)
+        exact hx (d1.trans d2.symm)
+    have h7 : Node7Domain blank (i + 2 * n) x :=
+      And.intro hpass (And.intro (hng2 x hx) (OrchProbe.mask_off_K2 _ _ hi' hj' hn x hx))
+    obtain ⟨_, a, ha, _⟩ := node7_extract blank (i + 2 * n) x h7
+    obtain ⟨b, hb1, hb2⟩ := exists_other_side (tiling (lapIter (i + 2 * n + 3) blank) x) a
+    exact ⟨n, x, a, b, hn, Or.inl ⟨h7, ha⟩, hb1, hb2,
+      node7_answers_differ _ _ hi' hj' hn x hx h7 a ha b hb1 hb2⟩
+
+end CollisionPaperAdditions
+
+#print axioms CollisionPaperAdditions.frontier_decision_answers

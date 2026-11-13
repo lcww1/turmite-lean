@@ -1,0 +1,28 @@
+# GENERATOR of conformance checks (orchestrating session, Claude Fable 5.2; 2026-11-13). Not a proof file.
+# It reads the statement blocks of a report ("### [Pk] name" / "### [Qk] name" followed by a fenced lean block),
+# and writes a Lean file = <base.lean> verbatim + one `example : (<block text>) := <namespace>.<name>` per selected
+# block + `#print axioms` lines. The output is a GENERATED conformance check: it proves nothing new; it shows that
+# each reported statement text elaborates as the type of the named theorem of the base proof file.
+# Usage: python3 -I make_conformance3.py <report.md> <base.lean> <out.lean> <conf-namespace> <p0: yes|no> REGEX=NAMESPACE [...]
+import re, sys
+report, base, out, confns, p0 = sys.argv[1:6]
+maps = [(a.split("=", 1)[0], a.split("=", 1)[1]) for a in sys.argv[6:]]
+text = open(report, encoding="utf-8").read()
+pat = re.compile(r"^### \[([A-Z]+\d+)\] (\w+)[ \t]*\n```lean\n(.*?)\n```", re.S | re.M)
+blocks = pat.findall(text)
+lines = [open(base, encoding="utf-8").read().rstrip("\n"), "",
+         "/-! ## GENERATED conformance check (make_conformance3.py); everything above this line is the base proof file, verbatim -/",
+         "open TurmiteLean TurmiteLean.Parity", "set_option maxRecDepth 4096", "", f"namespace {confns}"]
+done = []
+for label, name, body in blocks:
+    if label == "P0":
+        if p0 == "yes":
+            lines += [body, ""]
+        continue
+    ns = next((n for rx, n in maps if re.fullmatch(rx, label)), None)
+    if ns is None: continue
+    lines += [f"-- [{label}] {name}", f"example : ({body}) := {ns}.{name}", ""]
+    done.append((label, ns, name))
+lines += [f"end {confns}", ""] + [f"#print axioms {ns}.{name}" for _, ns, name in done]
+open(out, "w", encoding="utf-8").write("\n".join(lines) + "\n")
+print("blocks in report:", len(blocks), "| examples written:", len(done), [l for l, _, _ in done])
