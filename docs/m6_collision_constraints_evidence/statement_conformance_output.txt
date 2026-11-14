@@ -1,0 +1,236 @@
+∀ (a : Symbol), ↑↑(flip0 a) - ↑↑a = if parity a = 0 then 1 else -1 : Prop
+∀ (σ : SymbolField) (δ : Labels) (x : Cell), changeMask δ x → changeContribution σ δ x = paritySign σ x : Prop
+∀ (σ : SymbolField) (δ : Labels) (x : Cell), ¬changeMask δ x → changeContribution σ δ x = 0 : Prop
+∀ (σ : SymbolField) (δ : Labels) (x : Cell), ↑↑(changedField σ δ x) - ↑↑(σ x) = changeContribution σ δ x : Prop
+∀ (L : Nat) (f g : Nat → Int), (alternatingSum L fun a => f a - g a) = alternatingSum L f - alternatingSum L g : Prop
+∀ (σ : SymbolField) (δ : Labels) (H : Nat → Cell) (L : Nat),
+  ((alternatingSum L fun a => ↑↑(changedField σ δ (H a))) - alternatingSum L fun a => ↑↑(σ (H a))) =
+    alternatingSum L fun a => changeContribution σ δ (H a) : Prop
+∀ (σ : SymbolField) (δ : Labels) (L : Nat) (j y₀ : Int),
+  ((alternatingSum L fun a => ↑↑(changedField σ δ (j, y₀ + ↑a))) - alternatingSum L fun a => ↑↑(σ (j, y₀ + ↑a))) =
+    alternatingSum L fun a => changeContribution σ δ (j, y₀ + ↑a) : Prop
+∀ (σ : SymbolField) (δ : Labels) (L : Nat) (x₀ y : Int),
+  ((alternatingSum L fun a => ↑↑(changedField σ δ (x₀ + ↑a, y))) - alternatingSum L fun a => ↑↑(σ (x₀ + ↑a, y))) =
+    alternatingSum L fun a => changeContribution σ δ (x₀ + ↑a, y) : Prop
+∀ (σ : SymbolField) (δ : Labels) (x : Cell),
+  (∀ (p : LatticeHalfEdge), δ ((tiling σ).internal p) = δ p) →
+    ↑(δ { cell := x, side := Side.north }) + ↑(δ { cell := x, side := Side.south }) =
+      ↑(δ { cell := x, side := Side.east }) + ↑(δ { cell := x, side := Side.west }) : Prop
+∀ (σ : SymbolField) (δ : Labels) (x : Cell),
+  (∀ (p : LatticeHalfEdge), δ ((tiling σ).internal p) = δ p) →
+    entryLabelSum δ x = ↑(δ { cell := x, side := Side.north }) + ↑(δ { cell := x, side := Side.south }) : Prop
+∀ (σ : SymbolField) (δ : Labels) (x : Cell),
+  (∀ (p : LatticeHalfEdge), δ ((tiling σ).internal p) = δ p) →
+    entryLabelSum δ x = ↑(δ { cell := x, side := Side.east }) + ↑(δ { cell := x, side := Side.west }) : Prop
+∀ (σ : SymbolField) (δ : Labels) (L : Nat) (j y₀ : Int),
+  (∀ (p : LatticeHalfEdge), δ (cross p) = δ p) →
+    (∀ (p : LatticeHalfEdge), δ ((tiling σ).internal p) = δ p) →
+      (alternatingSum L fun a => ↑(entryLabelSum δ (j, y₀ + ↑a))) =
+        ↑↑(δ { cell := (j, y₀), side := Side.south }) -
+          (-1) ^ L * ↑↑(δ { cell := (j, y₀ + ↑L), side := Side.south }) : Prop
+∀ (σ : SymbolField) (δ : Labels) (L : Nat) (x₀ y : Int),
+  (∀ (p : LatticeHalfEdge), δ (cross p) = δ p) →
+    (∀ (p : LatticeHalfEdge), δ ((tiling σ).internal p) = δ p) →
+      (alternatingSum L fun a => ↑(entryLabelSum δ (x₀ + ↑a, y))) =
+        ↑↑(δ { cell := (x₀, y), side := Side.west }) -
+          (-1) ^ L * ↑↑(δ { cell := (x₀ + ↑L, y), side := Side.west }) : Prop
+∀ (σ : SymbolField) (δ : Labels) (L : Nat) (j y₀ : Int),
+  (∀ (p : LatticeHalfEdge), δ (cross p) = δ p) →
+    (∀ (p : LatticeHalfEdge), δ ((tiling σ).internal p) = δ p) →
+      δ { cell := (j, y₀), side := Side.south } = 0 →
+        δ { cell := (j, y₀ + ↑L), side := Side.south } = 0 →
+          (alternatingSum L fun a => ↑(entryLabelSum δ (j, y₀ + ↑a))) = 0 : Prop
+∀ (σ : SymbolField) (δ : Labels) (L : Nat) (x₀ y : Int),
+  (∀ (p : LatticeHalfEdge), δ (cross p) = δ p) →
+    (∀ (p : LatticeHalfEdge), δ ((tiling σ).internal p) = δ p) →
+      δ { cell := (x₀, y), side := Side.west } = 0 →
+        δ { cell := (x₀ + ↑L, y), side := Side.west } = 0 →
+          (alternatingSum L fun a => ↑(entryLabelSum δ (x₀ + ↑a, y))) = 0 : Prop
+∀ (σ : SymbolField) (V : Cell → Bool) (δ : Labels) (L : Nat) (j y₀ : Int),
+  AdmissibleChange σ V δ →
+    V (j, y₀ - 1) = false →
+      V (j, y₀ + ↑L) = false → (alternatingSum L fun a => ↑(entryLabelSum δ (j, y₀ + ↑a))) = 0 : Prop
+∀ (σ : SymbolField) (V : Cell → Bool) (δ : Labels) (L : Nat) (x₀ y : Int),
+  AdmissibleChange σ V δ →
+    V (x₀ - 1, y) = false →
+      V (x₀ + ↑L, y) = false → (alternatingSum L fun a => ↑(entryLabelSum δ (x₀ + ↑a, y))) = 0 : Prop
+∀ (σ : SymbolField) (V : Cell → Bool) (δ : Labels) (L : Nat) (j y₀ : Int),
+  AdmissibleChange σ V δ →
+    MaximalColumnRun V j y₀ L → (alternatingSum L fun a => ↑(entryLabelSum δ (j, y₀ + ↑a))) = 0 : Prop
+∀ (σ : SymbolField) (V : Cell → Bool) (δ : Labels) (L : Nat) (x₀ y : Int),
+  AdmissibleChange σ V δ →
+    MaximalRowRun V x₀ y L → (alternatingSum L fun a => ↑(entryLabelSum δ (x₀ + ↑a, y))) = 0 : Prop
+∀ (P : Nat → Prop), positionCount 0 P = 0 : Prop
+∀ (L : Nat) (P : Nat → Prop), positionCount (L + 1) P = positionCount L P + if P L then 1 else 0 : Prop
+∀ (δ : Labels) (x : Cell),
+  entryLabelSum δ x = (if changeMask δ x then 1 else 0) + 2 * if bothArcs δ x then 1 else 0 : Prop
+∀ (σ : SymbolField) (δ : Labels) (x : Cell),
+  changeContribution σ δ x =
+    ↑(entryLabelSum δ x) -
+      2 * ((if changeMask δ x ∧ parity (σ x) = 1 then 1 else 0) + if bothArcs δ x then 1 else 0) : Prop
+∀ (L : Nat) (c : Int) (f : Nat → Int), (alternatingSum L fun a => c * f a) = c * alternatingSum L f : Prop
+∀ (L : Nat) (P Q : Nat → Prop),
+  (alternatingSum L fun a => (if P a then 1 else 0) + if Q a then 1 else 0) % 2 =
+    ↑(positionCount L P + positionCount L Q) % 2 : Prop
+∀ (σ : SymbolField) (δ : Labels) (H : Nat → Cell) (L : Nat),
+  (alternatingSum L fun a => ↑(entryLabelSum δ (H a))) = 0 →
+    (alternatingSum L fun a => changeContribution σ δ (H a)) % 4 =
+      2 *
+        ↑↑(natParity
+              ((positionCount L fun a => changeMask δ (H a) ∧ parity (σ (H a)) = 1) +
+                positionCount L fun a => bothArcs δ (H a))) : Prop
+∀ (σ : SymbolField) (δ : Labels) (L : Nat) (j y₀ : Int),
+  (∀ (p : LatticeHalfEdge), δ (cross p) = δ p) →
+    (∀ (p : LatticeHalfEdge), δ ((tiling σ).internal p) = δ p) →
+      δ { cell := (j, y₀), side := Side.south } = 0 →
+        δ { cell := (j, y₀ + ↑L), side := Side.south } = 0 →
+          (alternatingSum L fun a => changeContribution σ δ (j, y₀ + ↑a)) % 4 =
+            2 * ↑↑(columnChangeParity σ δ j y₀ L) : Prop
+∀ (σ : SymbolField) (δ : Labels) (L : Nat) (x₀ y : Int),
+  (∀ (p : LatticeHalfEdge), δ (cross p) = δ p) →
+    (∀ (p : LatticeHalfEdge), δ ((tiling σ).internal p) = δ p) →
+      δ { cell := (x₀, y), side := Side.west } = 0 →
+        δ { cell := (x₀ + ↑L, y), side := Side.west } = 0 →
+          (alternatingSum L fun a => changeContribution σ δ (x₀ + ↑a, y)) % 4 =
+            2 * ↑↑(rowChangeParity σ δ x₀ y L) : Prop
+∀ (σ : SymbolField) (V : Cell → Bool) (δ : Labels) (L : Nat) (j y₀ : Int),
+  AdmissibleChange σ V δ →
+    MaximalColumnRun V j y₀ L →
+      (alternatingSum L fun a => changeContribution σ δ (j, y₀ + ↑a)) % 4 = 2 * ↑↑(columnChangeParity σ δ j y₀ L) : Prop
+∀ (σ : SymbolField) (V : Cell → Bool) (δ : Labels) (L : Nat) (x₀ y : Int),
+  AdmissibleChange σ V δ →
+    MaximalRowRun V x₀ y L →
+      (alternatingSum L fun a => changeContribution σ δ (x₀ + ↑a, y)) % 4 = 2 * ↑↑(rowChangeParity σ δ x₀ y L) : Prop
+∀ (σ : SymbolField) (δ : Labels) (j y₀ : Int) (L : Nat),
+  columnChangeParity σ δ j y₀ L = 0 ↔ columnChangeCount σ δ j y₀ L % 2 = 0 : Prop
+∀ (σ : SymbolField) (δ : Labels) (x₀ y : Int) (L : Nat),
+  rowChangeParity σ δ x₀ y L = 0 ↔ rowChangeCount σ δ x₀ y L % 2 = 0 : Prop
+∀ (σ : SymbolField) (V : Cell → Bool) (δ : Labels) (L : Nat) (j y₀ : Int),
+  AdmissibleChange σ V δ →
+    MaximalColumnRun V j y₀ L →
+      ((alternatingSum L fun a => changeContribution σ δ (j, y₀ + ↑a)) % 4 = 0 ↔
+        columnChangeParity σ δ j y₀ L = 0) : Prop
+∀ (σ : SymbolField) (V : Cell → Bool) (δ : Labels) (L : Nat) (x₀ y : Int),
+  AdmissibleChange σ V δ →
+    MaximalRowRun V x₀ y L →
+      ((alternatingSum L fun a => changeContribution σ δ (x₀ + ↑a, y)) % 4 = 0 ↔ rowChangeParity σ δ x₀ y L = 0) : Prop
+∀ (σ : SymbolField) (V : Cell → Bool) (δ : Labels) (L : Nat) (j y₀ : Int),
+  AdmissibleChange σ V δ →
+    MaximalColumnRun V j y₀ L →
+      columnChangeParity σ δ j y₀ L = 1 → (alternatingSum L fun a => changeContribution σ δ (j, y₀ + ↑a)) % 4 = 2 : Prop
+∀ (σ : SymbolField) (V : Cell → Bool) (δ : Labels) (L : Nat) (x₀ y : Int),
+  AdmissibleChange σ V δ →
+    MaximalRowRun V x₀ y L →
+      rowChangeParity σ δ x₀ y L = 1 → (alternatingSum L fun a => changeContribution σ δ (x₀ + ↑a, y)) % 4 = 2 : Prop
+∀ (r s : Nat) (q : LatticeHalfEdge),
+  blankReturnChange r s q =
+    historyParity blank blank_blockAligned r q + historyParity blank blank_blockAligned s q : Prop
+∀ (r s : Nat) (δ : Labels) (L : Nat) (j y₀ : Int),
+  visitedIter s blank emptyVisited = visitedIter r blank emptyVisited →
+    lapIter s blank = changedField (lapIter r blank) δ →
+      MaximalColumnRun (visitedIter r blank emptyVisited) j y₀ L →
+        (alternatingSum L fun a => changeContribution (lapIter r blank) δ (j, y₀ + ↑a)) % 4 = 0 : Prop
+∀ (r s : Nat) (δ : Labels) (L : Nat) (x₀ y : Int),
+  visitedIter s blank emptyVisited = visitedIter r blank emptyVisited →
+    lapIter s blank = changedField (lapIter r blank) δ →
+      MaximalRowRun (visitedIter r blank emptyVisited) x₀ y L →
+        (alternatingSum L fun a => changeContribution (lapIter r blank) δ (x₀ + ↑a, y)) % 4 = 0 : Prop
+∀ (r s : Nat),
+  r % 2 = 1 →
+    s % 2 = 1 →
+      BlankReturnDataEq r s →
+        visitedIter r blank emptyVisited = visitedIter s blank emptyVisited ∧
+          (∀ (x : Cell), rotorOf (lapIter s blank x) = rotorOf (lapIter r blank x)) ∧
+            stageRecord (lapIter r blank) (visitedIter r blank emptyVisited) =
+                stageRecord (lapIter s blank) (visitedIter s blank emptyVisited) ∧
+              AdmissibleChange (lapIter r blank) (visitedIter r blank emptyVisited) (blankReturnChange r s) ∧
+                lapIter s blank = changedField (lapIter r blank) (blankReturnChange r s) : Prop
+∀ (r s : Nat),
+  r < s →
+    r % 2 = 1 →
+      s % 2 = 1 →
+        BlankReturnDataEq r s →
+          ∀ (L : Nat) (j y₀ : Int),
+            MaximalColumnRun (visitedIter r blank emptyVisited) j y₀ L →
+              (alternatingSum L fun a => changeContribution (lapIter r blank) (blankReturnChange r s) (j, y₀ + ↑a)) %
+                    4 =
+                  0 ∧
+                columnChangeParity (lapIter r blank) (blankReturnChange r s) j y₀ L = 0 ∧
+                  columnChangeCount (lapIter r blank) (blankReturnChange r s) j y₀ L % 2 = 0 : Prop
+∀ (r s : Nat),
+  r < s →
+    r % 2 = 1 →
+      s % 2 = 1 →
+        BlankReturnDataEq r s →
+          ∀ (L : Nat) (x₀ y : Int),
+            MaximalRowRun (visitedIter r blank emptyVisited) x₀ y L →
+              (alternatingSum L fun a => changeContribution (lapIter r blank) (blankReturnChange r s) (x₀ + ↑a, y)) %
+                    4 =
+                  0 ∧
+                rowChangeParity (lapIter r blank) (blankReturnChange r s) x₀ y L = 0 ∧
+                  rowChangeCount (lapIter r blank) (blankReturnChange r s) x₀ y L % 2 = 0 : Prop
+∀ (r s : Nat),
+  r < s →
+    r % 2 = 1 →
+      s % 2 = 1 →
+        BlankReturnDataEq r s →
+          ∀ (L : Nat) (j y₀ : Int),
+            MaximalColumnRun (W blank (returnTime blank ⋯ r)).visited j y₀ L →
+              (alternatingSum L fun a =>
+                      changeContribution (W blank (returnTime blank ⋯ r)).symbols (blankReturnChange r s)
+                        (j, y₀ + ↑a)) %
+                    4 =
+                  0 ∧
+                columnChangeParity (W blank (returnTime blank ⋯ r)).symbols (blankReturnChange r s) j y₀ L = 0 ∧
+                  columnChangeCount (W blank (returnTime blank ⋯ r)).symbols (blankReturnChange r s) j y₀ L % 2 =
+                    0 : Prop
+∀ (r s : Nat),
+  r < s →
+    r % 2 = 1 →
+      s % 2 = 1 →
+        BlankReturnDataEq r s →
+          ∀ (L : Nat) (x₀ y : Int),
+            MaximalRowRun (W blank (returnTime blank ⋯ r)).visited x₀ y L →
+              (alternatingSum L fun a =>
+                      changeContribution (W blank (returnTime blank ⋯ r)).symbols (blankReturnChange r s)
+                        (x₀ + ↑a, y)) %
+                    4 =
+                  0 ∧
+                rowChangeParity (W blank (returnTime blank ⋯ r)).symbols (blankReturnChange r s) x₀ y L = 0 ∧
+                  rowChangeCount (W blank (returnTime blank ⋯ r)).symbols (blankReturnChange r s) x₀ y L % 2 = 0 : Prop
+∀ (r : Nat) (δ : Labels) (L : Nat) (j y₀ : Int),
+  MaximalColumnRun (visitedIter r blank emptyVisited) j y₀ L →
+    (alternatingSum L fun a => changeContribution (lapIter r blank) δ (j, y₀ + ↑a)) % 4 ≠ 0 →
+      ¬∃ s,
+          lapIter s blank = changedField (lapIter r blank) δ ∧
+            visitedIter s blank emptyVisited = visitedIter r blank emptyVisited : Prop
+∀ (r : Nat) (δ : Labels) (L : Nat) (x₀ y : Int),
+  MaximalRowRun (visitedIter r blank emptyVisited) x₀ y L →
+    (alternatingSum L fun a => changeContribution (lapIter r blank) δ (x₀ + ↑a, y)) % 4 ≠ 0 →
+      ¬∃ s,
+          lapIter s blank = changedField (lapIter r blank) δ ∧
+            visitedIter s blank emptyVisited = visitedIter r blank emptyVisited : Prop
+∀ (r : Nat) (δ : Labels) (L : Nat) (j y₀ : Int),
+  AdmissibleChange (lapIter r blank) (visitedIter r blank emptyVisited) δ →
+    MaximalColumnRun (visitedIter r blank emptyVisited) j y₀ L →
+      columnChangeParity (lapIter r blank) δ j y₀ L = 1 →
+        ¬∃ s,
+            lapIter s blank = changedField (lapIter r blank) δ ∧
+              visitedIter s blank emptyVisited = visitedIter r blank emptyVisited : Prop
+∀ (r : Nat) (δ : Labels) (L : Nat) (x₀ y : Int),
+  AdmissibleChange (lapIter r blank) (visitedIter r blank emptyVisited) δ →
+    MaximalRowRun (visitedIter r blank emptyVisited) x₀ y L →
+      rowChangeParity (lapIter r blank) δ x₀ y L = 1 →
+        ¬∃ s,
+            lapIter s blank = changedField (lapIter r blank) δ ∧
+              visitedIter s blank emptyVisited = visitedIter r blank emptyVisited : Prop
+SymbolField → Cell → Int : Type
+SymbolField → Labels → Cell → Int : Type
+Labels → Cell → Nat : Type
+Labels → Cell → Prop : Type
+Nat → (Nat → Prop) → Nat : Type
+SymbolField → Labels → Int → Int → Nat → Nat : Type
+SymbolField → Labels → Int → Int → Nat → Nat : Type
+SymbolField → Labels → Int → Int → Nat → Parity : Type
+SymbolField → Labels → Int → Int → Nat → Parity : Type
+Nat → Nat → Labels : Type

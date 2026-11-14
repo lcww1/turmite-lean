@@ -1,0 +1,175 @@
+/private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites/1e20a9d8-ce9f-4d83-9e75-3cf8264527d8/scratchpad/constraints/conf/statement_negative_control.lean:5:138: error: Type mismatch
+  changedField_val_sub
+has type
+  ∀ (σ : SymbolField) (δ : Labels) (x : Cell), ↑↑(changedField σ δ x) - ↑↑(σ x) = changeContribution σ δ x
+but is expected to have type
+  ∀ (σ : SymbolField) (δ : Labels) (x : Cell), ↑↑(σ x) - ↑↑(changedField σ δ x) = changeContribution σ δ x
+/private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites/1e20a9d8-ce9f-4d83-9e75-3cf8264527d8/scratchpad/constraints/conf/statement_negative_control.lean:9:102: error: Type mismatch
+  flip0_val_sub
+has type
+  ∀ (a : Symbol), ↑↑(flip0 a) - ↑↑a = if parity a = 0 then 1 else -1
+but is expected to have type
+  ∀ (a : Symbol), ↑↑(flip0 a) - ↑↑a = if parity a = 0 then -1 else 1
+/private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites/1e20a9d8-ce9f-4d83-9e75-3cf8264527d8/scratchpad/constraints/conf/statement_negative_control.lean:13:94: error: Type mismatch
+  entryLabelSum_eq_mask_add_two_both
+has type
+  ∀ (δ : Labels) (x : Cell), entryLabelSum δ x = (if changeMask δ x then 1 else 0) + 2 * if bothArcs δ x then 1 else 0
+but is expected to have type
+  ∀ (δ : Labels) (x : Cell), entryLabelSum δ x = if changeMask δ x then 1 else 0
+/private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites/1e20a9d8-ce9f-4d83-9e75-3cf8264527d8/scratchpad/constraints/conf/statement_negative_control.lean:17:300: error: Type mismatch
+  change_sum_emod_four_of_label_balance
+has type
+  ∀ (σ : SymbolField) (δ : Labels) (H : Nat → Cell) (L : Nat),
+    (alternatingSum L fun a => ↑(entryLabelSum δ (H a))) = 0 →
+      (alternatingSum L fun a => changeContribution σ δ (H a)) % 4 =
+        2 *
+          ↑↑(natParity
+                ((positionCount L fun a => changeMask δ (H a) ∧ parity (σ (H a)) = 1) +
+                  positionCount L fun a => bothArcs δ (H a)))
+but is expected to have type
+  ∀ (σ : SymbolField) (δ : Labels) (H : Nat → Cell) (L : Nat),
+    (alternatingSum L fun a => ↑(entryLabelSum δ (H a))) = 0 →
+      (alternatingSum L fun a => changeContribution σ δ (H a)) % 4 =
+        2 * ↑↑(natParity (positionCount L fun a => changeMask δ (H a) ∧ parity (σ (H a)) = 1))
+/private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites/1e20a9d8-ce9f-4d83-9e75-3cf8264527d8/scratchpad/constraints/conf/statement_negative_control.lean:21:244: error: Type mismatch
+  column_label_balance_of_zero_boundary
+has type
+  ∀ (σ : SymbolField) (δ : Labels) (L : Nat) (j y₀ : Int),
+    (∀ (p : LatticeHalfEdge), δ (cross p) = δ p) →
+      (∀ (p : LatticeHalfEdge), δ ((tiling σ).internal p) = δ p) →
+        δ { cell := (j, y₀), side := Side.south } = 0 →
+          δ { cell := (j, y₀ + ↑L), side := Side.south } = 0 →
+            (alternatingSum L fun a => ↑(entryLabelSum δ (j, y₀ + ↑a))) = 0
+but is expected to have type
+  ∀ (σ : SymbolField) (δ : Labels) (L : Nat) (j y₀ : Int),
+    (∀ (p : LatticeHalfEdge), δ (cross p) = δ p) →
+      (∀ (p : LatticeHalfEdge), δ ((tiling σ).internal p) = δ p) →
+        δ { cell := (j, y₀), side := Side.south } = 0 → (alternatingSum L fun a => ↑(entryLabelSum δ (j, y₀ + ↑a))) = 0
+/private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites/1e20a9d8-ce9f-4d83-9e75-3cf8264527d8/scratchpad/constraints/conf/statement_negative_control.lean:25:221: error: Type mismatch
+  column_label_balance
+has type
+  ∀ (σ : SymbolField) (V : Cell → Bool) (δ : Labels) (L : Nat) (j y₀ : Int),
+    AdmissibleChange σ V δ →
+      V (j, y₀ - 1) = false → V (j, y₀ + ↑L) = false → (alternatingSum L fun a => ↑(entryLabelSum δ (j, y₀ + ↑a))) = 0
+but is expected to have type
+  ∀ (σ : SymbolField) (V : Cell → Bool) (δ : Labels) (L : Nat) (j y₀ : Int),
+    AdmissibleChange σ V δ → V (j, y₀ + ↑L) = false → (alternatingSum L fun a => ↑(entryLabelSum δ (j, y₀ + ↑a))) = 0
+/private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites/1e20a9d8-ce9f-4d83-9e75-3cf8264527d8/scratchpad/constraints/conf/statement_negative_control.lean:29:250: error: Type mismatch
+  column_label_flux
+has type
+  ∀ (σ : SymbolField) (δ : Labels) (L : Nat) (j y₀ : Int),
+    (∀ (p : LatticeHalfEdge), δ (cross p) = δ p) →
+      (∀ (p : LatticeHalfEdge), δ ((tiling σ).internal p) = δ p) →
+        (alternatingSum L fun a => ↑(entryLabelSum δ (j, y₀ + ↑a))) =
+          ↑↑(δ { cell := (j, y₀), side := Side.south }) - (-1) ^ L * ↑↑(δ { cell := (j, y₀ + ↑L), side := Side.south })
+but is expected to have type
+  ∀ (σ : SymbolField) (δ : Labels) (L : Nat) (j y₀ : Int),
+    (∀ (p : LatticeHalfEdge), δ (cross p) = δ p) →
+      (∀ (p : LatticeHalfEdge), δ ((tiling σ).internal p) = δ p) →
+        (alternatingSum L fun a => ↑(entryLabelSum δ (j, y₀ + ↑a))) = ↑↑(δ { cell := (j, y₀), side := Side.south })
+/private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites/1e20a9d8-ce9f-4d83-9e75-3cf8264527d8/scratchpad/constraints/conf/statement_negative_control.lean:33:313: error: Type mismatch
+  column_run_excludes_changed_return
+has type
+  ∀ (r : Nat) (δ : Labels) (L : Nat) (j y₀ : Int),
+    AdmissibleChange (lapIter r blank) (visitedIter r blank emptyVisited) δ →
+      MaximalColumnRun (visitedIter r blank emptyVisited) j y₀ L →
+        columnChangeParity (lapIter r blank) δ j y₀ L = 1 →
+          ¬∃ s,
+              lapIter s blank = changedField (lapIter r blank) δ ∧
+                visitedIter s blank emptyVisited = visitedIter r blank emptyVisited
+but is expected to have type
+  ∀ (r : Nat) (δ : Labels) (L : Nat) (j y₀ : Int),
+    AdmissibleChange (lapIter r blank) (visitedIter r blank emptyVisited) δ →
+      MaximalColumnRun (visitedIter r blank emptyVisited) j y₀ L →
+        columnChangeParity (lapIter r blank) δ j y₀ L = 1 → ¬∃ s, lapIter s blank = changedField (lapIter r blank) δ
+/private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites/1e20a9d8-ce9f-4d83-9e75-3cf8264527d8/scratchpad/constraints/conf/statement_negative_control.lean:37:284: error: Type mismatch
+  column_run_excludes_changed_return_of_sum
+has type
+  ∀ (r : Nat) (δ : Labels) (L : Nat) (j y₀ : Int),
+    MaximalColumnRun (visitedIter r blank emptyVisited) j y₀ L →
+      (alternatingSum L fun a => changeContribution (lapIter r blank) δ (j, y₀ + ↑a)) % 4 ≠ 0 →
+        ¬∃ s,
+            lapIter s blank = changedField (lapIter r blank) δ ∧
+              visitedIter s blank emptyVisited = visitedIter r blank emptyVisited
+but is expected to have type
+  ∀ (r : Nat) (δ : Labels) (L : Nat) (j y₀ : Int),
+    MaximalColumnRun (visitedIter r blank emptyVisited) j y₀ L →
+      (alternatingSum L fun a => changeContribution (lapIter r blank) δ (j, y₀ + ↑a)) % 4 ≠ 0 →
+        ¬∃ s, lapIter s blank = changedField (lapIter r blank) δ
+/private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites/1e20a9d8-ce9f-4d83-9e75-3cf8264527d8/scratchpad/constraints/conf/statement_negative_control.lean:41:647: error: Type mismatch
+  collision_column_run_constraint
+has type
+  ∀ (r s : Nat),
+    r < s →
+      r % 2 = 1 →
+        s % 2 = 1 →
+          BlankReturnDataEq r s →
+            ∀ (L : Nat) (j y₀ : Int),
+              MaximalColumnRun (visitedIter r blank emptyVisited) j y₀ L →
+                (alternatingSum L fun a => changeContribution (lapIter r blank) (blankReturnChange r s) (j, y₀ + ↑a)) %
+                      4 =
+                    0 ∧
+                  columnChangeParity (lapIter r blank) (blankReturnChange r s) j y₀ L = 0 ∧
+                    columnChangeCount (lapIter r blank) (blankReturnChange r s) j y₀ L % 2 = 0
+but is expected to have type
+  ∀ (r s : Nat),
+    r < s →
+      r % 2 = 1 →
+        s % 2 = 1 →
+          BlankReturnDataEq r s →
+            (∀ (L : Nat) (j y₀ : Int),
+                MaximalColumnRun (visitedIter r blank emptyVisited) j y₀ L →
+                  (alternatingSum L fun a =>
+                        changeContribution (lapIter r blank) (blankReturnChange r s) (j, y₀ + ↑a)) %
+                      4 =
+                    0) →
+              ∀ (L : Nat) (j y₀ : Int),
+                MaximalColumnRun (visitedIter r blank emptyVisited) j y₀ L →
+                  (alternatingSum L fun a =>
+                          changeContribution (lapIter r blank) (blankReturnChange r s) (j, y₀ + ↑a)) %
+                        4 =
+                      0 ∧
+                    columnChangeParity (lapIter r blank) (blankReturnChange r s) j y₀ L = 0 ∧
+                      columnChangeCount (lapIter r blank) (blankReturnChange r s) j y₀ L % 2 = 0
+/private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites/1e20a9d8-ce9f-4d83-9e75-3cf8264527d8/scratchpad/constraints/conf/statement_negative_control.lean:45:535: error: Type mismatch
+  collision_column_run_constraint
+has type
+  ∀ (r s : Nat),
+    r < s →
+      r % 2 = 1 →
+        s % 2 = 1 →
+          BlankReturnDataEq r s →
+            ∀ (L : Nat) (j y₀ : Int),
+              MaximalColumnRun (visitedIter r blank emptyVisited) j y₀ L →
+                (alternatingSum L fun a => changeContribution (lapIter r blank) (blankReturnChange r s) (j, y₀ + ↑a)) %
+                      4 =
+                    0 ∧
+                  columnChangeParity (lapIter r blank) (blankReturnChange r s) j y₀ L = 0 ∧
+                    columnChangeCount (lapIter r blank) (blankReturnChange r s) j y₀ L % 2 = 0
+but is expected to have type
+  ∀ (r s : Nat),
+    r < s →
+      r % 2 = 1 →
+        s % 2 = 1 →
+          BlankReturnDataEq r s →
+            AdmissibleChange (lapIter r blank) (visitedIter r blank emptyVisited) (blankReturnChange r s) →
+              ∀ (L : Nat) (j y₀ : Int),
+                MaximalColumnRun (visitedIter r blank emptyVisited) j y₀ L →
+                  (alternatingSum L fun a =>
+                          changeContribution (lapIter r blank) (blankReturnChange r s) (j, y₀ + ↑a)) %
+                        4 =
+                      0 ∧
+                    columnChangeParity (lapIter r blank) (blankReturnChange r s) j y₀ L = 0 ∧
+                      columnChangeCount (lapIter r blank) (blankReturnChange r s) j y₀ L % 2 = 0
+/private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites/1e20a9d8-ce9f-4d83-9e75-3cf8264527d8/scratchpad/constraints/conf/statement_negative_control.lean:49:266: error: Type mismatch
+  column_run_change_sum_emod_four
+has type
+  ∀ (σ : SymbolField) (V : Cell → Bool) (δ : Labels) (L : Nat) (j y₀ : Int),
+    AdmissibleChange σ V δ →
+      MaximalColumnRun V j y₀ L →
+        (alternatingSum L fun a => changeContribution σ δ (j, y₀ + ↑a)) % 4 = 2 * ↑↑(columnChangeParity σ δ j y₀ L)
+but is expected to have type
+  ∀ (σ : SymbolField) (V : Cell → Bool) (δ : Labels) (L : Nat) (j y₀ : Int),
+    AdmissibleChange σ V δ →
+      MaximalColumnRun V j y₀ L →
+        (alternatingSum L fun a => changeContribution σ δ (j, y₀ + ↑a)) % 2 = 2 * ↑↑(columnChangeParity σ δ j y₀ L)

@@ -206,3 +206,7 @@ import TurmiteLean.Parity.VisitFluxSymbols
 import TurmiteLean.Parity.VisitFluxRuns
 import TurmiteLean.Parity.VisitFluxAxis
 import TurmiteLean.Parity.VisitFluxHistory
+import TurmiteLean.Parity.ChangeSymbols
+import TurmiteLean.Parity.ChangeLabelBalance
+import TurmiteLean.Parity.ChangeParityCount
+import TurmiteLean.Parity.CollisionRunConstraints

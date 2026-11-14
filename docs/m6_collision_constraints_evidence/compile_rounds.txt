@@ -1,0 +1,46 @@
+Compile rounds of the m6-collision-constraints agent (GMT 2026-11-14; command: cd REPO && lake env lean <file>)
+R00  13:43:38-13:43:42  constraints/api_probe.lean (#check of 44 core/reviewed names; no proof)  exit 0, no error;
+     noted: ite_eq_left/ite_eq_right take {h : Decidable c} as an ordinary implicit (unified, not synthesized);
+     instSubsingletonDecidable exists; List.range_succ and Int.pow_succ are stated with n.succ.
+R01  13:51:59-13:52:03  constraints/combined_r01.lean (the four generated module bodies + the deliberately failing
+     `example : ¬ (0 : Nat) = 0 := by decide`)  exit 1; exactly ONE diagnostic: line 723:32 error "Tactic `decide`
+     proved that the proposition ¬0 = 0 is false" (the sanity example, last line of the file); no other error, no
+     warning. Every declaration of the draft elaborated on this first compilation.
+R02  13:52:18-13:52:19  constraints/combined_r02.lean (the same bodies, sanity example removed; diff vs R01 = the
+     example and its blank line only)  exit 0, output empty (0 bytes): no error, no warning.
+R03  13:54:12-13:54:16  lake build TurmiteLean.Parity.All (repository, after placing the four modules and the new
+     All.lean)  exit 0, "Build completed successfully (236 jobs)"; the four new modules and All built; 0 lines with
+     warning/error in the 6-line log (constraints/build_all_r03.out).
+R04  13:54:41-13:54:43  lake env lean TurmiteLean/Parity/<m>.lean for the four new modules  each exit 0, 0 bytes.
+R05  13:55:01-13:55:03  tail probes constraints/tailprobe/<m>_tail.lean (`example : (1 : Nat) = 2 := rfl` inserted
+     right before `end TurmiteLean.Parity`)  each exit 1 with exactly ONE error, at the probe line, no warning
+     (ChangeSymbols 92:27, ChangeLabelBalance 171:27, ChangeParityCount 301:27, CollisionRunConstraints 161:27,
+     "Type mismatch").
+R06  13:58:37-13:58:41  constraints/check_names.lean (#check @ of the 58 new names found by the generator regex)
+     exit 0, 0 error/warning lines, 58 printed signatures.
+R07  14:06:22-14:06:32  constraints/dry/scripts/parity/TheoremStatements.lean (dry statements, 6253 #check @)  exit 0.
+R08  14:06:32-14:06:37  scripts/parity/KernelAudit.lean (dry audit, output into scratch)  exit 0, 10980 records; two
+     matcher records (column/row_run_excludes_changed_return_of_sum.match_1_1) found -> D1 (failures.txt).
+     14:07:40 constraints/aux_probe.lean (#print of the four auxiliaries)  exit 0.
+R09  14:08:37-14:08:38  constraints/out2/CollisionRunConstraints.lean (the [S45]/[S46] proofs with `obtain`)  exit 0,
+     no output.
+R10  14:08:58-14:09:00  lake build TurmiteLean.Parity.All after re-placing CollisionRunConstraints.lean  exit 0,
+     236 jobs (the module and All rebuilt), no warning/error.
+R11  14:09:00  lake env lean TurmiteLean/Parity/CollisionRunConstraints.lean  exit 0, 0 bytes.
+R12  14:09:20-14:09:21  tail probe constraints/tailprobe/CollisionRunConstraints_tail2.lean  exit 1, exactly ONE error at
+     163:27 (the probe line), no warning.
+R13  14:09:39-14:10:2x  dry statements (round 2)  exit 0, 47472 lines.
+R14  14:10:2x-14:10:28  dry KernelAudit.lean (round 2)  exit 0, 10978 records (no matcher).
+R15  14:13:20-14:13:24  constraints/dry_conf/statement_conformance.lean  exit 0, 0 errors, 0 warnings.
+R16  14:13:2x-14:13:24  constraints/dry_conf/statement_negative_control.lean  exit 1, exactly 12 errors (N1-N12), as
+     required.
+(verifier) 14:15:57-14:18:25  scripts/verify_parity.sh, its own builds and 213 `lake env lean` compiles  exit 0, PASS.
+R17  14:21:51-14:21:5x  constraints/conf/statement_conformance.lean  exit 0, 0 error/warning, 58 #check messages.
+R18  14:21:5x-14:21:56  constraints/conf/statement_negative_control.lean  exit 1, exactly 12 errors (N1-N12, "Type
+     mismatch", each at its own example line), as required.
+(replica)  14:23:55-14:24:38  scripts/verify.sh inside the scratch replica  exit 0 (33 root modules compiled).
+R19  14:25:41  constraints/kernel_footprint_probe.lean (58 x #print axioms)  exit 0, 58 messages, all standard.
+R20  14:31:11-14:31:14  constraints/inst_probe.lean (two `#check` of lambdas under pp.explicit; nothing evaluated)
+     exit 0: the conjunction indicator of [S23] elaborates with instDecidableAnd (propDecidable (changeMask δ x))
+     (instDecidableEqFin 2 ...), the generic indicator of [S25] with propDecidable (P a); the two instances differ,
+     so the Subsingleton.elim step in the proof of [S26] is needed.

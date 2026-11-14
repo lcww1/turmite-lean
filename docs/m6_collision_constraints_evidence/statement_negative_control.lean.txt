@@ -1,0 +1,50 @@
+import TurmiteLean.Parity.All
+
+-- negative control N1 [S4] with the two sides of the subtraction exchanged (an incorrect sign in the symbol difference); must NOT be changedField_val_sub
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ (σ : SymbolField) (δ : Labels) (x : Cell), ((σ x).val : Int) - ((changedField σ δ x).val : Int) = changeContribution σ δ x := changedField_val_sub
+
+-- negative control N2 [S1] with `1` and `-1` exchanged (an incorrect sign in the flip0 table); must NOT be flip0_val_sub
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ (a : Symbol), ((flip0 a).val : Int) - (a.val : Int) = (if parity a = 0 then -1 else 1) := flip0_val_sub
+
+-- negative control N3 [S22] with ` + 2 * (if bothArcs δ x then 1 else 0)` deleted (omission of the both-arcs term); must NOT be entryLabelSum_eq_mask_add_two_both
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ (δ : Labels) (x : Cell), entryLabelSum δ x = (if changeMask δ x then 1 else 0) := entryLabelSum_eq_mask_add_two_both
+
+-- negative control N4 [S26] with ` + positionCount L (fun a => bothArcs δ (H a))` deleted (the both-arcs count omitted); must NOT be change_sum_emod_four_of_label_balance
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ (σ : SymbolField) (δ : Labels) (H : Nat → Cell) (L : Nat), alternatingSum L (fun a => (entryLabelSum δ (H a) : Int)) = 0 → alternatingSum L (fun a => changeContribution σ δ (H a)) % 4 = 2 * ((natParity (positionCount L (fun a => changeMask δ (H a) ∧ parity (σ (H a)) = 1))).val : Int) := change_sum_emod_four_of_label_balance
+
+-- negative control N5 [S14] with the hypothesis `δ ⟨(j, y₀ + (L : Int)), Side.south⟩ = 0 →` deleted (a boundary condition dropped); must NOT be column_label_balance_of_zero_boundary
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ (σ : SymbolField) (δ : Labels) (L : Nat) (j y₀ : Int), (∀ p, δ (cross p) = δ p) → (∀ p, δ ((tiling σ).internal p) = δ p) → δ ⟨(j, y₀), Side.south⟩ = 0 → alternatingSum L (fun a => (entryLabelSum δ (j, y₀ + (a : Int)) : Int)) = 0 := column_label_balance_of_zero_boundary
+
+-- negative control N6 [S16] with `V (j, y₀ - 1) = false →` deleted (a boundary condition dropped); must NOT be column_label_balance
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ (σ : SymbolField) (V : Cell → Bool) (δ : Labels) (L : Nat) (j y₀ : Int), AdmissibleChange σ V δ → V (j, y₀ + (L : Int)) = false → alternatingSum L (fun a => (entryLabelSum δ (j, y₀ + (a : Int)) : Int)) = 0 := column_label_balance
+
+-- negative control N7 [S12] with the upper boundary term ` - (-1 : Int) ^ L * ((δ ⟨(j, y₀ + (L : Int)), Side.south⟩).val : Int)` deleted; must NOT be column_label_flux
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ (σ : SymbolField) (δ : Labels) (L : Nat) (j y₀ : Int), (∀ p, δ (cross p) = δ p) → (∀ p, δ ((tiling σ).internal p) = δ p) → alternatingSum L (fun a => (entryLabelSum δ (j, y₀ + (a : Int)) : Int)) = ((δ ⟨(j, y₀), Side.south⟩).val : Int) := column_label_flux
+
+-- negative control N8 [S47] with ` ∧ visitedIter s blank emptyVisited = visitedIter r blank emptyVisited` deleted (the same-visited-set restriction omitted); must NOT be column_run_excludes_changed_return
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ (r : Nat) (δ : Labels) (L : Nat) (j y₀ : Int), AdmissibleChange (lapIter r blank) (visitedIter r blank emptyVisited) δ → MaximalColumnRun (visitedIter r blank emptyVisited) j y₀ L → columnChangeParity (lapIter r blank) δ j y₀ L = 1 → ¬ ∃ s : Nat, lapIter s blank = changedField (lapIter r blank) δ := column_run_excludes_changed_return
+
+-- negative control N9 [S45] with the same conjunct deleted (the same-visited-set restriction omitted); must NOT be column_run_excludes_changed_return_of_sum
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ (r : Nat) (δ : Labels) (L : Nat) (j y₀ : Int), MaximalColumnRun (visitedIter r blank emptyVisited) j y₀ L → alternatingSum L (fun a => changeContribution (lapIter r blank) δ (j, y₀ + (a : Int))) % 4 ≠ 0 → ¬ ∃ s : Nat, lapIter s blank = changedField (lapIter r blank) δ := column_run_excludes_changed_return_of_sum
+
+-- negative control N10 [S41] with the desired collision conclusion inserted as a premise after `BlankReturnDataEq r s →`; must NOT be collision_column_run_constraint
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ (r s : Nat), r < s → r % 2 = 1 → s % 2 = 1 → BlankReturnDataEq r s → (∀ (L : Nat) (j y₀ : Int), MaximalColumnRun (visitedIter r blank emptyVisited) j y₀ L → alternatingSum L (fun a => changeContribution (lapIter r blank) (blankReturnChange r s) (j, y₀ + (a : Int))) % 4 = 0) → ∀ (L : Nat) (j y₀ : Int), MaximalColumnRun (visitedIter r blank emptyVisited) j y₀ L → alternatingSum L (fun a => changeContribution (lapIter r blank) (blankReturnChange r s) (j, y₀ + (a : Int))) % 4 = 0 ∧ columnChangeParity (lapIter r blank) (blankReturnChange r s) j y₀ L = 0 ∧ columnChangeCount (lapIter r blank) (blankReturnChange r s) j y₀ L % 2 = 0 := collision_column_run_constraint
+
+-- negative control N11 [S41] with a derived fact `AdmissibleChange (lapIter r blank) (visitedIter r blank emptyVisited) (blankReturnChange r s) →` inserted after `BlankReturnDataEq r s →`; must NOT be collision_column_run_constraint
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ (r s : Nat), r < s → r % 2 = 1 → s % 2 = 1 → BlankReturnDataEq r s → AdmissibleChange (lapIter r blank) (visitedIter r blank emptyVisited) (blankReturnChange r s) → ∀ (L : Nat) (j y₀ : Int), MaximalColumnRun (visitedIter r blank emptyVisited) j y₀ L → alternatingSum L (fun a => changeContribution (lapIter r blank) (blankReturnChange r s) (j, y₀ + (a : Int))) % 4 = 0 ∧ columnChangeParity (lapIter r blank) (blankReturnChange r s) j y₀ L = 0 ∧ columnChangeCount (lapIter r blank) (blankReturnChange r s) j y₀ L % 2 = 0 := collision_column_run_constraint
+
+-- negative control N12 [S29] with its `% 4` replaced by `% 2` (modulo 2 in place of modulo 4); must NOT be column_run_change_sum_emod_four
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ (σ : SymbolField) (V : Cell → Bool) (δ : Labels) (L : Nat) (j y₀ : Int), AdmissibleChange σ V δ → MaximalColumnRun V j y₀ L → alternatingSum L (fun a => changeContribution σ δ (j, y₀ + (a : Int))) % 2 = 2 * ((columnChangeParity σ δ j y₀ L).val : Int) := column_run_change_sum_emod_four
+

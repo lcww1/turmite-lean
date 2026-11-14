@@ -1,0 +1,117 @@
+Negative controls of scope_scan.py (m6-collision-constraints), run 2026-11-14 14:22:18 GMT on scratch copies; each must exit 1.
+
+NC1: a copy of the four new modules (scratch scope_nc1/) in which collision_column_run_constraint gained the premise 'AdmissibleChange (lapIter r blank) (visitedIter r blank emptyVisited) (blankReturnChange r s) →' after 'BlankReturnDataEq r s →'. Lines that differ from the placed modules:
+  ChangeSymbols.lean: identical copy
+  ChangeLabelBalance.lean: identical copy
+  ChangeParityCount.lean: identical copy
+  CollisionRunConstraints.lean line 97, placed: theorem collision_column_run_constraint : ∀ (r s : Nat), r < s → r % 2 = 1 → s % 2 = 1 → BlankReturnDataEq r s → ∀ (L : Nat) (j y₀ : Int), MaximalColumnRun (visitedIter r blank emptyVisited) j y₀ L → alternatingSum L (fun a => changeContribution (lapIter r blank) (blankReturnChange r s) (j, y₀ + (a : Int))) % 4 = 0 ∧ columnChangeParity (lapIter r blank) (blankReturnChange r s) j y₀ L = 0 ∧ columnChangeCount (lapIter r blank) (blankReturnChange r s) j y₀ L % 2 = 0 := by
+  CollisionRunConstraints.lean line 97, copy:   theorem collision_column_run_constraint : ∀ (r s : Nat), r < s → r % 2 = 1 → s % 2 = 1 → BlankReturnDataEq r s → AdmissibleChange (lapIter r blank) (visitedIter r blank emptyVisited) (blankReturnChange r s) → ∀ (L : Nat) (j y₀ : Int), MaximalColumnRun (visitedIter r blank emptyVisited) j y₀ L → alternatingSum L (fun a => changeContribution (lapIter r blank) (blankReturnChange r s) (j, y₀ + (a : Int))) % 4 = 0 ∧ columnChangeParity (lapIter r blank) (blankReturnChange r s) j y₀ L = 0 ∧ columnChangeCount (lapIter r blank) (blankReturnChange r s) j y₀ L % 2 = 0 := by
+scope_scan.py on the NC1 copy: exit 1 (observed); its output:
+(a) brief section 9: 58 declarations assigned to 4 modules
+(a) ChangeSymbols            10 declarations; equal to the brief's list for this module, in order: True
+(a) ChangeLabelBalance       12 declarations; equal to the brief's list for this module, in order: True
+(a) ChangeParityCount        23 declarations; equal to the brief's list for this module, in order: True
+(a) CollisionRunConstraints  13 declarations; equal to the brief's list for this module, in order: True
+(b) ChangeSymbols            forbidden names outside comments, docstrings and imports: []
+(b) ChangeLabelBalance       forbidden names outside comments, docstrings and imports: []
+(b) ChangeParityCount        forbidden names outside comments, docstrings and imports: []
+(b) CollisionRunConstraints  forbidden names outside comments, docstrings and imports: []
+(b) CollisionRunConstraints  W occurs in ['collision_column_run_constraint_at_returns', 'collision_row_run_constraint_at_returns'] and nowhere else outside comments: True
+(b) CollisionRunConstraints  returnTime occurs in ['collision_column_run_constraint_at_returns', 'collision_row_run_constraint_at_returns'] and nowhere else outside comments: True
+(c) source statements containing L - 1, Nat.sub or Nat.pred: []
+(c) source statements differing from their brief blocks: ['collision_column_run_constraint'] (of 48 theorems)
+(c) source definition columnChangeCount contains the bothArcs count: True
+(c) source definition rowChangeCount contains the bothArcs count: True
+(e) proof of [S38] column_run_change_balance_of_returns uses ['column_run_symbol_balance r', 'column_run_symbol_balance s']: True
+(e) proof of [S39] row_run_change_balance_of_returns uses ['row_run_symbol_balance r', 'row_run_symbol_balance s']: True
+(e) proof of [S41] collision_column_run_constraint uses ['collision_change_data', 'column_run_change_balance_of_returns']: True
+(e) proof of [S42] collision_row_run_constraint uses ['collision_change_data', 'row_run_change_balance_of_returns']: True
+(e) proof of [S47] column_run_excludes_changed_return uses ['column_run_change_sum_of_parity_one', 'column_run_excludes_changed_return_of_sum']: True
+(e) proof of [S48] row_run_excludes_changed_return uses ['row_run_change_sum_of_parity_one', 'row_run_excludes_changed_return_of_sum']: True
+PROBLEM (c) source statements differ from the brief: ['collision_column_run_constraint']
+SCOPE SCAN FAIL (1)
+
+NC2: a copy of the printed statements with the same-visited-set conjunct removed from the printed column_run_excludes_changed_return by scope_nc2.py:
+removed from the printed column_run_excludes_changed_return: ' ∧\n              TurmiteLean.Parity.visitedIter s TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited =\n                TurmiteLean.Parity.visitedIter r TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited'
+scope_scan.py with the placed modules, the NC2 copy and the conformance output: exit 1 (observed); its output:
+(a) brief section 9: 58 declarations assigned to 4 modules
+(a) ChangeSymbols            10 declarations; equal to the brief's list for this module, in order: True
+(a) ChangeLabelBalance       12 declarations; equal to the brief's list for this module, in order: True
+(a) ChangeParityCount        23 declarations; equal to the brief's list for this module, in order: True
+(a) CollisionRunConstraints  13 declarations; equal to the brief's list for this module, in order: True
+(b) ChangeSymbols            forbidden names outside comments, docstrings and imports: []
+(b) ChangeLabelBalance       forbidden names outside comments, docstrings and imports: []
+(b) ChangeParityCount        forbidden names outside comments, docstrings and imports: []
+(b) CollisionRunConstraints  forbidden names outside comments, docstrings and imports: []
+(b) CollisionRunConstraints  W occurs in ['collision_column_run_constraint_at_returns', 'collision_row_run_constraint_at_returns'] and nowhere else outside comments: True
+(b) CollisionRunConstraints  returnTime occurs in ['collision_column_run_constraint_at_returns', 'collision_row_run_constraint_at_returns'] and nowhere else outside comments: True
+(c) source statements containing L - 1, Nat.sub or Nat.pred: []
+(c) source statements differing from their brief blocks: [] (of 48 theorems)
+(c) source definition columnChangeCount contains the bothArcs count: True
+(c) source definition rowChangeCount contains the bothArcs count: True
+(c) of the 58 names, printed statements found: 58
+(c) printed: [S4] changed field first, then the original field, equal to changeContribution: True
+(c) printed: [S12] both boundary terms and (-1) ^ L: True
+(c) printed: [S13] both boundary terms and (-1) ^ L: True
+(c) printed: [S14] both zero-boundary hypotheses: True
+(c) printed: [S15] both zero-boundary hypotheses: True
+(c) printed: [S16] both unvisited-boundary hypotheses: True
+(c) printed: [S17] both unvisited-boundary hypotheses: True
+(c) printed: [S41] exactly the four interface premises before the run hypothesis: True
+(c) printed: [S41] no AdmissibleChange, changedField or visited-set equation anywhere: True
+(c) printed: [S42] exactly the four interface premises before the run hypothesis: True
+(c) printed: [S42] no AdmissibleChange, changedField or visited-set equation anywhere: True
+(c) printed: [S43] exactly the four interface premises before the run hypothesis: True
+(c) printed: [S43] no AdmissibleChange, changedField or visited-set equation anywhere: True
+(c) printed: [S44] exactly the four interface premises before the run hypothesis: True
+(c) printed: [S44] no AdmissibleChange, changedField or visited-set equation anywhere: True
+(c) printed: [S45] ends with the field identity and the same-visited-set conjunct: True
+(c) printed: [S46] ends with the field identity and the same-visited-set conjunct: True
+(c) printed: [S47] ends with the field identity and the same-visited-set conjunct: False
+(c) printed: [S48] ends with the field identity and the same-visited-set conjunct: True
+(c) printed: no printed statement contains L - 1, Nat.sub or Nat.pred (found: []): True
+(d) conformance messages: 58; theorems: 48; definitions: 10
+(d) printed theorem statements equal to the conformance types (normalised): 47 of 48
+(d) printed definition signatures equal to the arrow types of their brief blocks: 10 of 10
+(e) proof of [S38] column_run_change_balance_of_returns uses ['column_run_symbol_balance r', 'column_run_symbol_balance s']: True
+(e) proof of [S39] row_run_change_balance_of_returns uses ['row_run_symbol_balance r', 'row_run_symbol_balance s']: True
+(e) proof of [S41] collision_column_run_constraint uses ['collision_change_data', 'column_run_change_balance_of_returns']: True
+(e) proof of [S42] collision_row_run_constraint uses ['collision_change_data', 'row_run_change_balance_of_returns']: True
+(e) proof of [S47] column_run_excludes_changed_return uses ['column_run_change_sum_of_parity_one', 'column_run_excludes_changed_return_of_sum']: True
+(e) proof of [S48] row_run_excludes_changed_return uses ['row_run_change_sum_of_parity_one', 'row_run_excludes_changed_return_of_sum']: True
+PROBLEM (c) printed: [S47] ends with the field identity and the same-visited-set conjunct
+PROBLEM (d) printed statement of column_run_excludes_changed_return differs from the conformance type
+SCOPE SCAN FAIL (2)
+
+NC3: a copy of the four new modules (scratch scope_nc3/) in which the proof of [S38] no longer applies column_run_symbol_balance s (its 'column_run_symbol_balance s L j y₀ hruns' replaced by 'column_run_symbol_balance r L j y₀ hrun'). Lines that differ from the placed modules:
+  ChangeSymbols.lean: identical copy
+  ChangeLabelBalance.lean: identical copy
+  ChangeParityCount.lean: identical copy
+  CollisionRunConstraints.lean line 66, placed:   have hs := column_run_symbol_balance s L j y₀ hruns
+  CollisionRunConstraints.lean line 66, copy:     have hs := column_run_symbol_balance r L j y₀ hrun
+scope_scan.py on the NC3 copy: exit 1 (observed); its output:
+(a) brief section 9: 58 declarations assigned to 4 modules
+(a) ChangeSymbols            10 declarations; equal to the brief's list for this module, in order: True
+(a) ChangeLabelBalance       12 declarations; equal to the brief's list for this module, in order: True
+(a) ChangeParityCount        23 declarations; equal to the brief's list for this module, in order: True
+(a) CollisionRunConstraints  13 declarations; equal to the brief's list for this module, in order: True
+(b) ChangeSymbols            forbidden names outside comments, docstrings and imports: []
+(b) ChangeLabelBalance       forbidden names outside comments, docstrings and imports: []
+(b) ChangeParityCount        forbidden names outside comments, docstrings and imports: []
+(b) CollisionRunConstraints  forbidden names outside comments, docstrings and imports: []
+(b) CollisionRunConstraints  W occurs in ['collision_column_run_constraint_at_returns', 'collision_row_run_constraint_at_returns'] and nowhere else outside comments: True
+(b) CollisionRunConstraints  returnTime occurs in ['collision_column_run_constraint_at_returns', 'collision_row_run_constraint_at_returns'] and nowhere else outside comments: True
+(c) source statements containing L - 1, Nat.sub or Nat.pred: []
+(c) source statements differing from their brief blocks: [] (of 48 theorems)
+(c) source definition columnChangeCount contains the bothArcs count: True
+(c) source definition rowChangeCount contains the bothArcs count: True
+(e) proof of [S38] column_run_change_balance_of_returns uses ['column_run_symbol_balance r', 'column_run_symbol_balance s']: False
+(e) proof of [S39] row_run_change_balance_of_returns uses ['row_run_symbol_balance r', 'row_run_symbol_balance s']: True
+(e) proof of [S41] collision_column_run_constraint uses ['collision_change_data', 'column_run_change_balance_of_returns']: True
+(e) proof of [S42] collision_row_run_constraint uses ['collision_change_data', 'row_run_change_balance_of_returns']: True
+(e) proof of [S47] column_run_excludes_changed_return uses ['column_run_change_sum_of_parity_one', 'column_run_excludes_changed_return_of_sum']: True
+(e) proof of [S48] row_run_excludes_changed_return uses ['row_run_change_sum_of_parity_one', 'row_run_excludes_changed_return_of_sum']: True
+PROBLEM (e) the proof of [S38] column_run_change_balance_of_returns lacks ['column_run_symbol_balance s']
+SCOPE SCAN FAIL (1)
+
+exit statuses NC1, NC2, NC3: [1, 1, 1] (each must be 1): all as required
