@@ -201,3 +201,8 @@ import TurmiteLean.Parity.CarrierCode
 import TurmiteLean.Parity.ConfinedDuration
 import TurmiteLean.Parity.EqualVisitedDuration
 import TurmiteLean.Parity.CornerExcludedDuration
+import TurmiteLean.Parity.VisitFlux
+import TurmiteLean.Parity.VisitFluxSymbols
+import TurmiteLean.Parity.VisitFluxRuns
+import TurmiteLean.Parity.VisitFluxAxis
+import TurmiteLean.Parity.VisitFluxHistory

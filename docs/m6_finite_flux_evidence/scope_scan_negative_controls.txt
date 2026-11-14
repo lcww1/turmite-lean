@@ -1,0 +1,63 @@
+Negative controls of scope_scan.py (m6-finite-flux), run 2026-11-14 02:23:31 GMT on scratch copies; each must exit 1.
+
+NC1: a copy of the five new modules (scratch scope_nc1/) in which column_visit_flux gained the inserted hypothesis 'H1 (lapIter k blank) →'. Lines that differ from the placed modules:
+  VisitFlux.lean line 174, placed: theorem column_visit_flux : ∀ (k L : Nat) (j y₀ : Int), alternatingSum L (fun a => (blankVisitTotal k (j, y₀ + (a : Int)) : Int)) = (countersIter k blank zeroCounters ⟨(j, y₀), Side.south⟩ : Int) - (-1 : Int) ^ L * (countersIter k blank zeroCounters ⟨(j, y₀ + (L : Int)), Side.south⟩ : Int) := by
+  VisitFlux.lean line 174, copy:   theorem column_visit_flux : ∀ (k L : Nat) (j y₀ : Int), H1 (lapIter k blank) → alternatingSum L (fun a => (blankVisitTotal k (j, y₀ + (a : Int)) : Int)) = (countersIter k blank zeroCounters ⟨(j, y₀), Side.south⟩ : Int) - (-1 : Int) ^ L * (countersIter k blank zeroCounters ⟨(j, y₀ + (L : Int)), Side.south⟩ : Int) := by
+  VisitFluxSymbols.lean: identical copy
+  VisitFluxRuns.lean: identical copy
+  VisitFluxAxis.lean: identical copy
+  VisitFluxHistory.lean: identical copy
+scope_scan.py on the NC1 copy: exit 1 (observed); its output:
+(a) brief section 9: 55 declarations assigned to 5 modules
+(a) VisitFlux         18 declarations; equal to the brief's list for this module, in order: True
+(a) VisitFluxSymbols   5 declarations; equal to the brief's list for this module, in order: True
+(a) VisitFluxRuns     17 declarations; equal to the brief's list for this module, in order: True
+(a) VisitFluxAxis      4 declarations; equal to the brief's list for this module, in order: True
+(a) VisitFluxHistory  11 declarations; equal to the brief's list for this module, in order: True
+(b) VisitFlux         forbidden names outside comments: ['H1']
+(b) VisitFlux         reflection/axis names: []; walker/return/departure names: []
+(b) VisitFluxSymbols  forbidden names outside comments: []
+(b) VisitFluxSymbols  reflection/axis names: []; walker/return/departure names: []
+(b) VisitFluxRuns     forbidden names outside comments: []
+(b) VisitFluxRuns     reflection/axis names: []; walker/return/departure names: []
+(b) VisitFluxAxis     forbidden names outside comments: []
+(b) VisitFluxAxis     reflection/axis names: ['blank_reflInvariant', 'countersIter_axis_zero']; walker/return/departure names: []
+(b) VisitFluxHistory  forbidden names outside comments: []
+(b) VisitFluxHistory  reflection/axis names: []; walker/return/departure names: ['W', 'returnTime', 'departureCount']
+(c) statements containing L - 1, Nat.sub or Nat.pred: []
+(c) source statement of column_visit_flux contains both boundary terms and (-1 : Int) ^ L: True
+(c) source statement of row_visit_flux contains both boundary terms and (-1 : Int) ^ L: True
+PROBLEM (b) VisitFlux mentions ['H1'] outside comments
+PROBLEM (c) source statement of column_visit_flux differs from its brief block
+SCOPE SCAN FAIL (2)
+
+NC2: a copy of the printed statements (the evidence theorem_statements.txt) with the upper boundary term of the printed column_visit_flux removed by scope_nc2.py:
+removed from the printed column_visit_flux: ' -\n      (-1) ^ L *\n        ↑(TurmiteLean.Parity.countersIter k TurmiteLean.Parity.blank TurmiteLean.Parity.zeroCounters\n            { cell := (j, y₀ + ↑L), side := TurmiteLean.Side.south })'
+scope_scan.py with the NC2 copy and the evidence conformance output: exit 1 (observed); its output:
+(a) brief section 9: 55 declarations assigned to 5 modules
+(a) VisitFlux         18 declarations; equal to the brief's list for this module, in order: True
+(a) VisitFluxSymbols   5 declarations; equal to the brief's list for this module, in order: True
+(a) VisitFluxRuns     17 declarations; equal to the brief's list for this module, in order: True
+(a) VisitFluxAxis      4 declarations; equal to the brief's list for this module, in order: True
+(a) VisitFluxHistory  11 declarations; equal to the brief's list for this module, in order: True
+(b) VisitFlux         forbidden names outside comments: []
+(b) VisitFlux         reflection/axis names: []; walker/return/departure names: []
+(b) VisitFluxSymbols  forbidden names outside comments: []
+(b) VisitFluxSymbols  reflection/axis names: []; walker/return/departure names: []
+(b) VisitFluxRuns     forbidden names outside comments: []
+(b) VisitFluxRuns     reflection/axis names: []; walker/return/departure names: []
+(b) VisitFluxAxis     forbidden names outside comments: []
+(b) VisitFluxAxis     reflection/axis names: ['blank_reflInvariant', 'countersIter_axis_zero']; walker/return/departure names: []
+(b) VisitFluxHistory  forbidden names outside comments: []
+(b) VisitFluxHistory  reflection/axis names: []; walker/return/departure names: ['W', 'returnTime', 'departureCount']
+(c) statements containing L - 1, Nat.sub or Nat.pred: []
+(c) source statement of column_visit_flux contains both boundary terms and (-1 : Int) ^ L: True
+(c) source statement of row_visit_flux contains both boundary terms and (-1 : Int) ^ L: True
+(c) printed statement of column_visit_flux contains both boundary terms and (-1) ^ L: False
+(c) printed statement of row_visit_flux contains both boundary terms and (-1) ^ L: True
+(c) of the 55 names, printed statements found: 55
+(d) conformance messages: 51; theorems: 51
+(d) printed statements equal to the conformance types (normalised): 50 of 51
+PROBLEM (c) printed statement of column_visit_flux lacks ['(-1) ^ L *', '{ cell := (j, y₀ + ↑L), side := Side.south }']
+PROBLEM (d) printed statement of column_visit_flux differs from the conformance type
+SCOPE SCAN FAIL (2)

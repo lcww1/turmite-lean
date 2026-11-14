@@ -1,0 +1,172 @@
+Statement and definition texts extracted by make_conformance.py from section 9 of the brief
+(sha256 c9ccc8dcd3ae67302d5ca5d965aa5cf32468af20d426113c917d2db2f5e06c3c); each [S] block is (<statement> : Prop), each [D] block is the definition source.
+
+[D1] alternatingSum
+def alternatingSum (L : Nat) (f : Nat → Int) : Int :=
+  ((List.range L).map fun a => (-1 : Int) ^ a * f a).sum
+
+[D2] blankVisitTotal
+noncomputable def blankVisitTotal (k : Nat) (c : Cell) : Nat :=
+  ((List.range k).map fun m => visitCount (lapIter m blank) c).sum
+
+[S1] gammaIndicator_mate
+(∀ (σ : SymbolField) (x : Cell) (s : Side), gammaIndicator σ ⟨x, (tiling σ x).mate s⟩ = gammaIndicator σ ⟨x, s⟩ : Prop)
+
+[S2] gammaIndicator_north_south_eq_east_west
+(∀ (σ : SymbolField) (c : Cell), gammaIndicator σ ⟨c, Side.north⟩ + gammaIndicator σ ⟨c, Side.south⟩ = gammaIndicator σ ⟨c, Side.east⟩ + gammaIndicator σ ⟨c, Side.west⟩ : Prop)
+
+[S3] gammaIndicator_north_add_south
+(∀ (σ : SymbolField) (c : Cell), gammaIndicator σ ⟨c, Side.north⟩ + gammaIndicator σ ⟨c, Side.south⟩ = visitCount σ c : Prop)
+
+[S4] gammaIndicator_east_add_west
+(∀ (σ : SymbolField) (c : Cell), gammaIndicator σ ⟨c, Side.east⟩ + gammaIndicator σ ⟨c, Side.west⟩ = visitCount σ c : Prop)
+
+[S5] alternatingSum_zero
+(∀ (f : Nat → Int), alternatingSum 0 f = 0 : Prop)
+
+[S6] alternatingSum_succ
+(∀ (L : Nat) (f : Nat → Int), alternatingSum (L + 1) f = alternatingSum L f + (-1 : Int) ^ L * f L : Prop)
+
+[S7] alternatingSum_telescope
+(∀ (L : Nat) (f g : Nat → Int), (∀ a : Nat, a < L → f a = g a + g (a + 1)) → alternatingSum L f = g 0 - (-1 : Int) ^ L * g L : Prop)
+
+[S8] blankVisitTotal_zero
+(∀ (c : Cell), blankVisitTotal 0 c = 0 : Prop)
+
+[S9] blankVisitTotal_succ
+(∀ (k : Nat) (c : Cell), blankVisitTotal (k + 1) c = blankVisitTotal k c + visitCount (lapIter k blank) c : Prop)
+
+[S10] blank_counters_crossConsistent
+(∀ (k : Nat), CrossConsistent (countersIter k blank zeroCounters) : Prop)
+
+[S11] blank_counters_north_eq_south
+(∀ (k : Nat) (j y : Int), countersIter k blank zeroCounters ⟨(j, y), Side.north⟩ = countersIter k blank zeroCounters ⟨(j, y + 1), Side.south⟩ : Prop)
+
+[S12] blank_counters_east_eq_west
+(∀ (k : Nat) (x y : Int), countersIter k blank zeroCounters ⟨(x, y), Side.east⟩ = countersIter k blank zeroCounters ⟨(x + 1, y), Side.west⟩ : Prop)
+
+[S13] blankVisitTotal_eq_north_add_south
+(∀ (k : Nat) (c : Cell), blankVisitTotal k c = countersIter k blank zeroCounters ⟨c, Side.north⟩ + countersIter k blank zeroCounters ⟨c, Side.south⟩ : Prop)
+
+[S14] blankVisitTotal_eq_east_add_west
+(∀ (k : Nat) (c : Cell), blankVisitTotal k c = countersIter k blank zeroCounters ⟨c, Side.east⟩ + countersIter k blank zeroCounters ⟨c, Side.west⟩ : Prop)
+
+[S15] column_visit_flux
+(∀ (k L : Nat) (j y₀ : Int), alternatingSum L (fun a => (blankVisitTotal k (j, y₀ + (a : Int)) : Int)) = (countersIter k blank zeroCounters ⟨(j, y₀), Side.south⟩ : Int) - (-1 : Int) ^ L * (countersIter k blank zeroCounters ⟨(j, y₀ + (L : Int)), Side.south⟩ : Int) : Prop)
+
+[S16] row_visit_flux
+(∀ (k L : Nat) (x₀ y : Int), alternatingSum L (fun a => (blankVisitTotal k (x₀ + (a : Int), y) : Int)) = (countersIter k blank zeroCounters ⟨(x₀, y), Side.west⟩ : Int) - (-1 : Int) ^ L * (countersIter k blank zeroCounters ⟨(x₀ + (L : Int), y), Side.west⟩ : Int) : Prop)
+
+[S17] blank_symbol_eq_increment_visitTotal
+(∀ (k : Nat) (c : Cell), lapIter k blank c = increment (blankVisitTotal k c) : Prop)
+
+[S18] blank_symbol_val_eq_visitTotal_mod_four
+(∀ (k : Nat) (c : Cell), (lapIter k blank c).val = blankVisitTotal k c % 4 : Prop)
+
+[S19] alternatingSum_emod_four_congr
+(∀ (L : Nat) (f g : Nat → Int), (∀ a : Nat, a < L → f a % 4 = g a % 4) → alternatingSum L f % 4 = alternatingSum L g % 4 : Prop)
+
+[S20] column_symbol_flux_emod_four
+(∀ (k L : Nat) (j y₀ : Int), alternatingSum L (fun a => ((lapIter k blank (j, y₀ + (a : Int))).val : Int)) % 4 = ((countersIter k blank zeroCounters ⟨(j, y₀), Side.south⟩ : Int) - (-1 : Int) ^ L * (countersIter k blank zeroCounters ⟨(j, y₀ + (L : Int)), Side.south⟩ : Int)) % 4 : Prop)
+
+[S21] row_symbol_flux_emod_four
+(∀ (k L : Nat) (x₀ y : Int), alternatingSum L (fun a => ((lapIter k blank (x₀ + (a : Int), y)).val : Int)) % 4 = ((countersIter k blank zeroCounters ⟨(x₀, y), Side.west⟩ : Int) - (-1 : Int) ^ L * (countersIter k blank zeroCounters ⟨(x₀ + (L : Int), y), Side.west⟩ : Int)) % 4 : Prop)
+
+[S22] blank_unvisited_visitTotal_zero
+(∀ (k : Nat) (c : Cell), visitedIter k blank emptyVisited c = false → blankVisitTotal k c = 0 : Prop)
+
+[S23] blank_unvisited_counters_zero
+(∀ (k : Nat) (c : Cell), visitedIter k blank emptyVisited c = false → ∀ s : Side, countersIter k blank zeroCounters ⟨c, s⟩ = 0 ∧ countersIter k blank zeroCounters (cross ⟨c, s⟩) = 0 : Prop)
+
+[S24] column_visit_flux_of_top_zero
+(∀ (k L : Nat) (j y₀ : Int), countersIter k blank zeroCounters ⟨(j, y₀ + (L : Int)), Side.south⟩ = 0 → alternatingSum L (fun a => (blankVisitTotal k (j, y₀ + (a : Int)) : Int)) = (countersIter k blank zeroCounters ⟨(j, y₀), Side.south⟩ : Int) : Prop)
+
+[S25] row_visit_flux_of_right_zero
+(∀ (k L : Nat) (x₀ y : Int), countersIter k blank zeroCounters ⟨(x₀ + (L : Int), y), Side.west⟩ = 0 → alternatingSum L (fun a => (blankVisitTotal k (x₀ + (a : Int), y) : Int)) = (countersIter k blank zeroCounters ⟨(x₀, y), Side.west⟩ : Int) : Prop)
+
+[S26] column_visit_flux_of_top_unvisited
+(∀ (k L : Nat) (j y₀ : Int), visitedIter k blank emptyVisited (j, y₀ + (L : Int)) = false → alternatingSum L (fun a => (blankVisitTotal k (j, y₀ + (a : Int)) : Int)) = (countersIter k blank zeroCounters ⟨(j, y₀), Side.south⟩ : Int) : Prop)
+
+[S27] row_visit_flux_of_right_unvisited
+(∀ (k L : Nat) (x₀ y : Int), visitedIter k blank emptyVisited (x₀ + (L : Int), y) = false → alternatingSum L (fun a => (blankVisitTotal k (x₀ + (a : Int), y) : Int)) = (countersIter k blank zeroCounters ⟨(x₀, y), Side.west⟩ : Int) : Prop)
+
+[S28] exists_int_bound_on_list
+(∀ (L : List Cell) (f : Cell → Int), ∃ B : Nat, ∀ c : Cell, c ∈ L → f c < (B : Int) : Prop)
+
+[S29] column_unvisited_cutoff_exists
+(∀ (k : Nat) (j y₀ : Int), ∃ L₀ : Nat, ∀ L : Nat, L₀ ≤ L → visitedIter k blank emptyVisited (j, y₀ + (L : Int)) = false : Prop)
+
+[S30] row_unvisited_cutoff_exists
+(∀ (k : Nat) (x₀ y : Int), ∃ L₀ : Nat, ∀ L : Nat, L₀ ≤ L → visitedIter k blank emptyVisited (x₀ + (L : Int), y) = false : Prop)
+
+[S31] column_interval_visit_balance
+(∀ (k L : Nat) (j y₀ : Int), visitedIter k blank emptyVisited (j, y₀ - 1) = false → visitedIter k blank emptyVisited (j, y₀ + (L : Int)) = false → alternatingSum L (fun a => (blankVisitTotal k (j, y₀ + (a : Int)) : Int)) = 0 : Prop)
+
+[S32] row_interval_visit_balance
+(∀ (k L : Nat) (x₀ y : Int), visitedIter k blank emptyVisited (x₀ - 1, y) = false → visitedIter k blank emptyVisited (x₀ + (L : Int), y) = false → alternatingSum L (fun a => (blankVisitTotal k (x₀ + (a : Int), y) : Int)) = 0 : Prop)
+
+[S33] column_interval_symbol_balance
+(∀ (k L : Nat) (j y₀ : Int), visitedIter k blank emptyVisited (j, y₀ - 1) = false → visitedIter k blank emptyVisited (j, y₀ + (L : Int)) = false → alternatingSum L (fun a => ((lapIter k blank (j, y₀ + (a : Int))).val : Int)) % 4 = 0 : Prop)
+
+[S34] row_interval_symbol_balance
+(∀ (k L : Nat) (x₀ y : Int), visitedIter k blank emptyVisited (x₀ - 1, y) = false → visitedIter k blank emptyVisited (x₀ + (L : Int), y) = false → alternatingSum L (fun a => ((lapIter k blank (x₀ + (a : Int), y)).val : Int)) % 4 = 0 : Prop)
+
+[D3] MaximalColumnRun
+def MaximalColumnRun (D : Cell → Bool) (j y₀ : Int) (L : Nat) : Prop :=
+  (∀ a : Nat, a < L → D (j, y₀ + (a : Int)) = true) ∧ D (j, y₀ - 1) = false ∧ D (j, y₀ + (L : Int)) = false
+
+[D4] MaximalRowRun
+def MaximalRowRun (D : Cell → Bool) (x₀ y : Int) (L : Nat) : Prop :=
+  (∀ a : Nat, a < L → D (x₀ + (a : Int), y) = true) ∧ D (x₀ - 1, y) = false ∧ D (x₀ + (L : Int), y) = false
+
+[S35] column_run_symbol_balance
+(∀ (k L : Nat) (j y₀ : Int), MaximalColumnRun (visitedIter k blank emptyVisited) j y₀ L → alternatingSum L (fun a => ((lapIter k blank (j, y₀ + (a : Int))).val : Int)) % 4 = 0 : Prop)
+
+[S36] row_run_symbol_balance
+(∀ (k L : Nat) (x₀ y : Int), MaximalRowRun (visitedIter k blank emptyVisited) x₀ y L → alternatingSum L (fun a => ((lapIter k blank (x₀ + (a : Int), y)).val : Int)) % 4 = 0 : Prop)
+
+[S37] blank_counters_axisEdge
+(∀ (k : Nat), countersIter k blank zeroCounters axisEdge = k : Prop)
+
+[S38] axis_column_visit_flux
+(∀ (k L : Nat), visitedIter k blank emptyVisited ((0 : Int), (L : Int)) = false → alternatingSum L (fun a => (blankVisitTotal k ((0 : Int), (a : Int)) : Int)) = (k : Int) : Prop)
+
+[S39] axis_column_symbol_flux_emod_four
+(∀ (k L : Nat), visitedIter k blank emptyVisited ((0 : Int), (L : Int)) = false → alternatingSum L (fun a => ((lapIter k blank ((0 : Int), (a : Int))).val : Int)) % 4 = (k : Int) % 4 : Prop)
+
+[S40] even_column_visit_flux_zero
+(∀ (k L : Nat) (j : Int), j % 2 = 0 → j ≠ 0 → visitedIter k blank emptyVisited (j, (L : Int)) = false → alternatingSum L (fun a => (blankVisitTotal k (j, (a : Int)) : Int)) = 0 : Prop)
+
+[S41] return_column_visit_flux
+(∀ (k L : Nat) (j y₀ : Int), alternatingSum L (fun a => (blankVisitTotal k (j, y₀ + (a : Int)) : Int)) = ((W blank (returnTime blank blank_blockAligned.finiteRotorSupport k)).counters ⟨(j, y₀), Side.south⟩ : Int) - (-1 : Int) ^ L * ((W blank (returnTime blank blank_blockAligned.finiteRotorSupport k)).counters ⟨(j, y₀ + (L : Int)), Side.south⟩ : Int) : Prop)
+
+[S42] return_row_visit_flux
+(∀ (k L : Nat) (x₀ y : Int), alternatingSum L (fun a => (blankVisitTotal k (x₀ + (a : Int), y) : Int)) = ((W blank (returnTime blank blank_blockAligned.finiteRotorSupport k)).counters ⟨(x₀, y), Side.west⟩ : Int) - (-1 : Int) ^ L * ((W blank (returnTime blank blank_blockAligned.finiteRotorSupport k)).counters ⟨(x₀ + (L : Int), y), Side.west⟩ : Int) : Prop)
+
+[S43] return_symbol_eq_increment_visitTotal
+(∀ (k : Nat) (c : Cell), (W blank (returnTime blank blank_blockAligned.finiteRotorSupport k)).symbols c = increment (blankVisitTotal k c) : Prop)
+
+[S44] return_column_symbol_flux_emod_four
+(∀ (k L : Nat) (j y₀ : Int), alternatingSum L (fun a => (((W blank (returnTime blank blank_blockAligned.finiteRotorSupport k)).symbols (j, y₀ + (a : Int))).val : Int)) % 4 = (((W blank (returnTime blank blank_blockAligned.finiteRotorSupport k)).counters ⟨(j, y₀), Side.south⟩ : Int) - (-1 : Int) ^ L * ((W blank (returnTime blank blank_blockAligned.finiteRotorSupport k)).counters ⟨(j, y₀ + (L : Int)), Side.south⟩ : Int)) % 4 : Prop)
+
+[S45] return_row_symbol_flux_emod_four
+(∀ (k L : Nat) (x₀ y : Int), alternatingSum L (fun a => (((W blank (returnTime blank blank_blockAligned.finiteRotorSupport k)).symbols (x₀ + (a : Int), y)).val : Int)) % 4 = (((W blank (returnTime blank blank_blockAligned.finiteRotorSupport k)).counters ⟨(x₀, y), Side.west⟩ : Int) - (-1 : Int) ^ L * ((W blank (returnTime blank blank_blockAligned.finiteRotorSupport k)).counters ⟨(x₀ + (L : Int), y), Side.west⟩ : Int)) % 4 : Prop)
+
+[S46] return_unvisited_counters_zero
+(∀ (k : Nat) (c : Cell), (W blank (returnTime blank blank_blockAligned.finiteRotorSupport k)).visited c = false → ∀ s : Side, (W blank (returnTime blank blank_blockAligned.finiteRotorSupport k)).counters ⟨c, s⟩ = 0 ∧ (W blank (returnTime blank blank_blockAligned.finiteRotorSupport k)).counters (cross ⟨c, s⟩) = 0 : Prop)
+
+[S47] return_column_run_symbol_balance
+(∀ (k L : Nat) (j y₀ : Int), MaximalColumnRun (W blank (returnTime blank blank_blockAligned.finiteRotorSupport k)).visited j y₀ L → alternatingSum L (fun a => (((W blank (returnTime blank blank_blockAligned.finiteRotorSupport k)).symbols (j, y₀ + (a : Int))).val : Int)) % 4 = 0 : Prop)
+
+[S48] return_row_run_symbol_balance
+(∀ (k L : Nat) (x₀ y : Int), MaximalRowRun (W blank (returnTime blank blank_blockAligned.finiteRotorSupport k)).visited x₀ y L → alternatingSum L (fun a => (((W blank (returnTime blank blank_blockAligned.finiteRotorSupport k)).symbols (x₀ + (a : Int), y)).val : Int)) % 4 = 0 : Prop)
+
+[S49] return_axis_column_visit_flux
+(∀ (k L : Nat), (W blank (returnTime blank blank_blockAligned.finiteRotorSupport k)).visited ((0 : Int), (L : Int)) = false → alternatingSum L (fun a => (blankVisitTotal k ((0 : Int), (a : Int)) : Int)) = (k : Int) : Prop)
+
+[S50] return_axis_column_symbol_flux_emod_four
+(∀ (k L : Nat), (W blank (returnTime blank blank_blockAligned.finiteRotorSupport k)).visited ((0 : Int), (L : Int)) = false → alternatingSum L (fun a => (((W blank (returnTime blank blank_blockAligned.finiteRotorSupport k)).symbols ((0 : Int), (a : Int))).val : Int)) % 4 = (k : Int) % 4 : Prop)
+
+[S51] return_visitTotal_emod_four_eq_departureCount
+(∀ (k : Nat) (c : Cell), blankVisitTotal k c % 4 = departureCount blank 0 (returnTime blank blank_blockAligned.finiteRotorSupport k) c % 4 : Prop)
+

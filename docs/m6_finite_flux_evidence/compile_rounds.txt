@@ -1,0 +1,24 @@
+Compile rounds of the m6-finite-flux agent (GMT 2026-11-14; command: cd REPO && lake env lean <file>)
+R00  01:54:48-01:54:52  flux/api_probe.lean (#check of 38 core/reviewed names; no proof)  exit 0, no error;
+     signatures noted: Int.pow_succ and List.range_succ are stated with n.succ; List.not_mem_nil has implicit a.
+R01  01:58:15-01:58:19  flux/combined_r01.lean (all five templates + the deliberately failing
+     `example : ¬ (0 : Nat) = 0 := by decide`)  exit 1; exactly ONE diagnostic: line 679:32 error "Tactic `decide`
+     proved that the proposition ¬0 = 0 is false" (the sanity example); no other error, no warning.
+R02  01:58:43-01:58:44  flux/combined_r02.lean (the five generated module bodies, sanity example removed)
+     exit 0, output empty (0 bytes): no error, no warning.
+R03  02:00:56-02:01:01  lake build TurmiteLean.Parity.All (repository)  exit 0, "Build completed successfully (232 jobs)",
+     the five new modules and All built; 0 lines with warning/error in the 7-line log (flux/build_all_r03.out).
+R04  02:01:14-02:01:16  lake env lean TurmiteLean/Parity/<m>.lean for the five new modules  each exit 0, output 0 bytes.
+R05  02:01:32-02:01:35  tail probes flux/tailprobe/<m>_tail.lean (`example : (1 : Nat) = 2 := rfl` inserted right
+     before `end TurmiteLean.Parity`)  each exit 1 with exactly ONE error, at the probe line (VisitFlux 214:27,
+     VisitFluxSymbols 96:27, VisitFluxRuns 196:27, VisitFluxAxis 79:27, VisitFluxHistory 95:27, "Type mismatch").
+R06  02:03:32-02:03:35  flux/check_names.lean (#check @ of the 55 new names)  exit 0, 0 error/warning, 55 signatures.
+R07  02:10:14-02:10:23  flux/dry/scripts/parity/TheoremStatements.lean (dry statements, 6,195 #check @)  exit 0.
+R08  02:10:23-02:10:28  scripts/parity/KernelAudit.lean (dry audit, output into scratch)  exit 0, 10,893 records.
+R09  02:12:41-02:12:43  flux/dry_conf/statement_conformance.lean  exit 0, 0 errors; and
+     flux/dry_conf/statement_negative_control.lean  exit 1, exactly 11 errors (N1-N11, each at its example line).
+R10  02:21:49-02:21:52  flux/conf/statement_conformance.lean  exit 0, 0 error/warning, 51 #check messages.
+R11  02:21:52-02:21:53  flux/conf/statement_negative_control.lean  exit 1, exactly 11 errors (N1-N11), as required.
+(verifier) 02:15:04-02:17:33  scripts/verify_parity.sh, its own builds and 209 `lake env lean` compiles  exit 0, PASS.
+(replica)  02:25:22-02:26:04  scripts/verify.sh inside the scratch replica  exit 0 (33 root modules compiled).
+R12  02:26:47-02:26:48  flux/kernel_footprint_probe.lean (55 x #print axioms)  exit 0, 55 messages, all standard.

@@ -1,0 +1,46 @@
+import TurmiteLean.Parity.All
+
+-- negative control N1 [S15] with the upper boundary term `- (-1 : Int) ^ L * (… ⟨(j, y₀ + (L : Int)), Side.south⟩ : Int)` deleted; must NOT be column_visit_flux
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (k L : Nat) (j y₀ : Int), alternatingSum L (fun a => (blankVisitTotal k (j, y₀ + (a : Int)) : Int)) = (countersIter k blank zeroCounters ⟨(j, y₀), Side.south⟩ : Int) := column_visit_flux
+
+-- negative control N2 [S15] with `(-1 : Int) ^ L` replaced by `(-1 : Int) ^ (L - 1)`; must NOT be column_visit_flux
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (k L : Nat) (j y₀ : Int), alternatingSum L (fun a => (blankVisitTotal k (j, y₀ + (a : Int)) : Int)) = (countersIter k blank zeroCounters ⟨(j, y₀), Side.south⟩ : Int) - (-1 : Int) ^ (L - 1) * (countersIter k blank zeroCounters ⟨(j, y₀ + (L : Int)), Side.south⟩ : Int) := column_visit_flux
+
+-- negative control N3 [S15] with an inserted hypothesis `0 < L →` after the binders; must NOT be column_visit_flux
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (k L : Nat) (j y₀ : Int), 0 < L → alternatingSum L (fun a => (blankVisitTotal k (j, y₀ + (a : Int)) : Int)) = (countersIter k blank zeroCounters ⟨(j, y₀), Side.south⟩ : Int) - (-1 : Int) ^ L * (countersIter k blank zeroCounters ⟨(j, y₀ + (L : Int)), Side.south⟩ : Int) := column_visit_flux
+
+-- negative control N4 [S16] with both `Side.west` replaced by `Side.east`; must NOT be row_visit_flux
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (k L : Nat) (x₀ y : Int), alternatingSum L (fun a => (blankVisitTotal k (x₀ + (a : Int), y) : Int)) = (countersIter k blank zeroCounters ⟨(x₀, y), Side.east⟩ : Int) - (-1 : Int) ^ L * (countersIter k blank zeroCounters ⟨(x₀ + (L : Int), y), Side.east⟩ : Int) := row_visit_flux
+
+-- negative control N5 [S20] with both `% 4` replaced by `% 2`; must NOT be column_symbol_flux_emod_four
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (k L : Nat) (j y₀ : Int), alternatingSum L (fun a => ((lapIter k blank (j, y₀ + (a : Int))).val : Int)) % 2 = ((countersIter k blank zeroCounters ⟨(j, y₀), Side.south⟩ : Int) - (-1 : Int) ^ L * (countersIter k blank zeroCounters ⟨(j, y₀ + (L : Int)), Side.south⟩ : Int)) % 2 := column_symbol_flux_emod_four
+
+-- negative control N6 [S23] with `= false →` replaced by `= true →`; must NOT be blank_unvisited_counters_zero
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (k : Nat) (c : Cell), visitedIter k blank emptyVisited c = true → ∀ s : Side, countersIter k blank zeroCounters ⟨c, s⟩ = 0 ∧ countersIter k blank zeroCounters (cross ⟨c, s⟩) = 0 := blank_unvisited_counters_zero
+
+-- negative control N7 [S33] with the lower-boundary hypothesis `visitedIter k blank emptyVisited (j, y₀ - 1) = false →` deleted; must NOT be column_interval_symbol_balance
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (k L : Nat) (j y₀ : Int), visitedIter k blank emptyVisited (j, y₀ + (L : Int)) = false → alternatingSum L (fun a => ((lapIter k blank (j, y₀ + (a : Int))).val : Int)) % 4 = 0 := column_interval_symbol_balance
+
+-- negative control N8 [S35] with `MaximalColumnRun` replaced by `MaximalRowRun`; must NOT be column_run_symbol_balance
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (k L : Nat) (j y₀ : Int), MaximalRowRun (visitedIter k blank emptyVisited) j y₀ L → alternatingSum L (fun a => ((lapIter k blank (j, y₀ + (a : Int))).val : Int)) % 4 = 0 := column_run_symbol_balance
+
+-- negative control N9 [S38] with `= (k : Int)` replaced by `= ((k + 1 : Nat) : Int)`; must NOT be axis_column_visit_flux
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (k L : Nat), visitedIter k blank emptyVisited ((0 : Int), (L : Int)) = false → alternatingSum L (fun a => (blankVisitTotal k ((0 : Int), (a : Int)) : Int)) = ((k + 1 : Nat) : Int) := axis_column_visit_flux
+
+-- negative control N10 [S40] with the hypothesis `j ≠ 0 →` deleted; must NOT be even_column_visit_flux_zero
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (k L : Nat) (j : Int), j % 2 = 0 → visitedIter k blank emptyVisited (j, (L : Int)) = false → alternatingSum L (fun a => (blankVisitTotal k (j, (a : Int)) : Int)) = 0 := even_column_visit_flux_zero
+
+-- negative control N11 [S51] with both `% 4` replaced by `% 8`; must NOT be return_visitTotal_emod_four_eq_departureCount
+open TurmiteLean TurmiteLean.Parity in
+example : ∀ (k : Nat) (c : Cell), blankVisitTotal k c % 8 = departureCount blank 0 (returnTime blank blank_blockAligned.finiteRotorSupport k) c % 8 := return_visitTotal_emod_four_eq_departureCount
+

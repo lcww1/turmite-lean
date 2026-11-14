@@ -278,3 +278,104 @@ with π = parity σ_r and δ_i the values of δ on the two entry sides, so q_H(�
 
 Written by a Claude Opus 5.5 subagent at max effort under a brief from, and reviewed by, the orchestrating Claude Fable
 5.2 session.
+
+## Corrections (2026-11-14, appended by the m6-finite-flux milestone)
+
+Every byte above this heading is unchanged; this section was appended under item 1 of the commission recorded in
+`docs/m6_finite_flux_instruction_verbatim.md`. Line numbers refer to the 280 committed lines above.
+
+**(a) Two meanings of "o".** Line 57 defines o_m := [A₀ ∈ Int Γ_m], the lap-orientation bit, used again in A.2
+(line 212, "W^{(m)} = (2o_m − 1)·1_{Int Γ_m}") and meant by "orientation bits" (line 105). Line 156 quotes (U) of
+`docs/m6_frontier_history_report.md` as "o_{j_s} + e_s = o_{j_r} + e_r"; there (its lines 9 and 75) o_k is
+`natParity` k, not the orientation bit; the "o" of line 91 is a third object, the origin label of a `Certificate`
+(Certificate.lean:35). Separate notation: ω_m := [A₀ ∈ Int Γ_m] and ν_j := `natParity` (Transport.lean:78) j. Lines
+57, 105 and 212 are read with ω_m; (U) at line 156 reads ν_{j_s} + e_s = ν_{j_r} + e_r. Neither ω nor ν occurs in the
+lines above or in the five reports named in that milestone's brief (frontier-history, collision-paper,
+current-data-determination, actual-return-collisions, last-contact-parity); checked by script.
+
+**(b) Claims about what can exclude a collision, withdrawn.** Withdrawn: the claim that a state invariant cannot
+exclude a collision (lines 158–159, "Theorem F is a state invariant and both members of a collision are actual
+states") — injectivity is itself a statement about pairs of states; the claim that N1–N4 cannot imply the required
+conclusion (lines 157–158, "so they cannot imply it"); and the claim that an exclusion necessarily requires an
+interval argument (line 159, "an exclusion needs information about the interval [T_r, T_s), i.e. new dynamics"),
+with lines 142–143, "an exclusion would need every admissible change compatible with the collision constraints to
+violate N1–N4". What is established: this report derives no collision contradiction; that Example E's
+symmetric twin satisfies N1–N4 at class level (lines 143–144) does not establish that a stronger argument on R is
+impossible. "Contradicts no collision" (line 169) and "excludes … no collision" (line 6) read "derives no
+contradiction with a collision".
+
+**(c) The independence claim, restricted.** Lines 122–128 ("So (R⁺) does not follow from the certificate equations
+…"), 145–147 ("`blank_returns_classification` … does not imply them") and 165–168 ("It is not a certificate
+consequence … §4's witness violates it with the permitted data of a balanced state") are restricted to: the witness
+shows that (R⁺) and (Q_H) do not follow from the certificate-level algebraic conditions on a tuple (σ, V, τ, δ) —
+cross-consistency, arc constancy, the cell equation, the anchor and unvisited-cell vanishing (`Certificate`
+(Certificate.lean:35), `AdmissibleChange` (AdmissibleChange.lean:63)), reflection invariance and line avoidance; the
+other items of line 127 (`H1`, finite rotor support, the counting invariant) are taken on the same class-level
+tuples. The witness uses V ≡ true, an infinite visited set, and is not an actual blank return, so it is no
+counterexample to a consequence of the full hypotheses of `blank_returns_classification` (ReflectionReturns.lean:162),
+whose symbol fields and visited sets come from actual blank histories; "does not imply them" (line 146) is withdrawn
+in that sense: what is shown is that the class-level algebra alone does not. "The blank field with V ≡ true"
+(Example E's base: σ = `blank`, V ≡ true, o = 1, τ ≡ 1; `docs/m6_current_data_determination_report.md` §5.4) is not
+the blank initial state (σ = `blank`, V = `emptyVisited`, zero counters, origin label 0). No witness is added here.
+
+**(d) Rows and columns.** Line 115's "column sums vanish for reflection-invariant fields, row sums need not" is
+withdrawn as unqualified. At actual returns (R⁺) itself (line 114) asserts the balance for every maximal visited run,
+horizontal and vertical alike. Reflection alone makes certain reflection-invariant vertical cases automatic: a
+vertical interval mapped onto itself by `reflectCell` (Reflection.lean:45), (x₁, x₂) ↦ (x₁, −1 − x₂) — for instance
+a whole column of a finitely supported field — pairs each cell c with ρc ≠ c, and the two carry equal symbols and
+opposite signs. Reflection maps each row to a different row; it says nothing about row sums.
+
+**(e) Whole lines versus runs.** Lines 4–6 ("… so its alternating sums along visited runs vanish modulo 4"),
+"Representability" (lines 117–119) and lines 163–164 present run balance as a consequence of the corner-sum
+representation. The global representation σ_k ≡ S(g_k) (mod 4) gives whole-row and whole-column balance only.
+Balance on each separate maximal visited run additionally uses that the crossing counts vanish on the two edges
+bounding the run, which touch unvisited cells; A.4 (lines 225–227) uses this, the summary sentences omit it.
+
+**(f) Orientation and the unsigned count.** Withdrawn as unsupported: "Orientations vary" (line 58); "As integers
+they differ" (lines 48–49), in so far as it asserts that W_k and N_k differ on the blank history; and "(laps of
+opposite orientation cancel), so N_k is not a potential of t_k" (lines 66–67), as an assertion about the blank
+history. What stands, with its exact scope: the signed identity t_k(p) = W_k(A_p) − W_k(B_p), for every k and p
+(line 65), and the unsigned inequality t_k(p) ≥ |N_k(u) − N_k(u′)| (line 66). Whether actual blank laps have both
+orientations — hence whether N_k differs from |W_k| or fails to be a potential on the blank history — is not
+established by this report; its derivation only does not give a common orientation. No trajectory is supplied.
+
+**(g) Lemma G's finite support.** A.1 (lines 202–206) proves the edge equations for g but not that g is finitely
+supported. Completion: g vanishes above the support of f, and in every corner column far enough to the left or
+right, since its defining ray sum then has no nonzero term. Below the support of f every horizontal edge h_b has
+f(h_b) = 0, so the horizontal edge equation g(⌜a,b⌝) + g(⌜a+1,b⌝) = f(h_b) = 0 makes adjacent g-values along the
+row negatives of each other; since g vanishes sufficiently far horizontally, it vanishes on that whole row. So the
+entire lower tail vanishes, and g is finitely supported.
+
+**(h) Φ_r.** Line 74 (its only occurrence) uses Φ_r without definition. Consistently with
+`docs/m6_frontier_history_report.md` (its line 8, "Φ_k = A_{k+1}") and `docs/m6_collision_paper_report.md` (its lines
+12–13: A_k is `OnCompanion` of σ_k; "Φ_i = A_{i+1}"): Φ_r := A_{r+1}, the half-edges p with `OnCompanion`
+(Companions.lean:34) σ_{r+1} p, where σ_{r+1} = `lapSymbols` (Lap.lean:84) σ_r; "the cells of Φ_r" are the cells x
+with `CompanionCell` (Companions.lean:41) σ_{r+1} x.
+
+**(i) F1 and the full field.** Lines 112–113 ("the full field fixes the index modulo 4") and the recommendation
+(lines 173–177): that the full symbol field determines the entire return index is already a repository theorem,
+`blank_stage_field_injective` (ReturnSeparation.lean:61). F1 contributes an explicit modulo-four formula for the
+index, nothing stronger; and because F1 reads the full symbol field, it supplies no recovery theorem from the
+permitted M6 data.
+
+**(j) Provenance wording.** Line 271 ("Nothing was compiled, built, verified or evaluated"), lines 194–195 ("Nothing
+was compiled, built or evaluated"), line 274 ("no tool call was refused and no command failed") and the commit
+message of cc3ce7ed ("nothing compiled, nothing evaluated") stay as they are, unamended, and are read as follows.
+1. No tool-executed trajectory evaluation occurred: no program, script, Lean evaluation or Golly run evaluated a
+   trajectory. This is distinct from the two mental traces the provenance discloses — the orchestrating session's
+   mental stepping of the first laps before its first command (lines 261–263) and the agent's mental trace of the
+   four steps of lap 0, logged at 18:45:34 (lines 272–273) — which the commission did not authorise. By those
+   disclosures, nothing was written from the first and no claim rests on the second.
+2. After the commit (2026-11-13 19:42:44 GMT) one read-only check command of the agent failed: zsh did not
+   word-split a variable holding `git -C …`, so no git call in it ran and it wrote a clock line with empty fields.
+   Sources: the agent's clock (lines stamped 19:42:57, 19:43:12 and 19:44:21 UTC: the empty-field line, the failure
+   note with the rerun, the corrected values), its hand-back ("Failed checks and commands"), and the transcript copy
+   read by a bounded script of this milestone (Bash call #48 of 50, submitted 19:42:56.828Z, printed "no such file or
+   directory" for each git call; #49, 19:43:12.617Z, re-ran the checks with explicit `git -C`). Line 274 predates it.
+3. The report-length overrun: by this milestone's own recount, §§1–7 (lines 19–196) are 2,398 words counting the
+   code block (2,341 without), against the commission's "approximately 2,000 words"
+   (`docs/m6_planar_enclosure_instruction_verbatim.md`, item 7); the bound 1,800–2,400 came from the orchestrating
+   session's brief for that milestone (its line 50), not from the commission. Lines 274–277 disclose the length
+   check and the final count.
+
+This section withdraws or restricts nothing beyond (a)–(j); every other passage keeps its wording and its labels.

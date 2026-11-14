@@ -1,0 +1,70 @@
+Failures and reruns of the m6-finite-flux agent (GMT, 2026-11-14; times from `date -u`)
+
+F1  01:29 (between the 01:29:07 and 01:29:48 clock readings). Read tool, path
+    /Users/liamwelsh/Claude/turmite-lean/TurmiteLean/Parity/Lattice.lean -> "File does not exist".
+    My own account of the cause: I assumed the brief's bare `Lattice.lean` was under TurmiteLean/Parity/.
+    Fix: `find` (01:29:48) located TurmiteLean/Lattice.lean (also Matching.lean and TruchetTiles.lean at the
+    TurmiteLean/ top level); reread at the correct path.
+
+F2  01:43:57. Self-check (python3 -I) of corrections draft 1 (scratch flux/corrections.md): 92 non-blank lines,
+    above the brief's target of 55-90 (widths were fine: widest 117 characters). Fix: the draft was rewritten in
+    scratch with (a), (b), (c) and (j) shortened; the check was rerun on draft 2.
+
+F3  01:45:30. My line-number checker (flux/check_corrections_lines.py) reported 1 FAIL of 51: it expected the phrase
+    "(A single symbol 2" on baseline line 128, but it is on line 127 (line 128 continues that parenthesis). The
+    corrections text itself cites lines 122-128 for the whole paragraph, which is correct. My own account: I
+    mis-specified the checker item. Fix: the item was split (127: "(A single symbol 2"; 128: "with another rotor
+    field.)"); the checker was rerun.
+
+F4  01:47:43. Inline python3 -I classifier of the record kinds in the previous kernel audit crashed with
+    "AttributeError: 'NoneType' object has no attribute 'group'" (its line 7): the regex ^'([^']+)'  does not match
+    record names that contain a prime. Fix: regex ^'(.+)' (does not|depends); rerun (read-only, nothing written).
+
+R-1 (tool refusal, not a command failure) 02:17 (after the 02:17:03 reading). Write tool refused to create the scratch
+    file flux/report_template.md (the report template): "Subagents should return findings as text, not write report
+    files. Include this content in your final response instead." Not retried; no variant; the content was not sent
+    through another tool or filename. The report step is blocked; the material is returned in the hand-back.
+
+F5  02:23:46. Composing the scope-scan negative-control record (shell group writing flux/scope_scan_negative_controls.txt)
+    exited 1: `cut -c1-200` (byte-wise on this machine) cut a multi-byte character in a diff line, the file was not
+    valid UTF-8 ("Non-ISO extended-ASCII text", `file` at 02:23:59) and the chained `grep -c` printed nothing and
+    returned 1. My own account: I used cut on Unicode text. Fix: the record is rebuilt by a python3 -I script that
+    writes whole lines; the check is rerun.
+
+Not failures (nonzero exits that were the required outcome of a check, listed for completeness): round R01 (the
+deliberately failing sanity example); the five tail probes R05; the eleven Lean-level negative controls (R09 dry,
+R11 final); the scope-scan negative controls NC1, NC2 (dry and final); the inclusion-check failure test; the
+B/tracked.sha256 checks at 02:08:09 (3 changed files) and 02:20:02 (exactly the 4 permitted files).
+This file is complete as of its copy into the evidence directory (02:29 GMT, 2026-11-14); it lists what the
+scratch logs (clock.txt) show.
+
+Phase B (appended 2026-11-14 03:04 GMT; nothing above this line was rewritten)
+
+- R-1, transcript stamp: the orchestrating session's audit of the transcript gives the refused Write call as
+  02:18:04.833Z. The entries above say "about 02:17" / "02:17 (after the 02:17:03 reading)"; the stamp lies between
+  this agent's clock readings 02:17:03 and 02:18:48. The same audit stamps hand-back A at 02:35:22.947Z.
+- Placement by the orchestrating session (its decision, not this agent's): it reworded three sentences of the
+  appended section of docs/m6_planar_enclosure_report.md between its clock readings 02:50:09 and 02:50:54 (the
+  24,899-byte prefix untouched; the file is now 381 lines, 34,456 bytes), and it placed docs/m6_finite_flux_report.md
+  at 02:57 GMT (its clock reading 02:57:18, the `cp` in its next command). This agent did not write, copy or
+  regenerate the report or any file holding its text.
+- A misstatement in hand-back A, corrected: it called the 37 tuples checked at 02:28:57 "its 37 `name` (File.lean:N)
+  citations". They were this agent's candidate tuples: the 20 that the report text cites in that form plus 17
+  declarations checked but not cited in that form. The placed report has 20 such citations (citation_check.py,
+  03:03:38: 20 exact, 0 problems).
+- Phase B failures and reruns of this agent up to this append (B1 03:02:13 to B4): none.
+- F6 03:05:01 (Phase B). The prefix check run together with the append above compared `head -c 3393` of failures.txt
+  with the evidence copy and failed ("cmp: EOF on .../failures_and_reruns.txt", exit 1): the pre-append file was
+  3,220 bytes (the same command's `wc -c` printed it), not 3,393. My own account: I typed a wrong constant. The append
+  itself had succeeded (39 -> 55 lines). Fix: rerun with `head -c 3220` at 03:05:2x: identical, so the earlier text
+  is unchanged.
+
+Second go-ahead (appended 2026-11-14 03:13 GMT; nothing above this line was rewritten)
+
+- Stop at B6: this agent stopped before the commit (hand-back B, after its reading 03:09:01) because the draft commit
+  message's list of the agent's failed attempts omitted F6. No commit message was written, nothing was staged.
+- The orchestrating session then revised the commit message (its template now lists F6) and reworded four lines of
+  docs/m6_finite_flux_report.md after its reading 03:11:15 (the failure list scoped to Phase A; same line count).
+- C2 03:13:24: citation_check.py rerun on the reworded report: 20 citations, 20 exact, 0 problems; 420 lines,
+  maximum width 120; output cmp-identical to the evidence citation_check_output.txt.
+- Further failures or reruns of this agent since hand-back B, up to this append: none.

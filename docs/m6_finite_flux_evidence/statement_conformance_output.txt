@@ -1,0 +1,150 @@
+∀ (σ : SymbolField) (x : Cell) (s : Side),
+  gammaIndicator σ { cell := x, side := (tiling σ x).mate s } = gammaIndicator σ { cell := x, side := s } : Prop
+∀ (σ : SymbolField) (c : Cell),
+  gammaIndicator σ { cell := c, side := Side.north } + gammaIndicator σ { cell := c, side := Side.south } =
+    gammaIndicator σ { cell := c, side := Side.east } + gammaIndicator σ { cell := c, side := Side.west } : Prop
+∀ (σ : SymbolField) (c : Cell),
+  gammaIndicator σ { cell := c, side := Side.north } + gammaIndicator σ { cell := c, side := Side.south } =
+    visitCount σ c : Prop
+∀ (σ : SymbolField) (c : Cell),
+  gammaIndicator σ { cell := c, side := Side.east } + gammaIndicator σ { cell := c, side := Side.west } =
+    visitCount σ c : Prop
+∀ (f : Nat → Int), alternatingSum 0 f = 0 : Prop
+∀ (L : Nat) (f : Nat → Int), alternatingSum (L + 1) f = alternatingSum L f + (-1) ^ L * f L : Prop
+∀ (L : Nat) (f g : Nat → Int),
+  (∀ (a : Nat), a < L → f a = g a + g (a + 1)) → alternatingSum L f = g 0 - (-1) ^ L * g L : Prop
+∀ (c : Cell), blankVisitTotal 0 c = 0 : Prop
+∀ (k : Nat) (c : Cell), blankVisitTotal (k + 1) c = blankVisitTotal k c + visitCount (lapIter k blank) c : Prop
+∀ (k : Nat), CrossConsistent (countersIter k blank zeroCounters) : Prop
+∀ (k : Nat) (j y : Int),
+  countersIter k blank zeroCounters { cell := (j, y), side := Side.north } =
+    countersIter k blank zeroCounters { cell := (j, y + 1), side := Side.south } : Prop
+∀ (k : Nat) (x y : Int),
+  countersIter k blank zeroCounters { cell := (x, y), side := Side.east } =
+    countersIter k blank zeroCounters { cell := (x + 1, y), side := Side.west } : Prop
+∀ (k : Nat) (c : Cell),
+  blankVisitTotal k c =
+    countersIter k blank zeroCounters { cell := c, side := Side.north } +
+      countersIter k blank zeroCounters { cell := c, side := Side.south } : Prop
+∀ (k : Nat) (c : Cell),
+  blankVisitTotal k c =
+    countersIter k blank zeroCounters { cell := c, side := Side.east } +
+      countersIter k blank zeroCounters { cell := c, side := Side.west } : Prop
+∀ (k L : Nat) (j y₀ : Int),
+  (alternatingSum L fun a => ↑(blankVisitTotal k (j, y₀ + ↑a))) =
+    ↑(countersIter k blank zeroCounters { cell := (j, y₀), side := Side.south }) -
+      (-1) ^ L * ↑(countersIter k blank zeroCounters { cell := (j, y₀ + ↑L), side := Side.south }) : Prop
+∀ (k L : Nat) (x₀ y : Int),
+  (alternatingSum L fun a => ↑(blankVisitTotal k (x₀ + ↑a, y))) =
+    ↑(countersIter k blank zeroCounters { cell := (x₀, y), side := Side.west }) -
+      (-1) ^ L * ↑(countersIter k blank zeroCounters { cell := (x₀ + ↑L, y), side := Side.west }) : Prop
+∀ (k : Nat) (c : Cell), lapIter k blank c = increment (blankVisitTotal k c) : Prop
+∀ (k : Nat) (c : Cell), ↑(lapIter k blank c) = blankVisitTotal k c % 4 : Prop
+∀ (L : Nat) (f g : Nat → Int),
+  (∀ (a : Nat), a < L → f a % 4 = g a % 4) → alternatingSum L f % 4 = alternatingSum L g % 4 : Prop
+∀ (k L : Nat) (j y₀ : Int),
+  (alternatingSum L fun a => ↑↑(lapIter k blank (j, y₀ + ↑a))) % 4 =
+    (↑(countersIter k blank zeroCounters { cell := (j, y₀), side := Side.south }) -
+        (-1) ^ L * ↑(countersIter k blank zeroCounters { cell := (j, y₀ + ↑L), side := Side.south })) %
+      4 : Prop
+∀ (k L : Nat) (x₀ y : Int),
+  (alternatingSum L fun a => ↑↑(lapIter k blank (x₀ + ↑a, y))) % 4 =
+    (↑(countersIter k blank zeroCounters { cell := (x₀, y), side := Side.west }) -
+        (-1) ^ L * ↑(countersIter k blank zeroCounters { cell := (x₀ + ↑L, y), side := Side.west })) %
+      4 : Prop
+∀ (k : Nat) (c : Cell), visitedIter k blank emptyVisited c = false → blankVisitTotal k c = 0 : Prop
+∀ (k : Nat) (c : Cell),
+  visitedIter k blank emptyVisited c = false →
+    ∀ (s : Side),
+      countersIter k blank zeroCounters { cell := c, side := s } = 0 ∧
+        countersIter k blank zeroCounters (cross { cell := c, side := s }) = 0 : Prop
+∀ (k L : Nat) (j y₀ : Int),
+  countersIter k blank zeroCounters { cell := (j, y₀ + ↑L), side := Side.south } = 0 →
+    (alternatingSum L fun a => ↑(blankVisitTotal k (j, y₀ + ↑a))) =
+      ↑(countersIter k blank zeroCounters { cell := (j, y₀), side := Side.south }) : Prop
+∀ (k L : Nat) (x₀ y : Int),
+  countersIter k blank zeroCounters { cell := (x₀ + ↑L, y), side := Side.west } = 0 →
+    (alternatingSum L fun a => ↑(blankVisitTotal k (x₀ + ↑a, y))) =
+      ↑(countersIter k blank zeroCounters { cell := (x₀, y), side := Side.west }) : Prop
+∀ (k L : Nat) (j y₀ : Int),
+  visitedIter k blank emptyVisited (j, y₀ + ↑L) = false →
+    (alternatingSum L fun a => ↑(blankVisitTotal k (j, y₀ + ↑a))) =
+      ↑(countersIter k blank zeroCounters { cell := (j, y₀), side := Side.south }) : Prop
+∀ (k L : Nat) (x₀ y : Int),
+  visitedIter k blank emptyVisited (x₀ + ↑L, y) = false →
+    (alternatingSum L fun a => ↑(blankVisitTotal k (x₀ + ↑a, y))) =
+      ↑(countersIter k blank zeroCounters { cell := (x₀, y), side := Side.west }) : Prop
+∀ (L : List Cell) (f : Cell → Int), ∃ B, ∀ (c : Cell), c ∈ L → f c < ↑B : Prop
+∀ (k : Nat) (j y₀ : Int), ∃ L₀, ∀ (L : Nat), L₀ ≤ L → visitedIter k blank emptyVisited (j, y₀ + ↑L) = false : Prop
+∀ (k : Nat) (x₀ y : Int), ∃ L₀, ∀ (L : Nat), L₀ ≤ L → visitedIter k blank emptyVisited (x₀ + ↑L, y) = false : Prop
+∀ (k L : Nat) (j y₀ : Int),
+  visitedIter k blank emptyVisited (j, y₀ - 1) = false →
+    visitedIter k blank emptyVisited (j, y₀ + ↑L) = false →
+      (alternatingSum L fun a => ↑(blankVisitTotal k (j, y₀ + ↑a))) = 0 : Prop
+∀ (k L : Nat) (x₀ y : Int),
+  visitedIter k blank emptyVisited (x₀ - 1, y) = false →
+    visitedIter k blank emptyVisited (x₀ + ↑L, y) = false →
+      (alternatingSum L fun a => ↑(blankVisitTotal k (x₀ + ↑a, y))) = 0 : Prop
+∀ (k L : Nat) (j y₀ : Int),
+  visitedIter k blank emptyVisited (j, y₀ - 1) = false →
+    visitedIter k blank emptyVisited (j, y₀ + ↑L) = false →
+      (alternatingSum L fun a => ↑↑(lapIter k blank (j, y₀ + ↑a))) % 4 = 0 : Prop
+∀ (k L : Nat) (x₀ y : Int),
+  visitedIter k blank emptyVisited (x₀ - 1, y) = false →
+    visitedIter k blank emptyVisited (x₀ + ↑L, y) = false →
+      (alternatingSum L fun a => ↑↑(lapIter k blank (x₀ + ↑a, y))) % 4 = 0 : Prop
+∀ (k L : Nat) (j y₀ : Int),
+  MaximalColumnRun (visitedIter k blank emptyVisited) j y₀ L →
+    (alternatingSum L fun a => ↑↑(lapIter k blank (j, y₀ + ↑a))) % 4 = 0 : Prop
+∀ (k L : Nat) (x₀ y : Int),
+  MaximalRowRun (visitedIter k blank emptyVisited) x₀ y L →
+    (alternatingSum L fun a => ↑↑(lapIter k blank (x₀ + ↑a, y))) % 4 = 0 : Prop
+∀ (k : Nat), countersIter k blank zeroCounters axisEdge = k : Prop
+∀ (k L : Nat),
+  visitedIter k blank emptyVisited (0, ↑L) = false →
+    (alternatingSum L fun a => ↑(blankVisitTotal k (0, ↑a))) = ↑k : Prop
+∀ (k L : Nat),
+  visitedIter k blank emptyVisited (0, ↑L) = false →
+    (alternatingSum L fun a => ↑↑(lapIter k blank (0, ↑a))) % 4 = ↑k % 4 : Prop
+∀ (k L : Nat) (j : Int),
+  j % 2 = 0 →
+    j ≠ 0 →
+      visitedIter k blank emptyVisited (j, ↑L) = false →
+        (alternatingSum L fun a => ↑(blankVisitTotal k (j, ↑a))) = 0 : Prop
+∀ (k L : Nat) (j y₀ : Int),
+  (alternatingSum L fun a => ↑(blankVisitTotal k (j, y₀ + ↑a))) =
+    ↑((W blank (returnTime blank ⋯ k)).counters { cell := (j, y₀), side := Side.south }) -
+      (-1) ^ L * ↑((W blank (returnTime blank ⋯ k)).counters { cell := (j, y₀ + ↑L), side := Side.south }) : Prop
+∀ (k L : Nat) (x₀ y : Int),
+  (alternatingSum L fun a => ↑(blankVisitTotal k (x₀ + ↑a, y))) =
+    ↑((W blank (returnTime blank ⋯ k)).counters { cell := (x₀, y), side := Side.west }) -
+      (-1) ^ L * ↑((W blank (returnTime blank ⋯ k)).counters { cell := (x₀ + ↑L, y), side := Side.west }) : Prop
+∀ (k : Nat) (c : Cell), (W blank (returnTime blank ⋯ k)).symbols c = increment (blankVisitTotal k c) : Prop
+∀ (k L : Nat) (j y₀ : Int),
+  (alternatingSum L fun a => ↑↑((W blank (returnTime blank ⋯ k)).symbols (j, y₀ + ↑a))) % 4 =
+    (↑((W blank (returnTime blank ⋯ k)).counters { cell := (j, y₀), side := Side.south }) -
+        (-1) ^ L * ↑((W blank (returnTime blank ⋯ k)).counters { cell := (j, y₀ + ↑L), side := Side.south })) %
+      4 : Prop
+∀ (k L : Nat) (x₀ y : Int),
+  (alternatingSum L fun a => ↑↑((W blank (returnTime blank ⋯ k)).symbols (x₀ + ↑a, y))) % 4 =
+    (↑((W blank (returnTime blank ⋯ k)).counters { cell := (x₀, y), side := Side.west }) -
+        (-1) ^ L * ↑((W blank (returnTime blank ⋯ k)).counters { cell := (x₀ + ↑L, y), side := Side.west })) %
+      4 : Prop
+∀ (k : Nat) (c : Cell),
+  (W blank (returnTime blank ⋯ k)).visited c = false →
+    ∀ (s : Side),
+      (W blank (returnTime blank ⋯ k)).counters { cell := c, side := s } = 0 ∧
+        (W blank (returnTime blank ⋯ k)).counters (cross { cell := c, side := s }) = 0 : Prop
+∀ (k L : Nat) (j y₀ : Int),
+  MaximalColumnRun (W blank (returnTime blank ⋯ k)).visited j y₀ L →
+    (alternatingSum L fun a => ↑↑((W blank (returnTime blank ⋯ k)).symbols (j, y₀ + ↑a))) % 4 = 0 : Prop
+∀ (k L : Nat) (x₀ y : Int),
+  MaximalRowRun (W blank (returnTime blank ⋯ k)).visited x₀ y L →
+    (alternatingSum L fun a => ↑↑((W blank (returnTime blank ⋯ k)).symbols (x₀ + ↑a, y))) % 4 = 0 : Prop
+∀ (k L : Nat),
+  (W blank (returnTime blank ⋯ k)).visited (0, ↑L) = false →
+    (alternatingSum L fun a => ↑(blankVisitTotal k (0, ↑a))) = ↑k : Prop
+∀ (k L : Nat),
+  (W blank (returnTime blank ⋯ k)).visited (0, ↑L) = false →
+    (alternatingSum L fun a => ↑↑((W blank (returnTime blank ⋯ k)).symbols (0, ↑a))) % 4 = ↑k % 4 : Prop
+∀ (k : Nat) (c : Cell), blankVisitTotal k c % 4 = departureCount blank 0 (returnTime blank ⋯ k) c % 4 : Prop
