@@ -555,3 +555,136 @@ discrepancy was found in the three reports beyond the scope clarification of §7
 
 Written by a Claude Opus 5.5 subagent at max effort under a brief from, and reviewed by, the orchestrating
 Claude Fable 5.2 session.
+
+## Corrections and clarifications (appended 2026-11-15; m6-simultaneous-run-constraints-corrections)
+
+This section records four clarifications of the report above, reviewed and commissioned by the
+author; it adds no new result. Everything above its heading is the report as committed at
+1ae5c68d82cf4910cd03263e441067892c6d1b96 (557 lines, 48,595 bytes, sha256
+fc5204d19687f045ec14147ad12e929030ca32904e0d02f5e01bd60e8901cb5c), unchanged byte for byte; line
+numbers in this section are lines of that file. Where this section and a passage above differ, this
+section is the corrected reading.
+
+**(a) Mixed quadratic terms: unordered pairs.** §3, line 126, writes "q_H(z) = Σ_K ℓ_K(H) z_K +
+Σ_{K≠K′} μ_{KK′}(H) z_K z_{K′}" and §4, lines 151–152, "⟨z, z′⟩_H = Σ_{K≠K′} μ_{KK′}(H)(z_K z′_{K′} +
+z_{K′}z′_K)"; the index K ≠ K′ leaves open whether the pairs are ordered. By its incidence definition,
+line 128, "μ_{KK′}(H) = #{a : {K_a, K_{a+1}} = {K, K′}}", μ depends only on the set {K, K′}
+and is symmetric; over ordered pairs each mixed term would be counted twice and cancel over F₂, so
+that reading is not the intended formula. With an arbitrary total order < on the finite variable set
+of the class (equivalently, a sum over its two-element subsets, each once):
+
+    q_H(z) = Σ_K ℓ_K(H) z_K + Σ_{K<K′} μ_{KK′}(H) z_K z_{K′},
+    B_H(z, z′) := ⟨z, z′⟩_H = Σ_{K<K′} μ_{KK′}(H)(z_K z′_{K′} + z′_K z_{K′}).
+
+PAPER DEDUCTION: under the substitution of line 124, the last line of (★) gives, for an edge pair a,
+a + 1 on two different variables, the one monomial of that unordered pair, which μ counts, and for a
+pair on one variable K the square z_K² = z_K, which the linear coefficient keeps through its term at
+line 127, "#{a : K_a = K_{a+1} = K}" (the reviewed Boolean reduction, unchanged); the linear part is
+additive, so q_H(z + z′) + q_H(z) + q_H(z′) leaves z_K z′_{K′} + z′_K z_{K′} for each monomial. Neither
+formula depends on the order chosen. The elimination conditions and the pair arguments use this
+convention: Theorem 5.1, line 200, "μ_{K_iK_j}(H_k) = 0 for k ≤ i < j", one condition per unordered
+pair; the linear regime (lines 158 and 202); Proposition 6.3, lines 245–246, "ℓ_K(H) + ℓ_{K′}(H) +
+μ_{KK′}(H) = 0", with the one mixed coefficient of {K, K′}; Proposition 6.1 uses q_H(e_K) = ℓ_K(H)
+(A.4), with no mixed term and the Boolean term inside ℓ_K(H). The degrees of Proposition 5.5, Theorem
+6.4 and A.5 are those of this reduced polynomial. All stand as stated; ℓ and μ are unchanged.
+
+**(b) Polarisation: separate the two hypothesis levels.** §4, lines 149–150, states "For arbitrary
+label functions δ, η […] = Σ_{x∈H}[d₁e₂ + e₁d₂] = Σ_{a<L}(δ_aη_{a+1} + η_aδ_{a+1})"; that generality
+is right for the first equality only. For arbitrary label functions δ and η, at a fixed σ and finite
+interval H, the cellwise identity is
+
+    q_H(δ+η) + q_H(δ) + q_H(η) = Σ_{x∈H}(d₁e₂ + e₁d₂)
+
+(PAPER DEDUCTION): `columnChangeParity` (ChangeParityCount.lean:62) and `rowChangeParity`
+(ChangeParityCount.lean:66) take any label function and interval, with cell parity π(d₁ + d₂) + d₁d₂
+(lines 113–115); for δ + η the π-terms cancel and (d₁ + e₁)(d₂ + e₂) + d₁d₂ + e₁e₂ = d₁e₂ + e₁d₂.
+The edge-word expression Σ_{a<L}(δ_aη_{a+1} + η_aδ_{a+1}) requires arc constancy and
+cross-consistency for BOTH δ and η on the same tiling, that of σ: δ((tiling σ).internal p) = δ p and
+δ(cross p) = δ p for all p, and the same for η. Then at H(a), a < L, the base side and its opposite
+lie on different arcs (`Tile.noncrossing_partner` (TruchetTiles.lean:31)), so `arcEntry_pair`
+(Symbols.lean:119) and `labels_arcEntry` (CertificateUniqueness.lean:63) give (d₁, d₂) =
+(δ_a, δ_{a+1}) and (e₁, e₂) = (η_a, η_{a+1}), or both pairs reversed — one common order, fixed by the
+colour, the tile and the base side — once cross-consistency moves the opposite side's values to
+δ_{a+1} and η_{a+1}; d₁e₂ + e₁d₂ is the same in either order. The two properties are the fields
+cross_consistent and arc_constant of `AdmissibleChange` (AdmissibleChange.lean:63), so they hold for
+changes in A_r, hence also B_r and C_r. The unrestricted wording of the edge-word equality is withdrawn.
+Neither identity uses the zero boundary conditions δ_0 = δ_L = 0. They enter where an edge word is
+regrouped or its end edges are dropped — lines 380–381, "the last line of (★) regroups by edges using
+δ_0 = δ_L = 0", hence the variable forms of (a); the even mask count (lines 120–121) in (4.6) and
+Proposition 6.2; (4.2) (lines 395–396) — and follow there from admissibility and the unvisited
+bounding cells of a `MaximalColumnRun` (VisitFluxRuns.lean:178) or `MaximalRowRun`
+(VisitFluxRuns.lean:183): unvisited_zero at the far bounding cell gives δ_L = 0, and cross_consistent,
+followed by unvisited_zero at the near one, gives δ_0 = 0 (A.2, lines 376–377). The intended
+applications — closure (lines 154–157), B_H in the variables, Proposition 6.3 — take δ, η in one class
+on maximal runs of V_r, where all of this holds: they remain valid.
+
+**(c) Abstract systems: fixed changes versus fixed base labels.** A.6, lines 436–437, has "(Ax3)
+π(x) = ζ(slot 1) + ζ(slot 2) for symbolic labels ζ of the slot classes (variables or fixed classes;
+fixed classes carry the value 0)", and line 437 "The run polynomial is Σ_{x∈H}[π(x)(y₁ + y₂) + y₁y₂]";
+the clause does not say which value is 0. A fixed class has change value y = 0; its base certificate
+label ζ is a fixed symbolic parameter and is not thereby zero. Thus ζ supplies the base labels in
+π(x) = ζ(slot 1) + ζ(slot 2); y supplies the change values in the run polynomial; variable classes may
+change; fixed classes have y = 0 while retaining their base ζ. This reading gives the printed
+polynomials (PAPER DEDUCTION, every label symbolic): in System 1 the base label of z enters each cell's
+π and cancels in each run, which holds two slots of z; in System 2 the first row is (ζ_z + ζ₂)z +
+[(ζ_z + ζ_w)(z + w) + zw] + (ζ_w + ζ₃)w = (ζ_w + ζ₂)z + (ζ_z + ζ₃)w + zw, as printed at line 443, and
+the second row and the columns follow alike. Reading the clause as ζ = 0 on fixed classes would not
+describe the intended examples: they keep the fixed labels as symbols — line 439, "the other slots
+fixed with labels ζ₁, …, ζ₄"; lines 442–443, "the fixed classes labelled ζ₂, ζ₃, ζ₅, ζ₆ and the
+variables ζ_z, ζ_w" — and state their outcomes as conditions on them: line 440, "z = 1 survives exactly
+when ζ₁ = ζ₂ = ζ₃ = ζ₄ and is excluded otherwise"; line 444, "Under ζ₂ = ζ₅ = ζ_w and ζ₃ = ζ₆ = ζ_z".
+Read as ζ = 0, these fixed labels would not be parameters at all. The systems keep their level-(i)
+status (lines 445–446, "These are level-(i) objects; no lattice realisation is claimed."): no lattice
+realisation, actual-return instance or collision is inferred, and no new assignment is used to
+illustrate the correction; their uses at lines 262–263, 268, 314 and 347 stand.
+
+**(d) Provenance: qualify the blanket no-evaluation statement.** The Status paragraph, line 5, opens
+"PAPER-ONLY: nothing was compiled, run or evaluated." The Provenance holds the accounts of two parties:
+the orchestrating session's items (lines 496–509 and 532–554; line 499: "are the orchestrating
+session's"), whose disclosure opens at lines 507–508 with "Its disclosure: while preparing the
+sketch it mentally checked one algebraic identity on three small abstract counter patterns", and the
+subagent's items (lines 510–531, opened at line 510 by "This agent"), among them line 526, "Nothing
+was compiled; no verifier, solver or enumeration was run". Line 5 is qualified as follows. No compiler,
+verifier, solver, enumeration or tool-executed empirical evaluation occurred, as recorded (lines
+505–507, 526–527 and 546–547). The orchestrating session disclosed mentally checking one identity on
+three small abstract counter patterns. Those checks were outside the commission's prohibition on
+concrete assignment evaluation. The subagent's account and the orchestrating session's disclosure
+remain separately attributed: lines 526–527 are the subagent's account of its own work, lines
+507–509 the orchestrating session's of its own. No mathematical conclusion is justified by those
+checks; the report relies on its symbolic derivations. The disclosure stands as written, the checks
+are not repeated, and commit 1ae5c68d is not amended.
+
+**Scope.** These clarifications preserve the intended mixed, conditional verdict. The finite algebra,
+conditional zero-forcing arguments and counting argument remain paper deductions, not new Lean results.
+
+Neither zero forcing nor a surviving nonzero class-C change has been established at an actual
+odd return by this milestone. OddBlankReturnDataInjective remains neither proved nor refuted.
+
+No further formalisation or investigation is started.
+
+**Provenance of this section.** GMT, 2026-11-15; three items, separately attributed.
+(1) The orchestrating session's: the commission (pasted 11:25:54) is recorded verbatim, with the
+session's clock readings, in docs/m6_simultaneous_run_constraints_corrections_instruction_verbatim.md
+(150 lines, the last 144 the commission; sha256
+b3923833dfafb8429ada1aae326ed4d89e3b09d27fbe564e5e6441c849e7e5c0), placed 11:30:09, before the report or
+any Lean source was read. Its own check of (c): it re-derived the printed polynomials of Systems 1 and 2
+with every label symbolic and, to see what the reading ζ = 0 on fixed classes does, set the fixed labels
+of both systems to 0 in those polynomials and in the stated conditions, in its reasoning only; it did
+not repeat the checks disclosed at lines 507–509. Nothing in this section rests on that step.
+(2) The subagent's: read the baseline and earlier record in full and cited sources; first pass 12:08:29
+(sha256 6510801d…1d204d); sealed note first listed 12:08:35; reconciliation added Proposition 6.2 to
+(b); quote_check.py and cite_check.py exit 0 (12:17:24, 12:32:44). Derivations symbolic but one step
+(logged 12:01:39): it set System 1's fixed labels to 0, against its brief; nothing rests on it. Phase A
+tooling failures and refusals: none recorded. Conduct is audited by the orchestrating session from the
+transcript; this section makes no self-assessment of it.
+(3) The orchestrating session's: the subagent returned this text (12:39:32) and wrote nothing in the
+repository. Checked before the append: the repository and its hash lists; the subagent's submitted
+commands, by script (no compiler, verifier or solver; no refused or failed call); the 20 quotations and
+8 citations, with the two checkers; (a)–(d) read against the baseline, (a)–(c) re-derived on paper.
+Changed in the returned text: in (b) one clause reworded, the reversed order of the pairs spelled out,
+the word 'only' dropped before the list of uses; in (c) the last sentence made a statement about this
+text; here item (1) rewritten (its times left to the record, its own step stated plainly), item (2)
+re-wrapped only, item (3) added — composed 12:48:40, the append being its next command.
+
+This section was written by a Claude Opus 5.5 subagent at max effort under a brief from, and reviewed by,
+the orchestrating Claude Fable 5.2 session.
