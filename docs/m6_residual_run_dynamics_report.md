@@ -618,3 +618,72 @@ second placement being the next command.
 
 Written by a Claude Opus 5.5 subagent at max effort under a brief from, and reviewed by, the
 orchestrating Claude Fable 5.2 session.
+
+## Review clarification (2026-11-15, appended by the m6-all-odd-residual-occurrence milestone)
+
+This section is appended at the author's review instruction, item 2 of the commission recorded in
+docs/m6_all_odd_residual_occurrence_instruction_verbatim.md, lines 48–68; no line above its heading is
+changed. Points (a) and (b) clarify how passages of the report above are to be read; they add no
+theorem and withdraw none.
+
+**(a) Scope of zero forcing.** The sentence at lines 274–276 reads: "Both members of a collision
+satisfy the run law, so their difference always satisfies Z_r; by themselves the run constraints bear
+on determination only through (ZF), a statement about the base return alone." Universal zero forcing
+over class C is the sufficient route analysed by the current relaxation, in which an arbitrary change
+of class C satisfying the constraint equations stands in for the difference of two actual returns:
+(ZF) of docs/m6_simultaneous_run_constraints_report.md, lines 220–221 (at every odd r, every δ ∈ C_r
+with Z_r(δ) is 0), which gives OddBlankReturnDataInjective by Theorem 5.6 there (lines 220–226), and
+the zero forcing from three families of constraints at lines 323–325 above, where the even half-column
+equations and (Cor) are added. That route is not the only possible use of the run constraints:
+additional restrictions on the differences between actual returns could combine with those equations
+to establish determination even at an odd return at which nonzero certified survivors exist. No
+restriction that does so has been proved, in this report or in the corrected
+simultaneous-run-constraints report.
+
+**(b) Finite indexing of transport.** Let the later run be H′ in Theorem I and H in its graze form.
+The sum Σ_{H ⊆ H′} in the display at line 104, which line 106 describes as "the sum over the maximal
+runs H of V_m in the same row or column that lie in H′", and the sum Σ_{H₀ ⊆ H} of the graze form at
+line 419 range over the nonempty maximal runs of V_m in the same row or column contained in the later
+run. Equivalently, they range over the maximal blocks of consecutive positions of the later run whose
+cells lie in V_m, used in Appendix 2 (lines 409–413): each block is a maximal run of V_m with
+at least one cell, and a nonempty maximal run of V_m contained in the later run meets it and is
+therefore a block. `MaximalColumnRun` (VisitFluxRuns.lean:178) and
+`MaximalRowRun` (VisitFluxRuns.lean:183) permit length zero: with L = 0 they require only two
+consecutive unvisited cells, and the run has no cell. Under an unrestricted reading of containment
+for an empty cell set, every length-zero run of the line would lie in every later run, wherever its
+two cells are, and every column and row has infinitely many at every stage, beyond the cutoffs of
+`column_unvisited_cutoff_exists` (VisitFluxRuns.lean:102) and
+`row_unvisited_cutoff_exists` (VisitFluxRuns.lean:115). Their counts are 0, as below, but none of
+them is a block: the display is a finite sum, and that reading is not the intended finite indexing.
+An empty later run is handled separately. Its count is 0 at every stage and for every label function:
+`columnChangeCount` (ChangeParityCount.lean:51) and `rowChangeCount` (ChangeParityCount.lean:57) are
+sums of two `positionCount` (ChangeParityCount.lean:46) terms over its positions, both 0 by
+`positionCount_zero` (ChangeParityCount.lean:70). The sum is empty, hence 0, and the graze form's
+extra term, the number of cells of K ∪ ςK in the run grazed at a lap in [m, r), is 0, the run having
+no cell. So read, the statements are what the block proof of Appendix 2 establishes: lines 406–414
+sum the weights over the positions of the later run, those outside V_m having weight 0 and the others
+falling into the blocks; in the graze form the positions in V_m fall into blocks in the same way
+(V_m ⊆ V_r), and its proof (lines 420–423) adds one for each grazed cell. The reading changes no
+step of either proof and introduces no new mathematical assumption about the walk.
+
+**Provenance of this section.** Written by a Claude Opus 5.5 subagent at max effort under a brief from
+the orchestrating Claude Fable 5.2 session, and returned as text (2026-11-15 19:27:01 GMT). The session
+appended it at 20:06:24 GMT with a first form of this paragraph. The subagent, asked to read the
+section as it stood in the file before going on, found two false statements in that form of the
+paragraph: a count of the sentences left out, and a sentence saying that nothing was run. The session
+then replaced the appended section by the present text, in which (a) and (b) are as first appended and
+only this paragraph differs; it composed the paragraph at 20:11:03 GMT and made the replacement in its
+next command. The 51,347 bytes that precede this section are the report as committed at a9457f92
+(sha256 db18d7c8f9c7951fe762508cc5e5b3c202f32cc33a1ac72a3d31a968fd5cc4ee), unchanged. The session
+checked with its own commands the two quotations against the lines named and the eight Lean citations,
+name and line, and read against the sources: lines 220–226 and 283–286 of the corrected
+simultaneous-run-constraints report, the two run predicates, the two cutoff theorems, the counts, and
+Appendix 2 and the graze form against the restricted reading. It changed two things in the returned
+text: two closing sentences of (a), restatements of Proposition VII, of lines 283–286 of the corrected
+report and of lines 193–200 and 258–260 above, which the subagent had offered for removal, are left
+out; in (b) the words 'at every stage and for every label function' are added to the count of an empty
+run. The meaning given in (a) to 'the current relaxation' is a reading of the instruction's phrase,
+made by the subagent and shared by the session. Nothing was compiled for this section, and no verifier,
+solver or enumeration was run. Both parties ran document and file checks: the citation and quotation
+checkers (the subagent on its tables, the session on the text) and hash, comparison and Git status
+commands; the session also ran its scripts for extracting, composing and auditing text.
