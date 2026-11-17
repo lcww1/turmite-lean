@@ -1,0 +1,154 @@
+Statement and definition texts extracted by make_conformance.py from the fixed statements file statements_s9.md
+(sha256 fece794badb01232de6ddb5cb06ff7a16260d206b00f43b8db1ca96bb83fa62d); each [S] block is (<statement> : Prop), each [D] block is the definition source.
+
+[S1] visitCount_eq_count_itinerary_cells
+(∀ (σ : SymbolField) (lap : Lap σ) (x : Cell), visitCount σ x = ((List.range lap.length).map (fun k => (itinerary σ k).cell)).count x : Prop)
+
+[S2] exists_lap_of_first_return
+(∀ (σ : SymbolField) (L : Nat), 0 < L → itinerary σ L = axisEdge → (∀ m : Nat, m < L → 0 < m → itinerary σ m ≠ axisEdge) → ∃ lap : Lap σ, lap.length = L : Prop)
+
+[S3] visitCount_eq_count_of_first_return
+(∀ (σ : SymbolField) (L : Nat) (cells : List Cell), 0 < L → itinerary σ L = axisEdge → (∀ m : Nat, m < L → 0 < m → itinerary σ m ≠ axisEdge) → (List.range L).map (fun k => (itinerary σ k).cell) = cells → ∀ x : Cell, visitCount σ x = cells.count x : Prop)
+
+[D1] blankCore
+def blankCore : List Cell := [(0, 0), (-1, 0), (-1, -1), (0, -1)]
+
+[D2] blankRing
+def blankRing : List Cell :=
+  [(1, 0), (1, 1), (0, 1), (-1, 1), (-2, 1), (-2, 0), (-2, -1), (-2, -2), (-1, -2), (0, -2), (1, -2), (1, -1)]
+
+[D3] blankStage1
+def blankStage1 : SymbolField := fun x => if x ∈ blankCore then 1 else 0
+
+[D4] blankStage2
+def blankStage2 : SymbolField := fun x => if x ∈ blankCore then 2 else 0
+
+[D5] blankStage3
+def blankStage3 : SymbolField := fun x => if x ∈ blankRing then 1 else 0
+
+[D6] blankCoreTrace
+def blankCoreTrace : List LatticeHalfEdge :=
+  [⟨(0, 0), Side.south⟩, ⟨(-1, 0), Side.east⟩, ⟨(-1, -1), Side.north⟩, ⟨(0, -1), Side.west⟩]
+
+[D7] blankStage2Trace
+def blankStage2Trace : List LatticeHalfEdge :=
+  [⟨(0, 0), Side.south⟩, ⟨(1, 0), Side.west⟩, ⟨(1, 1), Side.south⟩, ⟨(0, 1), Side.east⟩,
+   ⟨(0, 0), Side.north⟩, ⟨(-1, 0), Side.east⟩, ⟨(-1, 1), Side.south⟩, ⟨(-2, 1), Side.east⟩,
+   ⟨(-2, 0), Side.north⟩, ⟨(-1, 0), Side.west⟩, ⟨(-1, -1), Side.north⟩, ⟨(-2, -1), Side.east⟩,
+   ⟨(-2, -2), Side.north⟩, ⟨(-1, -2), Side.west⟩, ⟨(-1, -1), Side.south⟩, ⟨(0, -1), Side.west⟩,
+   ⟨(0, -2), Side.north⟩, ⟨(1, -2), Side.west⟩, ⟨(1, -1), Side.south⟩, ⟨(0, -1), Side.east⟩]
+
+[S4] itinerary_blank_trace
+((List.range 5).map (itinerary blank) = blankCoreTrace ++ [axisEdge] : Prop)
+
+[S5] itinerary_blankStage1_trace
+((List.range 5).map (itinerary blankStage1) = blankCoreTrace ++ [axisEdge] : Prop)
+
+[S6] itinerary_blankStage2_trace
+((List.range 21).map (itinerary blankStage2) = blankStage2Trace ++ [axisEdge] : Prop)
+
+[S7] itinerary_blankStage3_trace
+((List.range 5).map (itinerary blankStage3) = blankCoreTrace ++ [axisEdge] : Prop)
+
+[S8] exists_lap_blank
+(∃ lap : Lap blank, lap.length = 4 : Prop)
+
+[S9] exists_lap_blankStage1
+(∃ lap : Lap blankStage1, lap.length = 4 : Prop)
+
+[S10] exists_lap_blankStage2
+(∃ lap : Lap blankStage2, lap.length = 20 : Prop)
+
+[S11] exists_lap_blankStage3
+(∃ lap : Lap blankStage3, lap.length = 4 : Prop)
+
+[S12] visitCount_blank
+(∀ x : Cell, visitCount blank x = if x ∈ blankCore then 1 else 0 : Prop)
+
+[S13] visitCount_blankStage1
+(∀ x : Cell, visitCount blankStage1 x = if x ∈ blankCore then 1 else 0 : Prop)
+
+[S14] visitCount_blankStage2
+(∀ x : Cell, visitCount blankStage2 x = if x ∈ blankCore then 2 else if x ∈ blankRing then 1 else 0 : Prop)
+
+[S15] visitCount_blankStage3
+(∀ x : Cell, visitCount blankStage3 x = if x ∈ blankCore then 1 else 0 : Prop)
+
+[S16] lapSymbols_blank
+(lapSymbols blank = blankStage1 : Prop)
+
+[S17] lapSymbols_blankStage1
+(lapSymbols blankStage1 = blankStage2 : Prop)
+
+[S18] lapSymbols_blankStage2
+(lapSymbols blankStage2 = blankStage3 : Prop)
+
+[S19] lapIter_one_blank
+(lapIter 1 blank = blankStage1 : Prop)
+
+[S20] lapIter_two_blank
+(lapIter 2 blank = blankStage2 : Prop)
+
+[S21] lapIter_three_blank
+(lapIter 3 blank = blankStage3 : Prop)
+
+[S22] visitedIter_two_blank
+(∀ x : Cell, visitedIter 2 blank emptyVisited x = true ↔ x ∈ blankCore : Prop)
+
+[S23] gammaCell_stage3_iff
+(∀ x : Cell, GammaCell (lapIter 3 blank) x ↔ x ∈ blankCore : Prop)
+
+[S24] stage3_witness_symbol
+(lapIter 3 blank (-1, 1) = 1 : Prop)
+
+[S25] stage3_witness_parity
+(parity (lapIter 3 blank (-1, 1)) = 1 : Prop)
+
+[S26] stage3_witness_sides_off
+(∀ s : Side, ¬ OnGamma (lapIter 3 blank) ⟨(-1, 1), s⟩ : Prop)
+
+[S27] stage3_witness_not_gammaCell
+(¬ GammaCell (lapIter 3 blank) (-1, 1) : Prop)
+
+[S28] stage3_odd_cell_off_origin_curve
+(parity (lapIter 3 blank (-1, 1)) = 1 ∧ ¬ GammaCell (lapIter 3 blank) (-1, 1) : Prop)
+
+[S29] exists_stage3_odd_cell_off_origin_curve
+(∃ w : Cell, parity ((lapIter 3 blank) w) = 1 ∧ ¬ GammaCell (lapIter 3 blank) w : Prop)
+
+[S30] blank_odd_cell_off_origin_curve
+(∃ (k : Nat) (w : Cell), parity (lapIter k blank w) = 1 ∧ ¬ GammaCell (lapIter k blank) w : Prop)
+
+[S31] stage3_witness_iff
+(∀ w : Cell, (parity (lapIter 3 blank w) = 1 ∧ ¬ GammaCell (lapIter 3 blank) w) ↔ w ∈ blankRing : Prop)
+
+[S32] no_odd_cell_off_origin_curve_before_stage3
+(∀ k : Nat, k < 3 → ∀ w : Cell, parity (lapIter k blank w) = 1 → GammaCell (lapIter k blank) w : Prop)
+
+[S33] returnTime_three_blank
+(returnTime blank blank_blockAligned.finiteRotorSupport 3 = 28 : Prop)
+
+[S34] return3_odd_cell_off_origin_curve
+(parity ((W blank (returnTime blank blank_blockAligned.finiteRotorSupport 3)).symbols (-1, 1)) = 1 ∧ ¬ GammaCell (W blank (returnTime blank blank_blockAligned.finiteRotorSupport 3)).symbols (-1, 1) : Prop)
+
+[S35] walker28_odd_cell_off_origin_curve
+(parity ((W blank 28).symbols (-1, 1)) = 1 ∧ ¬ GammaCell (W blank 28).symbols (-1, 1) : Prop)
+
+[S36] stage2_right_rotor_iff
+(∀ x : Cell, rotorOf (lapIter 2 blank x) = Rotor.right ↔ x ∈ blankCore : Prop)
+
+[S37] stage2_northwest_double_pass
+(visitCount (lapIter 2 blank) (-1, 0) = 2 : Prop)
+
+[S38] stage2_northwest_passes
+(itinerary (lapIter 2 blank) 5 = ⟨(-1, 0), Side.east⟩ ∧ itinerary (lapIter 2 blank) 6 = ⟨(-1, 1), Side.south⟩ ∧ itinerary (lapIter 2 blank) 7 = ⟨(-2, 1), Side.east⟩ ∧ itinerary (lapIter 2 blank) 8 = ⟨(-2, 0), Side.north⟩ ∧ itinerary (lapIter 2 blank) 9 = ⟨(-1, 0), Side.west⟩ : Prop)
+
+[S39] stage2_between_cells_unvisited_grazed
+(∀ x : Cell, x ∈ [((-1, 1) : Cell), (-2, 1), (-2, 0)] → visitedIter 2 blank emptyVisited x = false ∧ visitCount (lapIter 2 blank) x = 1 ∧ parity (lapIter 2 blank x) = 0 : Prop)
+
+[S40] stage2_detaching_graze
+(visitCount (lapIter 2 blank) (-1, 1) = 1 ∧ parity (lapIter 2 blank (-1, 1)) = 0 ∧ OnGamma (lapIter 2 blank) ⟨(-1, 1), Side.south⟩ ∧ ¬ OnGamma (lapIter 3 blank) ⟨(-1, 1), Side.south⟩ : Prop)
+
+[S41] stage3_northwest_core_not_witness
+(parity (lapIter 3 blank (-1, 0)) = 0 ∧ GammaCell (lapIter 3 blank) (-1, 0) : Prop)
+

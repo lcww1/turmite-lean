@@ -1,0 +1,67 @@
+∀ (σ : SymbolField) (lap : Lap σ) (x : Cell),
+  visitCount σ x = List.count x (List.map (fun k => (itinerary σ k).cell) (List.range lap.length)) : Prop
+∀ (σ : SymbolField) (L : Nat),
+  0 < L →
+    itinerary σ L = axisEdge → (∀ (m : Nat), m < L → 0 < m → itinerary σ m ≠ axisEdge) → ∃ lap, lap.length = L : Prop
+∀ (σ : SymbolField) (L : Nat) (cells : List Cell),
+  0 < L →
+    itinerary σ L = axisEdge →
+      (∀ (m : Nat), m < L → 0 < m → itinerary σ m ≠ axisEdge) →
+        List.map (fun k => (itinerary σ k).cell) (List.range L) = cells →
+          ∀ (x : Cell), visitCount σ x = List.count x cells : Prop
+List.map (itinerary blank) (List.range 5) = blankCoreTrace ++ [axisEdge] : Prop
+List.map (itinerary blankStage1) (List.range 5) = blankCoreTrace ++ [axisEdge] : Prop
+List.map (itinerary blankStage2) (List.range 21) = blankStage2Trace ++ [axisEdge] : Prop
+List.map (itinerary blankStage3) (List.range 5) = blankCoreTrace ++ [axisEdge] : Prop
+∃ lap, lap.length = 4 : Prop
+∃ lap, lap.length = 4 : Prop
+∃ lap, lap.length = 20 : Prop
+∃ lap, lap.length = 4 : Prop
+∀ (x : Cell), visitCount blank x = if x ∈ blankCore then 1 else 0 : Prop
+∀ (x : Cell), visitCount blankStage1 x = if x ∈ blankCore then 1 else 0 : Prop
+∀ (x : Cell), visitCount blankStage2 x = if x ∈ blankCore then 2 else if x ∈ blankRing then 1 else 0 : Prop
+∀ (x : Cell), visitCount blankStage3 x = if x ∈ blankCore then 1 else 0 : Prop
+lapSymbols blank = blankStage1 : Prop
+lapSymbols blankStage1 = blankStage2 : Prop
+lapSymbols blankStage2 = blankStage3 : Prop
+lapIter 1 blank = blankStage1 : Prop
+lapIter 2 blank = blankStage2 : Prop
+lapIter 3 blank = blankStage3 : Prop
+∀ (x : Cell), visitedIter 2 blank emptyVisited x = true ↔ x ∈ blankCore : Prop
+∀ (x : Cell), GammaCell (lapIter 3 blank) x ↔ x ∈ blankCore : Prop
+lapIter 3 blank (-1, 1) = 1 : Prop
+parity (lapIter 3 blank (-1, 1)) = 1 : Prop
+∀ (s : Side), ¬OnGamma (lapIter 3 blank) { cell := (-1, 1), side := s } : Prop
+¬GammaCell (lapIter 3 blank) (-1, 1) : Prop
+parity (lapIter 3 blank (-1, 1)) = 1 ∧ ¬GammaCell (lapIter 3 blank) (-1, 1) : Prop
+∃ w, parity (lapIter 3 blank w) = 1 ∧ ¬GammaCell (lapIter 3 blank) w : Prop
+∃ k w, parity (lapIter k blank w) = 1 ∧ ¬GammaCell (lapIter k blank) w : Prop
+∀ (w : Cell), parity (lapIter 3 blank w) = 1 ∧ ¬GammaCell (lapIter 3 blank) w ↔ w ∈ blankRing : Prop
+∀ (k : Nat), k < 3 → ∀ (w : Cell), parity (lapIter k blank w) = 1 → GammaCell (lapIter k blank) w : Prop
+returnTime blank ⋯ 3 = 28 : Prop
+parity ((W blank (returnTime blank ⋯ 3)).symbols (-1, 1)) = 1 ∧
+  ¬GammaCell (W blank (returnTime blank ⋯ 3)).symbols (-1, 1) : Prop
+parity ((W blank 28).symbols (-1, 1)) = 1 ∧ ¬GammaCell (W blank 28).symbols (-1, 1) : Prop
+∀ (x : Cell), rotorOf (lapIter 2 blank x) = Rotor.right ↔ x ∈ blankCore : Prop
+visitCount (lapIter 2 blank) (-1, 0) = 2 : Prop
+itinerary (lapIter 2 blank) 5 = { cell := (-1, 0), side := Side.east } ∧
+  itinerary (lapIter 2 blank) 6 = { cell := (-1, 1), side := Side.south } ∧
+    itinerary (lapIter 2 blank) 7 = { cell := (-2, 1), side := Side.east } ∧
+      itinerary (lapIter 2 blank) 8 = { cell := (-2, 0), side := Side.north } ∧
+        itinerary (lapIter 2 blank) 9 = { cell := (-1, 0), side := Side.west } : Prop
+∀ (x : Cell),
+  x ∈ [(-1, 1), (-2, 1), (-2, 0)] →
+    visitedIter 2 blank emptyVisited x = false ∧
+      visitCount (lapIter 2 blank) x = 1 ∧ parity (lapIter 2 blank x) = 0 : Prop
+visitCount (lapIter 2 blank) (-1, 1) = 1 ∧
+  parity (lapIter 2 blank (-1, 1)) = 0 ∧
+    OnGamma (lapIter 2 blank) { cell := (-1, 1), side := Side.south } ∧
+      ¬OnGamma (lapIter 3 blank) { cell := (-1, 1), side := Side.south } : Prop
+parity (lapIter 3 blank (-1, 0)) = 0 ∧ GammaCell (lapIter 3 blank) (-1, 0) : Prop
+List Cell : Type
+List Cell : Type
+SymbolField : Type
+SymbolField : Type
+SymbolField : Type
+List LatticeHalfEdge : Type
+List LatticeHalfEdge : Type

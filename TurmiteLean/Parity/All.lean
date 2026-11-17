@@ -210,3 +210,6 @@ import TurmiteLean.Parity.ChangeSymbols
 import TurmiteLean.Parity.ChangeLabelBalance
 import TurmiteLean.Parity.ChangeParityCount
 import TurmiteLean.Parity.CollisionRunConstraints
+import TurmiteLean.Parity.LapTrace
+import TurmiteLean.Parity.BlankEarlyStages
+import TurmiteLean.Parity.Stage3Witness

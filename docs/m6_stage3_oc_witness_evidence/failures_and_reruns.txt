@@ -1,0 +1,36 @@
+# Failures and reruns
+## Phase A
+F1  2026-11-17 20:02:05  Scratch evaluation A/own_eval.lean (blind reconstruction), 'lake env lean': exit 1. The helper
+    'box' (line 34) was ill-typed: 'List.range 9' (List Nat) given to a lambda elaborated with an Int binder; the
+    dependent #eval lines E4, E6, E7, E8 were aborted by Lean's error recovery. Fixed by an explicit Nat binder;
+    rerun as own_eval round 2.
+F2  2026-11-17 20:18:00  Compile round C1 (A/combined_r01.lean): exit 1. Besides the deliberate failing example
+    (line 471, the error-reporting check), two real errors 'maximum recursion depth has been reached' at 136:49 and
+    171:20: plain 'decide' on the cold closure 'itinerary blankStage2 20 = axisEdge' in exists_lap_blankStage2 and
+    visitCount_blankStage2. Fixed by 'set_option maxRecDepth 4096 in' on those two theorems; rerun as round C2.
+F3  2026-11-17 20:20:59  Display command 'tail -n 4 TurmiteLean/Parity/All.lean | cat -A' failed: 'cat: illegal
+    option -- A' (macOS cat). Read-only, nothing changed; rerun with 'tail' and 'od -c'.
+F4  2026-11-17 20:22:18  Pre-check grep: the placed LapTrace.lean (module docstring, line 10) contained the word
+    'structure' ("the reviewed `Lap` structure"), which the brief forbids anywhere in the new modules. Reworded in the
+    template; LapTrace.lean regenerated and re-placed; build, module compiles and its tail probe rerun.
+F5  2026-11-17 20:24:58  The count of signature headers in the #check output (A/check_names.out) was first taken
+    with a wrong pattern ('^@TurmiteLean.Parity.', output 0: the printed lines carry no leading @) and rerun at
+    20:25:07 with '^@?TurmiteLean\.Parity\.[A-Za-z0-9_]+ :' (48). The #check run itself (exit 0) was not rerun.
+    LOGGED LATE: entered at 20:47 when the logs were reviewed, not at once.
+F6  2026-11-17 20:35:08  The dry scope scan (PASS) was rerun at 20:36:12 after the label text of its [S8]-[S11]
+    printed check was reworded (scope_scan.py edited: the binder type of the printed existential is not printed);
+    the rerun also passed. Recorded in the clock at the time; entered here at 20:47.
+Rule deviations noticed by the agent (not command failures; recorded for the orchestrating session's audit):
+B0  2026-11-17 19:57:59  'git -C ... branch --list' (to count local branches) is read-only but not on the brief's list
+    of permitted read-only git commands (only 'branch --show-current' is). Not repeated.
+B1  2026-11-17 20:42:37  One command ran 'cd' into the scratch directory at the top level (after its leading cd into
+    the repository) instead of inside a subshell, to hash scratch files; read-only, no file changed. Not repeated.
+## Phase B
+No Phase B command of the agent failed, and none was rerun after a failure, up to the writing of this section
+(2026-11-17 21:32 GMT). Round 1 (21:25:29-21:25:44): the placed report and the first template were read in full;
+the agent stopped on substance (a hypothesis of visitCount_eq_count_of_first_return lost in the template; "changed
+no statement" inexact after two corrections of the agent's sentences; the positivity field of Lap omitted) and
+handed back without staging anything. Round 2 (from 21:31:31), after the orchestrating session's corrections: the
+reads and the read-only preflight were done again on the corrected files, as instructed (a repeat on new files,
+not a rerun of a failed command); citation check 21:31:45 exit 0 (38 citations exact, 0 problems, 477 lines,
+maximum width 110); citation_check.py and citation_check_output.txt copied into the evidence directory.
