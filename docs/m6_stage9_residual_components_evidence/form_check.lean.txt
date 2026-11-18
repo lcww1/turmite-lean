@@ -1,0 +1,52 @@
+import TurmiteLean.Parity.All
+
+/-!
+Scratch only (Phase A, the form difference of step 3b): kernel-checked equalities, at EVERY cell, of my Phase-0 scratch
+definitions (copied verbatim from A/own_eval.lean, in a scratch namespace) with the fixed definitions [D1] blankEast,
+[D2] blankEastTrace, [D3] blankStage8 and [D4] blankStage9 of the placed module BlankStage89.lean. Inside the boundary:
+two explicit cell lists and two explicit fields of stages 8 and 9; no lap, no visited set, no itinerary; nothing about
+any later stage.
+-/
+
+namespace S9FormCheck
+open TurmiteLean TurmiteLean.Parity Classical
+
+def ownLoop : List Cell := [(0, 0), (1, 0), (1, -1), (0, -1)]
+
+def own8 : SymbolField := fun x => if x ∈ blankCore ∨ x ∈ blankRing then 2 else 0
+
+def own9 : SymbolField := fun x => if x ∈ ownLoop then 3 else if x ∈ blankCore ∨ x ∈ blankRing then 2 else 0
+
+def ownTrace8 : List LatticeHalfEdge :=
+  [⟨(0, 0), Side.south⟩, ⟨(1, 0), Side.west⟩, ⟨(1, -1), Side.north⟩, ⟨(0, -1), Side.east⟩]
+
+example : ownLoop = blankEast := rfl
+
+example : ownTrace8 = blankEastTrace := rfl
+
+example : own8 = blankStage8 := by
+  funext x
+  show (if x ∈ blankCore ∨ x ∈ blankRing then (2 : Symbol) else 0) =
+    (if x ∈ blankCore then 2 else if x ∈ blankRing then 2 else 0)
+  by_cases hc : x ∈ blankCore
+  · rw [ite_eq_left (Or.inl hc : x ∈ blankCore ∨ x ∈ blankRing), ite_eq_left hc]
+  · rw [ite_eq_right hc]
+    by_cases hr : x ∈ blankRing
+    · rw [ite_eq_left (Or.inr hr : x ∈ blankCore ∨ x ∈ blankRing), ite_eq_left hr]
+    · rw [ite_eq_right (fun h => h.elim hc hr : ¬ (x ∈ blankCore ∨ x ∈ blankRing)), ite_eq_right hr]
+
+example : own9 = blankStage9 := by
+  funext x
+  show (if x ∈ blankEast then (3 : Symbol) else if x ∈ blankCore ∨ x ∈ blankRing then 2 else 0) =
+    (if x ∈ blankEast then 3 else if x ∈ blankCore then 2 else if x ∈ blankRing then 2 else 0)
+  by_cases he : x ∈ blankEast
+  · rw [ite_eq_left he, ite_eq_left he]
+  · rw [ite_eq_right he, ite_eq_right he]
+    by_cases hc : x ∈ blankCore
+    · rw [ite_eq_left (Or.inl hc : x ∈ blankCore ∨ x ∈ blankRing), ite_eq_left hc]
+    · rw [ite_eq_right hc]
+      by_cases hr : x ∈ blankRing
+      · rw [ite_eq_left (Or.inr hr : x ∈ blankCore ∨ x ∈ blankRing), ite_eq_left hr]
+      · rw [ite_eq_right (fun h => h.elim hc hr : ¬ (x ∈ blankCore ∨ x ∈ blankRing)), ite_eq_right hr]
+
+end S9FormCheck

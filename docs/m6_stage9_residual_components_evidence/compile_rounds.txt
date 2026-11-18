@@ -1,0 +1,21 @@
+# Compile rounds (Lean elaboration runs) of the agent, GMT from date -u
+R1 2026-11-18 19:25:47..19:25:51 A/own_eval.lean (Phase 0 blind scratch evaluation; lake env lean with the repository as the directory in effect, output A/own_eval.out) — exit 0, 106 output lines, 17 #eval commands (E1-E17), 0 lines containing warning or error
+C1 2026-11-18 19:43:57..19:44:00 A/combined_r01.lean (gen_modules.py out1: the two module bodies + the deliberate failing example) — exit 1, exactly ONE diagnostic: the deliberate `example : ¬ (0 : Nat) = 0 := by decide` at line 275:32 (intended); no other error, no warning; all 22 fixed declarations elaborated, every decide plain, no set_option (none needed: no maximum-recursion error anywhere)
+C2 2026-11-18 19:44:18..19:44:18 A/combined_r02.lean (the two module bodies, no deliberate failure; out2 modules cmp-identical to out1) — exit 0, empty output
+T0 2026-11-18 19:44:34..19:44:35 A/combined_r02_tail.lean (tail probe `example : (1 : Nat) = 2 := rfl` before the last `end TurmiteLean.Parity`, line 273) — exit 1, exactly one error, at 273:27 (intended)
+B1 2026-11-18 19:46:06..19:46:08 lake build TurmiteLean.Parity.All — exit 0, 248 jobs (BlankStage89 1.1s, Stage9ResidualTarget 359ms and All built), 0 warning/error lines (A/build_all_r01.out)
+M1 2026-11-18 19:46:17..19:46:18 lake env lean on each placed module (BlankStage89, Stage9ResidualTarget) — exit 0, empty output, each
+T1-T2 2026-11-18 19:46:35..19:46:36 tail probes (scratch copies A/tailprobe/, example before `end TurmiteLean.Parity`) — exit 1 each with exactly one error at the probe line (180:27, 93:27) (intended; error/warning lines: 1/0, 1/0)
+FC1 2026-11-18 19:47:37..19:47:38 A/form_check.lean (scratch namespace S9FormCheck: my Phase-0 ownLoop, ownTrace8, own8, own9 copied verbatim; four examples: ownLoop = blankEast (rfl), ownTrace8 = blankEastTrace (rfl), own8 = blankStage8 and own9 = blankStage9 (funext + case split + rw)) — exit 0, empty output
+T3 2026-11-18 19:47:52 tail probe of form_check.lean (example before `end S9FormCheck`, line 52) — exit 1, exactly one error at 52:27 (intended)
+K1 2026-11-18 19:50:20..19:50:24 A/check_names.lean (#check @ for the 22 names found by the generator regex) — exit 0, 22 signatures printed, 0 error/warning lines
+D1 2026-11-18 19:59:16..19:59:24 dry statements A/dry/scripts/parity/TheoremStatements.lean (the generator COPY run in the scratch tree A/dry, a copy of TurmiteLean/Parity (225 .lean files, no link): 6415 signatures) — exit 0 (47952 lines), 0 error/warning lines -> A/dry_theorem_statements.txt
+D2 2026-11-18 19:59:37..19:59:42 dry kernel audit scripts/parity/KernelAudit.lean (read from the repository) -> A/dry_kernel_audit.txt — exit 0 (11151 records, 0 error/warning lines)
+P1 2026-11-18 20:00:22 A/aux_probe.lean (#check of the two new auxiliaries and of the prior blankStage6._proof_1/_2) — exit 0
+D3 2026-11-18 20:03:48..20:03:49 dry conformance A/dry_conf/statement_conformance.lean — exit 0, 0 diagnostics (22 messages: 18 statement #check + 4 definition types; 22 examples: 18 statements + 4 definitions)
+D4 2026-11-18 20:03:49..20:04:00 dry negative controls A/dry_conf/statement_negative_control.lean (its TEXT scanned by rule (f) at 20:03:38 before compiling) — exit 1, 16 Type mismatch errors (intended, one per control N1-N16, each at its example line), 0 warnings
+V1 2026-11-18 20:05:54..20:08:42 the verifier (scripts/verify_parity.sh, EVIDENCE=docs/m6_stage9_residual_components_evidence) — exit 0, PASS, 0 warning/error lines, 225 Compiled; ONE invocation
+Q1 2026-11-18 20:13:19..20:13:23 final conformance A/conf/statement_conformance.lean — exit 0, 0 diagnostics, 22 messages (output identical to D3)
+Q2 2026-11-18 20:13:23..20:13:35 final negative controls A/conf/statement_negative_control.lean (TEXT scanned by rule (f) at 20:13:10 first) — exit 1, 16 Type mismatch errors (intended, one per control, each at its example line), 0 warnings
+X1 2026-11-18 20:15:28..20:16:17 scripts/verify.sh in the scratch replica A/vsh_replica (subshell) — exit 0, output identical to the preserved original
+P2 2026-11-18 20:16:58..20:16:59 A/kernel_footprint_probe.lean (the brief's print command for the 22 names and the two auxiliaries) — exit 0, 0 error/warning lines

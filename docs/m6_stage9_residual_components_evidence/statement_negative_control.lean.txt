@@ -1,0 +1,66 @@
+import TurmiteLean.Parity.All
+
+-- negative control N1 [S16] with the `¬ ` deleted; must NOT be stage9_no_allOddCornerFreeResidual
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ p : LatticeHalfEdge, AllOddCornerFreeResidual (lapIter 9 blank) (visitedIter 9 blank emptyVisited) p := stage9_no_allOddCornerFreeResidual
+
+-- negative control N2 [S17] with `9` replaced by `7`; must NOT be no_blankResidualOccurrence_nine
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ p : LatticeHalfEdge, ¬ BlankResidualOccurrence 7 p := no_blankResidualOccurrence_nine
+
+-- negative control N3 [S2] with `blankStage8` replaced by `blankStage7`; must NOT be lapIter_eight_blank
+open TurmiteLean TurmiteLean.Parity Classical in
+example : lapIter 8 blank = blankStage7 := lapIter_eight_blank
+
+-- negative control N4 [S7] with `lapIter 9 blank` replaced by `lapIter 8 blank`; must NOT be lapIter_nine_blank
+open TurmiteLean TurmiteLean.Parity Classical in
+example : lapIter 8 blank = blankStage9 := lapIter_nine_blank
+
+-- negative control N5 [S12] with ` ∨ x ∈ blankRing` deleted; must NOT be visitedIter_nine_blank
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ x : Cell, visitedIter 9 blank emptyVisited x = true ↔ x ∈ blankCore := visitedIter_nine_blank
+
+-- negative control N6 [S13] with `blankEast` replaced by `blankCore`; must NOT be stage9_odd_iff
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ x : Cell, parity (lapIter 9 blank x) = 1 ↔ x ∈ blankCore := stage9_odd_iff
+
+-- negative control N7 [S14] with `blankEast` replaced by `blankCore`; must NOT be gammaCell_stage9_iff
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ x : Cell, GammaCell (lapIter 9 blank) x ↔ x ∈ blankCore := gammaCell_stage9_iff
+
+-- negative control N8 [S10] with `then 1 else 0` replaced by `then 2 else 0`; must NOT be visitCount_blankStage9
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ x : Cell, visitCount blankStage9 x = if x ∈ blankEast then 2 else 0 := visitCount_blankStage9
+
+-- negative control N9 [S9] with `4` replaced by `20`; must NOT be exists_lap_blankStage9
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∃ lap : Lap blankStage9, lap.length = 20 := exists_lap_blankStage9
+
+-- negative control N10 [S18] with `11 ≤ r` replaced by `r ≤ 11`; must NOT be blankResidualOccurrence_lower_bound_eleven
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ (r : Nat) (p : LatticeHalfEdge), BlankResidualOccurrence r p → r ≤ 11 := blankResidualOccurrence_lower_bound_eleven
+
+-- negative control N11 [S1] with `= blankStage8` replaced by `= blankStage9`; must NOT be lapSymbols_blankStage7
+open TurmiteLean TurmiteLean.Parity Classical in
+example : lapSymbols blankStage7 = blankStage9 := lapSymbols_blankStage7
+
+-- negative control N12 [S8] with `blankEastTrace` replaced by `blankCoreTrace`; must NOT be itinerary_blankStage9_trace
+open TurmiteLean TurmiteLean.Parity Classical in
+example : (List.range 5).map (itinerary blankStage9) = blankCoreTrace ++ [axisEdge] := itinerary_blankStage9_trace
+
+-- negative control N13 [S6] with `= blankStage9` replaced by `= blankStage8`; must NOT be lapSymbols_blankStage8
+open TurmiteLean TurmiteLean.Parity Classical in
+example : lapSymbols blankStage8 = blankStage8 := lapSymbols_blankStage8
+
+-- negative control N14 [S15] with the two sides of the implication exchanged; must NOT be no_odd_cell_off_origin_curve_stage9
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ w : Cell, GammaCell (lapIter 9 blank) w → parity (lapIter 9 blank w) = 1 := no_odd_cell_off_origin_curve_stage9
+
+-- negative control N15 [S3] with `blankEastTrace` replaced by `blankCoreTrace`; must NOT be itinerary_blankStage8_trace
+open TurmiteLean TurmiteLean.Parity Classical in
+example : (List.range 5).map (itinerary blankStage8) = blankCoreTrace ++ [axisEdge] := itinerary_blankStage8_trace
+
+-- negative control N16 [S5] with `blankEast` replaced by `blankCore`; must NOT be visitCount_blankStage8
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ x : Cell, visitCount blankStage8 x = if x ∈ blankCore then 1 else 0 := visitCount_blankStage8
+

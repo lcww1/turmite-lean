@@ -1,0 +1,69 @@
+Statement and definition texts extracted by make_conformance.py from the fixed statements file statements_s9.md
+(sha256 355fd3871eed58eccc6919066283d855cf9cefeb424e8ce1dbd2b0e344dc464f); each [S] block is (<statement> : Prop), each [D] block is the definition source.
+
+[D1] blankEast
+def blankEast : List Cell := [(0, 0), (1, 0), (1, -1), (0, -1)]
+
+[D2] blankEastTrace
+def blankEastTrace : List LatticeHalfEdge := [⟨(0, 0), Side.south⟩, ⟨(1, 0), Side.west⟩, ⟨(1, -1), Side.north⟩, ⟨(0, -1), Side.east⟩]
+
+[D3] blankStage8
+def blankStage8 : SymbolField := fun x => if x ∈ blankCore then 2 else if x ∈ blankRing then 2 else 0
+
+[D4] blankStage9
+def blankStage9 : SymbolField := fun x => if x ∈ blankEast then 3 else if x ∈ blankCore then 2 else if x ∈ blankRing then 2 else 0
+
+[S1] lapSymbols_blankStage7
+(lapSymbols blankStage7 = blankStage8 : Prop)
+
+[S2] lapIter_eight_blank
+(lapIter 8 blank = blankStage8 : Prop)
+
+[S3] itinerary_blankStage8_trace
+((List.range 5).map (itinerary blankStage8) = blankEastTrace ++ [axisEdge] : Prop)
+
+[S4] exists_lap_blankStage8
+(∃ lap : Lap blankStage8, lap.length = 4 : Prop)
+
+[S5] visitCount_blankStage8
+(∀ x : Cell, visitCount blankStage8 x = if x ∈ blankEast then 1 else 0 : Prop)
+
+[S6] lapSymbols_blankStage8
+(lapSymbols blankStage8 = blankStage9 : Prop)
+
+[S7] lapIter_nine_blank
+(lapIter 9 blank = blankStage9 : Prop)
+
+[S8] itinerary_blankStage9_trace
+((List.range 5).map (itinerary blankStage9) = blankEastTrace ++ [axisEdge] : Prop)
+
+[S9] exists_lap_blankStage9
+(∃ lap : Lap blankStage9, lap.length = 4 : Prop)
+
+[S10] visitCount_blankStage9
+(∀ x : Cell, visitCount blankStage9 x = if x ∈ blankEast then 1 else 0 : Prop)
+
+[S11] visitedIter_eight_blank
+(∀ x : Cell, visitedIter 8 blank emptyVisited x = true ↔ x ∈ blankCore ∨ x ∈ blankRing : Prop)
+
+[S12] visitedIter_nine_blank
+(∀ x : Cell, visitedIter 9 blank emptyVisited x = true ↔ x ∈ blankCore ∨ x ∈ blankRing : Prop)
+
+[S13] stage9_odd_iff
+(∀ x : Cell, parity (lapIter 9 blank x) = 1 ↔ x ∈ blankEast : Prop)
+
+[S14] gammaCell_stage9_iff
+(∀ x : Cell, GammaCell (lapIter 9 blank) x ↔ x ∈ blankEast : Prop)
+
+[S15] no_odd_cell_off_origin_curve_stage9
+(∀ w : Cell, parity (lapIter 9 blank w) = 1 → GammaCell (lapIter 9 blank) w : Prop)
+
+[S16] stage9_no_allOddCornerFreeResidual
+(∀ p : LatticeHalfEdge, ¬ AllOddCornerFreeResidual (lapIter 9 blank) (visitedIter 9 blank emptyVisited) p : Prop)
+
+[S17] no_blankResidualOccurrence_nine
+(∀ p : LatticeHalfEdge, ¬ BlankResidualOccurrence 9 p : Prop)
+
+[S18] blankResidualOccurrence_lower_bound_eleven
+(∀ (r : Nat) (p : LatticeHalfEdge), BlankResidualOccurrence r p → 11 ≤ r : Prop)
+

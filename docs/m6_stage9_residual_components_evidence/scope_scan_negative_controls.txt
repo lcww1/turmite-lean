@@ -1,0 +1,100 @@
+Negative controls of scope_scan.py (m6-stage9-residual-components), run final run 20:14:09 GMT on scratch TEXT copies (never compiled; none ends in .lean); each must exit 1.
+
+NC1: a copy of the two new modules (scratch scope_nc1/, *.lean.txt) in which the statement of lapIter_nine_blank names a stage index >= 10 instead of 9 (assembled at run time; text only, never compiled). Lines that differ from the placed modules:
+  BlankStage89.lean.txt line 123, placed: theorem lapIter_nine_blank : lapIter 9 blank = blankStage9 :=
+  BlankStage89.lean.txt line 123, copy:   theorem lapIter_nine_blank : lapIter 10 blank = blankStage9 :=
+  Stage9ResidualTarget.lean.txt: identical copy
+scope_scan.py on the NC1 copy: exit 1 (observed); its PROBLEM lines:
+PROBLEM (b1) BlankStage89: ['lapIter 10'] []
+PROBLEM (c) source statements differ from the fixed blocks: ['lapIter_nine_blank']
+SCOPE SCAN FAIL (2)
+
+NC2: a copy of the two new modules (scratch scope_nc2/, *.lean.txt) with the text `lapSymbols` applied to the stage-9 field inserted into the proof line of lapIter_nine_blank (assembled at run time; text only, never compiled). Lines that differ:
+  BlankStage89.lean.txt line 124, placed:   (lapIter_succ' 8 blank).trans ((congrArg lapSymbols lapIter_eight_blank).trans lapSymbols_blankStage8)
+  BlankStage89.lean.txt line 124, copy:     (lapIter_succ' 8 blank).trans ((congrArg lapSymbols lapIter_eight_blank).trans lapSymbols_blankStage8) (lapSymbols blankStage9)
+  Stage9ResidualTarget.lean.txt: identical copy
+scope_scan.py on the NC2 copy: exit 1 (observed); its PROBLEM lines:
+PROBLEM (b2) BlankStage89: lapSymbols in a form or module not allowed: ['ankStage8) (lapSymbols blankStage9) theore']
+SCOPE SCAN FAIL (1)
+
+NC3: a copy of the printed statements with the `¬` removed from the printed stage9_no_allOddCornerFreeResidual by scope_nc3.py:
+removed the single ¬ from the printed stage9_no_allOddCornerFreeResidual:
+  before: TurmiteLean.Parity.stage9_no_allOddCornerFreeResidual : ∀ (p : TurmiteLean.LatticeHalfEdge), ¬TurmiteLean.Parity.AllOddCornerFreeResidual (TurmiteLean.Parity.lapIter 9 TurmiteLean.Parity.blank) (TurmiteLean.Parity.visitedIter 9 TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited) p
+  after:  TurmiteLean.Parity.stage9_no_allOddCornerFreeResidual : ∀ (p : TurmiteLean.LatticeHalfEdge), TurmiteLean.Parity.AllOddCornerFreeResidual (TurmiteLean.Parity.lapIter 9 TurmiteLean.Parity.blank) (TurmiteLean.Parity.visitedIter 9 TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited) p
+scope_scan.py with the placed modules, the NC3 copy and the conformance output: exit 1 (observed); its PROBLEM lines:
+PROBLEM (c) printed: [S16] is the universally quantified negation of the target at stage 9
+PROBLEM (d) printed statement of stage9_no_allOddCornerFreeResidual differs from the conformance type
+SCOPE SCAN FAIL (2)
+
+NC4: a copy of the two new modules (scratch scope_nc4/, *.lean.txt) with a `.2.2` projection (a lookahead conjunct of StageAnchorFree) inserted into the proof of stage9_no_allOddCornerFreeResidual (text only, never compiled). Lines that differ:
+  BlankStage89.lean.txt: identical copy
+  Stage9ResidualTarget.lean.txt line 71, placed:   exact hoff (no_odd_cell_off_origin_curve_stage9 p.cell hodd)
+  Stage9ResidualTarget.lean.txt line 71, copy:     have hla := (h.1 p.cell p.side (.refl _)).2.2.1
+  Stage9ResidualTarget.lean.txt line 72, placed: 
+  Stage9ResidualTarget.lean.txt line 72, copy:     exact hoff (no_odd_cell_off_origin_curve_stage9 p.cell hodd)
+  Stage9ResidualTarget.lean.txt line 73, placed: /-- **No residual occurrence at the ninth return of the blank history.** -/
+  Stage9ResidualTarget.lean.txt line 73, copy:   
+  Stage9ResidualTarget.lean.txt line 74, placed: theorem no_blankResidualOccurrence_nine : ∀ p : LatticeHalfEdge, ¬ BlankResidualOccurrence 9 p := by
+  Stage9ResidualTarget.lean.txt line 74, copy:   /-- **No residual occurrence at the ninth return of the blank history.** -/
+  Stage9ResidualTarget.lean.txt line 75, placed:   intro p h
+  Stage9ResidualTarget.lean.txt line 75, copy:   theorem no_blankResidualOccurrence_nine : ∀ p : LatticeHalfEdge, ¬ BlankResidualOccurrence 9 p := by
+  Stage9ResidualTarget.lean.txt line 76, placed:   obtain ⟨_, hres⟩ := h
+  Stage9ResidualTarget.lean.txt line 76, copy:     intro p h
+  Stage9ResidualTarget.lean.txt line 77, placed:   exact stage9_no_allOddCornerFreeResidual p hres
+  Stage9ResidualTarget.lean.txt line 77, copy:     obtain ⟨_, hres⟩ := h
+  Stage9ResidualTarget.lean.txt line 78, placed: 
+  Stage9ResidualTarget.lean.txt line 78, copy:     exact stage9_no_allOddCornerFreeResidual p hres
+  Stage9ResidualTarget.lean.txt line 79, placed: /-- **A symbolic lower bound**: the reviewed lower bound 9 ≤ r and the exclusion at the return 9 give 11 ≤ r for an
+  Stage9ResidualTarget.lean.txt line 79, copy:   
+  Stage9ResidualTarget.lean.txt line 80, placed: occurrence at the return r (r is odd). Nothing beyond stage 9 is evaluated for it. -/
+  Stage9ResidualTarget.lean.txt line 80, copy:   /-- **A symbolic lower bound**: the reviewed lower bound 9 ≤ r and the exclusion at the return 9 give 11 ≤ r for an
+  Stage9ResidualTarget.lean.txt line 81, placed: theorem blankResidualOccurrence_lower_bound_eleven : ∀ (r : Nat) (p : LatticeHalfEdge), BlankResidualOccurrence r p → 11 ≤ r := by
+  Stage9ResidualTarget.lean.txt line 81, copy:   occurrence at the return r (r is odd). Nothing beyond stage 9 is evaluated for it. -/
+  Stage9ResidualTarget.lean.txt line 82, placed:   intro r p h
+  Stage9ResidualTarget.lean.txt line 82, copy:   theorem blankResidualOccurrence_lower_bound_eleven : ∀ (r : Nat) (p : LatticeHalfEdge), BlankResidualOccurrence r p → 11 ≤ r := by
+  Stage9ResidualTarget.lean.txt line 83, placed:   have h9 : 9 ≤ r := blankResidualOccurrence_lower_bound_nine r p h
+  Stage9ResidualTarget.lean.txt line 83, copy:     intro r p h
+  Stage9ResidualTarget.lean.txt line 84, placed:   rcases Nat.lt_or_ge r 11 with hlt | hge
+  Stage9ResidualTarget.lean.txt line 84, copy:     have h9 : 9 ≤ r := blankResidualOccurrence_lower_bound_nine r p h
+  Stage9ResidualTarget.lean.txt line 85, placed:   · have hodd : r % 2 = 1 := by
+  Stage9ResidualTarget.lean.txt line 85, copy:     rcases Nat.lt_or_ge r 11 with hlt | hge
+  Stage9ResidualTarget.lean.txt line 86, placed:       obtain ⟨h1, _⟩ := h
+  Stage9ResidualTarget.lean.txt line 86, copy:     · have hodd : r % 2 = 1 := by
+  Stage9ResidualTarget.lean.txt line 87, placed:       exact h1
+  Stage9ResidualTarget.lean.txt line 87, copy:         obtain ⟨h1, _⟩ := h
+  Stage9ResidualTarget.lean.txt line 88, placed:     have hr : r = 9 := (by decide : ∀ m : Nat, m < 11 → 9 ≤ m → m % 2 = 1 → m = 9) r hlt h9 hodd
+  Stage9ResidualTarget.lean.txt line 88, copy:         exact h1
+  Stage9ResidualTarget.lean.txt line 89, placed:     subst hr
+  Stage9ResidualTarget.lean.txt line 89, copy:       have hr : r = 9 := (by decide : ∀ m : Nat, m < 11 → 9 ≤ m → m % 2 = 1 → m = 9) r hlt h9 hodd
+  Stage9ResidualTarget.lean.txt line 90, placed:     exact absurd h (no_blankResidualOccurrence_nine p)
+  Stage9ResidualTarget.lean.txt line 90, copy:       subst hr
+  Stage9ResidualTarget.lean.txt line 91, placed:   · exact hge
+  Stage9ResidualTarget.lean.txt line 91, copy:       exact absurd h (no_blankResidualOccurrence_nine p)
+  Stage9ResidualTarget.lean.txt line 92, placed: 
+  Stage9ResidualTarget.lean.txt line 92, copy:     · exact hge
+  Stage9ResidualTarget.lean.txt line 93, placed: end TurmiteLean.Parity
+  Stage9ResidualTarget.lean.txt line 93, copy:   
+  Stage9ResidualTarget.lean.txt line 94, placed: 
+  Stage9ResidualTarget.lean.txt line 94, copy:   end TurmiteLean.Parity
+  Stage9ResidualTarget.lean.txt line length, placed: 94
+  Stage9ResidualTarget.lean.txt line length, copy:   95
+scope_scan.py on the NC4 copy: exit 1 (observed); its PROBLEM lines:
+PROBLEM (b4) a `.2.2` projection occurs in Stage9ResidualTarget.lean.txt (lookahead guard)
+SCOPE SCAN FAIL (1)
+
+NC5: a copy of the two new modules (scratch scope_nc5/, *.lean.txt) in which the proof of blankResidualOccurrence_lower_bound_eleven no longer names no_blankResidualOccurrence_nine (text only, never compiled). Lines that differ:
+  BlankStage89.lean.txt: identical copy
+  Stage9ResidualTarget.lean.txt line 90, placed:     exact absurd h (no_blankResidualOccurrence_nine p)
+  Stage9ResidualTarget.lean.txt line 90, copy:       exact absurd h (no_blankResidualOccurrence_nine_by_other_means p)
+scope_scan.py on the NC5 copy: exit 1 (observed); its PROBLEM lines:
+PROBLEM (e) the proof of [S18] blankResidualOccurrence_lower_bound_eleven lacks ['no_blankResidualOccurrence_nine']
+SCOPE SCAN FAIL (1)
+
+NC6: a copy of the Lean-level negative-control file (scratch scope_nc6_negative_control.lean.txt) in which the stage numeral of the control N4 is replaced by a numeral >= 10 (assembled at run time; text only, never compiled). Lines that differ:
+  line 17, original: example : lapIter 8 blank = blankStage9 := lapIter_nine_blank
+  line 17, copy:     example : lapIter 10 blank = blankStage9 := lapIter_nine_blank
+scope_scan.py with the placed modules and --negative on the NC6 copy: exit 1 (observed); its PROBLEM lines:
+PROBLEM (f) the negative-control file names ['lapIter 10'] [] []
+SCOPE SCAN FAIL (1)
+
+exit statuses NC1, NC2, NC3, NC4, NC5, NC6: [1, 1, 1, 1, 1, 1] (each must be 1): all as required

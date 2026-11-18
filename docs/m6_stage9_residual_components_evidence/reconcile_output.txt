@@ -1,0 +1,50 @@
+inputs verified by sha256: fcd88b2283aa, 3c5f4099ee03, 819f53dc6d95, 355fd3871eed, 56f22f3d27ab
+AGREE  fixed statements file: 4 definitions and 18 statements :: ['D1', 'D2', 'D3', 'D4', 'S1', 'S10', 'S11', 'S12', 'S13', 'S14', 'S15', 'S16', 'S17', 'S18', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8', 'S9']
+AGREE  [D1] blankEast: the same cell list as my ownLoop, in order :: [(0, 0), (1, 0), (1, -1), (0, -1)]
+AGREE  [D2] blankEastTrace: the same half-edge list as my ownTrace8, in order :: [((0, 0), 'south'), ((1, 0), 'west'), ((1, -1), 'north'), ((0, -1), 'east')]
+       [D3] blankStage8 body: fun x => if x ∈ blankCore then 2 else if x ∈ blankRing then 2 else 0
+       my own8 body:  fun x => if x ∈ blankCore ∨ x ∈ blankRing then 2 else 0
+AGREE  [D3] blankStage8 vs my own8: the bodies differ in FORM only if they are not character-equal (reported, not a difference of value): character-equal = False
+AGREE  [D3] vs own8 on the box [-8, 7]^2 (256 cells)
+AGREE  [D3] vs own8 outside it, on [-30, 29]^2 minus the box (3344 cells; both 0 there)
+       [D4] blankStage9 body: fun x => if x ∈ blankEast then 3 else if x ∈ blankCore then 2 else if x ∈ blankRing then 2 else 0
+       my own9 body:  fun x => if x ∈ ownLoop then 3 else if x ∈ blankCore ∨ x ∈ blankRing then 2 else 0
+AGREE  [D4] blankStage9 vs my own9: the bodies differ in FORM only if they are not character-equal (reported, not a difference of value): character-equal = False
+AGREE  [D4] vs own9 on the box [-8, 7]^2 (256 cells)
+AGREE  [D4] vs own9 outside it, on [-30, 29]^2 minus the box (3344 cells; both 0 there)
+AGREE  [D3] is 2 exactly on the 16 block cells, 0 at every other cell of the box
+AGREE  [D4] is 3 on blankEast, 2 on the other 12 block cells, 0 elsewhere (box)
+AGREE  my classification (b): sigma_8 x = (if x in core or x in ring then 2 else 0)
+AGREE  my classification (c): sigma_9 x = (if x in loop8 then 3 else if x in core or x in ring then 2 else 0)
+AGREE  own_eval.out holds 17 outputs (E1-E17) :: 17
+AGREE  [S1] lapSymbols blankStage7 = blankStage8; mine: the counting rule on blankStage7 (L = 4) gives own8 (E3), own8 = [D3] on the boxes
+AGREE  [S2] lapIter 8 blank = blankStage8; mine (b): lapIter_succ' 7 blank gives sigma_8 = lapSymbols blankStage7
+AGREE  [S3] the stage-8 trace, indices 0-4, is blankEastTrace ++ [axisEdge]; mine (E6): the same listing, evaluated
+AGREE       and mine (E6): the stage-8 listing is NOT blankCoreTrace ++ [axisEdge]; the note: NOT the core loop
+AGREE  [S4] lap of blankStage8 of length 4; mine: first return 4 in 1..1000 (E5), closure and first return (E6)
+AGREE  [S5] visit counts of lap 8 (1 on blankEast, 0 elsewhere) = my counts (E7) on the box; the period cells = blankEast
+AGREE  [S6] lapSymbols blankStage8 = blankStage9; mine: the counting rule on own8 (L = 4) gives own9 (E8), own9 = [D4] on the boxes
+AGREE  [S7] lapIter 9 blank = blankStage9; mine (c): lapIter_succ' 8 blank gives sigma_9 = lapSymbols sigma_8
+AGREE  [S8] the stage-9 trace, indices 0-4, is blankEastTrace ++ [axisEdge]; mine (E12): the same listing, evaluated
+AGREE  my classification (e) lists the four entries of blankEastTrace, in order :: 4
+AGREE  [S9] lap of blankStage9 of length 4; mine: first return 4 in 1..1000 (E11), closure and first return (E12)
+AGREE  [S10] frozen stage-9 visit counts (1 on blankEast, 0 elsewhere) = my counts (E13) on the box; 4 cells; period cells
+AGREE  [S11] V8 = core or ring; mine (E9): 16 cells, equal to V7 = the block on the box; (d) the same
+AGREE  [S12] V9 = core or ring; mine (E9): 16 cells, equal to V7 = the block on the box; ownLoop inside the block; (d) the same
+AGREE  [S13] stage-9 odd cells = blankEast; mine (E14): the odd cells of the box are the 4 blankEast cells, symbol 3; (f) lists them in order
+AGREE  [S14] cells of Gamma_9 = blankEast; mine (E13): the 4 cells with a positive count are blankEast; (e) the same
+AGREE  [S15] every stage-9 odd cell is a cell of Gamma_9; mine: (g) the same statement, E14 counts 1, E17 (True, 4, ...)
+AGREE  [S16] no p satisfies the target at stage 9; mine (g): contradiction for EVERY half-edge p, through the reviewed allOddCornerFreeResidual_own_cell
+AGREE  [S17] no BlankResidualOccurrence 9 p; mine (i): forall p, not BlankResidualOccurrence 9 p
+AGREE  [S18] the lower bound 11 <= r; mine (i): an occurrence at a return r has 11 <= r
+AGREE  verdict: mine B, sealed note B
+AGREE  N0: EVERY odd cell of stage 9 lies on Gamma_9 (the simple obstruction); mine (g) YES
+AGREE  N0: the carriers: p's OWN cell odd and off the current origin curve, through allOddCornerFreeResidual_own_cell; mine (i) the same
+AGREE  N0: lap 7 = the reviewed frozen stage-7 traversal, period 4; stage 8 = 2 exactly on the block; mine (b) the same
+AGREE  N0: the stage-8 loop (0,0) S, (1,0) W, (1,-1) N, (0,-1) E, period 4, count 1 on its four cells; mine (c) the same
+AGREE  N0: stage 9 = 3 on blankEast, 2 on the other twelve block cells, 0 elsewhere; the frozen stage-9 itinerary the same loop, count 1 on blankEast; mine (c), (e) the same
+AGREE  N0: V8 = V9 = the block, derived through visitedIter_succ' not from the symbol support; mine (d) the same
+AGREE  N0: the population is EMPTY, no classification, no stage-10 work; mine (h): NONE
+AGREE  N0: not checked - not needed: the first conjunct, the lookahead conjuncts, line, half-plane, corners; mine (i): not used
+AGREE  N0: [S18] 11 <= r is a symbolic lower bound only; mine (i) the same
+SUMMARY: 44 items, 44 agree, 0 differ

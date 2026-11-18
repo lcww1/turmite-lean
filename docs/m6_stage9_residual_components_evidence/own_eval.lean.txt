@@ -1,0 +1,162 @@
+import TurmiteLean.Parity.All
+
+/-!
+Scratch only: the blind classification of the milestone m6-stage9-residual-components (Phase 0), written before any
+sealed material was listed, named or opened. Every `#eval` below evaluates only
+* the reviewed computable frozen itinerary `itinerary σ n` (the Q-orbit of the axis edge in `tiling σ`) and the map Q of
+  the curve graph of `tiling σ`, at the explicit fields `blankStage7` (the reviewed stage-7 field), `own8` and `own9`
+  (my explicit candidates for the stage-8 and stage-9 fields, derived by hand in own_classification.md), always within
+  an explicit bound (first-return searches: indices 1..1000; listings: one period and its closing index, 5 indices;
+  Q-orbits of 4 or 5 entries; field and set comparisons: the box [-8, 7]^2, 256 cells);
+* my scratch stand-in `ownLapByCount` for one lap by the counting rule, applied to `blankStage7` and to `own8` ONLY;
+* the explicit lists `blankCore`, `blankRing` (reviewed lists), `blankCoreTrace` (a reviewed trace of lower stages,
+  used for comparison only), my lists `ownLoop`, `ownTrace8`, `ownSides`, my explicit visited-set formulas `ownV7`,
+  `ownV8`, `ownV9`, and `tiling`, `rotorOf`, `parity`, `cross`, `Tile.mate` on explicit cells and sides.
+The frozen stage-9 traversal is evaluated as frozen geometry only: no symbol update of the stage-9 field and no update of
+a visited set by it is formed (the stand-in is never applied to `own9`; there is no visited-set formula beyond `ownV9`).
+The noncomputable `lapIter`, `visitedIter`, `visitCount`, `lapSymbols`, `lapVisited` and every term of the walker are
+not evaluated and not named in any `#eval`.
+-/
+
+open TurmiteLean TurmiteLean.Parity
+
+/-- My hand-derived cells of one period of the frozen stage-8 itinerary (own_classification.md (c)), in the order of the
+traversal: the loop around the lattice vertex (1/2, -1/2), the south-east corner of the origin cell. -/
+def ownLoop : List Cell := [(0, 0), (1, 0), (1, -1), (0, -1)]
+
+/-- My explicit stage-8 candidate (own_classification.md (b)): 2 on the core and on the ring, 0 at every other cell. -/
+def own8 : SymbolField := fun x => if x ∈ blankCore ∨ x ∈ blankRing then 2 else 0
+
+/-- My explicit stage-9 candidate (own_classification.md (c)): 3 on `ownLoop`, 2 on the other cells of the core and
+the ring, 0 at every other cell. -/
+def own9 : SymbolField := fun x => if x ∈ ownLoop then 3 else if x ∈ blankCore ∨ x ∈ blankRing then 2 else 0
+
+/-- My hand-derived period of the frozen stage-8 itinerary (own_classification.md (c)), indices 0..3. -/
+def ownTrace8 : List LatticeHalfEdge :=
+  [⟨(0, 0), Side.south⟩, ⟨(1, 0), Side.west⟩, ⟨(1, -1), Side.north⟩, ⟨(0, -1), Side.east⟩]
+
+/-- The box [lo, hi]^2 of cells. -/
+def ownBox (lo hi : Int) : List Cell :=
+  ((List.range (hi - lo + 1).toNat).map (fun (i : Nat) => lo + (i : Int))).flatMap
+    (fun x => ((List.range (hi - lo + 1).toNat).map (fun (j : Nat) => lo + (j : Int))).map (fun y => ((x, y) : Cell)))
+
+/-- The four sides, as an explicit list. -/
+def ownSides : List Side := [Side.north, Side.east, Side.south, Side.west]
+
+/-- The first n iterates p, Q p, Q^2 p, ... of the map Q of the curve graph of `tiling σ` (frozen; no symbol update). -/
+def ownOrbit (σ : SymbolField) : Nat → LatticeHalfEdge → List LatticeHalfEdge
+  | 0, _ => []
+  | n + 1, p => p :: ownOrbit σ n ((tiling σ).curveGraph.Q p)
+
+/-- Bounded first-return search: the least index m with n < m ≤ n + fuel and Q^m axisEdge = axisEdge, if any. -/
+def ownFirstReturnAux (σ : SymbolField) : Nat → Nat → LatticeHalfEdge → Option Nat
+  | 0, _, _ => none
+  | fuel + 1, n, p =>
+    let q := (tiling σ).curveGraph.Q p
+    if q = axisEdge then some (n + 1) else ownFirstReturnAux σ fuel (n + 1) q
+
+/-- The least index m in [1, B] with Q^m axisEdge = axisEdge in the tiling of σ (none if there is none in the bound). -/
+def ownFirstReturn (σ : SymbolField) (B : Nat) : Option Nat := ownFirstReturnAux σ B 0 axisEdge
+
+/-- The closure facts of a period L on the reviewed `itinerary`: 0 < L, the closure at L, no return at 0 < m < L. -/
+def ownPeriodFacts (σ : SymbolField) (L : Nat) : Bool × Bool × Bool :=
+  (decide (0 < L), decide (itinerary σ L = axisEdge),
+   ((List.range L).filter (fun m => decide (0 < m))).all (fun m => decide (itinerary σ m ≠ axisEdge)))
+
+/-- The cell list of the first L entries of the reviewed frozen itinerary. -/
+def ownCells (σ : SymbolField) (L : Nat) : List Cell := (List.range L).map (fun k => (itinerary σ k).cell)
+
+/-- The number of occurrences of x in that cell list (for a complete lap, the visit count, by the reviewed
+`visitCount_eq_count_of_first_return`). -/
+def ownCount (σ : SymbolField) (L : Nat) (x : Cell) : Nat := (ownCells σ L).count x
+
+/-- Scratch stand-in for ONE lap by the counting rule; applied to `blankStage7` and to `own8` ONLY. -/
+def ownLapByCount (σ : SymbolField) (L : Nat) : SymbolField := fun x => σ x + increment (ownCount σ L x)
+
+/-- V7, the reviewed `visitedIter_seven_blank`: the core and the ring. -/
+def ownV7 (x : Cell) : Bool := decide (x ∈ blankCore ∨ x ∈ blankRing)
+
+/-- My V8 by the update V8 x = V7 x || (0 < visit count of lap 7); lap 7 = the reviewed frozen traversal of
+`blankStage7`, length 4. -/
+def ownV8 (x : Cell) : Bool := ownV7 x || decide (0 < ownCount blankStage7 4 x)
+
+/-- My V9 by the update V9 x = V8 x || (0 < visit count of lap 8); lap 8 = the frozen traversal of `own8`, length L8. -/
+def ownV9 (L8 : Nat) (x : Cell) : Bool := ownV8 x || decide (0 < ownCount own8 L8 x)
+
+-- E1: bounded first-return search (indices 1..1000) for the reviewed stage-7 field (sanity; reviewed length 4)
+#eval ownFirstReturn blankStage7 1000
+-- E2: on the reviewed itinerary of blankStage7 at L = 4: (0 < 4, closure, no earlier return); indices 0..4 equal to
+--     blankCoreTrace ++ [axisEdge] (sanity; reviewed); the nonzero counts of one period on the box [-8, 7]^2; every
+--     cell of the period lies in the box
+#eval (ownPeriodFacts blankStage7 4,
+  decide ((List.range 5).map (itinerary blankStage7) = blankCoreTrace ++ [axisEdge]),
+  ((ownBox (-8) 7).filter (fun x => decide (0 < ownCount blankStage7 4 x))).map (fun x => (x, ownCount blankStage7 4 x)),
+  (ownCells blankStage7 4).all (fun x => decide (x ∈ ownBox (-8) 7)))
+-- E3: lap 7 by the counting rule (stand-in applied to blankStage7, L = 4) equals own8 on the box; own8's nonzero cells
+--     there with their values; the core and the ring lie in the box
+#eval ((ownBox (-8) 7).all (fun x => decide (ownLapByCount blankStage7 4 x = own8 x)),
+  ((ownBox (-8) 7).filter (fun x => decide (own8 x ≠ 0))).map (fun x => (x, own8 x)),
+  (blankCore ++ blankRing).all (fun x => decide (x ∈ ownBox (-8) 7)))
+-- E4: the rotors of own8 on the box: `right` exactly on the core and the ring; the number of cells with rotor `right`
+#eval ((ownBox (-8) 7).all (fun c => decide (rotorOf (own8 c) = Rotor.right) == decide (c ∈ blankCore ∨ c ∈ blankRing)),
+  ((ownBox (-8) 7).filter (fun c => decide (rotorOf (own8 c) = Rotor.right))).length)
+-- E5: bounded first-return search (indices 1..1000) for own8 (the frozen stage-8 tiling)
+#eval ownFirstReturn own8 1000
+-- E6: on the reviewed itinerary of own8 at L = 4: (0 < 4, closure, no earlier return); indices 0..4; equal to
+--     ownTrace8 ++ [axisEdge]; compared with blankCoreTrace ++ [axisEdge] (a reviewed lower-stage trace, comparison only)
+#eval (ownPeriodFacts own8 4, (List.range 5).map (itinerary own8),
+  decide ((List.range 5).map (itinerary own8) = ownTrace8 ++ [axisEdge]),
+  decide ((List.range 5).map (itinerary own8) = blankCoreTrace ++ [axisEdge]))
+-- E7: the visit counts of the frozen stage-8 traversal (L = 4): the nonzero counts on the box; the period's cell list;
+--     every cell of the period lies in the box; the period's cell list equals ownLoop
+#eval (((ownBox (-8) 7).filter (fun x => decide (0 < ownCount own8 4 x))).map (fun x => (x, ownCount own8 4 x)),
+  ownCells own8 4, (ownCells own8 4).all (fun x => decide (x ∈ ownBox (-8) 7)), decide (ownCells own8 4 = ownLoop))
+-- E8: lap 8 by the counting rule (stand-in applied to own8, L = 4) equals own9 on the box; own9's nonzero cells there
+#eval ((ownBox (-8) 7).all (fun x => decide (ownLapByCount own8 4 x = own9 x)),
+  ((ownBox (-8) 7).filter (fun x => decide (own9 x ≠ 0))).map (fun x => (x, own9 x)))
+-- E9: my V8 and V9 (L8 = 4) on the box: their numbers of cells, equality with V7 (core and ring) on the box, the cells
+--     of V9; every ownLoop cell is a core or ring cell
+#eval (((ownBox (-8) 7).filter ownV8).length, ((ownBox (-8) 7).filter (ownV9 4)).length,
+  (ownBox (-8) 7).all (fun x => ownV8 x == ownV7 x), (ownBox (-8) 7).all (fun x => ownV9 4 x == ownV7 x),
+  (ownBox (-8) 7).filter (ownV9 4), ownLoop.all (fun x => decide (x ∈ blankCore ∨ x ∈ blankRing)))
+-- E10: the tiling and the rotors of own9 equal those of own8 on the box (an evaluated comparison)
+#eval ((ownBox (-8) 7).all (fun c => decide (tiling own9 c = tiling own8 c)),
+  (ownBox (-8) 7).all (fun c => decide (rotorOf (own9 c) = rotorOf (own8 c))))
+-- E11: bounded first-return search (indices 1..1000) for own9 (the frozen stage-9 tiling)
+#eval ownFirstReturn own9 1000
+-- E12: on the reviewed itinerary of own9 at L = 4: (0 < 4, closure, no earlier return); indices 0..4; equal to
+--      ownTrace8 ++ [axisEdge] (my stage-8 period, comparison)
+#eval (ownPeriodFacts own9 4, (List.range 5).map (itinerary own9),
+  decide ((List.range 5).map (itinerary own9) = ownTrace8 ++ [axisEdge]))
+-- E13: the visit counts of the frozen stage-9 traversal (L = 4): the nonzero counts on the box, their number, the
+--      period's cell list; every cell of the period lies in the box
+#eval (((ownBox (-8) 7).filter (fun x => decide (0 < ownCount own9 4 x))).map (fun x => (x, ownCount own9 4 x)),
+  ((ownBox (-8) 7).filter (fun x => decide (0 < ownCount own9 4 x))).length, ownCells own9 4,
+  (ownCells own9 4).all (fun x => decide (x ∈ ownBox (-8) 7)))
+-- E14: the odd cells of own9 on the box, each with its symbol and its count in the frozen stage-9 traversal
+#eval ((ownBox (-8) 7).filter (fun x => decide (parity (own9 x) = 1))).map (fun x => (x, own9 x, ownCount own9 4 x))
+-- E15: the other orbit of the origin component in the frozen stage-9 tiling (of cross axisEdge, the exit half-edges):
+--      Q^4 closes it (its last of 5 iterates; occurrences among the 5); its 4 entries; its distinct cells; all with a
+--      positive count; no half-edge of it occurs in the entry period
+#eval (decide ((ownOrbit own9 5 (cross axisEdge)).getLast? = some (cross axisEdge)),
+  (ownOrbit own9 5 (cross axisEdge)).count (cross axisEdge),
+  ownOrbit own9 4 (cross axisEdge),
+  ((ownOrbit own9 4 (cross axisEdge)).map HalfEdge.cell).eraseDups,
+  ((ownOrbit own9 4 (cross axisEdge)).map HalfEdge.cell).all (fun x => decide (0 < ownCount own9 4 x)),
+  (ownOrbit own9 4 (cross axisEdge)).all (fun p => !((List.range 4).map (itinerary own9)).contains p))
+-- E16: for each cell of ownLoop: its stage-9 tile; the entry half-edges of the frozen stage-9 period at that cell with
+--      the tile mate of the entry side (the arc on the origin curve); the two remaining sides (the cell's other arc)
+#eval ownLoop.map (fun c =>
+  (c, tiling own9 c,
+   (((List.range 4).map (itinerary own9)).filter (fun p => decide (p.cell = c))).map
+     (fun p => (p.side, (tiling own9 c).mate p.side)),
+   ownSides.filter (fun t => (((List.range 4).map (itinerary own9)).filter (fun p => decide (p.cell = c))).all
+     (fun p => decide (t ≠ p.side ∧ t ≠ (tiling own9 c).mate p.side)))))
+-- E17: on the box: every odd cell of own9 has a positive count in the frozen stage-9 traversal; the number of odd cells;
+--      every odd cell of the box is an ownLoop cell; every ownLoop cell is odd; every cell of the stage-9 period is an
+--      ownLoop cell
+#eval (((ownBox (-8) 7).filter (fun x => decide (parity (own9 x) = 1))).all (fun x => decide (0 < ownCount own9 4 x)),
+  ((ownBox (-8) 7).filter (fun x => decide (parity (own9 x) = 1))).length,
+  ((ownBox (-8) 7).filter (fun x => decide (parity (own9 x) = 1))).all (fun x => decide (x ∈ ownLoop)),
+  ownLoop.all (fun x => decide (parity (own9 x) = 1)),
+  (ownCells own9 4).all (fun x => decide (x ∈ ownLoop)))
