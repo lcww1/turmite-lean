@@ -1,0 +1,93 @@
+Negative controls of scope_scan.py (m6-stage7-residual-components), run Wed Nov 18 14:02:03 UTC 2026 on scratch copies; each must exit 1.
+
+NC1: a copy of the two new modules (scratch scope_nc1/) in which the statement of lapIter_seven_blank names a stage index >= 8 instead of 7 (assembled at run time; text only, never compiled). Lines that differ from the placed modules:
+  BlankStage67.lean line 103, placed: theorem lapIter_seven_blank : lapIter 7 blank = blankStage7 :=
+  BlankStage67.lean line 103, copy:   theorem lapIter_seven_blank : lapIter 8 blank = blankStage7 :=
+  Stage7ResidualTarget.lean: identical copy
+scope_scan.py on the NC1 copy: exit 1 (observed); its PROBLEM lines:
+PROBLEM (b1) BlankStage67: ['lapIter 8'] []
+PROBLEM (c) source statements differ from the fixed blocks: ['lapIter_seven_blank']
+SCOPE SCAN FAIL (2)
+
+NC2: a copy of the two new modules (scratch scope_nc2/) with the text `lapSymbols` applied to the stage-7 field inserted into the proof line of lapIter_seven_blank (assembled at run time; text only, never compiled). Lines that differ:
+  BlankStage67.lean line 104, placed:   (lapIter_succ' 6 blank).trans ((congrArg lapSymbols lapIter_six_blank).trans lapSymbols_blankStage6)
+  BlankStage67.lean line 104, copy:     (lapIter_succ' 6 blank).trans ((congrArg lapSymbols lapIter_six_blank).trans lapSymbols_blankStage6) (lapSymbols blankStage7)
+  Stage7ResidualTarget.lean: identical copy
+scope_scan.py on the NC2 copy: exit 1 (observed); its PROBLEM lines:
+PROBLEM (b2) BlankStage67: lapSymbols in a form or module not allowed: ['ankStage6) (lapSymbols blankStage7) theore']
+SCOPE SCAN FAIL (1)
+
+NC3: a copy of the printed statements with the `¬` removed from the printed stage7_no_allOddCornerFreeResidual by scope_nc3.py:
+removed the single ¬ from the printed stage7_no_allOddCornerFreeResidual:
+  before: TurmiteLean.Parity.stage7_no_allOddCornerFreeResidual : ∀ (p : TurmiteLean.LatticeHalfEdge), ¬TurmiteLean.Parity.AllOddCornerFreeResidual (TurmiteLean.Parity.lapIter 7 TurmiteLean.Parity.blank) (TurmiteLean.Parity.visitedIter 7 TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited) p
+  after:  TurmiteLean.Parity.stage7_no_allOddCornerFreeResidual : ∀ (p : TurmiteLean.LatticeHalfEdge), TurmiteLean.Parity.AllOddCornerFreeResidual (TurmiteLean.Parity.lapIter 7 TurmiteLean.Parity.blank) (TurmiteLean.Parity.visitedIter 7 TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited) p
+scope_scan.py with the placed modules, the NC3 copy and the conformance output: exit 1 (observed); its PROBLEM lines:
+PROBLEM (c) printed: [S16] is the universally quantified negation of the target at stage 7
+PROBLEM (d) printed statement of stage7_no_allOddCornerFreeResidual differs from the conformance type
+SCOPE SCAN FAIL (2)
+
+NC4: a copy of the two new modules (scratch scope_nc4/) with a `.2.2` projection (a lookahead conjunct of StageAnchorFree) inserted into the proof of stage7_no_allOddCornerFreeResidual (text only, never compiled). Lines that differ:
+  BlankStage67.lean: identical copy
+  Stage7ResidualTarget.lean line 66, placed:   exact hoff (no_odd_cell_off_origin_curve_stage7 p.cell hodd)
+  Stage7ResidualTarget.lean line 66, copy:     have hla := (h.1 p.cell p.side (.refl _)).2.2.1
+  Stage7ResidualTarget.lean line 67, placed: 
+  Stage7ResidualTarget.lean line 67, copy:     exact hoff (no_odd_cell_off_origin_curve_stage7 p.cell hodd)
+  Stage7ResidualTarget.lean line 68, placed: /-- **No residual occurrence at the seventh return of the blank history.** -/
+  Stage7ResidualTarget.lean line 68, copy:   
+  Stage7ResidualTarget.lean line 69, placed: theorem no_blankResidualOccurrence_seven : ∀ p : LatticeHalfEdge, ¬ BlankResidualOccurrence 7 p := by
+  Stage7ResidualTarget.lean line 69, copy:   /-- **No residual occurrence at the seventh return of the blank history.** -/
+  Stage7ResidualTarget.lean line 70, placed:   intro p h
+  Stage7ResidualTarget.lean line 70, copy:   theorem no_blankResidualOccurrence_seven : ∀ p : LatticeHalfEdge, ¬ BlankResidualOccurrence 7 p := by
+  Stage7ResidualTarget.lean line 71, placed:   obtain ⟨_, hres⟩ := h
+  Stage7ResidualTarget.lean line 71, copy:     intro p h
+  Stage7ResidualTarget.lean line 72, placed:   exact stage7_no_allOddCornerFreeResidual p hres
+  Stage7ResidualTarget.lean line 72, copy:     obtain ⟨_, hres⟩ := h
+  Stage7ResidualTarget.lean line 73, placed: 
+  Stage7ResidualTarget.lean line 73, copy:     exact stage7_no_allOddCornerFreeResidual p hres
+  Stage7ResidualTarget.lean line 74, placed: /-- **A symbolic lower bound**: the reviewed lower bound 7 ≤ r and the exclusion at the return 7 give 9 ≤ r for an
+  Stage7ResidualTarget.lean line 74, copy:   
+  Stage7ResidualTarget.lean line 75, placed: occurrence at the return r (r is odd). Nothing beyond stage 7 is evaluated for it. -/
+  Stage7ResidualTarget.lean line 75, copy:   /-- **A symbolic lower bound**: the reviewed lower bound 7 ≤ r and the exclusion at the return 7 give 9 ≤ r for an
+  Stage7ResidualTarget.lean line 76, placed: theorem blankResidualOccurrence_lower_bound_nine : ∀ (r : Nat) (p : LatticeHalfEdge), BlankResidualOccurrence r p → 9 ≤ r := by
+  Stage7ResidualTarget.lean line 76, copy:   occurrence at the return r (r is odd). Nothing beyond stage 7 is evaluated for it. -/
+  Stage7ResidualTarget.lean line 77, placed:   intro r p h
+  Stage7ResidualTarget.lean line 77, copy:   theorem blankResidualOccurrence_lower_bound_nine : ∀ (r : Nat) (p : LatticeHalfEdge), BlankResidualOccurrence r p → 9 ≤ r := by
+  Stage7ResidualTarget.lean line 78, placed:   have h7 : 7 ≤ r := blankResidualOccurrence_lower_bound r p h
+  Stage7ResidualTarget.lean line 78, copy:     intro r p h
+  Stage7ResidualTarget.lean line 79, placed:   rcases Nat.lt_or_ge r 9 with hlt | hge
+  Stage7ResidualTarget.lean line 79, copy:     have h7 : 7 ≤ r := blankResidualOccurrence_lower_bound r p h
+  Stage7ResidualTarget.lean line 80, placed:   · have hodd : r % 2 = 1 := by
+  Stage7ResidualTarget.lean line 80, copy:     rcases Nat.lt_or_ge r 9 with hlt | hge
+  Stage7ResidualTarget.lean line 81, placed:       obtain ⟨h1, _⟩ := h
+  Stage7ResidualTarget.lean line 81, copy:     · have hodd : r % 2 = 1 := by
+  Stage7ResidualTarget.lean line 82, placed:       exact h1
+  Stage7ResidualTarget.lean line 82, copy:         obtain ⟨h1, _⟩ := h
+  Stage7ResidualTarget.lean line 83, placed:     have hr : r = 7 := (by decide : ∀ m : Nat, m < 9 → 7 ≤ m → m % 2 = 1 → m = 7) r hlt h7 hodd
+  Stage7ResidualTarget.lean line 83, copy:         exact h1
+  Stage7ResidualTarget.lean line 84, placed:     subst hr
+  Stage7ResidualTarget.lean line 84, copy:       have hr : r = 7 := (by decide : ∀ m : Nat, m < 9 → 7 ≤ m → m % 2 = 1 → m = 7) r hlt h7 hodd
+  Stage7ResidualTarget.lean line 85, placed:     exact absurd h (no_blankResidualOccurrence_seven p)
+  Stage7ResidualTarget.lean line 85, copy:       subst hr
+  Stage7ResidualTarget.lean line 86, placed:   · exact hge
+  Stage7ResidualTarget.lean line 86, copy:       exact absurd h (no_blankResidualOccurrence_seven p)
+  Stage7ResidualTarget.lean line 87, placed: 
+  Stage7ResidualTarget.lean line 87, copy:     · exact hge
+  Stage7ResidualTarget.lean line 88, placed: end TurmiteLean.Parity
+  Stage7ResidualTarget.lean line 88, copy:   
+  Stage7ResidualTarget.lean line 89, placed: 
+  Stage7ResidualTarget.lean line 89, copy:   end TurmiteLean.Parity
+  Stage7ResidualTarget.lean line length, placed: 89
+  Stage7ResidualTarget.lean line length, copy:   90
+scope_scan.py on the NC4 copy: exit 1 (observed); its PROBLEM lines:
+PROBLEM (b4) a `.2.2` projection occurs in Stage7ResidualTarget.lean (lookahead guard)
+SCOPE SCAN FAIL (1)
+
+NC5: a copy of the two new modules (scratch scope_nc5/) in which the proof of blankResidualOccurrence_lower_bound_nine no longer names no_blankResidualOccurrence_seven (text only, never compiled). Lines that differ:
+  BlankStage67.lean: identical copy
+  Stage7ResidualTarget.lean line 85, placed:     exact absurd h (no_blankResidualOccurrence_seven p)
+  Stage7ResidualTarget.lean line 85, copy:       exact absurd h (no_blankResidualOccurrence_seven_by_other_means p)
+scope_scan.py on the NC5 copy: exit 1 (observed); its PROBLEM lines:
+PROBLEM (e) the proof of [S18] blankResidualOccurrence_lower_bound_nine lacks ['no_blankResidualOccurrence_seven']
+SCOPE SCAN FAIL (1)
+
+exit statuses NC1, NC2, NC3, NC4, NC5: [1, 1, 1, 1, 1] (each must be 1): all as required

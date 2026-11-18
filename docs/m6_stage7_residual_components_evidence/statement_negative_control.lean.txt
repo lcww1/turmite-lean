@@ -1,0 +1,58 @@
+import TurmiteLean.Parity.All
+
+-- negative control N1 [S16] with the `¬ ` deleted; must NOT be stage7_no_allOddCornerFreeResidual
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ p : LatticeHalfEdge, AllOddCornerFreeResidual (lapIter 7 blank) (visitedIter 7 blank emptyVisited) p := stage7_no_allOddCornerFreeResidual
+
+-- negative control N2 [S17] with `7` replaced by `5`; must NOT be no_blankResidualOccurrence_seven
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ p : LatticeHalfEdge, ¬ BlankResidualOccurrence 5 p := no_blankResidualOccurrence_seven
+
+-- negative control N3 [S2] with `blankStage6` replaced by `blankStage5`; must NOT be lapIter_six_blank
+open TurmiteLean TurmiteLean.Parity Classical in
+example : lapIter 6 blank = blankStage5 := lapIter_six_blank
+
+-- negative control N4 [S7] with `lapIter 7 blank` replaced by `lapIter 6 blank`; must NOT be lapIter_seven_blank
+open TurmiteLean TurmiteLean.Parity Classical in
+example : lapIter 6 blank = blankStage7 := lapIter_seven_blank
+
+-- negative control N5 [S12] with ` ∨ x ∈ blankRing` deleted; must NOT be visitedIter_seven_blank
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ x : Cell, visitedIter 7 blank emptyVisited x = true ↔ x ∈ blankCore := visitedIter_seven_blank
+
+-- negative control N6 [S13] with `blankCore` replaced by `blankRing`; must NOT be stage7_odd_iff
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ x : Cell, parity (lapIter 7 blank x) = 1 ↔ x ∈ blankRing := stage7_odd_iff
+
+-- negative control N7 [S14] with `blankCore` replaced by `blankRing`; must NOT be gammaCell_stage7_iff
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ x : Cell, GammaCell (lapIter 7 blank) x ↔ x ∈ blankRing := gammaCell_stage7_iff
+
+-- negative control N8 [S10] with `then 1 else 0` replaced by `then 2 else 0`; must NOT be visitCount_blankStage7
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ x : Cell, visitCount blankStage7 x = if x ∈ blankCore then 2 else 0 := visitCount_blankStage7
+
+-- negative control N9 [S9] with `4` replaced by `20`; must NOT be exists_lap_blankStage7
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∃ lap : Lap blankStage7, lap.length = 20 := exists_lap_blankStage7
+
+-- negative control N10 [S18] with `9 ≤ r` replaced by `11 ≤ r`; must NOT be blankResidualOccurrence_lower_bound_nine
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ (r : Nat) (p : LatticeHalfEdge), BlankResidualOccurrence r p → 11 ≤ r := blankResidualOccurrence_lower_bound_nine
+
+-- negative control N11 [S1] with `= blankStage6` replaced by `= blankStage7`; must NOT be lapSymbols_blankStage5
+open TurmiteLean TurmiteLean.Parity Classical in
+example : lapSymbols blankStage5 = blankStage7 := lapSymbols_blankStage5
+
+-- negative control N12 [S8] with `blankCoreTrace` replaced by `blankStage2Trace`; must NOT be itinerary_blankStage7_trace
+open TurmiteLean TurmiteLean.Parity Classical in
+example : (List.range 5).map (itinerary blankStage7) = blankStage2Trace ++ [axisEdge] := itinerary_blankStage7_trace
+
+-- negative control N13 [S6] with `= blankStage7` replaced by `= blankStage6`; must NOT be lapSymbols_blankStage6
+open TurmiteLean TurmiteLean.Parity Classical in
+example : lapSymbols blankStage6 = blankStage6 := lapSymbols_blankStage6
+
+-- negative control N14 [S15] with the two sides of the implication exchanged; must NOT be no_odd_cell_off_origin_curve_stage7
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ w : Cell, GammaCell (lapIter 7 blank) w → parity (lapIter 7 blank w) = 1 := no_odd_cell_off_origin_curve_stage7
+
