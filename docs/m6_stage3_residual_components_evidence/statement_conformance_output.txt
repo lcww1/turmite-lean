@@ -1,0 +1,109 @@
+∀ (p q : LatticeHalfEdge), allLeft.CurveConnected p q ↔ q ∈ allLeftOrbits p : Prop
+tiling (lapIter 3 blank) = allLeft : Prop
+∀ (p q : LatticeHalfEdge), (tiling (lapIter 3 blank)).CurveConnected p q ↔ q ∈ allLeftOrbits p : Prop
+∀ (x : Cell), visitedIter 3 blank emptyVisited x = true ↔ x ∈ blankCore ∨ x ∈ blankRing : Prop
+∀ (x : Cell), parity (lapIter 3 blank x) = 1 ↔ x ∈ blankRing : Prop
+∀ (x : Cell), IsCornerCell (visitedIter 3 blank emptyVisited) x ↔ x ∈ stage3Corners : Prop
+∀ (c : Cell), c ∈ stage3Anchors → allLeftOrbits { cell := c, side := Side.south } = loopHalfEdges c : Prop
+∀ (c : Cell),
+  c ∈ stage3Anchors →
+    ∀ (q : LatticeHalfEdge),
+      (tiling (lapIter 3 blank)).CurveConnected { cell := c, side := Side.south } q ↔ q ∈ loopHalfEdges c : Prop
+∀ (c : Cell),
+  c ∈ stage3Anchors →
+    ∀ (w : Cell),
+      (∃ s, (tiling (lapIter 3 blank)).CurveConnected { cell := c, side := Side.south } { cell := w, side := s }) ↔
+        w ∈ loopCells c : Prop
+∀ (w : Cell),
+  w ∈ blankRing →
+    ∀ (s : Side),
+      ∃ c,
+        c ∈ stage3Anchors ∧
+          (tiling (lapIter 3 blank)).CurveConnected { cell := c, side := Side.south } { cell := w, side := s } : Prop
+∀ (c : Cell),
+  c ∈ stage3Anchors →
+    ∀ (d : Cell),
+      d ∈ stage3Anchors →
+        (tiling (lapIter 3 blank)).CurveConnected { cell := c, side := Side.south } { cell := d, side := Side.south } →
+          c = d : Prop
+∀ (c : Cell), c ∈ stage3Anchors → ∃ w, w ∈ blankRing ∧ w ∈ loopCells c : Prop
+∀ (c : Cell), c ∈ stage3Anchors → ¬OnGamma (lapIter 3 blank) { cell := c, side := Side.south } : Prop
+stage3Anchors.length = 12 : Prop
+∀ (c : Cell), c ∈ stage3Anchors → mirrorAnchor c ∈ stage3Anchors : Prop
+∀ (c : Cell),
+  c ∈ stage3Anchors →
+    ∀ (q : LatticeHalfEdge),
+      (tiling (lapIter 3 blank)).CurveConnected { cell := c, side := Side.south } q ↔
+        (tiling (lapIter 3 blank)).CurveConnected { cell := mirrorAnchor c, side := Side.south }
+          (reflectHalfEdge q) : Prop
+∀ (c : Cell),
+  c ∈ stage3Anchors →
+    (mirrorAnchor c = c ↔ MeetsLine (tiling (lapIter 3 blank)) { cell := c, side := Side.south }) : Prop
+∀ (c : Cell),
+  c ∈ stage3Anchors → (MeetsLine (tiling (lapIter 3 blank)) { cell := c, side := Side.south } ↔ c.snd = 0) : Prop
+∀ (c : Cell),
+  c ∈ stage3Anchors →
+    ((∀ (q : LatticeHalfEdge),
+        (tiling (lapIter 3 blank)).CurveConnected { cell := c, side := Side.south } q → AboveLine q) ↔
+      1 ≤ c.snd) : Prop
+List.map Prod.fst stage3EvenCells = stage3Anchors : Prop
+∀ (pr : Cell × Cell), pr ∈ stage3EvenCells → pr.snd ∈ loopCells pr.fst ∧ parity (lapIter 3 blank pr.snd) = 0 : Prop
+∀ (c : Cell), c ∈ stage3InnerAnchors → ∀ (w : Cell), w ∈ loopCells c → visitedIter 3 blank emptyVisited w = true : Prop
+∀ (pr : Cell × Cell),
+  pr ∈ stage3EvenCells → pr.fst ∈ stage3OuterAnchors → visitedIter 3 blank emptyVisited pr.snd = false : Prop
+∀ (pr : Cell × Cell), pr ∈ stage3EvenCells → pr.fst ∈ stage3InnerAnchors → GammaCell (lapIter 3 blank) pr.snd : Prop
+∀ (c : Cell), c ∈ stage3OuterAnchors → ∀ (w : Cell), w ∈ loopCells c → ¬GammaCell (lapIter 3 blank) w : Prop
+∀ (t : Cell × Cell × Side × Side),
+  t ∈ stage3CornerCells →
+    t.snd.fst ∈ loopCells t.fst ∧
+      visitedIter 3 blank emptyVisited t.snd.fst = true ∧
+        t.snd.snd.fst ≠ t.snd.snd.snd ∧
+          t.snd.snd.fst ≠ t.snd.snd.snd.opposite ∧
+            visitedIter 3 blank emptyVisited (neighbour t.snd.fst t.snd.snd.fst) = false ∧
+              visitedIter 3 blank emptyVisited (neighbour t.snd.fst t.snd.snd.snd) = false : Prop
+∀ (t : Cell × Cell × Side × Side),
+  t ∈ stage3CornerCells → IsCornerCell (visitedIter 3 blank emptyVisited) t.snd.fst : Prop
+∀ (c : Cell), c ∈ stage3Anchors → c ∈ List.map (fun t => t.fst) stage3CornerCells ∨ c ∈ stage3CornerFreeAnchors : Prop
+∀ (c : Cell),
+  c ∈ stage3CornerFreeAnchors →
+    ∀ (w : Cell), w ∈ loopCells c → ¬IsCornerCell (visitedIter 3 blank emptyVisited) w : Prop
+∀ (p : LatticeHalfEdge),
+  parity (lapIter 3 blank p.cell) = 1 →
+    ¬GammaCell (lapIter 3 blank) p.cell →
+      ∃ c, c ∈ stage3Anchors ∧ (tiling (lapIter 3 blank)).CurveConnected { cell := c, side := Side.south } p : Prop
+∀ (p : LatticeHalfEdge),
+  AllOddCornerFreeResidual (lapIter 3 blank) (visitedIter 3 blank emptyVisited) p →
+    ∃ c, c ∈ stage3Anchors ∧ (tiling (lapIter 3 blank)).CurveConnected { cell := c, side := Side.south } p : Prop
+∀ (p : LatticeHalfEdge),
+  ∃ w s, (tiling (lapIter 3 blank)).CurveConnected p { cell := w, side := s } ∧ parity (lapIter 3 blank w) = 0 : Prop
+∀ (p : LatticeHalfEdge),
+  ¬∀ (w : Cell) (s : Side),
+      (tiling (lapIter 3 blank)).CurveConnected p { cell := w, side := s } → parity (lapIter 3 blank w) = 1 : Prop
+∀ (c : Cell),
+  c ∈ stage3Anchors →
+    ¬StageAnchorFree (lapIter 3 blank) (visitedIter 3 blank emptyVisited) { cell := c, side := Side.south } : Prop
+∀ (p : LatticeHalfEdge), ¬AllOddCornerFreeResidual (lapIter 3 blank) (visitedIter 3 blank emptyVisited) p : Prop
+∀ (p : LatticeHalfEdge),
+  ¬(StageAnchorFree (lapIter 3 blank) (visitedIter 3 blank emptyVisited) p ∧
+      ¬MeetsLine (tiling (lapIter 3 blank)) p ∧
+        (∀ (q : LatticeHalfEdge), (tiling (lapIter 3 blank)).CurveConnected p q → AboveLine q) ∧
+          (∀ (w : Cell) (s : Side),
+              (tiling (lapIter 3 blank)).CurveConnected p { cell := w, side := s } → parity (lapIter 3 blank w) = 1) ∧
+            ∀ (w : Cell) (s : Side),
+              (tiling (lapIter 3 blank)).CurveConnected p { cell := w, side := s } →
+                ¬IsCornerCell (visitedIter 3 blank emptyVisited) w) : Prop
+∀ (p : LatticeHalfEdge), ¬BlankResidualOccurrence 3 p : Prop
+∀ (p : LatticeHalfEdge), ¬BlankResidualOccurrence 1 p : Prop
+LatticeHalfEdge → List LatticeHalfEdge : Type
+Cell → List LatticeHalfEdge : Type
+Cell → List Cell : Type
+List Cell : Type
+List Cell : Type
+List Cell : Type
+Cell → Cell : Type
+List Cell : Type
+List (Cell × Cell) : Type
+List (Cell × Cell × Side × Side) : Type
+List Cell : Type
+SymbolField → (Cell → Bool) → LatticeHalfEdge → Prop : Type
+Nat → LatticeHalfEdge → Prop : Type

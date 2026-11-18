@@ -1,0 +1,58 @@
+import TurmiteLean.Parity.All
+
+-- negative control N1 [S35] with the `¬ ` deleted; must NOT be stage3_no_allOddCornerFreeResidual
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ p : LatticeHalfEdge, AllOddCornerFreeResidual (lapIter 3 blank) (visitedIter 3 blank emptyVisited) p := stage3_no_allOddCornerFreeResidual
+
+-- negative control N2 [S37] with `3` replaced by `1` (an index shift); must NOT be no_blankResidualOccurrence_three
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ p : LatticeHalfEdge, ¬ BlankResidualOccurrence 1 p := no_blankResidualOccurrence_three
+
+-- negative control N3 [S2] with `lapIter 3 blank` replaced by `lapIter 2 blank`; must NOT be tiling_stage3_eq_allLeft
+open TurmiteLean TurmiteLean.Parity Classical in
+example : tiling (lapIter 2 blank) = allLeft := tiling_stage3_eq_allLeft
+
+-- negative control N4 [S4] with ` ∨ x ∈ blankRing` deleted (the visited set of stage 2); must NOT be visitedIter_three_blank
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ x : Cell, visitedIter 3 blank emptyVisited x = true ↔ x ∈ blankCore := visitedIter_three_blank
+
+-- negative control N5 [S5] with `blankRing` replaced by `blankCore`; must NOT be stage3_odd_iff
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ x : Cell, parity (lapIter 3 blank x) = 1 ↔ x ∈ blankCore := stage3_odd_iff
+
+-- negative control N6 [S6] with `stage3Corners` replaced by `blankRing`; must NOT be stage3_corner_iff
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ x : Cell, IsCornerCell (visitedIter 3 blank emptyVisited) x ↔ x ∈ blankRing := stage3_corner_iff
+
+-- negative control N7 [S14] with `12` replaced by `8`; must NOT be stage3Anchors_length
+open TurmiteLean TurmiteLean.Parity Classical in
+example : stage3Anchors.length = 8 := stage3Anchors_length
+
+-- negative control N8 [S21] with `= 0` replaced by `= 1`; must NOT be stage3_component_even_cell
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ pr : Cell × Cell, pr ∈ stage3EvenCells → pr.2 ∈ loopCells pr.1 ∧ parity (lapIter 3 blank pr.2) = 1 := stage3_component_even_cell
+
+-- negative control N9 [S18] with `c.2 = 0` replaced by `c.1 = 0`; must NOT be stage3_meetsLine_iff
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ c : Cell, c ∈ stage3Anchors → (MeetsLine (tiling (lapIter 3 blank)) ⟨c, Side.south⟩ ↔ c.1 = 0) := stage3_meetsLine_iff
+
+-- negative control N10 [S19] with `1 ≤ c.2` replaced by `0 ≤ c.2`; must NOT be stage3_aboveLine_iff
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ c : Cell, c ∈ stage3Anchors → ((∀ q : LatticeHalfEdge, (tiling (lapIter 3 blank)).CurveConnected ⟨c, Side.south⟩ q → AboveLine q) ↔ 0 ≤ c.2) := stage3_aboveLine_iff
+
+-- negative control N11 [S25] with `stage3OuterAnchors` replaced by `stage3InnerAnchors`; must NOT be stage3_outer_off_gamma
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ c : Cell, c ∈ stage3InnerAnchors → ∀ w : Cell, w ∈ loopCells c → ¬ GammaCell (lapIter 3 blank) w := stage3_outer_off_gamma
+
+-- negative control N12 [S32] with `= 0` replaced by `= 1`; must NOT be stage3_every_component_has_even_cell
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ p : LatticeHalfEdge, ∃ (w : Cell) (s : Side), (tiling (lapIter 3 blank)).CurveConnected p ⟨w, s⟩ ∧ parity (lapIter 3 blank w) = 1 := stage3_every_component_has_even_cell
+
+-- negative control N13 [S10] with `blankRing` replaced by `blankCore`; must NOT be stage3_ring_sides_covered
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ w : Cell, w ∈ blankCore → ∀ s : Side, ∃ c : Cell, c ∈ stage3Anchors ∧ (tiling (lapIter 3 blank)).CurveConnected ⟨c, Side.south⟩ ⟨w, s⟩ := stage3_ring_sides_covered
+
+-- negative control N14 [S16] with `⟨mirrorAnchor c, Side.south⟩` replaced by `⟨c, Side.south⟩`; must NOT be stage3_mirror_component
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ c : Cell, c ∈ stage3Anchors → ∀ q : LatticeHalfEdge, (tiling (lapIter 3 blank)).CurveConnected ⟨c, Side.south⟩ q ↔ (tiling (lapIter 3 blank)).CurveConnected ⟨c, Side.south⟩ (reflectHalfEdge q) := stage3_mirror_component
+

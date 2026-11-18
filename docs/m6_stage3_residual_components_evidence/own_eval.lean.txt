@@ -1,0 +1,88 @@
+import TurmiteLean.Parity.All
+
+/-!
+Scratch only (blind classification of milestone m6-stage3-residual-components). Evaluates, by `#eval`, ONLY:
+the frozen stage-3 tiling `tiling blankStage3` (no symbol update), the all-left configuration `allLeft`, the explicit
+field `blankStage3`, the explicit lists `blankCore` / `blankRing`, the agent's own explicit formula for the stage-3
+visited set (core or ring, derived by hand from `visitedIter_succ'`, `visitedIter_two_blank`,
+`visitCount_blankStage2`), `cross`, `midpoint`, `reflectHalfEdge`. No lap of the stage-3 field is applied.
+-/
+
+open TurmiteLean TurmiteLean.Parity
+
+def ownT3 : Configuration := tiling blankStage3
+
+def ownOrbit (T : Configuration) (p : LatticeHalfEdge) : List LatticeHalfEdge :=
+  (List.range 4).map (fun i => T.curveGraph.power i p)
+
+def ownComp (T : Configuration) (p : LatticeHalfEdge) : List LatticeHalfEdge :=
+  ownOrbit T p ++ ownOrbit T (cross p)
+
+def ownSides : List Side := [Side.north, Side.east, Side.south, Side.west]
+
+def ownRingHalfEdges : List LatticeHalfEdge :=
+  blankRing.flatMap (fun c => ownSides.map (fun s => (⟨c, s⟩ : LatticeHalfEdge)))
+
+/-- The agent's explicit formula for V3 (derived by hand; see own_classification.md (c)). -/
+def ownV3 (x : Cell) : Bool := decide (x ∈ blankCore ∨ x ∈ blankRing)
+
+def ownCorner (D : Cell → Bool) (c : Cell) : Bool :=
+  D c && ((!D (neighbour c .north) && !D (neighbour c .east)) || (!D (neighbour c .east) && !D (neighbour c .south)) ||
+    (!D (neighbour c .south) && !D (neighbour c .west)) || (!D (neighbour c .west) && !D (neighbour c .north)))
+
+def ownBox (lo hi : Int) : List Cell :=
+  ((List.range (hi - lo + 1).toNat).map (fun (i : Nat) => lo + (i : Int))).flatMap
+    (fun x => ((List.range (hi - lo + 1).toNat).map (fun (j : Nat) => lo + (j : Int))).map (fun y => ((x, y) : Cell)))
+
+def ownDedup : List LatticeHalfEdge → List (LatticeHalfEdge × List LatticeHalfEdge) → List (LatticeHalfEdge × List LatticeHalfEdge)
+  | [], acc => acc
+  | p :: ps, acc => if acc.any (fun c => c.2.contains p) then ownDedup ps acc else ownDedup ps (acc ++ [(p, ownComp ownT3 p)])
+
+def ownComps : List (LatticeHalfEdge × List LatticeHalfEdge) := ownDedup ownRingHalfEdges []
+
+-- E1: the stage-3 tiling agrees with allLeft on the box [-6, 5]^2 (sanity check only; the proof is by hand)
+#eval (ownBox (-6) 5).all (fun c => decide (ownT3 c = allLeft c))
+-- E2: period 4 at all 48 ring half-edges and at their cross partners (frozen step of the stage-3 tiling)
+#eval ownRingHalfEdges.all (fun p => decide (ownT3.curveGraph.power 4 p = p) && decide (ownT3.curveGraph.power 4 (cross p) = cross p))
+-- E3: no element of the orbit of p equals an element of the orbit of cross p (the two orbits are disjoint), all 48
+#eval ownRingHalfEdges.all (fun p => (ownOrbit ownT3 p).all (fun q => !(ownOrbit ownT3 (cross p)).contains q))
+-- E4: the number of distinct components (deduplicated by membership of a half-edge in a component's list)
+#eval ownComps.length
+-- E5: for each component: representative, its 8 half-edges
+#eval ownComps.map (fun c => (c.1, c.2))
+-- E6: for each component: representative and its cells (duplicates erased)
+#eval ownComps.map (fun c => (c.1, (c.2.map HalfEdge.cell).eraseDups))
+-- E7: per component: (rep, symbols of its cells under blankStage3)
+#eval ownComps.map (fun c => (c.1, (c.2.map HalfEdge.cell).eraseDups.map (fun x => (x, (blankStage3 x).val))))
+-- E8: per component: all cells odd? all cells in ownV3? some cell in blankCore? meets line? all AboveLine? corner cells
+#eval ownComps.map (fun c =>
+  let cells := (c.2.map HalfEdge.cell).eraseDups
+  (c.1, cells.all (fun x => decide ((blankStage3 x).val % 2 = 1)), cells.all ownV3, cells.any (fun x => decide (x ∈ blankCore)),
+    c.2.any (fun q => decide ((midpoint q).2 = -1)), c.2.all (fun q => decide (0 ≤ q.cell.2)), cells.filter (ownCorner ownV3)))
+-- E9: per component: offending cells: even cells, unvisited cells, core cells, on-line half-edges, below-line half-edges
+#eval ownComps.map (fun c =>
+  let cells := (c.2.map HalfEdge.cell).eraseDups
+  (c.1, cells.filter (fun x => decide ((blankStage3 x).val % 2 = 0)), cells.filter (fun x => !ownV3 x),
+    cells.filter (fun x => decide (x ∈ blankCore)), c.2.filter (fun q => decide ((midpoint q).2 = -1)),
+    c.2.filter (fun q => decide (q.cell.2 < 0))))
+-- E10: mirror images: per component, the index of the component containing reflectHalfEdge rep (or 99), and
+--      whether the reflected half-edge list is a permutation of the component's own list
+#eval ownComps.map (fun c =>
+  let r := reflectHalfEdge c.1
+  let idx := (ownComps.findIdx? (fun d => d.2.contains r)).getD 99
+  (c.1, idx, (c.2.map reflectHalfEdge).all (fun q => c.2.contains q)))
+-- E11: the origin component (component of axisEdge in the stage-3 tiling) and its cells
+#eval (ownComp ownT3 axisEdge, ((ownComp ownT3 axisEdge).map HalfEdge.cell).eraseDups)
+-- E12: per component: does it contain axisEdge? which of its cells are cells of the origin component?
+#eval ownComps.map (fun c => (c.1, c.2.contains axisEdge,
+  ((c.2.map HalfEdge.cell).eraseDups).filter (fun x => ((ownComp ownT3 axisEdge).map HalfEdge.cell).contains x)))
+-- E13: the corner cells of ownV3 on the box [-6, 5]^2 (V3 lies in [-2, 1]^2)
+#eval (ownBox (-6) 5).filter (ownCorner ownV3)
+-- E14: the cells of ownV3 on the box
+#eval (ownBox (-6) 5).filter ownV3
+-- E15: per corner cell, the adjacent pairs of sides whose neighbours are outside ownV3
+#eval ((ownBox (-6) 5).filter (ownCorner ownV3)).map (fun c =>
+  (c, [(Side.north, Side.east), (Side.east, Side.south), (Side.south, Side.west), (Side.west, Side.north)].filter
+    (fun st => !ownV3 (neighbour c st.1) && !ownV3 (neighbour c st.2))))
+-- E16: the ring half-edges grouped by component index (which of the 48 half-edges lie in which component)
+#eval ownRingHalfEdges.map (fun p => (p, (ownComps.findIdx? (fun d => d.2.contains p)).getD 99))

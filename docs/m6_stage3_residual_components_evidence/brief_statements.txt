@@ -1,0 +1,173 @@
+Statement and definition texts extracted by make_conformance.py from the fixed statements file statements_s9.md
+(sha256 77c8664d008ee5dfc712638870c0a4f0ace26201da55ab1558bf0b054f9d8508); each [S] block is (<statement> : Prop), each [D] block is the definition source.
+
+[D1] allLeftOrbits
+def allLeftOrbits (p : LatticeHalfEdge) : List LatticeHalfEdge :=
+  (List.range 4).map (fun i => allLeft.curveGraph.power i p) ++
+    (List.range 4).map (fun i => allLeft.curveGraph.power i (cross p))
+
+[S1] allLeft_connected_iff
+(∀ (p q : LatticeHalfEdge), allLeft.CurveConnected p q ↔ q ∈ allLeftOrbits p : Prop)
+
+[D2] loopHalfEdges
+def loopHalfEdges (c : Cell) : List LatticeHalfEdge :=
+  [⟨c, Side.south⟩, ⟨(c.1 - 1, c.2), Side.east⟩, ⟨(c.1 - 1, c.2 - 1), Side.north⟩, ⟨(c.1, c.2 - 1), Side.west⟩,
+   ⟨(c.1, c.2 - 1), Side.north⟩, ⟨(c.1 - 1, c.2 - 1), Side.east⟩, ⟨(c.1 - 1, c.2), Side.south⟩, ⟨c, Side.west⟩]
+
+[D3] loopCells
+def loopCells (c : Cell) : List Cell := [c, (c.1 - 1, c.2), (c.1 - 1, c.2 - 1), (c.1, c.2 - 1)]
+
+[D4] stage3InnerAnchors
+def stage3InnerAnchors : List Cell := [(1, 1), (-1, 1), (-1, -1), (1, -1)]
+
+[D5] stage3OuterAnchors
+def stage3OuterAnchors : List Cell := [(2, 0), (2, 2), (0, 2), (-2, 2), (-2, 0), (-2, -2), (0, -2), (2, -2)]
+
+[D6] stage3Anchors
+def stage3Anchors : List Cell := stage3InnerAnchors ++ stage3OuterAnchors
+
+[D7] mirrorAnchor
+def mirrorAnchor (c : Cell) : Cell := (c.1, -c.2)
+
+[D8] stage3Corners
+def stage3Corners : List Cell := [(1, 1), (-2, 1), (-2, -2), (1, -2)]
+
+[D9] stage3EvenCells
+def stage3EvenCells : List (Cell × Cell) :=
+  [((1, 1), (0, 0)), ((-1, 1), (-1, 0)), ((-1, -1), (-1, -1)), ((1, -1), (0, -1)),
+   ((2, 0), (2, 0)), ((2, 2), (2, 2)), ((0, 2), (0, 2)), ((-2, 2), (-2, 2)),
+   ((-2, 0), (-3, 0)), ((-2, -2), (-3, -2)), ((0, -2), (0, -3)), ((2, -2), (2, -2))]
+
+[D10] stage3CornerCells
+def stage3CornerCells : List (Cell × Cell × Side × Side) :=
+  [((1, 1), (1, 1), Side.north, Side.east), ((-1, 1), (-2, 1), Side.west, Side.north),
+   ((-1, -1), (-2, -2), Side.south, Side.west), ((1, -1), (1, -2), Side.east, Side.south),
+   ((2, 2), (1, 1), Side.north, Side.east), ((-2, 2), (-2, 1), Side.west, Side.north),
+   ((-2, -2), (-2, -2), Side.south, Side.west), ((2, -2), (1, -2), Side.east, Side.south)]
+
+[D11] stage3CornerFreeAnchors
+def stage3CornerFreeAnchors : List Cell := [(2, 0), (0, 2), (-2, 0), (0, -2)]
+
+[S2] tiling_stage3_eq_allLeft
+(tiling (lapIter 3 blank) = allLeft : Prop)
+
+[S3] stage3_connected_iff
+(∀ (p q : LatticeHalfEdge), (tiling (lapIter 3 blank)).CurveConnected p q ↔ q ∈ allLeftOrbits p : Prop)
+
+[S4] visitedIter_three_blank
+(∀ x : Cell, visitedIter 3 blank emptyVisited x = true ↔ x ∈ blankCore ∨ x ∈ blankRing : Prop)
+
+[S5] stage3_odd_iff
+(∀ x : Cell, parity (lapIter 3 blank x) = 1 ↔ x ∈ blankRing : Prop)
+
+[S6] stage3_corner_iff
+(∀ x : Cell, IsCornerCell (visitedIter 3 blank emptyVisited) x ↔ x ∈ stage3Corners : Prop)
+
+[S7] stage3_loop_orbits
+(∀ c : Cell, c ∈ stage3Anchors → allLeftOrbits ⟨c, Side.south⟩ = loopHalfEdges c : Prop)
+
+[S8] stage3_component_iff
+(∀ c : Cell, c ∈ stage3Anchors → ∀ q : LatticeHalfEdge, (tiling (lapIter 3 blank)).CurveConnected ⟨c, Side.south⟩ q ↔ q ∈ loopHalfEdges c : Prop)
+
+[S9] stage3_component_cells
+(∀ c : Cell, c ∈ stage3Anchors → ∀ w : Cell, (∃ s : Side, (tiling (lapIter 3 blank)).CurveConnected ⟨c, Side.south⟩ ⟨w, s⟩) ↔ w ∈ loopCells c : Prop)
+
+[S10] stage3_ring_sides_covered
+(∀ w : Cell, w ∈ blankRing → ∀ s : Side, ∃ c : Cell, c ∈ stage3Anchors ∧ (tiling (lapIter 3 blank)).CurveConnected ⟨c, Side.south⟩ ⟨w, s⟩ : Prop)
+
+[S11] stage3_components_distinct
+(∀ c : Cell, c ∈ stage3Anchors → ∀ d : Cell, d ∈ stage3Anchors → (tiling (lapIter 3 blank)).CurveConnected ⟨c, Side.south⟩ ⟨d, Side.south⟩ → c = d : Prop)
+
+[S12] stage3_components_meet_ring
+(∀ c : Cell, c ∈ stage3Anchors → ∃ w : Cell, w ∈ blankRing ∧ w ∈ loopCells c : Prop)
+
+[S13] stage3_components_not_origin
+(∀ c : Cell, c ∈ stage3Anchors → ¬ OnGamma (lapIter 3 blank) ⟨c, Side.south⟩ : Prop)
+
+[S14] stage3Anchors_length
+(stage3Anchors.length = 12 : Prop)
+
+[S15] stage3_mirror_anchor_mem
+(∀ c : Cell, c ∈ stage3Anchors → mirrorAnchor c ∈ stage3Anchors : Prop)
+
+[S16] stage3_mirror_component
+(∀ c : Cell, c ∈ stage3Anchors → ∀ q : LatticeHalfEdge, (tiling (lapIter 3 blank)).CurveConnected ⟨c, Side.south⟩ q ↔ (tiling (lapIter 3 blank)).CurveConnected ⟨mirrorAnchor c, Side.south⟩ (reflectHalfEdge q) : Prop)
+
+[S17] stage3_self_mirror_iff
+(∀ c : Cell, c ∈ stage3Anchors → (mirrorAnchor c = c ↔ MeetsLine (tiling (lapIter 3 blank)) ⟨c, Side.south⟩) : Prop)
+
+[S18] stage3_meetsLine_iff
+(∀ c : Cell, c ∈ stage3Anchors → (MeetsLine (tiling (lapIter 3 blank)) ⟨c, Side.south⟩ ↔ c.2 = 0) : Prop)
+
+[S19] stage3_aboveLine_iff
+(∀ c : Cell, c ∈ stage3Anchors → ((∀ q : LatticeHalfEdge, (tiling (lapIter 3 blank)).CurveConnected ⟨c, Side.south⟩ q → AboveLine q) ↔ 1 ≤ c.2) : Prop)
+
+[S20] stage3_evenCells_anchors
+(stage3EvenCells.map Prod.fst = stage3Anchors : Prop)
+
+[S21] stage3_component_even_cell
+(∀ pr : Cell × Cell, pr ∈ stage3EvenCells → pr.2 ∈ loopCells pr.1 ∧ parity (lapIter 3 blank pr.2) = 0 : Prop)
+
+[S22] stage3_inner_visited
+(∀ c : Cell, c ∈ stage3InnerAnchors → ∀ w : Cell, w ∈ loopCells c → visitedIter 3 blank emptyVisited w = true : Prop)
+
+[S23] stage3_outer_unvisited_cell
+(∀ pr : Cell × Cell, pr ∈ stage3EvenCells → pr.1 ∈ stage3OuterAnchors → visitedIter 3 blank emptyVisited pr.2 = false : Prop)
+
+[S24] stage3_inner_gamma_cell
+(∀ pr : Cell × Cell, pr ∈ stage3EvenCells → pr.1 ∈ stage3InnerAnchors → GammaCell (lapIter 3 blank) pr.2 : Prop)
+
+[S25] stage3_outer_off_gamma
+(∀ c : Cell, c ∈ stage3OuterAnchors → ∀ w : Cell, w ∈ loopCells c → ¬ GammaCell (lapIter 3 blank) w : Prop)
+
+[S26] stage3_component_corner
+(∀ t : Cell × Cell × Side × Side, t ∈ stage3CornerCells → t.2.1 ∈ loopCells t.1 ∧ visitedIter 3 blank emptyVisited t.2.1 = true ∧ t.2.2.1 ≠ t.2.2.2 ∧ t.2.2.1 ≠ t.2.2.2.opposite ∧ visitedIter 3 blank emptyVisited (neighbour t.2.1 t.2.2.1) = false ∧ visitedIter 3 blank emptyVisited (neighbour t.2.1 t.2.2.2) = false : Prop)
+
+[S27] stage3_component_corner_isCorner
+(∀ t : Cell × Cell × Side × Side, t ∈ stage3CornerCells → IsCornerCell (visitedIter 3 blank emptyVisited) t.2.1 : Prop)
+
+[S28] stage3_corner_classified
+(∀ c : Cell, c ∈ stage3Anchors → c ∈ stage3CornerCells.map (fun t => t.1) ∨ c ∈ stage3CornerFreeAnchors : Prop)
+
+[S29] stage3_cornerFree
+(∀ c : Cell, c ∈ stage3CornerFreeAnchors → ∀ w : Cell, w ∈ loopCells c → ¬ IsCornerCell (visitedIter 3 blank emptyVisited) w : Prop)
+
+[D12] AllOddCornerFreeResidual
+def AllOddCornerFreeResidual (σ : SymbolField) (V : Cell → Bool) (p : LatticeHalfEdge) : Prop :=
+  StageAnchorFree σ V p ∧
+  ¬ MeetsLine (tiling σ) p ∧
+  (∀ q : LatticeHalfEdge, (tiling σ).CurveConnected p q → AboveLine q) ∧
+  (∀ (w : Cell) (s : Side), (tiling σ).CurveConnected p ⟨w, s⟩ → parity (σ w) = 1) ∧
+  (∀ (w : Cell) (s : Side), (tiling σ).CurveConnected p ⟨w, s⟩ → ¬ IsCornerCell V w)
+
+[D13] BlankResidualOccurrence
+def BlankResidualOccurrence (r : Nat) (p : LatticeHalfEdge) : Prop :=
+  r % 2 = 1 ∧ AllOddCornerFreeResidual (lapIter r blank) (visitedIter r blank emptyVisited) p
+
+[S30] stage3_candidate_population
+(∀ p : LatticeHalfEdge, parity (lapIter 3 blank p.cell) = 1 → ¬ GammaCell (lapIter 3 blank) p.cell → ∃ c : Cell, c ∈ stage3Anchors ∧ (tiling (lapIter 3 blank)).CurveConnected ⟨c, Side.south⟩ p : Prop)
+
+[S31] stage3_target_population
+(∀ p : LatticeHalfEdge, AllOddCornerFreeResidual (lapIter 3 blank) (visitedIter 3 blank emptyVisited) p → ∃ c : Cell, c ∈ stage3Anchors ∧ (tiling (lapIter 3 blank)).CurveConnected ⟨c, Side.south⟩ p : Prop)
+
+[S32] stage3_every_component_has_even_cell
+(∀ p : LatticeHalfEdge, ∃ (w : Cell) (s : Side), (tiling (lapIter 3 blank)).CurveConnected p ⟨w, s⟩ ∧ parity (lapIter 3 blank w) = 0 : Prop)
+
+[S33] stage3_not_allOdd
+(∀ p : LatticeHalfEdge, ¬ (∀ (w : Cell) (s : Side), (tiling (lapIter 3 blank)).CurveConnected p ⟨w, s⟩ → parity (lapIter 3 blank w) = 1) : Prop)
+
+[S34] stage3_candidates_not_stageAnchorFree
+(∀ c : Cell, c ∈ stage3Anchors → ¬ StageAnchorFree (lapIter 3 blank) (visitedIter 3 blank emptyVisited) ⟨c, Side.south⟩ : Prop)
+
+[S35] stage3_no_allOddCornerFreeResidual
+(∀ p : LatticeHalfEdge, ¬ AllOddCornerFreeResidual (lapIter 3 blank) (visitedIter 3 blank emptyVisited) p : Prop)
+
+[S36] stage3_no_occurrence_clauses
+(∀ p : LatticeHalfEdge, ¬ (StageAnchorFree (lapIter 3 blank) (visitedIter 3 blank emptyVisited) p ∧ ¬ MeetsLine (tiling (lapIter 3 blank)) p ∧ (∀ q : LatticeHalfEdge, (tiling (lapIter 3 blank)).CurveConnected p q → AboveLine q) ∧ (∀ (w : Cell) (s : Side), (tiling (lapIter 3 blank)).CurveConnected p ⟨w, s⟩ → parity (lapIter 3 blank w) = 1) ∧ (∀ (w : Cell) (s : Side), (tiling (lapIter 3 blank)).CurveConnected p ⟨w, s⟩ → ¬ IsCornerCell (visitedIter 3 blank emptyVisited) w)) : Prop)
+
+[S37] no_blankResidualOccurrence_three
+(∀ p : LatticeHalfEdge, ¬ BlankResidualOccurrence 3 p : Prop)
+
+[S38] no_blankResidualOccurrence_one
+(∀ p : LatticeHalfEdge, ¬ BlankResidualOccurrence 1 p : Prop)
+

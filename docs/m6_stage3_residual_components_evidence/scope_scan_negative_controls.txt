@@ -1,0 +1,40 @@
+Negative controls of scope_scan.py (m6-stage3-residual-components), run 2026-11-18 00:29:44-00:29:45 GMT (final run, after the verifier) on scratch copies; each must exit 1.
+
+NC1: a copy of the three new modules (scratch scope_nc1/) in which the statement of no_blankResidualOccurrence_three names the stage after 3 instead of stage 3 (text only; never compiled). Lines that differ from the placed modules:
+  AllLeftLoops.lean: identical copy
+  Stage3Components.lean: identical copy
+  Stage3ResidualTarget.lean line 112, placed: theorem no_blankResidualOccurrence_three : ∀ p : LatticeHalfEdge, ¬ BlankResidualOccurrence 3 p := by
+  Stage3ResidualTarget.lean line 112, copy:   theorem no_blankResidualOccurrence_three : ∀ p : LatticeHalfEdge, ¬ BlankResidualOccurrence 4 p := by
+scope_scan.py on the NC1 copy: exit 1 (observed); its PROBLEM lines:
+PROBLEM (b) Stage3ResidualTarget: ['BlankResidualOccurrence 4'] []
+PROBLEM (c) source statements differ from the fixed blocks: ['no_blankResidualOccurrence_three']
+SCOPE SCAN FAIL (2)
+
+NC2: a copy of the printed statements with the `¬` removed from the printed stage3_no_allOddCornerFreeResidual by scope_nc2.py:
+removed the single ¬ from the printed stage3_no_allOddCornerFreeResidual:
+  before: TurmiteLean.Parity.stage3_no_allOddCornerFreeResidual : ∀ (p : TurmiteLean.LatticeHalfEdge), ¬TurmiteLean.Parity.AllOddCornerFreeResidual (TurmiteLean.Parity.lapIter 3 TurmiteLean.Parity.blank) (TurmiteLean.Parity.visitedIter 3 TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited) p
+  after:  TurmiteLean.Parity.stage3_no_allOddCornerFreeResidual : ∀ (p : TurmiteLean.LatticeHalfEdge), TurmiteLean.Parity.AllOddCornerFreeResidual (TurmiteLean.Parity.lapIter 3 TurmiteLean.Parity.blank) (TurmiteLean.Parity.visitedIter 3 TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited) p
+scope_scan.py with the placed modules, the NC2 copy and the conformance output: exit 1 (observed); its PROBLEM lines:
+PROBLEM (c) printed: [S35] is the universally quantified negation of the target at stage 3
+PROBLEM (d) printed statement of stage3_no_allOddCornerFreeResidual differs from the conformance type
+SCOPE SCAN FAIL (2)
+
+NC3: a copy of the three new modules (scratch scope_nc3/) in which the proof of [S8] stage3_component_iff no longer names stage3_loop_orbits (text only, never compiled). Lines that differ from the placed modules:
+  AllLeftLoops.lean: identical copy
+  Stage3Components.lean line 162, placed:   rw [stage3_connected_iff, stage3_loop_orbits c hc]
+  Stage3Components.lean line 162, copy:     rw [stage3_connected_iff, stage3_loop_orbits_by_other_means c hc]
+  Stage3ResidualTarget.lean: identical copy
+scope_scan.py on the NC3 copy: exit 1 (observed); its PROBLEM lines:
+PROBLEM (e) the proof of [S8] stage3_component_iff lacks ['stage3_loop_orbits']
+SCOPE SCAN FAIL (1)
+
+NC4: a copy of the three new modules (scratch scope_nc4/) with a `.2.2` projection (a lookahead conjunct of StageAnchorFree) inserted into the proof of [S34] stage3_candidates_not_stageAnchorFree (text only, never compiled). Lines that differ from the placed modules:
+  AllLeftLoops.lean: identical copy
+  Stage3Components.lean: identical copy
+  Stage3ResidualTarget.lean line 97, placed:   · exact (hK pr.2 s hs).2.1 (stage3_inner_gamma_cell pr hpr hin)
+  Stage3ResidualTarget.lean line 97, copy:     · exact (hK pr.2 s hs).2.2.1 (stage3_inner_gamma_cell pr hpr hin)
+scope_scan.py on the NC4 copy: exit 1 (observed); its PROBLEM lines:
+PROBLEM (b) a `.2.2` projection occurs in Stage3ResidualTarget.lean (lookahead guard)
+SCOPE SCAN FAIL (1)
+
+exit statuses NC1, NC2, NC3, NC4: [1, 1, 1, 1] (each must be 1): all as required

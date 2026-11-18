@@ -213,3 +213,6 @@ import TurmiteLean.Parity.CollisionRunConstraints
 import TurmiteLean.Parity.LapTrace
 import TurmiteLean.Parity.BlankEarlyStages
 import TurmiteLean.Parity.Stage3Witness
+import TurmiteLean.Parity.AllLeftLoops
+import TurmiteLean.Parity.Stage3Components
+import TurmiteLean.Parity.Stage3ResidualTarget

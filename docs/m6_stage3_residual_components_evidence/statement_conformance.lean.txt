@@ -1,0 +1,372 @@
+import TurmiteLean.Parity.All
+
+-- [S1] allLeft_connected_iff: the block of the fixed statements file, verbatim
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (∀ (p q : LatticeHalfEdge), allLeft.CurveConnected p q ↔ q ∈ allLeftOrbits p : Prop)
+-- [S1]: the theorem allLeft_connected_iff has exactly this statement
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ (p q : LatticeHalfEdge), allLeft.CurveConnected p q ↔ q ∈ allLeftOrbits p := allLeft_connected_iff
+
+-- [S2] tiling_stage3_eq_allLeft: the block of the fixed statements file, verbatim
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (tiling (lapIter 3 blank) = allLeft : Prop)
+-- [S2]: the theorem tiling_stage3_eq_allLeft has exactly this statement
+open TurmiteLean TurmiteLean.Parity Classical in
+example : tiling (lapIter 3 blank) = allLeft := tiling_stage3_eq_allLeft
+
+-- [S3] stage3_connected_iff: the block of the fixed statements file, verbatim
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (∀ (p q : LatticeHalfEdge), (tiling (lapIter 3 blank)).CurveConnected p q ↔ q ∈ allLeftOrbits p : Prop)
+-- [S3]: the theorem stage3_connected_iff has exactly this statement
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ (p q : LatticeHalfEdge), (tiling (lapIter 3 blank)).CurveConnected p q ↔ q ∈ allLeftOrbits p := stage3_connected_iff
+
+-- [S4] visitedIter_three_blank: the block of the fixed statements file, verbatim
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (∀ x : Cell, visitedIter 3 blank emptyVisited x = true ↔ x ∈ blankCore ∨ x ∈ blankRing : Prop)
+-- [S4]: the theorem visitedIter_three_blank has exactly this statement
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ x : Cell, visitedIter 3 blank emptyVisited x = true ↔ x ∈ blankCore ∨ x ∈ blankRing := visitedIter_three_blank
+
+-- [S5] stage3_odd_iff: the block of the fixed statements file, verbatim
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (∀ x : Cell, parity (lapIter 3 blank x) = 1 ↔ x ∈ blankRing : Prop)
+-- [S5]: the theorem stage3_odd_iff has exactly this statement
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ x : Cell, parity (lapIter 3 blank x) = 1 ↔ x ∈ blankRing := stage3_odd_iff
+
+-- [S6] stage3_corner_iff: the block of the fixed statements file, verbatim
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (∀ x : Cell, IsCornerCell (visitedIter 3 blank emptyVisited) x ↔ x ∈ stage3Corners : Prop)
+-- [S6]: the theorem stage3_corner_iff has exactly this statement
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ x : Cell, IsCornerCell (visitedIter 3 blank emptyVisited) x ↔ x ∈ stage3Corners := stage3_corner_iff
+
+-- [S7] stage3_loop_orbits: the block of the fixed statements file, verbatim
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (∀ c : Cell, c ∈ stage3Anchors → allLeftOrbits ⟨c, Side.south⟩ = loopHalfEdges c : Prop)
+-- [S7]: the theorem stage3_loop_orbits has exactly this statement
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ c : Cell, c ∈ stage3Anchors → allLeftOrbits ⟨c, Side.south⟩ = loopHalfEdges c := stage3_loop_orbits
+
+-- [S8] stage3_component_iff: the block of the fixed statements file, verbatim
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (∀ c : Cell, c ∈ stage3Anchors → ∀ q : LatticeHalfEdge, (tiling (lapIter 3 blank)).CurveConnected ⟨c, Side.south⟩ q ↔ q ∈ loopHalfEdges c : Prop)
+-- [S8]: the theorem stage3_component_iff has exactly this statement
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ c : Cell, c ∈ stage3Anchors → ∀ q : LatticeHalfEdge, (tiling (lapIter 3 blank)).CurveConnected ⟨c, Side.south⟩ q ↔ q ∈ loopHalfEdges c := stage3_component_iff
+
+-- [S9] stage3_component_cells: the block of the fixed statements file, verbatim
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (∀ c : Cell, c ∈ stage3Anchors → ∀ w : Cell, (∃ s : Side, (tiling (lapIter 3 blank)).CurveConnected ⟨c, Side.south⟩ ⟨w, s⟩) ↔ w ∈ loopCells c : Prop)
+-- [S9]: the theorem stage3_component_cells has exactly this statement
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ c : Cell, c ∈ stage3Anchors → ∀ w : Cell, (∃ s : Side, (tiling (lapIter 3 blank)).CurveConnected ⟨c, Side.south⟩ ⟨w, s⟩) ↔ w ∈ loopCells c := stage3_component_cells
+
+-- [S10] stage3_ring_sides_covered: the block of the fixed statements file, verbatim
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (∀ w : Cell, w ∈ blankRing → ∀ s : Side, ∃ c : Cell, c ∈ stage3Anchors ∧ (tiling (lapIter 3 blank)).CurveConnected ⟨c, Side.south⟩ ⟨w, s⟩ : Prop)
+-- [S10]: the theorem stage3_ring_sides_covered has exactly this statement
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ w : Cell, w ∈ blankRing → ∀ s : Side, ∃ c : Cell, c ∈ stage3Anchors ∧ (tiling (lapIter 3 blank)).CurveConnected ⟨c, Side.south⟩ ⟨w, s⟩ := stage3_ring_sides_covered
+
+-- [S11] stage3_components_distinct: the block of the fixed statements file, verbatim
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (∀ c : Cell, c ∈ stage3Anchors → ∀ d : Cell, d ∈ stage3Anchors → (tiling (lapIter 3 blank)).CurveConnected ⟨c, Side.south⟩ ⟨d, Side.south⟩ → c = d : Prop)
+-- [S11]: the theorem stage3_components_distinct has exactly this statement
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ c : Cell, c ∈ stage3Anchors → ∀ d : Cell, d ∈ stage3Anchors → (tiling (lapIter 3 blank)).CurveConnected ⟨c, Side.south⟩ ⟨d, Side.south⟩ → c = d := stage3_components_distinct
+
+-- [S12] stage3_components_meet_ring: the block of the fixed statements file, verbatim
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (∀ c : Cell, c ∈ stage3Anchors → ∃ w : Cell, w ∈ blankRing ∧ w ∈ loopCells c : Prop)
+-- [S12]: the theorem stage3_components_meet_ring has exactly this statement
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ c : Cell, c ∈ stage3Anchors → ∃ w : Cell, w ∈ blankRing ∧ w ∈ loopCells c := stage3_components_meet_ring
+
+-- [S13] stage3_components_not_origin: the block of the fixed statements file, verbatim
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (∀ c : Cell, c ∈ stage3Anchors → ¬ OnGamma (lapIter 3 blank) ⟨c, Side.south⟩ : Prop)
+-- [S13]: the theorem stage3_components_not_origin has exactly this statement
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ c : Cell, c ∈ stage3Anchors → ¬ OnGamma (lapIter 3 blank) ⟨c, Side.south⟩ := stage3_components_not_origin
+
+-- [S14] stage3Anchors_length: the block of the fixed statements file, verbatim
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (stage3Anchors.length = 12 : Prop)
+-- [S14]: the theorem stage3Anchors_length has exactly this statement
+open TurmiteLean TurmiteLean.Parity Classical in
+example : stage3Anchors.length = 12 := stage3Anchors_length
+
+-- [S15] stage3_mirror_anchor_mem: the block of the fixed statements file, verbatim
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (∀ c : Cell, c ∈ stage3Anchors → mirrorAnchor c ∈ stage3Anchors : Prop)
+-- [S15]: the theorem stage3_mirror_anchor_mem has exactly this statement
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ c : Cell, c ∈ stage3Anchors → mirrorAnchor c ∈ stage3Anchors := stage3_mirror_anchor_mem
+
+-- [S16] stage3_mirror_component: the block of the fixed statements file, verbatim
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (∀ c : Cell, c ∈ stage3Anchors → ∀ q : LatticeHalfEdge, (tiling (lapIter 3 blank)).CurveConnected ⟨c, Side.south⟩ q ↔ (tiling (lapIter 3 blank)).CurveConnected ⟨mirrorAnchor c, Side.south⟩ (reflectHalfEdge q) : Prop)
+-- [S16]: the theorem stage3_mirror_component has exactly this statement
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ c : Cell, c ∈ stage3Anchors → ∀ q : LatticeHalfEdge, (tiling (lapIter 3 blank)).CurveConnected ⟨c, Side.south⟩ q ↔ (tiling (lapIter 3 blank)).CurveConnected ⟨mirrorAnchor c, Side.south⟩ (reflectHalfEdge q) := stage3_mirror_component
+
+-- [S17] stage3_self_mirror_iff: the block of the fixed statements file, verbatim
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (∀ c : Cell, c ∈ stage3Anchors → (mirrorAnchor c = c ↔ MeetsLine (tiling (lapIter 3 blank)) ⟨c, Side.south⟩) : Prop)
+-- [S17]: the theorem stage3_self_mirror_iff has exactly this statement
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ c : Cell, c ∈ stage3Anchors → (mirrorAnchor c = c ↔ MeetsLine (tiling (lapIter 3 blank)) ⟨c, Side.south⟩) := stage3_self_mirror_iff
+
+-- [S18] stage3_meetsLine_iff: the block of the fixed statements file, verbatim
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (∀ c : Cell, c ∈ stage3Anchors → (MeetsLine (tiling (lapIter 3 blank)) ⟨c, Side.south⟩ ↔ c.2 = 0) : Prop)
+-- [S18]: the theorem stage3_meetsLine_iff has exactly this statement
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ c : Cell, c ∈ stage3Anchors → (MeetsLine (tiling (lapIter 3 blank)) ⟨c, Side.south⟩ ↔ c.2 = 0) := stage3_meetsLine_iff
+
+-- [S19] stage3_aboveLine_iff: the block of the fixed statements file, verbatim
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (∀ c : Cell, c ∈ stage3Anchors → ((∀ q : LatticeHalfEdge, (tiling (lapIter 3 blank)).CurveConnected ⟨c, Side.south⟩ q → AboveLine q) ↔ 1 ≤ c.2) : Prop)
+-- [S19]: the theorem stage3_aboveLine_iff has exactly this statement
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ c : Cell, c ∈ stage3Anchors → ((∀ q : LatticeHalfEdge, (tiling (lapIter 3 blank)).CurveConnected ⟨c, Side.south⟩ q → AboveLine q) ↔ 1 ≤ c.2) := stage3_aboveLine_iff
+
+-- [S20] stage3_evenCells_anchors: the block of the fixed statements file, verbatim
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (stage3EvenCells.map Prod.fst = stage3Anchors : Prop)
+-- [S20]: the theorem stage3_evenCells_anchors has exactly this statement
+open TurmiteLean TurmiteLean.Parity Classical in
+example : stage3EvenCells.map Prod.fst = stage3Anchors := stage3_evenCells_anchors
+
+-- [S21] stage3_component_even_cell: the block of the fixed statements file, verbatim
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (∀ pr : Cell × Cell, pr ∈ stage3EvenCells → pr.2 ∈ loopCells pr.1 ∧ parity (lapIter 3 blank pr.2) = 0 : Prop)
+-- [S21]: the theorem stage3_component_even_cell has exactly this statement
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ pr : Cell × Cell, pr ∈ stage3EvenCells → pr.2 ∈ loopCells pr.1 ∧ parity (lapIter 3 blank pr.2) = 0 := stage3_component_even_cell
+
+-- [S22] stage3_inner_visited: the block of the fixed statements file, verbatim
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (∀ c : Cell, c ∈ stage3InnerAnchors → ∀ w : Cell, w ∈ loopCells c → visitedIter 3 blank emptyVisited w = true : Prop)
+-- [S22]: the theorem stage3_inner_visited has exactly this statement
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ c : Cell, c ∈ stage3InnerAnchors → ∀ w : Cell, w ∈ loopCells c → visitedIter 3 blank emptyVisited w = true := stage3_inner_visited
+
+-- [S23] stage3_outer_unvisited_cell: the block of the fixed statements file, verbatim
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (∀ pr : Cell × Cell, pr ∈ stage3EvenCells → pr.1 ∈ stage3OuterAnchors → visitedIter 3 blank emptyVisited pr.2 = false : Prop)
+-- [S23]: the theorem stage3_outer_unvisited_cell has exactly this statement
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ pr : Cell × Cell, pr ∈ stage3EvenCells → pr.1 ∈ stage3OuterAnchors → visitedIter 3 blank emptyVisited pr.2 = false := stage3_outer_unvisited_cell
+
+-- [S24] stage3_inner_gamma_cell: the block of the fixed statements file, verbatim
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (∀ pr : Cell × Cell, pr ∈ stage3EvenCells → pr.1 ∈ stage3InnerAnchors → GammaCell (lapIter 3 blank) pr.2 : Prop)
+-- [S24]: the theorem stage3_inner_gamma_cell has exactly this statement
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ pr : Cell × Cell, pr ∈ stage3EvenCells → pr.1 ∈ stage3InnerAnchors → GammaCell (lapIter 3 blank) pr.2 := stage3_inner_gamma_cell
+
+-- [S25] stage3_outer_off_gamma: the block of the fixed statements file, verbatim
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (∀ c : Cell, c ∈ stage3OuterAnchors → ∀ w : Cell, w ∈ loopCells c → ¬ GammaCell (lapIter 3 blank) w : Prop)
+-- [S25]: the theorem stage3_outer_off_gamma has exactly this statement
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ c : Cell, c ∈ stage3OuterAnchors → ∀ w : Cell, w ∈ loopCells c → ¬ GammaCell (lapIter 3 blank) w := stage3_outer_off_gamma
+
+-- [S26] stage3_component_corner: the block of the fixed statements file, verbatim
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (∀ t : Cell × Cell × Side × Side, t ∈ stage3CornerCells → t.2.1 ∈ loopCells t.1 ∧ visitedIter 3 blank emptyVisited t.2.1 = true ∧ t.2.2.1 ≠ t.2.2.2 ∧ t.2.2.1 ≠ t.2.2.2.opposite ∧ visitedIter 3 blank emptyVisited (neighbour t.2.1 t.2.2.1) = false ∧ visitedIter 3 blank emptyVisited (neighbour t.2.1 t.2.2.2) = false : Prop)
+-- [S26]: the theorem stage3_component_corner has exactly this statement
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ t : Cell × Cell × Side × Side, t ∈ stage3CornerCells → t.2.1 ∈ loopCells t.1 ∧ visitedIter 3 blank emptyVisited t.2.1 = true ∧ t.2.2.1 ≠ t.2.2.2 ∧ t.2.2.1 ≠ t.2.2.2.opposite ∧ visitedIter 3 blank emptyVisited (neighbour t.2.1 t.2.2.1) = false ∧ visitedIter 3 blank emptyVisited (neighbour t.2.1 t.2.2.2) = false := stage3_component_corner
+
+-- [S27] stage3_component_corner_isCorner: the block of the fixed statements file, verbatim
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (∀ t : Cell × Cell × Side × Side, t ∈ stage3CornerCells → IsCornerCell (visitedIter 3 blank emptyVisited) t.2.1 : Prop)
+-- [S27]: the theorem stage3_component_corner_isCorner has exactly this statement
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ t : Cell × Cell × Side × Side, t ∈ stage3CornerCells → IsCornerCell (visitedIter 3 blank emptyVisited) t.2.1 := stage3_component_corner_isCorner
+
+-- [S28] stage3_corner_classified: the block of the fixed statements file, verbatim
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (∀ c : Cell, c ∈ stage3Anchors → c ∈ stage3CornerCells.map (fun t => t.1) ∨ c ∈ stage3CornerFreeAnchors : Prop)
+-- [S28]: the theorem stage3_corner_classified has exactly this statement
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ c : Cell, c ∈ stage3Anchors → c ∈ stage3CornerCells.map (fun t => t.1) ∨ c ∈ stage3CornerFreeAnchors := stage3_corner_classified
+
+-- [S29] stage3_cornerFree: the block of the fixed statements file, verbatim
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (∀ c : Cell, c ∈ stage3CornerFreeAnchors → ∀ w : Cell, w ∈ loopCells c → ¬ IsCornerCell (visitedIter 3 blank emptyVisited) w : Prop)
+-- [S29]: the theorem stage3_cornerFree has exactly this statement
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ c : Cell, c ∈ stage3CornerFreeAnchors → ∀ w : Cell, w ∈ loopCells c → ¬ IsCornerCell (visitedIter 3 blank emptyVisited) w := stage3_cornerFree
+
+-- [S30] stage3_candidate_population: the block of the fixed statements file, verbatim
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (∀ p : LatticeHalfEdge, parity (lapIter 3 blank p.cell) = 1 → ¬ GammaCell (lapIter 3 blank) p.cell → ∃ c : Cell, c ∈ stage3Anchors ∧ (tiling (lapIter 3 blank)).CurveConnected ⟨c, Side.south⟩ p : Prop)
+-- [S30]: the theorem stage3_candidate_population has exactly this statement
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ p : LatticeHalfEdge, parity (lapIter 3 blank p.cell) = 1 → ¬ GammaCell (lapIter 3 blank) p.cell → ∃ c : Cell, c ∈ stage3Anchors ∧ (tiling (lapIter 3 blank)).CurveConnected ⟨c, Side.south⟩ p := stage3_candidate_population
+
+-- [S31] stage3_target_population: the block of the fixed statements file, verbatim
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (∀ p : LatticeHalfEdge, AllOddCornerFreeResidual (lapIter 3 blank) (visitedIter 3 blank emptyVisited) p → ∃ c : Cell, c ∈ stage3Anchors ∧ (tiling (lapIter 3 blank)).CurveConnected ⟨c, Side.south⟩ p : Prop)
+-- [S31]: the theorem stage3_target_population has exactly this statement
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ p : LatticeHalfEdge, AllOddCornerFreeResidual (lapIter 3 blank) (visitedIter 3 blank emptyVisited) p → ∃ c : Cell, c ∈ stage3Anchors ∧ (tiling (lapIter 3 blank)).CurveConnected ⟨c, Side.south⟩ p := stage3_target_population
+
+-- [S32] stage3_every_component_has_even_cell: the block of the fixed statements file, verbatim
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (∀ p : LatticeHalfEdge, ∃ (w : Cell) (s : Side), (tiling (lapIter 3 blank)).CurveConnected p ⟨w, s⟩ ∧ parity (lapIter 3 blank w) = 0 : Prop)
+-- [S32]: the theorem stage3_every_component_has_even_cell has exactly this statement
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ p : LatticeHalfEdge, ∃ (w : Cell) (s : Side), (tiling (lapIter 3 blank)).CurveConnected p ⟨w, s⟩ ∧ parity (lapIter 3 blank w) = 0 := stage3_every_component_has_even_cell
+
+-- [S33] stage3_not_allOdd: the block of the fixed statements file, verbatim
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (∀ p : LatticeHalfEdge, ¬ (∀ (w : Cell) (s : Side), (tiling (lapIter 3 blank)).CurveConnected p ⟨w, s⟩ → parity (lapIter 3 blank w) = 1) : Prop)
+-- [S33]: the theorem stage3_not_allOdd has exactly this statement
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ p : LatticeHalfEdge, ¬ (∀ (w : Cell) (s : Side), (tiling (lapIter 3 blank)).CurveConnected p ⟨w, s⟩ → parity (lapIter 3 blank w) = 1) := stage3_not_allOdd
+
+-- [S34] stage3_candidates_not_stageAnchorFree: the block of the fixed statements file, verbatim
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (∀ c : Cell, c ∈ stage3Anchors → ¬ StageAnchorFree (lapIter 3 blank) (visitedIter 3 blank emptyVisited) ⟨c, Side.south⟩ : Prop)
+-- [S34]: the theorem stage3_candidates_not_stageAnchorFree has exactly this statement
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ c : Cell, c ∈ stage3Anchors → ¬ StageAnchorFree (lapIter 3 blank) (visitedIter 3 blank emptyVisited) ⟨c, Side.south⟩ := stage3_candidates_not_stageAnchorFree
+
+-- [S35] stage3_no_allOddCornerFreeResidual: the block of the fixed statements file, verbatim
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (∀ p : LatticeHalfEdge, ¬ AllOddCornerFreeResidual (lapIter 3 blank) (visitedIter 3 blank emptyVisited) p : Prop)
+-- [S35]: the theorem stage3_no_allOddCornerFreeResidual has exactly this statement
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ p : LatticeHalfEdge, ¬ AllOddCornerFreeResidual (lapIter 3 blank) (visitedIter 3 blank emptyVisited) p := stage3_no_allOddCornerFreeResidual
+
+-- [S36] stage3_no_occurrence_clauses: the block of the fixed statements file, verbatim
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (∀ p : LatticeHalfEdge, ¬ (StageAnchorFree (lapIter 3 blank) (visitedIter 3 blank emptyVisited) p ∧ ¬ MeetsLine (tiling (lapIter 3 blank)) p ∧ (∀ q : LatticeHalfEdge, (tiling (lapIter 3 blank)).CurveConnected p q → AboveLine q) ∧ (∀ (w : Cell) (s : Side), (tiling (lapIter 3 blank)).CurveConnected p ⟨w, s⟩ → parity (lapIter 3 blank w) = 1) ∧ (∀ (w : Cell) (s : Side), (tiling (lapIter 3 blank)).CurveConnected p ⟨w, s⟩ → ¬ IsCornerCell (visitedIter 3 blank emptyVisited) w)) : Prop)
+-- [S36]: the theorem stage3_no_occurrence_clauses has exactly this statement
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ p : LatticeHalfEdge, ¬ (StageAnchorFree (lapIter 3 blank) (visitedIter 3 blank emptyVisited) p ∧ ¬ MeetsLine (tiling (lapIter 3 blank)) p ∧ (∀ q : LatticeHalfEdge, (tiling (lapIter 3 blank)).CurveConnected p q → AboveLine q) ∧ (∀ (w : Cell) (s : Side), (tiling (lapIter 3 blank)).CurveConnected p ⟨w, s⟩ → parity (lapIter 3 blank w) = 1) ∧ (∀ (w : Cell) (s : Side), (tiling (lapIter 3 blank)).CurveConnected p ⟨w, s⟩ → ¬ IsCornerCell (visitedIter 3 blank emptyVisited) w)) := stage3_no_occurrence_clauses
+
+-- [S37] no_blankResidualOccurrence_three: the block of the fixed statements file, verbatim
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (∀ p : LatticeHalfEdge, ¬ BlankResidualOccurrence 3 p : Prop)
+-- [S37]: the theorem no_blankResidualOccurrence_three has exactly this statement
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ p : LatticeHalfEdge, ¬ BlankResidualOccurrence 3 p := no_blankResidualOccurrence_three
+
+-- [S38] no_blankResidualOccurrence_one: the block of the fixed statements file, verbatim
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (∀ p : LatticeHalfEdge, ¬ BlankResidualOccurrence 1 p : Prop)
+-- [S38]: the theorem no_blankResidualOccurrence_one has exactly this statement
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ p : LatticeHalfEdge, ¬ BlankResidualOccurrence 1 p := no_blankResidualOccurrence_one
+
+-- [D1] allLeftOrbits: the constant equals the body of its block at every argument (definitional)
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ (p : LatticeHalfEdge), allLeftOrbits p = ((List.range 4).map (fun i => allLeft.curveGraph.power i p) ++ (List.range 4).map (fun i => allLeft.curveGraph.power i (cross p)) : List LatticeHalfEdge) := fun _ => rfl
+
+-- [D2] loopHalfEdges: the constant equals the body of its block at every argument (definitional)
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ (c : Cell), loopHalfEdges c = ([⟨c, Side.south⟩, ⟨(c.1 - 1, c.2), Side.east⟩, ⟨(c.1 - 1, c.2 - 1), Side.north⟩, ⟨(c.1, c.2 - 1), Side.west⟩, ⟨(c.1, c.2 - 1), Side.north⟩, ⟨(c.1 - 1, c.2 - 1), Side.east⟩, ⟨(c.1 - 1, c.2), Side.south⟩, ⟨c, Side.west⟩] : List LatticeHalfEdge) := fun _ => rfl
+
+-- [D3] loopCells: the constant equals the body of its block at every argument (definitional)
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ (c : Cell), loopCells c = ([c, (c.1 - 1, c.2), (c.1 - 1, c.2 - 1), (c.1, c.2 - 1)] : List Cell) := fun _ => rfl
+
+-- [D4] stage3InnerAnchors: the constant equals the body of its block (definitional)
+open TurmiteLean TurmiteLean.Parity Classical in
+example : stage3InnerAnchors = ([(1, 1), (-1, 1), (-1, -1), (1, -1)] : List Cell) := rfl
+
+-- [D5] stage3OuterAnchors: the constant equals the body of its block (definitional)
+open TurmiteLean TurmiteLean.Parity Classical in
+example : stage3OuterAnchors = ([(2, 0), (2, 2), (0, 2), (-2, 2), (-2, 0), (-2, -2), (0, -2), (2, -2)] : List Cell) := rfl
+
+-- [D6] stage3Anchors: the constant equals the body of its block (definitional)
+open TurmiteLean TurmiteLean.Parity Classical in
+example : stage3Anchors = (stage3InnerAnchors ++ stage3OuterAnchors : List Cell) := rfl
+
+-- [D7] mirrorAnchor: the constant equals the body of its block at every argument (definitional)
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ (c : Cell), mirrorAnchor c = ((c.1, -c.2) : Cell) := fun _ => rfl
+
+-- [D8] stage3Corners: the constant equals the body of its block (definitional)
+open TurmiteLean TurmiteLean.Parity Classical in
+example : stage3Corners = ([(1, 1), (-2, 1), (-2, -2), (1, -2)] : List Cell) := rfl
+
+-- [D9] stage3EvenCells: the constant equals the body of its block (definitional)
+open TurmiteLean TurmiteLean.Parity Classical in
+example : stage3EvenCells = ([((1, 1), (0, 0)), ((-1, 1), (-1, 0)), ((-1, -1), (-1, -1)), ((1, -1), (0, -1)), ((2, 0), (2, 0)), ((2, 2), (2, 2)), ((0, 2), (0, 2)), ((-2, 2), (-2, 2)), ((-2, 0), (-3, 0)), ((-2, -2), (-3, -2)), ((0, -2), (0, -3)), ((2, -2), (2, -2))] : List (Cell × Cell)) := rfl
+
+-- [D10] stage3CornerCells: the constant equals the body of its block (definitional)
+open TurmiteLean TurmiteLean.Parity Classical in
+example : stage3CornerCells = ([((1, 1), (1, 1), Side.north, Side.east), ((-1, 1), (-2, 1), Side.west, Side.north), ((-1, -1), (-2, -2), Side.south, Side.west), ((1, -1), (1, -2), Side.east, Side.south), ((2, 2), (1, 1), Side.north, Side.east), ((-2, 2), (-2, 1), Side.west, Side.north), ((-2, -2), (-2, -2), Side.south, Side.west), ((2, -2), (1, -2), Side.east, Side.south)] : List (Cell × Cell × Side × Side)) := rfl
+
+-- [D11] stage3CornerFreeAnchors: the constant equals the body of its block (definitional)
+open TurmiteLean TurmiteLean.Parity Classical in
+example : stage3CornerFreeAnchors = ([(2, 0), (0, 2), (-2, 0), (0, -2)] : List Cell) := rfl
+
+-- [D12] AllOddCornerFreeResidual: the constant equals the body of its block at every argument (definitional)
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ (σ : SymbolField) (V : Cell → Bool) (p : LatticeHalfEdge), AllOddCornerFreeResidual σ V p = (StageAnchorFree σ V p ∧ ¬ MeetsLine (tiling σ) p ∧ (∀ q : LatticeHalfEdge, (tiling σ).CurveConnected p q → AboveLine q) ∧ (∀ (w : Cell) (s : Side), (tiling σ).CurveConnected p ⟨w, s⟩ → parity (σ w) = 1) ∧ (∀ (w : Cell) (s : Side), (tiling σ).CurveConnected p ⟨w, s⟩ → ¬ IsCornerCell V w) : Prop) := fun _ _ _ => rfl
+
+-- [D13] BlankResidualOccurrence: the constant equals the body of its block at every argument (definitional)
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ (r : Nat) (p : LatticeHalfEdge), BlankResidualOccurrence r p = (r % 2 = 1 ∧ AllOddCornerFreeResidual (lapIter r blank) (visitedIter r blank emptyVisited) p : Prop) := fun _ _ => rfl
+
+-- [D1] allLeftOrbits: the declared type of its block
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (LatticeHalfEdge → List LatticeHalfEdge : Type)
+
+-- [D2] loopHalfEdges: the declared type of its block
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (Cell → List LatticeHalfEdge : Type)
+
+-- [D3] loopCells: the declared type of its block
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (Cell → List Cell : Type)
+
+-- [D4] stage3InnerAnchors: the declared type of its block
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (List Cell : Type)
+
+-- [D5] stage3OuterAnchors: the declared type of its block
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (List Cell : Type)
+
+-- [D6] stage3Anchors: the declared type of its block
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (List Cell : Type)
+
+-- [D7] mirrorAnchor: the declared type of its block
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (Cell → Cell : Type)
+
+-- [D8] stage3Corners: the declared type of its block
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (List Cell : Type)
+
+-- [D9] stage3EvenCells: the declared type of its block
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (List (Cell × Cell) : Type)
+
+-- [D10] stage3CornerCells: the declared type of its block
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (List (Cell × Cell × Side × Side) : Type)
+
+-- [D11] stage3CornerFreeAnchors: the declared type of its block
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (List Cell : Type)
+
+-- [D12] AllOddCornerFreeResidual: the declared type of its block
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (SymbolField → (Cell → Bool) → LatticeHalfEdge → Prop : Type)
+
+-- [D13] BlankResidualOccurrence: the declared type of its block
+open TurmiteLean TurmiteLean.Parity Classical in
+#check (Nat → LatticeHalfEdge → Prop : Type)
+
