@@ -1,0 +1,122 @@
+import TurmiteLean.Parity.All
+
+/-!
+Scratch only: the blind classification of the milestone m6-stage5-residual-components (Phase 0), written before any
+sealed material was listed or opened. Every `#eval` below evaluates only
+* the reviewed computable frozen itinerary `itinerary σ n` (the Q-orbit of the axis edge in `tiling σ`) and the map Q
+  of the curve graph of `tiling σ`, at the explicit fields `blankStage3` (the reviewed stage-3 field), `own4` and `own5`
+  (my explicit candidates for the stage-4 and stage-5 fields, derived by hand in own_classification.md), always
+  within an explicit bound (first-return searches: indices 1..1000; listings: one period; field and set comparisons:
+  the box [-8, 7]^2);
+* my scratch stand-in `ownLapByCount` for one lap by the counting rule, applied to `blankStage3` and to `own4` ONLY;
+* the explicit lists `blankCore`, `blankRing`, `blankCoreTrace`, `blankStage2Trace`, my explicit visited-set formulas
+  `ownV3`, `ownV4`, `ownV5`, and `tiling`, `allLeft`, `blankStage2`, `parity`, `cross`, `Tile.mate` on explicit cells.
+The frozen stage-5 traversal is evaluated as frozen geometry only: no symbol update of the stage-5 field is formed.
+The noncomputable `lapIter`, `visitedIter`, `visitCount`, `lapSymbols` and every term of the walker are not evaluated.
+-/
+
+open TurmiteLean TurmiteLean.Parity
+
+/-- My explicit stage-4 candidate (derived by hand, own_classification.md (b)): 1 on the core and the ring, 0 elsewhere. -/
+def own4 : SymbolField := fun x => if x ∈ blankCore ∨ x ∈ blankRing then 1 else 0
+
+/-- My explicit stage-5 candidate (derived by hand, own_classification.md (c)): 2 on the core, 1 on the ring, 0 elsewhere. -/
+def own5 : SymbolField := fun x => if x ∈ blankCore then 2 else if x ∈ blankRing then 1 else 0
+
+/-- The box [lo, hi]^2 of cells. -/
+def ownBox (lo hi : Int) : List Cell :=
+  ((List.range (hi - lo + 1).toNat).map (fun (i : Nat) => lo + (i : Int))).flatMap
+    (fun x => ((List.range (hi - lo + 1).toNat).map (fun (j : Nat) => lo + (j : Int))).map (fun y => ((x, y) : Cell)))
+
+/-- The first n iterates p, Q p, Q^2 p, ... of the map Q of the curve graph of `tiling σ` (frozen; no symbol update). -/
+def ownOrbit (σ : SymbolField) : Nat → LatticeHalfEdge → List LatticeHalfEdge
+  | 0, _ => []
+  | n + 1, p => p :: ownOrbit σ n ((tiling σ).curveGraph.Q p)
+
+/-- Bounded first-return search: the least index m with n < m ≤ n + fuel and Q^m axisEdge = axisEdge, if any. -/
+def ownFirstReturnAux (σ : SymbolField) : Nat → Nat → LatticeHalfEdge → Option Nat
+  | 0, _, _ => none
+  | fuel + 1, n, p =>
+    let q := (tiling σ).curveGraph.Q p
+    if q = axisEdge then some (n + 1) else ownFirstReturnAux σ fuel (n + 1) q
+
+/-- The least index m in [1, B] with Q^m axisEdge = axisEdge in the tiling of σ (none if there is none in the bound). -/
+def ownFirstReturn (σ : SymbolField) (B : Nat) : Option Nat := ownFirstReturnAux σ B 0 axisEdge
+
+/-- The closure facts of a period L on the reviewed `itinerary`: 0 < L, the closure at L, no return at 0 < m < L. -/
+def ownPeriodFacts (σ : SymbolField) (L : Nat) : Bool × Bool × Bool :=
+  (decide (0 < L), decide (itinerary σ L = axisEdge),
+   ((List.range L).filter (fun m => decide (0 < m))).all (fun m => decide (itinerary σ m ≠ axisEdge)))
+
+/-- The cell list of the first L entries of the reviewed frozen itinerary. -/
+def ownCells (σ : SymbolField) (L : Nat) : List Cell := (List.range L).map (fun k => (itinerary σ k).cell)
+
+/-- The number of occurrences of x in that cell list (for a complete lap, the visit count, by the reviewed
+`visitCount_eq_count_of_first_return`). -/
+def ownCount (σ : SymbolField) (L : Nat) (x : Cell) : Nat := (ownCells σ L).count x
+
+/-- Scratch stand-in for ONE lap by the counting rule; applied to `blankStage3` and to `own4` ONLY. -/
+def ownLapByCount (σ : SymbolField) (L : Nat) : SymbolField := fun x => σ x + increment (ownCount σ L x)
+
+/-- V3, the reviewed `visitedIter_three_blank`: the core and the ring. -/
+def ownV3 (x : Cell) : Bool := decide (x ∈ blankCore ∨ x ∈ blankRing)
+
+/-- My V4 by the update V4 x = V3 x || (0 < visit count of lap 3); lap 3 = the reviewed lap of `blankStage3`, length 4. -/
+def ownV4 (x : Cell) : Bool := ownV3 x || decide (0 < ownCount blankStage3 4 x)
+
+/-- My V5 by the update V5 x = V4 x || (0 < visit count of lap 4); lap 4 = the frozen traversal of `own4`, length L4. -/
+def ownV5 (L4 : Nat) (x : Cell) : Bool := ownV4 x || decide (0 < ownCount own4 L4 x)
+
+-- E1: bounded first-return search (indices 1..1000) for the reviewed stage-3 field (sanity; reviewed length 4)
+#eval ownFirstReturn blankStage3 1000
+-- E2: on the reviewed itinerary of blankStage3 at L = 4: (0 < 4, closure, no earlier return); its period cell list;
+--     the nonzero counts on the box [-8, 7]^2
+#eval (ownPeriodFacts blankStage3 4, ownCells blankStage3 4,
+  ((ownBox (-8) 7).filter (fun x => decide (0 < ownCount blankStage3 4 x))).map (fun x => (x, ownCount blankStage3 4 x)))
+-- E3: lap 3 by the counting rule (stand-in applied to blankStage3) equals own4 on the box; own4's nonzero cells there
+#eval ((ownBox (-8) 7).all (fun x => decide (ownLapByCount blankStage3 4 x = own4 x)),
+  ((ownBox (-8) 7).filter (fun x => decide (own4 x ≠ 0))).map (fun x => (x, own4 x)))
+-- E4: the tiling of own4 equals allLeft on the box (sanity check)
+#eval (ownBox (-8) 7).all (fun c => decide (tiling own4 c = allLeft c))
+-- E5: bounded first-return search (indices 1..1000) for own4
+#eval ownFirstReturn own4 1000
+-- E6: on the reviewed itinerary of own4 at L = 4: (0 < 4, closure, no earlier return); indices 0..4; equal to
+--     blankCoreTrace ++ [axisEdge]
+#eval (ownPeriodFacts own4 4, (List.range 5).map (itinerary own4),
+  decide ((List.range 5).map (itinerary own4) = blankCoreTrace ++ [axisEdge]))
+-- E7: the visit counts of the frozen stage-4 traversal (L = 4): the nonzero counts on the box
+#eval ((ownBox (-8) 7).filter (fun x => decide (0 < ownCount own4 4 x))).map (fun x => (x, ownCount own4 4 x))
+-- E8: lap 4 by the counting rule (stand-in applied to own4, L = 4) equals own5 on the box; own5's nonzero cells there
+#eval ((ownBox (-8) 7).all (fun x => decide (ownLapByCount own4 4 x = own5 x)),
+  ((ownBox (-8) 7).filter (fun x => decide (own5 x ≠ 0))).map (fun x => (x, own5 x)))
+-- E9: my V4 and V5 (L4 = 4) on the box: the cells, their numbers, and equality with the block (core or ring)
+#eval (((ownBox (-8) 7).filter ownV4).length, ((ownBox (-8) 7).filter (ownV5 4)).length,
+  (ownBox (-8) 7).all (fun x => ownV4 x == ownV3 x), (ownBox (-8) 7).all (fun x => ownV5 4 x == ownV3 x),
+  (ownBox (-8) 7).filter (ownV5 4))
+-- E10: the tiling of own5 equals the tiling of blankStage2 on the box (sanity check)
+#eval (ownBox (-8) 7).all (fun c => decide (tiling own5 c = tiling blankStage2 c))
+-- E11: bounded first-return search (indices 1..1000) for own5 (the frozen stage-5 tiling)
+#eval ownFirstReturn own5 1000
+-- E12: on the reviewed itinerary of own5 at L = 20: (0 < 20, closure, no earlier return); indices 0..20; equal to
+--      blankStage2Trace ++ [axisEdge]
+#eval (ownPeriodFacts own5 20, (List.range 21).map (itinerary own5),
+  decide ((List.range 21).map (itinerary own5) = blankStage2Trace ++ [axisEdge]))
+-- E13: the visit counts of the frozen stage-5 traversal (L = 20): the nonzero counts on the box, and their number
+#eval (((ownBox (-8) 7).filter (fun x => decide (0 < ownCount own5 20 x))).map (fun x => (x, ownCount own5 20 x)),
+  ((ownBox (-8) 7).filter (fun x => decide (0 < ownCount own5 20 x))).length)
+-- E14: the odd cells of own5 on the box, each with its count in the frozen stage-5 traversal
+#eval ((ownBox (-8) 7).filter (fun x => decide (parity (own5 x) = 1))).map (fun x => (x, ownCount own5 20 x))
+-- E15: the other orbit of the origin component (of cross axisEdge, the exit half-edges): Q^20 closes it; its cell set
+--      equals that of the entry orbit; no exit half-edge occurs in the entry orbit
+#eval (decide (((ownOrbit own5 21 (cross axisEdge)).getLast?) = some (cross axisEdge)),
+  ((ownOrbit own5 20 (cross axisEdge)).map HalfEdge.cell).eraseDups.length,
+  ((ownOrbit own5 20 (cross axisEdge)).map HalfEdge.cell).all (fun x => decide (0 < ownCount own5 20 x)),
+  (ownOrbit own5 20 (cross axisEdge)).all (fun p => !((List.range 20).map (itinerary own5)).contains p))
+-- E16: for each ring cell, the entry half-edges of the frozen stage-5 traversal at that cell, with the tile mate of
+--      the entry side (the arc on the origin curve)
+#eval blankRing.map (fun c =>
+  (c, (((List.range 20).map (itinerary own5)).filter (fun p => decide (p.cell = c))).map
+    (fun p => (p.side, (tiling own5 c).mate p.side))))
+-- E17: on the box: every cell of my V5 and every odd cell of own5 has a positive count in the frozen stage-5 traversal
+#eval (((ownBox (-8) 7).filter (ownV5 4)).all (fun x => decide (0 < ownCount own5 20 x)),
+  ((ownBox (-8) 7).filter (fun x => decide (parity (own5 x) = 1))).all (fun x => decide (0 < ownCount own5 20 x)))

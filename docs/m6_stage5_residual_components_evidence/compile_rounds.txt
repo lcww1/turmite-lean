@@ -1,0 +1,20 @@
+# Compile rounds (Lean elaboration runs) of the agent, GMT from date -u (sorted by start time; Q1/Q2 were appended late and sorted in by the command whose clock reading is 11:23:33)
+R1 2026-11-18 10:33:56..10:34:00 A/own_eval.lean (Phase 0 blind scratch evaluation; lake env lean, output A/own_eval.out) — exit 0, 134 output lines, 17 #eval commands (E1-E17), 0 lines containing warning or error
+C1 2026-11-18 10:52:07..10:52:11 A/combined_r01.lean (gen_modules.py out1: the two module bodies + the deliberate failing example) — exit 1, exactly ONE diagnostic: the deliberate `example : ¬ (0 : Nat) = 0 := by decide` at line 268 (intended); no other error, no warning; all 21 fixed declarations elaborated ([S2] with plain decide, no set_option)
+C2 2026-11-18 10:52:37..10:52:38 A/combined_r02.lean (the two module bodies, no deliberate failure; out2 cmp-identical to out1) — exit 0, empty output
+T0 2026-11-18 10:52:39 A/combined_r02_tail.lean (tail probe before the last `end TurmiteLean.Parity`, line 266) — exit 1, exactly one error, at 266:27 (intended)
+B1 2026-11-18 10:53:50..10:53:52 lake build TurmiteLean.Parity.All — exit 0, 244 jobs (BlankStage45, Stage5ResidualTarget and All built), 0 warning/error lines
+M1 2026-11-18 10:54:04..10:54:05 lake env lean on each placed module (BlankStage45, Stage5ResidualTarget) — exit 0, empty output, each
+T1-T2 2026-11-18 10:54:05..10:54:06 tail probes (scratch copies A/tailprobe/, example before `end TurmiteLean.Parity`) — exit 1 each with exactly one error at the probe line (165, 101) (intended; error/warning lines: 1, 1)
+K1 2026-11-18 10:58:31..10:58:33 A/check_names.lean (#check @ for the 21 names found by the generator regex) — exit 0, 21 signatures printed, 0 error/warning lines
+D1 2026-11-18 11:05:09..11:05:18 dry statements A/dry/scripts/parity/TheoremStatements.lean (the generator run on the scratch copy A/dry: 6373 signatures) — exit 0 (47862 lines)
+D2 2026-11-18 11:05:18..11:05:24 dry kernel audit scripts/parity/KernelAudit.lean -> A/dry_kernel_axiom_audit.txt — exit 0 (11105 records, 0 error/warning lines)
+P1 2026-11-18 11:05:54..11:05:55 A/aux_probe.lean (#check of the two new auxiliaries and of the prior blankStage1._proof_1/_2) — exit 0
+D3 2026-11-18 11:08:20 dry conformance A/dry_conf/statement_conformance.lean — exit 0, 0 diagnostics (21 #check messages, 21 examples: 19 statements + 2 definitions)
+D4 2026-11-18 11:08:20..11:08:21 dry negative controls A/dry_conf/statement_negative_control.lean — exit 1, 14 Type mismatch errors (intended, one per control N1-N14), 0 warnings
+V1 2026-11-18 11:10:13..11:12:59 the verifier (scripts/verify_parity.sh, EVIDENCE=docs/m6_stage5_residual_components_evidence) — exit 0, PASS, 0 warning/error lines, 221 Compiled
+Q1 2026-11-18 11:16:31..11:16:34 final conformance A/conf/statement_conformance.lean — exit 0, 0 diagnostics, 21 messages
+Q2 2026-11-18 11:16:34..11:16:35 final negative controls A/conf/statement_negative_control.lean — exit 1, 14 Type mismatch errors (intended, one per control), 0 warnings
+X1 2026-11-18 11:19:40..11:20:24 scripts/verify.sh in the scratch replica A/vsh_replica (subshell) — exit 0, output identical to the preserved original
+P2 2026-11-18 11:21:25..11:21:26 A/kernel_footprint_probe.lean (#print axioms for the 21 names) — exit 0
+P3 2026-11-18 12:10:41..12:10:45 A/maxrec_probe.lean (Phase B: the proofs of exists_lap_blankStage5 and visitCount_blankStage5 copied WITHOUT set_option maxRecDepth 4096; frozen stage-5 geometry only) — exit 1 as a necessity test: two errors "maximum recursion depth has been reached" (lines 11:49 and 16:20, the closure at index 20); the option is needed

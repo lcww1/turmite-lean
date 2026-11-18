@@ -1,0 +1,66 @@
+Statement and definition texts extracted by make_conformance.py from the fixed statements file statements_s9.md
+(sha256 87962cdc12db7a94b28e57e1c1652c817e330c999aafd1232ccdbffb7048eefa); each [S] block is (<statement> : Prop), each [D] block is the definition source.
+
+[D1] blankStage4
+def blankStage4 : SymbolField := fun x => if x ∈ blankCore ∨ x ∈ blankRing then 1 else 0
+
+[D2] blankStage5
+def blankStage5 : SymbolField := fun x => if x ∈ blankCore then 2 else if x ∈ blankRing then 1 else 0
+
+[S1] itinerary_blankStage4_trace
+((List.range 5).map (itinerary blankStage4) = blankCoreTrace ++ [axisEdge] : Prop)
+
+[S2] itinerary_blankStage5_trace
+((List.range 21).map (itinerary blankStage5) = blankStage2Trace ++ [axisEdge] : Prop)
+
+[S3] exists_lap_blankStage4
+(∃ lap : Lap blankStage4, lap.length = 4 : Prop)
+
+[S4] exists_lap_blankStage5
+(∃ lap : Lap blankStage5, lap.length = 20 : Prop)
+
+[S5] visitCount_blankStage4
+(∀ x : Cell, visitCount blankStage4 x = if x ∈ blankCore then 1 else 0 : Prop)
+
+[S6] visitCount_blankStage5
+(∀ x : Cell, visitCount blankStage5 x = if x ∈ blankCore then 2 else if x ∈ blankRing then 1 else 0 : Prop)
+
+[S7] lapSymbols_blankStage3
+(lapSymbols blankStage3 = blankStage4 : Prop)
+
+[S8] lapSymbols_blankStage4
+(lapSymbols blankStage4 = blankStage5 : Prop)
+
+[S9] lapIter_four_blank
+(lapIter 4 blank = blankStage4 : Prop)
+
+[S10] lapIter_five_blank
+(lapIter 5 blank = blankStage5 : Prop)
+
+[S11] visitedIter_four_blank
+(∀ x : Cell, visitedIter 4 blank emptyVisited x = true ↔ x ∈ blankCore ∨ x ∈ blankRing : Prop)
+
+[S12] visitedIter_five_blank
+(∀ x : Cell, visitedIter 5 blank emptyVisited x = true ↔ x ∈ blankCore ∨ x ∈ blankRing : Prop)
+
+[S13] stage5_odd_iff
+(∀ x : Cell, parity (lapIter 5 blank x) = 1 ↔ x ∈ blankRing : Prop)
+
+[S14] gammaCell_stage5_iff
+(∀ x : Cell, GammaCell (lapIter 5 blank) x ↔ x ∈ blankCore ∨ x ∈ blankRing : Prop)
+
+[S15] no_odd_cell_off_origin_curve_stage5
+(∀ w : Cell, parity (lapIter 5 blank w) = 1 → GammaCell (lapIter 5 blank) w : Prop)
+
+[S16] allOddCornerFreeResidual_own_cell
+(∀ (σ : SymbolField) (V : Cell → Bool) (p : LatticeHalfEdge), AllOddCornerFreeResidual σ V p → parity (σ p.cell) = 1 ∧ ¬ GammaCell σ p.cell : Prop)
+
+[S17] stage5_no_allOddCornerFreeResidual
+(∀ p : LatticeHalfEdge, ¬ AllOddCornerFreeResidual (lapIter 5 blank) (visitedIter 5 blank emptyVisited) p : Prop)
+
+[S18] no_blankResidualOccurrence_five
+(∀ p : LatticeHalfEdge, ¬ BlankResidualOccurrence 5 p : Prop)
+
+[S19] blankResidualOccurrence_lower_bound
+(∀ (r : Nat) (p : LatticeHalfEdge), BlankResidualOccurrence r p → 7 ≤ r : Prop)
+

@@ -1,0 +1,22 @@
+List.map (itinerary blankStage4) (List.range 5) = blankCoreTrace ++ [axisEdge] : Prop
+List.map (itinerary blankStage5) (List.range 21) = blankStage2Trace ++ [axisEdge] : Prop
+∃ lap, lap.length = 4 : Prop
+∃ lap, lap.length = 20 : Prop
+∀ (x : Cell), visitCount blankStage4 x = if x ∈ blankCore then 1 else 0 : Prop
+∀ (x : Cell), visitCount blankStage5 x = if x ∈ blankCore then 2 else if x ∈ blankRing then 1 else 0 : Prop
+lapSymbols blankStage3 = blankStage4 : Prop
+lapSymbols blankStage4 = blankStage5 : Prop
+lapIter 4 blank = blankStage4 : Prop
+lapIter 5 blank = blankStage5 : Prop
+∀ (x : Cell), visitedIter 4 blank emptyVisited x = true ↔ x ∈ blankCore ∨ x ∈ blankRing : Prop
+∀ (x : Cell), visitedIter 5 blank emptyVisited x = true ↔ x ∈ blankCore ∨ x ∈ blankRing : Prop
+∀ (x : Cell), parity (lapIter 5 blank x) = 1 ↔ x ∈ blankRing : Prop
+∀ (x : Cell), GammaCell (lapIter 5 blank) x ↔ x ∈ blankCore ∨ x ∈ blankRing : Prop
+∀ (w : Cell), parity (lapIter 5 blank w) = 1 → GammaCell (lapIter 5 blank) w : Prop
+∀ (σ : SymbolField) (V : Cell → Bool) (p : LatticeHalfEdge),
+  AllOddCornerFreeResidual σ V p → parity (σ p.cell) = 1 ∧ ¬GammaCell σ p.cell : Prop
+∀ (p : LatticeHalfEdge), ¬AllOddCornerFreeResidual (lapIter 5 blank) (visitedIter 5 blank emptyVisited) p : Prop
+∀ (p : LatticeHalfEdge), ¬BlankResidualOccurrence 5 p : Prop
+∀ (r : Nat) (p : LatticeHalfEdge), BlankResidualOccurrence r p → 7 ≤ r : Prop
+SymbolField : Type
+SymbolField : Type

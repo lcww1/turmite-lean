@@ -1,0 +1,45 @@
+Negative controls of scope_scan.py (m6-stage5-residual-components), run 2026-11-18 11:17:00 GMT on scratch copies; each must exit 1.
+
+NC1: a copy of the two new modules (scratch scope_nc1/) in which the statement of lapIter_five_blank names a stage index >= 6 instead of 5 (assembled at run time; text only, never compiled). Lines that differ from the placed modules:
+  BlankStage45.lean line 130, placed: theorem lapIter_five_blank : lapIter 5 blank = blankStage5 :=
+  BlankStage45.lean line 130, copy:   theorem lapIter_five_blank : lapIter 6 blank = blankStage5 :=
+  Stage5ResidualTarget.lean: identical copy
+scope_scan.py on the NC1 copy: exit 1 (observed); its PROBLEM lines:
+PROBLEM (b1) BlankStage45: ['lapIter 6'] []
+PROBLEM (c) source statements differ from the fixed blocks: ['lapIter_five_blank']
+SCOPE SCAN FAIL (2)
+
+NC2: a copy of the two new modules (scratch scope_nc2/) with the text `lapSymbols` applied to the stage-5 field inserted into the proof line of lapIter_five_blank (assembled at run time; text only, never compiled). Lines that differ:
+  BlankStage45.lean line 131, placed:   (lapIter_succ' 4 blank).trans ((congrArg lapSymbols lapIter_four_blank).trans lapSymbols_blankStage4)
+  BlankStage45.lean line 131, copy:     (lapIter_succ' 4 blank).trans ((congrArg lapSymbols lapIter_four_blank).trans lapSymbols_blankStage4) (lapSymbols blankStage5)
+  Stage5ResidualTarget.lean: identical copy
+scope_scan.py on the NC2 copy: exit 1 (observed); its PROBLEM lines:
+PROBLEM (b2) BlankStage45: lapSymbols in a form or module not allowed: ['ankStage4) (lapSymbols blankStage5) theore']
+SCOPE SCAN FAIL (1)
+
+NC3: a copy of the printed statements with the `¬` removed from the printed stage5_no_allOddCornerFreeResidual by scope_nc3.py:
+removed the single ¬ from the printed stage5_no_allOddCornerFreeResidual:
+  before: TurmiteLean.Parity.stage5_no_allOddCornerFreeResidual : ∀ (p : TurmiteLean.LatticeHalfEdge), ¬TurmiteLean.Parity.AllOddCornerFreeResidual (TurmiteLean.Parity.lapIter 5 TurmiteLean.Parity.blank) (TurmiteLean.Parity.visitedIter 5 TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited) p
+  after:  TurmiteLean.Parity.stage5_no_allOddCornerFreeResidual : ∀ (p : TurmiteLean.LatticeHalfEdge), TurmiteLean.Parity.AllOddCornerFreeResidual (TurmiteLean.Parity.lapIter 5 TurmiteLean.Parity.blank) (TurmiteLean.Parity.visitedIter 5 TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited) p
+scope_scan.py with the placed modules, the NC3 copy and the conformance output: exit 1 (observed); its PROBLEM lines:
+PROBLEM (c) printed: [S17] is the universally quantified negation of the target at stage 5
+PROBLEM (d) printed statement of stage5_no_allOddCornerFreeResidual differs from the conformance type
+SCOPE SCAN FAIL (2)
+
+NC4: a copy of the two new modules (scratch scope_nc4/) with a `.2.2` projection (a lookahead conjunct of StageAnchorFree) inserted into the proof of allOddCornerFreeResidual_own_cell (text only, never compiled). Lines that differ:
+  BlankStage45.lean: identical copy
+  Stage5ResidualTarget.lean line 71, placed:   exact ⟨hodd p.cell p.side (.refl _), (hK p.cell p.side (.refl _)).2.1⟩
+  Stage5ResidualTarget.lean line 71, copy:     exact ⟨hodd p.cell p.side (.refl _), (hK p.cell p.side (.refl _)).2.2.1⟩
+scope_scan.py on the NC4 copy: exit 1 (observed); its PROBLEM lines:
+PROBLEM (b4) a `.2.2` projection occurs in Stage5ResidualTarget.lean (lookahead guard)
+SCOPE SCAN FAIL (1)
+
+NC5: a copy of the two new modules (scratch scope_nc5/) in which the proof of blankResidualOccurrence_lower_bound no longer names no_blankResidualOccurrence_three (text only, never compiled). Lines that differ:
+  BlankStage45.lean: identical copy
+  Stage5ResidualTarget.lean line 97, placed:     · exact absurd h (no_blankResidualOccurrence_three p)
+  Stage5ResidualTarget.lean line 97, copy:       · exact absurd h (no_blankResidualOccurrence_three_by_other_means p)
+scope_scan.py on the NC5 copy: exit 1 (observed); its PROBLEM lines:
+PROBLEM (e) the proof of [S19] blankResidualOccurrence_lower_bound lacks ['no_blankResidualOccurrence_three']
+SCOPE SCAN FAIL (1)
+
+exit statuses NC1, NC2, NC3, NC4, NC5: [1, 1, 1, 1, 1] (each must be 1): all as required

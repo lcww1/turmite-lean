@@ -1,0 +1,29 @@
+import TurmiteLean.Parity.All
+
+/-! Scratch probe P3 (Phase B): the two proofs of BlankStage45.lean that carry `set_option maxRecDepth 4096`,
+copied WITHOUT the option, as examples in the module's own context (namespace, `open Classical`). Frozen stage-5
+geometry only. -/
+
+namespace TurmiteLean.Parity
+open Classical
+
+example : ∃ lap : Lap blankStage5, lap.length = 20 :=
+  exists_lap_of_first_return _ _ (by decide) (by decide) (by decide)
+
+example : ∀ x : Cell, visitCount blankStage5 x = if x ∈ blankCore then 2 else if x ∈ blankRing then 1 else 0 := by
+  intro x
+  rw [visitCount_eq_count_of_first_return blankStage5 20 (blankStage2Trace.map HalfEdge.cell)
+    (by decide) (by decide) (by decide) (by decide) x]
+  by_cases hc : x ∈ blankCore
+  · rw [ite_eq_left hc]
+    exact (by decide : ∀ y : Cell, y ∈ blankCore → (blankStage2Trace.map HalfEdge.cell).count y = 2) x hc
+  · rw [ite_eq_right hc]
+    by_cases hr : x ∈ blankRing
+    · rw [ite_eq_left hr]
+      exact (by decide : ∀ y : Cell, y ∈ blankRing → (blankStage2Trace.map HalfEdge.cell).count y = 1) x hr
+    · rw [ite_eq_right hr]
+      exact List.count_eq_zero_of_not_mem (fun hm =>
+        (((by decide : ∀ y : Cell, y ∈ blankStage2Trace.map HalfEdge.cell → y ∈ blankCore ∨ y ∈ blankRing) x hm).elim
+          hc hr))
+
+end TurmiteLean.Parity
