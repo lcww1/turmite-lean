@@ -29,3 +29,4 @@ import TurmiteLean.AffectedPartition
 import TurmiteLean.JoinSplitIdentity
 import TurmiteLean.SurgeryComputation
 import TurmiteLean.JoinSplitExamples
+import TurmiteLean.Highways.LLRLLR
