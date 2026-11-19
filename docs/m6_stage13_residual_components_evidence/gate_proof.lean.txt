@@ -1,0 +1,270 @@
+import TurmiteLean.Parity.Stage11ResidualTarget
+
+/-!
+Scratch only (Phase 0, the gate procedure (G2) of the brief of the milestone m6-stage13-residual-components): a
+kernel-checked proof that the explicit candidate `gateCand` = ⟨(-1, 1), north⟩ satisfies the six stage-13 conditions
+of the target, about the AUTHENTIC σ₁₃ = `lapIter 13 blank` and V₁₃ = `visitedIter 13 blank emptyVisited`. No `#eval`
+stands in for a proof here; every claim is a theorem checked by the kernel.
+
+* Fields: `gateStage12` and `gateStage13`, proved equal to `lapIter 12 blank` and `lapIter 13 blank` from the reviewed
+  `lapIter_eleven_blank` and the reviewed complete frozen stage-11 traversal (`visitCount_blankStage11`) through the
+  reviewed `lapIter_succ'`. `lapSymbols` is applied to `blankStage11` (lap 11) and to `gateStage12` (lap 12) ONLY.
+* Frozen traversals: of `gateStage12` (lap 12) and of `gateStage13` (the FROZEN stage-13 traversal): the closure at 4,
+  no earlier return, the complete first period (`exists_lap_of_first_return`) and the visit count of EVERY cell
+  (`visitCount_eq_count_of_first_return`).
+* Visited sets: V₁₂ and V₁₃ through the reviewed `visitedIter_succ'` from the reviewed `visitedIter_eleven_blank` and
+  the visit counts of laps 11 and 12 (not from the support of the symbols).
+* The complete `CurveConnected` component of `gateCand` in `tiling gateStage13`: both directed orbits (of `gateCand`
+  and of `cross gateCand`), each closed by the explicit period 4, through the reviewed `connected_iff_two_orbits`,
+  `orbit_iff_period_representatives`, `connected_power` and `connected_trans`.
+* The gate theorem `gate_stage13_candidate`: the six current-stage conditions for that component. The two lookahead
+  conjuncts of `StageAnchorFree` are not stated, not evaluated and not used.
+Nothing about the field after lap 13 is formed: no lap is applied to the stage-13 field and no visited set is updated
+by the stage-13 traversal.
+-/
+
+namespace TurmiteLean.Parity
+open Classical
+
+/-- The cells of stage-12 symbol 2 (my derivation): the four cells of stage-11 symbol 1 passed once by lap 11. -/
+def gateTwo12 : List Cell := [(1, 0), (-3, 0), (-3, -1), (1, -1)]
+
+/-- The cells of stage-12 symbol 1 (my derivation): eight cells of stage-11 symbol 0 passed once by lap 11, and the
+sixteen cells of `blankOne11` not passed by lap 11. -/
+def gateOne12 : List Cell :=
+  [(1, 1), (0, 1), (-1, 1), (-2, 1), (-2, -2), (-1, -2), (0, -2), (1, -2), (-3, -3), (-3, -2), (-3, 1), (-3, 2),
+   (-2, -3), (-2, 2), (-1, -3), (-1, 2), (0, -3), (0, 2), (1, -3), (1, 2), (2, -3), (2, -2), (2, 1), (2, 2)]
+
+/-- My explicit stage-12 field: 2 on `gateTwo12`, 1 on `gateOne12`, 0 at every other cell. -/
+def gateStage12 : SymbolField := fun x => if x ∈ gateTwo12 then 2 else if x ∈ gateOne12 then 1 else 0
+
+/-- My explicit stage-13 field: 2 on `gateTwo12`, 1 on `gateOne12` and on `blankCore`, 0 at every other cell. -/
+def gateStage13 : SymbolField :=
+  fun x => if x ∈ gateTwo12 then 2 else if x ∈ gateOne12 then 1 else if x ∈ blankCore then 1 else 0
+
+/-- Lap 11: `blankStage11` becomes `gateStage12`, by the reviewed visit counts of its complete frozen traversal. -/
+theorem gate_lapSymbols_blankStage11 : lapSymbols blankStage11 = gateStage12 := by
+  funext x
+  show blankStage11 x + increment (visitCount blankStage11 x) = gateStage12 x
+  rw [visitCount_blankStage11 x]
+  by_cases hx : x ∈ blankStage11Trace.map HalfEdge.cell
+  · exact (by decide : ∀ y : Cell, y ∈ blankStage11Trace.map HalfEdge.cell →
+      blankStage11 y + increment ((blankStage11Trace.map HalfEdge.cell).count y) = gateStage12 y) x hx
+  · have h3 : x ∉ blankThree11 := fun h =>
+      hx ((by decide : ∀ y : Cell, y ∈ blankThree11 → y ∈ blankStage11Trace.map HalfEdge.cell) x h)
+    have h2 : x ∉ blankTwo11 := fun h =>
+      hx ((by decide : ∀ y : Cell, y ∈ blankTwo11 → y ∈ blankStage11Trace.map HalfEdge.cell) x h)
+    have hT : x ∉ gateTwo12 := fun h =>
+      hx ((by decide : ∀ y : Cell, y ∈ gateTwo12 → y ∈ blankStage11Trace.map HalfEdge.cell) x h)
+    rw [List.count_eq_zero_of_not_mem hx]
+    show (if x ∈ blankThree11 then (3 : Symbol) else if x ∈ blankTwo11 then 2 else if x ∈ blankOne11 then 1 else 0) +
+        increment 0 = (if x ∈ gateTwo12 then 2 else if x ∈ gateOne12 then 1 else 0)
+    rw [ite_eq_right h3, ite_eq_right h2, ite_eq_right hT]
+    by_cases h1 : x ∈ blankOne11
+    · have hO : x ∈ gateOne12 :=
+        ((by decide : ∀ y : Cell, y ∈ blankOne11 →
+          y ∈ blankStage11Trace.map HalfEdge.cell ∨ y ∈ gateOne12) x h1).resolve_left hx
+      rw [ite_eq_left h1, ite_eq_left hO]
+      decide
+    · have hO : x ∉ gateOne12 := fun h =>
+        ((by decide : ∀ y : Cell, y ∈ gateOne12 →
+          y ∈ blankStage11Trace.map HalfEdge.cell ∨ y ∈ blankOne11) x h).elim hx h1
+      rw [ite_eq_right h1, ite_eq_right hO]
+      decide
+
+/-- Stage 12 of the blank history is `gateStage12`. -/
+theorem gate_lapIter_twelve : lapIter 12 blank = gateStage12 :=
+  (lapIter_succ' 11 blank).trans ((congrArg lapSymbols lapIter_eleven_blank).trans gate_lapSymbols_blankStage11)
+
+/-- The frozen itinerary of `gateStage12` at the indices 0–4: the reviewed list `blankCoreTrace`, closed at the axis edge. -/
+theorem gate_itinerary12 : (List.range 5).map (itinerary gateStage12) = blankCoreTrace ++ [axisEdge] := by decide
+
+/-- Lap 12, the complete first directed period of the itinerary of `gateStage12`, has length 4. -/
+theorem gate_lap12 : ∃ lap : Lap gateStage12, lap.length = 4 :=
+  exists_lap_of_first_return _ _ (by decide) (by decide) (by decide)
+
+/-- The visit count of every cell in lap 12: its number of occurrences in the cell list of the period (`blankCore`). -/
+theorem gate_visitCount12 : ∀ x : Cell, visitCount gateStage12 x = blankCore.count x := by
+  intro x
+  exact visitCount_eq_count_of_first_return gateStage12 4 blankCore (by decide) (by decide) (by decide) (by decide) x
+
+/-- Lap 12: `gateStage12` becomes `gateStage13`. -/
+theorem gate_lapSymbols12 : lapSymbols gateStage12 = gateStage13 := by
+  funext x
+  show gateStage12 x + increment (visitCount gateStage12 x) = gateStage13 x
+  rw [gate_visitCount12 x]
+  by_cases hx : x ∈ blankCore
+  · exact (by decide : ∀ y : Cell, y ∈ blankCore →
+      gateStage12 y + increment (blankCore.count y) = gateStage13 y) x hx
+  · rw [List.count_eq_zero_of_not_mem hx]
+    show (if x ∈ gateTwo12 then (2 : Symbol) else if x ∈ gateOne12 then 1 else 0) + increment 0 =
+      (if x ∈ gateTwo12 then 2 else if x ∈ gateOne12 then 1 else if x ∈ blankCore then 1 else 0)
+    by_cases hT : x ∈ gateTwo12
+    · rw [ite_eq_left hT, ite_eq_left hT]
+      decide
+    · rw [ite_eq_right hT, ite_eq_right hT]
+      by_cases hO : x ∈ gateOne12
+      · rw [ite_eq_left hO, ite_eq_left hO]
+        decide
+      · rw [ite_eq_right hO, ite_eq_right hO, ite_eq_right hx]
+        decide
+
+/-- Stage 13 of the blank history is `gateStage13`. -/
+theorem gate_lapIter_thirteen : lapIter 13 blank = gateStage13 :=
+  (lapIter_succ' 12 blank).trans ((congrArg lapSymbols gate_lapIter_twelve).trans gate_lapSymbols12)
+
+/-- The FROZEN itinerary of `gateStage13` at the indices 0–4: `blankCoreTrace`, closed at the axis edge. -/
+theorem gate_itinerary13 : (List.range 5).map (itinerary gateStage13) = blankCoreTrace ++ [axisEdge] := by decide
+
+/-- The frozen stage-13 traversal, the complete first directed period of the itinerary of `gateStage13`, has length 4. -/
+theorem gate_lap13 : ∃ lap : Lap gateStage13, lap.length = 4 :=
+  exists_lap_of_first_return _ _ (by decide) (by decide) (by decide)
+
+/-- The visit count of every cell in the frozen stage-13 traversal: its number of occurrences in `blankCore`. -/
+theorem gate_visitCount13 : ∀ x : Cell, visitCount gateStage13 x = blankCore.count x := by
+  intro x
+  exact visitCount_eq_count_of_first_return gateStage13 4 blankCore (by decide) (by decide) (by decide) (by decide) x
+
+/-- V₁₂, through the reviewed update `visitedIter_succ'` from V₁₁ and the visit counts of lap 11. -/
+theorem gate_visitedIter_twelve : ∀ x : Cell, visitedIter 12 blank emptyVisited x = true ↔
+    x ∈ blankCore ∨ x ∈ blankRing ∨ x ∈ blankLap10Trace.map HalfEdge.cell := by
+  intro x
+  have h12 : visitedIter 12 blank emptyVisited = lapVisited (lapIter 11 blank) (visitedIter 11 blank emptyVisited) :=
+    visitedIter_succ' 11 blank emptyVisited
+  rw [h12]
+  show (visitedIter 11 blank emptyVisited x || decide (0 < visitCount (lapIter 11 blank) x)) = true ↔
+    x ∈ blankCore ∨ x ∈ blankRing ∨ x ∈ blankLap10Trace.map HalfEdge.cell
+  rw [Bool.or_eq_true, decide_eq_true_iff, visitedIter_eleven_blank x, lapIter_eleven_blank, visitCount_blankStage11 x,
+    List.count_pos_iff]
+  constructor
+  · intro h
+    rcases h with h | h
+    · exact h
+    · exact (by decide : ∀ y : Cell, y ∈ blankStage11Trace.map HalfEdge.cell →
+        y ∈ blankCore ∨ y ∈ blankRing ∨ y ∈ blankLap10Trace.map HalfEdge.cell) x h
+  · intro h
+    exact Or.inl h
+
+/-- V₁₃, through the reviewed update `visitedIter_succ'` from V₁₂ and the visit counts of lap 12. -/
+theorem gate_visitedIter_thirteen : ∀ x : Cell, visitedIter 13 blank emptyVisited x = true ↔
+    x ∈ blankCore ∨ x ∈ blankRing ∨ x ∈ blankLap10Trace.map HalfEdge.cell := by
+  intro x
+  have h13 : visitedIter 13 blank emptyVisited = lapVisited (lapIter 12 blank) (visitedIter 12 blank emptyVisited) :=
+    visitedIter_succ' 12 blank emptyVisited
+  rw [h13]
+  show (visitedIter 12 blank emptyVisited x || decide (0 < visitCount (lapIter 12 blank) x)) = true ↔
+    x ∈ blankCore ∨ x ∈ blankRing ∨ x ∈ blankLap10Trace.map HalfEdge.cell
+  rw [Bool.or_eq_true, decide_eq_true_iff, gate_visitedIter_twelve x, gate_lapIter_twelve, gate_visitCount12 x,
+    List.count_pos_iff]
+  constructor
+  · intro h
+    rcases h with h | h
+    · exact h
+    · exact Or.inl h
+  · intro h
+    exact Or.inl h
+
+/-- The explicit candidate: the north half-edge of the cell (-1, 1). -/
+def gateCand : LatticeHalfEdge := ⟨(-1, 1), Side.north⟩
+
+/-- The eight half-edges of the component of `gateCand` in the frozen stage-13 tiling: the directed orbit of `gateCand`,
+then that of `cross gateCand`. -/
+def gateComponent : List LatticeHalfEdge :=
+  [⟨(-1, 1), Side.north⟩, ⟨(0, 1), Side.west⟩, ⟨(0, 2), Side.south⟩, ⟨(-1, 2), Side.east⟩,
+   ⟨(-1, 2), Side.south⟩, ⟨(0, 2), Side.west⟩, ⟨(0, 1), Side.north⟩, ⟨(-1, 1), Side.east⟩]
+
+/-- The orbit of `gateCand` closes at 4. -/
+theorem gate_power_four : (tiling gateStage13).curveGraph.power 4 gateCand = gateCand := by decide
+
+/-- The orbit of `cross gateCand` closes at 4. -/
+theorem gate_power_four_cross : (tiling gateStage13).curveGraph.power 4 (cross gateCand) = cross gateCand := by decide
+
+/-- The first four iterates of both orbits are the eight listed half-edges. -/
+theorem gate_orbits_eq : (List.range 4).map (fun i => (tiling gateStage13).curveGraph.power i gateCand) ++
+    (List.range 4).map (fun i => (tiling gateStage13).curveGraph.power i (cross gateCand)) = gateComponent := by
+  decide
+
+/-- **The complete component** of `gateCand` in the frozen stage-13 tiling: exactly the eight half-edges of
+`gateComponent` (both directed orbits, each closed by its explicit period). -/
+theorem gate_component_iff : ∀ q : LatticeHalfEdge,
+    (tiling gateStage13).CurveConnected gateCand q ↔ q ∈ gateComponent := by
+  intro q
+  rw [← gate_orbits_eq]
+  constructor
+  · intro hq
+    rcases ((tiling gateStage13).curveGraph.connected_iff_two_orbits gateCand q).mp hq with ho | ho
+    · obtain ⟨i, hi⟩ := ((tiling gateStage13).curveGraph.orbit_iff_period_representatives (by decide)
+        gate_power_four q).mp ho
+      exact List.mem_append.mpr (Or.inl (List.mem_map.mpr ⟨i.val, List.mem_range.mpr i.isLt, hi⟩))
+    · obtain ⟨i, hi⟩ := ((tiling gateStage13).curveGraph.orbit_iff_period_representatives (by decide)
+        gate_power_four_cross q).mp ho
+      exact List.mem_append.mpr (Or.inr (List.mem_map.mpr ⟨i.val, List.mem_range.mpr i.isLt, hi⟩))
+  · intro hq
+    rcases List.mem_append.mp hq with h | h
+    · obtain ⟨i, _, hi⟩ := List.mem_map.mp h
+      rw [← hi]
+      exact (tiling gateStage13).curveGraph.connected_power gateCand i
+    · obtain ⟨i, _, hi⟩ := List.mem_map.mp h
+      rw [← hi]
+      exact (tiling gateStage13).curveGraph.connected_trans
+        ((AlternatingGraph.Connected.refl (G := (tiling gateStage13).curveGraph) gateCand).segment)
+        ((tiling gateStage13).curveGraph.connected_power (cross gateCand) i)
+
+/-- **The gate theorem**: for σ₁₃ = `lapIter 13 blank` and V₁₃ = `visitedIter 13 blank emptyVisited`, every cell of the
+component of `gateCand` is visited and not a cell of Γ₁₃ (the first two conjuncts of `StageAnchorFree`); the component
+does not meet the mirror line; every half-edge of it is above the line; every cell of it is odd; no cell of it is a
+corner of V₁₃. -/
+theorem gate_stage13_candidate :
+    (∀ (w : Cell) (s : Side), (tiling (lapIter 13 blank)).CurveConnected gateCand ⟨w, s⟩ →
+      visitedIter 13 blank emptyVisited w = true ∧ ¬ GammaCell (lapIter 13 blank) w) ∧
+    ¬ MeetsLine (tiling (lapIter 13 blank)) gateCand ∧
+    (∀ q : LatticeHalfEdge, (tiling (lapIter 13 blank)).CurveConnected gateCand q → AboveLine q) ∧
+    (∀ (w : Cell) (s : Side), (tiling (lapIter 13 blank)).CurveConnected gateCand ⟨w, s⟩ →
+      parity (lapIter 13 blank w) = 1) ∧
+    (∀ (w : Cell) (s : Side), (tiling (lapIter 13 blank)).CurveConnected gateCand ⟨w, s⟩ →
+      ¬ IsCornerCell (visitedIter 13 blank emptyVisited) w) := by
+  rw [gate_lapIter_thirteen]
+  have hcells : ∀ (w : Cell) (s : Side), (tiling gateStage13).CurveConnected gateCand ⟨w, s⟩ →
+      w ∈ gateComponent.map HalfEdge.cell := by
+    intro w s h
+    exact List.mem_map.mpr ⟨⟨w, s⟩, (gate_component_iff ⟨w, s⟩).mp h, rfl⟩
+  have hV : visitedIter 13 blank emptyVisited =
+      fun y => decide (y ∈ blankCore ∨ y ∈ blankRing ∨ y ∈ blankLap10Trace.map HalfEdge.cell) := by
+    funext y
+    show visitedIter 13 blank emptyVisited y =
+      decide (y ∈ blankCore ∨ y ∈ blankRing ∨ y ∈ blankLap10Trace.map HalfEdge.cell)
+    by_cases h : y ∈ blankCore ∨ y ∈ blankRing ∨ y ∈ blankLap10Trace.map HalfEdge.cell
+    · rw [decide_eq_true h]
+      exact (gate_visitedIter_thirteen y).mpr h
+    · rw [decide_eq_false h]
+      exact Bool.eq_false_iff.mpr (fun h' => h ((gate_visitedIter_thirteen y).mp h'))
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · intro w s h
+    have hw := hcells w s h
+    refine ⟨?_, ?_⟩
+    · exact (gate_visitedIter_thirteen w).mpr ((by decide : ∀ y : Cell, y ∈ gateComponent.map HalfEdge.cell →
+        y ∈ blankCore ∨ y ∈ blankRing ∨ y ∈ blankLap10Trace.map HalfEdge.cell) w hw)
+    · rw [gammaCell_iff, gate_visitCount13 w]
+      have h0 : blankCore.count w = 0 := List.count_eq_zero_of_not_mem
+        ((by decide : ∀ y : Cell, y ∈ gateComponent.map HalfEdge.cell → y ∉ blankCore) w hw)
+      rw [h0]
+      exact Nat.lt_irrefl 0
+  · intro hm
+    obtain ⟨q, hq, hl⟩ := hm
+    exact (by decide : ∀ r : LatticeHalfEdge, r ∈ gateComponent → (midpoint r).2 ≠ -1) q
+      ((gate_component_iff q).mp hq) hl
+  · intro q hq
+    exact (by decide : ∀ r : LatticeHalfEdge, r ∈ gateComponent → 0 ≤ r.cell.2) q ((gate_component_iff q).mp hq)
+  · intro w s h
+    exact (by decide : ∀ y : Cell, y ∈ gateComponent.map HalfEdge.cell → parity (gateStage13 y) = 1) w (hcells w s h)
+  · intro w s h
+    have hw := hcells w s h
+    clear h
+    rw [hV, isCornerCell_iff_pairs]
+    revert hw
+    revert w
+    decide
+
+#print axioms gate_stage13_candidate
+
+end TurmiteLean.Parity

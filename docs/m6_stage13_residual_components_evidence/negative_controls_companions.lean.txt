@@ -1,0 +1,172 @@
+import TurmiteLean.Parity.All
+
+-- Companions of the Lean-level controls (kind (ii)); K26 has no companion: whether its mutated statement holds
+-- (an occurrence at a return later than 13) is not known and is not investigated in this milestone.
+
+-- [K01] from [S41]: refuted by [S43] at axisEdge, which is not on the loop (a closed fact)
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ (BlankResidualOccurrence 13 axisEdge) :=
+  fun h => absurd ((blankResidualOccurrence_thirteen_iff axisEdge).mp h) (by decide)
+
+-- [K02] from [S43]: refuted at stage13Candidate: an occurrence ([S41]) not on the mirror-image loop
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ (∀ p : LatticeHalfEdge, BlankResidualOccurrence 13 p ↔ p ∈ loopHalfEdges (0, -2)) :=
+  fun h => absurd ((h stage13Candidate).mp blankResidualOccurrence_thirteen) (by decide)
+
+-- [K03] from [S2]: refuted at the cell (0, 0)
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ (lapIter 12 blank = blankStage11) :=
+  fun h => absurd (congrFun (lapIter_twelve_blank.symm.trans h) (0, 0)) (by decide)
+
+-- [K04] from [S7]: refuted at the cell (0, 0)
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ (lapIter 13 blank = blankStage12) :=
+  fun h => absurd (congrFun (lapIter_thirteen_blank.symm.trans h) (0, 0)) (by decide)
+
+-- [K05] from [S30]: refuted at the cell (0, 0)
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ (lapIter 14 blank = blankStage13) :=
+  fun h => absurd (congrFun (lapIter_fourteen_blank.symm.trans h) (0, 0)) (by decide)
+
+-- [K06] from [S12]: refuted at (2, 2): visited (a cell of lap 10), not in the core or the ring
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ (∀ x : Cell, visitedIter 13 blank emptyVisited x = true ↔ x ∈ blankCore ∨ x ∈ blankRing) :=
+  fun h => absurd ((h (2, 2)).mp ((visitedIter_thirteen_blank (2, 2)).mpr (Or.inr (Or.inr (by decide)))))
+    (by decide)
+
+-- [K07] from [S13]: refuted at (0, 2): odd, in blankOne12, not in the core
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ (∀ x : Cell, parity (lapIter 13 blank x) = 1 ↔ x ∈ blankCore) :=
+  fun h => absurd ((h (0, 2)).mp ((stage13_odd_iff (0, 2)).mpr (Or.inr (by decide)))) (by decide)
+
+-- [K08] from [S14]: refuted at (1, 0): in blankEast, not a cell of Gamma_13
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ (∀ x : Cell, GammaCell (lapIter 13 blank) x ↔ x ∈ blankEast) :=
+  fun h => absurd ((gammaCell_stage13_iff (1, 0)).mp ((h (1, 0)).mpr (by decide))) (by decide)
+
+-- [K09] from [S34]: refuted at (1, 0): a cell of Gamma_14, not in the core
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ (∀ x : Cell, GammaCell (lapIter 14 blank) x ↔ x ∈ blankCore) :=
+  fun h => absurd ((h (1, 0)).mp ((gammaCell_stage14_iff (1, 0)).mpr (by decide))) (by decide)
+
+-- [K10] from [S15]: refuted at (0, 0): in the core, but a cell of Gamma_13
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ (∀ x : Cell, (parity (lapIter 13 blank x) = 1 ∧ ¬ GammaCell (lapIter 13 blank) x) ↔ x ∈ blankCore) :=
+  fun h => ((h (0, 0)).mpr (by decide)).2 ((gammaCell_stage13_iff (0, 0)).mpr (by decide))
+
+-- [K11] from [S16]: refuted at (0, 0): in the core, not a corner
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ (∀ x : Cell, IsCornerCell (visitedIter 13 blank emptyVisited) x ↔ x ∈ blankCore) :=
+  fun h => absurd ((isCornerCell_stage13_iff (0, 0)).mp ((h (0, 0)).mpr (by decide))) (by decide)
+
+-- [K12] from [S17]: refuted at stage13Candidate itself: on its own component, not on the mirror-image loop
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ (∀ q : LatticeHalfEdge, (tiling (lapIter 13 blank)).CurveConnected stage13Candidate q ↔ q ∈ loopHalfEdges (0, -2)) :=
+  fun h => absurd ((h stage13Candidate).mp (.refl _)) (by decide)
+
+-- [K13] from [S20]: refuted by [S20] itself
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ (MeetsLine (tiling (lapIter 13 blank)) stage13Candidate) :=
+  stage13_candidate_not_meetsLine
+
+-- [K14] from [S21]: refuted at the candidate's own half-edge: its midpoint is not on the line
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ (∀ q : LatticeHalfEdge, (tiling (lapIter 13 blank)).CurveConnected stage13Candidate q → OnMirrorLine q) :=
+  fun h => absurd (h stage13Candidate (.refl _)) (by decide : ¬ (midpoint stage13Candidate).2 = -1)
+
+-- [K15] from [S21]: PROVED: the mutated statement is true (no half-edge of the component is on the mirror line, by [S20])
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ q : LatticeHalfEdge, (tiling (lapIter 13 blank)).CurveConnected stage13Candidate q → ¬ OnMirrorLine q :=
+  fun q hq hl => stage13_candidate_not_meetsLine ⟨q, hq, hl⟩
+
+-- [K16] from [S22]: refuted at the candidate's own half-edge: its cell is odd ([S22])
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ (∀ (w : Cell) (s : Side), (tiling (lapIter 13 blank)).CurveConnected stage13Candidate ⟨w, s⟩ → parity (lapIter 13 blank w) = 0) :=
+  fun h => absurd ((h (0, 2) Side.south (.refl _)).symm.trans (stage13_candidate_odd (0, 2) Side.south (.refl _)))
+    (by decide)
+
+-- [K17] from [S23]: refuted at the candidate's own half-edge: its cell is not a corner ([S23])
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ (∀ (w : Cell) (s : Side), (tiling (lapIter 13 blank)).CurveConnected stage13Candidate ⟨w, s⟩ → IsCornerCell (visitedIter 13 blank emptyVisited) w) :=
+  fun h => stage13_candidate_no_corner (0, 2) Side.south (.refl _) (h (0, 2) Side.south (.refl _))
+
+-- [K18] from [S28]: refuted at stage13Candidate: the target holds there ([S40]), not on the mirror-image loop
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ (∀ p : LatticeHalfEdge, AllOddCornerFreeResidual (lapIter 13 blank) (visitedIter 13 blank emptyVisited) p → p ∈ loopHalfEdges (0, -2)) :=
+  fun h => absurd (h stage13Candidate stage13_candidate_residual) (by decide)
+
+-- [K19] from [S27]: refuted at the half-edge <(0, -3), north> of the mirror-image loop: in blankOne12, not on the witness loop, and none of its four nearby half-edges lies at an even cell, a cell of Gamma_13 or a corner
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ (∀ (w : Cell) (s : Side), w ∈ blankOne12 → (⟨w, s⟩ : LatticeHalfEdge) ∈ loopHalfEdges (0, 2) ∨ ∃ q : LatticeHalfEdge, q ∈ stage13Nearby ⟨w, s⟩ ∧ (parity (lapIter 13 blank q.cell) = 0 ∨ GammaCell (lapIter 13 blank) q.cell ∨ IsCornerCell (visitedIter 13 blank emptyVisited) q.cell)) := by
+    intro h
+    rcases h (0, -3) Side.north (by decide) with hl | ⟨q, hq, hc⟩
+    · exact absurd hl (by decide)
+    · have key : ∀ r : LatticeHalfEdge, r ∈ stage13Nearby ⟨(0, -3), Side.north⟩ →
+          parity (blankStage13 r.cell) ≠ 0 ∧ r.cell ∉ blankCore ∧ r.cell ∉ stage13Corners := by decide
+      obtain ⟨h0, h1, h2⟩ := key q hq
+      rcases hc with c0 | c1 | c2
+      · rw [lapIter_thirteen_blank] at c0
+        exact h0 c0
+      · exact h1 ((gammaCell_stage13_iff q.cell).mp c1)
+      · exact h2 ((isCornerCell_stage13_iff q.cell).mp c2)
+
+-- [K20] from [S33]: refuted at (1, 0): count 1 at stage 14, not in the core
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ (∀ x : Cell, visitCount blankStage14 x = if x ∈ blankCore then 1 else 0) :=
+  fun h => absurd ((visitCount_blankStage14 (1, 0)).symm.trans (h (1, 0))) (by decide)
+
+-- [K21] from [S31]: refuted by decide (closed)
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ ((List.range 5).map (itinerary blankStage14) = blankCoreTrace ++ [axisEdge]) :=
+  by decide
+
+-- [K22] from [S35]: refuted by [S35] at (0, 0)
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ (∀ (x : Cell) (u : Side), AttachedAt (lapIter 14 blank) x u) :=
+  fun h => stage14_no_attachment (0, 0) Side.north (h (0, 0) Side.north)
+
+-- [K23] from [S36]: refuted by [S36] at (0, 0)
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ (∀ w : Cell, CompanionCell (lapIter 14 blank) w) :=
+  fun h => stage14_no_companionCell (0, 0) (h (0, 0))
+
+-- [K24] from [S37]: refuted at the candidate's own half-edge ([S37])
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ (∀ (w : Cell) (s : Side), (tiling (lapIter 13 blank)).CurveConnected stage13Candidate ⟨w, s⟩ → GammaCell (lapSymbols (lapIter 13 blank)) w) :=
+  fun h => stage13_candidate_off_next_gamma (0, 2) Side.south (.refl _) (h (0, 2) Side.south (.refl _))
+
+-- [K25] from [S44]: refuted by the occurrence at 13 ([S41]): 15 ≤ 13 is false
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ ((∃ p : LatticeHalfEdge, BlankResidualOccurrence 13 p) ∧ ∀ (r : Nat) (p : LatticeHalfEdge), BlankResidualOccurrence r p → 15 ≤ r) :=
+  fun h => absurd (h.2 13 stage13Candidate blankResidualOccurrence_thirteen) (by decide)
+
+-- [K27] from [S8]: refuted by decide (closed)
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ ((List.range 5).map (itinerary blankStage13) = blankEastTrace ++ [axisEdge]) :=
+  by decide
+
+-- [K28] from [S5]: refuted at (1, 0): count 0 in lap 12, in blankEast
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ (∀ x : Cell, visitCount blankStage12 x = if x ∈ blankEast then 1 else 0) :=
+  fun h => absurd ((visitCount_blankStage12 (1, 0)).symm.trans (h (1, 0))) (by decide)
+
+-- [K29] from [S6]: refuted at the cell (0, 0)
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ (lapSymbols blankStage12 = blankStage12) :=
+  fun h => absurd (congrFun (lapSymbols_blankStage12.symm.trans h) (0, 0)) (by decide)
+
+-- [K30] from [S29]: refuted at the cell (0, 0)
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ (lapSymbols blankStage13 = blankStage13) :=
+  fun h => absurd (congrFun (lapSymbols_blankStage13.symm.trans h) (0, 0)) (by decide)
+
+-- [K31] from [S1]: refuted at the cell (0, 0)
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ (lapSymbols blankStage11 = blankStage11) :=
+  fun h => absurd (congrFun (lapSymbols_blankStage11.symm.trans h) (0, 0)) (by decide)
+
+-- [K32] from [S9]: refuted by the field minimal of the lap at 4 (the frozen stage-13 itinerary returns at 4)
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ (∃ lap : Lap blankStage13, lap.length = 20) :=
+  fun h => h.elim (fun lap hlen => lap.minimal 4 (by rw [hlen]; decide) ⟨by decide, by decide⟩)
+

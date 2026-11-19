@@ -224,3 +224,6 @@ import TurmiteLean.Parity.BlankStage89
 import TurmiteLean.Parity.Stage9ResidualTarget
 import TurmiteLean.Parity.BlankStage1011
 import TurmiteLean.Parity.Stage11ResidualTarget
+import TurmiteLean.Parity.BlankStage1213
+import TurmiteLean.Parity.Stage13ResidualTarget
+import TurmiteLean.Parity.Stage13Lookahead

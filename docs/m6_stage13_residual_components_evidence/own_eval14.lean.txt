@@ -1,0 +1,121 @@
+import TurmiteLean.Parity.Stage11ResidualTarget
+
+/-!
+Scratch only (Phase 0 of the milestone m6-stage13-residual-components), written AFTER the agent's gate record
+A/gate_record.md (20:17:04 GMT, read-only since 20:17:21 GMT), for (h′) of the brief: lap 13 and the FROZEN stage-14
+geometry, solely to decide the two lookahead conditions on the cells of the stage-13 component of gateCand. Every `#eval`
+below evaluates only
+* the reviewed computable frozen itinerary `itinerary σ n` and the map Q of the curve graph of `tiling σ` with its iterates,
+  at the explicit fields `own13` (my stage-13 field, the same definition as in A/own_eval.lean and, as `gateStage13`, in
+  A/gate_proof.lean) and `own14` (my explicit stage-14 field), within explicit bounds;
+* my scratch stand-in `ownLapByCount` for one lap by the counting rule, applied to `own13` (L = 4) ONLY (lap 13);
+* explicit lists (the reviewed `blankCore`, `blankEast`, `blankEastTrace`; my lists below), `tiling`, `rotorOf`,
+  `parity`, `cross`, `increment` on explicit cells, sides and symbols;
+* the reviewed exchange criterion of `exchanged_iff` -- (count 1 and odd symbol) or count 2 -- for the stage-14 field, at
+  the cells passed exactly once by the frozen stage-14 traversal ONLY (the cells where the companion conjunct needs it).
+Bounds: first-return search over the indices 1..1000; the listing of one period and its closing index (5 indices);
+the period search for `cross axisEdge` over 1..1000; field and count comparisons on the box [-8, 7]^2 (256 cells).
+Not formed: any lap of the stage-14 field (the stand-in is never applied to `own14`), any symbol after lap 14 (the exchange
+predicate is evaluated through the reviewed criterion, not through the symbol after the lap), the stage-14 visited set, and
+anything after lap 14. The noncomputable `lapIter`, `visitedIter`, `visitCount`, `lapSymbols`, `lapVisited` and every term
+of the walker are not evaluated and not named in any `#eval`.
+-/
+
+open TurmiteLean TurmiteLean.Parity
+
+/-- The box [lo, hi]^2 of cells. -/
+def ownBox (lo hi : Int) : List Cell :=
+  ((List.range (hi - lo + 1).toNat).map (fun (i : Nat) => lo + (i : Int))).flatMap
+    (fun x => ((List.range (hi - lo + 1).toNat).map (fun (j : Nat) => lo + (j : Int))).map (fun y => ((x, y) : Cell)))
+
+/-- The first n iterates p, Q p, Q^2 p, ... of the map Q of the curve graph of `tiling σ` (frozen; no symbol update). -/
+def ownOrbit (σ : SymbolField) : Nat → LatticeHalfEdge → List LatticeHalfEdge
+  | 0, _ => []
+  | n + 1, p => p :: ownOrbit σ n ((tiling σ).curveGraph.Q p)
+
+/-- Bounded return search of a half-edge p0: the least m with n < m ≤ n + fuel and Q^m p0 = p0. -/
+def ownReturnAux (σ : SymbolField) (p0 : LatticeHalfEdge) : Nat → Nat → LatticeHalfEdge → Option Nat
+  | 0, _, _ => none
+  | fuel + 1, n, p =>
+    let q := (tiling σ).curveGraph.Q p
+    if q = p0 then some (n + 1) else ownReturnAux σ p0 fuel (n + 1) q
+
+/-- The least m in [1, B] with Q^m p = p in the tiling of σ (none if there is none within the bound). -/
+def ownPeriod (σ : SymbolField) (B : Nat) (p : LatticeHalfEdge) : Option Nat := ownReturnAux σ p B 0 p
+
+/-- The first return of the axis edge: the least m in [1, B] with itinerary σ m = axisEdge. -/
+def ownFirstReturn (σ : SymbolField) (B : Nat) : Option Nat := ownPeriod σ B axisEdge
+
+/-- The closure facts of a period L on the reviewed `itinerary`: 0 < L, the closure at L, no return at 0 < m < L. -/
+def ownPeriodFacts (σ : SymbolField) (L : Nat) : Bool × Bool × Bool :=
+  (decide (0 < L), decide (itinerary σ L = axisEdge),
+   ((List.range L).filter (fun m => decide (0 < m))).all (fun m => decide (itinerary σ m ≠ axisEdge)))
+
+/-- The cell list of the first L entries of the reviewed frozen itinerary. -/
+def ownCells (σ : SymbolField) (L : Nat) : List Cell := (List.range L).map (fun k => (itinerary σ k).cell)
+
+/-- The number of occurrences of x in that cell list. -/
+def ownCount (σ : SymbolField) (L : Nat) (x : Cell) : Nat := (ownCells σ L).count x
+
+/-- Scratch stand-in for ONE lap by the counting rule; applied to `own13` (L = 4) ONLY. -/
+def ownLapByCount (σ : SymbolField) (L : Nat) : SymbolField := fun x => σ x + increment (ownCount σ L x)
+
+/-- The cells of stage-12 (and stage-13) symbol 2. -/
+def ownTwo12 : List Cell := [(1, 0), (-3, 0), (-3, -1), (1, -1)]
+
+/-- The cells of stage-12 symbol 1. -/
+def ownOne12 : List Cell :=
+  [(1, 1), (0, 1), (-1, 1), (-2, 1), (-2, -2), (-1, -2), (0, -2), (1, -2), (-3, -3), (-3, -2), (-3, 1), (-3, 2),
+   (-2, -3), (-2, 2), (-1, -3), (-1, 2), (0, -3), (0, 2), (1, -3), (1, 2), (2, -3), (2, -2), (2, 1), (2, 2)]
+
+/-- My stage-13 field (as in A/own_eval.lean and A/gate_proof.lean). -/
+def own13 : SymbolField := fun x => if x ∈ ownTwo12 then 2 else if x ∈ ownOne12 then 1 else if x ∈ blankCore then 1 else 0
+
+/-- My explicit stage-14 field: 2 on `ownTwo12` and on `blankCore`, 1 on `ownOne12`, 0 at every other cell. -/
+def own14 : SymbolField := fun x => if x ∈ ownTwo12 then 2 else if x ∈ blankCore then 2 else if x ∈ ownOne12 then 1 else 0
+
+/-- My hand-derived period of the frozen stage-14 itinerary, indices 0..3. -/
+def ownTrace14 : List LatticeHalfEdge :=
+  [⟨(0, 0), Side.south⟩, ⟨(1, 0), Side.west⟩, ⟨(1, -1), Side.north⟩, ⟨(0, -1), Side.east⟩]
+
+/-- The four cells of the stage-13 component of gateCand. -/
+def ownCompCells : List Cell := [(-1, 1), (0, 1), (0, 2), (-1, 2)]
+
+/-- The cells of the box passed exactly once by the frozen stage-14 traversal (L = 4). -/
+def ownOnce14 : List Cell := (ownBox (-8) 7).filter (fun x => decide (ownCount own14 4 x = 1))
+
+-- F1: lap 13 by the counting rule (stand-in applied to own13, L = 4) equals own14 on the box; own14's nonzero cells there
+--     with their values, and their number; my lists lie in the box
+#eval ((ownBox (-8) 7).all (fun x => decide (ownLapByCount own13 4 x = own14 x)),
+  ((ownBox (-8) 7).filter (fun x => decide (own14 x ≠ 0))).map (fun x => (x, own14 x)),
+  ((ownBox (-8) 7).filter (fun x => decide (own14 x ≠ 0))).length,
+  (ownTwo12 ++ ownOne12 ++ blankCore).all (fun x => decide (x ∈ ownBox (-8) 7)))
+-- F2: the rotors of own14 on the box: `right` exactly on ownTwo12 and blankCore; the `right` cells
+#eval ((ownBox (-8) 7).all (fun c => decide (rotorOf (own14 c) = Rotor.right) == decide (c ∈ ownTwo12 ∨ c ∈ blankCore)),
+  (ownBox (-8) 7).filter (fun c => decide (rotorOf (own14 c) = Rotor.right)))
+-- F3: bounded first-return search (indices 1..1000) for own14 (the frozen stage-14 tiling)
+#eval ownFirstReturn own14 1000
+-- F4: on the reviewed itinerary of own14 at L = 4: (0 < 4, closure, no earlier return); indices 0..4 equal to
+--     ownTrace14 ++ [axisEdge]; ownTrace14 equal to the reviewed list blankEastTrace
+#eval (ownPeriodFacts own14 4, decide ((List.range 5).map (itinerary own14) = ownTrace14 ++ [axisEdge]),
+  decide (ownTrace14 = blankEastTrace))
+-- F5: the visit counts of the frozen stage-14 traversal (L = 4) on the box: the cells with a positive count and their
+--     counts; every cell of the period lies in the box; the period's cell list equal to the reviewed blankEast; the
+--     number of cells with count 2 on the box
+#eval (((ownBox (-8) 7).filter (fun x => decide (0 < ownCount own14 4 x))).map (fun x => (x, ownCount own14 4 x)),
+  (ownCells own14 4).all (fun x => decide (x ∈ ownBox (-8) 7)),
+  decide (ownCells own14 4 = blankEast),
+  ((ownBox (-8) 7).filter (fun x => decide (ownCount own14 4 x = 2))).length)
+-- F6: the cells passed exactly once (count 1) with their stage-14 symbol and parity; then, AT THOSE CELLS ONLY, the
+--     reviewed exchange criterion (count 1 and odd) or count 2, i.e. the exchange-site predicate of the stage-14 field;
+--     the attachment sites (those cells where it holds)
+#eval (ownOnce14.map (fun x => (x, own14 x, parity (own14 x))),
+  ownOnce14.map (fun x => (x, (decide (ownCount own14 4 x = 1) && decide (parity (own14 x) = 1)) ||
+    decide (ownCount own14 4 x = 2))),
+  ownOnce14.filter (fun x => decide (parity (own14 x) = 1)))
+-- F7: the lookahead conditions on the four cells of the stage-13 component of gateCand: the stage-14 count of each (0 =
+--     not a cell of Gamma_14), and whether it is one of the cells passed exactly once
+#eval ownCompCells.map (fun c => (c, ownCount own14 4 c, decide (c ∈ ownOnce14)))
+-- F8 (consistency, not needed): the other Q-orbit of the stage-14 origin component, of cross axisEdge: its period
+--     (search over 1..1000) and the cells of its first 4 iterates
+#eval (ownPeriod own14 1000 (cross axisEdge), (ownOrbit own14 4 (cross axisEdge)).map HalfEdge.cell)

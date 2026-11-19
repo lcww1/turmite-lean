@@ -1,0 +1,20 @@
+import TurmiteLean.Parity.All
+set_option diagnostics true
+set_option diagnostics.threshold 0
+namespace S13Diag
+open TurmiteLean TurmiteLean.Parity Classical
+theorem stage14_no_attachment : ∀ (x : Cell) (u : Side), ¬ AttachedAt (lapIter 14 blank) x u := by
+  intro x u h
+  rw [lapIter_fourteen_blank] at h
+  obtain ⟨hv, hex, _⟩ := h
+  have he : x ∈ blankEast := by
+    rw [visitCount_blankStage14 x] at hv
+    by_cases he : x ∈ blankEast
+    · exact he
+    · rw [ite_eq_right he] at hv
+      exact absurd hv (by decide)
+  rcases (exchanged_iff blankStage14 x).mp hex with ⟨_, hp⟩ | h2
+  · exact absurd hp ((by decide : ∀ y : Cell, y ∈ blankEast → parity (blankStage14 y) ≠ 1) x he)
+  · rw [hv] at h2
+    exact absurd h2 (by decide)
+end S13Diag

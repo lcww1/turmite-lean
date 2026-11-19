@@ -1,0 +1,87 @@
+lapSymbols blankStage11 = blankStage12 : Prop
+lapIter 12 blank = blankStage12 : Prop
+List.map (itinerary blankStage12) (List.range 5) = blankCoreTrace ++ [axisEdge] : Prop
+∃ lap, lap.length = 4 : Prop
+∀ (x : Cell), visitCount blankStage12 x = if x ∈ blankCore then 1 else 0 : Prop
+lapSymbols blankStage12 = blankStage13 : Prop
+lapIter 13 blank = blankStage13 : Prop
+List.map (itinerary blankStage13) (List.range 5) = blankCoreTrace ++ [axisEdge] : Prop
+∃ lap, lap.length = 4 : Prop
+∀ (x : Cell), visitCount blankStage13 x = if x ∈ blankCore then 1 else 0 : Prop
+∀ (x : Cell),
+  visitedIter 12 blank emptyVisited x = true ↔
+    x ∈ blankCore ∨ x ∈ blankRing ∨ x ∈ List.map HalfEdge.cell blankLap10Trace : Prop
+∀ (x : Cell),
+  visitedIter 13 blank emptyVisited x = true ↔
+    x ∈ blankCore ∨ x ∈ blankRing ∨ x ∈ List.map HalfEdge.cell blankLap10Trace : Prop
+∀ (x : Cell), parity (lapIter 13 blank x) = 1 ↔ x ∈ blankCore ∨ x ∈ blankOne12 : Prop
+∀ (x : Cell), GammaCell (lapIter 13 blank) x ↔ x ∈ blankCore : Prop
+∀ (x : Cell), parity (lapIter 13 blank x) = 1 ∧ ¬GammaCell (lapIter 13 blank) x ↔ x ∈ blankOne12 : Prop
+∀ (x : Cell), IsCornerCell (visitedIter 13 blank emptyVisited) x ↔ x ∈ stage13Corners : Prop
+∀ (q : LatticeHalfEdge), (tiling (lapIter 13 blank)).CurveConnected stage13Candidate q ↔ q ∈ loopHalfEdges (0, 2) : Prop
+∀ (w : Cell) (s : Side),
+  (tiling (lapIter 13 blank)).CurveConnected stage13Candidate { cell := w, side := s } →
+    visitedIter 13 blank emptyVisited w = true : Prop
+∀ (w : Cell) (s : Side),
+  (tiling (lapIter 13 blank)).CurveConnected stage13Candidate { cell := w, side := s } →
+    ¬GammaCell (lapIter 13 blank) w : Prop
+¬MeetsLine (tiling (lapIter 13 blank)) stage13Candidate : Prop
+∀ (q : LatticeHalfEdge), (tiling (lapIter 13 blank)).CurveConnected stage13Candidate q → AboveLine q : Prop
+∀ (w : Cell) (s : Side),
+  (tiling (lapIter 13 blank)).CurveConnected stage13Candidate { cell := w, side := s } →
+    parity (lapIter 13 blank w) = 1 : Prop
+∀ (w : Cell) (s : Side),
+  (tiling (lapIter 13 blank)).CurveConnected stage13Candidate { cell := w, side := s } →
+    ¬IsCornerCell (visitedIter 13 blank emptyVisited) w : Prop
+(∀ (w : Cell) (s : Side),
+    (tiling (lapIter 13 blank)).CurveConnected stage13Candidate { cell := w, side := s } →
+      visitedIter 13 blank emptyVisited w = true ∧ ¬GammaCell (lapIter 13 blank) w) ∧
+  ¬MeetsLine (tiling (lapIter 13 blank)) stage13Candidate ∧
+    (∀ (q : LatticeHalfEdge), (tiling (lapIter 13 blank)).CurveConnected stage13Candidate q → AboveLine q) ∧
+      (∀ (w : Cell) (s : Side),
+          (tiling (lapIter 13 blank)).CurveConnected stage13Candidate { cell := w, side := s } →
+            parity (lapIter 13 blank w) = 1) ∧
+        ∀ (w : Cell) (s : Side),
+          (tiling (lapIter 13 blank)).CurveConnected stage13Candidate { cell := w, side := s } →
+            ¬IsCornerCell (visitedIter 13 blank emptyVisited) w : Prop
+∀ (σ : SymbolField) (V : Cell → Bool) (p q : LatticeHalfEdge),
+  (tiling σ).CurveConnected p q → AllOddCornerFreeResidual σ V p → AllOddCornerFreeResidual σ V q : Prop
+∀ (p q : LatticeHalfEdge), q ∈ stage13Nearby p → (tiling (lapIter 13 blank)).CurveConnected p q : Prop
+∀ (w : Cell) (s : Side),
+  w ∈ blankOne12 →
+    { cell := w, side := s } ∈ loopHalfEdges (0, 2) ∨
+      w.snd < 0 ∨
+        ∃ q,
+          q ∈ stage13Nearby { cell := w, side := s } ∧
+            (parity (lapIter 13 blank q.cell) = 0 ∨
+              GammaCell (lapIter 13 blank) q.cell ∨ IsCornerCell (visitedIter 13 blank emptyVisited) q.cell) : Prop
+∀ (p : LatticeHalfEdge),
+  AllOddCornerFreeResidual (lapIter 13 blank) (visitedIter 13 blank emptyVisited) p → p ∈ loopHalfEdges (0, 2) : Prop
+lapSymbols blankStage13 = blankStage14 : Prop
+lapIter 14 blank = blankStage14 : Prop
+List.map (itinerary blankStage14) (List.range 5) = blankEastTrace ++ [axisEdge] : Prop
+∃ lap, lap.length = 4 : Prop
+∀ (x : Cell), visitCount blankStage14 x = if x ∈ blankEast then 1 else 0 : Prop
+∀ (x : Cell), GammaCell (lapIter 14 blank) x ↔ x ∈ blankEast : Prop
+∀ (x : Cell) (u : Side), ¬AttachedAt (lapIter 14 blank) x u : Prop
+∀ (w : Cell), ¬CompanionCell (lapIter 14 blank) w : Prop
+∀ (w : Cell) (s : Side),
+  (tiling (lapIter 13 blank)).CurveConnected stage13Candidate { cell := w, side := s } →
+    ¬GammaCell (lapSymbols (lapIter 13 blank)) w : Prop
+∀ (w : Cell) (s : Side),
+  (tiling (lapIter 13 blank)).CurveConnected stage13Candidate { cell := w, side := s } →
+    ¬CompanionCell (lapSymbols (lapIter 13 blank)) w : Prop
+StageAnchorFree (lapIter 13 blank) (visitedIter 13 blank emptyVisited) stage13Candidate : Prop
+AllOddCornerFreeResidual (lapIter 13 blank) (visitedIter 13 blank emptyVisited) stage13Candidate : Prop
+BlankResidualOccurrence 13 stage13Candidate : Prop
+∃ p, BlankResidualOccurrence 13 p : Prop
+∀ (p : LatticeHalfEdge), BlankResidualOccurrence 13 p ↔ p ∈ loopHalfEdges (0, 2) : Prop
+(∃ p, BlankResidualOccurrence 13 p) ∧ ∀ (r : Nat) (p : LatticeHalfEdge), BlankResidualOccurrence r p → 13 ≤ r : Prop
+List Cell : Type
+List Cell : Type
+SymbolField : Type
+SymbolField : Type
+List Cell : Type
+LatticeHalfEdge : Type
+LatticeHalfEdge → List LatticeHalfEdge : Type
+SymbolField : Type
