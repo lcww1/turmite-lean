@@ -1,0 +1,47 @@
+inputs verified by sha256: cf9e81ff2273, 29e3d78acfce, 108dcc4348b1, 732a62437b4c, e4fd57c02f3e
+AGREE  fixed statements file: 9 definitions [D1]-[D9] and 21 statements [S1]-[S21] :: 30
+FORM   [D1] blankStage10 vs my own10, on the box [-30, 30]^2 (3721 cells) :: form: [D1] splits core and ring into two ifs, own10 uses one disjunction
+AGREE  [D1] is 0 on blankEast, 2 on the 12 block cells off blankEast, 0 at every other cell of the box
+AGREE  [D2] blankLap10Trace vs my ownTrace10: entry by entry, in order (44 entries) :: 44
+FORM   [D3] blankThree11 vs my ownThree as sets :: form: a different order: [(-2, -1), (-2, 0), (-1, -1), (-1, 0)] vs [(-2, 0), (-1, 0), (-2, -1), (-1, -1)]
+FORM   [D4] blankTwo11 vs my ownTwo as sets :: form: a different order: [(0, -1), (0, 0)] vs [(0, 0), (0, -1)]
+FORM   [D5] blankOne11 vs my ownOne (= (1,0), (1,-1) ++ ownOuter18) as sets :: form: a different order
+AGREE  [D6] blankStage11 vs my own11, on the box [-30, 30]^2
+AGREE  [D7] blankStage11Trace vs my ownTrace11: entry by entry, in order (20 entries) :: 20
+FORM   [D8] blankOff11 vs my ownCandidates as sets :: form: a different order
+FORM   [D9] stage11Nearby p = [cross p, cross (I p), cross (I (cross p))] (I the internal matching of the stage-11 tiling) :: form: no counterpart in my derivation: I reached an even cell as the cell of Q^n p, n in {1, 2, 3} (connected_power); see the [S16]-[S18] items
+AGREE  own_eval.out holds 20 outputs (E1-E20) :: 20
+AGREE  [S1] lapSymbols blankStage9 = blankStage10; mine: the counting rule on blankStage9 (L = 4) gives own10 (E3), own10 = [D1]; E3 lists exactly the 12 block cells off blankEast, value 2
+AGREE  [S2] lapIter 10 blank = blankStage10; mine (b): lapIter_succ' 9 blank gives sigma_10 = lapSymbols blankStage9
+AGREE  [S3] indices 0-44 of the stage-10 itinerary are blankLap10Trace ++ [axisEdge]; mine (E6): the same listing, evaluated
+AGREE  [S4] lap of blankStage10 of length 44; mine: first return 44 in 1..1000 (E5), closure and first return (E6)
+FORM   [S5] visit count = the count in the cell list of [D2]; mine (E7): the same counts at every cell of the box with a positive count, 34 cells, 10 of them twice, sum 44; every period cell in the box :: form: [S5] states the count in the cell list of the period; my (c) also wrote it as a case table
+AGREE  [S6] lapSymbols blankStage10 = blankStage11; mine: the counting rule on own10 (L = 44) gives own11 (E8), own11 = [D6]
+AGREE  [S7] lapIter 11 blank = blankStage11; mine (c): lapIter_succ' 10 blank gives sigma_11 = lapSymbols sigma_10
+AGREE  [S8] indices 0-20 of the frozen stage-11 itinerary are blankStage11Trace ++ [axisEdge]; mine (E12): evaluated
+AGREE  [S9] lap of blankStage11 of length 20; mine: first return 20 in 1..1000 (E11), closure and first return (E12)
+AGREE  [S10] frozen stage-11 visit count = the count in the cell list of [D7]; mine (E13): the same counts, 18 cells, 2 twice
+AGREE  [S11] V10 = core or ring; mine (E9): 16 cells, equal to V9 = the block on the box; (d) the same
+FORM   [S12] V11 = core or ring or the cells of [D2]; mine (E9): 34 cells, the cells off V9 are ownOuter18 = the cells of [D2] off the block :: form: [S12] names the cell list of [D2]; my (d) names the block and my list outer18
+AGREE  [S13] odd cells = blankThree11 or blankOne11; mine (E14): the 24 odd cells of the box
+AGREE  [S14] cells of Gamma_11 = the cells of [D7]; mine (E13): the 18 cells with a positive count
+AGREE  [S15] odd and off Gamma_11 iff in blankOff11; mine (E15): the 16 cells, equal to ownCandidates
+AGREE  [S17] for each of the 64 half-edges at blankOff11 one entry of stage11Nearby has an even cell (transliteration); mine (E18): each of the 64 has an even cell at Q^n p, n in {1, 2, 3}
+FORM   [S16]-[S18] vs my route: my E18 even cell of each of the 64 is the cell of one of its three stage11Nearby entries :: form: I connect p to the cell of Q^n p by connected_power along the directed orbit; [D9]/[S16] connect p to three half-edges by one to three constructor steps of the curve graph; my scratch also certified the complete components (18 four-arc loops; E16, E17), which the fixed statements do not need
+AGREE  the note's split by the position of the first even entry (34 / 22 / 8) and its eight position-2 half-edges, against this transliteration (a Lean evaluation with the fixed definitions follows after the build) :: split {0: 34, 1: 22, 2: 8}
+AGREE  every even cell met is of symbol 0 (note) / (E17: every even loop cell has symbol 0)
+AGREE  [S18], [S19], [S20], [S21] statements; mine (i): verdict B, the exclusion by clause (d) at p's own cell (own-cell lemma) and at an even cell of K(p); the symbolic bound 13 <= r
+AGREE  verdict: mine B, sealed note B
+AGREE  N0: the own-cell shortcut FAILS at stage 11 (sixteen odd cells off Gamma_11); mine (g)1 the same
+AGREE  N0: the 64 half-edges are a complete candidate presentation, each treated by itself, no identification; mine (g)2
+AGREE  N0: the gate is NOT reached, lap 11 is not applied; mine (h) the same
+AGREE  N0: stage 10 is 0 on blankEast (3 + 1), 2 on the other twelve block cells, 0 elsewhere; rotors right on the twelve; mine (b) the same
+AGREE  N0: lap 10 returns at 44; its 34 cells = the box [-3, 2]^2 without (2, -1) and (2, 0); mine (c) the same
+AGREE  N0: the ten cells passed twice by lap 10; mine (E7) the same ten
+AGREE  N0: stage 11 = 3 on blankThree11, 2 on blankTwo11, 1 on blankOne11, 0 elsewhere; eight visited cells of symbol 0; rotors right on six cells; mine (c), (d), (e) the same
+AGREE  N0: the frozen stage-11 period 20, 18 cells, (0, 0) and (0, -1) twice; mine (e) the same
+AGREE  N0: eight odd cells ON Gamma_11 (blankThree11 and (-3,-1), (-3,0), (1,-1), (1,0)); mine (f) the same eight
+AGREE  N0: the sixteen off cells carry the symbol 1, lie outside the block and are visited (V11); mine (f), (d) the same
+FORM   N0: not checked - not needed: (a)1, (a)2 beyond own cell, (a)3, (a)4, mirror line, half-plane, corners; mine: the same clauses unused :: form: my scratch ALSO evaluated (a)1 and (a)2 on the 18 loops as an alternative (E17, E19; not used); the note and the fixed statements do not evaluate them
+AGREE  N0: [S21] 13 <= r is a symbolic lower bound only; mine (i) the same
+SUMMARY: 45 items, 45 agree (10 of them FORM: same content, different form), 0 differ

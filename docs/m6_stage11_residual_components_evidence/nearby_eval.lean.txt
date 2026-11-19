@@ -1,0 +1,31 @@
+import TurmiteLean.Parity.Stage11ResidualTarget
+
+/-!
+Scratch only (Phase A, after the build): a bounded evaluation of the FIXED definitions `stage11Nearby`, `blankStage11` and
+`blankOff11` of the placed modules, to reproduce the sealed note's description of the witnesses of [S17] (the position of
+the first entry of `stage11Nearby p` at a cell of even stage-11 symbol, for the 64 half-edges at the cells of
+`blankOff11`). It evaluates only `stage11Nearby` (that is `cross` and the internal matching of the frozen stage-11
+tiling, `tiling blankStage11`) at the 64 explicit half-edges, `parity` and `blankStage11` at the cells of the three
+entries, and the explicit list `blankOff11`. Bounds: 64 half-edges, 3 entries each. Nothing beyond stage 11 is formed;
+the stage-11 field is not updated. The kernel-checked content is [S17]; this is a description of its witnesses.
+-/
+
+open TurmiteLean TurmiteLean.Parity
+
+/-- The 64 half-edges at the cells of `blankOff11`, in the order of the list and the sides north, east, south, west. -/
+def nbCands : List LatticeHalfEdge :=
+  blankOff11.flatMap (fun c => [Side.north, Side.east, Side.south, Side.west].map (fun s => (⟨c, s⟩ : LatticeHalfEdge)))
+
+/-- The position (0, 1 or 2) of the first entry of `stage11Nearby p` at a cell of even stage-11 symbol, if any. -/
+def nbFirstEven (p : LatticeHalfEdge) : Option Nat :=
+  (((stage11Nearby p).zip (List.range 3)).find? (fun qi => decide (parity (blankStage11 qi.1.cell) = 0))).map Prod.snd
+
+-- N1: the number of half-edges; how many have their first even entry at position 0, 1, 2; all have one
+#eval (nbCands.length, (List.range 3).map (fun i => (nbCands.filter (fun p => nbFirstEven p == some i)).length),
+  nbCands.all (fun p => (nbFirstEven p).isSome))
+-- N2: the half-edges whose first even entry is at position 2, with the cell of that entry and its symbol
+#eval (nbCands.filter (fun p => nbFirstEven p == some 2)).map (fun p =>
+  (p.cell, p.side, ((stage11Nearby p).getD 2 p).cell, blankStage11 ((stage11Nearby p).getD 2 p).cell))
+-- N3: every even entry cell met (over all three entries of the 64 half-edges) has symbol 0
+#eval nbCands.all (fun p => (stage11Nearby p).all (fun q =>
+  !(decide (parity (blankStage11 q.cell) = 0)) || decide (blankStage11 q.cell = 0)))

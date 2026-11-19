@@ -1,0 +1,37 @@
+lapSymbols blankStage9 = blankStage10 : Prop
+lapIter 10 blank = blankStage10 : Prop
+List.map (itinerary blankStage10) (List.range 45) = blankLap10Trace ++ [axisEdge] : Prop
+∃ lap, lap.length = 44 : Prop
+∀ (x : Cell), visitCount blankStage10 x = List.count x (List.map HalfEdge.cell blankLap10Trace) : Prop
+lapSymbols blankStage10 = blankStage11 : Prop
+lapIter 11 blank = blankStage11 : Prop
+List.map (itinerary blankStage11) (List.range 21) = blankStage11Trace ++ [axisEdge] : Prop
+∃ lap, lap.length = 20 : Prop
+∀ (x : Cell), visitCount blankStage11 x = List.count x (List.map HalfEdge.cell blankStage11Trace) : Prop
+∀ (x : Cell), visitedIter 10 blank emptyVisited x = true ↔ x ∈ blankCore ∨ x ∈ blankRing : Prop
+∀ (x : Cell),
+  visitedIter 11 blank emptyVisited x = true ↔
+    x ∈ blankCore ∨ x ∈ blankRing ∨ x ∈ List.map HalfEdge.cell blankLap10Trace : Prop
+∀ (x : Cell), parity (lapIter 11 blank x) = 1 ↔ x ∈ blankThree11 ∨ x ∈ blankOne11 : Prop
+∀ (x : Cell), GammaCell (lapIter 11 blank) x ↔ x ∈ List.map HalfEdge.cell blankStage11Trace : Prop
+∀ (x : Cell), parity (lapIter 11 blank x) = 1 ∧ ¬GammaCell (lapIter 11 blank) x ↔ x ∈ blankOff11 : Prop
+∀ (p q : LatticeHalfEdge), q ∈ stage11Nearby p → (tiling (lapIter 11 blank)).CurveConnected p q : Prop
+∀ (w : Cell) (s : Side),
+  w ∈ blankOff11 → ∃ q, q ∈ stage11Nearby { cell := w, side := s } ∧ parity (lapIter 11 blank q.cell) = 0 : Prop
+∀ (p : LatticeHalfEdge),
+  parity (lapIter 11 blank p.cell) = 1 →
+    ¬GammaCell (lapIter 11 blank) p.cell →
+      ∃ w s,
+        (tiling (lapIter 11 blank)).CurveConnected p { cell := w, side := s } ∧ parity (lapIter 11 blank w) = 0 : Prop
+∀ (p : LatticeHalfEdge), ¬AllOddCornerFreeResidual (lapIter 11 blank) (visitedIter 11 blank emptyVisited) p : Prop
+∀ (p : LatticeHalfEdge), ¬BlankResidualOccurrence 11 p : Prop
+∀ (r : Nat) (p : LatticeHalfEdge), BlankResidualOccurrence r p → 13 ≤ r : Prop
+SymbolField : Type
+List LatticeHalfEdge : Type
+List Cell : Type
+List Cell : Type
+List Cell : Type
+SymbolField : Type
+List LatticeHalfEdge : Type
+List Cell : Type
+LatticeHalfEdge → List LatticeHalfEdge : Type

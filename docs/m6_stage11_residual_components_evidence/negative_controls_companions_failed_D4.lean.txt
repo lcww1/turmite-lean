@@ -1,0 +1,107 @@
+import TurmiteLean.Parity.All
+
+-- Companions of the Lean-level controls (kind (ii)); K9 has no companion: whether its mutated statement holds
+-- is not known (it holds vacuously if no occurrence exists at all).
+
+-- [C0] from [S20]: the commission's occurrence statement, refuted by the fixed statement
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ ∃ p : LatticeHalfEdge, BlankResidualOccurrence 11 p :=
+  fun h => h.elim (fun p hp => no_blankResidualOccurrence_eleven p hp)
+
+-- [K1] from [S19]: refuted at axisEdge
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ (∀ p : LatticeHalfEdge, AllOddCornerFreeResidual (lapIter 11 blank) (visitedIter 11 blank emptyVisited) p) :=
+  fun h => stage11_no_allOddCornerFreeResidual axisEdge (h axisEdge)
+
+-- [K2] from [S2]: refuted at the cell (0, 0)
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ (lapIter 10 blank = blankStage9) :=
+  fun h => absurd (congrFun (lapIter_ten_blank.symm.trans h) (0, 0)) (by decide)
+
+-- [K3] from [S7]: refuted at the cell (0, 0)
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ (lapIter 11 blank = blankStage10) :=
+  fun h => absurd (congrFun (lapIter_eleven_blank.symm.trans h) (0, 0)) (by decide)
+
+-- [K4] from [S12]: refuted at (2, 2): in the lap-10 cell list, not in the block
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ (∀ x : Cell, visitedIter 11 blank emptyVisited x = true ↔ x ∈ blankCore ∨ x ∈ blankRing) :=
+  fun h => absurd ((h (2, 2)).mp ((visitedIter_eleven_blank (2, 2)).mpr (Or.inr (Or.inr (by decide)))))
+    (by decide)
+
+-- [K5] from [S13]: refuted at (1, 0): odd, in blankOne11, not in blankThree11
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ (∀ x : Cell, parity (lapIter 11 blank x) = 1 ↔ x ∈ blankThree11) :=
+  fun h => absurd ((h (1, 0)).mp ((stage11_odd_iff (1, 0)).mpr (Or.inr (by decide)))) (by decide)
+
+-- [K6] from [S14]: refuted at (2, 2): in the lap-10 cell list, not in the stage-11 one
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ (∀ x : Cell, GammaCell (lapIter 11 blank) x ↔ x ∈ blankLap10Trace.map HalfEdge.cell) :=
+  fun h => absurd ((gammaCell_stage11_iff (2, 2)).mp ((h (2, 2)).mpr (by decide))) (by decide)
+
+-- [K7] from [S10]: refuted at (2, 2): the two counts differ
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ (∀ x : Cell, visitCount blankStage11 x = (blankLap10Trace.map HalfEdge.cell).count x) :=
+  fun h => absurd ((visitCount_blankStage11 (2, 2)).symm.trans (h (2, 2))) (by decide)
+
+-- [K8] from [S9]: refuted by the field minimal of the lap at 20
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ (∃ lap : Lap blankStage11, lap.length = 44) :=
+  fun h => h.elim (fun lap hlen => lap.minimal 20 (by rw [hlen]; decide) ⟨by decide, by decide⟩)
+
+-- [K10] from [S1]: refuted at the cell (0, 0)
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ (lapSymbols blankStage9 = blankStage11) :=
+  fun h => absurd (congrFun (lapSymbols_blankStage9.symm.trans h) (0, 0)) (by decide)
+
+-- [K11] from [S8]: refuted by decide (closed)
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ ((List.range 21).map (itinerary blankStage11) = blankLap10Trace ++ [axisEdge]) :=
+  by decide
+
+-- [K12] from [S6]: refuted at the cell (0, 0)
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ (lapSymbols blankStage10 = blankStage10) :=
+  fun h => absurd (congrFun (lapSymbols_blankStage10.symm.trans h) (0, 0)) (by decide)
+
+-- [K13] from [S15]: refuted at (1, 0): in blankOne11, a cell of Gamma_11
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ (∀ x : Cell, (parity (lapIter 11 blank x) = 1 ∧ ¬ GammaCell (lapIter 11 blank) x) ↔ x ∈ blankOne11) :=
+  fun h => ((h (1, 0)).mpr (by decide)).2 ((gammaCell_stage11_iff (1, 0)).mpr (by decide))
+
+-- [K14] from [S3]: refuted by decide (closed)
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ ((List.range 45).map (itinerary blankStage10) = blankStage11Trace ++ [axisEdge]) :=
+  by decide
+
+-- [K15] from [S5]: refuted at (2, 2): the two counts differ
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ (∀ x : Cell, visitCount blankStage10 x = (blankStage11Trace.map HalfEdge.cell).count x) :=
+  fun h => absurd ((visitCount_blankStage10 (2, 2)).symm.trans (h (2, 2))) (by decide)
+
+-- [K16] from [S18]: PROVED: the mutated statement is true (p's own half-edge, odd by hypothesis)
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ∀ p : LatticeHalfEdge, parity (lapIter 11 blank p.cell) = 1 → ¬ GammaCell (lapIter 11 blank) p.cell → ∃ (w : Cell) (s : Side), (tiling (lapIter 11 blank)).CurveConnected p ⟨w, s⟩ ∧ parity (lapIter 11 blank w) = 1 :=
+  fun p hodd _ => ⟨p.cell, p.side, .refl _, hodd⟩
+
+-- [K17] from [S17]: refuted at the half-edge <(-2, -1), north>: no nearby entry has an even cell
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ (∀ (w : Cell) (s : Side), ∃ q : LatticeHalfEdge, q ∈ stage11Nearby ⟨w, s⟩ ∧ parity (lapIter 11 blank q.cell) = 0) :=
+  fun h => absurd (h (-2, -1) Side.north) (by rw [lapIter_eleven_blank]; decide)
+
+-- [K18] from [S11]: refuted at (1, 0), a ring cell
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ (∀ x : Cell, visitedIter 10 blank emptyVisited x = true ↔ x ∈ blankCore) :=
+  fun h => absurd ((h (1, 0)).mp ((visitedIter_ten_blank (1, 0)).mpr (Or.inr (by decide)))) (by decide)
+
+-- [K19] from [S20]: refuted at axisEdge
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ (∀ p : LatticeHalfEdge, BlankResidualOccurrence 11 p) :=
+  fun h => no_blankResidualOccurrence_eleven axisEdge (h axisEdge)
+
+-- [K20] from [S4]: refuted by the field period of the lap: the stage-10 itinerary is not at the axis edge at 20
+open TurmiteLean TurmiteLean.Parity Classical in
+example : ¬ (∃ lap : Lap blankStage10, lap.length = 20) :=
+  fun h => h.elim (fun lap hlen => absurd (show itinerary blankStage10 20 = axisEdge from hlen ▸ lap.period)
+    (by decide))
+

@@ -1,0 +1,14 @@
+import TurmiteLean.Parity.BlankStage1011
+
+namespace TurmiteLean.Parity
+open Classical
+
+-- Necessity probe (scratch) for the line `set_option maxRecDepth 4096 in` before visitCount_blankStage10 in BlankStage1011.lean:
+-- its statement and proof, copied from the placed module by script, WITHOUT the option; expected to fail with
+-- "maximum recursion depth has been reached".
+example : ∀ x : Cell, visitCount blankStage10 x = (blankLap10Trace.map HalfEdge.cell).count x := by
+  intro x
+  exact visitCount_eq_count_of_first_return blankStage10 44 (blankLap10Trace.map HalfEdge.cell)
+    (by decide) (by decide) (by decide) (by decide) x
+
+end TurmiteLean.Parity
