@@ -1,0 +1,110 @@
+@ite_eq_left : ∀ {c : Prop} {h : Decidable c}, c → ∀ {α : Sort u_1} {t e : α}, (if c then t else e) = t
+@ite_eq_right : ∀ {c : Prop} {h : Decidable c}, ¬c → ∀ {α : Sort u_1} {t e : α}, (if c then t else e) = e
+parity_double : ∀ (a : Parity), a + a = 0
+parity_add_zero : ∀ (a : Parity), a + 0 = a
+parity_zero_add : ∀ (a : Parity), 0 + a = a
+@Certificate.constant_on_connected : ∀ {σ : SymbolField} {V : Cell → Bool} {o : Parity} (C : Certificate σ V o)
+  {p q : LatticeHalfEdge}, (tiling σ).CurveConnected p q → C.τ p = C.τ q
+@Certificate.cell_equation : ∀ {σ : SymbolField} {V : Cell → Bool} {o : Parity} (self : Certificate σ V o) (x : Cell),
+  parity (σ x) =
+    self.τ { cell := x, side := (entryPair (oddColour x)).fst } +
+      self.τ { cell := x, side := (entryPair (oddColour x)).snd }
+connected_arcEntry_iff : ∀ (σ : SymbolField) (p : LatticeHalfEdge) (x : Cell) (s : Side),
+  (tiling σ).CurveConnected p { cell := x, side := arcEntry (oddColour x) (tiling σ x) s } ↔
+    (tiling σ).CurveConnected p { cell := x, side := s }
+arcEntry_entry : ∀ (odd : Bool) (t : Tile) (s : Side), entryB odd (arcEntry odd t s) = true
+entry_iff_pair : ∀ (odd : Bool) (s : Side), entryB odd s = true ↔ s = (entryPair odd).fst ∨ s = (entryPair odd).snd
+arcEntry_mem : ∀ (odd : Bool) (t : Tile) (s : Side), arcEntry odd t s = s ∨ arcEntry odd t s = t.mate s
+@connected_reflect : ∀ {σ : SymbolField},
+  ReflInvariant σ →
+    ∀ {p q : LatticeHalfEdge},
+      (tiling σ).CurveConnected p q → (tiling σ).CurveConnected (reflectHalfEdge p) (reflectHalfEdge q)
+reflectHalfEdge_involutive : ∀ (p : LatticeHalfEdge), reflectHalfEdge (reflectHalfEdge p) = p
+aboveLine_reflect : ∀ (p : LatticeHalfEdge), AboveLine (reflectHalfEdge p) ↔ ¬AboveLine p
+@pairChange_off : ∀ {σ : SymbolField} {p q : LatticeHalfEdge},
+  ¬(tiling σ).CurveConnected p q → ¬(tiling σ).CurveConnected (reflectHalfEdge p) q → pairChange σ p q = 0
+@pairChange_of_connected : ∀ {σ : SymbolField} {p : LatticeHalfEdge},
+  ¬(tiling σ).CurveConnected p (reflectHalfEdge p) →
+    ∀ {q : LatticeHalfEdge}, (tiling σ).CurveConnected p q → pairChange σ p q = 1
+@pairChange_of_connected_reflect : ∀ {σ : SymbolField} {p : LatticeHalfEdge},
+  ¬(tiling σ).CurveConnected p (reflectHalfEdge p) →
+    ∀ {q : LatticeHalfEdge}, (tiling σ).CurveConnected (reflectHalfEdge p) q → pairChange σ p q = 1
+@pairChange_self : ∀ {σ : SymbolField} {p : LatticeHalfEdge},
+  ¬(tiling σ).CurveConnected p (reflectHalfEdge p) → pairChange σ p p = 1
+@pairChange_admissible : ∀ {σ : SymbolField} {V : Cell → Bool} {p : LatticeHalfEdge},
+  ReflInvariant σ → VisitedReflInvariant V → StageAnchorFree σ V p → AdmissibleChange σ V (pairChange σ p)
+@pairChange_reflect : ∀ {σ : SymbolField},
+  ReflInvariant σ → ∀ (p q : LatticeHalfEdge), pairChange σ p (reflectHalfEdge q) = pairChange σ p q
+@pairChange_zero_of_meetsLine : ∀ {σ : SymbolField} {p : LatticeHalfEdge},
+  ReflInvariant σ → ¬MeetsLine (tiling σ) p → ∀ (q : LatticeHalfEdge), MeetsLine (tiling σ) q → pairChange σ p q = 0
+@symmetric_alternative_of_not_meetsLine : ∀ {σ : SymbolField} {V : Cell → Bool} {o : Parity} {p : LatticeHalfEdge},
+  ReflInvariant σ →
+    VisitedReflInvariant V →
+      ∀ (C : Certificate σ V o),
+        StageAnchorFree σ V p →
+          ¬MeetsLine (tiling σ) p →
+            ReflInvariant (changedField σ (pairChange σ p)) ∧
+              (∀ (x : Cell), rotorOf (changedField σ (pairChange σ p) x) = rotorOf (σ x)) ∧
+                tiling (changedField σ (pairChange σ p)) = tiling σ ∧
+                  stageRecord (changedField σ (pairChange σ p)) V = stageRecord σ V ∧
+                    (∃ C',
+                        (∀ (q : LatticeHalfEdge), C'.τ q = C.τ q + pairChange σ p q) ∧
+                          C'.τ p = C.τ p + 1 ∧
+                            C'.τ (reflectHalfEdge p) = C.τ (reflectHalfEdge p) + 1 ∧
+                              (∀ (q : LatticeHalfEdge),
+                                  ¬(tiling σ).CurveConnected p q →
+                                    ¬(tiling σ).CurveConnected (reflectHalfEdge p) q → C'.τ q = C.τ q) ∧
+                                ∀ (q : LatticeHalfEdge), MeetsLine (tiling σ) q → C'.τ q = C.τ q) ∧
+                      changedField σ (pairChange σ p) ≠ σ
+not_connected_reflect_of_not_meetsLine : ∀ (T : Configuration) (p : LatticeHalfEdge),
+  ¬MeetsLine T p → ¬T.CurveConnected p (reflectHalfEdge p)
+column_run_label_balance : ∀ (σ : SymbolField) (V : Cell → Bool) (δ : Labels) (L : Nat) (j y₀ : Int),
+  AdmissibleChange σ V δ → MaximalColumnRun V j y₀ L → (alternatingSum L fun a => ↑(entryLabelSum δ (j, y₀ + ↑a))) = 0
+row_run_label_balance : ∀ (σ : SymbolField) (V : Cell → Bool) (δ : Labels) (L : Nat) (x₀ y : Int),
+  AdmissibleChange σ V δ → MaximalRowRun V x₀ y L → (alternatingSum L fun a => ↑(entryLabelSum δ (x₀ + ↑a, y))) = 0
+column_label_balance_of_zero_boundary : ∀ (σ : SymbolField) (δ : Labels) (L : Nat) (j y₀ : Int),
+  (∀ (p : LatticeHalfEdge), δ (cross p) = δ p) →
+    (∀ (p : LatticeHalfEdge), δ ((tiling σ).internal p) = δ p) →
+      δ { cell := (j, y₀), side := Side.south } = 0 →
+        δ { cell := (j, y₀ + ↑L), side := Side.south } = 0 →
+          (alternatingSum L fun a => ↑(entryLabelSum δ (j, y₀ + ↑a))) = 0
+entryLabelSum_eq_mask_add_two_both : ∀ (δ : Labels) (x : Cell),
+  entryLabelSum δ x = (if changeMask δ x then 1 else 0) + 2 * if bothArcs δ x then 1 else 0
+alternatingSum_indicators_emod_two : ∀ (L : Nat) (P Q : Nat → Prop),
+  (alternatingSum L fun a => (if P a then 1 else 0) + if Q a then 1 else 0) % 2 =
+    ↑(positionCount L P + positionCount L Q) % 2
+columnChangeParity_eq_zero_iff : ∀ (σ : SymbolField) (δ : Labels) (j y₀ : Int) (L : Nat),
+  columnChangeParity σ δ j y₀ L = 0 ↔ columnChangeCount σ δ j y₀ L % 2 = 0
+rowChangeParity_eq_zero_iff : ∀ (σ : SymbolField) (δ : Labels) (x₀ y : Int) (L : Nat),
+  rowChangeParity σ δ x₀ y L = 0 ↔ rowChangeCount σ δ x₀ y L % 2 = 0
+neighbour_reflect : ∀ (c : Cell) (s : Side), neighbour (reflectCell c) (reflectSide s) = reflectCell (neighbour c s)
+reflectSide_opposite : ∀ (s : Side), (reflectSide s).opposite = reflectSide s.opposite
+reflectSide_involutive : ∀ (s : Side), reflectSide (reflectSide s) = s
+onMirrorLine_axisHalfEdge : ∀ (k : Int), OnMirrorLine (axisHalfEdge k)
+meetsLine_of_onLine : ∀ (T : Configuration) (p : LatticeHalfEdge), OnMirrorLine p → MeetsLine T p
+lapIter_reflect : ∀ (k : Nat) (σ : SymbolField), ReflInvariant σ → ReflInvariant (lapIter k σ)
+visitedIter_reflect : ∀ (k : Nat) (σ : SymbolField) (V : Cell → Bool),
+  ReflInvariant σ → VisitedReflInvariant V → VisitedReflInvariant (visitedIter k σ V)
+emptyVisited_reflInvariant : VisitedReflInvariant emptyVisited
+blank_reflInvariant : ReflInvariant blank
+blank_blockAligned : BlockAligned blank
+stageCertificate : (σ₀ : SymbolField) →
+  BlockAligned σ₀ → (i : Nat) → Certificate (lapIter i σ₀) (visitedIter i σ₀ emptyVisited) (originIter i 0)
+originIter_odd : ∀ (i : Nat), i % 2 = 1 → originIter i 0 = 1
+stage13Candidate : LatticeHalfEdge
+stage13_candidate_residual : AllOddCornerFreeResidual (lapIter 13 blank) (visitedIter 13 blank emptyVisited)
+  stage13Candidate
+stage13_candidate_stageAnchorFree : StageAnchorFree (lapIter 13 blank) (visitedIter 13 blank emptyVisited)
+  stage13Candidate
+stage13_candidate_not_meetsLine : ¬MeetsLine (tiling (lapIter 13 blank)) stage13Candidate
+blankResidualOccurrence_thirteen : BlankResidualOccurrence 13 stage13Candidate
+@AdmissibleChange.arc_constant : ∀ {σ : SymbolField} {V : Cell → Bool} {δ : Labels},
+  AdmissibleChange σ V δ → ∀ (p : LatticeHalfEdge), δ ((tiling σ).internal p) = δ p
+@AdmissibleChange.unvisited_zero : ∀ {σ : SymbolField} {V : Cell → Bool} {δ : Labels},
+  AdmissibleChange σ V δ → ∀ (x : Cell), V x = false → ∀ (s : Side), δ { cell := x, side := s } = 0
+@AdmissibleChange.cross_consistent : ∀ {σ : SymbolField} {V : Cell → Bool} {δ : Labels},
+  AdmissibleChange σ V δ → ∀ (p : LatticeHalfEdge), δ (cross p) = δ p
+Configuration.CurveConnected : Configuration → LatticeHalfEdge → LatticeHalfEdge → Prop
+@AlternatingGraph.connected_symm : ∀ {P : Type u_1} (G : AlternatingGraph P) {p q : P},
+  G.Connected p q → G.Connected q p
+/private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites/1e20a9d8-ce9f-4d83-9e75-3cf8264527d8/scratchpad/s13zf/probe_signatures.lean:60:8: error(lean.unknownIdentifier): Unknown identifier `curve_equivalence`

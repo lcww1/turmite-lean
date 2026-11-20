@@ -227,3 +227,5 @@ import TurmiteLean.Parity.Stage11ResidualTarget
 import TurmiteLean.Parity.BlankStage1213
 import TurmiteLean.Parity.Stage13ResidualTarget
 import TurmiteLean.Parity.Stage13Lookahead
+import TurmiteLean.Parity.PairChangeConstraints
+import TurmiteLean.Parity.Stage13ZeroForcing

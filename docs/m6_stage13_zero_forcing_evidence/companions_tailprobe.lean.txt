@@ -1,0 +1,63 @@
+import TurmiteLean.Parity.Stage13ZeroForcing
+
+/-! Companions of the negative controls: a kernel-checked refutation of each mutated statement marked REFUTE, a
+kernel-checked proof of each marked PROVE, nothing for the three marked OPEN. The mutated texts are inserted by
+run_controls.py from controls_s13zf.md. -/
+
+namespace TurmiteLean.Parity.ZFCompanion
+open Classical
+
+-- [K01] REFUTE
+example : ¬ (stage13Change stage13Candidate = 0) :=
+  fun h => (by decide : (1 : Parity) ≠ 0) (stage13Change_candidate.symm.trans h)
+
+-- [K02] REFUTE
+example : ¬ (stage13Change = (fun _ => 0)) :=
+  stage13Change_ne_zero
+
+-- [K03] REFUTE
+example : ¬ (∀ q : LatticeHalfEdge, stage13Change q = 1 ↔ ((tiling (lapIter 13 blank)).CurveConnected stage13Candidate q ∧ (tiling (lapIter 13 blank)).CurveConnected (reflectHalfEdge stage13Candidate) q)) :=
+  fun h => stage13_candidate_not_connected_reflect
+    ((Configuration.curve_equivalence _).symm ((h stage13Candidate).mp stage13Change_candidate).2)
+
+-- [K04] REFUTE
+example : ¬ (∀ x : Cell, bothArcs stage13Change x) :=
+  fun h => stage13Change_not_bothArcs stage13Candidate.cell (h stage13Candidate.cell)
+
+-- [K05] OPEN: no companion (the label literal 0 becomes 1. Not settled within the bounda…)
+
+-- [K06] OPEN: no companion (the parity literal 0 becomes 1. Not settled within the bound…)
+
+-- [K07] OPEN: no companion (the parity literal 0 becomes 1. Not settled within the bound…)
+
+-- [K08] PROVE
+example : ∀ (u : Int) (L : Nat), visitedIter 13 blank emptyVisited (u, (L : Int)) = false → columnChangeParity (lapIter 13 blank) stage13Change u 0 L = 0 :=
+  stage13Change_half_column
+
+-- [K09] PROVE
+example : Cor13 stage13Change :=
+  stage13Change_Cor13
+
+-- [K10] REFUTE
+example : ¬ (C13 stage13Change ∧ Z13 stage13Change ∧ HC13 stage13Change ∧ Cor13 stage13Change ∧ stage13Change = (fun _ => 0)) :=
+  fun h => stage13Change_ne_zero h.2.2.2.2
+
+-- [K11] REFUTE
+example : ¬ (∀ ε : Labels, C13 ε → Z13 ε → ε = (fun _ => 0)) :=
+  stage13_not_zero_forcing_runs
+
+-- [K12] REFUTE
+example : ¬ (∀ ε : Labels, C13 ε → Z13 ε → HC13 ε → Cor13 ε → ε = (fun _ => 0)) :=
+  stage13_not_zero_forcing_all
+
+-- [K13] REFUTE
+example : ¬ (stage13Alternative = lapIter 13 blank) :=
+  stage13Alternative_ne
+
+-- [K14] REFUTE
+example : ¬ (originIter 13 0 = 0) :=
+  fun h => (by decide : (1 : Parity) ≠ 0) (stage13_origin_label.symm.trans h)
+
+example : (1 : Nat) = 2 := rfl
+
+end TurmiteLean.Parity.ZFCompanion

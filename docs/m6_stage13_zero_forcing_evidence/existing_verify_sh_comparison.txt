@@ -1,0 +1,23 @@
+Comparison of the root scripts/verify.sh run on a fresh scratch replica (2026-11-20 07:57:27-07:58:12 GMT, exit 0) with
+the preserved original docs/m6_stage13_residual_components_evidence/existing_verify_sh_output.txt and the tracked copies.
+Replica: A/replicas/vsh_replica, created 07:57:23-07:57:27 inside a subshell (rsync -a without .git, .lake, backups,
+docs/postrelease_* and the two .lake excludes .lake/phase3_reference_reconciliation and .lake/maintenance_adjacent_box,
+status 0; then, chained with `;`, mkdir -p of the replica's .lake (status 0) and .lake/build copied by rsync -a (status
+0); 450M; 0 symbolic links in the replica (find -type l)); inside it, in the same subshell, lean-toolchain
+leanprover/lean4:v4.34.1 and lean --version 4.34.1 before the run. The script performs proof and integrity checks only
+(build, compile, statement listing, kernel audit, proof-source scan, preserved-milestone check); it was read in full
+before the run. scripts/verify.sh prints no PASS line.
+
+1. output vs the preserved original (cmp):
+   identical (42 lines)
+   numbers in the new output: 33 Compiled lines; Prepared signatures for 738 named project declarations. Proof-source
+   scan passed for 36 Lean files. Kernel dependency audit passed for 1552 declarations. Preserved all 548 baseline named
+   signatures and 1198 kernel dependency records.
+   warning/error lines: 0
+
+2. the three regenerated files of the replica vs the tracked copies in the repository (cmp):
+   scripts/TheoremStatements.lean: identical (741 lines, sha256 558fcb037150ee35...)
+   docs/kernel_*_audit.txt (the root audit listing): identical (1552 lines, sha256 efd742fc8d5eb637...)
+   docs/theorem_statements.txt: identical (2368 lines, sha256 8bdc50e5ff6bdf93...)
+
+The repository's status was unchanged by the replica run (the porcelain listing before and after shows the same lines).

@@ -1,0 +1,312 @@
+TurmiteLean.Parity.entry_sides_of_changeMask : ∀ (ε : TurmiteLean.Parity.Labels) (x : TurmiteLean.Cell),
+  TurmiteLean.Parity.changeMask ε x →
+    ε { cell := x, side := (TurmiteLean.Parity.entryPair (TurmiteLean.oddColour x)).fst } = 1 ∧
+        ε { cell := x, side := (TurmiteLean.Parity.entryPair (TurmiteLean.oddColour x)).snd } = 0 ∨
+      ε { cell := x, side := (TurmiteLean.Parity.entryPair (TurmiteLean.oddColour x)).fst } = 0 ∧
+        ε { cell := x, side := (TurmiteLean.Parity.entryPair (TurmiteLean.oddColour x)).snd } = 1
+TurmiteLean.Parity.changeMask_iff_exists_side_eq_one : ∀ (σ : TurmiteLean.Parity.SymbolField)
+  (ε : TurmiteLean.Parity.Labels) (x : TurmiteLean.Cell),
+  (∀ (q : TurmiteLean.LatticeHalfEdge), ε ((TurmiteLean.Parity.tiling σ).internal q) = ε q) →
+    ¬TurmiteLean.Parity.bothArcs ε x → (TurmiteLean.Parity.changeMask ε x ↔ ∃ s, ε { cell := x, side := s } = 1)
+TurmiteLean.Parity.changeMask_odd_of_support_odd : ∀ (σ : TurmiteLean.Parity.SymbolField)
+  (ε : TurmiteLean.Parity.Labels),
+  (∀ (x : TurmiteLean.Cell) (s : TurmiteLean.Side),
+      ε { cell := x, side := s } = 1 → TurmiteLean.Parity.parity (σ x) = 1) →
+    ∀ (x : TurmiteLean.Cell), TurmiteLean.Parity.changeMask ε x → TurmiteLean.Parity.parity (σ x) = 1
+TurmiteLean.Parity.labels_ne_zero_of_eq_one : ∀ (ε : TurmiteLean.Parity.Labels) (q : TurmiteLean.LatticeHalfEdge),
+  ε q = 1 → ε ≠ fun x => 0
+TurmiteLean.Parity.connected_or_of_pairChange_eq_one : ∀ (σ : TurmiteLean.Parity.SymbolField)
+  (p q : TurmiteLean.LatticeHalfEdge),
+  TurmiteLean.Parity.pairChange σ p q = 1 →
+    (TurmiteLean.Parity.tiling σ).CurveConnected p q ∨
+      (TurmiteLean.Parity.tiling σ).CurveConnected (TurmiteLean.Parity.reflectHalfEdge p) q
+TurmiteLean.Parity.pairChange_eq_one_iff : ∀ (σ : TurmiteLean.Parity.SymbolField) (p : TurmiteLean.LatticeHalfEdge),
+  ¬(TurmiteLean.Parity.tiling σ).CurveConnected p (TurmiteLean.Parity.reflectHalfEdge p) →
+    ∀ (q : TurmiteLean.LatticeHalfEdge),
+      TurmiteLean.Parity.pairChange σ p q = 1 ↔
+        (TurmiteLean.Parity.tiling σ).CurveConnected p q ∨
+          (TurmiteLean.Parity.tiling σ).CurveConnected (TurmiteLean.Parity.reflectHalfEdge p) q
+TurmiteLean.Parity.pairChange_entry_sides_off : ∀ (σ : TurmiteLean.Parity.SymbolField) (p : TurmiteLean.LatticeHalfEdge)
+  (x : TurmiteLean.Cell),
+  (∀ (s : TurmiteLean.Side),
+      ¬(TurmiteLean.Parity.tiling σ).CurveConnected p { cell := x, side := s } ∧
+        ¬(TurmiteLean.Parity.tiling σ).CurveConnected (TurmiteLean.Parity.reflectHalfEdge p) { cell := x, side := s }) →
+    TurmiteLean.Parity.pairChange σ p
+          { cell := x, side := (TurmiteLean.Parity.entryPair (TurmiteLean.oddColour x)).fst } =
+        0 ∧
+      TurmiteLean.Parity.pairChange σ p
+          { cell := x, side := (TurmiteLean.Parity.entryPair (TurmiteLean.oddColour x)).snd } =
+        0
+TurmiteLean.Parity.no_common_cell_of_aboveLine : ∀ (σ : TurmiteLean.Parity.SymbolField)
+  (p : TurmiteLean.LatticeHalfEdge),
+  TurmiteLean.Parity.ReflInvariant σ →
+    (∀ (q : TurmiteLean.LatticeHalfEdge),
+        (TurmiteLean.Parity.tiling σ).CurveConnected p q → TurmiteLean.Parity.AboveLine q) →
+      ∀ (x : TurmiteLean.Cell) (s t : TurmiteLean.Side),
+        (TurmiteLean.Parity.tiling σ).CurveConnected p { cell := x, side := s } →
+          ¬(TurmiteLean.Parity.tiling σ).CurveConnected (TurmiteLean.Parity.reflectHalfEdge p) { cell := x, side := t }
+TurmiteLean.Parity.odd_of_connected_reflect : ∀ (σ : TurmiteLean.Parity.SymbolField) (p : TurmiteLean.LatticeHalfEdge),
+  TurmiteLean.Parity.ReflInvariant σ →
+    (∀ (w : TurmiteLean.Cell) (s : TurmiteLean.Side),
+        (TurmiteLean.Parity.tiling σ).CurveConnected p { cell := w, side := s } → TurmiteLean.Parity.parity (σ w) = 1) →
+      ∀ (w : TurmiteLean.Cell) (s : TurmiteLean.Side),
+        (TurmiteLean.Parity.tiling σ).CurveConnected (TurmiteLean.Parity.reflectHalfEdge p) { cell := w, side := s } →
+          TurmiteLean.Parity.parity (σ w) = 1
+TurmiteLean.Parity.pairChange_support_odd : ∀ (σ : TurmiteLean.Parity.SymbolField) (p : TurmiteLean.LatticeHalfEdge),
+  TurmiteLean.Parity.ReflInvariant σ →
+    (∀ (w : TurmiteLean.Cell) (s : TurmiteLean.Side),
+        (TurmiteLean.Parity.tiling σ).CurveConnected p { cell := w, side := s } → TurmiteLean.Parity.parity (σ w) = 1) →
+      ∀ (x : TurmiteLean.Cell) (s : TurmiteLean.Side),
+        TurmiteLean.Parity.pairChange σ p { cell := x, side := s } = 1 → TurmiteLean.Parity.parity (σ x) = 1
+TurmiteLean.Parity.parity_eq_zero_of_entry_sides_connected : ∀ (σ : TurmiteLean.Parity.SymbolField)
+  (V : TurmiteLean.Cell → Bool) (o : TurmiteLean.Parity.Parity) (C : TurmiteLean.Parity.Certificate σ V o)
+  (r : TurmiteLean.LatticeHalfEdge) (x : TurmiteLean.Cell),
+  (TurmiteLean.Parity.tiling σ).CurveConnected r
+      { cell := x, side := (TurmiteLean.Parity.entryPair (TurmiteLean.oddColour x)).fst } →
+    (TurmiteLean.Parity.tiling σ).CurveConnected r
+        { cell := x, side := (TurmiteLean.Parity.entryPair (TurmiteLean.oddColour x)).snd } →
+      TurmiteLean.Parity.parity (σ x) = 0
+TurmiteLean.Parity.oneArcOn_of_connected_of_odd : ∀ (σ : TurmiteLean.Parity.SymbolField) (V : TurmiteLean.Cell → Bool)
+  (o : TurmiteLean.Parity.Parity) (p : TurmiteLean.LatticeHalfEdge) (C : TurmiteLean.Parity.Certificate σ V o),
+  (∀ (w : TurmiteLean.Cell) (s : TurmiteLean.Side),
+      (TurmiteLean.Parity.tiling σ).CurveConnected p { cell := w, side := s } → TurmiteLean.Parity.parity (σ w) = 1) →
+    ∀ (x : TurmiteLean.Cell) (s : TurmiteLean.Side),
+      (TurmiteLean.Parity.tiling σ).CurveConnected p { cell := x, side := s } → TurmiteLean.Parity.OneArcOn σ p x
+TurmiteLean.Parity.pairChange_not_bothArcs : ∀ (σ : TurmiteLean.Parity.SymbolField) (V : TurmiteLean.Cell → Bool)
+  (o : TurmiteLean.Parity.Parity) (p : TurmiteLean.LatticeHalfEdge),
+  TurmiteLean.Parity.ReflInvariant σ →
+    ∀ (C : TurmiteLean.Parity.Certificate σ V o),
+      (∀ (q : TurmiteLean.LatticeHalfEdge),
+          (TurmiteLean.Parity.tiling σ).CurveConnected p q → TurmiteLean.Parity.AboveLine q) →
+        (∀ (w : TurmiteLean.Cell) (s : TurmiteLean.Side),
+            (TurmiteLean.Parity.tiling σ).CurveConnected p { cell := w, side := s } →
+              TurmiteLean.Parity.parity (σ w) = 1) →
+          ∀ (x : TurmiteLean.Cell), ¬TurmiteLean.Parity.bothArcs (TurmiteLean.Parity.pairChange σ p) x
+TurmiteLean.Parity.positionCount_emod_two_of_alternatingSum : ∀ (L : Nat) (P Q : Nat → Prop) (f : Nat → Int),
+  (∀ (a : Nat), P a → f a = 1) →
+    (∀ (a : Nat), ¬P a → f a = 0) →
+      (∀ (a : Nat), ¬Q a) →
+        TurmiteLean.Parity.alternatingSum L f = 0 →
+          (TurmiteLean.Parity.positionCount L P + TurmiteLean.Parity.positionCount L Q) % 2 = 0
+TurmiteLean.Parity.entryLabelSum_eq_one_of_changeMask : ∀ (ε : TurmiteLean.Parity.Labels) (x : TurmiteLean.Cell),
+  ¬TurmiteLean.Parity.bothArcs ε x → TurmiteLean.Parity.changeMask ε x → ↑(TurmiteLean.Parity.entryLabelSum ε x) = 1
+TurmiteLean.Parity.entryLabelSum_eq_zero_of_not_changeMask : ∀ (ε : TurmiteLean.Parity.Labels) (x : TurmiteLean.Cell),
+  ¬TurmiteLean.Parity.bothArcs ε x → ¬TurmiteLean.Parity.changeMask ε x → ↑(TurmiteLean.Parity.entryLabelSum ε x) = 0
+TurmiteLean.Parity.columnChangeParity_eq_zero_of_label_balance : ∀ (σ : TurmiteLean.Parity.SymbolField)
+  (ε : TurmiteLean.Parity.Labels) (j y₀ : Int) (L : Nat),
+  (∀ (x : TurmiteLean.Cell), ¬TurmiteLean.Parity.bothArcs ε x) →
+    (∀ (x : TurmiteLean.Cell) (s : TurmiteLean.Side),
+        ε { cell := x, side := s } = 1 → TurmiteLean.Parity.parity (σ x) = 1) →
+      (TurmiteLean.Parity.alternatingSum L fun a => ↑(TurmiteLean.Parity.entryLabelSum ε (j, y₀ + ↑a))) = 0 →
+        TurmiteLean.Parity.columnChangeParity σ ε j y₀ L = 0
+TurmiteLean.Parity.rowChangeParity_eq_zero_of_label_balance : ∀ (σ : TurmiteLean.Parity.SymbolField)
+  (ε : TurmiteLean.Parity.Labels) (x₀ y : Int) (L : Nat),
+  (∀ (x : TurmiteLean.Cell), ¬TurmiteLean.Parity.bothArcs ε x) →
+    (∀ (x : TurmiteLean.Cell) (s : TurmiteLean.Side),
+        ε { cell := x, side := s } = 1 → TurmiteLean.Parity.parity (σ x) = 1) →
+      (TurmiteLean.Parity.alternatingSum L fun a => ↑(TurmiteLean.Parity.entryLabelSum ε (x₀ + ↑a, y))) = 0 →
+        TurmiteLean.Parity.rowChangeParity σ ε x₀ y L = 0
+TurmiteLean.Parity.columnChangeParity_run_eq_zero : ∀ (σ : TurmiteLean.Parity.SymbolField) (V : TurmiteLean.Cell → Bool)
+  (ε : TurmiteLean.Parity.Labels),
+  TurmiteLean.Parity.AdmissibleChange σ V ε →
+    (∀ (x : TurmiteLean.Cell), ¬TurmiteLean.Parity.bothArcs ε x) →
+      (∀ (x : TurmiteLean.Cell) (s : TurmiteLean.Side),
+          ε { cell := x, side := s } = 1 → TurmiteLean.Parity.parity (σ x) = 1) →
+        ∀ (L : Nat) (j y₀ : Int),
+          TurmiteLean.Parity.MaximalColumnRun V j y₀ L → TurmiteLean.Parity.columnChangeParity σ ε j y₀ L = 0
+TurmiteLean.Parity.rowChangeParity_run_eq_zero : ∀ (σ : TurmiteLean.Parity.SymbolField) (V : TurmiteLean.Cell → Bool)
+  (ε : TurmiteLean.Parity.Labels),
+  TurmiteLean.Parity.AdmissibleChange σ V ε →
+    (∀ (x : TurmiteLean.Cell), ¬TurmiteLean.Parity.bothArcs ε x) →
+      (∀ (x : TurmiteLean.Cell) (s : TurmiteLean.Side),
+          ε { cell := x, side := s } = 1 → TurmiteLean.Parity.parity (σ x) = 1) →
+        ∀ (L : Nat) (x₀ y : Int),
+          TurmiteLean.Parity.MaximalRowRun V x₀ y L → TurmiteLean.Parity.rowChangeParity σ ε x₀ y L = 0
+TurmiteLean.Parity.columnChangeParity_half_column_eq_zero : ∀ (σ : TurmiteLean.Parity.SymbolField)
+  (V : TurmiteLean.Cell → Bool) (ε : TurmiteLean.Parity.Labels),
+  TurmiteLean.Parity.AdmissibleChange σ V ε →
+    (∀ (q : TurmiteLean.LatticeHalfEdge), TurmiteLean.Parity.MeetsLine (TurmiteLean.Parity.tiling σ) q → ε q = 0) →
+      (∀ (x : TurmiteLean.Cell), ¬TurmiteLean.Parity.bothArcs ε x) →
+        (∀ (x : TurmiteLean.Cell) (s : TurmiteLean.Side),
+            ε { cell := x, side := s } = 1 → TurmiteLean.Parity.parity (σ x) = 1) →
+          ∀ (u : Int) (L : Nat), V (u, ↑L) = false → TurmiteLean.Parity.columnChangeParity σ ε u 0 L = 0
+TurmiteLean.Parity.isCornerCell_reflect : ∀ (V : TurmiteLean.Cell → Bool),
+  TurmiteLean.Parity.VisitedReflInvariant V →
+    ∀ (x : TurmiteLean.Cell),
+      TurmiteLean.Parity.IsCornerCell V x → TurmiteLean.Parity.IsCornerCell V (TurmiteLean.Parity.reflectCell x)
+TurmiteLean.Parity.not_isCornerCell_of_connected_reflect : ∀ (σ : TurmiteLean.Parity.SymbolField)
+  (V : TurmiteLean.Cell → Bool) (p : TurmiteLean.LatticeHalfEdge),
+  TurmiteLean.Parity.ReflInvariant σ →
+    TurmiteLean.Parity.VisitedReflInvariant V →
+      (∀ (w : TurmiteLean.Cell) (s : TurmiteLean.Side),
+          (TurmiteLean.Parity.tiling σ).CurveConnected p { cell := w, side := s } →
+            ¬TurmiteLean.Parity.IsCornerCell V w) →
+        ∀ (w : TurmiteLean.Cell) (s : TurmiteLean.Side),
+          (TurmiteLean.Parity.tiling σ).CurveConnected (TurmiteLean.Parity.reflectHalfEdge p) { cell := w, side := s } →
+            ¬TurmiteLean.Parity.IsCornerCell V w
+TurmiteLean.Parity.pairChange_corner_zero : ∀ (σ : TurmiteLean.Parity.SymbolField) (V : TurmiteLean.Cell → Bool)
+  (p : TurmiteLean.LatticeHalfEdge),
+  TurmiteLean.Parity.ReflInvariant σ →
+    TurmiteLean.Parity.VisitedReflInvariant V →
+      (∀ (w : TurmiteLean.Cell) (s : TurmiteLean.Side),
+          (TurmiteLean.Parity.tiling σ).CurveConnected p { cell := w, side := s } →
+            ¬TurmiteLean.Parity.IsCornerCell V w) →
+        ∀ (x : TurmiteLean.Cell),
+          TurmiteLean.Parity.IsCornerCell V x →
+            ∀ (s : TurmiteLean.Side), TurmiteLean.Parity.pairChange σ p { cell := x, side := s } = 0
+TurmiteLean.Parity.stage13Change : TurmiteLean.Parity.Labels
+TurmiteLean.Parity.stage13_field_reflInvariant : TurmiteLean.Parity.ReflInvariant
+  (TurmiteLean.Parity.lapIter 13 TurmiteLean.Parity.blank)
+TurmiteLean.Parity.stage13_visited_reflInvariant : TurmiteLean.Parity.VisitedReflInvariant
+  (TurmiteLean.Parity.visitedIter 13 TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited)
+TurmiteLean.Parity.stage13_candidate_not_connected_reflect : ¬(TurmiteLean.Parity.tiling
+        (TurmiteLean.Parity.lapIter 13 TurmiteLean.Parity.blank)).CurveConnected
+    TurmiteLean.Parity.stage13Candidate (TurmiteLean.Parity.reflectHalfEdge TurmiteLean.Parity.stage13Candidate)
+TurmiteLean.Parity.stage13Change_candidate : TurmiteLean.Parity.stage13Change TurmiteLean.Parity.stage13Candidate = 1
+TurmiteLean.Parity.stage13Change_ne_zero : TurmiteLean.Parity.stage13Change ≠ fun x => 0
+TurmiteLean.Parity.stage13Change_admissible : TurmiteLean.Parity.AdmissibleChange
+  (TurmiteLean.Parity.lapIter 13 TurmiteLean.Parity.blank)
+  (TurmiteLean.Parity.visitedIter 13 TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited)
+  TurmiteLean.Parity.stage13Change
+TurmiteLean.Parity.stage13Change_reflect : ∀ (q : TurmiteLean.LatticeHalfEdge),
+  TurmiteLean.Parity.stage13Change (TurmiteLean.Parity.reflectHalfEdge q) = TurmiteLean.Parity.stage13Change q
+TurmiteLean.Parity.stage13Change_zero_of_meetsLine : ∀ (q : TurmiteLean.LatticeHalfEdge),
+  TurmiteLean.Parity.MeetsLine (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter 13 TurmiteLean.Parity.blank)) q →
+    TurmiteLean.Parity.stage13Change q = 0
+TurmiteLean.Parity.stage13Change_eq_one_iff : ∀ (q : TurmiteLean.LatticeHalfEdge),
+  TurmiteLean.Parity.stage13Change q = 1 ↔
+    (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter 13 TurmiteLean.Parity.blank)).CurveConnected
+        TurmiteLean.Parity.stage13Candidate q ∨
+      (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter 13 TurmiteLean.Parity.blank)).CurveConnected
+        (TurmiteLean.Parity.reflectHalfEdge TurmiteLean.Parity.stage13Candidate) q
+TurmiteLean.Parity.stage13_candidate_mirror_no_common_cell : ∀ (x : TurmiteLean.Cell) (s t : TurmiteLean.Side),
+  (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter 13 TurmiteLean.Parity.blank)).CurveConnected
+      TurmiteLean.Parity.stage13Candidate { cell := x, side := s } →
+    ¬(TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter 13 TurmiteLean.Parity.blank)).CurveConnected
+        (TurmiteLean.Parity.reflectHalfEdge TurmiteLean.Parity.stage13Candidate) { cell := x, side := t }
+TurmiteLean.Parity.stage13Change_support_odd : ∀ (x : TurmiteLean.Cell) (s : TurmiteLean.Side),
+  TurmiteLean.Parity.stage13Change { cell := x, side := s } = 1 →
+    TurmiteLean.Parity.parity (TurmiteLean.Parity.lapIter 13 TurmiteLean.Parity.blank x) = 1
+TurmiteLean.Parity.stage13_candidate_oneArc : ∀ (x : TurmiteLean.Cell) (s : TurmiteLean.Side),
+  (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter 13 TurmiteLean.Parity.blank)).CurveConnected
+      TurmiteLean.Parity.stage13Candidate { cell := x, side := s } →
+    TurmiteLean.Parity.OneArcOn (TurmiteLean.Parity.lapIter 13 TurmiteLean.Parity.blank)
+      TurmiteLean.Parity.stage13Candidate x
+TurmiteLean.Parity.stage13_candidate_mirror_oneArc : ∀ (x : TurmiteLean.Cell) (s : TurmiteLean.Side),
+  (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter 13 TurmiteLean.Parity.blank)).CurveConnected
+      (TurmiteLean.Parity.reflectHalfEdge TurmiteLean.Parity.stage13Candidate) { cell := x, side := s } →
+    TurmiteLean.Parity.OneArcOn (TurmiteLean.Parity.lapIter 13 TurmiteLean.Parity.blank)
+      (TurmiteLean.Parity.reflectHalfEdge TurmiteLean.Parity.stage13Candidate) x
+TurmiteLean.Parity.stage13Change_not_bothArcs : ∀ (x : TurmiteLean.Cell),
+  ¬TurmiteLean.Parity.bothArcs TurmiteLean.Parity.stage13Change x
+TurmiteLean.Parity.stage13Change_changeMask_iff : ∀ (x : TurmiteLean.Cell),
+  TurmiteLean.Parity.changeMask TurmiteLean.Parity.stage13Change x ↔
+    ∃ s, TurmiteLean.Parity.stage13Change { cell := x, side := s } = 1
+TurmiteLean.Parity.stage13Change_entry_sides : ∀ (x : TurmiteLean.Cell) (s : TurmiteLean.Side),
+  (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter 13 TurmiteLean.Parity.blank)).CurveConnected
+        TurmiteLean.Parity.stage13Candidate { cell := x, side := s } ∨
+      (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter 13 TurmiteLean.Parity.blank)).CurveConnected
+        (TurmiteLean.Parity.reflectHalfEdge TurmiteLean.Parity.stage13Candidate) { cell := x, side := s } →
+    TurmiteLean.Parity.stage13Change
+            { cell := x, side := (TurmiteLean.Parity.entryPair (TurmiteLean.oddColour x)).fst } =
+          1 ∧
+        TurmiteLean.Parity.stage13Change
+            { cell := x, side := (TurmiteLean.Parity.entryPair (TurmiteLean.oddColour x)).snd } =
+          0 ∨
+      TurmiteLean.Parity.stage13Change
+            { cell := x, side := (TurmiteLean.Parity.entryPair (TurmiteLean.oddColour x)).fst } =
+          0 ∧
+        TurmiteLean.Parity.stage13Change
+            { cell := x, side := (TurmiteLean.Parity.entryPair (TurmiteLean.oddColour x)).snd } =
+          1
+TurmiteLean.Parity.stage13Change_entry_sides_off : ∀ (x : TurmiteLean.Cell),
+  (∀ (s : TurmiteLean.Side),
+      ¬(TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter 13 TurmiteLean.Parity.blank)).CurveConnected
+            TurmiteLean.Parity.stage13Candidate { cell := x, side := s } ∧
+        ¬(TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter 13 TurmiteLean.Parity.blank)).CurveConnected
+            (TurmiteLean.Parity.reflectHalfEdge TurmiteLean.Parity.stage13Candidate) { cell := x, side := s }) →
+    TurmiteLean.Parity.stage13Change
+          { cell := x, side := (TurmiteLean.Parity.entryPair (TurmiteLean.oddColour x)).fst } =
+        0 ∧
+      TurmiteLean.Parity.stage13Change
+          { cell := x, side := (TurmiteLean.Parity.entryPair (TurmiteLean.oddColour x)).snd } =
+        0
+TurmiteLean.Parity.stage13_isCornerCell_reflect : ∀ (x : TurmiteLean.Cell),
+  TurmiteLean.Parity.IsCornerCell
+      (TurmiteLean.Parity.visitedIter 13 TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited) x →
+    TurmiteLean.Parity.IsCornerCell
+      (TurmiteLean.Parity.visitedIter 13 TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited)
+      (TurmiteLean.Parity.reflectCell x)
+TurmiteLean.Parity.stage13Change_corner_zero : ∀ (x : TurmiteLean.Cell),
+  TurmiteLean.Parity.IsCornerCell
+      (TurmiteLean.Parity.visitedIter 13 TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited) x →
+    ∀ (s : TurmiteLean.Side), TurmiteLean.Parity.stage13Change { cell := x, side := s } = 0
+TurmiteLean.Parity.stage13Change_column_run : ∀ (L : Nat) (j y₀ : Int),
+  TurmiteLean.Parity.MaximalColumnRun
+      (TurmiteLean.Parity.visitedIter 13 TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited) j y₀ L →
+    TurmiteLean.Parity.columnChangeParity (TurmiteLean.Parity.lapIter 13 TurmiteLean.Parity.blank)
+        TurmiteLean.Parity.stage13Change j y₀ L =
+      0
+TurmiteLean.Parity.stage13Change_row_run : ∀ (L : Nat) (x₀ y : Int),
+  TurmiteLean.Parity.MaximalRowRun
+      (TurmiteLean.Parity.visitedIter 13 TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited) x₀ y L →
+    TurmiteLean.Parity.rowChangeParity (TurmiteLean.Parity.lapIter 13 TurmiteLean.Parity.blank)
+        TurmiteLean.Parity.stage13Change x₀ y L =
+      0
+TurmiteLean.Parity.stage13Change_half_column : ∀ (u : Int) (L : Nat),
+  TurmiteLean.Parity.visitedIter 13 TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited (u, ↑L) = false →
+    TurmiteLean.Parity.columnChangeParity (TurmiteLean.Parity.lapIter 13 TurmiteLean.Parity.blank)
+        TurmiteLean.Parity.stage13Change u 0 L =
+      0
+TurmiteLean.Parity.stage13Change_even_half_column : ∀ (u : Int) (L : Nat),
+  u % 2 = 0 →
+    u ≠ 0 →
+      TurmiteLean.Parity.visitedIter 13 TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited (u, ↑L) = false →
+        TurmiteLean.Parity.columnChangeParity (TurmiteLean.Parity.lapIter 13 TurmiteLean.Parity.blank)
+            TurmiteLean.Parity.stage13Change u 0 L =
+          0
+TurmiteLean.Parity.C13 : TurmiteLean.Parity.Labels → Prop
+TurmiteLean.Parity.Z13 : TurmiteLean.Parity.Labels → Prop
+TurmiteLean.Parity.HC13 : TurmiteLean.Parity.Labels → Prop
+TurmiteLean.Parity.Cor13 : TurmiteLean.Parity.Labels → Prop
+TurmiteLean.Parity.stage13Change_C13 : TurmiteLean.Parity.C13 TurmiteLean.Parity.stage13Change
+TurmiteLean.Parity.stage13Change_Z13 : TurmiteLean.Parity.Z13 TurmiteLean.Parity.stage13Change
+TurmiteLean.Parity.stage13Change_HC13 : TurmiteLean.Parity.HC13 TurmiteLean.Parity.stage13Change
+TurmiteLean.Parity.stage13Change_Cor13 : TurmiteLean.Parity.Cor13 TurmiteLean.Parity.stage13Change
+TurmiteLean.Parity.stage13_zero_forcing_counterexample : TurmiteLean.Parity.C13 TurmiteLean.Parity.stage13Change ∧
+  TurmiteLean.Parity.Z13 TurmiteLean.Parity.stage13Change ∧
+    TurmiteLean.Parity.HC13 TurmiteLean.Parity.stage13Change ∧
+      TurmiteLean.Parity.Cor13 TurmiteLean.Parity.stage13Change ∧ TurmiteLean.Parity.stage13Change ≠ fun x => 0
+TurmiteLean.Parity.stage13_not_zero_forcing_runs : ¬∀ (ε : TurmiteLean.Parity.Labels),
+    TurmiteLean.Parity.C13 ε → TurmiteLean.Parity.Z13 ε → ε = fun x => 0
+TurmiteLean.Parity.stage13_not_zero_forcing_all : ¬∀ (ε : TurmiteLean.Parity.Labels),
+    TurmiteLean.Parity.C13 ε →
+      TurmiteLean.Parity.Z13 ε → TurmiteLean.Parity.HC13 ε → TurmiteLean.Parity.Cor13 ε → ε = fun x => 0
+TurmiteLean.Parity.stage13Alternative : TurmiteLean.Parity.SymbolField
+TurmiteLean.Parity.stage13Alternative_ne : TurmiteLean.Parity.stage13Alternative ≠
+  TurmiteLean.Parity.lapIter 13 TurmiteLean.Parity.blank
+TurmiteLean.Parity.stage13Alternative_reflInvariant : TurmiteLean.Parity.ReflInvariant
+  TurmiteLean.Parity.stage13Alternative
+TurmiteLean.Parity.stage13Alternative_rotor : ∀ (x : TurmiteLean.Cell),
+  TurmiteLean.Parity.rotorOf (TurmiteLean.Parity.stage13Alternative x) =
+    TurmiteLean.Parity.rotorOf (TurmiteLean.Parity.lapIter 13 TurmiteLean.Parity.blank x)
+TurmiteLean.Parity.stage13Alternative_tiling : TurmiteLean.Parity.tiling TurmiteLean.Parity.stage13Alternative =
+  TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter 13 TurmiteLean.Parity.blank)
+TurmiteLean.Parity.stage13Alternative_stageRecord : TurmiteLean.Parity.stageRecord TurmiteLean.Parity.stage13Alternative
+    (TurmiteLean.Parity.visitedIter 13 TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited) =
+  TurmiteLean.Parity.stageRecord (TurmiteLean.Parity.lapIter 13 TurmiteLean.Parity.blank)
+    (TurmiteLean.Parity.visitedIter 13 TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited)
+TurmiteLean.Parity.stage13_origin_label : TurmiteLean.Parity.originIter 13 0 = 1
+TurmiteLean.Parity.stage13Alternative_certificate : ∃ C',
+  (∀ (q : TurmiteLean.LatticeHalfEdge),
+      C'.τ q =
+        (TurmiteLean.Parity.stageCertificate TurmiteLean.Parity.blank TurmiteLean.Parity.blank_blockAligned 13).τ q +
+          TurmiteLean.Parity.stage13Change q) ∧
+    C'.τ TurmiteLean.Parity.stage13Candidate =
+        (TurmiteLean.Parity.stageCertificate TurmiteLean.Parity.blank TurmiteLean.Parity.blank_blockAligned 13).τ
+            TurmiteLean.Parity.stage13Candidate +
+          1 ∧
+      C'.τ (TurmiteLean.Parity.reflectHalfEdge TurmiteLean.Parity.stage13Candidate) =
+        (TurmiteLean.Parity.stageCertificate TurmiteLean.Parity.blank TurmiteLean.Parity.blank_blockAligned 13).τ
+            (TurmiteLean.Parity.reflectHalfEdge TurmiteLean.Parity.stage13Candidate) +
+          1

@@ -1,0 +1,17 @@
+/-! Toy probe (no history-dependent object; nothing of the repository is imported): the unification ORDER that a
+rejected proof of the shape of control [K08] would trigger. The offered theorem has the binders `u % 2 = 0 → u ≠ 0 →`
+before `toyIter 13 (fun _ => false) (u, (L : Int)) = false →`, the expected type has only the last one, so the
+elaborator compares the third binder domains position by position. The question is whether it then unfolds the
+recursive toy function `toyIter` (it would be compared with `u % 2`). Everything here is a toy: `toyIter` is defined in
+this file and has no meaning for the project. -/
+
+def toyIter : Nat → (Int × Int → Bool) → (Int × Int → Bool)
+  | 0, V => V
+  | k + 1, V => toyIter k (fun c => V c || false)
+
+theorem toyThm : ∀ (u : Int) (L : Nat), u % 2 = 0 → u ≠ 0 → toyIter 13 (fun _ => false) (u, (L : Int)) = false → True :=
+  fun _ _ _ _ _ => trivial
+
+set_option diagnostics true in
+set_option diagnostics.threshold 0 in
+example : ∀ (u : Int) (L : Nat), toyIter 13 (fun _ => false) (u, (L : Int)) = false → True := toyThm
