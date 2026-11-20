@@ -30,3 +30,4 @@ import TurmiteLean.JoinSplitIdentity
 import TurmiteLean.SurgeryComputation
 import TurmiteLean.JoinSplitExamples
 import TurmiteLean.Highways.Atlas
+import TurmiteLean.Highways.LLLLRRRRRR

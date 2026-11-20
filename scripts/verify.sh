@@ -32,7 +32,8 @@ for path in sources:
 audit = Path('docs/kernel_axiom_audit.txt').read_text()
 assert audit.splitlines(), 'Empty kernel dependency audit'
 for line in audit.splitlines():
-    assert re.match(r"^'TurmiteLean\.[^']+' (does not depend on any axioms|depends on axioms: \[.*\])$", line), line
+    # A Lean identifier may end in a prime, for example WalkerState.ext'.
+    assert re.match(r"^'TurmiteLean\.\S+' (does not depend on any axioms|depends on axioms: \[.*\])$", line), line
     if 'depends on axioms:' in line:
         used = set(line.rsplit('[', 1)[1].rstrip(']').split(', '))
         assert used <= {'propext', 'Classical.choice', 'Quot.sound'}, line
