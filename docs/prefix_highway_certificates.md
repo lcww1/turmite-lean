@@ -37,9 +37,45 @@ At the accepted period boundary the checker also verifies the translated positio
 
 For minimality, any eventual fixed translation of the head at lag `p` preserves its successive horizontal moves. It would make rotation by `p % 52` a symmetry of the 52-move cycle. Lean checks that every nonzero rotation changes at least one move, so 52 divides `p`. In particular a period of 26 with drift (−1,−1), which has the same average speed, is impossible.
 
+## The 86 atlas families
+
+The [atlas module](../TurmiteLean/Highways/Atlas.lean) contains all 86 retained L-first openings.
+Each row gives the literal opening, physical start step, least positive period and signed
+displacement. The same theorem covers every finite suffix, including the empty suffix.
+The trace consists of the head position, incoming heading and old symbol.
+
+For example, the vertical highway starts its certified block at step 684. Every 468
+steps the head moves eight cells north. The theorem includes every phase between
+successive block boundaries.
+
+```lean
+import TurmiteLean.Highways.Atlas
+open TurmiteLean TurmiteLean.Highways TurmiteLean.Highways.PrefixCertificate
+
+example (suffix : List Rotor) (k j : Nat) (hj : j < 468) :
+    Atlas.LRLRLRRLLLRRLRR.trace suffix (684 + 468*k + j) =
+      translate (0,8) k (Atlas.LRLRLRRLLLRRLRR.trace [] (684+j)) :=
+  Atlas.LRLRLRRLLLRRLRR.blank_highway suffix k j hj
+```
+
+The same entry provides `same_trace_from_blank`, `only_opening_read` and `period_dvd`.
+The last theorem says every eventual fixed translation of the horizontal position
+has lag divisible by the recorded period. This proves minimality even for vertical drift.
+
+The [packed replay](../TurmiteLean/Highways/PackedReplay.lean) makes the longer
+transients practical to check in the kernel. Its finite board stores five bits of
+departure count per cell in a 64 by 64 window. The kernel verifies each write fits
+and proves agreement with the original departure history at every lattice site.
+For each site in one block it checks counts along the forward ray until the ray
+has permanently left the window. Both finite count fields are then zero along
+the rest of that ray. The original unbounded-lattice induction supplies all
+subsequent periods. A second check compares the east-step sequence with every
+nonzero cyclic rotation to establish the least period.
+
 ## Verification
 
-Both instances use the existing physical word walker with the original lattice orientation and old-symbol turn convention. Importing `TurmiteLean` builds both. The universal period-52 theorem and its least-period and onset theorems depend only on `propext` and `Quot.sound`.
+Importing `TurmiteLean` builds all entries. The following commands replay the
+highway declarations and their proof terms with the repository's pinned Lean toolchain.
 
 ```sh
 lake build

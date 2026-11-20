@@ -69,7 +69,7 @@ def Model.count (m : Model) (c : Cell) : Nat := m.history.count c
 def Model.read (m : Model) : Nat := m.count m.cell
 def Model.observe (m : Model) : Reading := ⟨m.cell, m.heading, m.read⟩
 
-private def Model.next (w : Word) (m : Model) : Model :=
+def Model.next (w : Word) (m : Model) : Model :=
   let old := m.read
   let h := Parity.turn (w.turns[old]?.getD .left) m.heading
   ⟨neighbour m.cell h, h, m.cell :: m.history, max m.peak (old+1)⟩
@@ -154,6 +154,22 @@ instance (a : Pattern) : Decidable (Checked a) :=
   decidable_of_iff (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _)
     ⟨fun ⟨hp,hd,hr,hc,hh,hs⟩ => ⟨hp,hd,hr,hc,hh,hs⟩,
      fun h => ⟨h.period_pos,h.drift_ne_zero,h.readBound,h.cell,h.heading,h.reset⟩⟩
+
+/-- Construct the same certificate by checking the complete forward ray from each
+block site. This lets other verified finite representations reuse the highway proof. -/
+theorem checked_of_ray_reset (a : Pattern) (hp : 0 < a.period) (hd : a.drift ≠ (0,0))
+    (bound : (sample a.opening (a.start+a.period)).peak ≤ a.opening.turns.length)
+    (cell : (sample a.opening (a.start+a.period)).cell = shift a.drift 1 (sample a.opening a.start).cell)
+    (heading : (sample a.opening (a.start+a.period)).heading = (sample a.opening a.start).heading)
+    (reset : ∀ b ∈ (sample a.opening (a.start+a.period)).history.take a.period, ∀ k,
+      (sample a.opening (a.start+a.period)).count (shift a.drift 1 (shift a.drift k b)) =
+      (sample a.opening a.start).count (shift a.drift k b)) : Checked a := by
+  refine ⟨hp, hd, bound, cell, heading, fun c _ => ?_⟩
+  by_cases hc : future a c
+  · obtain ⟨b,hb,on⟩ := hc
+    obtain ⟨k,rfl⟩ := (onRay_iff _ _ _ hd).mp on
+    exact Or.inl (reset b (List.mem_eraseDups.mp hb) k)
+  · exact Or.inr hc
 
 private theorem read_lt_peak (w : Word) {j n : Nat} (hj : j < n) :
     (sample w j).read < (sample w n).peak := by
@@ -303,7 +319,7 @@ theorem one_period {a : Pattern} (ok : Checked a) (suffix : List Rotor) {t : Nat
 
 /-- Horizontal displacement of the next physical move. It depends only on the
 heading and old symbol, so translation preserves it. -/
-private def xMove (w : Word) (v : Reading) : Int :=
+def xMove (w : Word) (v : Reading) : Int :=
   (neighbour (0,0) (Parity.turn (w.turns[v.symbol]?.getD .left) v.heading)).1
 
 private theorem physical_xMove (w : Word) (s : State) :
@@ -312,7 +328,7 @@ private theorem physical_xMove (w : Word) (s : State) :
   change (neighbour s.cell dir).1 - s.cell.1 = (neighbour (0,0) dir).1
   cases dir <;> simp [neighbour] <;> omega
 
-private def phaseMove (a : Pattern) (j : Nat) : Int :=
+def phaseMove (a : Pattern) (j : Nat) : Int :=
   xMove a.opening (sample a.opening (a.start+j)).observe
 
 /-- Every nontrivial cyclic rotation changes at least one horizontal move in the block. -/
