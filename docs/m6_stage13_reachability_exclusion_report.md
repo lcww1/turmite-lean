@@ -380,3 +380,21 @@ paragraphs of §2 and before the list of §5; the three displayed statements are
 without the punctuation that closed two of them. The session wrote §6 and §7, placed the file, and wrote
 the correction section appended to the audit report; it put together the eight replacement texts of the
 doc-comment amendment, partly in wording that the subagent proposed.
+
+## Later documentation entry (2026-11-21): independent nanoda audit of this commit
+
+Added under the documentation commission of 2026-11-21; it is separate from this milestone's results and
+attribution above and revises none of them. A Codex audit session checked this commit,
+`d16bdf037d935e47792cd69f7ad4be4d0413c998`, with the independent checker nanoda, and a separate Codex review
+accepted the result. The accepted verdict is "PASS for the complete stated mathematical scope of turmite-lean
+at d16bdf037d935e47792cd69f7ad4be4d0413c998." Coverage: all 312 canonical library modules, built afresh;
+18,350 declarations checked with no errors, namely 15,218 project declarations, among them all 9,967 project
+theorems, and 3,132 imported dependencies; all 8,975 named inventory entries, including the 6,602 parity
+signatures. The 93 compiler-generated partial helpers ending in `._unsafe_rec`, 85 of which are among the
+11,354 parity kernel records, were not checked and their executable behaviour was not audited; the dependency
+closure of all project theorems reaches none of them. The principal exclusion `stage13Alternative_not_return`,
+as displayed in the Status above, was checked with its odd-return and visited-set premises; it does not
+exclude every certified alternative or establish determination on R. This entry was drafted by a Claude Opus
+5.5 subagent and reviewed and corrected by the orchestrating Claude Fable 5.2 session; neither took part in
+the audit or in the review, or reproduced their proof checks. The record and its evidence:
+[m6_nanoda_audit_record.md](m6_nanoda_audit_record.md).
