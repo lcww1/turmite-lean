@@ -1,0 +1,74 @@
+# Extracted by make_conformance.py from statements_s13rx.md (sha256 69640ad33dabc786e23b51884f09b6e5293eb3d84726dd2c40ac59bb925c8eb1):
+# label, name, block text exactly as fenced (the proposition after the colon)
+
+[S1] returns_even_cell_raised
+∀ (σ₀ : SymbolField), BlockAligned σ₀ → ∀ (i j : Nat), i < j → (∀ x, rotorOf (lapIter j σ₀ x) = rotorOf (lapIter i σ₀ x)) → ∃ x : Cell, lapIter j σ₀ x = lapIter i σ₀ x + 1 ∧ parity (lapIter i σ₀ x) = 0
+
+[S2] returns_changed_even_cell
+∀ (σ₀ : SymbolField), BlockAligned σ₀ → ∀ (i j : Nat), i < j → (∀ x, rotorOf (lapIter j σ₀ x) = rotorOf (lapIter i σ₀ x)) → ∃ x : Cell, lapIter j σ₀ x ≠ lapIter i σ₀ x ∧ parity (lapIter i σ₀ x) = 0
+
+[S3] not_later_return_of_changed_odd
+∀ (σ₀ : SymbolField), BlockAligned σ₀ → ∀ (i : Nat) (τ : SymbolField), (∀ x, rotorOf (τ x) = rotorOf (lapIter i σ₀ x)) → (∀ x, τ x ≠ lapIter i σ₀ x → parity (lapIter i σ₀ x) = 1) → ∀ j : Nat, i < j → lapIter j σ₀ ≠ τ
+
+[S4] stage13Alternative_changed_changeMask
+∀ x : Cell, stage13Alternative x ≠ lapIter 13 blank x → changeMask stage13Change x
+
+[S5] stage13Alternative_changed_odd
+∀ x : Cell, stage13Alternative x ≠ lapIter 13 blank x → parity (lapIter 13 blank x) = 1
+
+[S6] stage13Alternative_not_later
+∀ s : Nat, 13 < s → lapIter s blank ≠ stage13Alternative
+
+[S7] stage13Alternative_not_at_thirteen
+lapIter 13 blank ≠ stage13Alternative
+
+[S8] stage13Alternative_return_lt_thirteen
+∀ s : Nat, lapIter s blank = stage13Alternative → s < 13
+
+[S9] stage13Alternative_return_dataEq
+∀ s : Nat, lapIter s blank = stage13Alternative → visitedIter s blank emptyVisited = visitedIter 13 blank emptyVisited → BlankReturnDataEq s 13
+
+[S10] stage13Alternative_return_change
+∀ s : Nat, s % 2 = 1 → lapIter s blank = stage13Alternative → visitedIter s blank emptyVisited = visitedIter 13 blank emptyVisited → AdmissibleChange (lapIter s blank) (visitedIter s blank emptyVisited) (blankReturnChange s 13) ∧ lapIter 13 blank = changedField (lapIter s blank) (blankReturnChange s 13)
+
+[S11] stage13Alternative_return_changed_off_gamma
+∀ s : Nat, s % 2 = 1 → lapIter s blank = stage13Alternative → visitedIter s blank emptyVisited = visitedIter 13 blank emptyVisited → ∀ x : Cell, lapIter 13 blank x ≠ lapIter s blank x → ¬ GammaCell (lapIter s blank) x ∧ ¬ GammaCell (lapIter (s + 1) blank) x ∧ ¬ GammaCell (lapIter (s + 2) blank) x
+
+[S12] stage13Alternative_return_le_nine
+∀ s : Nat, s % 2 = 1 → lapIter s blank = stage13Alternative → visitedIter s blank emptyVisited = visitedIter 13 blank emptyVisited → s ≤ 9
+
+[S13] stage13Alternative_return_mod_four
+∀ s : Nat, lapIter s blank = stage13Alternative → visitedIter s blank emptyVisited = visitedIter 13 blank emptyVisited → s % 4 = 1
+
+[S14] stage13Alternative_return_visited_nine
+∀ s : Nat, s ≤ 9 → visitedIter s blank emptyVisited = visitedIter 13 blank emptyVisited → visitedIter 9 blank emptyVisited = visitedIter 13 blank emptyVisited
+
+[S15] stage13Alternative_return_window
+∀ s : Nat, s % 2 = 1 → lapIter s blank = stage13Alternative → visitedIter s blank emptyVisited = visitedIter 13 blank emptyVisited → s < 13 ∧ s ≤ 9 ∧ s % 4 = 1 ∧ visitedIter 9 blank emptyVisited = visitedIter 13 blank emptyVisited
+
+[S16] cell_two_two_not_mem_blankCore
+((2, 2) : Cell) ∉ blankCore
+
+[S17] cell_two_two_not_mem_blankRing
+((2, 2) : Cell) ∉ blankRing
+
+[S18] cell_two_two_mem_blankLap10Cells
+((2, 2) : Cell) ∈ blankLap10Trace.map HalfEdge.cell
+
+[S19] visitedIter_nine_blank_two_two
+visitedIter 9 blank emptyVisited (2, 2) = false
+
+[S20] visitedIter_thirteen_blank_two_two
+visitedIter 13 blank emptyVisited (2, 2) = true
+
+[S21] visitedIter_nine_ne_thirteen_blank
+visitedIter 9 blank emptyVisited ≠ visitedIter 13 blank emptyVisited
+
+[S22] stage13Alternative_not_return_pointwise
+∀ s : Nat, s % 2 = 1 → visitedIter s blank emptyVisited = visitedIter 13 blank emptyVisited → lapIter s blank ≠ stage13Alternative
+
+[S23] stage13Alternative_not_return
+¬ ∃ s : Nat, s % 2 = 1 ∧ lapIter s blank = stage13Alternative ∧ visitedIter s blank emptyVisited = visitedIter 13 blank emptyVisited
+
+[LIT4] the commission's literal text of section 4
+∀ (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i j : Nat), i < j → (∀ x, rotorOf (lapIter j σ₀ x) = rotorOf (lapIter i σ₀ x)) → ∃ x : Cell, lapIter j σ₀ x ≠ lapIter i σ₀ x ∧ parity (lapIter i σ₀ x) = 0

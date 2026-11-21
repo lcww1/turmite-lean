@@ -1,0 +1,32 @@
+import TurmiteLean.Parity.Stage13ReachabilityExclusion
+
+/-! Companions of the rejected-proof controls [K1], [K2], [K3]: a kernel-checked proof that each mutated
+proposition is TRUE ([K1], [K2] vacuously, by stage13Alternative_not_return_pointwise; [K3] by
+stage13Alternative_not_at_thirteen at s = 13 and stage13Alternative_not_later above it). The mutated texts are
+inserted by run_controls.py from controls_s13rx.md. [K4] and [K5]: not settled, no companion. -/
+
+namespace TurmiteLean.Parity.RXCompanion
+open Classical
+
+-- [K1] the mutated proposition of the control, proved
+example : ∀ s : Nat, s % 2 = 1 → lapIter s blank = stage13Alternative → visitedIter s blank emptyVisited = visitedIter 13 blank emptyVisited → s < 13 ∧ s ≤ 9 ∧ s % 4 = 3 ∧ visitedIter 9 blank emptyVisited = visitedIter 13 blank emptyVisited :=
+  fun s hs heq hv => absurd heq (stage13Alternative_not_return_pointwise s hs hv)
+
+-- [K2] the mutated proposition of the control, proved
+example : ∀ s : Nat, s % 2 = 1 → lapIter s blank = stage13Alternative → visitedIter s blank emptyVisited = visitedIter 13 blank emptyVisited → s < 13 ∧ s ≤ 7 ∧ s % 4 = 1 ∧ visitedIter 9 blank emptyVisited = visitedIter 13 blank emptyVisited :=
+  fun s hs heq hv => absurd heq (stage13Alternative_not_return_pointwise s hs hv)
+
+-- [K3] the mutated proposition of the control, proved
+example : ∀ s : Nat, 13 ≤ s → lapIter s blank ≠ stage13Alternative :=
+  by
+  intro s hs
+  rcases Nat.eq_or_lt_of_le hs with h | h
+  · subst h
+    exact stage13Alternative_not_at_thirteen
+  · exact stage13Alternative_not_later s h
+
+-- [K4] not settled; no companion
+
+-- [K5] not settled; no companion
+
+end TurmiteLean.Parity.RXCompanion

@@ -1,0 +1,91 @@
+Unified diff of the three modules of the m6-stage13-reachability-exclusion milestone, run 1 -> final (Phase A2).
+Old: the texts placed before verifier run 1 (kept as A/out/*.lean). New: the placed final texts, verified by run 2.
+Every removed and added line belongs to the old or the new text of one of the eight replacements of
+docstring_amendment.json (asserted by the script that wrote this file); no statement, proof, name or import line differs.
+
+--- run1/TurmiteLean/Parity/ReturnChronology.lean
++++ final/TurmiteLean/Parity/ReturnChronology.lean
+@@ -18,10 +18,10 @@
+ * `not_later_return_of_changed_odd`: hence a field τ with the rotor field of the base return, all of whose cells
+   that differ from the base field are odd there, is the field of no later return of the same history.
+ 
+-The hypotheses are the block alignment of the start, the order of the indices and the equal rotor fields; the time
+-order, the common head cell and heading and the field identities are derived from the reviewed return-time
+-theorems. No oddness of the indices and no reflection, visited-set, admissibility or certificate hypothesis enters.
+-Nothing is computed.
++The first two take the block alignment of the start, the order of the indices and the equal rotor fields; the third
++takes the block alignment, a field τ with the rotor field of return i whose changed cells are odd there, and i < j.
++The time order, the common head cell and heading and the field identities are derived from the reviewed return-time
++theorems. No oddness of an index and no reflection, visited-set, admissibility or certificate hypothesis enters.
+ -/
+ 
+ namespace TurmiteLean.Parity
+
+--- run1/TurmiteLean/Parity/Stage13ReturnWindow.lean
++++ final/TurmiteLean/Parity/Stage13ReturnWindow.lean
+@@ -31,25 +31,25 @@
+   (admissibility and the reviewed confinement `gammaCells_succ_subset`); s ≤ 9 through untouchedness and
+   iteration; s % 4 = 1 from the axis-column symbol flux and the stronger half-column theorem at column zero, the
+   `Int` modulus converted to `Nat` explicitly; V₉ = V₁₃ from visitedness monotonicity along the actual return
+-  times. Each part is proved directly from reviewed theorems, with exactly the hypotheses it uses; none is proved
+-  by contradiction from a later result, and this module does not import the module of the final exclusion.
++  times. Each part is proved from reviewed theorems, Lean core lemmas, the helper lemmas and the parts before it, with
++  exactly the hypotheses it uses; none is proved from a later result; the final exclusion's module is not imported.
+ 
+-The stage index 13 enters only through the reviewed stage-13 theorems; every other stage is the variable s, and
+-structural identities of the iteration come from the reviewed `lapIter_succ'` and `lapIter_add`. Nothing is
+-computed. Not claimed here: that σ′ is or is not an earlier return, anything about another alternative, another
+-base return or determination on R.
++Facts about σ₁₃, V₁₃, δ and σ′ come only from the definition of σ′, from reviewed stage-13 theorems and from general
++theorems applied at 13; stage 9 enters only as V₉ in two fixed statements, through visitedness monotonicity; every other
++stage index is formed from s or quantified in a helper; iteration identities: the reviewed `lapIter_succ'`, `lapIter_add`.
++Not claimed here: whether σ′ is an earlier return; anything about another alternative or base return; determination on R.
+ -/
+ 
+ namespace TurmiteLean.Parity
+ open Classical
+ 
+-/-! ## Helper lemmas (arbitrary arguments, or closed arithmetic) -/
++/-! ## Helper lemmas (arbitrary arguments, or arithmetic over variables and numerals) -/
+ 
+ /-- Two different symbol fields differ at some cell. -/
+ theorem symbolField_exists_ne_of_ne {f g : SymbolField} (h : f ≠ g) : ∃ x, f x ≠ g x :=
+   Classical.byContradiction fun hno => h (funext fun x => Classical.byContradiction fun hx => hno ⟨x, hx⟩)
+ 
+-/-- A natural number below three is 0, 1 or 2 (closed arithmetic over the variable). -/
++/-- A natural number below three is 0, 1 or 2 (arithmetic over a natural-number variable). -/
+ theorem nat_lt_three_cases (k : Nat) (h : k < 3) : k = 0 ∨ k = 1 ∨ k = 2 := by
+   omega
+ 
+@@ -115,11 +115,11 @@
+     (hB : B % 4 = (s : Int) % 4) (hBA : B - A = C) (hC : C % 4 = 0) : s % 4 = 1 := by
+   omega
+ 
+-/-- Closed arithmetic: a number above 9 is within three of 13. -/
++/-- Arithmetic over a natural-number variable: for s above 9 the truncated difference 13 - s is at most three. -/
+ theorem nat_thirteen_sub_le_three (s : Nat) (h : ¬ s ≤ 9) : 13 - s ≤ 3 := by
+   omega
+ 
+-/-- Closed arithmetic: s + 2 is s + 1 + 1. -/
++/-- Arithmetic over a natural-number variable: s + 2 is s + 1 + 1. -/
+ theorem nat_add_two_eq_add_one_add_one (s : Nat) : s + 2 = s + 1 + 1 := by
+   omega
+ 
+
+--- run1/TurmiteLean/Parity/Stage13ReachabilityExclusion.lean
++++ final/TurmiteLean/Parity/Stage13ReachabilityExclusion.lean
+@@ -23,9 +23,9 @@
+ Not claimed: that σ′ is the field of no return whatever its visited set, anything about another certified
+ alternative, `OddBlankReturnDataInjective`, determination on R or the absence of collisions. The visited sets of
+ stages 9 and 13 enter only through the two reviewed statements; no lap is replayed and no visited set recomputed.
+-The certified counterexample to universal zero forcing (`stage13_zero_forcing_counterexample`) is unchanged: σ′
+-satisfies those static constraints, and this module shows only that this particular proposed actual-return
+-realisation of it is impossible.
++The certified counterexample to universal zero forcing (`stage13_zero_forcing_counterexample`) is unchanged: the
++change δ = `stage13Change` satisfies those static constraints and σ′ is its changed field; this module shows only
++that this particular proposed actual-return realisation of σ′ is impossible.
+ -/
+ 
+ namespace TurmiteLean.Parity
+
+lines removed: 17; lines added: 17 (the eight replacements keep every line count)

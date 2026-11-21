@@ -1,0 +1,59 @@
+# rounds.txt — every compile round: file, time (GMT), outcome
+P1  2026-11-21 00:18:18 UTC (end)  A/probe_core_names.lean (#check of core/reviewed names only)  exit 0; one deprecation
+    warning on the probe line `#check @eq_false_of_ne_true` (a name not used in any module); output probe_core_names_output.txt
+R01 2026-11-21 00:26:32 UTC (end)  A/combined_r01.lean (3 module bodies + deliberately failing example)  exit 1:
+    1 error = the deliberate example (line 439), 1 warning = unused variable `x` (208:6). Output combined_r01_output.txt
+R02 2026-11-21 00:27:16 UTC (end)  A/combined_r02.lean (3 module bodies, no example)  exit 0, empty output (clean)
+R03 2026-11-21 00:30:26 UTC (end)  A/combined_r03.lean (regenerated after the module-1 doc fix)  exit 0, empty output (clean)
+B01 2026-11-21 00:31:38 UTC (end)  lake build TurmiteLean.Parity.All  exit 0; built the 3 new modules + All, no warning (lake_build_output.txt)
+M1  2026-11-21 00:31:51 UTC (end)  lake env lean TurmiteLean/Parity/ReturnChronology.lean  exit 0, no output
+M2  2026-11-21 00:32:01 UTC (end)  lake env lean TurmiteLean/Parity/Stage13ReturnWindow.lean  exit 0, no output
+M3  2026-11-21 00:32:11 UTC (end)  lake env lean TurmiteLean/Parity/Stage13ReachabilityExclusion.lean  exit 0, no output
+T1-T3 2026-11-21 00:32:34 UTC (end)  tail probes A/tailprobe_<module>.lean (example (1 : Nat) = 2 := rfl before the
+    closing `end`): each exit 1 with exactly ONE error, at the inserted line (85 / 296 / 76), 0 warnings (as intended)
+R04 2026-11-21 00:51:18 UTC (end)  A/combined_r04.lean  exit 1: 38 errors "already declared" (draft imports All, which now has the new modules) — method error; see F5
+R05 2026-11-21 00:51:53 UTC (end)  A/out/Stage13ReachabilityExclusion.lean (new [S23] proof; real imports)  exit 0, empty output
+B02 2026-11-21 00:52:19 UTC (end)  lake build TurmiteLean.Parity.All  exit 0; rebuilt module 3 + All, no warning (lake_build_B02_output.txt)
+M3b 2026-11-21 00:52:31 UTC (end)  lake env lean TurmiteLean/Parity/Stage13ReachabilityExclusion.lean (re-placed)  exit 0, no output
+T3b 2026-11-21 00:52:49 UTC (end)  tail probe of the re-placed module 3: exit 1, exactly ONE error at the inserted line 76, 0 warnings (as intended)
+C1  2026-11-21 00:33:14 UTC (start)  A/check_names.lean (#check @ for the 38 new names)  exit 0, 38 signatures, 0 error/warning lines
+D1  2026-11-21 00:39:16-00:39:44 UTC  elaboration diagnostics run 1: 38 drivers A/diag/diag_<label>.lean, each alone; all exit 0
+DA1 2026-11-21 00:49:42 UTC (start statements) / 00:50:01 (start KernelAudit) / 00:50:06 (end)  dry audit run 1: A/dryrun/TheoremStatements_dry.lean exit 0;
+    scripts/parity/KernelAudit.lean exit 0 (11355 records: the matcher finding RR1)
+DA2 2026-11-21 00:53:09-00:53:18 UTC  dry audit run 2 (after the [S23] change): statements exit 0; KernelAudit exit 0 (11354 records)
+CF1 2026-11-21 00:55:05 UTC (start)  A/conf_dry/statement_conformance.lean  exit 0, no output lines of error/warning
+C2  2026-11-21 00:55:26 UTC (start)  A/check_names_r5.lean (#check x38, after the module-3 change)  exit 0, 38 signatures, 0 error/warning lines
+D2  2026-11-21 00:55:47-00:56:02 UTC  elaboration diagnostics run 2 (final texts): 38 drivers A/diag2/diag_<label>.lean, each alone; all exit 0
+V   2026-11-21 00:56:46-00:59:37 UTC  THE VERIFIER (once): EVIDENCE=docs/m6_stage13_reachability_exclusion_evidence sh scripts/verify_parity.sh
+    exit 0, verify_parity: PASS (235 Compiled lines; 237 files scanned; 6602 signatures; 11354 records; preserved 548/1198)
+I1  2026-11-21 01:01:55-01:01:58 UTC  independent recompile ReturnChronology.lean  exit 0, no output
+I2  2026-11-21 01:02:11-01:02:11 UTC  independent recompile Stage13ReturnWindow.lean  exit 0, no output
+I3  2026-11-21 01:02:22-01:02:22 UTC  independent recompile Stage13ReachabilityExclusion.lean  exit 0, no output
+CF2 2026-11-21 01:03:17 UTC (start)  A/conf/statement_conformance.lean (final)  exit 0, 0 error/warning lines, 24 examples, 15 helper signatures
+K1-K5 2026-11-21 01:03:28-01:03:30 UTC  the five controls, each alone: each exit 1, exactly one error, a type mismatch (0.4 s each)
+CP  2026-11-21 01:03:49 UTC (start)  A/controls/companions.lean  exit 0, no output
+CPT 2026-11-21 01:04:00 UTC (start)  A/controls/companions_tailprobe.lean  exit 1, exactly one error at the inserted line 32 (as intended)
+VS  2026-11-21 01:05:04-01:05:50 UTC  scripts/verify.sh inside the fresh replica (compiles the root library's modules)  exit 0
+KF  2026-11-21 01:06:50 UTC (start)  A/kernel_footprint_probe.lean (#print axioms x38)  exit 0, 0 error/warning lines
+== Phase A2 (from 2026-11-21 02:30:32 UTC) ==
+No compile round in Phase A2 up to the stop at the judgment (02:37:20 UTC).
+Phase A2, after the final amendment list (each line: label, clock, command, result; all from the repository as cwd):
+B03 2026-11-21 02:46:00-02:46:04  lake build TurmiteLean.Parity.All (the three amended modules placed)  exit 0, 258 jobs, no warning/error
+M1c 2026-11-21 02:46:16  lake env lean TurmiteLean/Parity/ReturnChronology.lean (amended)  exit 0, no output
+M2c 2026-11-21 02:46:25  lake env lean TurmiteLean/Parity/Stage13ReturnWindow.lean (amended)  exit 0, no output
+M3c 2026-11-21 02:46:36-37  lake env lean TurmiteLean/Parity/Stage13ReachabilityExclusion.lean (amended)  exit 0, no output
+T1c 2026-11-21 02:47:08  A/tailprobe_a2_ReturnChronology.lean  exactly one error, line 85 (the inserted example)
+T2c 2026-11-21 02:47:18-19  A/tailprobe_a2_Stage13ReturnWindow.lean  exactly one error, line 296
+T3c 2026-11-21 02:47:31-32  A/tailprobe_a2_Stage13ReachabilityExclusion.lean  exactly one error, line 76
+V2  2026-11-21 02:48:07-02:50:59  EVIDENCE=docs/m6_stage13_reachability_exclusion_evidence sh scripts/verify_parity.sh  exit 0, PASS (verifier run 2)
+CF3 2026-11-21 02:56:08-11  A/conf2/statement_conformance.lean  exit 0, 0 error/warning lines, 24 examples, 15 helper signatures
+K1-K5 2026-11-21 02:57:15-19  A/controls_a2/K1.lean ... K5.lean, each alone  exit 1 each, one type mismatch each
+CP2 2026-11-21 02:57:42  A/controls_a2/companions.lean  exit 0, no output
+CT2 2026-11-21 02:58:07-09  A/controls_a2/companions_tailprobe.lean  exactly one error, line 32
+KF2 2026-11-21 02:58:57  A/kernel_footprint_probe.lean  exit 0 (output identical to Phase A)
+D3  2026-11-21 02:59:23-39  A/diag3/diag_*.lean (38 drivers, each alone, by elab_diag.py run)  exit 0 each
+I1c 2026-11-21 03:00:11  lake env lean TurmiteLean/Parity/ReturnChronology.lean (independent recompile)  exit 0, no output
+I2c 2026-11-21 03:00:24-25  lake env lean TurmiteLean/Parity/Stage13ReturnWindow.lean (independent recompile)  exit 0, no output
+I3c 2026-11-21 03:00:34-35  lake env lean TurmiteLean/Parity/Stage13ReachabilityExclusion.lean (independent recompile)  exit 0, no output
+VS2 2026-11-21 03:01:59-03:02:45  sh scripts/verify.sh in the fresh replica A/replicas/vsh_replica_a2 (subshell)  exit 0
+CN2 2026-11-21 03:03:52-53  A/check_names_a2.lean (#check of the 38 names)  exit 0, output identical to Phase A

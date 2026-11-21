@@ -315,3 +315,53 @@ whether (O1) may be decided from the two reviewed statements; whether V₁₄ = 
 axis edge's cell once" are consequences or new stage facts.
 
 Attribution: Written by a Claude Opus 5.5 subagent at max effort under a brief from, and reviewed by, the orchestrating Claude Fable 5.2 session.
+
+## Corrections (2026-11-20, appended by the m6-stage13-reachability-exclusion milestone)
+
+The report as committed (317 lines, 25,825 bytes) stands unchanged above; this section follows it after
+one blank line. The two corrections are the author's review findings on this report
+(`docs/m6_stage13_reachability_exclusion_instruction_verbatim.md`, section 2). The section was written
+by the orchestrating session (Claude Fable 5.2): a first version was appended on 2026-11-20, before any
+Lean of the new milestone was written, and it was revised on 2026-11-21, before the commit — in four
+places that the subagent's review found inexact (the first and the last sentence of this paragraph as
+they then stood, one clause of Correction A, the mirror-line clause of `C13`) and, on the session's own
+re-reading, in the wording of the zero clauses of `C13`, in the scopes of `Z13`, `HC13` and `Cor13`,
+and in the last sentence of Correction B, which now names both places of the phrase it quotes; the
+reference to the theorem `stage13Alternative_not_later` in Correction B was added then. Verdict C
+stands as given. No derivation of §3, §4 or §6 is changed: Correction A corrects one cell of the §5
+table, and Correction B withdraws two descriptive statements — one of them the clause given as the
+ground of the verdict — and puts a narrower one in their place.
+
+**Correction A — the row "first occurrence at 13" of the obstruction table (§5, line 194).** The row
+reads "| first occurrence at 13 | `blankResidualOccurrence_lower_bound_thirteen`; none | an occurrence
+for (σ′, V₁₃) | already satisfied | NoOcc |". Its third column, the consequence under (R), is incorrect
+as written: the report derives no occurrence for (σ′, V₁₃) from (R), and its argument NoOcc (§4 (d))
+establishes that there is none. The intended reading is that of §4 (d): minimality could contradict (R)
+with s < 13 only through a residual occurrence at s, which under (R) would be an occurrence for
+(σ′, V₁₃); since none exists, minimality supplies no contradiction by this route. Read the row as:
+consequence under (R) — none (a contradiction by minimality would need an occurrence for (σ′, V₁₃));
+status — already satisfied (the bound 13 ≤ r is not violated); last column — NoOcc: no such occurrence,
+hence no obstruction.
+
+**Correction B — "see only parities" and "no stage but 13" (§4 (a), lines 88–89; §6, lines 204–205).**
+Withdrawn: the sentence "The certificate, the run families and the record see only parities, for which
+−1 and +1 agree: this information is absent from C13, Z13, HC13 and Cor13." and, in the verdict, the
+clause "C13, Z13, HC13 and Cor13 see neither the direction of a symbol change nor any stage but 13".
+Both say more than was shown. The definitions of these constraints involve neither parities alone nor
+stage 13 alone: `C13` is admissibility for (σ₁₃, V₁₃) — consistency across edges, constancy along the
+arcs of the tiling of σ₁₃, and zero on every half-edge of every unvisited cell of V₁₃ and of every cell
+of `GammaCell σ₁₃`, of `GammaCell (lapSymbols σ₁₃)` and of `CompanionCell (lapSymbols σ₁₃)`, that is of
+the current origin curve, of the next one and of the companions attached by the lap of
+`lapSymbols σ₁₃` — together with reflection invariance and with zero on every half-edge whose component
+of that tiling meets the mirror line; `Z13` is stated over the maximal column runs and the maximal row
+runs of V₁₃, `HC13` over the unvisited cells (u, L), L ≥ 0, of V₁₃ in the even nonzero columns u, and
+`Cor13` over the corner cells of V₁₃. They involve geometry, visitedness and a registered lookahead.
+What is established is narrower: the concrete change δ satisfies C13, Z13, HC13 and Cor13 [A], and yet
+for no s > 13 can σ₁₃ and σ′ be the fields at returns 13 and s, because `extremal_single_visit` then
+requires a cell that is even at 13 and one higher at s, and every cell that δ changes is odd at 13
+(X, [B]; kernel-checked, in the milestone that appends this section, as `stage13Alternative_not_later`,
+Stage13ReturnWindow.lean). So these constraints do not enforce the chronological extremal-cell
+requirement for two actual returns. No general independence of the constraints from chronology is
+claimed; one counterexample supports none. In the status paragraph (lines 3–4) and in the verdict
+(line 204), "a genuinely additional necessary condition" is to be read as exactly this: a requirement
+on two actual returns that an alternative satisfying the four constraints can fail.

@@ -1,0 +1,134 @@
+Every new declaration of the m6-stage13-reachability-exclusion milestone (make_conformance.py status): name,
+module, declaring line, the fixed number or "helper", and its statement (the fixed block text for [S1]-[S23];
+the printed signature, from the conformance run, for a helper).
+
+symbol_add_one_ne_self  (ReturnChronology.lean:31)  helper
+  TurmiteLean.Parity.symbol_add_one_ne_self : ∀ (a : TurmiteLean.Parity.Symbol), a + 1 ≠ a
+
+parity_not_zero_and_one  (ReturnChronology.lean:35)  helper
+  TurmiteLean.Parity.parity_not_zero_and_one : ∀ (p : TurmiteLean.Parity.Parity), p = 0 → p = 1 → False
+
+returns_even_cell_raised  (ReturnChronology.lean:43)  [S1]
+  ∀ (σ₀ : SymbolField), BlockAligned σ₀ → ∀ (i j : Nat), i < j → (∀ x, rotorOf (lapIter j σ₀ x) = rotorOf (lapIter i σ₀ x)) → ∃ x : Cell, lapIter j σ₀ x = lapIter i σ₀ x + 1 ∧ parity (lapIter i σ₀ x) = 0
+
+returns_changed_even_cell  (ReturnChronology.lean:65)  [S2]
+  ∀ (σ₀ : SymbolField), BlockAligned σ₀ → ∀ (i j : Nat), i < j → (∀ x, rotorOf (lapIter j σ₀ x) = rotorOf (lapIter i σ₀ x)) → ∃ x : Cell, lapIter j σ₀ x ≠ lapIter i σ₀ x ∧ parity (lapIter i σ₀ x) = 0
+
+not_later_return_of_changed_odd  (ReturnChronology.lean:74)  [S3]
+  ∀ (σ₀ : SymbolField), BlockAligned σ₀ → ∀ (i : Nat) (τ : SymbolField), (∀ x, rotorOf (τ x) = rotorOf (lapIter i σ₀ x)) → (∀ x, τ x ≠ lapIter i σ₀ x → parity (lapIter i σ₀ x) = 1) → ∀ j : Nat, i < j → lapIter j σ₀ ≠ τ
+
+symbolField_exists_ne_of_ne  (Stage13ReturnWindow.lean:49)  helper
+  @TurmiteLean.Parity.symbolField_exists_ne_of_ne : ∀ {f g : TurmiteLean.Parity.SymbolField}, f ≠ g → ∃ x, f x ≠ g x
+
+nat_lt_three_cases  (Stage13ReturnWindow.lean:53)  helper
+  TurmiteLean.Parity.nat_lt_three_cases : ∀ (k : Nat), k < 3 → k = 0 ∨ k = 1 ∨ k = 2
+
+lapIter_add_eq_of_not_gammaCell  (Stage13ReturnWindow.lean:59)  helper
+  TurmiteLean.Parity.lapIter_add_eq_of_not_gammaCell : ∀ (σ₀ : TurmiteLean.Parity.SymbolField) (s : Nat)
+    (x : TurmiteLean.Cell),
+    ¬TurmiteLean.Parity.GammaCell (TurmiteLean.Parity.lapIter s σ₀) x →
+      ¬TurmiteLean.Parity.GammaCell (TurmiteLean.Parity.lapIter (s + 1) σ₀) x →
+        ¬TurmiteLean.Parity.GammaCell (TurmiteLean.Parity.lapIter (s + 2) σ₀) x →
+          ∀ (n : Nat), n ≤ 3 → TurmiteLean.Parity.lapIter (s + n) σ₀ x = TurmiteLean.Parity.lapIter s σ₀ x
+
+returnTime_le_of_le_index  (Stage13ReturnWindow.lean:76)  helper
+  TurmiteLean.Parity.returnTime_le_of_le_index : ∀ (σ₀ : TurmiteLean.Parity.SymbolField)
+    (hs : TurmiteLean.Parity.FiniteRotorSupport σ₀) {a b : Nat},
+    a ≤ b → TurmiteLean.Parity.returnTime σ₀ hs a ≤ TurmiteLean.Parity.returnTime σ₀ hs b
+
+visitedIter_true_of_le  (Stage13ReturnWindow.lean:86)  helper
+  TurmiteLean.Parity.visitedIter_true_of_le : ∀ (σ₀ : TurmiteLean.Parity.SymbolField),
+    TurmiteLean.Parity.BlockAligned σ₀ →
+      ∀ {a b : Nat},
+        a ≤ b →
+          ∀ (x : TurmiteLean.Cell),
+            TurmiteLean.Parity.visitedIter a σ₀ TurmiteLean.Parity.emptyVisited x = true →
+              TurmiteLean.Parity.visitedIter b σ₀ TurmiteLean.Parity.emptyVisited x = true
+
+visited_column_zero_cutoff  (Stage13ReturnWindow.lean:96)  helper
+  TurmiteLean.Parity.visited_column_zero_cutoff : ∀ (V : TurmiteLean.Cell → Bool) (L : Nat),
+    V (0, 0 + ↑L) = false → V (0, ↑L) = false
+
+alternatingSum_column_zero_add  (Stage13ReturnWindow.lean:102)  helper
+  TurmiteLean.Parity.alternatingSum_column_zero_add : ∀ (τ : TurmiteLean.Parity.SymbolField) (L : Nat),
+    (TurmiteLean.Parity.alternatingSum L fun a => ↑↑(τ (0, 0 + ↑a))) =
+      TurmiteLean.Parity.alternatingSum L fun a => ↑↑(τ (0, ↑a))
+
+parity_two_mul_val_eq_zero  (Stage13ReturnWindow.lean:109)  helper
+  TurmiteLean.Parity.parity_two_mul_val_eq_zero : ∀ (p : TurmiteLean.Parity.Parity), p = 0 → 2 * ↑↑p = 0
+
+nat_mod_four_eq_one_of_flux  (Stage13ReturnWindow.lean:114)  helper
+  TurmiteLean.Parity.nat_mod_four_eq_one_of_flux : ∀ (A B C : Int) (s : Nat),
+    A % 4 = ↑13 % 4 → B % 4 = ↑s % 4 → B - A = C → C % 4 = 0 → s % 4 = 1
+
+nat_thirteen_sub_le_three  (Stage13ReturnWindow.lean:119)  helper
+  TurmiteLean.Parity.nat_thirteen_sub_le_three : ∀ (s : Nat), ¬s ≤ 9 → 13 - s ≤ 3
+
+nat_add_two_eq_add_one_add_one  (Stage13ReturnWindow.lean:123)  helper
+  TurmiteLean.Parity.nat_add_two_eq_add_one_add_one : ∀ (s : Nat), s + 2 = s + 1 + 1
+
+nat_thirteen_mod_two  (Stage13ReturnWindow.lean:127)  helper
+  TurmiteLean.Parity.nat_thirteen_mod_two : 13 % 2 = 1
+
+nat_nine_le_thirteen  (Stage13ReturnWindow.lean:131)  helper
+  TurmiteLean.Parity.nat_nine_le_thirteen : 9 ≤ 13
+
+stage13Alternative_changed_changeMask  (Stage13ReturnWindow.lean:138)  [S4]
+  ∀ x : Cell, stage13Alternative x ≠ lapIter 13 blank x → changeMask stage13Change x
+
+stage13Alternative_changed_odd  (Stage13ReturnWindow.lean:144)  [S5]
+  ∀ x : Cell, stage13Alternative x ≠ lapIter 13 blank x → parity (lapIter 13 blank x) = 1
+
+stage13Alternative_not_later  (Stage13ReturnWindow.lean:153)  [S6]
+  ∀ s : Nat, 13 < s → lapIter s blank ≠ stage13Alternative
+
+stage13Alternative_not_at_thirteen  (Stage13ReturnWindow.lean:158)  [S7]
+  lapIter 13 blank ≠ stage13Alternative
+
+stage13Alternative_return_lt_thirteen  (Stage13ReturnWindow.lean:163)  [S8]
+  ∀ s : Nat, lapIter s blank = stage13Alternative → s < 13
+
+stage13Alternative_return_dataEq  (Stage13ReturnWindow.lean:177)  [S9]
+  ∀ s : Nat, lapIter s blank = stage13Alternative → visitedIter s blank emptyVisited = visitedIter 13 blank emptyVisited → BlankReturnDataEq s 13
+
+stage13Alternative_return_change  (Stage13ReturnWindow.lean:190)  [S10]
+  ∀ s : Nat, s % 2 = 1 → lapIter s blank = stage13Alternative → visitedIter s blank emptyVisited = visitedIter 13 blank emptyVisited → AdmissibleChange (lapIter s blank) (visitedIter s blank emptyVisited) (blankReturnChange s 13) ∧ lapIter 13 blank = changedField (lapIter s blank) (blankReturnChange s 13)
+
+stage13Alternative_return_changed_off_gamma  (Stage13ReturnWindow.lean:201)  [S11]
+  ∀ s : Nat, s % 2 = 1 → lapIter s blank = stage13Alternative → visitedIter s blank emptyVisited = visitedIter 13 blank emptyVisited → ∀ x : Cell, lapIter 13 blank x ≠ lapIter s blank x → ¬ GammaCell (lapIter s blank) x ∧ ¬ GammaCell (lapIter (s + 1) blank) x ∧ ¬ GammaCell (lapIter (s + 2) blank) x
+
+stage13Alternative_return_le_nine  (Stage13ReturnWindow.lean:228)  [S12]
+  ∀ s : Nat, s % 2 = 1 → lapIter s blank = stage13Alternative → visitedIter s blank emptyVisited = visitedIter 13 blank emptyVisited → s ≤ 9
+
+stage13Alternative_return_mod_four  (Stage13ReturnWindow.lean:248)  [S13]
+  ∀ s : Nat, lapIter s blank = stage13Alternative → visitedIter s blank emptyVisited = visitedIter 13 blank emptyVisited → s % 4 = 1
+
+stage13Alternative_return_visited_nine  (Stage13ReturnWindow.lean:277)  [S14]
+  ∀ s : Nat, s ≤ 9 → visitedIter s blank emptyVisited = visitedIter 13 blank emptyVisited → visitedIter 9 blank emptyVisited = visitedIter 13 blank emptyVisited
+
+stage13Alternative_return_window  (Stage13ReturnWindow.lean:290)  [S15]
+  ∀ s : Nat, s % 2 = 1 → lapIter s blank = stage13Alternative → visitedIter s blank emptyVisited = visitedIter 13 blank emptyVisited → s < 13 ∧ s ≤ 9 ∧ s % 4 = 1 ∧ visitedIter 9 blank emptyVisited = visitedIter 13 blank emptyVisited
+
+cell_two_two_not_mem_blankCore  (Stage13ReachabilityExclusion.lean:37)  [S16]
+  ((2, 2) : Cell) ∉ blankCore
+
+cell_two_two_not_mem_blankRing  (Stage13ReachabilityExclusion.lean:41)  [S17]
+  ((2, 2) : Cell) ∉ blankRing
+
+cell_two_two_mem_blankLap10Cells  (Stage13ReachabilityExclusion.lean:46)  [S18]
+  ((2, 2) : Cell) ∈ blankLap10Trace.map HalfEdge.cell
+
+visitedIter_nine_blank_two_two  (Stage13ReachabilityExclusion.lean:51)  [S19]
+  visitedIter 9 blank emptyVisited (2, 2) = false
+
+visitedIter_thirteen_blank_two_two  (Stage13ReachabilityExclusion.lean:56)  [S20]
+  visitedIter 13 blank emptyVisited (2, 2) = true
+
+visitedIter_nine_ne_thirteen_blank  (Stage13ReachabilityExclusion.lean:60)  [S21]
+  visitedIter 9 blank emptyVisited ≠ visitedIter 13 blank emptyVisited
+
+stage13Alternative_not_return_pointwise  (Stage13ReachabilityExclusion.lean:68)  [S22]
+  ∀ s : Nat, s % 2 = 1 → visitedIter s blank emptyVisited = visitedIter 13 blank emptyVisited → lapIter s blank ≠ stage13Alternative
+
+stage13Alternative_not_return  (Stage13ReachabilityExclusion.lean:73)  [S23]
+  ¬ ∃ s : Nat, s % 2 = 1 ∧ lapIter s blank = stage13Alternative ∧ visitedIter s blank emptyVisited = visitedIter 13 blank emptyVisited
