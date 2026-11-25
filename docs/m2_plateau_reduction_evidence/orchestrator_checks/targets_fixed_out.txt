@@ -1,0 +1,106 @@
+∀ (m : Nat), finish (H4 m) = T (firstReturn m) : Prop
+∀ (m : Nat), start (H4 (m + 1)) = T (lastReturn m) : Prop
+∀ (m : Nat), zeroGap m = T (lastReturn m) - T (firstReturn m) : Prop
+∀ (m : Nat), (footprint m).Nodup : Prop
+∀ (m : Nat), 0 < m → (footprint m).length = m : Prop
+∀ (m : Nat) (x : Cell), x ∈ footprint m ↔ Seen llrr (H4 m) x : Prop
+∀ (m i : Nat), 0 < m → firstReturn m ≤ i → i ≤ lastReturn m → area llrr (T i) = m : Prop
+∀ (m i : Nat), 0 < m → 0 < i → (area llrr (T i) = m ↔ firstReturn m ≤ i ∧ i ≤ lastReturn m) : Prop
+∀ (m i : Nat),
+  0 < m →
+    0 < i →
+      (area llrr (T i) = m ↔ ∀ (x : Cell), visitedIter i Parity.blank emptyVisited x = true ↔ x ∈ footprint m) : Prop
+∀ (m i : Nat),
+  0 < m →
+    0 < i →
+      (firstReturn m ≤ i ∧ i ≤ lastReturn m ↔ area llrr (T i) = m) ∧
+        (area llrr (T i) = m ↔ ∀ (x : Cell), visitedIter i Parity.blank emptyVisited x = true ↔ x ∈ footprint m) ∧
+          (firstReturn m ≤ i ∧ i ≤ lastReturn m ↔
+            ∀ (x : Cell), visitedIter i Parity.blank emptyVisited x = true ↔ x ∈ footprint m) : Prop
+∀ (m : Nat), 0 < m → firstReturn m ≤ lastReturn m + 1 : Prop
+∀ (m : Nat), 0 < m → (lastReturn m < firstReturn m ↔ tour (H4 (m + 1)) = tour (H4 m)) : Prop
+∀ (m : Nat), 0 < m → lastReturn m < firstReturn m → ∀ (i : Nat), 0 < i → area llrr (T i) ≠ m : Prop
+∀ (m : Nat),
+  0 < m →
+    firstReturn m = lastReturn m → zeroGap m = 0 ∧ ∀ (i : Nat), 0 < i → (area llrr (T i) = m ↔ i = firstReturn m) : Prop
+∀ (m : Nat),
+  0 < m →
+    firstReturn m < lastReturn m →
+      0 < zeroGap m ∧
+        T (firstReturn m) < T (lastReturn m) ∧
+          area llrr (T (firstReturn m)) = m ∧
+            area llrr (T (lastReturn m)) = m ∧
+              visitedIter (firstReturn m) Parity.blank emptyVisited =
+                visitedIter (lastReturn m) Parity.blank emptyVisited : Prop
+∀ (m : Nat), zeroGap m = 0 ↔ lastReturn m ≤ firstReturn m : Prop
+∀ (i : Nat),
+  0 < i →
+    ∀ (D : List Cell),
+      D.Nodup →
+        (∀ (x : Cell), visitedIter i Parity.blank emptyVisited x = true ↔ x ∈ D) → D.length = area llrr (T i) : Prop
+∀ (i j : Nat),
+  i < j →
+    visitedIter i Parity.blank emptyVisited = visitedIter j Parity.blank emptyVisited →
+      ∃ m,
+        m = area llrr (T i) ∧
+          0 < i ∧
+            1 ≤ m ∧
+              area llrr (T j) = m ∧
+                firstReturn m ≤ i ∧
+                  i ≤ lastReturn m ∧
+                    firstReturn m ≤ j ∧
+                      j ≤ lastReturn m ∧
+                        (∀ (x : Cell), visitedIter i Parity.blank emptyVisited x = true ↔ x ∈ footprint m) ∧
+                          (∀ (x : Cell), visitedIter j Parity.blank emptyVisited x = true ↔ x ∈ footprint m) ∧
+                            T j - T i ≤ zeroGap m : Prop
+∀ (i j : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      i ≠ j →
+        BlankReturnDataEq i j →
+          ∃ m,
+            1 ≤ m ∧
+              0 < i ∧
+                0 < j ∧
+                  area llrr (T i) = m ∧
+                    area llrr (T j) = m ∧
+                      firstReturn m ≤ i ∧
+                        i ≤ lastReturn m ∧
+                          firstReturn m ≤ j ∧
+                            j ≤ lastReturn m ∧
+                              (∀ (x : Cell), visitedIter i Parity.blank emptyVisited x = true ↔ x ∈ footprint m) ∧
+                                (∀ (x : Cell), visitedIter j Parity.blank emptyVisited x = true ↔ x ∈ footprint m) ∧
+                                  T j - T i ≤ zeroGap m ∧ T i - T j ≤ zeroGap m : Prop
+∀ (m : Nat), 0 < m → zeroGap m < 2 * m * 4 ^ m : Prop
+Z 0 = 0 : Prop
+∀ (n : Nat), 0 < n → 3 * Z n < 8 * n * 4 ^ n : Prop
+∀ (n : Nat), H4 (n + 1) ≤ H8 (n + 1) ∧ H8 (n + 1) ≤ 4 * n * 4 ^ n : Prop
+∀ (t : Nat), t < 4 * area llrr t * 4 ^ area llrr t : Prop
+∀ (q C : Nat),
+  (∀ (i j : Nat),
+      i < j →
+        visitedIter i Parity.blank emptyVisited = visitedIter j Parity.blank emptyVisited →
+          ∀ (D : List Cell),
+            D.Nodup →
+              (∀ (x : Cell), visitedIter i Parity.blank emptyVisited x = true ↔ x ∈ D) → T j - T i ≤ C * D.length ^ q) →
+    ∀ (m : Nat), 1 ≤ m → zeroGap m ≤ C * m ^ q : Prop
+∀ (q C : Nat),
+  (∀ (m : Nat), 1 ≤ m → zeroGap m ≤ C * m ^ q) →
+    ∀ (i j : Nat),
+      i < j →
+        visitedIter i Parity.blank emptyVisited = visitedIter j Parity.blank emptyVisited →
+          ∀ (D : List Cell),
+            D.Nodup →
+              (∀ (x : Cell), visitedIter i Parity.blank emptyVisited x = true ↔ x ∈ D) →
+                T j - T i ≤ C * D.length ^ q : Prop
+∀ (q C : Nat), (∀ (m : Nat), 1 ≤ m → zeroGap m ≤ C * m ^ q) → ∀ (n : Nat), Z n ≤ C * n ^ (q + 1) : Prop
+∀ (p B : Nat), (∀ (n : Nat), Z n ≤ B * n ^ p) → ∀ (m : Nat), 1 ≤ m → zeroGap m ≤ B * m ^ p : Prop
+∀ (p B : Nat), 1 ≤ p → (∀ (n : Nat), Z n ≤ B * n ^ p) → ∀ (t : Nat), t ≤ (2 * B + 2) * area llrr t ^ p : Prop
+∀ (p K : Nat), (∀ (t : Nat), t ≤ K * area llrr t ^ p) → ∀ (n : Nat), Z n ≤ K * n ^ p : Prop
+∀ (q : Nat), EqualVisitedBound q ↔ GapBound q : Prop
+∀ (q : Nat), GapBound q → ZeroWorkBound (q + 1) : Prop
+∀ (p : Nat), ZeroWorkBound p → GapBound p : Prop
+∀ (p : Nat), 1 ≤ p → (ZeroWorkBound p ↔ TimeAreaBound p) : Prop
+((∃ q, 1 ≤ q ∧ EqualVisitedBound q) ↔ ∃ p, 1 ≤ p ∧ ZeroWorkBound p) ∧
+  ((∃ p, 1 ≤ p ∧ ZeroWorkBound p) ↔ ∃ p, 1 ≤ p ∧ TimeAreaBound p) ∧
+    ((∃ q, 1 ≤ q ∧ EqualVisitedBound q) ↔ ∃ p, 1 ≤ p ∧ TimeAreaBound p) : Prop

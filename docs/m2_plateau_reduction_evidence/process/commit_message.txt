@@ -1,0 +1,71 @@
+Append three review corrections; formalise the plateau reduction in Lean; focused nanoda audit
+
+Corrections first. A labelled section is appended to
+docs/m2_growth_clock_integration_report.md; the 47,242 committed bytes
+remain an exact prefix and the previous commit is not amended. It
+records the three corrections that the author reported from the
+independent Codex review of the growth-clock integration:
+(a) "Neither implies the other" is withdrawn: no implication in either
+    direction between determination and polynomial growth is
+    established by the reviewed results;
+(b) boundary conditions and exponents: Z(n) < (8/3) n 4^n needs
+    n >= 1, with Z(0) = 0 stated separately; the plateau correspondence
+    is for ranks m >= 1 and positive returns; p >= 1 is needed to
+    absorb the linear term; the equivalence is existential over the
+    exponents and does not preserve them;
+(c) "every BlankReturnDataEq pair" is qualified as "every distinct odd
+    collision pair".
+They qualify paper statements; they do not repair a defect in the
+integrated Lean proofs. Neither Claude party took part in that review.
+
+Lean, additive: three modules under TurmiteLean/Highways/Plateau
+(Geometry, Exponential, Polynomial; 855 lines). No existing module,
+definition or theorem statement is changed. Kernel-checked by the
+pinned Lean 4.34.1, on propext, Classical.choice and Quot.sound only:
+- firstReturn m = tour (H4 m) + 1, lastReturn m = tour (H4 (m+1)),
+  footprint m = sites llrr (H4 m); the endpoint identities
+  finish (H4 m) = T (firstReturn m), start (H4 (m+1)) = T (lastReturn m);
+- plateau_correspondence: for m >= 1 and a positive return i, lying in
+  the run, having area m, and having the stored visited set presented
+  by footprint m are equivalent; the empty, singleton and proper
+  cases; zeroGap m = 0 iff lastReturn m <= firstReturn m, which is the
+  empty OR the singleton case;
+- equal_visited_same_plateau: returns i < j with one stored visited
+  set lie in one run and T j - T i <= zeroGap m (0 < i is derived);
+  odd_collision_same_plateau is conditional only: it establishes
+  neither the existence nor the absence of a collision;
+- zeroGap m < 2*m*4^m for m >= 1; Z 0 = 0; 3*Z n < 8*n*4^n for
+  n >= 1; H4 (n+1) <= H8 (n+1) <= 4*n*4^n for every n;
+  t < 4*A(t)*4^A(t) for every t;
+- reductions between four OPEN polynomial properties
+  (EqualVisitedBound, GapBound, ZeroWorkBound, TimeAreaBound): one
+  exponent is lost by summation (q to q+1), p >= 1 is needed once, and
+  the three existential properties are equivalent.
+No polynomial property is proved or refuted. Determination on R is
+neither proved nor refuted.
+
+Verification: scripts/verify_parity.sh gains a third stage
+(scripts/plateau) and now protects the previous evidence directory
+(75 archives). Run of record: PASS. The five earlier outputs are
+byte-identical to the previous milestone's (Parity 6,602 signatures
+and 11,354 kernel records; growth clock 88 and 419); new are 62
+signatures and 106 kernel records. Focused nanoda audit, run by the
+orchestrating session and so not independent: "Checked 3685
+declarations with no errors" - the 106 new constants with their
+complete dependencies.
+
+Division of work: the subagent drafted the correction section and
+appended the session's edited version of it, wrote and proved the
+modules to statements that the session had fixed, built the verifier
+stage, made the run of record and the evidence tables, and staged and
+committed. The session recorded the commission, fixed the statements,
+made four edits to the draft before the append and two to the
+appended section before the commit, re-checked each step with its own
+commands, ran the nanoda audit, and wrote the report and the
+completion record. Failures and reruns by party:
+docs/m2_plateau_reduction_completion_record.md.
+
+Attribution: Written by a Claude Opus 5.5 subagent at max effort under a brief from, and reviewed by, the orchestrating Claude Fable 5.2 session.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>

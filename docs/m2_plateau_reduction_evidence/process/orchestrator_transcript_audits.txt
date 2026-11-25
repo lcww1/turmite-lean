@@ -1,0 +1,178 @@
+The orchestrating session's script audits of the subagent's transcript, one per phase.
+Each audit ran on a COPY of the transcript taken after the hand-back; the session read no transcript text: the
+script (audit_phase.py, below) prints counts and shortened heads of the SUBMITTED tool inputs only. A window
+starts at the given stamp and runs to the end of that copy. SP stands for the session's scratch folder, REPO for
+the repository. In the Phase 4 audit the one command counted 'with another cd' is quoted text inside a log line
+(checked separately), not a command.
+
+The lists of commands that write into the repository are incomplete: the script matches cp, mv and mkdir only when
+another word stands between the command and the repository path, so the mkdir of scripts/plateau (Phase 3, first
+part) and the two mkdir of 21:36:46 (Phase 3, second part) are not listed; install and script runs (the append
+script of Phase 2, the generator that wrote scripts/plateau/TheoremStatements.lean) are not among the kinds
+listed. Counted in full (the subagent's own account, and the session's recount by a fuller script at 22:49:42):
+Phase 2, the append (one script run, alone in its command), three commands that placed the three modules by cp -n,
+each together with a scan of the file and the first, by its own label, with the mkdir of the new directory (the
+brief of that phase did not yet require such commands to stand alone), and two Edit calls on its own new
+Geometry.lean; Phase 3 first part, six (the mkdir of scripts/plateau, two cp -n, the generator run, the cp of the
+edited verifier, the verifier run); Phase 3 second part, 46 (two mkdir, 42 cp -n, two install -m 644).
+
+===== Phase 1 (window from 2026-11-25T19:49:00) =====
+tool calls since 19:49:00: 34 {'Bash': 15, 'Read': 10, 'SubagentHandback': 1, 'Write': 8}
+messages with more than one tool call: [['Read', 'Read']]
+error-flagged results: []
+Bash: 15 | without the leading cd: 0 | with another cd: 0
+lake/lean runs: 2 | network: 0 | git mutations: 0 | rm: 0 | python without -I: 0
+commands that write into the repository (cp/mv/mkdir with a repository destination, git add/commit, the verifier):
+Write/Edit: 8 | outside its scratch: []
+Read: 10 | under review_pr: [] | closed modules: 0
+
+===== Phase 2 (window from 2026-11-25T20:22:30) =====
+tool calls since 20:22:30: 58 {'Bash': 28, 'Edit': 2, 'Read': 16, 'SubagentHandback': 1, 'Write': 11}
+messages with more than one tool call: [['Read', 'Read'], ['Bash', 'Read']]
+error-flagged results: [('20:49:03', 'Bash')]
+Bash: 28 | without the leading cd: 0 | with another cd: 0
+lake/lean runs: 8 | network: 0 | git mutations: 0 | rm: 0 | python without -I: 0
+commands that write into the repository (cp/mv/mkdir with a repository destination, git add/commit, the verifier):
+   20:41:48 alone=False date -u | sed 's/^/step 3: forbidden-word check of Geometry_v1, then mkdir + cp -n into the repository: /' | tee -a SP/pr/clock.txt && (grep -n -E '\b(sorry|admit|axiom|n
+   20:44:40 alone=False (grep -n -E '\b(sorry|admit|axiom|native_decide|unsafe|implemented_by)\b|#eval|#reduce|set_option' SP/pr/Exponential_v1.lean || echo "no forbidden word") && cp -n SP/pr/E
+   20:47:03 alone=False (grep -n -E '\b(sorry|admit|axiom|native_decide|unsafe|implemented_by)\b|#eval|#reduce|set_option' SP/pr/Polynomial_v1.lean || echo "no forbidden word") && cp -n SP/pr/Po
+Write/Edit: 13 | outside its scratch: [('20:42:35', 'Edit', 'REPO/TurmiteLean/Highways/Plateau/Geometry.lean'), ('20:42:43', 'Edit', 'REPO/TurmiteLean/Highways/Plateau/Geometry.lean')]
+Read: 16 | under review_pr: [] | closed modules: 0
+
+===== Phase 3, first part (to its stop) (window from 2026-11-25T21:02:20) =====
+tool calls since 21:02:20: 51 {'Bash': 33, 'Read': 8, 'SubagentHandback': 1, 'Write': 9}
+messages with more than one tool call: []
+error-flagged results: []
+Bash: 33 | without the leading cd: 0 | with another cd: 0
+lake/lean runs: 2 | network: 0 | git mutations: 0 | rm: 0 | python without -I: 0
+commands that write into the repository (cp/mv/mkdir with a repository destination, git add/commit, the verifier):
+   21:09:40 alone=True  cp -n SP/pr/scripts/plateau/KernelAudit.lean REPO/scripts/plateau/KernelAudit.lean
+   21:09:47 alone=True  cp -n SP/pr/scripts/plateau/generate_plateau_statement_checks.py REPO/scripts/plateau/generate_plateau_statement_checks.py
+   21:14:27 alone=True  cp SP/pr/verify_parity.sh.new REPO/scripts/verify_parity.sh
+   21:16:56 alone=True  EVIDENCE=docs/m2_plateau_reduction_evidence nice -n 19 sh scripts/verify_parity.sh > SP/pr/verify_parity_output.txt 2>&1
+Write/Edit: 9 | outside its scratch: []
+Read: 8 | under review_pr: [] | closed modules: 0
+
+===== Phase 3, second part (window from 2026-11-25T21:25:00) =====
+tool calls since 21:25:00: 109 {'Bash': 81, 'Read': 17, 'SubagentHandback': 1, 'Write': 10}
+messages with more than one tool call: [['Bash', 'Bash']]
+error-flagged results: [('21:56:33', 'Bash')]
+Bash: 81 | without the leading cd: 0 | with another cd: 1
+lake/lean runs: 1 | network: 0 | git mutations: 0 | rm: 0 | python without -I: 0
+commands that write into the repository (cp/mv/mkdir with a repository destination, git add/commit, the verifier):
+   21:37:02 alone=True  cp -n SP/pr/verify_parity_output.txt REPO/docs/m2_plateau_reduction_evidence/verify_parity_output.txt
+   21:37:12 alone=True  cp -n SP/pr/ev_gen/verifier_runs.txt REPO/docs/m2_plateau_reduction_evidence/verifier_runs.txt
+   21:37:18 alone=True  cp -n SP/pr/scripts/make_verifier_runs.py REPO/docs/m2_plateau_reduction_evidence/make_verifier_runs.py
+   21:37:23 alone=True  cp -n SP/pr/scripts/edit_verifier.py REPO/docs/m2_plateau_reduction_evidence/edit_verifier.py
+   21:37:32 alone=True  cp -n SP/pr/edit_verifier_output.txt REPO/docs/m2_plateau_reduction_evidence/edit_verifier_output.txt
+   21:37:41 alone=True  cp -n SP/pr/scripts/dryrun_block_vi.py REPO/docs/m2_plateau_reduction_evidence/dryrun_block_vi.py
+   21:37:48 alone=True  cp -n SP/pr/dryrun_block_vi_output.txt REPO/docs/m2_plateau_reduction_evidence/dryrun_block_vi_output.txt
+   21:37:54 alone=True  cp -n SP/pr/scripts/rehearse.py REPO/docs/m2_plateau_reduction_evidence/rehearse.py
+   21:38:01 alone=True  cp -n SP/pr/refusal_rehearsal_log.txt REPO/docs/m2_plateau_reduction_evidence/refusal_rehearsal_log.txt
+   21:38:06 alone=True  cp -n SP/pr/scripts/inclusion_check_v3.py REPO/docs/m2_plateau_reduction_evidence/inclusion_check.py
+   21:38:12 alone=True  cp -n SP/pr/inclusion_check_v3_output.txt REPO/docs/m2_plateau_reduction_evidence/inclusion_check_output.txt
+   21:38:22 alone=True  cp -n SP/pr/scripts/inclusion_check_v2.py REPO/docs/m2_plateau_reduction_evidence/inclusion_check_superseded_v2.py
+   21:38:28 alone=True  cp -n SP/pr/inclusion_check_output.txt REPO/docs/m2_plateau_reduction_evidence/inclusion_check_superseded_v2_output.txt
+   21:38:33 alone=True  cp -n SP/pr/plateau_audit_dryrun.txt REPO/docs/m2_plateau_reduction_evidence/plateau_audit_dryrun.txt
+   21:38:39 alone=True  cp -n SP/pr/plateau_statements_dryrun.txt REPO/docs/m2_plateau_reduction_evidence/plateau_statements_dryrun.txt
+   21:38:45 alone=True  cp -n SP/pr/print_definitions.lean REPO/docs/m2_plateau_reduction_evidence/print_definitions.lean.txt
+   21:38:55 alone=True  cp -n SP/pr/print_definitions_out.txt REPO/docs/m2_plateau_reduction_evidence/print_definitions_out.txt
+   21:39:01 alone=True  cp -n SP/pr/correction_section_v1.md REPO/docs/m2_plateau_reduction_evidence/correction/correction_section_v1.md
+   21:39:09 alone=True  cp -n SP/pr/correction_section_v2.md REPO/docs/m2_plateau_reduction_evidence/correction/correction_section_v2.md
+   21:39:32 alone=True  cp -n SP/pr/append_section.py REPO/docs/m2_plateau_reduction_evidence/correction/append_section.py
+   21:39:43 alone=True  cp -n SP/pr/append_out.txt REPO/docs/m2_plateau_reduction_evidence/correction/append_out.txt
+   21:39:59 alone=True  cp -n SP/pr/check_correction.py REPO/docs/m2_plateau_reduction_evidence/correction/check_correction.py
+   21:40:13 alone=True  cp -n SP/pr/check_correction_v2.py REPO/docs/m2_plateau_reduction_evidence/correction/check_correction_v2.py
+   21:40:20 alone=True  cp -n SP/pr/correction_check.txt REPO/docs/m2_plateau_reduction_evidence/correction/correction_check_v1.txt
+   21:40:37 alone=True  cp -n SP/pr/correction_check_v2.txt REPO/docs/m2_plateau_reduction_evidence/correction/correction_check_v2.txt
+   21:40:43 alone=True  cp -n SP/pr/correction_check_v3.txt REPO/docs/m2_plateau_reduction_evidence/correction/correction_check_v3.txt
+   21:40:48 alone=True  cp -n SP/pr/correction_check_v4.txt REPO/docs/m2_plateau_reduction_evidence/correction/correction_check_v4.txt
+   21:40:59 alone=True  cp -n SP/pr/ev_gen/correction_README.txt REPO/docs/m2_plateau_reduction_evidence/correction/README.txt
+   21:41:09 alone=True  cp -n SP/pr/ev_gen/phase2/build_outputs.txt REPO/docs/m2_plateau_reduction_evidence/phase2/build_outputs.txt
+   21:41:19 alone=True  cp -n SP/pr/scripts/make_build_outputs.py REPO/docs/m2_plateau_reduction_evidence/phase2/make_build_outputs.py
+   21:41:26 alone=True  cp -n SP/pr/build_default_target.txt REPO/docs/m2_plateau_reduction_evidence/phase2/build_default_target.txt
+   21:41:33 alone=True  cp -n SP/pr/conform.lean REPO/docs/m2_plateau_reduction_evidence/phase2/conform.lean.txt
+   21:41:43 alone=True  cp -n SP/pr/conform_out.txt REPO/docs/m2_plateau_reduction_evidence/phase2/conform_out.txt
+   21:41:50 alone=True  cp -n SP/pr/scan.txt REPO/docs/m2_plateau_reduction_evidence/phase2/scan.txt
+   21:41:55 alone=True  cp -n SP/pr/make_conform.py REPO/docs/m2_plateau_reduction_evidence/phase2/make_conform.py
+   21:42:05 alone=True  cp -n SP/pr/make_conform_v2.py REPO/docs/m2_plateau_reduction_evidence/phase2/make_conform_v2.py
+   21:42:11 alone=True  cp -n SP/pr/scan.py REPO/docs/m2_plateau_reduction_evidence/phase2/scan.py
+   21:42:20 alone=True  cp -n SP/pr/scan_annotations.txt REPO/docs/m2_plateau_reduction_evidence/phase2/scan_annotations.txt
+   21:44:24 alone=True  cp -n SP/pr/ev_gen/theorem_correspondence_v2.md REPO/docs/m2_plateau_reduction_evidence/theorem_correspondence.md
+   21:44:32 alone=True  cp -n SP/pr/scripts/make_theorem_correspondence_v2.py REPO/docs/m2_plateau_reduction_evidence/make_theorem_correspondence.py
+   21:56:42 alone=True  cp -n SP/pr/ev_gen/failures_and_reruns_v2.txt REPO/docs/m2_plateau_reduction_evidence/failures_and_reruns.txt
+   21:56:47 alone=True  cp -n SP/pr/scripts/make_failures_and_reruns_v2.py REPO/docs/m2_plateau_reduction_evidence/make_failures_and_reruns.py
+Write/Edit: 10 | outside its scratch: []
+Read: 17 | under review_pr: [] | closed modules: 0
+
+===== Phase 4 (window from 2026-11-25T22:08:30) =====
+tool calls since 22:08:30: 52 {'Bash': 28, 'Edit': 1, 'Read': 16, 'SubagentHandback': 1, 'Write': 6}
+messages with more than one tool call: []
+error-flagged results: []
+Bash: 28 | without the leading cd: 0 | with another cd: 1
+lake/lean runs: 0 | network: 0 | git mutations: 0 | rm: 0 | python without -I: 0
+commands that write into the repository (cp/mv/mkdir with a repository destination, git add/commit, the verifier):
+Write/Edit: 7 | outside its scratch: []
+Read: 16 | under review_pr: [] | closed modules: 0
+
+===== Phase 5, its last reading (to its stop) (window from 2026-11-25T22:41:00) =====
+tool calls since 22:41:00: 16 {'Bash': 7, 'Read': 6, 'SubagentHandback': 1, 'Write': 2}
+messages with more than one tool call: []
+error-flagged results: []
+Bash: 7 | without the leading cd: 0 | with another cd: 0
+lake/lean runs: 0 | network: 0 | git mutations: 0 | rm: 0 | python without -I: 0
+commands that write into the repository (cp/mv/mkdir with a repository destination, git add/commit, the verifier):
+Write/Edit: 2 | outside its scratch: []
+Read: 6 | under review_pr: [] | closed modules: 0
+
+===== audit_phase.py =====
+#!/usr/bin/env python3
+"""Orchestrator: bounded audit of one phase of the subagent's transcript copy, judged on the SUBMITTED tool inputs
+(wireToolInputs). Prints counts and shortened heads only. Usage: python3 -I audit_phase.py <jsonl> <ISO start>"""
+import json, re, sys
+from collections import OrderedDict
+path, start = sys.argv[1], sys.argv[2]
+REPO = '/Users/liamwelsh/Claude/turmite-lean'
+SP = '/private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites/1e20a9d8-ce9f-4d83-9e75-3cf8264527d8/scratchpad'
+def short(s): return re.sub(r'\s+', ' ', (s or '').replace(SP, 'SP').replace(REPO, 'REPO'))
+calls = OrderedDict(); per = OrderedDict(); errs = []
+for line in open(path, encoding='utf-8', errors='replace'):
+    try: r = json.loads(line)
+    except Exception: continue
+    ts = r.get('timestamp', '')
+    if ts < start: continue
+    msg = r.get('message') or {}; c = msg.get('content')
+    if not isinstance(c, list): continue
+    w = r.get('wireToolInputs') or {}
+    for b in c:
+        if not isinstance(b, dict): continue
+        if b.get('type') == 'tool_use' and b['id'] not in calls:
+            calls[b['id']] = (ts, b.get('name'), w.get(b['id']) or b.get('input') or {}); per.setdefault(msg.get('id'), []).append(b['id'])
+        if b.get('type') == 'tool_result' and b.get('is_error'): errs.append((b.get('tool_use_id'), ts))
+kinds = {}
+for v in calls.values(): kinds[v[1]] = kinds.get(v[1], 0) + 1
+print('tool calls since %s: %d %s' % (start[11:], len(calls), dict(sorted(kinds.items()))))
+print('messages with more than one tool call:', [[calls[i][1] for i in ids] for ids in per.values() if len(ids) > 1])
+print('error-flagged results:', [(calls[i][0][11:19], calls[i][1]) for i, _ in errs if i in calls])
+bash = [(v[0], v[2].get('command', '')) for v in calls.values() if v[1] == 'Bash']
+LEAD = 'cd ' + REPO + ' && '
+print('Bash: %d | without the leading cd: %d | with another cd: %d' % (len(bash), sum(1 for _, c in bash if not c.startswith(LEAD)), sum(1 for _, c in bash if re.search(r'(?:^|&&|;|\(|\n)\s*cd\s', c[len(LEAD):]))))
+def strip(c): return re.sub(r"<<-?\s*'?(\w+)'?.*?\n\1\b", ' ', c, flags=re.S)
+print('lake/lean runs: %d | network: %d | git mutations: %d | rm: %d | python without -I: %d' % (
+    sum(1 for _, c in bash if re.search(r'(?:^|[;&|(]\s*|nice -n \d+ |env )(?:\S*/)?(lake|lean)\s', strip(c[len(LEAD):]))),
+    sum(1 for _, c in bash if re.search(r'(?:^|[;&|(]\s*)(ssh|scp|curl|wget|sftp)\s', strip(c))),
+    sum(1 for _, c in bash if re.search(r'git -C \S+ (add|commit|push|tag|switch|checkout|reset|stash|restore|merge|rebase|rm|mv|clean|config|branch -[dDmM])\b', strip(c))),
+    sum(1 for _, c in bash if re.search(r'(?:^|[;&|(]\s*)rm\s', strip(c[len(LEAD):]))),
+    sum(1 for _, c in bash if re.search(r'(?:^|[;&|(]\s*)python3?\s+(?!-I)', strip(c[len(LEAD):])))))
+print('commands that write into the repository (cp/mv/mkdir with a repository destination, git add/commit, the verifier):')
+for ts, c in bash:
+    body = c[len(LEAD):] if c.startswith(LEAD) else c
+    s = strip(body)
+    dest = re.search(r'(?:^|[;&|]\s*)(cp|mv|mkdir)\s[^;&|]*?\s"?(' + re.escape(REPO) + r'/[^\s";&|]*)"?\s*(?:$|[;&|])', s)
+    if dest or re.search(r'git -C \S+ (add|commit)\b', s) or 'verify_parity.sh >' in s:
+        alone = not re.search(r'&&|;|\|', s.replace('2>&1', ''))
+        print('   %s alone=%-5s %s' % (ts[11:19], alone, short(s)[:170]))
+wr = [(v[0][11:19], v[1], short(v[2].get('file_path', ''))) for v in calls.values() if v[1] in ('Write', 'Edit')]
+print('Write/Edit: %d | outside its scratch: %s' % (len(wr), [x for x in wr if not x[2].startswith('SP/pr/')]))
+rd = [short(v[2].get('file_path', '')) for v in calls.values() if v[1] == 'Read']
+print('Read: %d | under review_pr: %s | closed modules: %d' % (len(rd), sorted(set(p.rsplit('/', 1)[-1] for p in rd if '/review_pr/' in p)), sum(1 for p in rd if re.search(r'BlankReplay|ReplayTraversal', p))))

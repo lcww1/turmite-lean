@@ -1,0 +1,179 @@
+import TurmiteLean.Highways.Plateau.Exponential
+import TurmiteLean.Highways.Plateau.Polynomial
+
+/-! Orchestrator conformance check (plateau reduction): each fixed proposition of `targets_fixed.lean`, verbatim,
+is closed by the subagent's theorem of the agreed name; the seven definitions are compared with my text by `rfl`.
+Nothing here is evaluated; no trajectory, return time or tour is computed. -/
+namespace TurmiteLean.Highways.Plateau
+open TurmiteLean.Parity GrowthClock AreaClock ZeroTours Footprint PrefixClock
+
+example : firstReturn = fun (m : Nat) => (tour (H4 m) + 1 : Nat) := rfl
+#print firstReturn
+example : lastReturn = fun (m : Nat) => (tour (H4 (m+1)) : Nat) := rfl
+#print lastReturn
+example : footprint = fun (m : Nat) => (sites llrr (H4 m) : List Cell) := rfl
+#print footprint
+example : EqualVisitedBound = fun (q : Nat) => (
+  ∃ C : Nat, 0 < C ∧ ∀ i j : Nat, i < j →
+    visitedIter i Parity.blank emptyVisited = visitedIter j Parity.blank emptyVisited →
+    ∀ D : List Cell, D.Nodup → (∀ x, visitedIter i Parity.blank emptyVisited x = true ↔ x ∈ D) →
+      T j - T i ≤ C * D.length ^ q : Prop) := rfl
+#print EqualVisitedBound
+example : GapBound = fun (q : Nat) => (∃ C : Nat, 0 < C ∧ ∀ m : Nat, 1 ≤ m → zeroGap m ≤ C * m ^ q : Prop) := rfl
+#print GapBound
+example : ZeroWorkBound = fun (p : Nat) => (∃ B : Nat, 0 < B ∧ ∀ n : Nat, Z n ≤ B * n ^ p : Prop) := rfl
+#print ZeroWorkBound
+example : TimeAreaBound = fun (p : Nat) => (∃ K : Nat, 0 < K ∧ ∀ t : Nat, t ≤ K * area llrr t ^ p : Prop) := rfl
+#print TimeAreaBound
+
+example : ∀ m : Nat, finish (H4 m) = T (firstReturn m) := @finish_eq_T_firstReturn
+example : ∀ m : Nat, start (H4 (m+1)) = T (lastReturn m) := @start_eq_T_lastReturn
+example : ∀ m : Nat, zeroGap m = T (lastReturn m) - T (firstReturn m) := @zeroGap_eq
+example : ∀ m : Nat, (footprint m).Nodup := @footprint_nodup
+example : ∀ m : Nat, 0 < m → (footprint m).length = m := @footprint_length
+example : ∀ (m : Nat) (x : Cell), x ∈ footprint m ↔ Seen llrr (H4 m) x := @mem_footprint
+example : ∀ m i : Nat, 0 < m → firstReturn m ≤ i → i ≤ lastReturn m → area llrr (T i) = m := @area_of_mem_interval
+example : ∀ m i : Nat, 0 < m → 0 < i → (area llrr (T i) = m ↔ firstReturn m ≤ i ∧ i ≤ lastReturn m) := @area_eq_iff_mem_interval
+example : ∀ m i : Nat, 0 < m → 0 < i →
+    (area llrr (T i) = m ↔ ∀ x, visitedIter i Parity.blank emptyVisited x = true ↔ x ∈ footprint m) := @area_eq_iff_presented
+example : ∀ m i : Nat, 0 < m → 0 < i →
+    ((firstReturn m ≤ i ∧ i ≤ lastReturn m) ↔ area llrr (T i) = m) ∧
+    (area llrr (T i) = m ↔ ∀ x, visitedIter i Parity.blank emptyVisited x = true ↔ x ∈ footprint m) ∧
+    ((firstReturn m ≤ i ∧ i ≤ lastReturn m) ↔
+      ∀ x, visitedIter i Parity.blank emptyVisited x = true ↔ x ∈ footprint m) := @plateau_correspondence
+example : ∀ m : Nat, 0 < m → firstReturn m ≤ lastReturn m + 1 := @firstReturn_le_lastReturn_succ
+example : ∀ m : Nat, 0 < m → (lastReturn m < firstReturn m ↔ tour (H4 (m+1)) = tour (H4 m)) := @empty_iff_same_tour
+example : ∀ m : Nat, 0 < m → lastReturn m < firstReturn m → ∀ i : Nat, 0 < i → area llrr (T i) ≠ m := @empty_no_return
+example : ∀ m : Nat, 0 < m → firstReturn m = lastReturn m →
+    zeroGap m = 0 ∧ ∀ i : Nat, 0 < i → (area llrr (T i) = m ↔ i = firstReturn m) := @singleton_return
+example : ∀ m : Nat, 0 < m → firstReturn m < lastReturn m →
+    0 < zeroGap m ∧ T (firstReturn m) < T (lastReturn m) ∧
+    area llrr (T (firstReturn m)) = m ∧ area llrr (T (lastReturn m)) = m ∧
+    visitedIter (firstReturn m) Parity.blank emptyVisited = visitedIter (lastReturn m) Parity.blank emptyVisited := @proper_interval
+example : ∀ m : Nat, zeroGap m = 0 ↔ lastReturn m ≤ firstReturn m := @zeroGap_eq_zero_iff
+example : ∀ (i : Nat), 0 < i → ∀ D : List Cell, D.Nodup →
+    (∀ x, visitedIter i Parity.blank emptyVisited x = true ↔ x ∈ D) → D.length = area llrr (T i) := @presenting_length
+example : ∀ i j : Nat, i < j →
+    visitedIter i Parity.blank emptyVisited = visitedIter j Parity.blank emptyVisited →
+    ∃ m : Nat, m = area llrr (T i) ∧ 0 < i ∧ 1 ≤ m ∧ area llrr (T j) = m ∧
+      firstReturn m ≤ i ∧ i ≤ lastReturn m ∧ firstReturn m ≤ j ∧ j ≤ lastReturn m ∧
+      (∀ x, visitedIter i Parity.blank emptyVisited x = true ↔ x ∈ footprint m) ∧
+      (∀ x, visitedIter j Parity.blank emptyVisited x = true ↔ x ∈ footprint m) ∧
+      T j - T i ≤ zeroGap m := @equal_visited_same_plateau
+example : ∀ i j : Nat, i % 2 = 1 → j % 2 = 1 → i ≠ j → BlankReturnDataEq i j →
+    ∃ m : Nat, 1 ≤ m ∧ 0 < i ∧ 0 < j ∧ area llrr (T i) = m ∧ area llrr (T j) = m ∧
+      firstReturn m ≤ i ∧ i ≤ lastReturn m ∧ firstReturn m ≤ j ∧ j ≤ lastReturn m ∧
+      (∀ x, visitedIter i Parity.blank emptyVisited x = true ↔ x ∈ footprint m) ∧
+      (∀ x, visitedIter j Parity.blank emptyVisited x = true ↔ x ∈ footprint m) ∧
+      T j - T i ≤ zeroGap m ∧ T i - T j ≤ zeroGap m := @odd_collision_same_plateau
+example : ∀ m : Nat, 0 < m → zeroGap m < 2 * m * 4 ^ m := @zeroGap_lt
+example : Z 0 = 0 := @Z_zero
+example : ∀ n : Nat, 0 < n → 3 * Z n < 8 * n * 4 ^ n := @three_Z_lt
+example : ∀ n : Nat, H4 (n+1) ≤ H8 (n+1) ∧ H8 (n+1) ≤ 4 * n * 4 ^ n := @first_hits_le
+example : ∀ t : Nat, t < 4 * area llrr t * 4 ^ area llrr t := @time_lt_area_exp
+example : ∀ q C : Nat, (∀ i j : Nat, i < j →
+      visitedIter i Parity.blank emptyVisited = visitedIter j Parity.blank emptyVisited →
+      ∀ D : List Cell, D.Nodup → (∀ x, visitedIter i Parity.blank emptyVisited x = true ↔ x ∈ D) →
+        T j - T i ≤ C * D.length ^ q) → ∀ m : Nat, 1 ≤ m → zeroGap m ≤ C * m ^ q := @gap_of_equalVisited
+example : ∀ q C : Nat, (∀ m : Nat, 1 ≤ m → zeroGap m ≤ C * m ^ q) → ∀ i j : Nat, i < j →
+      visitedIter i Parity.blank emptyVisited = visitedIter j Parity.blank emptyVisited →
+      ∀ D : List Cell, D.Nodup → (∀ x, visitedIter i Parity.blank emptyVisited x = true ↔ x ∈ D) →
+        T j - T i ≤ C * D.length ^ q := @equalVisited_of_gap
+example : ∀ q C : Nat, (∀ m : Nat, 1 ≤ m → zeroGap m ≤ C * m ^ q) → ∀ n : Nat, Z n ≤ C * n ^ (q+1) := @zeroWork_of_gap
+example : ∀ p B : Nat, (∀ n : Nat, Z n ≤ B * n ^ p) → ∀ m : Nat, 1 ≤ m → zeroGap m ≤ B * m ^ p := @gap_of_zeroWork
+example : ∀ p B : Nat, 1 ≤ p → (∀ n : Nat, Z n ≤ B * n ^ p) → ∀ t : Nat, t ≤ (2*B+2) * area llrr t ^ p := @timeArea_of_zeroWork
+example : ∀ p K : Nat, (∀ t : Nat, t ≤ K * area llrr t ^ p) → ∀ n : Nat, Z n ≤ K * n ^ p := @zeroWork_of_timeArea
+example : ∀ q : Nat, EqualVisitedBound q ↔ GapBound q := @equalVisitedBound_iff_gapBound
+example : ∀ q : Nat, GapBound q → ZeroWorkBound (q+1) := @gapBound_imp_zeroWorkBound
+example : ∀ p : Nat, ZeroWorkBound p → GapBound p := @zeroWorkBound_imp_gapBound
+example : ∀ p : Nat, 1 ≤ p → (ZeroWorkBound p ↔ TimeAreaBound p) := @zeroWorkBound_iff_timeAreaBound
+example : ((∃ q : Nat, 1 ≤ q ∧ EqualVisitedBound q) ↔ (∃ p : Nat, 1 ≤ p ∧ ZeroWorkBound p)) ∧
+    ((∃ p : Nat, 1 ≤ p ∧ ZeroWorkBound p) ↔ (∃ p : Nat, 1 ≤ p ∧ TimeAreaBound p)) ∧
+    ((∃ q : Nat, 1 ≤ q ∧ EqualVisitedBound q) ↔ (∃ p : Nat, 1 ≤ p ∧ TimeAreaBound p)) := @polynomial_bounds_equivalent
+
+#check @firstReturn
+#print axioms firstReturn
+#check @lastReturn
+#print axioms lastReturn
+#check @footprint
+#print axioms footprint
+#check @EqualVisitedBound
+#print axioms EqualVisitedBound
+#check @GapBound
+#print axioms GapBound
+#check @ZeroWorkBound
+#print axioms ZeroWorkBound
+#check @TimeAreaBound
+#print axioms TimeAreaBound
+#check @finish_eq_T_firstReturn
+#print axioms finish_eq_T_firstReturn
+#check @start_eq_T_lastReturn
+#print axioms start_eq_T_lastReturn
+#check @zeroGap_eq
+#print axioms zeroGap_eq
+#check @footprint_nodup
+#print axioms footprint_nodup
+#check @footprint_length
+#print axioms footprint_length
+#check @mem_footprint
+#print axioms mem_footprint
+#check @area_of_mem_interval
+#print axioms area_of_mem_interval
+#check @area_eq_iff_mem_interval
+#print axioms area_eq_iff_mem_interval
+#check @area_eq_iff_presented
+#print axioms area_eq_iff_presented
+#check @plateau_correspondence
+#print axioms plateau_correspondence
+#check @firstReturn_le_lastReturn_succ
+#print axioms firstReturn_le_lastReturn_succ
+#check @empty_iff_same_tour
+#print axioms empty_iff_same_tour
+#check @empty_no_return
+#print axioms empty_no_return
+#check @singleton_return
+#print axioms singleton_return
+#check @proper_interval
+#print axioms proper_interval
+#check @zeroGap_eq_zero_iff
+#print axioms zeroGap_eq_zero_iff
+#check @presenting_length
+#print axioms presenting_length
+#check @equal_visited_same_plateau
+#print axioms equal_visited_same_plateau
+#check @odd_collision_same_plateau
+#print axioms odd_collision_same_plateau
+#check @zeroGap_lt
+#print axioms zeroGap_lt
+#check @Z_zero
+#print axioms Z_zero
+#check @three_Z_lt
+#print axioms three_Z_lt
+#check @first_hits_le
+#print axioms first_hits_le
+#check @time_lt_area_exp
+#print axioms time_lt_area_exp
+#check @gap_of_equalVisited
+#print axioms gap_of_equalVisited
+#check @equalVisited_of_gap
+#print axioms equalVisited_of_gap
+#check @zeroWork_of_gap
+#print axioms zeroWork_of_gap
+#check @gap_of_zeroWork
+#print axioms gap_of_zeroWork
+#check @timeArea_of_zeroWork
+#print axioms timeArea_of_zeroWork
+#check @zeroWork_of_timeArea
+#print axioms zeroWork_of_timeArea
+#check @equalVisitedBound_iff_gapBound
+#print axioms equalVisitedBound_iff_gapBound
+#check @gapBound_imp_zeroWorkBound
+#print axioms gapBound_imp_zeroWorkBound
+#check @zeroWorkBound_imp_gapBound
+#print axioms zeroWorkBound_imp_gapBound
+#check @zeroWorkBound_iff_timeAreaBound
+#print axioms zeroWorkBound_iff_timeAreaBound
+#check @polynomial_bounds_equivalent
+#print axioms polynomial_bounds_equivalent
+
+end TurmiteLean.Highways.Plateau

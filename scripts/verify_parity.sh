@@ -15,7 +15,7 @@
 # m6-collision-constraints, m6-stage3-oc-witness, m6-stage3-residual-components,
 # m6-stage5-residual-components, m6-stage7-residual-components, m6-stage9-residual-components,
 # m6-stage11-residual-components, m6-stage13-residual-components, m6-stage13-zero-forcing,
-# m6-stage13-reachability-exclusion and m2-growth-clock-integration milestones).
+# m6-stage13-reachability-exclusion, m2-growth-clock-integration and m2-plateau-reduction milestones).
 # Usage — the evidence destination is REQUIRED and must be genuinely new:
 #     EVIDENCE=docs/<milestone>_evidence sh scripts/verify_parity.sh
 # EVIDENCE is resolved against the repository root (dot segments, absolute paths and symlinks in existing
@@ -51,7 +51,7 @@
 # docs/m6_stage7_residual_components_evidence, docs/m6_stage9_residual_components_evidence,
 # docs/m6_stage11_residual_components_evidence, docs/m6_stage13_residual_components_evidence,
 # docs/m6_stage13_zero_forcing_evidence, docs/m6_stage13_reachability_exclusion_evidence,
-# docs/m6_nanoda_audit_record_evidence) or a path
+# docs/m6_nanoda_audit_record_evidence, docs/m2_growth_clock_integration_evidence) or a path
 # beneath one, and must not exist yet as a file, directory or symlink. Every check runs before any
 # directory is created, anything is built or regenerated, or any evidence is written; a refusal exits 2.
 #
@@ -62,6 +62,10 @@
 # each of them, and writes their kernel dependency audit (by defining module, private constants included) and
 # their signatures as evidence (highways_kernel_axiom_audit.txt, highways_theorem_statements.txt); the scan and
 # the audit checks cover them as well.
+# It then builds the two roots of the plateau-reduction modules under TurmiteLean/Highways/Plateau, compiles
+# each of them, and writes their kernel dependency audit (by defining module, private constants included)
+# and their signatures as evidence (plateau_kernel_axiom_audit.txt, plateau_theorem_statements.txt); the scan
+# and the audit checks cover them as well.
 # Nothing outside turmite-lean is read or written.
 set -eu
 cd "$(dirname "$0")/.."
@@ -120,7 +124,8 @@ historical = ['docs/parity_certificate_evidence', 'docs/one_lap_realisation_evid
               'docs/m6_stage5_residual_components_evidence', 'docs/m6_stage7_residual_components_evidence',
               'docs/m6_stage9_residual_components_evidence', 'docs/m6_stage11_residual_components_evidence',
               'docs/m6_stage13_residual_components_evidence', 'docs/m6_stage13_zero_forcing_evidence',
-              'docs/m6_stage13_reachability_exclusion_evidence', 'docs/m6_nanoda_audit_record_evidence']
+              'docs/m6_stage13_reachability_exclusion_evidence', 'docs/m6_nanoda_audit_record_evidence',
+              'docs/m2_growth_clock_integration_evidence']
 for name in historical:
     archive = os.path.realpath(os.path.join(root, name))
     if resolved == archive or resolved.startswith(archive + os.sep):
@@ -154,6 +159,14 @@ done
 python3 scripts/highways/generate_highways_statement_checks.py
 lake env lean scripts/highways/KernelAudit.lean > "$EVIDENCE/highways_kernel_axiom_audit.txt"
 lake env lean scripts/highways/TheoremStatements.lean > "$EVIDENCE/highways_theorem_statements.txt"
+lake build TurmiteLean.Highways.Plateau.Exponential TurmiteLean.Highways.Plateau.Polynomial
+for module in Geometry Exponential Polynomial; do
+  lake env lean "TurmiteLean/Highways/Plateau/$module.lean"
+  echo "Compiled TurmiteLean/Highways/Plateau/$module.lean"
+done
+python3 scripts/plateau/generate_plateau_statement_checks.py
+lake env lean scripts/plateau/KernelAudit.lean > "$EVIDENCE/plateau_kernel_axiom_audit.txt"
+lake env lean scripts/plateau/TheoremStatements.lean > "$EVIDENCE/plateau_theorem_statements.txt"
 EVIDENCE="$EVIDENCE" python3 - <<'PY'
 from pathlib import Path
 import re
@@ -196,6 +209,35 @@ for name in ('TurmiteLean.Highways.ofParity_step', 'TurmiteLean.Highways.GrowthC
              'TurmiteLean.Highways.EdgeClock.sharp_zero_area', 'TurmiteLean.Highways.EdgeClock.sharp_quarter_area',
              'TurmiteLean.Highways.VisitedBridge.seen_at_return'):
     assert any(line.startswith("'" + name + "' ") for line in haudit), name
+plateau = [*Path('TurmiteLean/Highways/Plateau').glob('*.lean'), *Path('scripts/plateau').glob('*.lean')]
+for path in plateau:
+    text = path.read_text()
+    if path.name != 'KernelAudit.lean':
+        assert not re.search(r'\b(sorry|admit|axiom|native_decide|unsafe|implemented_by)\b', text), path
+    else:
+        assert not re.search(r'\b(sorry|admit|native_decide|unsafe|implemented_by)\b', text), path
+    assert not re.search(r'#eval|#reduce', text), path
+paudit = Path(os.environ['EVIDENCE'] + '/plateau_kernel_axiom_audit.txt').read_text().splitlines()
+assert paudit, 'Empty plateau-reduction kernel dependency audit'
+for line in paudit:
+    assert re.match(r"^'(_private\.)?TurmiteLean\.Highways\.Plateau\.[^ ]+' (does not depend on any axioms|depends on axioms: \[.*\])$", line), line
+    if 'depends on axioms:' in line:
+        used = set(line.rsplit('[', 1)[1].rstrip(']').split(', '))
+        assert used <= {'propext', 'Classical.choice', 'Quot.sound'}, line
+for name in tuple('TurmiteLean.Highways.Plateau.' + n for n in ('firstReturn', 'lastReturn', 'footprint',
+        'EqualVisitedBound', 'GapBound', 'ZeroWorkBound', 'TimeAreaBound', 'finish_eq_T_firstReturn',
+        'start_eq_T_lastReturn', 'zeroGap_eq', 'footprint_nodup', 'footprint_length', 'mem_footprint',
+        'area_of_mem_interval', 'area_eq_iff_mem_interval', 'area_eq_iff_presented', 'plateau_correspondence',
+        'firstReturn_le_lastReturn_succ', 'empty_iff_same_tour', 'empty_no_return', 'singleton_return',
+        'proper_interval', 'zeroGap_eq_zero_iff', 'presenting_length', 'equal_visited_same_plateau',
+        'odd_collision_same_plateau', 'zeroGap_lt', 'Z_zero', 'three_Z_lt', 'first_hits_le',
+        'time_lt_area_exp', 'gap_of_equalVisited', 'equalVisited_of_gap', 'zeroWork_of_gap', 'gap_of_zeroWork',
+        'timeArea_of_zeroWork', 'zeroWork_of_timeArea', 'equalVisitedBound_iff_gapBound',
+        'gapBound_imp_zeroWorkBound', 'zeroWorkBound_imp_gapBound', 'zeroWorkBound_iff_timeAreaBound',
+        'polynomial_bounds_equivalent')):
+    assert any(line.startswith("'" + name + "' ") for line in paudit), name
+print(f'Proof-source scan passed for {len(plateau)} plateau-reduction Lean files.')
+print(f'Kernel dependency audit passed for {len(paudit)} plateau-reduction declarations.')
 print(f'Proof-source scan passed for {len(highways)} growth-clock Lean files.')
 print(f'Kernel dependency audit passed for {len(haudit)} growth-clock declarations.')
 print(f'Proof-source scan passed for {len(sources)} Lean files.')

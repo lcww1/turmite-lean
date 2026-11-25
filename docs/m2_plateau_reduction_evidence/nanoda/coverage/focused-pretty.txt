@@ -1,0 +1,371 @@
+def TurmiteLean.Highways.Plateau.firstReturn (n : Nat) : Nat :=
+  HAdd.hAdd (TurmiteLean.Highways.ZeroTours.tour (TurmiteLean.Highways.AreaClock.H4 n)) (OfNat.ofNat 1)
+
+def TurmiteLean.Highways.Plateau.lastReturn (n : Nat) : Nat :=
+  TurmiteLean.Highways.ZeroTours.tour (TurmiteLean.Highways.AreaClock.H4 (HAdd.hAdd n (OfNat.ofNat 1)))
+
+def TurmiteLean.Highways.Plateau.footprint (n : Nat) : List TurmiteLean.Cell :=
+  TurmiteLean.Highways.AreaClock.sites TurmiteLean.Highways.llrr (TurmiteLean.Highways.AreaClock.H4 n)
+
+def TurmiteLean.Highways.Plateau.EqualVisitedBound (a._@._internal._hyg.0 : Nat) : Prop :=
+  Exists
+    (fun (C : Nat) =>
+    And (LT.lt (OfNat.ofNat 0) C)
+      (forall (i j : Nat),
+      LT.lt i j → Eq (TurmiteLean.Parity.visitedIter i TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited)
+          (TurmiteLean.Parity.visitedIter j TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited) →
+      (forall (D : List TurmiteLean.Cell),
+      List.Nodup D → (forall (x : TurmiteLean.Cell),
+        Iff (Eq (TurmiteLean.Parity.visitedIter i TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited x) Bool.true)
+          (Membership.mem D x)) →
+      LE.le (HSub.hSub (TurmiteLean.Highways.GrowthClock.T j) (TurmiteLean.Highways.GrowthClock.T i))
+        (HMul.hMul C (HPow.hPow (List.length D) a._@._internal._hyg.0)))))
+
+def TurmiteLean.Highways.Plateau.GapBound (a._@._internal._hyg.0 : Nat) : Prop :=
+  Exists
+    (fun (C : Nat) =>
+    And (LT.lt (OfNat.ofNat 0) C)
+      (forall (m : Nat),
+      LE.le (OfNat.ofNat 1) m → LE.le (TurmiteLean.Highways.ZeroTours.zeroGap m)
+        (HMul.hMul C (HPow.hPow m a._@._internal._hyg.0))))
+
+def TurmiteLean.Highways.Plateau.ZeroWorkBound (a._@._internal._hyg.0 : Nat) : Prop :=
+  Exists
+    (fun (B : Nat) =>
+    And (LT.lt (OfNat.ofNat 0) B)
+      (forall (n : Nat),
+      LE.le (TurmiteLean.Highways.PrefixClock.Z n) (HMul.hMul B (HPow.hPow n a._@._internal._hyg.0))))
+
+def TurmiteLean.Highways.Plateau.TimeAreaBound (a._@._internal._hyg.0 : Nat) : Prop :=
+  Exists
+    (fun (K : Nat) =>
+    And (LT.lt (OfNat.ofNat 0) K)
+      (forall (t : Nat),
+      LE.le t
+        (HMul.hMul K
+          (HPow.hPow (TurmiteLean.Highways.AreaClock.area TurmiteLean.Highways.llrr t) a._@._internal._hyg.0))))
+
+theorem TurmiteLean.Highways.Plateau.finish_eq_T_firstReturn (m : Nat) :
+  Eq (TurmiteLean.Highways.ZeroTours.finish (TurmiteLean.Highways.AreaClock.H4 m))
+    (TurmiteLean.Highways.GrowthClock.T (TurmiteLean.Highways.Plateau.firstReturn m)) :=
+  _
+
+theorem TurmiteLean.Highways.Plateau.start_eq_T_lastReturn (m : Nat) :
+  Eq (TurmiteLean.Highways.ZeroTours.start (TurmiteLean.Highways.AreaClock.H4 (HAdd.hAdd m (OfNat.ofNat 1))))
+    (TurmiteLean.Highways.GrowthClock.T (TurmiteLean.Highways.Plateau.lastReturn m)) :=
+  _
+
+theorem TurmiteLean.Highways.Plateau.zeroGap_eq (m : Nat) :
+  Eq (TurmiteLean.Highways.ZeroTours.zeroGap m)
+    (HSub.hSub (TurmiteLean.Highways.GrowthClock.T (TurmiteLean.Highways.Plateau.lastReturn m))
+      (TurmiteLean.Highways.GrowthClock.T (TurmiteLean.Highways.Plateau.firstReturn m))) :=
+  _
+
+theorem TurmiteLean.Highways.Plateau.footprint_nodup (m : Nat) :
+  List.Nodup (TurmiteLean.Highways.Plateau.footprint m) :=
+  _
+
+theorem TurmiteLean.Highways.Plateau.footprint_length (m : Nat) (pos : LT.lt (OfNat.ofNat 0) m) :
+  Eq (List.length (TurmiteLean.Highways.Plateau.footprint m)) m :=
+  _
+
+theorem TurmiteLean.Highways.Plateau.mem_footprint (m : Nat) (x : TurmiteLean.Cell) :
+  Iff (Membership.mem (TurmiteLean.Highways.Plateau.footprint m) x)
+    (TurmiteLean.Highways.GrowthClock.Seen TurmiteLean.Highways.llrr (TurmiteLean.Highways.AreaClock.H4 m) x) :=
+  _
+
+theorem TurmiteLean.Highways.Plateau.area_of_mem_interval (m i : Nat) (pos : LT.lt (OfNat.ofNat 0) m)
+  (lo : LE.le (TurmiteLean.Highways.Plateau.firstReturn m) i)
+  (hi : LE.le i (TurmiteLean.Highways.Plateau.lastReturn m)) :
+  Eq (TurmiteLean.Highways.AreaClock.area TurmiteLean.Highways.llrr (TurmiteLean.Highways.GrowthClock.T i)) m :=
+  _
+
+theorem TurmiteLean.Highways.Plateau.area_eq_iff_mem_interval (m i : Nat) (pos : LT.lt (OfNat.ofNat 0) m)
+  (ipos : LT.lt (OfNat.ofNat 0) i) :
+  Iff (Eq (TurmiteLean.Highways.AreaClock.area TurmiteLean.Highways.llrr (TurmiteLean.Highways.GrowthClock.T i)) m)
+    (And (LE.le (TurmiteLean.Highways.Plateau.firstReturn m) i)
+      (LE.le i (TurmiteLean.Highways.Plateau.lastReturn m))) :=
+  _
+
+theorem TurmiteLean.Highways.Plateau.area_eq_iff_presented (m i : Nat) (pos : LT.lt (OfNat.ofNat 0) m)
+  (ipos : LT.lt (OfNat.ofNat 0) i) :
+  Iff (Eq (TurmiteLean.Highways.AreaClock.area TurmiteLean.Highways.llrr (TurmiteLean.Highways.GrowthClock.T i)) m)
+    (forall (x : TurmiteLean.Cell),
+    Iff (Eq (TurmiteLean.Parity.visitedIter i TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited x) Bool.true)
+      (Membership.mem (TurmiteLean.Highways.Plateau.footprint m) x)) :=
+  _
+
+theorem TurmiteLean.Highways.Plateau.plateau_correspondence (m i : Nat) (pos : LT.lt (OfNat.ofNat 0) m)
+  (ipos : LT.lt (OfNat.ofNat 0) i) :
+  And
+    (Iff
+      (And (LE.le (TurmiteLean.Highways.Plateau.firstReturn m) i) (LE.le i (TurmiteLean.Highways.Plateau.lastReturn m)))
+      (Eq (TurmiteLean.Highways.AreaClock.area TurmiteLean.Highways.llrr (TurmiteLean.Highways.GrowthClock.T i)) m))
+    (And
+      (Iff (Eq (TurmiteLean.Highways.AreaClock.area TurmiteLean.Highways.llrr (TurmiteLean.Highways.GrowthClock.T i)) m)
+        (forall (x : TurmiteLean.Cell),
+        Iff (Eq (TurmiteLean.Parity.visitedIter i TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited x) Bool.true)
+          (Membership.mem (TurmiteLean.Highways.Plateau.footprint m) x)))
+      (Iff
+        (And (LE.le (TurmiteLean.Highways.Plateau.firstReturn m) i)
+          (LE.le i (TurmiteLean.Highways.Plateau.lastReturn m)))
+        (forall (x : TurmiteLean.Cell),
+        Iff (Eq (TurmiteLean.Parity.visitedIter i TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited x) Bool.true)
+          (Membership.mem (TurmiteLean.Highways.Plateau.footprint m) x)))) :=
+  _
+
+theorem TurmiteLean.Highways.Plateau.firstReturn_le_lastReturn_succ (m : Nat) (pos : LT.lt (OfNat.ofNat 0) m) :
+  LE.le (TurmiteLean.Highways.Plateau.firstReturn m)
+    (HAdd.hAdd (TurmiteLean.Highways.Plateau.lastReturn m) (OfNat.ofNat 1)) :=
+  _
+
+theorem TurmiteLean.Highways.Plateau.empty_iff_same_tour (m : Nat) (pos : LT.lt (OfNat.ofNat 0) m) :
+  Iff (LT.lt (TurmiteLean.Highways.Plateau.lastReturn m) (TurmiteLean.Highways.Plateau.firstReturn m))
+    (Eq (TurmiteLean.Highways.ZeroTours.tour (TurmiteLean.Highways.AreaClock.H4 (HAdd.hAdd m (OfNat.ofNat 1))))
+      (TurmiteLean.Highways.ZeroTours.tour (TurmiteLean.Highways.AreaClock.H4 m))) :=
+  _
+
+theorem TurmiteLean.Highways.Plateau.empty_no_return (m : Nat) (pos : LT.lt (OfNat.ofNat 0) m)
+  (empty : LT.lt (TurmiteLean.Highways.Plateau.lastReturn m) (TurmiteLean.Highways.Plateau.firstReturn m)) (i : Nat)
+  (a._@._internal._hyg.0 : LT.lt (OfNat.ofNat 0) i) :
+  Ne (TurmiteLean.Highways.AreaClock.area TurmiteLean.Highways.llrr (TurmiteLean.Highways.GrowthClock.T i)) m :=
+  _
+
+theorem TurmiteLean.Highways.Plateau.singleton_return (m : Nat) (pos : LT.lt (OfNat.ofNat 0) m)
+  (single : Eq (TurmiteLean.Highways.Plateau.firstReturn m) (TurmiteLean.Highways.Plateau.lastReturn m)) :
+  And (Eq (TurmiteLean.Highways.ZeroTours.zeroGap m) (OfNat.ofNat 0))
+    (forall (i : Nat),
+    LT.lt (OfNat.ofNat 0) i → Iff
+      (Eq (TurmiteLean.Highways.AreaClock.area TurmiteLean.Highways.llrr (TurmiteLean.Highways.GrowthClock.T i)) m)
+      (Eq i (TurmiteLean.Highways.Plateau.firstReturn m))) :=
+  _
+
+theorem TurmiteLean.Highways.Plateau.proper_interval (m : Nat) (pos : LT.lt (OfNat.ofNat 0) m)
+  (proper : LT.lt (TurmiteLean.Highways.Plateau.firstReturn m) (TurmiteLean.Highways.Plateau.lastReturn m)) :
+  And (LT.lt (OfNat.ofNat 0) (TurmiteLean.Highways.ZeroTours.zeroGap m))
+    (And
+      (LT.lt (TurmiteLean.Highways.GrowthClock.T (TurmiteLean.Highways.Plateau.firstReturn m))
+        (TurmiteLean.Highways.GrowthClock.T (TurmiteLean.Highways.Plateau.lastReturn m)))
+      (And
+        (Eq
+          (TurmiteLean.Highways.AreaClock.area TurmiteLean.Highways.llrr
+            (TurmiteLean.Highways.GrowthClock.T (TurmiteLean.Highways.Plateau.firstReturn m))) m)
+        (And
+          (Eq
+            (TurmiteLean.Highways.AreaClock.area TurmiteLean.Highways.llrr
+              (TurmiteLean.Highways.GrowthClock.T (TurmiteLean.Highways.Plateau.lastReturn m))) m)
+          (Eq
+            (TurmiteLean.Parity.visitedIter (TurmiteLean.Highways.Plateau.firstReturn m) TurmiteLean.Parity.blank
+              TurmiteLean.Parity.emptyVisited)
+            (TurmiteLean.Parity.visitedIter (TurmiteLean.Highways.Plateau.lastReturn m) TurmiteLean.Parity.blank
+              TurmiteLean.Parity.emptyVisited))))) :=
+  _
+
+theorem TurmiteLean.Highways.Plateau.zeroGap_eq_zero_iff (m : Nat) :
+  Iff (Eq (TurmiteLean.Highways.ZeroTours.zeroGap m) (OfNat.ofNat 0))
+    (LE.le (TurmiteLean.Highways.Plateau.lastReturn m) (TurmiteLean.Highways.Plateau.firstReturn m)) :=
+  _
+
+theorem TurmiteLean.Highways.Plateau.presenting_length (i : Nat) (ipos : LT.lt (OfNat.ofNat 0) i)
+  (D : List TurmiteLean.Cell) (nd : List.Nodup D)
+  (pres :
+    (forall (x : TurmiteLean.Cell),
+    Iff (Eq (TurmiteLean.Parity.visitedIter i TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited x) Bool.true)
+      (Membership.mem D x))) :
+  Eq (List.length D)
+    (TurmiteLean.Highways.AreaClock.area TurmiteLean.Highways.llrr (TurmiteLean.Highways.GrowthClock.T i)) :=
+  _
+
+theorem TurmiteLean.Highways.Plateau.equal_visited_same_plateau (i j : Nat) (hij : LT.lt i j)
+  (hV :
+    Eq (TurmiteLean.Parity.visitedIter i TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited)
+      (TurmiteLean.Parity.visitedIter j TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited)) :
+  Exists
+    (fun (m : Nat) =>
+    And (Eq m (TurmiteLean.Highways.AreaClock.area TurmiteLean.Highways.llrr (TurmiteLean.Highways.GrowthClock.T i)))
+      (And (LT.lt (OfNat.ofNat 0) i)
+        (And (LE.le (OfNat.ofNat 1) m)
+          (And
+            (Eq (TurmiteLean.Highways.AreaClock.area TurmiteLean.Highways.llrr (TurmiteLean.Highways.GrowthClock.T j))
+              m)
+            (And (LE.le (TurmiteLean.Highways.Plateau.firstReturn m) i)
+              (And (LE.le i (TurmiteLean.Highways.Plateau.lastReturn m))
+                (And (LE.le (TurmiteLean.Highways.Plateau.firstReturn m) j)
+                  (And (LE.le j (TurmiteLean.Highways.Plateau.lastReturn m))
+                    (And
+                      (forall (x : TurmiteLean.Cell),
+                      Iff
+                        (Eq
+                          (TurmiteLean.Parity.visitedIter i TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited x)
+                          Bool.true) (Membership.mem (TurmiteLean.Highways.Plateau.footprint m) x))
+                      (And
+                        (forall (x : TurmiteLean.Cell),
+                        Iff
+                          (Eq
+                            (TurmiteLean.Parity.visitedIter j TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited
+                              x) Bool.true) (Membership.mem (TurmiteLean.Highways.Plateau.footprint m) x))
+                        (LE.le (HSub.hSub (TurmiteLean.Highways.GrowthClock.T j) (TurmiteLean.Highways.GrowthClock.T i))
+                          (TurmiteLean.Highways.ZeroTours.zeroGap m)))))))))))) :=
+  _
+
+theorem TurmiteLean.Highways.Plateau.odd_collision_same_plateau (i j : Nat)
+  (_iodd : Eq (HMod.hMod i (OfNat.ofNat 2)) (OfNat.ofNat 1)) (_jodd : Eq (HMod.hMod j (OfNat.ofNat 2)) (OfNat.ofNat 1))
+  (hne : Ne i j) (h : TurmiteLean.Parity.BlankReturnDataEq i j) :
+  Exists
+    (fun (m : Nat) =>
+    And (LE.le (OfNat.ofNat 1) m)
+      (And (LT.lt (OfNat.ofNat 0) i)
+        (And (LT.lt (OfNat.ofNat 0) j)
+          (And
+            (Eq (TurmiteLean.Highways.AreaClock.area TurmiteLean.Highways.llrr (TurmiteLean.Highways.GrowthClock.T i))
+              m)
+            (And
+              (Eq (TurmiteLean.Highways.AreaClock.area TurmiteLean.Highways.llrr (TurmiteLean.Highways.GrowthClock.T j))
+                m)
+              (And (LE.le (TurmiteLean.Highways.Plateau.firstReturn m) i)
+                (And (LE.le i (TurmiteLean.Highways.Plateau.lastReturn m))
+                  (And (LE.le (TurmiteLean.Highways.Plateau.firstReturn m) j)
+                    (And (LE.le j (TurmiteLean.Highways.Plateau.lastReturn m))
+                      (And
+                        (forall (x : TurmiteLean.Cell),
+                        Iff
+                          (Eq
+                            (TurmiteLean.Parity.visitedIter i TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited
+                              x) Bool.true) (Membership.mem (TurmiteLean.Highways.Plateau.footprint m) x))
+                        (And
+                          (forall (x : TurmiteLean.Cell),
+                          Iff
+                            (Eq
+                              (TurmiteLean.Parity.visitedIter j TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited
+                                x) Bool.true) (Membership.mem (TurmiteLean.Highways.Plateau.footprint m) x))
+                          (And
+                            (LE.le
+                              (HSub.hSub (TurmiteLean.Highways.GrowthClock.T j) (TurmiteLean.Highways.GrowthClock.T i))
+                              (TurmiteLean.Highways.ZeroTours.zeroGap m))
+                            (LE.le
+                              (HSub.hSub (TurmiteLean.Highways.GrowthClock.T i) (TurmiteLean.Highways.GrowthClock.T j))
+                              (TurmiteLean.Highways.ZeroTours.zeroGap m)))))))))))))) :=
+  _
+
+theorem TurmiteLean.Highways.Plateau.zeroGap_lt (m : Nat) (pos : LT.lt (OfNat.ofNat 0) m) :
+  LT.lt (TurmiteLean.Highways.ZeroTours.zeroGap m)
+    (HMul.hMul (HMul.hMul (OfNat.ofNat 2) m) (HPow.hPow (OfNat.ofNat 4) m)) :=
+  _
+
+theorem TurmiteLean.Highways.Plateau.Z_zero :
+  Eq (TurmiteLean.Highways.PrefixClock.Z (OfNat.ofNat 0)) (OfNat.ofNat 0) :=
+  _
+
+theorem TurmiteLean.Highways.Plateau.three_Z_lt (n : Nat) (pos : LT.lt (OfNat.ofNat 0) n) :
+  LT.lt (HMul.hMul (OfNat.ofNat 3) (TurmiteLean.Highways.PrefixClock.Z n))
+    (HMul.hMul (HMul.hMul (OfNat.ofNat 8) n) (HPow.hPow (OfNat.ofNat 4) n)) :=
+  _
+
+theorem TurmiteLean.Highways.Plateau.first_hits_le (n : Nat) :
+  And
+    (LE.le (TurmiteLean.Highways.AreaClock.H4 (HAdd.hAdd n (OfNat.ofNat 1)))
+      (TurmiteLean.Highways.AreaClock.H8 (HAdd.hAdd n (OfNat.ofNat 1))))
+    (LE.le (TurmiteLean.Highways.AreaClock.H8 (HAdd.hAdd n (OfNat.ofNat 1)))
+      (HMul.hMul (HMul.hMul (OfNat.ofNat 4) n) (HPow.hPow (OfNat.ofNat 4) n))) :=
+  _
+
+theorem TurmiteLean.Highways.Plateau.time_lt_area_exp (t : Nat) :
+  LT.lt t
+    (HMul.hMul (HMul.hMul (OfNat.ofNat 4) (TurmiteLean.Highways.AreaClock.area TurmiteLean.Highways.llrr t))
+      (HPow.hPow (OfNat.ofNat 4) (TurmiteLean.Highways.AreaClock.area TurmiteLean.Highways.llrr t))) :=
+  _
+
+theorem TurmiteLean.Highways.Plateau.gap_of_equalVisited (q C : Nat)
+  (h :
+    (forall (i j : Nat),
+    LT.lt i j → Eq (TurmiteLean.Parity.visitedIter i TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited)
+        (TurmiteLean.Parity.visitedIter j TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited) →
+    (forall (D : List TurmiteLean.Cell),
+    List.Nodup D → (forall (x : TurmiteLean.Cell),
+      Iff (Eq (TurmiteLean.Parity.visitedIter i TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited x) Bool.true)
+        (Membership.mem D x)) →
+    LE.le (HSub.hSub (TurmiteLean.Highways.GrowthClock.T j) (TurmiteLean.Highways.GrowthClock.T i))
+      (HMul.hMul C (HPow.hPow (List.length D) q))))) (m : Nat) (a._@._internal._hyg.0 : LE.le (OfNat.ofNat 1) m) :
+  LE.le (TurmiteLean.Highways.ZeroTours.zeroGap m) (HMul.hMul C (HPow.hPow m q)) :=
+  _
+
+theorem TurmiteLean.Highways.Plateau.equalVisited_of_gap (q C : Nat)
+  (h :
+    (forall (m : Nat),
+    LE.le (OfNat.ofNat 1) m → LE.le (TurmiteLean.Highways.ZeroTours.zeroGap m) (HMul.hMul C (HPow.hPow m q))))
+  (i j : Nat) (a._@._internal._hyg.0 : LT.lt i j)
+  (a._@._internal._hyg.0 :
+    Eq (TurmiteLean.Parity.visitedIter i TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited)
+      (TurmiteLean.Parity.visitedIter j TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited))
+  (D : List TurmiteLean.Cell) (a._@._internal._hyg.0 : List.Nodup D)
+  (a._@._internal._hyg.0 :
+    (forall (x : TurmiteLean.Cell),
+    Iff (Eq (TurmiteLean.Parity.visitedIter i TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited x) Bool.true)
+      (Membership.mem D x))) :
+  LE.le (HSub.hSub (TurmiteLean.Highways.GrowthClock.T j) (TurmiteLean.Highways.GrowthClock.T i))
+    (HMul.hMul C (HPow.hPow (List.length D) q)) :=
+  _
+
+theorem TurmiteLean.Highways.Plateau.zeroWork_of_gap (q C : Nat)
+  (h :
+    (forall (m : Nat),
+    LE.le (OfNat.ofNat 1) m → LE.le (TurmiteLean.Highways.ZeroTours.zeroGap m) (HMul.hMul C (HPow.hPow m q))))
+  (n : Nat) :
+  LE.le (TurmiteLean.Highways.PrefixClock.Z n) (HMul.hMul C (HPow.hPow n (HAdd.hAdd q (OfNat.ofNat 1)))) :=
+  _
+
+theorem TurmiteLean.Highways.Plateau.gap_of_zeroWork (p B : Nat)
+  (h : (forall (n : Nat), LE.le (TurmiteLean.Highways.PrefixClock.Z n) (HMul.hMul B (HPow.hPow n p)))) (m : Nat)
+  (a._@._internal._hyg.0 : LE.le (OfNat.ofNat 1) m) :
+  LE.le (TurmiteLean.Highways.ZeroTours.zeroGap m) (HMul.hMul B (HPow.hPow m p)) :=
+  _
+
+theorem TurmiteLean.Highways.Plateau.timeArea_of_zeroWork (p B : Nat) (hp : LE.le (OfNat.ofNat 1) p)
+  (h : (forall (n : Nat), LE.le (TurmiteLean.Highways.PrefixClock.Z n) (HMul.hMul B (HPow.hPow n p)))) (t : Nat) :
+  LE.le t
+    (HMul.hMul (HAdd.hAdd (HMul.hMul (OfNat.ofNat 2) B) (OfNat.ofNat 2))
+      (HPow.hPow (TurmiteLean.Highways.AreaClock.area TurmiteLean.Highways.llrr t) p)) :=
+  _
+
+theorem TurmiteLean.Highways.Plateau.zeroWork_of_timeArea (p K : Nat)
+  (h :
+    (forall (t : Nat),
+    LE.le t (HMul.hMul K (HPow.hPow (TurmiteLean.Highways.AreaClock.area TurmiteLean.Highways.llrr t) p)))) (n : Nat) :
+  LE.le (TurmiteLean.Highways.PrefixClock.Z n) (HMul.hMul K (HPow.hPow n p)) :=
+  _
+
+theorem TurmiteLean.Highways.Plateau.equalVisitedBound_iff_gapBound (q : Nat) :
+  Iff (TurmiteLean.Highways.Plateau.EqualVisitedBound q) (TurmiteLean.Highways.Plateau.GapBound q) :=
+  _
+
+theorem TurmiteLean.Highways.Plateau.gapBound_imp_zeroWorkBound (q : Nat)
+  (a._@._internal._hyg.0 : TurmiteLean.Highways.Plateau.GapBound q) :
+  TurmiteLean.Highways.Plateau.ZeroWorkBound (HAdd.hAdd q (OfNat.ofNat 1)) :=
+  _
+
+theorem TurmiteLean.Highways.Plateau.zeroWorkBound_imp_gapBound (p : Nat)
+  (a._@._internal._hyg.0 : TurmiteLean.Highways.Plateau.ZeroWorkBound p) :
+  TurmiteLean.Highways.Plateau.GapBound p :=
+  _
+
+theorem TurmiteLean.Highways.Plateau.zeroWorkBound_iff_timeAreaBound (p : Nat) (hp : LE.le (OfNat.ofNat 1) p) :
+  Iff (TurmiteLean.Highways.Plateau.ZeroWorkBound p) (TurmiteLean.Highways.Plateau.TimeAreaBound p) :=
+  _
+
+theorem TurmiteLean.Highways.Plateau.polynomial_bounds_equivalent :
+  And
+    (Iff (Exists (fun (q : Nat) => And (LE.le (OfNat.ofNat 1) q) (TurmiteLean.Highways.Plateau.EqualVisitedBound q)))
+      (Exists (fun (p : Nat) => And (LE.le (OfNat.ofNat 1) p) (TurmiteLean.Highways.Plateau.ZeroWorkBound p))))
+    (And
+      (Iff (Exists (fun (p : Nat) => And (LE.le (OfNat.ofNat 1) p) (TurmiteLean.Highways.Plateau.ZeroWorkBound p)))
+        (Exists (fun (p : Nat) => And (LE.le (OfNat.ofNat 1) p) (TurmiteLean.Highways.Plateau.TimeAreaBound p))))
+      (Iff (Exists (fun (q : Nat) => And (LE.le (OfNat.ofNat 1) q) (TurmiteLean.Highways.Plateau.EqualVisitedBound q)))
+        (Exists (fun (p : Nat) => And (LE.le (OfNat.ofNat 1) p) (TurmiteLean.Highways.Plateau.TimeAreaBound p))))) :=
+  _
+
+axiom propext {a b : Prop} : Iff a b → Eq a b
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
