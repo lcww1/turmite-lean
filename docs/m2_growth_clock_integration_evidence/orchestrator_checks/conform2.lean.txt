@@ -1,0 +1,20 @@
+import TurmiteLean.Highways.EdgeClock
+import TurmiteLean.Highways.VisitedBridge
+
+/-! Orchestrating session, scratch: three definitional facts that the correspondence table states in prose.
+Unfolding at index 0 and the recursion equations only; no step of any walk is evaluated. -/
+open TurmiteLean
+
+-- the return clock starts at 0
+example : Highways.GrowthClock.T 0 = 0 := rfl
+-- consecutive return times differ by the lap length
+example (i : Nat) : Highways.GrowthClock.T (i+1) = Highways.GrowthClock.T i + Highways.GrowthClock.L i := rfl
+-- one step per unit of time, from the blank state
+example (w : Highways.Word) : Highways.orbit w 0 = Highways.blank := rfl
+example (w : Highways.Word) (t : Nat) : Highways.orbit w (t+1) = Highways.step w (Highways.orbit w t) := rfl
+-- the zero work is the sum of the zero gaps from rank a on
+example (a : Nat) : Highways.ZeroTours.zeroWork a 0 = 0 := rfl
+example (a k : Nat) : Highways.ZeroTours.zeroWork a (k+1) = Highways.ZeroTours.zeroWork a k + Highways.ZeroTours.zeroGap (a+k) := rfl
+-- the odd-tour elapsed work adds the lap length at odd indices only
+#print Highways.EdgeClock.oddTime
+#print axioms Highways.EdgeClock.sharp_zero_clock

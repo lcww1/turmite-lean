@@ -1,0 +1,82 @@
+import Lean
+open Lean
+
+/-! Orchestrating session, scratch: for one pair of compiled modules, show where terms that are equal only up to
+binder names differ. Reads the two `.olean` files as data; imports nothing, evaluates nothing.
+Usage: lean --run olean_alpha_detail.lean <M5 .olean> <M2 .olean> -/
+
+def normName (n : Name) : Name :=
+  match privateToUserName? n with
+  | some u => `_private ++ u
+  | none => n
+
+def normExpr (e : Expr) : Expr :=
+  e.replace fun
+    | .const n ls => some (.const (normName n) ls)
+    | _ => none
+
+def valueOf : ConstantInfo → Option Expr
+  | .defnInfo v => some v.value | .thmInfo v => some v.value | .opaqueInfo v => some v.value | _ => none
+
+/-- All binder names of an expression (each distinct subterm visited once). -/
+def binderNames (e : Expr) : IO (Array Name) := do
+  let ref ← IO.mkRef (#[] : Array Name)
+  e.forEach fun sub => do
+    match sub with
+    | .lam n .. => ref.modify (·.push n)
+    | .forallE n .. => ref.modify (·.push n)
+    | .letE n .. => ref.modify (·.push n)
+    | _ => pure ()
+  ref.get
+
+def main (args : List String) : IO UInt32 := do
+  let p5 := args[0]!
+  let p2 := args[1]!
+  let (m5, _) ← readModuleData p5
+  let (m2, _) ← readModuleData p2
+  let h2 : NameMap ConstantInfo := m2.constants.foldl (fun acc c => acc.insert (normName c.name) c) {}
+  let mut typeAlpha : Array Name := #[]
+  let mut typeAlphaMain : Array Name := #[]
+  let mut valueAlpha := 0
+  let mut scoped5 : NameSet := {}
+  let mut scoped2 : NameSet := {}
+  let mut plainDiff := 0
+  let mut shown := false
+  for c5 in m5.constants do
+    let n := normName c5.name
+    if let some c2 := h2.find? n then
+      let t5 := normExpr c5.type
+      let t2 := normExpr c2.type
+      let mut pairs : Array (Expr × Expr) := #[]
+      if !(t5.equal t2) && t5.eqv t2 then
+        typeAlpha := typeAlpha.push n
+        unless (n.toString.splitOn "_proof_").length > 1 do typeAlphaMain := typeAlphaMain.push n
+        pairs := pairs.push (t5, t2)
+        unless shown do
+          shown := true
+          IO.println s!"example {n}:\n   M5 type: {(toString t5).take 420}\n   M2 type: {(toString t2).take 420}"
+      if let (some a, some b) := (valueOf c5, valueOf c2) then
+        let a := normExpr a
+        let b := normExpr b
+        if !(a.equal b) && a.eqv b then
+          valueAlpha := valueAlpha + 1
+          pairs := pairs.push (a, b)
+      for (a, b) in pairs do
+        let na ← binderNames a
+        let nb ← binderNames b
+        for x in na do
+          if x.hasMacroScopes then scoped5 := scoped5.insert x
+        for x in nb do
+          if x.hasMacroScopes then scoped2 := scoped2.insert x
+        -- the binder names without macro scopes, as sorted lists, must agree
+        let pa := (na.filter (!·.hasMacroScopes)).map toString |>.qsort (· < ·)
+        let pb := (nb.filter (!·.hasMacroScopes)).map toString |>.qsort (· < ·)
+        if pa != pb then plainDiff := plainDiff + 1
+  IO.println s!"types equal only up to binder names: {typeAlpha.size}; of them not auxiliary (`_proof_`) constants: {typeAlphaMain.size} {typeAlphaMain.toList}"
+  IO.println s!"values equal only up to binder names: {valueAlpha}"
+  IO.println s!"terms whose binder names WITHOUT macro scopes differ as multisets: {plainDiff}"
+  IO.println s!"distinct hygienic binder names in the differing terms: M5 {scoped5.size}, M2 {scoped2.size}"
+  let mods (s : NameSet) : List String := (s.toList.map fun x => (extractMacroScopes x).ctx.toString).eraseDups
+  IO.println s!"   context component (`ctx`) of those hygienic names: M5 {mods scoped5} | M2 {mods scoped2}"
+  IO.println s!"   samples: M5 {scoped5.toList.take 3} | M2 {scoped2.toList.take 3}"
+  return 0

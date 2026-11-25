@@ -1,0 +1,49 @@
+WordWalker	llrr	line 57	def llrr : Word := ⟨[.left, .left, .right, .right], by decide⟩
+WordWalker	ofParity_step	line 65	have turns : ∀ a : Fin 4, llrr.turns[a.val]?.getD .left = Parity.rotorOf a := by decide
+WordWalker	ofParity_step	line 66	have writes : ∀ a : Fin 4, (a+1).val = (a.val+1) % llrr.turns.length := by decide
+FourLeftFourRight	word	line 5	def word : Word := ⟨[.left,.left,.left,.left,.right,.right,.right,.right], by decide⟩
+GrowthClock	digit_turn	line 22	word.turns[(2*a.val + pass.val*m.val + v.val) % 8]?.getD .left = rotorOf a := by decide
+GrowthClock	traverse	line 45	rw [site, ite_eq_left rfl] at eqn
+GrowthClock	traverse	line 53	exitSide (model i n) := by rw [agree, prev.heading]; rfl
+GrowthClock	aligned	line 84	| zero => exact ⟨rfl,rfl, fun x => by simp [field,visitCount, visitsBefore_zero, T]; rfl⟩
+GrowthClock	aligned	line 89	rw [show T (i+1) = T i + L i from rfl]; omega
+GrowthClock	fast_parity	line 107	| zero => rfl
+GrowthClock	footprint_sandwich	line 183	obtain ⟨i,n,rfl,hn⟩ := tour_at v
+GrowthClock	confined_prefix	line 206	have h := (footprint_sandwich s (fast n).cell).1 ⟨n,hn,rfl⟩
+GrowthClock	first_clock_error	line 221	obtain ⟨i,n,rfl,hn⟩ := tour_at t
+GrowthClock	first_clock_error	line 225	obtain ⟨k,hk,rfl⟩ := List.mem_map.mp hc
+GrowthClock	first_clock_error	line 231	have cnt : ∀ c, sites.countP (fun y => decide (y=c)) ≤ 2 := by
+AreaClock	mem_sites	line 38	· rintro (p|rfl) <;> assumption
+AreaClock	attainable_slow	line 68	exact newCell ((mem_sites _ _ _).2 ⟨v,by omega,rfl⟩)
+AreaClock	attainable_slow	line 73	rcases List.mem_cons.mp hx with rfl|hx
+AreaClock	attainable_slow	line 74	· exact ⟨v,Nat.le_refl _,rfl⟩
+AreaClock	hit4_first	line 113	refine ⟨rfl,?_⟩
+AreaClock	exact_offset_clock	line 154	⟨H4 m,bound,rfl⟩
+AreaClock	physical_clock	line 170	fun u hu => (mem_sites _ _ _).2 ⟨u,by omega,rfl⟩
+ZeroTours	tour_piece	line 56	obtain ⟨k,hk,rfl⟩ := List.mem_map.mp hc
+ZeroTours	tour_piece	line 63	have count : ∀ c, (indices.map cells).countP (fun x => decide (x=c))≤2 := by
+ZeroTours	tour_piece	line 66	have small := List.Sublist.countP_le (p:=fun k => decide (cells k=c)) sub
+ZeroTours	tour_piece	line 68	change (List.range (L i)).countP (fun k => decide (cells k=c)) = _ at eqn
+ZeroTours	after_return	line 88	have initial : (fast 0).cell=(0,0) := rfl
+ZeroTours	gap_price	line 107	fun t ht => (mem_sites _ _ _).2 ⟨t,by omega,rfl⟩
+TourStarts	discovery_tour_even	line 54	| true => rfl
+TourStarts	discovery_tour_even	line 64	have posU : (fast u).cell=(W Parity.blank u).cell := by rw [fast_parity]; rfl
+EdgeClock	edge_step	line 30	rfl
+EdgeClock	count_add	line 62	(D.map (fun x => (a::xs.map f).countP (fun c => decide (c=x)))).sum =
+EdgeClock	count_add	line 63	(D.map (fun x => (xs.map f).countP (fun c => decide (c=x)))).sum+
+EdgeClock	count_add	line 64	D.countP (fun x => decide (x=a)) := by
+EdgeClock	zero_sum	line 72	| nil => rfl
+EdgeClock	counted	line 77	(D.map (fun x => xs.countP (fun k => decide (f k=x)))).sum = xs.length := by
+EdgeClock	counted	line 85	have eqn : D.countP (fun x => decide (x=f k))=1 := by
+EdgeClock	counted	line 87	rw [show (fun x => decide (x=f k))=(fun x => x == f k) by
+EdgeClock	counted	line 90	rw [show (fun x => (k::xs).countP (fun j => decide (f j=x)))=
+EdgeClock	counted	line 91	(fun x => (f k::xs.map f).countP (fun c => decide (c=x))) by
+EdgeClock	lap_sum	line 101	have eqn (x : Cell) : visitCount (field i) x=(List.range (L i)).countP (fun n => decide (f n=x)) :=
+EdgeClock	return_balance	line 122	have h : ∀ x, cellBits 0 x=0 := fun x => rfl
+EdgeClock	odd_interval	line 147	obtain ⟨d,rfl⟩ := Nat.exists_eq_add_of_le order
+EdgeClock	even_partial	line 239	have price := sum_le D (fun x => (List.range d).countP (fun k => decide (f k=x)))
+EdgeClock	even_partial	line 243	exact sub.countP_le (p:=fun k => decide (f k=x)))
+EdgeClock	hit_parity_upper	line 270	(fun t ht => (mem_sites _ _ _).2 ⟨t,by change t≤H4 (n+1)-1; omega,rfl⟩)
+EdgeClock	hit_parity_lower	line 278	(fun t ht => (mem_sites _ _ _).2 ⟨t,by omega,rfl⟩)
+EdgeClock	clock_monotone	line 283	obtain ⟨d,rfl⟩ := Nat.exists_eq_add_of_le h
+EdgeClock	sharp_zero_clock	line 348	have lo := start_interval_lower 1 n (by decide)

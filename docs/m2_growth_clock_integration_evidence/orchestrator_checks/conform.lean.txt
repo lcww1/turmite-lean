@@ -1,0 +1,97 @@
+import TurmiteLean.Highways.EdgeClock
+import TurmiteLean.Highways.VisitedBridge
+
+/-! Orchestrating session's conformance check (scratch file; not part of the repository). Each `example` states a
+fixed bridge statement or a commissioned formula in explicit form and closes it with the integrated theorem.
+Elaboration only: no evaluation of any walk, no `decide` on a trajectory. -/
+
+open TurmiteLean
+
+-- [V1]–[V4] exactly as fixed in the brief
+example (t : Nat) (x : Cell) :
+    Highways.GrowthClock.Seen Highways.llrr t x ↔ (Parity.W Parity.blank (t+1)).visited x = true :=
+  Highways.VisitedBridge.seen_iff_visited_succ t x
+example (t : Nat) (x : Cell) :
+    (Parity.W Parity.blank t).visited x = true ↔ ∃ u, u < t ∧ (Highways.GrowthClock.fast u).cell = x :=
+  Highways.VisitedBridge.visited_iff_before t x
+example (i : Nat) (pos : 0 < i) (x : Cell) :
+    Highways.GrowthClock.Seen Highways.llrr (Highways.GrowthClock.T i) x ↔
+      Parity.visitedIter i Parity.blank Parity.emptyVisited x = true :=
+  Highways.VisitedBridge.seen_at_return i pos x
+example : Highways.GrowthClock.Seen Highways.llrr (Highways.GrowthClock.T 0) (0,0) ∧
+    Parity.visitedIter 0 Parity.blank Parity.emptyVisited (0,0) = false :=
+  Highways.VisitedBridge.seen_at_start
+
+-- the same with the growth-side definitions unfolded: inclusive `≤` against the walker's strict `<`
+example (t : Nat) (x : Cell) :
+    (∃ u, u ≤ t ∧ (Highways.orbit Highways.llrr u).cell = x) ↔ (Parity.W Parity.blank (t+1)).visited x = true :=
+  Highways.VisitedBridge.seen_iff_visited_succ t x
+example (t : Nat) (x : Cell) :
+    (Parity.W Parity.blank t).visited x = true ↔ ∃ u, u < t ∧ (Highways.orbit Highways.llrr u).cell = x :=
+  Highways.VisitedBridge.visited_iff_before t x
+example (i : Nat) (pos : 0 < i) (x : Cell) :
+    (∃ u, u ≤ Parity.returnTime Parity.blank Parity.blank_blockAligned.finiteRotorSupport i ∧
+        (Highways.orbit Highways.llrr u).cell = x) ↔
+      Parity.visitedIter i Parity.blank Parity.emptyVisited x = true :=
+  Highways.VisitedBridge.seen_at_return i pos x
+
+-- commission §3 A: the bridge
+example (t : Nat) : Highways.orbit Highways.llrr t = Highways.ofParity (Parity.W Parity.blank t) :=
+  Highways.GrowthClock.fast_parity t
+
+-- commission §3 B: V8(2*T_i + k) = V4(T_i + min(k,L_i)) for 0 ≤ k ≤ 2*L_i
+example (i k : Nat) (hk : k ≤ 2 * Highways.GrowthClock.L i) (x : Cell) :
+    Highways.GrowthClock.Seen Highways.FourLeftFourRight.word (2 * Highways.GrowthClock.T i + k) x ↔
+      Highways.GrowthClock.Seen Highways.llrr (Highways.GrowthClock.T i + min k (Highways.GrowthClock.L i)) x :=
+  Highways.GrowthClock.footprint_at_offset i k hk x
+
+-- commission §3 C: n + Z(n) ≤ H4(n+1) ≤ 2*(n + Z(n)) and the eight-colour bounds, for every n
+example (n : Nat) :
+    n + Highways.PrefixClock.Z n ≤ Highways.AreaClock.H4 (n+1) ∧
+    Highways.AreaClock.H4 (n+1) ≤ 2 * (n + Highways.PrefixClock.Z n) ∧
+    n + 2 * Highways.PrefixClock.Z n ≤ Highways.AreaClock.H8 (n+1) ∧
+    Highways.AreaClock.H8 (n+1) ≤ 4 * (n + Highways.PrefixClock.Z n) := by
+  have h := Highways.EdgeClock.sharp_zero_clock n
+  omega
+
+-- cumulative Z is the zero work from rank 1
+example (n : Nat) : Highways.PrefixClock.Z n = Highways.ZeroTours.zeroWork 1 n := rfl
+
+-- the conditional consequence keeps its open premise
+example (paid : ∀ n, 4 * Highways.PrefixClock.Z n ≤ n * n) (t : Nat) :
+    2 * t < Highways.AreaClock.area Highways.llrr t * Highways.AreaClock.area Highways.llrr t
+        + 4 * Highways.AreaClock.area Highways.llrr t ∧
+    t < Highways.AreaClock.area Highways.FourLeftFourRight.word t * Highways.AreaClock.area Highways.FourLeftFourRight.word t
+        + 4 * Highways.AreaClock.area Highways.FourLeftFourRight.word t :=
+  Highways.EdgeClock.sharp_quarter_area paid t
+
+set_option pp.fullNames true
+#check @Highways.ofParity_step
+#print Highways.Word
+#print Highways.State
+#print Highways.step
+#print Highways.orbit
+#print Highways.blank
+#print Highways.llrr
+#print Highways.ofParity
+#print Highways.GrowthClock.T
+#print Highways.GrowthClock.field
+#print Highways.GrowthClock.L
+#print Highways.GrowthClock.Seen
+#print Highways.GrowthClock.FirstAt
+#print Highways.AreaClock.sites
+#print Highways.AreaClock.area
+#print Highways.AreaClock.hit
+#print Highways.AreaClock.H4
+#print Highways.AreaClock.H8
+#print Highways.ZeroTours.tour
+#print Highways.ZeroTours.start
+#print Highways.ZeroTours.finish
+#print Highways.ZeroTours.zeroGap
+#print Highways.ZeroTours.zeroWork
+#print Highways.Footprint.R
+#print Highways.PrefixClock.Z
+#print Highways.EdgeClock.oddTime
+#print Highways.EdgeClock.edgeBit
+#print Highways.EdgeClock.cellBits
+#print Highways.EdgeClock.bits

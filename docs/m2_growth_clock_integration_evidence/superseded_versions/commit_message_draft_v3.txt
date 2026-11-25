@@ -1,0 +1,76 @@
+Integrate the M5's unconditional LLRR growth-clock results; focused nanoda audit; paper audit
+
+Commission: docs/m2_growth_clock_integration_instruction_verbatim.md (2026-11-24 22:00:30 GMT).
+Report: docs/m2_growth_clock_integration_report.md. Completion record:
+docs/m2_growth_clock_integration_completion_record.md. Parent 97a25569; mathematical baseline
+d16bdf03. One local commit; not pushed, not tagged, nothing amended.
+
+Added (additive: no existing module, definition or theorem statement is changed):
+- TurmiteLean/Highways/, nine modules. WordWalker, GrowthClock, AreaClock and ZeroTours are
+  byte-identical to the M5 sources; EdgeClock is identical except its import line;
+  FourLeftFourRight, TourStarts and Clock are reduced to what the commissioned results need (every
+  kept declaration verbatim; 195 of the 307 declarations of the M5 import chain are not
+  integrated, among them all of its literal trajectory proofs); VisitedBridge is new (the
+  inclusive footprint against the walker's visited flag and the stored visited set).
+- Proved here by the pinned Lean 4.34.1, with no axiom beyond propext, Classical.choice and
+  Quot.sound: the bridge (ofParity_step, fast_parity); the footprint clock (footprint_at_offset,
+  i.e. V8(2*T_i + k) = V4(T_i + min(k, L_i)) for k <= 2*L_i; first_clock; footprint_sandwich;
+  physical_clock); the crossing clock (return_balance, bits_bound, local_hit_clock,
+  sharp_zero_clock: Z n + n <= H4 (n+1) <= 2*Z n + 2*n and 2*Z n + n <= H8 (n+1) <= 4*Z n + 4*n;
+  sharp_zero_area). CONDITIONAL only, its premise open: sharp_quarter_area (forall n,
+  4*Z n <= n*n).
+- scripts/highways/ (kernel audit by defining module, statement generator, generated statements)
+  and an additive edit of scripts/verify_parity.sh (two more protected archives, 74 now; a
+  growth-clock stage; 44 lines added, 6 removed: re-wrapped or reworded comment lines and the
+  closing line of a list).
+- docs/m2_growth_clock_integration_evidence/: verifier outputs, integration manifest, declaration
+  map, theorem correspondence table, term comparison, nanoda audit, paper-audit files, briefs,
+  clock logs, failures and reruns.
+
+Verification:
+- scripts/verify_parity.sh, run of record: PASS. 235 Parity and 9 growth-clock modules compiled;
+  the 6602 Parity signatures and 11354 kernel records are byte-identical to the previous
+  milestone's; 548 baseline signatures and 1198 kernel records preserved; growth clock: 88
+  signatures and 419 kernel records (by defining module, private constants included). Run 1 had
+  failed on a name pattern of the orchestrating session's brief that was too narrow (four
+  on-demand auxiliary lemmas of library definitions carry TurmiteLean.Parity names); it was
+  corrected by a second scripted edit, and the five verifier outputs of the two runs are
+  byte-identical.
+- Focused nanoda audit, run by the orchestrating session (NOT an independent audit), with the
+  reviewed binaries pinned against the committed manifests: "Checked 3766 declarations with no
+  errors" = the 417 safe constants of the new modules with their complete dependencies; the
+  read-back matched all 3766; the three reviewed controls and one mutation control behaved as
+  required. NOT checked: two compiler-generated ._unsafe_rec helpers; executable behaviour. The
+  earlier audit of d16bdf03 is inherited, not rerun, and does not cover these modules.
+- The same theorems as on the M5: the kept source text is byte-identical; the elaboration context
+  is unchanged; and the M5's compiled modules, read as data, define the same kernel terms for all
+  413 shared constants (this comparison re-checks no proof).
+
+Paper audit (report sections 3 and 4; paper only, nothing of it checked by Lean): no next theorem
+with dynamical content weaker than the conclusion was found. The joint-dyadic route reaches
+cofinal common cuts only under an open premise, needs a second open premise to go beyond them, and
+even then ends on the tour-index axis. Weakest missing statement: a polynomial strengthening of
+the library's exponential equal_visited_returns_duration_lt. Recommended next theorem: the formal
+plateau reduction, which has no new dynamical content. Determination on R: nothing is decided; the
+M5 collision is a collision in a smaller observation type; on paper, its two tours have different
+rotor fields and every BlankReturnDataEq pair lies inside one zero gap of the growth clock.
+
+Not done: the recommended theorem was not begun; no stage evaluation, trajectory search,
+simulation or empirical run; nothing merged from the M5 branch; nothing written on the M5; no
+toolchain or dependency change. Failures, reruns and breaches of both parties:
+docs/m2_growth_clock_integration_evidence/failures_and_reruns.txt and section 5 of the completion
+record.
+
+Division of work (completion record, sections 1 and 5): the orchestrating session itself collected
+the M5 sources, compared the two builds, ran the nanoda audit and drafted sections 1, 2 and 5 of
+the report and the completion record; the subagent made the integration, the verifier edit and
+runs, the evidence tables, the paper audit and the first placement of the files. The harness's
+permission check refused the subagent's last replacement of the report (a corrected version over
+the placed, uncommitted one); the session did not work around it and asked the author. On the
+author's explicit authorisation of 2026-11-25 06:20 GMT the session placed the three reviewed
+corrections, refreshed the logs, citation checks and inventory, and made this commit itself.
+
+Attribution: Written by a Claude Opus 5.5 subagent at max effort under a brief from, and reviewed by, the orchestrating Claude Fable 5.2 session.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>

@@ -1,0 +1,27 @@
+import TurmiteLean.Parity.All
+import TurmiteLean.Highways.EdgeClock
+import TurmiteLean.Highways.VisitedBridge
+import Lean
+
+/-! Orchestrating session, scratch: the growth-clock roots are imported together with the whole Parity library.
+Four constants defined by the new modules carry `TurmiteLean.Parity` names (auxiliary lemmas that Lean creates on
+demand in the module that first needs them); a joint import fails if a library module defines one of them too.
+Elaboration of the import lines and four `#check` commands only: nothing is evaluated. -/
+
+#check @TurmiteLean.Parity.exitSide.eq_1
+#check @TurmiteLean.Parity.step.eq_1
+#check @TurmiteLean.Parity.returnTime.congr_simp
+#check @TurmiteLean.Parity.visitCount.eq_1
+#check @TurmiteLean.Highways.EdgeClock.sharp_zero_clock
+#check @TurmiteLean.Parity.determinedByData_iff_oddBlankReturnDataInjective
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let names := [`TurmiteLean.Parity.exitSide.eq_1, `TurmiteLean.Parity.step.eq_1,
+    `TurmiteLean.Parity.returnTime.congr_simp, `TurmiteLean.Parity.visitCount.eq_1]
+  for n in names do
+    match env.getModuleIdxFor? n with
+    | some idx => logInfo m!"{n} is defined by module {env.header.moduleNames[idx.toNat]!}"
+    | none => logInfo m!"{n}: no defining module"
+  logInfo m!"modules imported: {env.header.moduleNames.size}"

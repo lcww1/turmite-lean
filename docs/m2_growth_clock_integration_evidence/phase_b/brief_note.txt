@@ -1,0 +1,25 @@
+phase_b/brief_note.txt -- the subagent's note on its Phase B files (step B1)
+
+Scripts (python3 -I; each reads the repository, writes only into the subagent's scratch directory, except where a
+later `cp`, alone in its command, placed a result):
+- make_failures_b.py  regenerates failures_and_reruns.txt (Part 1: the subagent's logs verbatim; Part 2: the
+                      orchestrating session's items, quoted from its briefs by their opening and closing words).
+- patch_docs.py       the two patches of INTEGRATION_MANIFEST.md and theorem_correspondence.md (each anchor asserted
+                      to occur exactly once); its unified diffs are patch_docs_diff.txt.
+- make_stage_b.py     builds the staging copy of the additions (the session's 88 files byte for byte, verified
+                      against its list, and the subagent's own files) and its checks.
+- make_inventory.py   writes evidence_inventory.txt (placed last).
+- b1_checks.py        the file-level checks of step B1.6 (iii) and (v); the git checks were separate commands.
+
+Citation checks (paper_audit/): cite_check.py is the checker as used for both passes and the assembled report.
+Its outputs name the files they checked by their scratch paths at the time; cite_check_out_report.txt is the run on
+the assembled report before placement (same bytes as the placed report). Each negative control ran the same
+checker on a copy of the checked text with exactly three deliberate mutations -- one altered quotation, one tag
+line number moved out of range, one tag file name changed -- and is expected to report exactly 3 failures:
+- negative_controls/pass1_before_fix_out.txt and pass1_out.txt: pass 1 (before and after the fix of the checker's
+  line count, [F5]); mutations in the quotations of sharp_quarter_area, EdgeClock.lean:341 and Collision.lean:18;
+- negative_controls/pass2_out.txt and report_out.txt: the pass-2 text and the assembled report; mutations in the
+  quotation of confined_prefix, EqualVisitedDuration.lean:68 and Collision.lean:18.
+
+process/subagent_clock.txt is a snapshot of the subagent's clock log taken when the additions were staged; its
+later lines (placement, inventory, checks, the commit) are reported in the hand-backs.

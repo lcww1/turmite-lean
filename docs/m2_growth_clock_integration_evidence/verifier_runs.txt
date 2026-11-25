@@ -1,0 +1,87 @@
+verifier_runs.txt -- the two verification runs of the m2-growth-clock-integration milestone
+
+Command of both runs (one process, alone in its command after `cd /Users/liamwelsh/Claude/turmite-lean &&`, run in
+the background, the evidence destination absent before each run):
+    EVIDENCE=docs/m2_growth_clock_integration_evidence nice -n 19 sh scripts/verify_parity.sh \
+        > <scratch>/gci/verify_parity_output.txt 2>&1
+Clock readings are quoted from the subagent's clock log; the exit codes are those reported by the harness's
+background-task notices.
+
+== Run 1 (FAILED) -- verifier after the first scripted edit, sha256 22821deee266a89aed4b7d70eea02f90a33d57cd55113f1398e94f0233c8f2a5
+clock line before: Tue Nov 24 23:33:26 UTC 2026
+clock line after:  Tue Nov 24 23:37:03 UTC 2026
+exit code: 1
+output: verify_parity_output_run1_failed.txt, 281 lines, sha256 70e4acdce53af26c2cf2dacb5b0b206bc753489dd0278dbdafbd999afc2dbce0
+  'Compiled TurmiteLean/Parity/' lines: 235; 'Compiled TurmiteLean/Highways/' lines: 9
+  key lines:
+    1: Build completed successfully (35 jobs).
+    2: Build completed successfully (258 jobs).
+    238: Prepared signatures for 6602 named parity-certificate declarations.
+    255: Build completed successfully (61 jobs).
+    278: Prepared signatures for 88 named growth-clock declarations.
+    279: Traceback (most recent call last):
+    280:   File "<stdin>", line 31, in <module>
+    281: AssertionError: 'TurmiteLean.Parity.exitSide.eq_1' does not depend on any axioms
+  the assertion: the step 2(vi) pattern of the first edit admitted only TurmiteLean.Highways names; the audit
+  has 419 records, and these 4 lie outside that pattern (the first of them stopped the check):
+    'TurmiteLean.Parity.exitSide.eq_1' does not depend on any axioms
+    'TurmiteLean.Parity.returnTime.congr_simp' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'TurmiteLean.Parity.step.eq_1' depends on axioms: [propext]
+    'TurmiteLean.Parity.visitCount.eq_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+  passed before the stop: the two lake builds, the 235 Parity compiles, the parity generator, the parity audit and
+  statement files, the lake build of the two growth-clock roots, the 9 growth-clock compiles, the growth-clock
+  generator, the growth-clock audit and statement files; in the embedded Python block, every check before its
+  line 31 (the parity source scan and parity audit checks, and the growth-clock source scan).
+  never reached: the rest of the growth-clock audit checks (from the first record outside the pattern on),
+  the four summary prints, scripts/verify_preserved_milestones.py, the final `lake build`, the PASS line.
+  destination: moved out of the repository whole by one `mv` to <scratch>/gci/failed_run_1/
+  m2_growth_clock_integration_evidence (clock lines before and after the move: 'Tue Nov 24 23:43:52 UTC 2026', 'Tue Nov 24 23:44:07 UTC 2026');
+  nothing was deleted; the five files' SHA-256 were equal before and after the move.
+
+== Run 2 (the run of record, PASS) -- verifier after the second scripted edit, sha256 fdf91be6a303d9394fea2769d4ba0886781eed72e1fdef013c34d79be4b2bcf8
+clock line before: Tue Nov 24 23:46:21 UTC 2026
+clock line after:  Tue Nov 24 23:50:09 UTC 2026
+exit code: 0
+output: verify_parity_output.txt, 286 lines, sha256 0f6d95084bd8073bffdfbc8be5a5484e51bc662ac310d7d98660dc2735553f9c
+  'Compiled TurmiteLean/Parity/' lines: 235; 'Compiled TurmiteLean/Highways/' lines: 9
+  lines containing error or warning (case-insensitive): 0
+  key lines:
+    1: Build completed successfully (35 jobs).
+    2: Build completed successfully (258 jobs).
+    238: Prepared signatures for 6602 named parity-certificate declarations.
+    255: Build completed successfully (61 jobs).
+    278: Prepared signatures for 88 named growth-clock declarations.
+    279: Proof-source scan passed for 11 growth-clock Lean files.
+    280: Kernel dependency audit passed for 419 growth-clock declarations.
+    281: Proof-source scan passed for 237 Lean files.
+    282: Kernel dependency audit passed for 11354 parity-certificate declarations.
+    283: Only standard Lean foundations occur; no project-specific or proof-placeholder axioms.
+    284: Preserved all 548 baseline named signatures and 1198 kernel dependency records.
+    285: Build completed successfully (35 jobs).
+    286: verify_parity: PASS
+
+== The five verifier outputs, run 1 against run 2
+  toolchain.txt                        run 1 ee4e77fb216e7be62988aa601cff7924e9bf351fa9cc87ce3d54ce0d2784dfb2  run 2 ee4e77fb216e7be62988aa601cff7924e9bf351fa9cc87ce3d54ce0d2784dfb2  identical
+  theorem_statements.txt               run 1 9386a68eb87ea92c6f68e602d3bf2305976705ecc9a2e1cadaa9ba13aa224ae6  run 2 9386a68eb87ea92c6f68e602d3bf2305976705ecc9a2e1cadaa9ba13aa224ae6  identical
+  kernel_axiom_audit.txt               run 1 5233091b85b2c49ba2747f254b2f34a219b0732ec6f793ea1b4da51e8cc9eb61  run 2 5233091b85b2c49ba2747f254b2f34a219b0732ec6f793ea1b4da51e8cc9eb61  identical
+  highways_theorem_statements.txt      run 1 134cdbf3b57a3649a9db93276443643f4bdcfbb453c2d7e75c3cda3370765eb2  run 2 134cdbf3b57a3649a9db93276443643f4bdcfbb453c2d7e75c3cda3370765eb2  identical
+  highways_kernel_axiom_audit.txt      run 1 4fa02d75f4ae8999d9e33b984080a89ec23769186f9c59ca1c3200c47e081343  run 2 4fa02d75f4ae8999d9e33b984080a89ec23769186f9c59ca1c3200c47e081343  identical
+  identical: 5 of 5
+
+== Hashes of the inputs of run 2
+  TurmiteLean/Highways/WordWalker.lean        cea7e5b6aa0f0f0304361d833c7c709ab74108f97e54fd640e0b2ed48300f535
+  TurmiteLean/Highways/FourLeftFourRight.lean 715ef04581ce842d26a1de2bca8628621a0a3c158bd541cdfc78434e63bc913e
+  TurmiteLean/Highways/GrowthClock.lean       c5602b6531d71a92fcdd08bb392f01d4f6f925e15c7852fba3c66fb6839c2c36
+  TurmiteLean/Highways/AreaClock.lean         f639e1397a100b6cb06d67d88b04de37860408750635d78b7f66cd7b9bd17861
+  TurmiteLean/Highways/ZeroTours.lean         2d8291f54e10a2f8f82d27bea493b8c438edac5fb0d74596f2e05e878b050f62
+  TurmiteLean/Highways/TourStarts.lean        95ed09a2324398bbecdfa2b92f668ee646c4260cf2b3e624708539f6212d01c1
+  TurmiteLean/Highways/Clock.lean             c22f5abd643c36ca53e6400c1c18f73f2bb3b8679dcf4748beaf93f76cf3bc65
+  TurmiteLean/Highways/EdgeClock.lean         6f5fda56e32507a593188f4ce9ee886a3a9c37be967736eb6a3963dc559a4138
+  TurmiteLean/Highways/VisitedBridge.lean     a21e21ce59b0d462cd64562a7f1ee7ce51dcf117e3f4ea2e96b842395b1e8a54
+  scripts/highways/KernelAudit.lean                      858705e1e3df1a9bebeb204f0c104adc340be76a61aaca96a5e50d746f6477e8
+  scripts/highways/TheoremStatements.lean                05b3538bcc49816eef561f667fb55ba9b0f7d9383ebef180f3eee9739b11c9bf
+  scripts/highways/generate_highways_statement_checks.py 1e3d7ec7111a21d3d4ff20ecdf1c73d47007b96fefe2aa943830a61fa11741f2
+  scripts/verify_parity.sh at HEAD (before the edits)  b5a31172b352cfa946b2bd550bd1a88cb12ba897c8ae54554aa2c595c197fb25
+  scripts/verify_parity.sh after the first edit          22821deee266a89aed4b7d70eea02f90a33d57cd55113f1398e94f0233c8f2a5
+  scripts/verify_parity.sh after the second edit (run 2)  fdf91be6a303d9394fea2769d4ba0886781eed72e1fdef013c34d79be4b2bcf8
+  the cumulative diff against HEAD: verify_parity_sh_diff.txt, sha256 43f1b0092bf692009a1852920a41ea51d52b5de208a4cd612c804916771cbd4a

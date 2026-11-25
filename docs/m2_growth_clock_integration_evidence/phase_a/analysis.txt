@@ -1,0 +1,170 @@
+analysis.txt -- Phase A dependency analysis, M2 growth-clock integration
+(branch lean/m2-growth-clock-integration-2026-11-24; subagent Claude Opus 5.5; clock readings in clock.txt)
+
+0. Environment and inputs (all read-only except where stated)
+- HEAD 97a2556980d81e74b0f796405c7155e2a845de56, branch lean/m2-growth-clock-integration-2026-11-24
+  (preflight 22:22:44 UTC); status --porcelain 18 lines (17 author entries + the verbatim commission);
+  nothing staged; no tracked change.
+- lean-toolchain: leanprover/lean4:v4.34.1. `nice -n 19 lean --version` (repository as working directory):
+  "Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)".
+- Repository instructions read: AGENTS.md (Codex-era project instructions), lakefile.toml (one lean_lib
+  TurmiteLean, default target TurmiteLean), lake-manifest.json (no packages). TurmiteLean.lean does not import
+  Parity or Highways modules; modules are built as explicit targets.
+- The 14 source modules under S: local SHA-256, byte counts and line counts recomputed (22:23:06); all 14
+  equal OPEN/closure_modules.tsv.
+- The M2 library closure (OPEN/m2_library_closure_from_edgeclock.txt, 53 modules): each path built from the
+  module name and checked against `git ls-files | grep -v Replay` before opening (lib_scan.py); local
+  SHA-256 of all 53 equals the remote SHA-256 recorded in S/inventory/research_lean_before.sha256 for both
+  library snapshots (LLRR-area-doubling-20261120/lean and LLLLRRRR-growth-law-20261120/lean): 53/53 and
+  53/53 (lib_hashes.tsv). This re-verifies locally, for the library modules actually used, the session's
+  remote comparison. No Replay module is in the closure.
+
+1. Dependency analysis method
+- Reading: the 14 source modules in full; of the library, Parity/Returns.lean in full and the named parts of
+  History.lean (W_visited_iff), Walker.lean (WalkerState, step, run, initial, AtOrigin), Transport.lean
+  (lapIter/visitedIter/countersIter), Lap.lean (gammaIndicator, visitCount), and an attribute/instance scan
+  of Reflection.lean and ReflectionLap.lean.
+- Mechanical (deps.py): every source module split into top-level blocks by line ranges (blocks.py;
+  source_blocks.tsv); identifier tokens of each declaration resolved against the growth-side declarations
+  visible in the SOURCE import chain with Lean 4's order (innermost namespace level first; then root, opened
+  namespaces and `open X (a)` aliases together); precise edges in deps_edges.tsv; transitive closure of the
+  D3 targets in deps_closure.txt; per-target view in per_target.tsv. Field-notation uses are not resolvable
+  without elaboration: they are listed as loose edges and not followed (11 such edges from kept to
+  not-kept declarations, all false positives: `.read` on a `State`, `next`/`count` as local names or the
+  `next` tactic, `returnTime`, `returnTime_ge`, `returnTime_lt` resolving to TurmiteLean.Parity's
+  declarations, not PairAligned's).
+- Confirmation by compiling: the reduced chain (only the kept declarations) compiles (section 5), so
+  nothing omitted is needed; the closure shows every kept declaration of a reduced module is needed.
+
+2. Results per D3 target: declarations of Footprint.lean / TourStarts.lean / Clock.lean used (transitively)
+- A (semantic bridge) and B (footprint clock, all of AreaClock): none.
+- C, all of ZeroTours: none.
+- C, EdgeClock (per_target.tsv):
+    odd_increment, odd_rank_interval, hit_parity_upper : TourStarts.discovery_tour_even
+    hit_parity_lower, start_step_lower, start_interval_lower : TourStarts.R
+    odd_paid : TourStarts.R, TourStarts.discovery_tour_even, Clock.Z
+    local_hit_clock : TourStarts.{R, discovery_tour_even, physical_offset, index_unique, clock_mono}
+    sharp_zero_clock, sharp_zero_area, sharp_quarter_area : TourStarts.{R, discovery_tour_even,
+      physical_offset, index_unique, clock_mono}, Clock.{Z, discoveries_plus_zero}
+    all other EdgeClock declarations : none
+  (TourStarts declares these in namespace TurmiteLean.Highways.Footprint; Clock in
+  TurmiteLean.Highways.PrefixClock. `Footprint.R` of D3 is TourStarts.lean line 9.)
+- Footprint.lean itself: NOTHING. The brief's expected `return_area_even` and `return_site` are not used by
+  EdgeClock's proofs (no EdgeClock token names them; grep of EdgeClock for the footprint/clock-side names
+  found only discovery_tour_even, R, physical_offset, Z, discoveries_plus_zero; the reduced chain compiles
+  without them).
+- Kept sets for the reduced modules (equal to the closure):
+    FourLeftFourRight: word
+    TourStarts: R, clock_mono (private), index_unique (private), discovery_tour_even, physical_offset,
+                and the line `#print axioms discovery_tour_even`
+    Clock: Z, discoveries_plus_zero
+  deps_closure.txt: needed 117, kept 121, needed-but-not-kept 0; kept-but-not-needed 4 = WordWalker's
+  Reading, State.observe, orbit_symbol_lt (whole-file copy) and the kept #print line.
+
+3. Every declaration of the 14 source modules: decl_map.tsv (one row per top-level block, 422 blocks of
+   which 307 declarations: 104 whole-file, 8 kept verbatim, 195 omitted; reason per row).
+   Modules not integrated at all: PrefixCertificate (62 declarations), Recurrence (5), PairedReturns (36)
+   -- highway-certificate / no-highway machinery, needed only by FourLeftFourRight's omitted theorems;
+   Footprint (31) -- nothing needed (see section 7, design note); Triple (15), DebtGrowth (7) -- pairs /
+   triples / debt programme.
+   Reduced modules, omitted declarations:
+     FourLeftFourRight (6): paired, exact_returns, mirror_at_home, no_highway, displacement_zero,
+       early_turn_break; and its 5 #print axioms lines.
+     TourStarts (10): one_start_increment, start_interval, physical_epoch, sharp_dyadic_starts,
+       interpolate_offset (private), sharp_area_all_times, early_returns (private), first_gap,
+       first_stretch_paid, global_pairs_suffice; 7 of its 8 #print axioms lines; its module docstring.
+     Clock (23): S, first_start (private), area_pos (private), before_next (private), clocks,
+       physical_envelope, weight_bound (private), odd_zero (private), even_prefix, prefix_capacity,
+       endpoint_suffices, signed_endpoint_growth, gap_join (private), prefix_join (private),
+       piece_price (private), cost_cons (private), cut_price, dyadic_prefix_from_debt,
+       all_prefix_from_debt, sharp_growth_from_debt, dyadic_signed_growth, necessary, quadratic_iff;
+       its 7 #print axioms lines; its module docstring; its mid-file
+       `open DebtGrowth (partitionDebt cost excess)` (line 144).
+
+4. Closed-instance evaluations
+- In what is KEPT: none of the trajectory. Every `decide` / `rfl` line of kept text is listed in
+  kept_decide_rfl.txt; they are:
+    * list non-emptiness of the literal words: `llrr` (WordWalker 57), `FourLeftFourRight.word` (5);
+    * finite rule-table checks, no trajectory: WordWalker.ofParity_step `turns` and `writes` (lines 65-66,
+      over `a : Fin 4`); GrowthClock.digit_turn (line 22, over `a : Symbol`, `m v : Fin 3`, `pass : Fin 2`);
+    * time-0 / stage-0 definitional facts (initial state only, no step taken): GrowthClock.aligned zero
+      case (84; the `visitCount` term is multiplied by `pass = 0`, nothing is evaluated), fast_parity zero
+      case (107), ZeroTours.after_return `(fast 0).cell=(0,0) := rfl` (88), EdgeClock.return_balance
+      `cellBits 0 x = 0 := fun x => rfl` (122; counters of the initial state are zeroCounters), and the
+      `T (i+1) = T i + L i` recursion equation by rfl (GrowthClock 89);
+    * the numeral fact `0 < 1` (EdgeClock 348); structural `rfl`s (rewriting `ite_eq_left rfl`, Bool case
+      `| true => rfl`, projections after `rw [fast_parity]`, `rfl` patterns in obtain/rcases);
+    * `decide (y=c)` occurrences are Boolean predicates inside countP, not proofs by decide.
+  Simp calls at time 0 (AreaClock distinct/mem_sites zero cases, hit_exact zero case `area w 0 = 1`,
+  Clock.discoveries_plus_zero zero case) use only the initial state.
+- In what is OMITTED (for the record): FourLeftFourRight.early_turn_break (`decide` on `orbit word 13`),
+  TourStarts.early_returns (`decide +kernel` on `W Parity.blank` at 4, 8 and all n < 10), TourStarts.first_gap
+  (`decide +kernel` on `area llrr` at 3, 8, 9), Triple.early_two (`area llrr 44`), Triple.initial_allowance
+  (`area llrr 79`). None is needed by a target.
+
+5. Placement and compilation (one process at a time, `nice -n 19`, repository as working directory)
+   TurmiteLean.Highways.WordWalker        whole file (cp)            3.5s  no warning
+   TurmiteLean.Highways.FourLeftFourRight reduced (script)           299ms no warning
+   TurmiteLean.Highways.GrowthClock       whole file (cp)            820ms no warning
+   TurmiteLean.Highways.AreaClock         whole file (cp)            583ms no warning
+   TurmiteLean.Highways.ZeroTours         whole file (cp)            702ms no warning
+   TurmiteLean.Highways.TourStarts        reduced (script)           449ms no warning (1 #print info)
+   TurmiteLean.Highways.Clock             reduced (script)           373ms no warning
+   TurmiteLean.Highways.EdgeClock         line 1 replaced (script)   1.2s  no warning (8 #print info)
+   TurmiteLean.Highways.VisitedBridge     new (D4)                   364ms no warning (4 #print info)
+   (times as printed by Lake; outputs in build_<Module>.txt; all exit 0.) For the first build Lake printed
+   a single "Built" line (TurmiteLean.Highways.WordWalker) and "Build completed successfully (28 jobs)";
+   no library module was printed as built in any of the nine builds (only "Built" lines of the new modules
+   and "Replayed TurmiteLean.Highways.TourStarts"). Lake wrote the build outputs of the new modules under
+   .lake/build (gitignored).
+
+6. Name resolution and environment differences (why the kept statements elaborate as in the source)
+- The kept text is byte-identical (verbatim_check.txt). The reduced chain differs from the source chain
+  only by absent declarations: PrefixCertificate, Recurrence, PairedReturns, FourLeftFourRight's six
+  theorems, Footprint.lean, the omitted parts of TourStarts and Clock, Triple, DebtGrowth, and the library
+  modules Parity.Reflection and Parity.ReflectionLap (imported in the source chain by PairedReturns and
+  Footprint; not reachable from the reduced chain).
+- Reflection.lean and ReflectionLap.lean contain no attribute, instance, notation, macro, syntax, export or
+  set_option command (only `open Classical` inside their namespace), so their absence changes no simp set,
+  instance or notation. PrefixCertificate's `@[simp]` lemmas shift_zero / translate_zero concern
+  `PrefixCertificate.shift` / `translate`, which no kept text mentions.
+- collision_check.txt: for every identifier token of every kept declaration, no omitted declaration and no
+  public declaration of Reflection/ReflectionLap would have been a resolution candidate under the source
+  module's namespace and opens (precise hits 0). The 27 loose hits (same last name component) are all
+  outside Lean's resolution path: `word` (alias of FourLeftFourRight.word) vs
+  PrefixCertificate.Pattern.word; `returnTime`, `returnTime_ge`, `returnTime_lt` (TurmiteLean.Parity,
+  three explicit arguments) vs PairAligned's; `State.read` / `.read` vs PrefixCertificate.Model.read;
+  `next` (tactic / local name) and `count` (local name) vs Model.next / Model.count.
+- The dropped mid-file `open DebtGrowth (partitionDebt cost excess)` of Clock preceded the kept
+  discoveries_plus_zero; that declaration uses none of the three aliases (checked in collision_check).
+- Not done: an elaborated comparison against a build of the full source chain (the omitted modules were
+  not compiled: they are outside the authorised integrated sources and include closed-instance proofs).
+  The M5's own record, clock/kernel.log, lists the same axiom sets as our build for the eight EdgeClock
+  `#print axioms` lines ([propext, Classical.choice, Quot.sound]).
+- Private helper names carry the module prefix of the destination (e.g.
+  `_private.TurmiteLean.Highways.TourStarts.0.TurmiteLean.Highways.Footprint.clock_mono`); on the M5 the
+  footprint/clock files were root modules (`TourStarts`, `Clock`, `EdgeClock`), so the private internal
+  names differ; public names are identical.
+
+7. Design notes and objections (for the orchestrating session)
+- D2 lists Footprint.lean as a reduced module, but the D3 targets need no declaration of it (section 2).
+  Following D2's own rule ("only the declarations that the targets of D3 need") I created NO Footprint
+  module and gave the reduced TourStarts the import `TurmiteLean.Highways.ZeroTours` (source:
+  `import Footprint`). An empty Footprint module would carry no mathematics. If the author wants the
+  source's own `return_site` (sites vs. walker `visited` at positive returns; unconditional, needs no
+  ReflectionLap) or `return_area_even` (needs Parity.ReflectionLap), that is a scope extension.
+- The reduced Clock imports `TurmiteLean.Highways.TourStarts` although Z and discoveries_plus_zero need
+  only ZeroTours: the verbatim `open TurmiteLean.Parity GrowthClock AreaClock ZeroTours Footprint`
+  requires the namespace TurmiteLean.Highways.Footprint to exist.
+- "Begins with a doc comment": Lean requires the import line first; each reduced module's header is the
+  `/-! ... -/` command directly after its import line.
+- Observation for the paper audit (not integrated): Clock.lean's unconditional `necessary` and
+  `quadratic_iff` (uniform quadratic bound on Z <-> quadratic area-time bound for both literal walkers)
+  depend on Footprint (weight, footprintSum, mass_even_of_gap, return_area_even, Parity.ReflectionLap) and
+  TourStarts.start_interval; they are outside D3.
+
+8. VisitedBridge (D4): all four fixed statements elaborated as written and were proved; one private helper
+   `fast_cell_eq (u) : (fast u).cell = (W Parity.blank u).cell` (from GrowthClock.fast_parity). Proof
+   ingredients: Parity.W_visited_iff (V1, V2), Parity.W_returnTime_visited, Parity.atOrigin_W_returnTime and
+   Parity.returnTime_ge (V3), definitional time-0 / stage-0 facts (V4). Elaborated statements and axioms:
+   targets_out.txt lines 380-397.

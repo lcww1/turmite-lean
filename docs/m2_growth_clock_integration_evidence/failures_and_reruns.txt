@@ -1,0 +1,366 @@
+failures_and_reruns.txt -- m2-growth-clock-integration: every failed or repeated command, breach and harness
+display of this milestone, BY PARTY. Part 1 is the subagent's own record; Part 2 is the orchestrating session's,
+quoted as given. Neither party's entries are restated by the other.
+
+====================================================================================================
+PART 1 -- the subagent (Claude Opus 5.5): its logs failures.txt and conduct.txt, verbatim
+====================================================================================================
+
+---- failures.txt ----
+failures.txt -- failed or rerun commands in Phase A (clock readings from clock.txt / command output)
+
+No command of Phase A exited non-zero. One analysis script was rerun:
+
+[F1] deps.py, first run at "step 2 deps: Tue Nov 24 22:38:15 UTC 2026" (exit 0, output used: none).
+     Reason for the rerun: the script FOLLOWED its loose field-notation edges when computing the closure of
+     the D3 targets, so 37 declarations of PairedReturns (31) and PrefixCertificate (6) appeared as
+     "needed but NOT kept" (false positives: e.g. GrowthClock.T's token `returnTime`, which resolves to
+     TurmiteLean.Parity.returnTime, was also matched to PairAligned.returnTime by field name only).
+     Fix: loose edges are reported in deps_closure.txt but not followed. Rerun at
+     "step 2 deps rerun (loose edges not followed): Tue Nov 24 22:39:28 UTC 2026": needed 117, kept 121,
+     needed-but-not-kept 0. The rerun overwrote deps_edges.tsv, deps_closure.txt, collision_check.txt and
+     kept_decide_rfl.txt; the collision result was the same in both runs (precise 0, loose 27).
+
+Not reruns (recorded for completeness):
+- blocks.py was rewritten once and deps.py's resolver edited twice BEFORE their first execution.
+- probe_instances.lean (step 7, 22:45:16 UTC) was a separate one-off checker run (exit 0) to learn the
+  names of the two instances derived for `Reading`; targets.lean then ran once (22:46:04 UTC, exit 0).
+
+Phase A2 (logged at Tue Nov 24 23:39:00 UTC 2026):
+[F2] Step 4, the ONE verification run (clock line before: 23:33:26 UTC; the harness's background notice
+     reported exit code 1; clock line after: 23:37:03 UTC) FAILED. The verifier's embedded Python block
+     stopped at its line 31 (the step 2 (vi) pattern assertion) with
+     "AssertionError: 'TurmiteLean.Parity.exitSide.eq_1' does not depend on any axioms".
+     highways_kernel_axiom_audit.txt has 419 records; 4 lie outside the pattern:
+       'TurmiteLean.Parity.exitSide.eq_1' does not depend on any axioms
+       'TurmiteLean.Parity.returnTime.congr_simp' depends on axioms: [propext, Classical.choice, Quot.sound]
+       'TurmiteLean.Parity.step.eq_1' depends on axioms: [propext]
+       'TurmiteLean.Parity.visitCount.eq_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+     NOT rerun; nothing moved or deleted; the destination docs/m2_growth_clock_integration_evidence holds
+     the 5 files the verifier wrote before the Python block. STOPPED as the brief requires.
+
+[F3] Logged at Tue Nov 24 23:51:18 UTC 2026. inclusion_check.py, first run at 'A2b step 5 inclusion check: Tue Nov 24 23:50:38 UTC 2026',
+     exit 1 ('SOME INCLUSION CHECK FAILED'). The identity and inclusion checks proper all PASSED (three files
+     byte-identical; 6602/6602 signature blocks and 11354/11354 kernel records present unchanged; the 88 Phase A
+     statements and 105 dependency sets agree). Two auxiliary checks of MY script failed, both defects of the
+     script: (1) 'statement lines containing error/warning: 1' -- its regex matched the declaration name
+     first_clock_error (no word boundary); (2) 'every growth-clock record line is well-formed' -- its record
+     pattern admitted only TurmiteLean.Highways names, the very restriction that the second verifier edit
+     corrected, so the four TurmiteLean.Parity-named records failed it. Fix: word boundaries in (1); in (2) the
+     pattern also admits TurmiteLean.Parity names, and a new check requires those records to be exactly the
+     four names of OE/orchestrator_checks/olean_foreign_names_out.txt, absent from the previous Parity audit.
+     The first version and its output are kept (A/scripts/inclusion_check_run1.py,
+     A/inclusion_check_output_run1.txt); the corrected script is rerun once.
+
+Continuation of Phase A2 (logged at Tue Nov 24 23:52:07 UTC 2026), repetitions made on the orchestrating session's go-ahead:
+[R1] The verifier edit was repeated as a SECOND scripted edit (edit_verifier_2.py, 23:44:48 UTC; placed by one
+     cp; cumulative numstat against HEAD 44 inserted, 6 deleted).
+[R2] The refusal rehearsal was repeated on the same replica with the final verifier (rehearse_2.py,
+     23:46:08-23:46:11 UTC): 93 ok, 0 failed; the first log is kept as refusal_rehearsal_log_run1.txt.
+[R3] The verification run was repeated as run 2 (clock line before: 23:46:21 UTC; the background notice
+     reported exit code 0; clock line after: 23:50:09 UTC): last line 'verify_parity: PASS'. Run 1's
+     destination had been moved out whole (23:43:52-23:44:07 UTC, one mv, five hashes equal before and
+     after) to A/failed_run_1/; nothing was deleted.
+[R4] inclusion_check.py was rerun once after the correction described in [F3] (23:51:54 UTC): exit 0,
+     'ALL INCLUSION CHECKS PASSED'.
+[R5] Logged at Tue Nov 24 23:58:03 UTC 2026: make_manifest.py was rerun (23:57:18 UTC) after a wording fix of its template: the
+     manifest had said that kept_decide_rfl.txt 'lists and classifies' the decide/rfl lines; it lists them,
+     and phase_a/analysis.txt section 4 classifies them. First version kept: A/superseded/INTEGRATION_MANIFEST_v1.md.
+[R6] Logged at Tue Nov 24 23:58:03 UTC 2026: make_tables.py was rerun (23:57:47 UTC) so that the correspondence table gives full line
+     ranges for whole-file destinations (the first version gave only the first line); the closure table it
+     also writes came out byte-identical. First versions kept: A/superseded/theorem_correspondence_v1.md,
+     A/superseded/closure_library_hashes_v1.tsv.
+[R7] Logged at Tue Nov 24 23:58:03 UTC 2026: make_failures.py is rerun after this entry so that failures_and_reruns.txt carries [R5]-[R7];
+     its first version is kept as A/superseded/failures_and_reruns_v1.txt.
+
+Phase D pass 1 (logged at Wed Nov 25 00:47:02 UTC 2026):
+[F4] My command at 'D grep audit for absolute claims, rerun cite_check, recount: Wed Nov 25 00:44:31 UTC 2026'
+     (exact clock line; an earlier version of this entry gave a guessed time, corrected at once) began with a grep using bounded repetitions (.{0,60}); the system grep (ugrep) refused it ("exceeds
+     complexity limits"). The other parts of that command (cite_check, word count) ran. The search was rerun in Python
+     (python3 -I) at the clock line 'D rerun of the absolute-claims search with python (ugrep refused the pattern)'.
+[F5] A defect of my A/scripts/cite_check.py, found by its own negative control: a file ending in a newline was taken to
+     have one extra, empty line (EdgeClock.lean reported as 383 lines; it has 382), so a tag one line past the end would
+     have passed the range test. Fixed (the final newline no longer starts a line); check and control rerun ([R8], [R9]).
+[R8] cite_check.py on A/paper_audit_blind.md: run 1 on the first version (0 failures; audit sha256 4c68b2c7...); reruns,
+     each 0 failures, after edits of the audit and the two script edits (an optional argv override used only for the
+     control, and the [F5] fix): clock lines 'D cite_check rerun on the edited audit with the final script ...',
+     'D cite_check rerun after precision edits', 'D grep audit for absolute claims, rerun cite_check, recount', and the
+     final run 'D final cite_check and measurements before freezing' (audit sha256 d031870be121...; 174 tags: M5 118,
+     M2 50, CM 6; 167 with a verbatim quotation, 7 tag-only; 58 distinct files; 0 failures).
+[R9] Negative control of cite_check.py: a copy of the audit with three deliberate mutations (one altered quotation, one
+     out-of-range line number, one wrong file name) in A/cite_check_control/: 3 failures, exit 1 - before and after the
+     [F5] fix (out.txt, out_final_script.txt). The control copies are not the audit.
+[R10] Edits of the audit after its first check, all before the freeze: the P3 step (3) search description made exact
+     (the actual grep patterns); the P3(b) sentence on C9 and LargeLoss reworded, later removed; the P2 credit-carry
+     passage shortened (a duplicate quotation of the credit-carry REPORT line 15 removed, the ApexCarry line 504 quotation
+     shortened); the P6 table rows on visit order and crossing counts made precise (StageRecord lines 37 and 41 quoted);
+     the P6 sentence on not_later_return_of_changed_odd corrected ('removes nothing' overstated it); absolute claims in
+     P3 and P5 limited to the statements I read; one P7 bullet merged into another; a blank line lost between P3(b)
+     and P3(c) restored.
+[F6] Logged at Wed Nov 25 00:47:24 UTC 2026: my first version of the [F4] entry (appended at the clock line 'D logs updated ...') named the
+     failed command by a time I had not read from any output ('00:51', later than the moment of writing). Corrected at
+     once from clock.txt line 141 ('... recount: Wed Nov 25 00:44:31 UTC 2026'); no other entry carries a time not taken
+     from an output.
+
+Phase D pass 2 (logged at Wed Nov 25 01:01:01 UTC 2026):
+[F7] My command at clock line 'D2 read CornerExcludedDuration.lean lines 1-60; grep statement table for
+     atOrigin_W_returnTime, zero_return, W_returnTime_visited: ...' failed in its loop: zsh reported "bad math
+     expression" for each of four names and the loop printed "not found" for all four, which was not a valid lookup
+     result. Rerun once as a Python search (clock line 'D2 rerun of the statement-table lookup in python ...'): all
+     five names found (lines 37380, 8962, 37367, 18886, 9008).
+[R11] Logged at Wed Nov 25 01:06:05 UTC 2026: cite_check.py (unchanged, sha256 4f2d343a...) on A/paper_audit_final.md: run 1 at clock line
+     'D2 cite_check run 1 on paper_audit_final.md' (0 failures; text sha256 152d14c1...); after two edits of the text (a
+     blank line restored before a paragraph that Markdown would have absorbed into a list item; one clause added to the
+     bridge: the pair ends no later than start(H4(m+1))) the final run at 'D2 final cite_check, negative control and
+     measurements' gave 0 failures (text sha256 4068f379...; 121 tags: M5 64, M2 53, CM 4; 116 quoted, 5 tag-only;
+     46 files). Negative control on A/cite_check_control/mutated_final.md (one altered quotation, one out-of-range
+     line, one wrong file name): 3 failures, exit 1. reconciliation_note.md: 0 tags, 0 failures.
+[R12] reconciliation_note.md was rewritten twice and then shortened by one line to meet the 400-word cap (wc -w: 442,
+     405, 402, final 385) and to drop an item listed under "Remaining differences" that was an agreement.
+
+Phase B step B1 (logged at Wed Nov 25 01:16:14 UTC 2026):
+[R13] failures_and_reruns.txt is regenerated (B1.1) by A/scripts/make_failures_b.py: Part 1 again carries this log
+     and conduct.txt verbatim, now with the Phase D and Phase B entries; Part 2 keeps its earlier items and adds the
+     orchestrating session's three further items, quoted as given in its Phase B brief (lines 39-47). The placed
+     version is kept as A/superseded/failures_and_reruns_v2.txt (sha256 458c9ccb...). If further entries arise before
+     placement (B1.4), the file is regenerated once more and that rerun is logged here first.
+[F8] Logged at Wed Nov 25 01:27:05 UTC 2026: my inline Python at clock line 'B1.6(ii) figure check part 2: declaration map, closure, builds,
+     verifier diff, analysis, logs, git counts' stopped with IndexError: declaration_map.tsv has 12 comment rows shorter
+     than its header, and the script indexed every row. The rest of that command did not run. Rerun once, skipping
+     the short rows (clock line '... part 2, rerun (previous inline script failed on short TSV rows)').
+[R14] Logged at Wed Nov 25 01:27:05 UTC 2026: figure checks repeated with better patterns, no failure: the count of the verifier's protected
+     archives gave 0 (a pattern for a shell list; the list is a Python list), then 73 (quoted strings ending in
+     _evidence), then exactly 74 (the list 'historical', one entry ending in _archive); the figure 413 was not found
+     as text in term_correspondence/olean_compare_out.txt and was confirmed from term_status.tsv (569 rows: 413 in
+     both builds, 156 only in the M5 files).
+[R15] failures_and_reruns.txt is regenerated once more (make_failures_b.py, second run) after this entry, so that the
+     placed file carries [F8], [R14] and [R15]; the first regenerated version is kept as
+     A/superseded/failures_and_reruns_b1_run1.txt.
+[R16] Logged at Wed Nov 25 01:27:50 UTC 2026: b1_checks.py was dry-run twice before staging (outputs A/b1_checks_dryrun_out.txt and
+     A/b1_checks_dryrun2_out.txt; documents not yet placed reported as missing, as expected): after the first dry run
+     it was revised to class M5 source paths (cited by the manifest and the correspondence table, not expected in the
+     repository) and bare file names found in a subfolder of the evidence directory separately; the staged copy is
+     the revised script. make_inventory.py was dry-run once (output overwritten by the real run).
+
+Phase B step B1, second round (logged at Wed Nov 25 01:37:28 UTC 2026):
+[F9] The first replacement (cp of the corrected report over docs/m2_growth_clock_integration_report.md) failed with
+     "Permission denied" and changed nothing (sha256 still 1b75c8fd...): in the first round the report and the
+     completion record were placed by cp -n from the session's read-only folder, and cp gave the new files the source's
+     mode 0444. (Git records 100644 for such files; no other milestone file is read-only.) Fix, each write alone in its
+     command: chmod u+w on each of the two files, then the cp; the replacement then keeps mode 0644.
+[R17] Logged at Wed Nov 25 01:39:10 UTC 2026: my citation check and its negative control were rerun on the placed second-version report
+     (0 failures; 3 of 3 mutations detected); both outputs changed (new report hash, shifted lines) and replaced
+     paper_audit/cite_check_out_report.txt and paper_audit/negative_controls/report_out.txt (one cp each); the
+     first-round outputs are kept as A/superseded/cite_check_report_out_round1.txt and
+     A/superseded/negative_control_report_out_round1.txt.
+[R18] failures_and_reruns.txt is regenerated a third time after this entry, by make_failures_b.py version 2 (it also
+     quotes the one further item of the session's second-round brief, its lines 35-39); the script's placed copy
+     phase_b/make_failures_b.py is replaced by version 2 (one cp) so that the placed file and its generator agree; the
+     version-1 script and the second regenerated file are kept in A/superseded/.
+[R19] failures_and_reruns.txt is regenerated a fourth time after this entry, so that it carries the correction of my
+     log entry [H8] (conduct.txt) and the second-round conduct check; the third regenerated file is kept as
+     A/superseded/failures_and_reruns_b1_run3.txt.
+
+Final round (logged at Wed Nov 25 06:28:36 UTC 2026), scratch only, no repository write:
+[R20] failures_and_reruns.txt is regenerated a fifth time, into A/final_round/ only, by make_failures_b.py version 3
+     (A/final_round/make_failures_b.py; it adds the session's four further items, quoted from its final-round brief,
+     lines 40-53); my citation check and its negative control are rerun read-only on the placed (third-version) report
+     with outputs A/final_round/cite_check_out_report.txt and A/final_round/negative_controls/report_out.txt; the clock
+     snapshot A/final_round/subagent_clock.txt is taken last. Before this, read-only: the session's fourth completion
+     record was regenerated into A/final_round_check/ by its own make_record_v4.py from the placed third version and
+     is byte-identical to its copy (sha256 8c8f074c...).
+
+---- conduct.txt ----
+conduct.txt — Phase A (M2 growth-clock integration), subagent Claude Opus 5.5
+Breaches and harness displays, logged as they occur. Clock readings from `date -u` (see clock.txt).
+
+[H1] Harness displays present in my context BEFORE my first tool call (first clock reading: Tue Nov 24 22:22:09 UTC 2026).
+  Shown by the harness, not requested by me; I act on NONE of them and read nothing under ~/.claude:
+  (a) another project's notes: the full contents of /Users/liamwelsh/Claude/Turmites/CLAUDE.md (the Turmites app
+      project's session log and instructions);
+  (b) a memory index: the contents of /Users/liamwelsh/.claude/projects/-Users-liamwelsh-Claude-Turmites/memory/MEMORY.md
+      (entries about several projects, including one about the turmite-lean formalisation programme with rules and
+      numbers of earlier rounds);
+  (c) another repository's git status: a "gitStatus" snapshot reading "Current branch: main", "?? Docs/research/" and five
+      recent commits beginning "6ad6654 Session log: the M5 Pro engine baseline ..." (not turmite-lean's status; I did not
+      verify whose, since rule 6 forbids touching the Turmites tree);
+  (d) an attribution reminder for git commits and pull requests ("End git commit messages with: Co-Authored-By: Claude
+      Opus 5.5 ..." and a pull-request line);
+  (e) also displayed: an Environment block naming /Users/liamwelsh/Claude/vant-hunts as an "additional working
+      directory", a skills list, a deferred-tool list, agent types and an MCP server note. None acted on.
+  Where a rule in the brief coincides with a sentence of (b), I follow the brief, not (b).
+
+
+Breaches (logged at the clock reading Tue Nov 24 22:52:21 UTC 2026):
+[B1] Rule 1 (letter): the command run at "step 2 deps: Tue Nov 24 22:38:15 UTC 2026" contained, after the
+     mandatory leading cd, a second top-level `cd /Users/liamwelsh/Claude/turmite-lean` (the same
+     repository directory) before `python3 -I .../deps.py`. No effect on the working directory; it is a
+     breach of "No other top-level cd". Every other Bash command had only the leading cd.
+
+Notes (not breaches in my reading; recorded for transparency):
+[N1] The builds of step 4/5 made Lake write build outputs (.olean, .ilean, .trace, .hash) of the nine new
+     modules under /Users/liamwelsh/Claude/turmite-lean/.lake/build/lib/lean/TurmiteLean/Highways/
+     (gitignored), i.e. outside TurmiteLean/Highways/ and A; step 4 of the brief requires these builds.
+[N2] Step 9: 6 entries of baseline_gci/untracked.sha256 and 457 of archives_tracked.sha256 end in .lean;
+     I hashed no .lean file (conservative reading of rule 7 and step 9). Tracked .lean files are covered
+     by git (diff --name-only and diff --cached --name-only empty); the 6 untracked .lean files were not
+     checked by me.
+[N3] No further harness display (other project notes, memory index, attribution reminder, another
+     repository status) appeared after H1 up to this reading.
+[H2] After the conduct update of Tue Nov 24 22:52:21 UTC 2026 the harness displayed a note that conduct.txt
+     had changed on disk (that change was my own scripted append); it is not one of the categories of
+     rule 13 and no action followed. Logged at Tue Nov 24 22:53:37 UTC 2026.
+
+Logged at Tue Nov 24 23:22:43 UTC 2026 (start of Phase A2, on the orchestrating session's instruction):
+[B2] Rule 2 (ONE tool call per message): ONE of my Phase A messages contained THREE Read calls, of
+     OPEN/provenance_facts.md, OPEN/closure_modules.tsv and OPEN/m2_library_closure_from_edgeclock.txt.
+     It lies between my clock readings 'step 0 preflight: Tue Nov 24 22:22:44 UTC 2026' and
+     'step 1 read sources: Tue Nov 24 22:23:06 UTC 2026'; the orchestrating session's audit dates it
+     22:22:52-22:22:54. My Phase A hand-back did not report it (I had not noticed it); this entry corrects
+     my statement in that hand-back that B1 was the only breach.
+[H3] After the Phase A hand-back the harness displayed, in a system reminder ('Instruction files were
+     re-read after the conversation was compacted'), a memory index: the contents of
+     /Users/liamwelsh/.claude/projects/-Users-liamwelsh-Claude-Turmites/memory/MEMORY.md (entries about
+     several projects, including the turmite-lean programme and an 'IN FLIGHT ... commission Z' entry).
+     I act on none of it and read nothing under ~/.claude.
+     Precision note to [B2] (logged at Tue Nov 24 23:22:55 UTC 2026): the Phase A hand-back did not use the word 'only'; its
+     breaches list contained B1 as its sole entry, so it omitted B2.
+[B3] Rule 2 (ONE tool call per message), logged at Tue Nov 24 23:28:28 UTC 2026: one of my Phase A2 messages contained TWO Edit
+     calls, both on my scratch script A/scripts/make_highways_scripts.py (making two of its replacement
+     strings single-line). No repository file was involved. It lies after my clock reading
+     'A2 step 1 read parity KernelAudit and generator: Tue Nov 24 23:25:13 UTC 2026' and before this entry.
+[H4] Logged at Tue Nov 24 23:39:00 UTC 2026: the harness delivered a background-task notification (task bi5wgyjt0, the
+     verification run, status failed, exit code 1). It is not one of the rule-13 categories; it was
+     used only as the run's completion notice.
+[B4] Rule 1 (spirit; logged at Tue Nov 24 23:43:52 UTC 2026): the command at 'A2b R1 keep run 1 ...: Tue Nov 24 23:43:42 UTC 2026'
+     contained a stray subshell '(cd /Users/liamwelsh/Claude/turmite-lean/docs/m2_growth_clock_integration_evidence
+     2>/dev/null; true)' - a cd inside a subshell, not top-level, which read and wrote nothing and had no
+     effect on the command's working directory. It should not have been there (absolute paths everywhere).
+[H5] Logged at Tue Nov 24 23:56:29 UTC 2026: the harness delivered a background-task notification for verification run 2 (task
+     b8i4dsj4m, status completed, exit code 0), used only as the run's completion notice. No other harness
+     display (other project notes, memory index, attribution reminder, another repository status) appeared
+     after [H3] up to this reading.
+
+Phase D pass 1 (logged at Wed Nov 25 00:02:14 UTC 2026):
+[B5] Rule 1 (spirit), the same slip as [B4]: the listing command at 'PHASE D pass 1 start (paper only):
+     Wed Nov 25 00:02:04 UTC 2026' contained, inside its loop, a stray subshell '(cd $R/$p 2>/dev/null; true)'
+     - a cd inside a subshell, not top-level, into a read-only copy under gci_sources; it read and wrote nothing
+     and did not change the command's working directory. Every further command will carry only the leading cd.
+[H6] Logged at Wed Nov 25 00:09:55 UTC 2026: my context was compacted during Phase D pass 1 (after the command at
+     'D grep Band4, PrefixDrawdown, LargeLoss, Measured35: Wed Nov 25 00:06:29 UTC 2026'). With the summary the
+     harness displayed, in system reminders: the Turmites project instructions (CLAUDE.md) and the memory index
+     (MEMORY.md, incl. its 'IN FLIGHT ... commission Z' entry); a gitStatus snapshot of the Turmites checkout
+     (branch main, five recent commits); an attribution reminder (Co-Authored-By: Claude Opus 5.5); the lists of
+     deferred tools, agent types and skills; and re-displays of four files I had read earlier in this phase
+     (brief_gci_d.md, commission_gci.txt, LLRR-joint-dyadic-36/REPORT.md, LLRR-joint-dyadic-35/proof/REPORT.md),
+     with a note that Cut36.lean had been read but was too large to re-display. I act on none of it, read nothing
+     under ~/.claude or in the Turmites tree, and use the four re-displayed files only as the sources they are.
+[D-check] Logged at Wed Nov 25 00:47:02 UTC 2026: after [B5] I re-checked the commands I issued after my context compaction: each began with
+     'cd /Users/liamwelsh/Claude/turmite-lean && ' and contained no other cd; each of my messages carried one tool call
+     (the re-displays of [H6] were harness reminders, not my calls). For the part of Phase D before the compaction I rely
+     on what I logged then ([B5]). No repository file was written, staged or committed in Phase D (porcelain still 22
+     lines, nothing staged, HEAD 97a25569, branch lean/m2-growth-clock-integration-2026-11-24); nothing under
+     SP/review_gci was read; no Lean, lake or evaluation was run.
+Phase D pass 2 (logged at Wed Nov 25 01:06:05 UTC 2026):
+[H7] The coordinator's pass-2 message arrived with a harness system reminder on how to deliver the final report
+     (SubagentHandback). Acted on only as the delivery instruction it is.
+[D2-check] In pass 2 every command began with 'cd /Users/liamwelsh/Claude/turmite-lean && ' and contained no other cd;
+     each message carried one tool call; under SP/review_gci only the four sealed notes named by the brief were read;
+     the M2 modules opened were the two the brief names (EqualVisitedDuration.lean in full, CornerExcludedDuration.lean
+     lines 1-60) besides the integrated Highways modules and the statement table; no repository file was written,
+     staged or committed (porcelain 22 lines, nothing staged, HEAD 97a2556980d8); the frozen pass-1 file is unchanged
+     (sha256 d031870b...); no Lean, lake or evaluation was run.
+Phase B step B1 (logged at Wed Nov 25 01:32:16 UTC 2026):
+[H8] The coordinator's Phase B message arrived with a harness system reminder on delivering the final report through
+     SubagentHandback; used only as that instruction.
+[B1-check] In B1 every command began with 'cd /Users/liamwelsh/Claude/turmite-lean && ' and contained no other cd;
+     each message carried one tool call; the eight repository writes were each alone in their command (one
+     cp -R -n of the stage; three cp of replaced evidence files; two cp -n of the report and the completion record;
+     one cp -n of the inventory, last) and each was verified by hash; nothing was staged or committed; no Lean, lake
+     or evaluation was run; the nine modules, the three scripts/highways files and the verifier are unchanged.
+Phase B step B1, second round (logged at Wed Nov 25 01:39:58 UTC 2026):
+[H8-correction] My entry [H8] was wrong: the coordinator's Phase B message, like its second-round message, carried no
+     harness reminder; I had written H8 by analogy with [H7] (the pass-2 message) without checking. No harness display
+     occurred in Phase B. Counted as my log slip; nothing was acted on.
+[B1-2-check] In the second round every command began with 'cd /Users/liamwelsh/Claude/turmite-lean && ' and contained
+     no other cd; each message carried one tool call; repository writes, each alone in its command: one refused cp
+     ([F9], no change), two chmod u+w (the report and the completion record, placed read-only in the first round), the
+     three replacements of the brief, two replaced citation-check outputs, and -- after this entry -- the regenerated
+     failures_and_reruns.txt, version 2 of phase_b/make_failures_b.py, and the inventory, last. Nothing staged or
+     committed; no Lean, lake or evaluation.
+Phase B step B1, third round (logged at Wed Nov 25 01:45:13 UTC 2026):
+[H9] The harness's permission check (auto-mode classifier) DENIED my command 'cp .../gci_final3/m2_growth_clock_integration_report.md
+     docs/m2_growth_clock_integration_report.md' (reason given: "Destructive or Unwanted Actions"). The command did
+     not run. I attempt no other route to the same write and no further repository write in this round; I report
+     the denial and stop after read-only work, as the harness instructs.
+Final round (logged at Wed Nov 25 06:26:31 UTC 2026), scratch only:
+[H9] as it happened (my own record, unchanged): the harness's permission check denied my cp of the third-version
+     report over docs/m2_growth_clock_integration_report.md; by my clock the command came after my line 'B1-3 step 2:
+     five replacements follow ...: 01:44:39' and before my entry logged at 01:45:13; it did not run; I made no other
+     attempt at that write and no further repository write in that round.
+[H9-resolution] REPORTED TO ME by the orchestrating session in its final-round brief (not observed by me): it asked the
+     author by a question dialog at 01:48:13; the author dismissed it at 01:58:24 and the session stopped; at 06:20:11
+     the author sent an explicit authorisation of "the three reviewed corrections", naming the three third versions by
+     SHA-256; at 06:22:29, 06:22:33 and 06:22:37 the session placed the report, the completion record and
+     paper_audit/assemble_report.py itself, one cp each, none refused. VERIFIED BY ME, read-only, at the clock line
+     'FINAL ROUND read-only verification ...': the three placed files have SHA-256 2332055623cb...,
+     5b2c2a5027cf... and befcad3363a8... (the third versions), modification time 06:22; HEAD 97a25569; 24 porcelain
+     entries; nothing staged; the evidence directory 205 files.
+[B6] Self-found breach of the rule "scratch file names without the word 'report'": in Phase B1 (rounds 1-3) I named
+     scratch files A/cite_check_report_out.txt, A/cite_check_placed_report_out.txt, A/cite_check_report_v3_out.txt,
+     A/superseded/cite_check_report_out_round1.txt, A/superseded/negative_control_report_out_round1.txt and, under
+     A/cite_check_control/, mutated_report.md, mutated_placed_report.md, mutated_report_v2.md, mutated_report_v3.md,
+     out_report.txt, out_placed_report.txt and out_report_v3.txt. No repository file is affected (the evidence names
+     paper_audit/cite_check_out_report.txt and negative_controls/report_out.txt were chosen at staging; the final-round
+     brief names them as the allowed output names). The files are left in place under their names, because
+     phase_b/make_stage_b.py and my logs refer to them.
+[FR-check] Logged at Wed Nov 25 06:29:18 UTC 2026: in the final round every command began with 'cd /Users/liamwelsh/Claude/turmite-lean && '
+     and contained no other cd; each message carried one tool call; NO write into the repository (no cp, mv, chmod or
+     redirection into it) and no git mutation -- only read-only git (rev-parse, status, diff --cached) and hashing;
+     writes only in my scratch (my logs, A/final_round/, A/final_round_check/); the session's make_record_v4.py was
+     run once, reading the placed third record and writing only into A/final_round_check/; no Lean, lake or
+     evaluation; no harness display in this round so far.
+
+====================================================================================================
+PART 2 -- the orchestrating session (Claude Fable 5.2), quoted as given
+====================================================================================================
+
+From its Phase A2 brief, section 'My own failures and odd commands so far':
+- 22:06:08 GMT: my first `ssh` call failed ("No route to host"; the address was not yet resolved on the local
+  network); after one `ping` the same command worked.
+- 22:09:08: one remote git inspection failed because I held the git command in a shell variable, which the M5's zsh
+  does not split into words; repeated at 22:09:19 with a shell function.
+- One local command ended with exit code 1 because its last step was a `cmp` of two unlike files of equal size.
+- 22:25:13: a script of mine stopped on a `KeyError` (the dyadic packages' pinned-input files have two layouts), so
+  the fetch that followed in the same command ran `tar` over SSH with an EMPTY file list (nothing was transferred)
+  and its check stopped on an empty line; redone at 22:25:41 with a reader that accepts both layouts.
+- One listing command ended with exit code 1 because the last test of its shell loop was false.
+- After my term comparison (which ended 23:11:30): the first run of my `olean_alpha_detail.lean` failed three
+  times in one command on a field name that the pinned Lean does not have (`mainModule`; it is `ctx`); corrected
+  and rerun.
+- 23:21: I called my own self-audit script without its arguments (a Python `IndexError`); repeated correctly.
+- The three results of mine that the harness flagged as errors since the commission are the `cmp` case (22:10:54),
+  the listing loop (22:23:54) and the `KeyError` case (22:25:13); the other items above failed inside a command
+  that went on.
+- Clock-log slips of mine, corrected in later entries: a heading range "22:04 to 22:14" on an entry stamped
+  22:13:54; "99 lines by my count pending" for a file of 95 lines; a hash left out of one entry.
+- A sealed note of mine on the paper audit contained a wrong statement about the LLRR rotor (corrected in a later
+  sealed file before any use).
+
+From its continuation brief of Phase A2:
+- "The name pattern that the orchestrating session fixed in its Phase A2 brief (step 2(vi)) admitted only names in the namespace TurmiteLean.Highways; four on-demand auxiliary lemmas of library definitions are defined by the new modules under TurmiteLean.Parity names, and verification run 1 stopped on the first of them (exit 1). The session corrected the pattern and the misplaced 'then' of its header sentence in a second scripted edit; run 2 is the run of record."
+- "The first run of the session's joint-import check failed on a missing `import Lean` line in its own scratch file (the six `#check` lines had already succeeded); corrected and rerun."
+
+From its Phase B brief (step B1.1), further items:
+- "Clock-log slip: my entry 10 said that my first checks of the Phase A2 hand-back ran 'at 00:00-00:02'; they ran between 00:00:55 and that entry's stamp 00:01:24 (corrected in entry 11)."
+- "In my review of the pass-2 conduct an ad-hoc check of mine reported that all 13 Bash commands of the subagent lacked the leading cd; it had read the stored form of the commands, from which the harness strips that prefix; the submitted form has it in all 13 (checked at once)."
+- "The focused nanoda audit and the term comparisons had no failed step. By a scan of my session record at 01:10 GMT on 25 November: three results of mine were flagged as errors by the harness (22:10:54, 22:23:54, 22:25:13) and three more runs failed inside commands that went on (23:12:24 the detail script, 23:21:05 the self-audit call, 23:41:31 the joint import's first run); all six are described above."
+
+From its Phase B1 second-round brief (step 4), one further item:
+- "In Phase B1 the subagent's review found inexact sentences in my text (the report's summary and section 2, the completion record, my note on the M6 data, the draft commit message); I corrected them in second versions before the commit. While making them, one inline patch script of mine failed on an assertion (an anchor that an earlier step of the same work had already changed); the commands after it ran on, and I repaired the wrapping of two lines in two further steps."
+
+From its final-round brief (step 3 (a)), four further items:
+- "The subagent's second-round review found three smaller points in my corrections (the source of the paper inference in summary item 4; two phrases of the completion record's new paragraph; the marking of the corrections in my assembly script); I corrected them in third versions. No command of mine failed in that step."
+- "Clock-log slip: my entry 16 gave the time of one of my checks as '01:4x', which is no clock reading; corrected in entry 17 (the check ran between 01:42:24 and 01:43:17). The same placeholder stood for a few minutes in my private notes."
+- "My third-round brief counted 'eight such comments and the docstring' in my assembly script; there are seven comments and the docstring, as the subagent noted."
+- "After the harness refused the subagent's replacement of the report (01:44:43) I asked the author by a question dialog (01:48:13); the author dismissed it (01:58:24) and I stopped. On the author's explicit authorisation (06:20:11) I placed the three corrections myself, one cp each (06:22:29, 06:22:33, 06:22:37); none was refused. The remaining refreshed files of this last round are placed by me as well; the subagent prepares its own files in its scratch only."

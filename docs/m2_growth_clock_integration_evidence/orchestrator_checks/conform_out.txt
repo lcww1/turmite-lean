@@ -1,0 +1,84 @@
+TurmiteLean.Highways.ofParity_step : ∀ (s : TurmiteLean.Parity.WalkerState),
+  TurmiteLean.Highways.ofParity (TurmiteLean.Parity.step s) =
+    TurmiteLean.Highways.step TurmiteLean.Highways.llrr (TurmiteLean.Highways.ofParity s)
+structure TurmiteLean.Highways.Word : Type
+number of parameters: 0
+fields:
+  TurmiteLean.Highways.Word.turns : List TurmiteLean.Rotor
+  TurmiteLean.Highways.Word.nonempty : self.turns ≠ []
+constructor:
+  TurmiteLean.Highways.Word.mk (turns : List TurmiteLean.Rotor) (nonempty : turns ≠ []) : TurmiteLean.Highways.Word
+structure TurmiteLean.Highways.State : Type
+number of parameters: 0
+fields:
+  TurmiteLean.Highways.State.cell : TurmiteLean.Cell
+  TurmiteLean.Highways.State.heading : TurmiteLean.Side
+  TurmiteLean.Highways.State.symbols : TurmiteLean.Cell → Nat
+constructor:
+  TurmiteLean.Highways.State.mk (cell : TurmiteLean.Cell) (heading : TurmiteLean.Side)
+    (symbols : TurmiteLean.Cell → Nat) : TurmiteLean.Highways.State
+def TurmiteLean.Highways.step : TurmiteLean.Highways.Word → TurmiteLean.Highways.State → TurmiteLean.Highways.State :=
+fun w s =>
+  have old := s.read;
+  have h := TurmiteLean.Parity.turn (w.turns[old]?.getD TurmiteLean.Rotor.left) s.heading;
+  { cell := TurmiteLean.neighbour s.cell h, heading := h,
+    symbols := fun c => if c = s.cell then (old + 1) % w.turns.length else s.symbols c }
+def TurmiteLean.Highways.orbit : TurmiteLean.Highways.Word → Nat → TurmiteLean.Highways.State :=
+fun w x => Nat.brecOn x (TurmiteLean.Highways.orbit._f w)
+def TurmiteLean.Highways.blank : TurmiteLean.Highways.State :=
+{ cell := (0, 0), heading := TurmiteLean.Side.north, symbols := fun x => 0 }
+def TurmiteLean.Highways.llrr : TurmiteLean.Highways.Word :=
+{ turns := [TurmiteLean.Rotor.left, TurmiteLean.Rotor.left, TurmiteLean.Rotor.right, TurmiteLean.Rotor.right],
+  nonempty := TurmiteLean.Highways.llrr._proof_1 }
+def TurmiteLean.Highways.ofParity : TurmiteLean.Parity.WalkerState → TurmiteLean.Highways.State :=
+fun s => { cell := s.cell, heading := s.heading, symbols := fun c => ↑(s.symbols c) }
+@[reducible] def TurmiteLean.Highways.GrowthClock.T : Nat → Nat :=
+fun i => TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank ⋯ i
+@[reducible] def TurmiteLean.Highways.GrowthClock.field : Nat → TurmiteLean.Parity.SymbolField :=
+fun i => TurmiteLean.Parity.lapIter i TurmiteLean.Parity.blank
+@[reducible] def TurmiteLean.Highways.GrowthClock.L : Nat → Nat :=
+fun i => (TurmiteLean.Highways.GrowthClock.circuit i).length
+def TurmiteLean.Highways.GrowthClock.Seen : TurmiteLean.Highways.Word → Nat → TurmiteLean.Cell → Prop :=
+fun w t x => ∃ u, u ≤ t ∧ (TurmiteLean.Highways.orbit w u).cell = x
+def TurmiteLean.Highways.GrowthClock.FirstAt : TurmiteLean.Highways.Word → TurmiteLean.Cell → Nat → Prop :=
+fun w x t => (TurmiteLean.Highways.orbit w t).cell = x ∧ ∀ (u : Nat), u < t → (TurmiteLean.Highways.orbit w u).cell ≠ x
+def TurmiteLean.Highways.AreaClock.sites : TurmiteLean.Highways.Word → Nat → List TurmiteLean.Cell :=
+fun w x => Nat.brecOn x (TurmiteLean.Highways.AreaClock.sites._f w)
+def TurmiteLean.Highways.AreaClock.area : TurmiteLean.Highways.Word → Nat → Nat :=
+fun w t => (TurmiteLean.Highways.AreaClock.sites w t).length
+def TurmiteLean.Highways.AreaClock.hit : TurmiteLean.Highways.Word → Nat → Nat :=
+fun w m => if h : ∃ t, m ≤ TurmiteLean.Highways.AreaClock.area w t then ⋯.choose else 0
+@[reducible] def TurmiteLean.Highways.AreaClock.H4 : Nat → Nat :=
+fun m => TurmiteLean.Highways.AreaClock.hit TurmiteLean.Highways.llrr m
+@[reducible] def TurmiteLean.Highways.AreaClock.H8 : Nat → Nat :=
+fun m => TurmiteLean.Highways.AreaClock.hit TurmiteLean.Highways.FourLeftFourRight.word m
+def TurmiteLean.Highways.ZeroTours.tour : Nat → Nat :=
+fun t => ⋯.choose
+@[reducible] def TurmiteLean.Highways.ZeroTours.start : Nat → Nat :=
+fun t => TurmiteLean.Highways.GrowthClock.T (TurmiteLean.Highways.ZeroTours.tour t)
+@[reducible] def TurmiteLean.Highways.ZeroTours.finish : Nat → Nat :=
+fun t =>
+  TurmiteLean.Highways.GrowthClock.T (TurmiteLean.Highways.ZeroTours.tour t) +
+    TurmiteLean.Highways.GrowthClock.L (TurmiteLean.Highways.ZeroTours.tour t)
+def TurmiteLean.Highways.ZeroTours.zeroGap : Nat → Nat :=
+fun m =>
+  TurmiteLean.Highways.ZeroTours.start (TurmiteLean.Highways.AreaClock.H4 (m + 1)) -
+    TurmiteLean.Highways.ZeroTours.finish (TurmiteLean.Highways.AreaClock.H4 m)
+def TurmiteLean.Highways.ZeroTours.zeroWork : Nat → Nat → Nat :=
+fun a x => Nat.brecOn x (TurmiteLean.Highways.ZeroTours.zeroWork._f a)
+@[reducible] def TurmiteLean.Highways.Footprint.R : Nat → Nat :=
+fun j => TurmiteLean.Highways.ZeroTours.start (TurmiteLean.Highways.AreaClock.H4 j)
+@[reducible] def TurmiteLean.Highways.PrefixClock.Z : Nat → Nat :=
+fun n => TurmiteLean.Highways.ZeroTours.zeroWork 1 n
+def TurmiteLean.Highways.EdgeClock.oddTime : Nat → Nat :=
+fun x => Nat.brecOn x TurmiteLean.Highways.EdgeClock.oddTime._f
+@[reducible] def TurmiteLean.Highways.EdgeClock.edgeBit : Nat → TurmiteLean.LatticeHalfEdge → Nat :=
+fun i p => (TurmiteLean.Parity.W TurmiteLean.Parity.blank (TurmiteLean.Highways.GrowthClock.T i)).counters p % 2
+def TurmiteLean.Highways.EdgeClock.cellBits : Nat → TurmiteLean.Cell → Nat :=
+fun i x =>
+  TurmiteLean.Highways.EdgeClock.edgeBit i
+      { cell := x, side := (TurmiteLean.Parity.entryPair (TurmiteLean.oddColour x)).fst } +
+    TurmiteLean.Highways.EdgeClock.edgeBit i
+      { cell := x, side := (TurmiteLean.Parity.entryPair (TurmiteLean.oddColour x)).snd }
+def TurmiteLean.Highways.EdgeClock.bits : List TurmiteLean.Cell → Nat → Nat :=
+fun D i => (List.map (TurmiteLean.Highways.EdgeClock.cellBits i) D).sum

@@ -1,0 +1,35 @@
+TurmiteLean.Parity.exitSide.eq_1 : ∀ (w : TurmiteLean.Parity.WalkerState),
+  TurmiteLean.Parity.exitSide w = TurmiteLean.Parity.turn (TurmiteLean.Parity.rotorOf (w.symbols w.cell)) w.heading
+TurmiteLean.Parity.step.eq_1 : ∀ (w : TurmiteLean.Parity.WalkerState),
+  TurmiteLean.Parity.step w =
+    { symbols := fun c => if c = w.cell then w.symbols c + 1 else w.symbols c,
+      cell := TurmiteLean.neighbour w.cell (TurmiteLean.Parity.exitSide w), heading := TurmiteLean.Parity.exitSide w,
+      visited := fun c => w.visited c || decide (c = w.cell),
+      counters := fun p =>
+        w.counters p +
+          if
+              p = { cell := w.cell, side := TurmiteLean.Parity.exitSide w } ∨
+                p = TurmiteLean.cross { cell := w.cell, side := TurmiteLean.Parity.exitSide w } then
+            1
+          else 0 }
+TurmiteLean.Parity.returnTime.congr_simp : ∀ (σ₀ σ₀_1 : TurmiteLean.Parity.SymbolField) (e_σ₀ : σ₀ = σ₀_1)
+  (hs : TurmiteLean.Parity.FiniteRotorSupport σ₀) (a a_1 : Nat),
+  a = a_1 → TurmiteLean.Parity.returnTime σ₀ hs a = TurmiteLean.Parity.returnTime σ₀_1 ⋯ a_1
+TurmiteLean.Parity.visitCount.eq_1 : ∀ (σ : TurmiteLean.Parity.SymbolField) (x : TurmiteLean.Cell),
+  TurmiteLean.Parity.visitCount σ x =
+    TurmiteLean.Parity.gammaIndicator σ
+        { cell := x, side := (TurmiteLean.Parity.entryPair (TurmiteLean.oddColour x)).fst } +
+      TurmiteLean.Parity.gammaIndicator σ
+        { cell := x, side := (TurmiteLean.Parity.entryPair (TurmiteLean.oddColour x)).snd }
+TurmiteLean.Highways.EdgeClock.sharp_zero_clock : ∀ (n : Nat),
+  TurmiteLean.Highways.PrefixClock.Z n + n ≤ TurmiteLean.Highways.AreaClock.H4 (n + 1) ∧
+    TurmiteLean.Highways.AreaClock.H4 (n + 1) ≤ 2 * TurmiteLean.Highways.PrefixClock.Z n + 2 * n ∧
+      2 * TurmiteLean.Highways.PrefixClock.Z n + n ≤ TurmiteLean.Highways.AreaClock.H8 (n + 1) ∧
+        TurmiteLean.Highways.AreaClock.H8 (n + 1) ≤ 4 * TurmiteLean.Highways.PrefixClock.Z n + 4 * n
+TurmiteLean.Parity.determinedByData_iff_oddBlankReturnDataInjective : TurmiteLean.Parity.DeterminedByData ↔
+  TurmiteLean.Parity.OddBlankReturnDataInjective
+TurmiteLean.Parity.exitSide.eq_1 is defined by module TurmiteLean.Highways.WordWalker
+TurmiteLean.Parity.step.eq_1 is defined by module TurmiteLean.Highways.WordWalker
+TurmiteLean.Parity.returnTime.congr_simp is defined by module TurmiteLean.Highways.GrowthClock
+TurmiteLean.Parity.visitCount.eq_1 is defined by module TurmiteLean.Highways.GrowthClock
+modules imported: 2622

@@ -1,0 +1,27 @@
+import Lean
+open Lean
+
+/-! Orchestrating session, scratch: for each compiled module file given, list the constants it DEFINES whose names
+lie outside the namespace `TurmiteLean.Highways` (after dropping the module part of private names). Reads the
+files as data (`Lean.readModuleData`); imports nothing, evaluates nothing.
+Usage: lean --run olean_foreign_names.lean <.olean> … -/
+
+def userName (n : Name) : Name := (privateToUserName? n).getD n
+
+def kindOf : ConstantInfo → String
+  | .axiomInfo _ => "axiom" | .thmInfo _ => "theorem" | .opaqueInfo _ => "opaque" | .defnInfo _ => "def"
+  | .quotInfo _ => "quot" | .inductInfo _ => "inductive" | .ctorInfo _ => "constructor" | .recInfo _ => "recursor"
+
+def main (args : List String) : IO UInt32 := do
+  let mut total := 0
+  let mut foreign := 0
+  for p in args do
+    let (md, _) ← readModuleData p
+    total := total + md.constants.size
+    let out := md.constants.filter fun c => !(`TurmiteLean.Highways).isPrefixOf (userName c.name)
+    foreign := foreign + out.size
+    IO.println s!"{p.splitOn "/" |>.getLast!}: {md.constants.size} constants; outside the namespace TurmiteLean.Highways: {out.size}"
+    for c in out do
+      IO.println s!"      {kindOf c} {c.name} : {(toString c.type).take 150}"
+  IO.println s!"total constants {total}; outside the namespace {foreign}"
+  return 0

@@ -1,0 +1,37 @@
+opened: /Users/liamwelsh/Claude/turmite-lean/scripts/verify_parity.sh
+opened: /private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites/1e20a9d8-ce9f-4d83-9e75-3cf8264527d8/scratchpad/gci_inputs_a2/brief_gci_a2.md
+opened: /private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites/1e20a9d8-ce9f-4d83-9e75-3cf8264527d8/scratchpad/gci_inputs_a2b/brief_gci_a2b.md
+lines removed (all inserted by the first edit): 4; lines inserted: 6
+historical entries (unchanged): 74
+lines: 205 -> 207; bytes: 18091 -> 18280
+sha256 in place (first edit): 22821deee266a89aed4b7d70eea02f90a33d57cd55113f1398e94f0233c8f2a5
+edited sha256: fdf91be6a303d9394fea2769d4ba0886781eed72e1fdef013c34d79be4b2bcf8
+written: /private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites/1e20a9d8-ce9f-4d83-9e75-3cf8264527d8/scratchpad/gci/verify_parity.sh.new2
+--- first edit
++++ second edit
+@@ -58,9 +58,10 @@
+ # Verification: it builds the root library and the Parity sub-root, compiles each
+ # Parity module, writes the kernel dependency audit and the theorem signatures as evidence, scans the new
+ # sources for proof placeholders, and runs the existing preserved-milestone check.
+-# It then builds the two roots of the growth-clock modules under TurmiteLean/Highways, compiles each of them,
+-# and writes their kernel dependency audit (by defining module, private constants included) and their
+-# signatures as evidence (highways_kernel_axiom_audit.txt, highways_theorem_statements.txt).
++# Before the scan it also builds the two roots of the growth-clock modules under TurmiteLean/Highways, compiles
++# each of them, and writes their kernel dependency audit (by defining module, private constants included) and
++# their signatures as evidence (highways_kernel_axiom_audit.txt, highways_theorem_statements.txt); the scan and
++# the audit checks cover them as well.
+ # Nothing outside turmite-lean is read or written.
+ set -eu
+ cd "$(dirname "$0")/.."
+@@ -184,7 +185,8 @@
+ haudit = Path(os.environ['EVIDENCE'] + '/highways_kernel_axiom_audit.txt').read_text().splitlines()
+ assert haudit, 'Empty growth-clock kernel dependency audit'
+ for line in haudit:
+-    assert re.match(r"^'(_private\.)?TurmiteLean\.Highways\.[^ ]+' (does not depend on any axioms|depends on axioms: \[.*\])$", line), line
++    # names: the Highways namespace, or an auxiliary lemma that Lean created on demand for a library definition
++    assert re.match(r"^'(_private\.)?TurmiteLean\.(Highways|Parity)\.[^ ]+' (does not depend on any axioms|depends on axioms: \[.*\])$", line), line
+     if 'depends on axioms:' in line:
+         used = set(line.rsplit('[', 1)[1].rstrip(']').split(', '))
+         assert used <= {'propext', 'Classical.choice', 'Quot.sound'}, line
+--- git diff --numstat -- scripts/verify_parity.sh (after the second edit, cumulative against HEAD)
+44	6	scripts/verify_parity.sh

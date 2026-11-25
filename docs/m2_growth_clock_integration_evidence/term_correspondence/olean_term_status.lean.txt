@@ -1,0 +1,61 @@
+import Lean
+open Lean
+
+/-! Orchestrating session, scratch: one row per constant of the M5-compiled and M2-compiled module files, with the
+result of comparing type and value (same comparison as olean_compare.lean, written out in full).
+Columns: module, name (module part of private names dropped), kind, type status, value status.
+Status: `identical` (Expr.equal), `binder names` (Expr.eqv only), `DIFFERENT`, `none` (no value), `M5 only`.
+Reads the files as data (`Lean.readModuleData`); imports nothing, evaluates nothing.
+Usage: lean --run olean_term_status.lean <label> <M5 .olean> <M2 .olean> … -/
+
+def normName (n : Name) : Name :=
+  match privateToUserName? n with
+  | some u => `_private ++ u
+  | none => n
+
+def normExpr (e : Expr) : Expr :=
+  e.replace fun
+    | .const n ls => some (.const (normName n) ls)
+    | _ => none
+
+def kindOf : ConstantInfo → String
+  | .axiomInfo _ => "axiom" | .thmInfo _ => "theorem" | .opaqueInfo _ => "opaque" | .defnInfo _ => "def"
+  | .quotInfo _ => "quot" | .inductInfo _ => "inductive" | .ctorInfo _ => "constructor" | .recInfo _ => "recursor"
+
+def valueOf : ConstantInfo → Option Expr
+  | .defnInfo v => some v.value | .thmInfo v => some v.value | .opaqueInfo v => some v.value | _ => none
+
+def status (a b : Expr) : String :=
+  let a := normExpr a
+  let b := normExpr b
+  if a.equal b then "identical" else if a.eqv b then "binder names" else "DIFFERENT"
+
+partial def loop : List String → IO Unit
+  | label :: p5 :: p2 :: rest => do
+    let (m5, _) ← readModuleData p5
+    let (m2, _) ← readModuleData p2
+    let h2 : NameMap ConstantInfo := m2.constants.foldl (fun acc c => acc.insert (normName c.name) c) {}
+    let h5 : NameMap ConstantInfo := m5.constants.foldl (fun acc c => acc.insert (normName c.name) c) {}
+    let rows5 := m5.constants.qsort (fun a b => (normName a.name).toString < (normName b.name).toString)
+    for c5 in rows5 do
+      let n := normName c5.name
+      match h2.find? n with
+      | none => IO.println s!"{label}\t{n}\t{kindOf c5}\tM5 only\tM5 only"
+      | some c2 =>
+        let v := match valueOf c5, valueOf c2 with
+          | some a, some b => status a b
+          | none, none => "none"
+          | _, _ => "DIFFERENT"
+        let k := if kindOf c5 == kindOf c2 && c5.levelParams == c2.levelParams then kindOf c5 else "DIFFERENT KIND"
+        IO.println s!"{label}\t{n}\t{k}\t{status c5.type c2.type}\t{v}"
+    for c2 in m2.constants do
+      if (h5.find? (normName c2.name)).isNone then
+        IO.println s!"{label}\t{normName c2.name}\t{kindOf c2}\tM2 only\tM2 only"
+    loop rest
+  | [] => pure ()
+  | _ => throw <| IO.userError "arguments: triples <label> <M5 .olean> <M2 .olean>"
+
+def main (args : List String) : IO UInt32 := do
+  IO.println "module\tname\tkind\ttype\tvalue"
+  loop args
+  return 0

@@ -1,0 +1,94 @@
+diff --git a/scripts/verify_parity.sh b/scripts/verify_parity.sh
+index c2b6054..773b69e 100644
+--- a/scripts/verify_parity.sh
++++ b/scripts/verify_parity.sh
+@@ -14,8 +14,8 @@
+ # m6-return-separation, m6-permitted-data-bridge, m6-corner-avoidance, m6-confined-duration, m6-finite-flux,
+ # m6-collision-constraints, m6-stage3-oc-witness, m6-stage3-residual-components,
+ # m6-stage5-residual-components, m6-stage7-residual-components, m6-stage9-residual-components,
+-# m6-stage11-residual-components, m6-stage13-residual-components, m6-stage13-zero-forcing and
+-# m6-stage13-reachability-exclusion milestones).
++# m6-stage11-residual-components, m6-stage13-residual-components, m6-stage13-zero-forcing,
++# m6-stage13-reachability-exclusion and m2-growth-clock-integration milestones).
+ # Usage — the evidence destination is REQUIRED and must be genuinely new:
+ #     EVIDENCE=docs/<milestone>_evidence sh scripts/verify_parity.sh
+ # EVIDENCE is resolved against the repository root (dot segments, absolute paths and symlinks in existing
+@@ -50,14 +50,19 @@
+ # docs/m6_stage3_residual_components_evidence, docs/m6_stage5_residual_components_evidence,
+ # docs/m6_stage7_residual_components_evidence, docs/m6_stage9_residual_components_evidence,
+ # docs/m6_stage11_residual_components_evidence, docs/m6_stage13_residual_components_evidence,
+-# docs/m6_stage13_zero_forcing_evidence) or a path
++# docs/m6_stage13_zero_forcing_evidence, docs/m6_stage13_reachability_exclusion_evidence,
++# docs/m6_nanoda_audit_record_evidence) or a path
+ # beneath one, and must not exist yet as a file, directory or symlink. Every check runs before any
+ # directory is created, anything is built or regenerated, or any evidence is written; a refusal exits 2.
+ #
+ # Verification: it builds the root library and the Parity sub-root, compiles each
+ # Parity module, writes the kernel dependency audit and the theorem signatures as evidence, scans the new
+-# sources for proof placeholders, and runs the existing preserved-milestone check. Nothing outside
+-# turmite-lean is read or written.
++# sources for proof placeholders, and runs the existing preserved-milestone check.
++# Before the scan it also builds the two roots of the growth-clock modules under TurmiteLean/Highways, compiles
++# each of them, and writes their kernel dependency audit (by defining module, private constants included) and
++# their signatures as evidence (highways_kernel_axiom_audit.txt, highways_theorem_statements.txt); the scan and
++# the audit checks cover them as well.
++# Nothing outside turmite-lean is read or written.
+ set -eu
+ cd "$(dirname "$0")/.."
+ ROOT=$(pwd -P)
+@@ -114,7 +119,8 @@ historical = ['docs/parity_certificate_evidence', 'docs/one_lap_realisation_evid
+               'docs/m6_stage3_oc_witness_evidence', 'docs/m6_stage3_residual_components_evidence',
+               'docs/m6_stage5_residual_components_evidence', 'docs/m6_stage7_residual_components_evidence',
+               'docs/m6_stage9_residual_components_evidence', 'docs/m6_stage11_residual_components_evidence',
+-              'docs/m6_stage13_residual_components_evidence', 'docs/m6_stage13_zero_forcing_evidence']
++              'docs/m6_stage13_residual_components_evidence', 'docs/m6_stage13_zero_forcing_evidence',
++              'docs/m6_stage13_reachability_exclusion_evidence', 'docs/m6_nanoda_audit_record_evidence']
+ for name in historical:
+     archive = os.path.realpath(os.path.join(root, name))
+     if resolved == archive or resolved.startswith(archive + os.sep):
+@@ -140,6 +146,14 @@ done
+ python3 scripts/parity/generate_parity_statement_checks.py
+ lake env lean scripts/parity/KernelAudit.lean > "$EVIDENCE/kernel_axiom_audit.txt"
+ lake env lean scripts/parity/TheoremStatements.lean > "$EVIDENCE/theorem_statements.txt"
++lake build TurmiteLean.Highways.EdgeClock TurmiteLean.Highways.VisitedBridge
++for module in WordWalker FourLeftFourRight GrowthClock AreaClock ZeroTours TourStarts Clock EdgeClock VisitedBridge; do
++  lake env lean "TurmiteLean/Highways/$module.lean"
++  echo "Compiled TurmiteLean/Highways/$module.lean"
++done
++python3 scripts/highways/generate_highways_statement_checks.py
++lake env lean scripts/highways/KernelAudit.lean > "$EVIDENCE/highways_kernel_axiom_audit.txt"
++lake env lean scripts/highways/TheoremStatements.lean > "$EVIDENCE/highways_theorem_statements.txt"
+ EVIDENCE="$EVIDENCE" python3 - <<'PY'
+ from pathlib import Path
+ import re
+@@ -160,6 +174,30 @@ for line in lines:
+     if 'depends on axioms:' in line:
+         used = set(line.rsplit('[', 1)[1].rstrip(']').split(', '))
+         assert used <= {'propext', 'Classical.choice', 'Quot.sound'}, line
++highways = [*Path('TurmiteLean/Highways').glob('*.lean'), *Path('scripts/highways').glob('*.lean')]
++for path in highways:
++    text = path.read_text()
++    if path.name != 'KernelAudit.lean':
++        assert not re.search(r'\b(sorry|admit|axiom|native_decide|unsafe|implemented_by)\b', text), path
++    else:
++        assert not re.search(r'\b(sorry|admit|native_decide|unsafe|implemented_by)\b', text), path
++    assert not re.search(r'#eval|#reduce', text), path
++haudit = Path(os.environ['EVIDENCE'] + '/highways_kernel_axiom_audit.txt').read_text().splitlines()
++assert haudit, 'Empty growth-clock kernel dependency audit'
++for line in haudit:
++    # names: the Highways namespace, or an auxiliary lemma that Lean created on demand for a library definition
++    assert re.match(r"^'(_private\.)?TurmiteLean\.(Highways|Parity)\.[^ ]+' (does not depend on any axioms|depends on axioms: \[.*\])$", line), line
++    if 'depends on axioms:' in line:
++        used = set(line.rsplit('[', 1)[1].rstrip(']').split(', '))
++        assert used <= {'propext', 'Classical.choice', 'Quot.sound'}, line
++for name in ('TurmiteLean.Highways.ofParity_step', 'TurmiteLean.Highways.GrowthClock.fast_parity',
++             'TurmiteLean.Highways.GrowthClock.footprint_at_offset', 'TurmiteLean.Highways.EdgeClock.return_balance',
++             'TurmiteLean.Highways.EdgeClock.local_hit_clock', 'TurmiteLean.Highways.EdgeClock.sharp_zero_clock',
++             'TurmiteLean.Highways.EdgeClock.sharp_zero_area', 'TurmiteLean.Highways.EdgeClock.sharp_quarter_area',
++             'TurmiteLean.Highways.VisitedBridge.seen_at_return'):
++    assert any(line.startswith("'" + name + "' ") for line in haudit), name
++print(f'Proof-source scan passed for {len(highways)} growth-clock Lean files.')
++print(f'Kernel dependency audit passed for {len(haudit)} growth-clock declarations.')
+ print(f'Proof-source scan passed for {len(sources)} Lean files.')
+ print(f'Kernel dependency audit passed for {len(lines)} parity-certificate declarations.')
+ print('Only standard Lean foundations occur; no project-specific or proof-placeholder axioms.')

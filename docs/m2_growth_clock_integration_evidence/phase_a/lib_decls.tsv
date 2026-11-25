@@ -1,0 +1,1224 @@
+TurmiteLean.AlternatingGraph	5	inductive		TurmiteLean.EdgeTag	inductive EdgeTag where
+TurmiteLean.AlternatingGraph	9	structure		TurmiteLean.AlternatingGraph	structure AlternatingGraph (P : Type u) where
+TurmiteLean.AlternatingGraph	16	def		TurmiteLean.AlternatingGraph.matching	def matching : EdgeTag → PerfectMatching P
+TurmiteLean.AlternatingGraph	21	def		TurmiteLean.AlternatingGraph.Edge	def Edge := (tag : EdgeTag) × (G.matching tag).Edge
+TurmiteLean.AlternatingGraph	22	def		TurmiteLean.AlternatingGraph.edgeAt	def edgeAt (p : P) (tag : EdgeTag) : G.Edge := ⟨tag, (G.matching tag).edge p⟩
+TurmiteLean.AlternatingGraph	23	def		TurmiteLean.AlternatingGraph.Incident	def Incident (p : P) (e : G.Edge) : Prop := (G.matching e.1).edge p = e.2
+TurmiteLean.AlternatingGraph	24	def		TurmiteLean.AlternatingGraph.Incidence	def Incidence (p : P) := {e : G.Edge // G.Incident p e}
+TurmiteLean.AlternatingGraph	26	theorem		TurmiteLean.AlternatingGraph.incident_endpoints	theorem incident_endpoints (p q : P) (tag : EdgeTag) :
+TurmiteLean.AlternatingGraph	31	def		TurmiteLean.AlternatingGraph.incidenceBijection	def incidenceBijection (p : P) : Bijection EdgeTag (G.Incidence p) where
+TurmiteLean.AlternatingGraph	44	theorem		TurmiteLean.AlternatingGraph.parallel_edges_distinct	theorem parallel_edges_distinct (p : P) :
+TurmiteLean.AlternatingGraph	51	inductive		TurmiteLean.AlternatingGraph.Connected	inductive Connected : P → P → Prop where
+TurmiteLean.AlternatingGraph	56	theorem		TurmiteLean.AlternatingGraph.connected_trans	theorem connected_trans {p q r : P} (h : G.Connected p q) (k : G.Connected q r) :
+TurmiteLean.AlternatingGraph	63	theorem		TurmiteLean.AlternatingGraph.connected_symm	theorem connected_symm {p q : P} (h : G.Connected p q) : G.Connected q p := by
+TurmiteLean.AlternatingGraph	73	def		TurmiteLean.AlternatingGraph.componentSetoid	def componentSetoid : Setoid P where
+TurmiteLean.AlternatingGraph	77	def		TurmiteLean.AlternatingGraph.Component	def Component := Quotient G.componentSetoid
+TurmiteLean.AlternatingGraph	78	def		TurmiteLean.AlternatingGraph.component	def component (p : P) : G.Component := Quotient.mk _ p
+TurmiteLean.AlternatingGraph	80	theorem		TurmiteLean.AlternatingGraph.component_eq_iff	theorem component_eq_iff (p q : P) : G.component p = G.component q ↔ G.Connected p q :=
+TurmiteLean.AlternatingGraph	84	def		TurmiteLean.AlternatingGraph.follow	def follow : List EdgeTag → P → P
+TurmiteLean.AlternatingGraph	88	theorem		TurmiteLean.AlternatingGraph.connected_iff_word	theorem connected_iff_word (p q : P) : G.Connected p q ↔ ∃ w, G.follow w p = q := by
+TurmiteLean.BoundingBox	6	structure		TurmiteLean.BoundingBox	structure BoundingBox where
+TurmiteLean.BoundingBox	16	abbrev		TurmiteLean.BoundingBox.OptionalBox	abbrev OptionalBox := Option BoundingBox
+TurmiteLean.BoundingBox	18	def		TurmiteLean.BoundingBox.empty	def empty : OptionalBox := none
+TurmiteLean.BoundingBox	20	def		TurmiteLean.BoundingBox.point	def point (c : Cell) : OptionalBox := some ⟨c.1,c.1,c.2,c.2,Int.le_refl _,Int.le_refl _⟩
+TurmiteLean.BoundingBox	22	def		TurmiteLean.BoundingBox.hull	def hull : OptionalBox → OptionalBox → OptionalBox
+TurmiteLean.BoundingBox	29	def		TurmiteLean.BoundingBox.Contains	def Contains : OptionalBox → Cell → Prop
+TurmiteLean.BoundingBox	34	def		TurmiteLean.BoundingBox.Below	def Below : OptionalBox → OptionalBox → Prop
+TurmiteLean.BoundingBox	39	theorem		TurmiteLean.BoundingBox.ext	theorem ext {a b : BoundingBox} (x₀ : a.xmin = b.xmin) (x₁ : a.xmax = b.xmax)
+TurmiteLean.BoundingBox	43	theorem		TurmiteLean.BoundingBox.below_refl	theorem below_refl (a : OptionalBox) : Below a a := by cases a <;> simp [Below]
+TurmiteLean.BoundingBox	44	theorem		TurmiteLean.BoundingBox.below_trans	theorem below_trans {a b c : OptionalBox} (h : Below a b) (k : Below b c) : Below a c := by
+TurmiteLean.BoundingBox	47	theorem		TurmiteLean.BoundingBox.below_antisymm	theorem below_antisymm {a b : OptionalBox} (h : Below a b) (k : Below b a) : a = b := by
+TurmiteLean.BoundingBox	57	theorem		TurmiteLean.BoundingBox.point_below	theorem point_below (c : Cell) (b : OptionalBox) : Below (point c) b ↔ Contains b c := by
+TurmiteLean.BoundingBox	60	theorem		TurmiteLean.BoundingBox.below_iff_contains	theorem below_iff_contains (a b : OptionalBox) : Below a b ↔ ∀ c, Contains a c → Contains b c := by
+TurmiteLean.BoundingBox	79	theorem		TurmiteLean.BoundingBox.hull_below	theorem hull_below (a b c : OptionalBox) : Below (hull a b) c ↔ Below a c ∧ Below b c := by
+TurmiteLean.BoundingBox	82	theorem		TurmiteLean.BoundingBox.hull_left	theorem hull_left (a b : OptionalBox) : Below a (hull a b) :=
+TurmiteLean.BoundingBox	84	theorem		TurmiteLean.BoundingBox.hull_right	theorem hull_right (a b : OptionalBox) : Below b (hull a b) :=
+TurmiteLean.BoundingBox	87	theorem		TurmiteLean.BoundingBox.hull_comm	theorem hull_comm (a b : OptionalBox) : hull a b = hull b a :=
+TurmiteLean.BoundingBox	90	theorem		TurmiteLean.BoundingBox.hull_assoc	theorem hull_assoc (a b c : OptionalBox) : hull (hull a b) c = hull a (hull b c) := by
+TurmiteLean.BoundingBox	98	theorem		TurmiteLean.BoundingBox.hull_idem	theorem hull_idem (a : OptionalBox) : hull a a = a :=
+TurmiteLean.BoundingBox	100	theorem		TurmiteLean.BoundingBox.hull_empty_left	@[simp] theorem hull_empty_left (a : OptionalBox) : hull empty a = a := rfl
+TurmiteLean.BoundingBox	101	theorem		TurmiteLean.BoundingBox.hull_empty_right	@[simp] theorem hull_empty_right (a : OptionalBox) : hull a empty = a := by cases a <;> rfl
+TurmiteLean.BoundingBox	103	def		TurmiteLean.BoundingBox.unionList	def unionList : List OptionalBox → OptionalBox
+TurmiteLean.BoundingBox	107	theorem		TurmiteLean.BoundingBox.unionList_below	theorem unionList_below (bs : List OptionalBox) (b : OptionalBox) :
+TurmiteLean.BoundingBox	113	theorem		TurmiteLean.BoundingBox.unionList_enumeration	theorem unionList_enumeration (as bs : List OptionalBox) (h : ∀ a, a ∈ as ↔ a ∈ bs) :
+TurmiteLean.BoundingBox	123	def		TurmiteLean.BoundingBox.ofCells	def ofCells (cs : List Cell) : OptionalBox := unionList (cs.map point)
+TurmiteLean.BoundingBox	125	def		TurmiteLean.BoundingBox.Bounds	def Bounds (support : Cell → Prop) (b : OptionalBox) : Prop := ∀ c, support c → Contains b c
+TurmiteLean.BoundingBox	127	def		TurmiteLean.BoundingBox.Exact	def Exact (support : Cell → Prop) (b : OptionalBox) : Prop :=
+TurmiteLean.BoundingBox	130	theorem		TurmiteLean.BoundingBox.exact_unique	theorem exact_unique {support : Cell → Prop} {a b : OptionalBox}
+TurmiteLean.BoundingBox	133	theorem		TurmiteLean.BoundingBox.ofCells_exact	theorem ofCells_exact (cs : List Cell) : Exact (fun c => c ∈ cs) (ofCells cs) := by
+TurmiteLean.BoundingBox	142	def		TurmiteLean.BoundingBox.FiniteSupport	def FiniteSupport (support : Cell → Prop) : Prop := ∃ cs : List Cell, ∀ c, support c ↔ c ∈ cs
+TurmiteLean.BoundingBox	144	def	noncomputable	TurmiteLean.BoundingBox.supportBox	noncomputable def supportBox (support : Cell → Prop) (finite : FiniteSupport support) : OptionalBox :=
+TurmiteLean.BoundingBox	147	theorem		TurmiteLean.BoundingBox.supportBox_exact	theorem supportBox_exact (support : Cell → Prop) (finite : FiniteSupport support) :
+TurmiteLean.BoundingBox	153	theorem		TurmiteLean.BoundingBox.supportBox_eq	theorem supportBox_eq {P Q : Cell → Prop} (p : FiniteSupport P) (q : FiniteSupport Q)
+TurmiteLean.BoundingBox	158	theorem		TurmiteLean.BoundingBox.exact_empty	theorem exact_empty : Exact (fun _ => False) empty := ⟨fun _ h => h.elim,fun _ _ => trivial⟩
+TurmiteLean.BoundingBox	159	theorem		TurmiteLean.BoundingBox.exact_hull	theorem exact_hull {P Q : Cell → Prop} {a b : OptionalBox} (ha : Exact P a) (hb : Exact Q b) :
+TurmiteLean.BoundingBox	169	theorem		TurmiteLean.BoundingBox.exact_family	theorem exact_family {A : Type u} (xs : List A) (P : A → Cell → Prop) (box : A → OptionalBox)
+TurmiteLean.BoundingBox	181	def		TurmiteLean.BoundingBox.extrema	def extrema (b : OptionalBox) : Option (Int × Int × Int × Int) :=
+TurmiteLean.BoundingBoxReconstruction	8	def	noncomputable	TurmiteLean.BoundingBoxReconstruction.curveBox	noncomputable def curveBox (c : F.AffectedComponents (F.switchConfiguration T)) : OptionalBox :=
+TurmiteLean.BoundingBoxReconstruction	11	theorem		TurmiteLean.BoundingBoxReconstruction.curveBox_exact	theorem curveBox_exact (c : F.AffectedComponents (F.switchConfiguration T)) :
+TurmiteLean.BoundingBoxReconstruction	14	def	noncomputable	TurmiteLean.BoundingBoxReconstruction.segmentContribution	noncomputable def segmentContribution (C : (GeometricSkeleton.graph T F termination).Component)
+TurmiteLean.BoundingBoxReconstruction	20	def	noncomputable	TurmiteLean.BoundingBoxReconstruction.exchangedContribution	noncomputable def exchangedContribution (C : (GeometricSkeleton.graph T F termination).Component)
+TurmiteLean.BoundingBoxReconstruction	27	def	noncomputable	TurmiteLean.BoundingBoxReconstruction.reconstructedBox	noncomputable def reconstructedBox (C : (GeometricSkeleton.graph T F termination).Component)
+TurmiteLean.BoundingBoxReconstruction	32	theorem		TurmiteLean.BoundingBoxReconstruction.exact_restrict	theorem exact_restrict {P : Cell → Prop} {b : OptionalBox} (h : Exact P b) (hit : Prop) [Decidable hit] :
+TurmiteLean.BoundingBoxReconstruction	39	theorem		TurmiteLean.BoundingBoxReconstruction.exact_point	theorem exact_point (x : Cell) : Exact (fun c => x = c) (point x) := by
+TurmiteLean.BoundingBoxReconstruction	42	theorem		TurmiteLean.BoundingBoxReconstruction.reconstructedBox_exact	theorem reconstructedBox_exact (C : (GeometricSkeleton.graph T F termination).Component)
+TurmiteLean.BoundingBoxReconstruction	73	theorem		TurmiteLean.BoundingBoxReconstruction.bounding_box_reconstruction_on	theorem bounding_box_reconstruction_on (C : (GeometricSkeleton.graph T F termination).Component)
+TurmiteLean.BoundingBoxReconstruction	80	def	noncomputable	TurmiteLean.BoundingBoxReconstruction.ports	noncomputable def ports : List F.Port := Classical.choose F.finite_ports
+TurmiteLean.BoundingBoxReconstruction	82	theorem		TurmiteLean.BoundingBoxReconstruction.ports_cover	theorem ports_cover (p : F.Port) : p ∈ ports F := Classical.choose_spec F.finite_ports p
+TurmiteLean.BoundingBoxReconstruction	84	def	noncomputable	TurmiteLean.BoundingBoxReconstruction.segmentEdges	noncomputable def segmentEdges : List (matching T F termination).Edge :=
+TurmiteLean.BoundingBoxReconstruction	87	def	noncomputable	TurmiteLean.BoundingBoxReconstruction.repairingEdges	noncomputable def repairingEdges : List (GeometricSkeleton.repairingMatching T F).Edge :=
+TurmiteLean.BoundingBoxReconstruction	90	theorem		TurmiteLean.BoundingBoxReconstruction.segmentEdges_cover	theorem segmentEdges_cover (e : (matching T F termination).Edge) : e ∈ segmentEdges T F termination :=
+TurmiteLean.BoundingBoxReconstruction	93	theorem		TurmiteLean.BoundingBoxReconstruction.repairingEdges_cover	theorem repairingEdges_cover (e : (GeometricSkeleton.repairingMatching T F).Edge) : e ∈ repairingEdges T F :=
+TurmiteLean.BoundingBoxReconstruction	96	def	noncomputable	TurmiteLean.BoundingBoxReconstruction.segmentEdgeContribution	noncomputable def segmentEdgeContribution (C : (GeometricSkeleton.graph T F termination).Component)
+TurmiteLean.BoundingBoxReconstruction	102	def	noncomputable	TurmiteLean.BoundingBoxReconstruction.repairingEdgeContribution	noncomputable def repairingEdgeContribution (C : (GeometricSkeleton.graph T F termination).Component)
+TurmiteLean.BoundingBoxReconstruction	109	def	noncomputable	TurmiteLean.BoundingBoxReconstruction.skeletonBox	noncomputable def skeletonBox (C : (GeometricSkeleton.graph T F termination).Component) : OptionalBox :=
+TurmiteLean.BoundingBoxReconstruction	113	theorem		TurmiteLean.BoundingBoxReconstruction.skeletonBox_exact	theorem skeletonBox_exact (C : (GeometricSkeleton.graph T F termination).Component) :
+TurmiteLean.BoundingBoxReconstruction	146	theorem		TurmiteLean.BoundingBoxReconstruction.bounding_box_reconstruction	theorem bounding_box_reconstruction (C : (GeometricSkeleton.graph T F termination).Component) :
+TurmiteLean.BoundingBoxReconstruction	151	theorem		TurmiteLean.BoundingBoxReconstruction.edge_port_boxes	theorem edge_port_boxes (C : (GeometricSkeleton.graph T F termination).Component)
+TurmiteLean.BoundingBoxReconstruction	157	theorem		TurmiteLean.BoundingBoxReconstruction.component_extrema_reconstruction	theorem component_extrema_reconstruction (C : (GeometricSkeleton.graph T F termination).Component) :
+TurmiteLean.BoundingBoxReconstruction	162	theorem		TurmiteLean.BoundingBoxReconstruction.extrema_reconstruction	theorem extrema_reconstruction (C : (GeometricSkeleton.graph T F termination).Component)
+TurmiteLean.BoundingBoxReconstruction	168	theorem		TurmiteLean.BoundingBoxReconstruction.enumeration_independent	theorem enumeration_independent (C : (GeometricSkeleton.graph T F termination).Component)
+TurmiteLean.BoundingBoxReconstruction	175	theorem		TurmiteLean.BoundingBoxReconstruction.switch_enumeration_independent	theorem switch_enumeration_independent (H : ExchangedCells) (same : ∀ c, F.Contains c ↔ H.Contains c) :
+TurmiteLean.BoundingBoxReconstruction	185	theorem		TurmiteLean.BoundingBoxReconstruction.termination_enumeration	theorem termination_enumeration (H : ExchangedCells) (same : ∀ c, F.Contains c ↔ H.Contains c) :
+TurmiteLean.BoundingBoxReconstruction	199	theorem		TurmiteLean.BoundingBoxReconstruction.exchanged_enumeration_boxes	theorem exchanged_enumeration_boxes (H : ExchangedCells) (same : ∀ c, F.Contains c ↔ H.Contains c)
+TurmiteLean.BoundingBoxReconstruction	208	theorem		TurmiteLean.BoundingBoxReconstruction.curveBox_exchange_enumeration	theorem curveBox_exchange_enumeration (H : ExchangedCells)
+TurmiteLean.ComponentCardinality	6	def	noncomputable	TurmiteLean.ComponentCardinality.count	noncomputable def count (A : Type u) (finite : FinitePorts A) : Nat :=
+TurmiteLean.ComponentCardinality	8	theorem		TurmiteLean.ComponentCardinality.count_spec	theorem count_spec (A : Type u) (finite : FinitePorts A) : HasCardinality A (count A finite) :=
+TurmiteLean.ComponentCardinality	10	theorem		TurmiteLean.ComponentCardinality.count_eq	theorem count_eq {A : Type u} (finite : FinitePorts A) {n : Nat} (h : HasCardinality A n) : count A finite = n :=
+TurmiteLean.ComponentCardinality	13	theorem		TurmiteLean.ComponentCardinality.finite_image	theorem finite_image {A : Type u} {B : Type v} (finite : FinitePorts A) (f : A → B)
+TurmiteLean.ComponentCardinality	20	theorem		TurmiteLean.ComponentCardinality.finite_injection	theorem finite_injection {A : Type u} {B : Type v} (finite : FinitePorts B) (f : A → B)
+TurmiteLean.ComponentCardinality	33	theorem		TurmiteLean.ComponentCardinality.finite_subtype	theorem finite_subtype {A : Type u} (finite : FinitePorts A) (P : A → Prop) : FinitePorts {a // P a} :=
+TurmiteLean.ComponentCardinality	36	def	noncomputable	TurmiteLean.ComponentCardinality.restrict	noncomputable def restrict {A : Type u} {B : Type v} (e : Bijection A B) (P : A → Prop) (Q : B → Prop)
+TurmiteLean.ComponentCardinality	43	def		TurmiteLean.ComponentCardinality.sumBijection	def sumBijection {A : Type u} {B : Type v} {C : Type u'} {D : Type v'}
+TurmiteLean.ComponentCardinality	50	def		TurmiteLean.ComponentCardinality.finSum	def finSum (m n : Nat) : Bijection (Fin m ⊕ Fin n) (Fin (m+n)) where
+TurmiteLean.ComponentCardinality	68	theorem		TurmiteLean.ComponentCardinality.sum_cardinality	theorem sum_cardinality {A : Type u} {B : Type v} {m n : Nat}
+TurmiteLean.ComponentCardinality	73	theorem		TurmiteLean.ComponentCardinality.count_bijection	theorem count_bijection {A : Type u} {B : Type v} (a : FinitePorts A) (b : FinitePorts B)
+TurmiteLean.ComponentCardinality	78	theorem		TurmiteLean.ComponentCardinality.finite_components	theorem finite_components {P : Type u} (G : AlternatingGraph P) (finite : FinitePorts P) : FinitePorts G.Component :=
+TurmiteLean.ComponentCardinality	81	def	noncomputable	TurmiteLean.ComponentCardinality.affectedCount	noncomputable def affectedCount (U : Configuration) (F : ExchangedCells) : Nat :=
+TurmiteLean.ComponentCardinality	84	theorem		TurmiteLean.ComponentCardinality.affectedCount_spec	theorem affectedCount_spec (U : Configuration) (F : ExchangedCells) :
+TurmiteLean.ComponentCardinality	87	theorem		TurmiteLean.ComponentCardinality.affectedCount_eq	theorem affectedCount_eq (U : Configuration) (F : ExchangedCells) {n : Nat}
+TurmiteLean.ComponentCardinality	91	def		TurmiteLean.ComponentCardinality.quotientBijection	def quotientBijection {A : Type u} {B : Type v} (e : Bijection A B) (s : Setoid A) (t : Setoid B)
+TurmiteLean.ExchangedArcGeometry	6	abbrev		TurmiteLean.Configuration.Arc	abbrev Arc (T : Configuration) := T.internalMatching.Edge
+TurmiteLean.ExchangedArcGeometry	8	def		TurmiteLean.Configuration.arc	def arc (T : Configuration) (r : LatticeHalfEdge) : T.Arc := T.internalMatching.edge r
+TurmiteLean.ExchangedArcGeometry	10	def		TurmiteLean.Configuration.arcCell	def arcCell (T : Configuration) : T.Arc → Cell := Quotient.lift HalfEdge.cell (by
+TurmiteLean.ExchangedArcGeometry	15	def		TurmiteLean.Configuration.arcCurve	def arcCurve (T : Configuration) : T.Arc → T.CurveComponent := Quotient.lift T.curveComponent (by
+TurmiteLean.ExchangedArcGeometry	22	theorem		TurmiteLean.Configuration.arcCell_arc	@[simp] theorem arcCell_arc (T : Configuration) (r : LatticeHalfEdge) : T.arcCell (T.arc r) = r.cell := rfl
+TurmiteLean.ExchangedArcGeometry	23	theorem		TurmiteLean.Configuration.arcCurve_arc	@[simp] theorem arcCurve_arc (T : Configuration) (r : LatticeHalfEdge) :
+TurmiteLean.ExchangedArcGeometry	26	theorem		TurmiteLean.Configuration.arc_eq_iff	theorem arc_eq_iff (T : Configuration) (r s : LatticeHalfEdge) :
+TurmiteLean.ExchangedArcGeometry	29	def		TurmiteLean.Configuration.CurveArcs	def CurveArcs (T : Configuration) (c : T.CurveComponent) (a : T.Arc) : Prop := T.arcCurve a = c
+TurmiteLean.ExchangedArcGeometry	31	def		TurmiteLean.Configuration.CurveSupport	def CurveSupport (T : Configuration) (c : T.CurveComponent) (x : Cell) : Prop :=
+TurmiteLean.ExchangedArcGeometry	34	theorem		TurmiteLean.Configuration.curveSupport_halfedge	theorem curveSupport_halfedge (T : Configuration) (c : T.CurveComponent) (x : Cell) :
+TurmiteLean.ExchangedArcGeometry	48	def		TurmiteLean.ExchangedArcGeometry.exchangedArc	def exchangedArc : (repairingMatching T F).Edge → (F.switchConfiguration T).Arc :=
+TurmiteLean.ExchangedArcGeometry	55	def	noncomputable	TurmiteLean.ExchangedArcGeometry.exchangedClass	noncomputable def exchangedClass (termination : SegmentExtraction.Terminates T F) :
+TurmiteLean.ExchangedArcGeometry	64	theorem		TurmiteLean.ExchangedArcGeometry.exchangedArc_edge	@[simp] theorem exchangedArc_edge (p : F.Port) :
+TurmiteLean.ExchangedArcGeometry	66	theorem		TurmiteLean.ExchangedArcGeometry.exchangedClass_edge	@[simp] theorem exchangedClass_edge (termination : SegmentExtraction.Terminates T F) (p : F.Port) :
+TurmiteLean.ExchangedArcGeometry	69	theorem		TurmiteLean.ExchangedArcGeometry.exchangedArc_cell	theorem exchangedArc_cell (p : F.Port) :
+TurmiteLean.ExchangedArcGeometry	72	theorem		TurmiteLean.ExchangedArcGeometry.exchangedArc_injective	theorem exchangedArc_injective {a b : (repairingMatching T F).Edge}
+TurmiteLean.ExchangedArcGeometry	84	theorem		TurmiteLean.ExchangedArcGeometry.exchangedArc_image	theorem exchangedArc_image (a : (F.switchConfiguration T).Arc) :
+TurmiteLean.ExchangedArcGeometry	98	theorem		TurmiteLean.ExchangedArcGeometry.exchangedArc_reconstruction	theorem exchangedArc_reconstruction (termination : SegmentExtraction.Terminates T F)
+TurmiteLean.ExchangedArcGeometry	106	theorem		TurmiteLean.ExchangedArcGeometry.exchanged_arc_unique_component	theorem exchanged_arc_unique_component (termination : SegmentExtraction.Terminates T F)
+TurmiteLean.ExchangedCells	5	structure		TurmiteLean.ExchangedCells	structure ExchangedCells where
+TurmiteLean.ExchangedCells	9	def		TurmiteLean.ExchangedCells.Contains	def Contains (F : ExchangedCells) (c : Cell) : Prop := c ∈ F.cells
+TurmiteLean.ExchangedCells	10	instance		TurmiteLean.ExchangedCells	instance (F : ExchangedCells) (c : Cell) : Decidable (F.Contains c) := inferInstanceAs (Decidable (c ∈ F.cells))
+TurmiteLean.ExchangedCells	11	def		TurmiteLean.ExchangedCells.size	def size (F : ExchangedCells) : Nat := F.cells.length
+TurmiteLean.ExchangedCells	12	def		TurmiteLean.ExchangedCells.CellIn	def CellIn (F : ExchangedCells) := {c : Cell // F.Contains c}
+TurmiteLean.ExchangedCells	13	def		TurmiteLean.ExchangedCells.Port	def Port (F : ExchangedCells) := HalfEdge F.CellIn
+TurmiteLean.ExchangedCells	14	def		TurmiteLean.ExchangedCells.global	def global (F : ExchangedCells) (p : F.Port) : LatticeHalfEdge := ⟨p.cell.val, p.side⟩
+TurmiteLean.ExchangedCells	15	theorem		TurmiteLean.ExchangedCells.global_injective	theorem global_injective (F : ExchangedCells) {p q : F.Port} (h : F.global p = F.global q) : p = q := by
+TurmiteLean.ExchangedCells	21	def	noncomputable	TurmiteLean.ExchangedCells.cellEnumeration	noncomputable def cellEnumeration (F : ExchangedCells) : Bijection (Fin F.size) F.CellIn := by
+TurmiteLean.ExchangedCells	30	def		TurmiteLean.ExchangedCells.portProduct	def portProduct (F : ExchangedCells) : Bijection F.Port (F.CellIn × Side) :=
+TurmiteLean.ExchangedCells	32	theorem		TurmiteLean.ExchangedCells.cell_cardinality	theorem cell_cardinality (F : ExchangedCells) : HasCardinality F.CellIn F.size := ⟨F.cellEnumeration.symm⟩
+TurmiteLean.ExchangedCells	33	theorem		TurmiteLean.ExchangedCells.port_cardinality	theorem port_cardinality (F : ExchangedCells) : HasCardinality F.Port (4*F.size) := by
+TurmiteLean.ExchangedCells	37	theorem		TurmiteLean.ExchangedCells.finite_ports	theorem finite_ports (F : ExchangedCells) : FinitePorts F.Port := finite_of_cardinality F.port_cardinality
+TurmiteLean.ExchangedCells	39	def		TurmiteLean.ExchangedCells.switchConfiguration	def switchConfiguration (F : ExchangedCells) (T : Configuration) : Configuration :=
+TurmiteLean.ExchangedCells	41	theorem		TurmiteLean.ExchangedCells.unchanged_off_set	theorem unchanged_off_set (F : ExchangedCells) (T : Configuration) (c : Cell) (h : ¬ F.Contains c) :
+TurmiteLean.ExchangedCells	43	theorem		TurmiteLean.ExchangedCells.switched_on_set	theorem switched_on_set (F : ExchangedCells) (T : Configuration) (c : Cell) (h : F.Contains c) :
+TurmiteLean.ExchangedCells	45	theorem		TurmiteLean.ExchangedCells.switchConfiguration_involutive	theorem switchConfiguration_involutive (F : ExchangedCells) (T : Configuration) :
+TurmiteLean.ExchangedCells	50	def		TurmiteLean.ExchangedCells.Affected	def Affected (F : ExchangedCells) (T : Configuration) (c : T.CurveComponent) : Prop :=
+TurmiteLean.ExchangedCells	52	def		TurmiteLean.ExchangedCells.AffectedComponents	def AffectedComponents (F : ExchangedCells) (T : Configuration) := {c : T.CurveComponent // F.Affected T c}
+TurmiteLean.ExchangedCells	53	def		TurmiteLean.ExchangedCells.Unaffected	def Unaffected (F : ExchangedCells) (T : Configuration) (c : T.CurveComponent) : Prop := ¬ F.Affected T c
+TurmiteLean.ExchangedCells	54	theorem		TurmiteLean.ExchangedCells.affected_iff_meets	theorem affected_iff_meets (F : ExchangedCells) (T : Configuration) (c : T.CurveComponent) :
+TurmiteLean.FiniteCardinality	5	def		TurmiteLean.Bijection.symm	def symm (e : Bijection A B) : Bijection B A :=
+TurmiteLean.FiniteCardinality	7	def		TurmiteLean.Bijection.trans	def trans (e : Bijection A B) (f : Bijection B C) : Bijection A C :=
+TurmiteLean.FiniteCardinality	11	def		TurmiteLean.Bijection.prod	def prod (e : Bijection A B) (f : Bijection C D) : Bijection (A × C) (B × D) :=
+TurmiteLean.FiniteCardinality	18	def		TurmiteLean.HasCardinality	def HasCardinality (A : Type u) (n : Nat) : Prop := Nonempty (Bijection A (Fin n))
+TurmiteLean.FiniteCardinality	20	def		TurmiteLean.boolBijection	def boolBijection : Bijection Bool (Fin 2) where
+TurmiteLean.FiniteCardinality	26	def		TurmiteLean.finProduct	def finProduct (m n : Nat) : Bijection (Fin m × Fin n) (Fin (m*n)) where
+TurmiteLean.FiniteCardinality	50	theorem		TurmiteLean.cardinality_unique	theorem cardinality_unique {A : Type u} {m n : Nat}
+TurmiteLean.FiniteCardinality	70	def		TurmiteLean.distinctList	def distinctList [DecidableEq A] : List A → List A
+TurmiteLean.FiniteCardinality	74	theorem		TurmiteLean.mem_distinctList	theorem mem_distinctList [DecidableEq A] (a : A) (xs : List A) :
+TurmiteLean.FiniteCardinality	86	theorem		TurmiteLean.nodup_distinctList	theorem nodup_distinctList [DecidableEq A] (xs : List A) : (distinctList xs).Nodup := by
+TurmiteLean.FiniteCardinality	91	def	noncomputable	TurmiteLean.listEnumeration	noncomputable def listEnumeration {A : Type u} (xs : List A) (nd : xs.Nodup)
+TurmiteLean.FiniteCardinality	103	theorem		TurmiteLean.finite_cardinality_exists	theorem finite_cardinality_exists {A : Type u} (finite : FinitePorts A) :
+TurmiteLean.FiniteCardinality	110	theorem		TurmiteLean.finite_of_cardinality	theorem finite_of_cardinality {A : Type u} {n : Nat} (h : HasCardinality A n) : FinitePorts A := by
+TurmiteLean.FiniteCardinality	119	theorem		TurmiteLean.PerfectMatching.edge_has_representative	theorem edge_has_representative (e : M.Edge) : ∃ p, M.edge p = e := by
+TurmiteLean.FiniteCardinality	122	def	noncomputable	TurmiteLean.PerfectMatching.edgeRepresentative	noncomputable def edgeRepresentative (e : M.Edge) : P := Classical.choose (M.edge_has_representative e)
+TurmiteLean.FiniteCardinality	123	theorem		TurmiteLean.PerfectMatching.edgeRepresentative_spec	theorem edgeRepresentative_spec (e : M.Edge) : M.edge (M.edgeRepresentative e) = e :=
+TurmiteLean.FiniteCardinality	127	def	noncomputable	TurmiteLean.PerfectMatching.edgeEndpointBijection	noncomputable def edgeEndpointBijection : Bijection (M.Edge × Bool) P := by
+TurmiteLean.FiniteCardinality	153	theorem		TurmiteLean.PerfectMatching.finite_edges	theorem finite_edges (finite : FinitePorts P) : FinitePorts M.Edge := by
+TurmiteLean.FiniteCardinality	161	theorem		TurmiteLean.PerfectMatching.edge_cardinality	theorem edge_cardinality {n : Nat} (h : HasCardinality P (2*n)) : HasCardinality M.Edge n := by
+TurmiteLean.FiniteCycles	6	theorem		TurmiteLean.finite_sequence_repeats	theorem finite_sequence_repeats {P : Type u} (finite : FinitePorts P) (f : Nat → P) :
+TurmiteLean.FiniteCycles	27	theorem		TurmiteLean.exists_least_nat	theorem exists_least_nat (pred : Nat → Prop) (hex : ∃ n, pred n) :
+TurmiteLean.FiniteCycles	45	theorem		TurmiteLean.AlternatingGraph.exists_positive_period	theorem exists_positive_period (finite : FinitePorts P) (p : P) :
+TurmiteLean.FiniteCycles	53	theorem		TurmiteLean.AlternatingGraph.exists_minimal_period	theorem exists_minimal_period (finite : FinitePorts P) (p : P) :
+TurmiteLean.FiniteCycles	58	theorem		TurmiteLean.AlternatingGraph.power_mul_period	theorem power_mul_period {p : P} {l : Nat} (hp : G.power l p = p) (n : Nat) :
+TurmiteLean.FiniteCycles	64	theorem		TurmiteLean.AlternatingGraph.power_mod_period	theorem power_mod_period {p : P} {l : Nat} (hp : G.power l p = p) (n : Nat) :
+TurmiteLean.FiniteCycles	72	theorem		TurmiteLean.AlternatingGraph.orbit_iff_period_representatives	theorem orbit_iff_period_representatives {p : P} {l : Nat}
+TurmiteLean.FiniteCycles	97	theorem		TurmiteLean.AlternatingGraph.orbit_iff_forward	theorem orbit_iff_forward (finite : FinitePorts P) (p q : P) :
+TurmiteLean.FiniteCycles	107	theorem		TurmiteLean.AlternatingGraph.period_representatives_injective	theorem period_representatives_injective {p : P} {l : Nat}
+TurmiteLean.FiniteCycles	128	structure		TurmiteLean.AlternatingGraph.AlternatingCycle	structure AlternatingCycle (p : P) where
+TurmiteLean.FiniteCycles	142	theorem		TurmiteLean.AlternatingGraph.component_alternating_cycle	theorem component_alternating_cycle (finite : FinitePorts P) (p : P) :
+TurmiteLean.FiniteCycles	179	def		TurmiteLean.AlternatingGraph.AlternatingCycle.coordinate	def coordinate (c : Fin cycle.length × Bool) : P :=
+TurmiteLean.FiniteCycles	182	theorem		TurmiteLean.AlternatingGraph.AlternatingCycle.coordinate_injective	theorem coordinate_injective {a b : Fin cycle.length × Bool}
+TurmiteLean.FiniteCycles	192	theorem		TurmiteLean.AlternatingGraph.AlternatingCycle.coordinate_connected	theorem coordinate_connected (c : Fin cycle.length × Bool) :
+TurmiteLean.FiniteCycles	200	theorem		TurmiteLean.AlternatingGraph.AlternatingCycle.coordinate_surjective	theorem coordinate_surjective (q : {q : P // G.Connected p q}) :
+TurmiteLean.FiniteCycles	207	def	noncomputable	TurmiteLean.AlternatingGraph.AlternatingCycle.componentBijection	noncomputable def componentBijection :
+TurmiteLean.GeometricSkeleton	8	def	noncomputable	TurmiteLean.SegmentExtraction.geometricSegment	noncomputable def geometricSegment (p : F.Port) : GeometricSegment T F :=
+TurmiteLean.GeometricSkeleton	11	theorem		TurmiteLean.SegmentExtraction.geometricSegment_eq_iff	theorem geometricSegment_eq_iff (p q : F.Port) :
+TurmiteLean.GeometricSkeleton	28	theorem		TurmiteLean.SegmentExtraction.unique_geometric_segment	theorem unique_geometric_segment (p : F.Port) :
+TurmiteLean.GeometricSkeleton	35	theorem		TurmiteLean.SegmentExtraction.geometric_segment_two_ports	theorem geometric_segment_two_ports (termination : Terminates T F) (c : GeometricSegment T F) :
+TurmiteLean.GeometricSkeleton	57	def	noncomputable	TurmiteLean.SegmentExtraction.segmentEdgeBijection	noncomputable def segmentEdgeBijection :
+TurmiteLean.GeometricSkeleton	74	theorem		TurmiteLean.SegmentExtraction.segment_edge_cardinality	theorem segment_edge_cardinality : HasCardinality (matching T F termination).Edge (2*F.size) :=
+TurmiteLean.GeometricSkeleton	79	theorem		TurmiteLean.SegmentExtraction.geometric_segment_cardinality	theorem geometric_segment_cardinality (termination : Terminates T F) :
+TurmiteLean.GeometricSkeleton	90	def		TurmiteLean.GeometricSkeleton.repairingMate	def repairingMate (p : F.Port) : F.Port := ⟨p.cell, (T p.cell.val).switch.mate p.side⟩
+TurmiteLean.GeometricSkeleton	91	theorem		TurmiteLean.GeometricSkeleton.repairing_involutive	theorem repairing_involutive (p : F.Port) : repairingMate T F (repairingMate T F p) = p := by
+TurmiteLean.GeometricSkeleton	95	theorem		TurmiteLean.GeometricSkeleton.repairing_ne	theorem repairing_ne (p : F.Port) : repairingMate T F p ≠ p := by
+TurmiteLean.GeometricSkeleton	98	def		TurmiteLean.GeometricSkeleton.repairingMatching	def repairingMatching : PerfectMatching F.Port := ⟨repairingMate T F, repairing_involutive T F, repairing_ne T F⟩
+TurmiteLean.GeometricSkeleton	99	theorem		TurmiteLean.GeometricSkeleton.repairing_is_new_arc	theorem repairing_is_new_arc (p : F.Port) :
+TurmiteLean.GeometricSkeleton	103	theorem		TurmiteLean.GeometricSkeleton.repairing_edge_cardinality	theorem repairing_edge_cardinality : HasCardinality (repairingMatching T F).Edge (2*F.size) :=
+TurmiteLean.GeometricSkeleton	109	def	noncomputable	TurmiteLean.GeometricSkeleton.graph	noncomputable def graph (termination : SegmentExtraction.Terminates T F) : AlternatingGraph F.Port :=
+TurmiteLean.GeometricSkeleton	112	theorem		TurmiteLean.GeometricSkeleton.skeleton_finite_cycles	theorem skeleton_finite_cycles (termination : SegmentExtraction.Terminates T F) (p : F.Port) :
+TurmiteLean.GeometricSkeleton	116	def	noncomputable	TurmiteLean.GeometricSkeleton.skeleton_orbit_pair_bijection	noncomputable def skeleton_orbit_pair_bijection (termination : SegmentExtraction.Terminates T F) :
+TurmiteLean.GeometricSupport	10	def		TurmiteLean.GeometricSupport.SegmentIn	def SegmentIn (C : (GeometricSkeleton.graph T F termination).Component) (s : GeometricSegment T F) : Prop :=
+TurmiteLean.GeometricSupport	14	def		TurmiteLean.GeometricSupport.SegmentArcs	def SegmentArcs (s : GeometricSegment T F) (a : (F.switchConfiguration T).Arc) : Prop :=
+TurmiteLean.GeometricSupport	18	def		TurmiteLean.GeometricSupport.RepairArcs	def RepairArcs (C : (GeometricSkeleton.graph T F termination).Component)
+TurmiteLean.GeometricSupport	24	theorem		TurmiteLean.GeometricSupport.segmentIn_edge	theorem segmentIn_edge (C : (GeometricSkeleton.graph T F termination).Component)
+TurmiteLean.GeometricSupport	36	theorem		TurmiteLean.GeometricSupport.residual_new_class	theorem residual_new_class {q : F.Port} {r : LatticeHalfEdge}
+TurmiteLean.GeometricSupport	43	theorem		TurmiteLean.GeometricSupport.arc_decomposition	theorem arc_decomposition (C : (GeometricSkeleton.graph T F termination).Component)
+TurmiteLean.GeometricSupport	78	def		TurmiteLean.GeometricSupport.ExchangedSupport	def ExchangedSupport (C : (GeometricSkeleton.graph T F termination).Component) (c : Cell) : Prop :=
+TurmiteLean.GeometricSupport	83	theorem		TurmiteLean.GeometricSupport.support_decomposition	theorem support_decomposition (C : (GeometricSkeleton.graph T F termination).Component) (c : Cell) :
+TurmiteLean.GeometricSupport	97	theorem		TurmiteLean.GeometricSupport.exchangedSupport_ports	theorem exchangedSupport_ports (C : (GeometricSkeleton.graph T F termination).Component) (c : Cell) :
+TurmiteLean.GeometricSupport	107	def		TurmiteLean.GeometricSupport.PortSupport	def PortSupport (C : (GeometricSkeleton.graph T F termination).Component) (p : F.Port) (c : Cell) : Prop :=
+TurmiteLean.GeometricSupport	111	theorem		TurmiteLean.GeometricSupport.support_ports	theorem support_ports (C : (GeometricSkeleton.graph T F termination).Component) (c : Cell) :
+TurmiteLean.GeometricSupport	124	theorem		TurmiteLean.GeometricSupport.affected_support_finite	theorem affected_support_finite (C : (GeometricSkeleton.graph T F termination).Component) :
+TurmiteLean.GeometricSupport	150	theorem		TurmiteLean.GeometricSupport.every_affected_support_finite	theorem every_affected_support_finite (termination : Terminates T F) (c : F.AffectedComponents (F.switchConfiguration T)) :
+TurmiteLean.Lattice	4	abbrev		TurmiteLean.Cell	abbrev Cell := Int × Int
+TurmiteLean.Lattice	5	abbrev		TurmiteLean.LatticeHalfEdge	abbrev LatticeHalfEdge := HalfEdge Cell
+TurmiteLean.Lattice	8	def		TurmiteLean.Side.opposite	def opposite : Side → Side
+TurmiteLean.Lattice	10	theorem		TurmiteLean.Side.opposite_involutive	@[simp] theorem opposite_involutive (s : Side) : s.opposite.opposite = s := by cases s <;> rfl
+TurmiteLean.Lattice	11	theorem		TurmiteLean.Side.opposite_ne	theorem opposite_ne (s : Side) : s.opposite ≠ s := by cases s <;> decide
+TurmiteLean.Lattice	12	def		TurmiteLean.Side.enumeration	def enumeration : Bijection Side (Fin 4) where
+TurmiteLean.Lattice	19	def		TurmiteLean.neighbour	def neighbour (c : Cell) : Side → Cell
+TurmiteLean.Lattice	22	def		TurmiteLean.cross	def cross (p : LatticeHalfEdge) : LatticeHalfEdge := ⟨neighbour p.cell p.side, p.side.opposite⟩
+TurmiteLean.Lattice	23	theorem		TurmiteLean.cross_involutive	@[simp] theorem cross_involutive (p : LatticeHalfEdge) : cross (cross p) = p := by
+TurmiteLean.Lattice	26	theorem		TurmiteLean.cross_ne	theorem cross_ne (p : LatticeHalfEdge) : cross p ≠ p := by
+TurmiteLean.Lattice	29	def		TurmiteLean.externalMatching	def externalMatching : PerfectMatching LatticeHalfEdge := ⟨cross, cross_involutive, cross_ne⟩
+TurmiteLean.Lattice	30	def		TurmiteLean.Adjacent	def Adjacent (c d : Cell) : Prop := ∃ s, neighbour c s = d
+TurmiteLean.Lattice	31	theorem		TurmiteLean.adjacency_symmetric	theorem adjacency_symmetric {c d : Cell} (h : Adjacent c d) : Adjacent d c := by
+TurmiteLean.Lattice	37	def		TurmiteLean.midpoint	def midpoint (p : LatticeHalfEdge) : Cell := match p.side with
+TurmiteLean.Lattice	42	theorem		TurmiteLean.cross_midpoint	theorem cross_midpoint (p : LatticeHalfEdge) : midpoint (cross p) = midpoint p := by
+TurmiteLean.Lattice	45	theorem		TurmiteLean.shared_midpoint_distinct_labels	theorem shared_midpoint_distinct_labels (p : LatticeHalfEdge) :
+TurmiteLean.Matching	6	def		TurmiteLean.FinitePorts	def FinitePorts (P : Type u) : Prop := ∃ ports : List P, ∀ p, p ∈ ports
+TurmiteLean.Matching	8	inductive		TurmiteLean.Side	inductive Side where
+TurmiteLean.Matching	14	structure		TurmiteLean.HalfEdge	structure HalfEdge (Cell : Type u) where
+TurmiteLean.Matching	19	theorem		TurmiteLean.finite_halfEdges	theorem finite_halfEdges {Cell : Type u} (finite : FinitePorts Cell) :
+TurmiteLean.Matching	33	structure		TurmiteLean.Bijection	structure Bijection (A : Sort u) (B : Sort v) where
+TurmiteLean.Matching	40	structure		TurmiteLean.PerfectMatching	structure PerfectMatching (P : Type u) where
+TurmiteLean.Matching	48	theorem		TurmiteLean.PerfectMatching.injective	theorem injective {p q : P} (h : M.mate p = M.mate q) : p = q := by
+TurmiteLean.Matching	52	theorem		TurmiteLean.PerfectMatching.surjective	theorem surjective (p : P) : ∃ q, M.mate q = p := ⟨M.mate p, M.involutive p⟩
+TurmiteLean.Matching	54	theorem		TurmiteLean.PerfectMatching.matching_symmetry	theorem matching_symmetry (p q : P) : M.mate p = q ↔ M.mate q = p := by
+TurmiteLean.Matching	57	def		TurmiteLean.PerfectMatching.bijection	def bijection : Bijection P P :=
+TurmiteLean.Matching	61	def		TurmiteLean.PerfectMatching.edgeSetoid	def edgeSetoid : Setoid P where
+TurmiteLean.Matching	74	def		TurmiteLean.PerfectMatching.Edge	def Edge := Quotient M.edgeSetoid
+TurmiteLean.Matching	75	def		TurmiteLean.PerfectMatching.edge	def edge (p : P) : M.Edge := Quotient.mk _ p
+TurmiteLean.Matching	77	theorem		TurmiteLean.PerfectMatching.edge_eq_iff	theorem edge_eq_iff (p q : P) : M.edge p = M.edge q ↔ p = q ∨ M.mate p = q :=
+TurmiteLean.Matching	80	theorem		TurmiteLean.PerfectMatching.edge_mate	theorem edge_mate (p : P) : M.edge (M.mate p) = M.edge p :=
+TurmiteLean.OrbitCorrespondence	7	def		TurmiteLean.AlternatingGraph.Q	def Q (p : P) : P := G.segment.mate (G.repairing.mate p)
+TurmiteLean.OrbitCorrespondence	8	def		TurmiteLean.AlternatingGraph.Qinv	def Qinv (p : P) : P := G.repairing.mate (G.segment.mate p)
+TurmiteLean.OrbitCorrespondence	10	theorem		TurmiteLean.AlternatingGraph.qinv_q	@[simp] theorem qinv_q (p : P) : G.Qinv (G.Q p) = p := by
+TurmiteLean.OrbitCorrespondence	12	theorem		TurmiteLean.AlternatingGraph.q_qinv	@[simp] theorem q_qinv (p : P) : G.Q (G.Qinv p) = p := by
+TurmiteLean.OrbitCorrespondence	15	def		TurmiteLean.AlternatingGraph.productPermutation	def productPermutation : Bijection P P := ⟨G.Q, G.Qinv, G.qinv_q, G.q_qinv⟩
+TurmiteLean.OrbitCorrespondence	17	theorem		TurmiteLean.AlternatingGraph.q_injective	theorem q_injective {p q : P} (h : G.Q p = G.Q q) : p = q := by
+TurmiteLean.OrbitCorrespondence	21	def		TurmiteLean.AlternatingGraph.power	def power : Nat → P → P
+TurmiteLean.OrbitCorrespondence	25	theorem		TurmiteLean.AlternatingGraph.power_zero	@[simp] theorem power_zero (p : P) : G.power 0 p = p := rfl
+TurmiteLean.OrbitCorrespondence	26	theorem		TurmiteLean.AlternatingGraph.power_succ	@[simp] theorem power_succ (n : Nat) (p : P) : G.power (n+1) p = G.Q (G.power n p) := rfl
+TurmiteLean.OrbitCorrespondence	28	theorem		TurmiteLean.AlternatingGraph.power_succ_right	theorem power_succ_right (n : Nat) (p : P) : G.power (n+1) p = G.power n (G.Q p) := by
+TurmiteLean.OrbitCorrespondence	33	theorem		TurmiteLean.AlternatingGraph.power_add	theorem power_add (m n : Nat) (p : P) :
+TurmiteLean.OrbitCorrespondence	39	theorem		TurmiteLean.AlternatingGraph.power_injective	theorem power_injective (n : Nat) {p q : P} (h : G.power n p = G.power n q) : p = q := by
+TurmiteLean.OrbitCorrespondence	45	def		TurmiteLean.AlternatingGraph.Orbit	def Orbit (p q : P) : Prop := ∃ m n, G.power m p = G.power n q
+TurmiteLean.OrbitCorrespondence	47	theorem		TurmiteLean.AlternatingGraph.orbit_refl	theorem orbit_refl (p : P) : G.Orbit p p := ⟨0, 0, rfl⟩
+TurmiteLean.OrbitCorrespondence	48	theorem		TurmiteLean.AlternatingGraph.orbit_symm	theorem orbit_symm {p q : P} : G.Orbit p q → G.Orbit q p := by
+TurmiteLean.OrbitCorrespondence	51	theorem		TurmiteLean.AlternatingGraph.orbit_trans	theorem orbit_trans {p q r : P} : G.Orbit p q → G.Orbit q r → G.Orbit p r := by
+TurmiteLean.OrbitCorrespondence	61	theorem		TurmiteLean.AlternatingGraph.orbit_power	theorem orbit_power (p : P) (n : Nat) : G.Orbit p (G.power n p) := ⟨n, 0, rfl⟩
+TurmiteLean.OrbitCorrespondence	62	theorem		TurmiteLean.AlternatingGraph.orbit_q	theorem orbit_q (p : P) : G.Orbit p (G.Q p) := G.orbit_power p 1
+TurmiteLean.OrbitCorrespondence	64	theorem		TurmiteLean.AlternatingGraph.orbit_iff_forward_or_backward	theorem orbit_iff_forward_or_backward (p q : P) :
+TurmiteLean.OrbitCorrespondence	81	theorem		TurmiteLean.AlternatingGraph.q_segment_q	theorem q_segment_q (p : P) : G.Q (G.segment.mate (G.Q p)) = G.segment.mate p := by
+TurmiteLean.OrbitCorrespondence	84	theorem		TurmiteLean.AlternatingGraph.power_segment_power	theorem power_segment_power (n : Nat) (p : P) :
+TurmiteLean.OrbitCorrespondence	92	theorem		TurmiteLean.AlternatingGraph.segment_power_orbit	theorem segment_power_orbit (n : Nat) (p : P) :
+TurmiteLean.OrbitCorrespondence	96	theorem		TurmiteLean.AlternatingGraph.orbit_segment	theorem orbit_segment {p q : P} (h : G.Orbit p q) :
+TurmiteLean.OrbitCorrespondence	106	theorem		TurmiteLean.AlternatingGraph.power_ne_segment	theorem power_ne_segment (n : Nat) : ∀ p : P, G.power n p ≠ G.segment.mate p := by
+TurmiteLean.OrbitCorrespondence	122	theorem		TurmiteLean.AlternatingGraph.not_orbit_segment	theorem not_orbit_segment (p : P) : ¬ G.Orbit p (G.segment.mate p) := by
+TurmiteLean.OrbitCorrespondence	128	theorem		TurmiteLean.AlternatingGraph.repairing_same_exchanged_orbit	theorem repairing_same_exchanged_orbit (p : P) :
+TurmiteLean.OrbitCorrespondence	133	def		TurmiteLean.AlternatingGraph.exchangedOrbitBijection	def exchangedOrbitBijection (p : P) :
+TurmiteLean.OrbitCorrespondence	141	theorem		TurmiteLean.AlternatingGraph.connected_power	theorem connected_power (p : P) (n : Nat) : G.Connected p (G.power n p) := by
+TurmiteLean.OrbitCorrespondence	146	theorem		TurmiteLean.AlternatingGraph.orbit_connected	theorem orbit_connected {p q : P} (h : G.Orbit p q) : G.Connected p q := by
+TurmiteLean.OrbitCorrespondence	153	theorem		TurmiteLean.AlternatingGraph.connected_iff_two_orbits	theorem connected_iff_two_orbits (p q : P) :
+TurmiteLean.OrbitCorrespondence	176	def		TurmiteLean.AlternatingGraph.orbitSetoid	def orbitSetoid : Setoid P where
+TurmiteLean.OrbitCorrespondence	179	def		TurmiteLean.AlternatingGraph.OrbitClass	def OrbitClass := Quotient G.orbitSetoid
+TurmiteLean.OrbitCorrespondence	180	def		TurmiteLean.AlternatingGraph.orbitClass	def orbitClass (p : P) : G.OrbitClass := Quotient.mk _ p
+TurmiteLean.OrbitCorrespondence	182	theorem		TurmiteLean.AlternatingGraph.orbitClass_eq_iff	theorem orbitClass_eq_iff (p q : P) : G.orbitClass p = G.orbitClass q ↔ G.Orbit p q :=
+TurmiteLean.OrbitCorrespondence	185	def		TurmiteLean.AlternatingGraph.exchangeOrbit	def exchangeOrbit : G.OrbitClass → G.OrbitClass :=
+TurmiteLean.OrbitCorrespondence	189	theorem		TurmiteLean.AlternatingGraph.exchangeOrbit_class	@[simp] theorem exchangeOrbit_class (p : P) :
+TurmiteLean.OrbitCorrespondence	192	theorem		TurmiteLean.AlternatingGraph.exchangeOrbit_involutive	theorem exchangeOrbit_involutive (o : G.OrbitClass) : G.exchangeOrbit (G.exchangeOrbit o) = o := by
+TurmiteLean.OrbitCorrespondence	198	theorem		TurmiteLean.AlternatingGraph.exchangeOrbit_fixedPointFree	theorem exchangeOrbit_fixedPointFree (o : G.OrbitClass) : G.exchangeOrbit o ≠ o := by
+TurmiteLean.OrbitCorrespondence	204	def		TurmiteLean.AlternatingGraph.orbitComponent	def orbitComponent : G.OrbitClass → G.Component :=
+TurmiteLean.OrbitCorrespondence	208	theorem		TurmiteLean.AlternatingGraph.component_exactly_two_orbits	theorem component_exactly_two_orbits (p : P) :
+TurmiteLean.OrbitCorrespondence	232	def	noncomputable	TurmiteLean.AlternatingGraph.componentOrbitFiberBijection	noncomputable def componentOrbitFiberBijection (p : P) :
+TurmiteLean.OrbitCorrespondence	253	def		TurmiteLean.AlternatingGraph.orbitMatching	def orbitMatching : PerfectMatching G.OrbitClass :=
+TurmiteLean.OrbitCorrespondence	257	def		TurmiteLean.AlternatingGraph.OrbitPair	def OrbitPair := G.orbitMatching.Edge
+TurmiteLean.OrbitCorrespondence	258	def		TurmiteLean.AlternatingGraph.orbitPair	def orbitPair (o : G.OrbitClass) : G.OrbitPair := G.orbitMatching.edge o
+TurmiteLean.OrbitCorrespondence	259	def		TurmiteLean.AlternatingGraph.PairContains	def PairContains (pair : G.OrbitPair) (o : G.OrbitClass) : Prop := G.orbitPair o = pair
+TurmiteLean.OrbitCorrespondence	261	theorem		TurmiteLean.AlternatingGraph.orbitPair_members	theorem orbitPair_members (o t : G.OrbitClass) :
+TurmiteLean.OrbitCorrespondence	276	theorem		TurmiteLean.AlternatingGraph.orbitPair_exactly_two	theorem orbitPair_exactly_two (pair : G.OrbitPair) :
+TurmiteLean.OrbitCorrespondence	283	theorem		TurmiteLean.AlternatingGraph.exchangeOrbit_component	theorem exchangeOrbit_component (o : G.OrbitClass) :
+TurmiteLean.OrbitCorrespondence	290	def		TurmiteLean.AlternatingGraph.pairComponent	def pairComponent : G.OrbitPair → G.Component :=
+TurmiteLean.OrbitCorrespondence	297	def		TurmiteLean.AlternatingGraph.componentPair	def componentPair : G.Component → G.OrbitPair :=
+TurmiteLean.OrbitCorrespondence	306	def		TurmiteLean.AlternatingGraph.componentOrbitPairBijection	def componentOrbitPairBijection : Bijection G.Component G.OrbitPair where
+TurmiteLean.OrbitCorrespondence	318	theorem		TurmiteLean.AlternatingGraph.shared_edge_two_singletons	theorem shared_edge_two_singletons (p : P) (h : G.segment.mate p = G.repairing.mate p) :
+TurmiteLean.Parity.CarrierCode	35	def		TurmiteLean.Parity.symbolBits	def symbolBits (w : WalkerState) (x : Cell) : List Nat :=
+TurmiteLean.Parity.CarrierCode	40	def		TurmiteLean.Parity.arrivalHeadingBit	def arrivalHeadingBit : Side → Nat
+TurmiteLean.Parity.CarrierCode	48	def		TurmiteLean.Parity.carrierCode	def carrierCode (L : List Cell) (w : WalkerState) : Nat :=
+TurmiteLean.Parity.CarrierCode	53	theorem		TurmiteLean.Parity.arrival_heading_cases	theorem arrival_heading_cases : ∀ (odd : Bool) (h : Side), entryB odd h.opposite = true →
+TurmiteLean.Parity.CarrierCode	59	theorem		TurmiteLean.Parity.arrivalHeadingBit_injective	theorem arrivalHeadingBit_injective : ∀ (odd : Bool) (h h' : Side), entryB odd h.opposite = true → entryB odd h'.opposite = true →
+TurmiteLean.Parity.CarrierCode	65	theorem		TurmiteLean.Parity.arrivalHeadingBit_lt_two	theorem arrivalHeadingBit_lt_two : ∀ (h : Side), arrivalHeadingBit h < 2 := by
+TurmiteLean.Parity.CarrierCode	71	theorem		TurmiteLean.Parity.W_heading_cases	theorem W_heading_cases : ∀ (σ₀ : SymbolField) (n : Nat),
+TurmiteLean.Parity.CarrierCode	79	theorem		TurmiteLean.Parity.symbolBits_flatMap_length	theorem symbolBits_flatMap_length : ∀ (w : WalkerState) (L : List Cell), (L.flatMap (symbolBits w)).length = 2 * L.length := by
+TurmiteLean.Parity.CarrierCode	89	theorem		TurmiteLean.Parity.symbolBits_value_lt	theorem symbolBits_value_lt : ∀ (w : WalkerState) (L : List Cell), bitValue (L.flatMap (symbolBits w)) < 4 ^ L.length := by
+TurmiteLean.Parity.CarrierCode	101	theorem		TurmiteLean.Parity.carrierCode_lt	theorem carrierCode_lt : ∀ (L : List Cell) (w : WalkerState), w.cell ∈ L → carrierCode L w < 2 * L.length * 4 ^ L.length := by
+TurmiteLean.Parity.CarrierCode	117	theorem		TurmiteLean.Parity.carrierCode_decode	theorem carrierCode_decode : ∀ (L : List Cell) (w w' : WalkerState), w.cell ∈ L → w'.cell ∈ L → carrierCode L w = carrierCode L w' →
+TurmiteLean.Parity.Certificate	27	abbrev		TurmiteLean.Parity.Labels	abbrev Labels := LatticeHalfEdge → Parity
+TurmiteLean.Parity.Certificate	30	def		TurmiteLean.Parity.axisEdge	def axisEdge : LatticeHalfEdge := ⟨(0, 0), .south⟩
+TurmiteLean.Parity.Certificate	32	theorem		TurmiteLean.Parity.axisEdge_midpoint	theorem axisEdge_midpoint : midpoint axisEdge = (0, -1) := rfl
+TurmiteLean.Parity.Certificate	35	structure		TurmiteLean.Parity.Certificate	structure Certificate (σ : SymbolField) (V : Cell → Bool) (o : Parity) where
+TurmiteLean.Parity.Certificate	48	theorem		TurmiteLean.Parity.Certificate.constant_on_connected	theorem constant_on_connected {p q : LatticeHalfEdge} (h : (tiling σ).CurveConnected p q) :
+TurmiteLean.Parity.Certificate	56	def		TurmiteLean.Parity.Certificate.curveLabel	def curveLabel : (tiling σ).CurveComponent → Parity :=
+TurmiteLean.Parity.Certificate	59	theorem		TurmiteLean.Parity.Certificate.curveLabel_component	theorem curveLabel_component (p : LatticeHalfEdge) :
+TurmiteLean.Parity.Certificate	63	theorem		TurmiteLean.Parity.Certificate.label_eq_iff_curveLabel	theorem label_eq_iff_curveLabel (p q : LatticeHalfEdge) (h : (tiling σ).CurveConnected p q) :
+TurmiteLean.Parity.Certificate	67	theorem		TurmiteLean.Parity.Certificate.mate_label	theorem mate_label (x : Cell) (s : Side) : C.τ ⟨x, (tiling σ x).mate s⟩ = C.τ ⟨x, s⟩ :=
+TurmiteLean.Parity.Certificate	71	theorem		TurmiteLean.Parity.Certificate.label_arcEntry	theorem label_arcEntry (x : Cell) (s : Side) :
+TurmiteLean.Parity.Certificate	79	theorem		TurmiteLean.Parity.Certificate.cell_equation_arcs	theorem cell_equation_arcs (x : Cell) (s u : Side) (hu : u ≠ s) (hm : u ≠ (tiling σ x).mate s) :
+TurmiteLean.Parity.Certificate	87	theorem		TurmiteLean.Parity.Certificate.cell_identity_role	theorem cell_identity_role (x : Cell) (s u : Side) (hu : u ≠ s) (hm : u ≠ (tiling σ x).mate s)
+TurmiteLean.Parity.Certificate	92	def		TurmiteLean.Parity.Certificate.castOrigin	def castOrigin {o' : Parity} (h : o = o') : Certificate σ V o' :=
+TurmiteLean.Parity.Certificate	95	theorem		TurmiteLean.Parity.Certificate.castOrigin_τ	@[simp] theorem castOrigin_τ {o' : Parity} (h : o = o') : (C.castOrigin h).τ = C.τ := rfl
+TurmiteLean.Parity.Certificate	101	def		TurmiteLean.Parity.evenZeroCertificate	def evenZeroCertificate (σ : SymbolField) (h : ∀ x, parity (σ x) = 0) (V : Cell → Bool) :
+TurmiteLean.Parity.Companions	23	lemma		.	lemma.
+TurmiteLean.Parity.Companions	30	def		TurmiteLean.Parity.AttachedAt	def AttachedAt (σ : SymbolField) (x : Cell) (u : Side) : Prop :=
+TurmiteLean.Parity.Companions	34	def		TurmiteLean.Parity.OnCompanion	def OnCompanion (σ : SymbolField) (p : LatticeHalfEdge) : Prop :=
+TurmiteLean.Parity.Companions	38	def		TurmiteLean.Parity.GammaCell	def GammaCell (σ : SymbolField) (x : Cell) : Prop := ∃ s, OnGamma σ ⟨x, s⟩
+TurmiteLean.Parity.Companions	41	def		TurmiteLean.Parity.CompanionCell	def CompanionCell (σ : SymbolField) (x : Cell) : Prop := ∃ s, OnCompanion σ ⟨x, s⟩
+TurmiteLean.Parity.Companions	43	theorem		TurmiteLean.Parity.gammaCell_iff	theorem gammaCell_iff (σ : SymbolField) (x : Cell) : GammaCell σ x ↔ 0 < visitCount σ x :=
+TurmiteLean.Parity.Companions	46	theorem		TurmiteLean.Parity.not_gammaCell_iff	theorem not_gammaCell_iff (σ : SymbolField) (x : Cell) : ¬ GammaCell σ x ↔ Untouched σ x := by
+TurmiteLean.Parity.Companions	51	theorem		TurmiteLean.Parity.onCompanion_cross	theorem onCompanion_cross {σ : SymbolField} {p : LatticeHalfEdge} (h : OnCompanion σ p) :
+TurmiteLean.Parity.Companions	56	theorem		TurmiteLean.Parity.onCompanion_internal	theorem onCompanion_internal {σ : SymbolField} {p : LatticeHalfEdge} (h : OnCompanion σ p) :
+TurmiteLean.Parity.Companions	61	theorem		TurmiteLean.Parity.onCompanion_mate	theorem onCompanion_mate (σ : SymbolField) (x : Cell) (s : Side) :
+TurmiteLean.Parity.Companions	72	theorem		TurmiteLean.Parity.onCompanion_connected	theorem onCompanion_connected {σ : SymbolField} {p q : LatticeHalfEdge} (h : OnCompanion σ p)
+TurmiteLean.Parity.Companions	78	theorem		TurmiteLean.Parity.site_sides	theorem site_sides (σ : SymbolField) (x : Cell) (hc : visitCount σ x = 1) (hx : Exchanged σ x)
+TurmiteLean.Parity.Companions	93	theorem		TurmiteLean.Parity.onGamma_lap_confined	theorem onGamma_lap_confined (σ : SymbolField) (p : LatticeHalfEdge) (h : OnGamma (lapSymbols σ) p) :
+TurmiteLean.Parity.Companions	117	theorem		TurmiteLean.Parity.gammaCell_lap_confined	theorem gammaCell_lap_confined (σ : SymbolField) (x : Cell) (h : GammaCell (lapSymbols σ) x) :
+TurmiteLean.Parity.Companions	125	theorem		TurmiteLean.Parity.gamma_lap_arc_on_companion	theorem gamma_lap_arc_on_companion (σ : SymbolField) (x : Cell) (s : Side)
+TurmiteLean.Parity.ConfinedDuration	37	theorem		TurmiteLean.Parity.outside_carrier_no_departure	theorem outside_carrier_no_departure : ∀ (σ₀ : SymbolField) (a b : Nat) (L : List Cell), (∀ n, a ≤ n → n ≤ b → (W σ₀ n).cell ∈ L) →
+TurmiteLean.Parity.ConfinedDuration	54	theorem		TurmiteLean.Parity.outside_carrier_symbols_stable	theorem outside_carrier_symbols_stable : ∀ (σ₀ : SymbolField) (a b : Nat) (L : List Cell), (∀ n, a ≤ n → n ≤ b → (W σ₀ n).cell ∈ L) →
+TurmiteLean.Parity.ConfinedDuration	69	theorem		TurmiteLean.Parity.carrierCode_eq_core_state	theorem carrierCode_eq_core_state : ∀ (σ₀ : SymbolField) (a b : Nat) (L : List Cell), (∀ n, a ≤ n → n ≤ b → (W σ₀ n).cell ∈ L) →
+TurmiteLean.Parity.ConfinedDuration	90	theorem		TurmiteLean.Parity.confined_codes_distinct	theorem confined_codes_distinct : ∀ (σ₀ : SymbolField) (a b : Nat) (L : List Cell), (∀ n, a ≤ n → n ≤ b → (W σ₀ n).cell ∈ L) →
+TurmiteLean.Parity.ConfinedDuration	98	theorem		TurmiteLean.Parity.confined_carrier_length_pos	theorem confined_carrier_length_pos : ∀ (σ₀ : SymbolField) (a b : Nat) (L : List Cell), a ≤ b → (∀ n, a ≤ n → n ≤ b → (W σ₀ n).cell ∈ L) →
+TurmiteLean.Parity.ConfinedDuration	104	theorem		TurmiteLean.Parity.empty_carrier_not_confining	theorem empty_carrier_not_confining : ∀ (σ₀ : SymbolField) (a b : Nat), a ≤ b →
+TurmiteLean.Parity.ConfinedDuration	112	theorem		TurmiteLean.Parity.confined_interval_states_le	theorem confined_interval_states_le : ∀ (σ₀ : SymbolField) (a b : Nat) (L : List Cell), a ≤ b → L.Nodup →
+TurmiteLean.Parity.ConfinedDuration	124	theorem		TurmiteLean.Parity.confined_interval_duration_lt	theorem confined_interval_duration_lt : ∀ (σ₀ : SymbolField) (a b : Nat) (L : List Cell), a ≤ b → L.Nodup →
+TurmiteLean.Parity.ConfinedDuration	131	theorem		TurmiteLean.Parity.confined_single_time	theorem confined_single_time : ∀ (σ₀ : SymbolField) (a : Nat) (L : List Cell), L.Nodup → (W σ₀ a).cell ∈ L →
+TurmiteLean.Parity.CurvePeriod	31	structure		TurmiteLean.Parity.CurvePeriod	structure CurvePeriod (T : Configuration) (e₀ : LatticeHalfEdge) where
+TurmiteLean.Parity.CurvePeriod	38	theorem		TurmiteLean.Parity.exists_curvePeriod	theorem exists_curvePeriod (T : Configuration) (e₀ : LatticeHalfEdge)
+TurmiteLean.Parity.CurvePeriod	53	theorem		TurmiteLean.Parity.component_finite_at_return	theorem component_finite_at_return (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat)
+TurmiteLean.Parity.CurvePeriod	59	theorem		TurmiteLean.Parity.exists_curvePeriod_at_return	theorem exists_curvePeriod_at_return (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat)
+TurmiteLean.Parity.CurvePeriod	66	theorem		TurmiteLean.Parity.CurvePeriod.power_mod	theorem power_mod (n : Nat) : T.curveGraph.power n e₀ = T.curveGraph.power (n % L.length) e₀ :=
+TurmiteLean.Parity.CurvePeriod	70	theorem		TurmiteLean.Parity.CurvePeriod.injective	theorem injective (i j : Nat) (hi : i < L.length) (hj : j < L.length)
+TurmiteLean.Parity.CurvePeriod	76	theorem		TurmiteLean.Parity.CurvePeriod.base_iff	theorem base_iff (n : Nat) : T.curveGraph.power n e₀ = e₀ ↔ n % L.length = 0 := by
+TurmiteLean.Parity.CurvePeriod	87	theorem		TurmiteLean.Parity.CurvePeriod.not_base_of_lt	theorem not_base_of_lt (n : Nat) (h0 : 0 < n) (hn : n < L.length) : T.curveGraph.power n e₀ ≠ e₀ :=
+TurmiteLean.Parity.CurvePeriod	91	theorem		TurmiteLean.Parity.CurvePeriod.length_le	theorem length_le (m : Nat) (hm : 0 < m) (h : T.curveGraph.power m e₀ = e₀) : L.length ≤ m := by
+TurmiteLean.Parity.CurvePeriod	98	theorem		TurmiteLean.Parity.CurvePeriod.entry_iff	theorem entry_iff (he : TruchetOrientation.isEntry e₀ = true) (q : LatticeHalfEdge)
+TurmiteLean.Parity.CurvePeriod	125	theorem		TurmiteLean.Parity.CurvePeriod.halfEdge_covered	theorem halfEdge_covered (he : TruchetOrientation.isEntry e₀ = true) (q : LatticeHalfEdge)
+TurmiteLean.Parity.CurvePeriod	140	theorem		TurmiteLean.Parity.CurvePeriod.cell_covered	theorem cell_covered (he : TruchetOrientation.isEntry e₀ = true) (w : Cell) (s : Side)
+TurmiteLean.Parity.CurvePeriod	147	theorem		TurmiteLean.Parity.CurvePeriod.power_entry_onCurve	theorem power_entry_onCurve (he : TruchetOrientation.isEntry e₀ = true) (n : Nat) :
+TurmiteLean.Parity.Decision	29	theorem		TurmiteLean.Parity.parity_zero_add	theorem parity_zero_add (a : Parity) : 0 + a = a := by
+TurmiteLean.Parity.Decision	36	theorem		TurmiteLean.Parity.Certificate.companion_label	theorem companion_label (C : Certificate σ V 1) (x : Cell) (hc : visitCount σ x = 1)
+TurmiteLean.Parity.Decision	51	theorem		TurmiteLean.Parity.Certificate.fossil_label	theorem fossil_label (C : Certificate σ V 0) (x : Cell) (hc : visitCount σ x = 1)
+TurmiteLean.Parity.Decision	69	theorem		TurmiteLean.Parity.Certificate.node7_formula	theorem node7_formula (C : Certificate σ V 1) (y : Cell) (hy : UntouchedDuring σ 3 y)
+TurmiteLean.Parity.Decision	87	theorem		TurmiteLean.Parity.Certificate.node7_decides_exchange	theorem node7_decides_exchange (C : Certificate σ V 1) (y : Cell) (hy : UntouchedDuring σ 3 y)
+TurmiteLean.Parity.Decision	100	theorem		TurmiteLean.Parity.Certificate.node11_formula	theorem node11_formula (C : Certificate σ V 1) (z : Cell) (hz : UntouchedDuring σ 3 z)
+TurmiteLean.Parity.DecisionDomains	32	theorem		TurmiteLean.Parity.lapIter_add	theorem lapIter_add (n m : Nat) (σ : SymbolField) : lapIter (n + m) σ = lapIter m (lapIter n σ) := by
+TurmiteLean.Parity.DecisionDomains	45	def		TurmiteLean.Parity.GammaCells	def GammaCells (j : Nat) (x : Cell) : Prop := GammaCell (lapIter j σ₀) x
+TurmiteLean.Parity.DecisionDomains	48	def	noncomputable	TurmiteLean.Parity.passCount	noncomputable def passCount (j : Nat) (x : Cell) : Nat := visitCount (lapIter j σ₀) x
+TurmiteLean.Parity.DecisionDomains	51	def		TurmiteLean.Parity.ExchangeSet	def ExchangeSet (j : Nat) (x : Cell) : Prop := Exchanged (lapIter j σ₀) x
+TurmiteLean.Parity.DecisionDomains	54	def		TurmiteLean.Parity.SiteAt	def SiteAt (j : Nat) (x : Cell) (u : Side) : Prop := AttachedAt (lapIter j σ₀) x u
+TurmiteLean.Parity.DecisionDomains	58	def		TurmiteLean.Parity.AttachedArcs	def AttachedArcs (j : Nat) (p : LatticeHalfEdge) : Prop := OnCompanion (lapIter j σ₀) p
+TurmiteLean.Parity.DecisionDomains	61	def		TurmiteLean.Parity.AttachedCells	def AttachedCells (j : Nat) (x : Cell) : Prop := CompanionCell (lapIter j σ₀) x
+TurmiteLean.Parity.DecisionDomains	64	def		TurmiteLean.Parity.PiDomain	def PiDomain (i : Nat) (x : Cell) : Prop :=
+TurmiteLean.Parity.DecisionDomains	68	def		TurmiteLean.Parity.K2	def K2 (i : Nat) (x : Cell) : Prop := GammaCells σ₀ i x ∨ GammaCells σ₀ (i + 1) x ∨ PiDomain σ₀ i x
+TurmiteLean.Parity.DecisionDomains	71	theorem		TurmiteLean.Parity.K2_iff	theorem K2_iff (i : Nat) (x : Cell) :
+TurmiteLean.Parity.DecisionDomains	90	theorem		TurmiteLean.Parity.gammaCells_succ_subset	theorem gammaCells_succ_subset (j : Nat) (x : Cell) (h : GammaCells σ₀ (j + 1) x) :
+TurmiteLean.Parity.DecisionDomains	97	def		TurmiteLean.Parity.NDomain	def NDomain (i : Nat) (x : Cell) : Prop := K2 σ₀ i x ∨ ∃ s, K2 σ₀ i (neighbour x s)
+TurmiteLean.Parity.DecisionDomains	105	structure		TurmiteLean.Parity.StoredProjection	structure StoredProjection (σ₀ : SymbolField) (i : Nat) where
+TurmiteLean.Parity.DecisionDomains	118	def	noncomputable	TurmiteLean.Parity.storedProjection	noncomputable def storedProjection (σ₀ : SymbolField) (i : Nat) : StoredProjection σ₀ i where
+TurmiteLean.Parity.DecisionDomains	131	def	noncomputable	TurmiteLean.Parity.recoveredParity	noncomputable def recoveredParity (σ₀ : SymbolField) (i : Nat) (S : StoredProjection σ₀ i) (x : Cell) :
+TurmiteLean.Parity.DecisionDomains	139	theorem		TurmiteLean.Parity.parity_on_gamma	theorem parity_on_gamma (σ : SymbolField) (h1 : H1 σ) (x : Cell) (hx : GammaCell σ x) :
+TurmiteLean.Parity.DecisionDomains	157	theorem		TurmiteLean.Parity.parity_recovered	theorem parity_recovered (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat) (x : Cell)
+TurmiteLean.Parity.DecisionDomains	189	def		TurmiteLean.Parity.Node7Domain	def Node7Domain (i : Nat) (y : Cell) : Prop :=
+TurmiteLean.Parity.DecisionDomains	193	def		TurmiteLean.Parity.Node11Domain	def Node11Domain (i : Nat) (z : Cell) : Prop := PiDomain σ₀ (i + 2) z ∧ ¬ K2 σ₀ i z
+TurmiteLean.Parity.DecisionDomains	196	theorem		TurmiteLean.Parity.untouched_of_not_K2	theorem untouched_of_not_K2 (i : Nat) (y : Cell) (h : ¬ K2 σ₀ i y) (h2 : ¬ GammaCells σ₀ (i + 2) y) :
+TurmiteLean.Parity.DecisionDomains	207	theorem		TurmiteLean.Parity.node7_extract	theorem node7_extract (i : Nat) (y : Cell) (h : Node7Domain σ₀ i y) :
+TurmiteLean.Parity.DecisionDomains	225	theorem		TurmiteLean.Parity.node7_role_arc	theorem node7_role_arc (i : Nat) (y : Cell) (h : Node7Domain σ₀ i y) (a : Side)
+TurmiteLean.Parity.DecisionDomains	235	theorem		TurmiteLean.Parity.node11_extract	theorem node11_extract (i : Nat) (z : Cell) (h : Node11Domain σ₀ i z) :
+TurmiteLean.Parity.DecisionDomains	245	theorem		TurmiteLean.Parity.tile_unchanged_of_untouched	theorem tile_unchanged_of_untouched (i : Nat) (y : Cell) (hy : UntouchedDuring (lapIter i σ₀) 3 y) :
+TurmiteLean.Parity.DecisionDomains	251	theorem		TurmiteLean.Parity.exists_other_side	theorem exists_other_side (t : Tile) (a : Side) : ∃ b, b ≠ a ∧ b ≠ t.mate a := by
+TurmiteLean.Parity.DecisionDomains	259	theorem		TurmiteLean.Parity.originIter_odd	theorem originIter_odd (i : Nat) (hi : i % 2 = 1) : originIter i 0 = 1 := by
+TurmiteLean.Parity.DecisionDomains	264	def	noncomputable	TurmiteLean.Parity.oddCertificate	noncomputable def oddCertificate (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat) (hi : i % 2 = 1) :
+TurmiteLean.Parity.DecisionDomains	269	def	noncomputable	TurmiteLean.Parity.historyParity	noncomputable def historyParity (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat)
+TurmiteLean.Parity.DecisionDomains	273	theorem		TurmiteLean.Parity.oddCertificate_τ	theorem oddCertificate_τ (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat) (hi : i % 2 = 1)
+TurmiteLean.Parity.DecisionDomains	281	theorem		TurmiteLean.Parity.node7_history	theorem node7_history (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat) (hi : i % 2 = 1) (y : Cell)
+TurmiteLean.Parity.DecisionDomains	296	theorem		TurmiteLean.Parity.node7_exchange_history	theorem node7_exchange_history (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat) (hi : i % 2 = 1)
+TurmiteLean.Parity.DecisionDomains	307	theorem		TurmiteLean.Parity.node11_history	theorem node11_history (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat) (hi : i % 2 = 1) (z : Cell)
+TurmiteLean.Parity.DecisionDomains	321	theorem		TurmiteLean.Parity.node11_has_fossil_arc	theorem node11_has_fossil_arc (σ₀ : SymbolField) (i : Nat) (z : Cell) (h : Node11Domain σ₀ i z) :
+TurmiteLean.Parity.DecisionDomains	328	theorem		TurmiteLean.Parity.node7_history_blank	theorem node7_history_blank (i : Nat) (hi : i % 2 = 1) (y : Cell) (h : Node7Domain blank i y) (a : Side)
+TurmiteLean.Parity.DecisionDomains	334	theorem		TurmiteLean.Parity.node11_history_blank	theorem node11_history_blank (i : Nat) (hi : i % 2 = 1) (z : Cell) (h : Node11Domain blank i z) (f : Side)
+TurmiteLean.Parity.ExtremalCell	25	theorem		TurmiteLean.Parity.neighbour_north_coords	theorem neighbour_north_coords (c : Cell) :
+TurmiteLean.Parity.ExtremalCell	29	theorem		TurmiteLean.Parity.neighbour_east_coords	theorem neighbour_east_coords (c : Cell) :
+TurmiteLean.Parity.ExtremalCell	34	theorem		TurmiteLean.Parity.exists_lexMax	theorem exists_lexMax : ∀ (L : List Cell), L ≠ [] →
+TurmiteLean.Parity.ExtremalCell	67	theorem		TurmiteLean.Parity.exists_topRight	theorem exists_topRight : ∀ (L : List Cell), L ≠ [] →
+TurmiteLean.Parity.FiniteProjection	43	def		TurmiteLean.Parity.ProjEq	def ProjEq (D : Cell → Prop) (w w' : WalkerState) : Prop :=
+TurmiteLean.Parity.FiniteProjection	49	theorem		TurmiteLean.Parity.ProjEq.refl	theorem ProjEq.refl (D : Cell → Prop) (w : WalkerState) : ProjEq D w w :=
+TurmiteLean.Parity.FiniteProjection	53	theorem		TurmiteLean.Parity.ProjEq.symm	theorem ProjEq.symm {D : Cell → Prop} {w w' : WalkerState} (h : ProjEq D w w') : ProjEq D w' w :=
+TurmiteLean.Parity.FiniteProjection	58	theorem		TurmiteLean.Parity.ProjEq.trans	theorem ProjEq.trans {D : Cell → Prop} {w w' w'' : WalkerState} (h : ProjEq D w w') (h' : ProjEq D w' w'') :
+TurmiteLean.Parity.FiniteProjection	64	theorem		TurmiteLean.Parity.ProjEq.head_mem_iff	theorem ProjEq.head_mem_iff {D : Cell → Prop} {w w' : WalkerState} (h : ProjEq D w w') : D w.cell ↔ D w'.cell := by
+TurmiteLean.Parity.FiniteProjection	68	def		TurmiteLean.Parity.bitValue	def bitValue (bs : List Nat) : Nat := bs.foldr (fun b acc => b + 2 * acc) 0
+TurmiteLean.Parity.FiniteProjection	71	theorem		TurmiteLean.Parity.bitValue_cons	theorem bitValue_cons (b : Nat) (bs : List Nat) : bitValue (b :: bs) = b + 2 * bitValue bs := rfl
+TurmiteLean.Parity.FiniteProjection	74	theorem		TurmiteLean.Parity.bitValue_lt	theorem bitValue_lt (bs : List Nat) (h : ∀ b, b ∈ bs → b < 2) : bitValue bs < 2 ^ bs.length := by
+TurmiteLean.Parity.FiniteProjection	84	theorem		TurmiteLean.Parity.bitValue_injective	theorem bitValue_injective (bs : List Nat) : ∀ cs : List Nat, bs.length = cs.length →
+TurmiteLean.Parity.FiniteProjection	113	def		TurmiteLean.Parity.headingBits	def headingBits (h : Side) : List Nat :=
+TurmiteLean.Parity.FiniteProjection	118	def		TurmiteLean.Parity.cellBits	def cellBits (w : WalkerState) (x : Cell) : List Nat :=
+TurmiteLean.Parity.FiniteProjection	123	def		TurmiteLean.Parity.projBits	def projBits (L : List Cell) (w : WalkerState) : List Nat :=
+TurmiteLean.Parity.FiniteProjection	127	def		TurmiteLean.Parity.projCode	def projCode (L : List Cell) (w : WalkerState) : Nat :=
+TurmiteLean.Parity.FiniteProjection	131	def		TurmiteLean.Parity.projectedStateBound	def projectedStateBound (m : Nat) : Nat := m * 2 ^ (7 * m + 2)
+TurmiteLean.Parity.FiniteProjection	134	theorem		TurmiteLean.Parity.projectedStateBound_eq	theorem projectedStateBound_eq (m : Nat) : projectedStateBound m = m * 2 ^ (7 * m + 2) := rfl
+TurmiteLean.Parity.FiniteProjection	137	theorem		TurmiteLean.Parity.headingBits_length	theorem headingBits_length (h : Side) : (headingBits h).length = 2 := rfl
+TurmiteLean.Parity.FiniteProjection	140	theorem		TurmiteLean.Parity.cellBits_length	theorem cellBits_length (w : WalkerState) (x : Cell) : (cellBits w x).length = 7 := rfl
+TurmiteLean.Parity.FiniteProjection	143	theorem		TurmiteLean.Parity.flatMap_cellBits_length	theorem flatMap_cellBits_length (w : WalkerState) (L : List Cell) :
+TurmiteLean.Parity.FiniteProjection	152	theorem		TurmiteLean.Parity.projBits_length	theorem projBits_length (L : List Cell) (w : WalkerState) : (projBits L w).length = 7 * L.length + 2 := by
+TurmiteLean.Parity.FiniteProjection	158	theorem		TurmiteLean.Parity.mem_map_mod_two	theorem mem_map_mod_two {b : Nat} {l : List Nat} (h : b ∈ l.map (· % 2)) : b < 2 := by
+TurmiteLean.Parity.FiniteProjection	163	theorem		TurmiteLean.Parity.projBits_lt_two	theorem projBits_lt_two (L : List Cell) (w : WalkerState) : ∀ b, b ∈ projBits L w → b < 2 := by
+TurmiteLean.Parity.FiniteProjection	172	theorem		TurmiteLean.Parity.projCode_lt	theorem projCode_lt (L : List Cell) (w : WalkerState) (hw : w.cell ∈ L) :
+TurmiteLean.Parity.FiniteProjection	186	theorem		TurmiteLean.Parity.projCode_lt_bound	theorem projCode_lt_bound (L : List Cell) (w : WalkerState) (hw : w.cell ∈ L) :
+TurmiteLean.Parity.FiniteProjection	191	theorem		TurmiteLean.Parity.headingBits_injective	theorem headingBits_injective {h h' : Side} (he : headingBits h = headingBits h') : h = h' := by
+TurmiteLean.Parity.FiniteProjection	195	theorem		TurmiteLean.Parity.flatMap_cellBits_injective	theorem flatMap_cellBits_injective (w w' : WalkerState) (L : List Cell)
+TurmiteLean.Parity.FiniteProjection	208	theorem		TurmiteLean.Parity.cellBits_decode	theorem cellBits_decode {w w' : WalkerState} {x : Cell} (h : cellBits w x = cellBits w' x) :
+TurmiteLean.Parity.FiniteProjection	239	theorem		TurmiteLean.Parity.projCode_injective	theorem projCode_injective (L : List Cell) (w w' : WalkerState) (hw : w.cell ∈ L) (hw' : w'.cell ∈ L)
+TurmiteLean.Parity.FiniteProjection	290	theorem		TurmiteLean.Parity.projCode_injective_W	theorem projCode_injective_W (σ₀ : SymbolField) (L : List Cell) (a b : Nat) (ha : (W σ₀ a).cell ∈ L)
+TurmiteLean.Parity.FiniteProjection	296	def		TurmiteLean.Parity.incidentHalfEdges	def incidentHalfEdges (L : List Cell) : List LatticeHalfEdge :=
+TurmiteLean.Parity.FiniteProjection	300	theorem		TurmiteLean.Parity.incidentHalfEdges_length	theorem incidentHalfEdges_length (L : List Cell) : (incidentHalfEdges L).length = 4 * L.length := by
+TurmiteLean.Parity.FiniteProjection	311	theorem		TurmiteLean.Parity.mem_incidentHalfEdges	theorem mem_incidentHalfEdges (L : List Cell) (p : LatticeHalfEdge) : p ∈ incidentHalfEdges L ↔ p.cell ∈ L := by
+TurmiteLean.Parity.FiniteProjection	337	theorem		TurmiteLean.Parity.incident_edges_bound	theorem incident_edges_bound (L : List Cell) :
+TurmiteLean.Parity.FiniteProjection	347	theorem		TurmiteLean.Parity.exitSide_congr	theorem exitSide_congr {w w' : WalkerState} (hs : w.symbols w.cell = w'.symbols w'.cell)
+TurmiteLean.Parity.FiniteProjection	353	theorem		TurmiteLean.Parity.projection_step	theorem projection_step :
+TurmiteLean.Parity.FiniteProjection	383	theorem		TurmiteLean.Parity.projEq_step	theorem projEq_step {D : Cell → Prop} {w w' : WalkerState} (hD : D w.cell) (h : ProjEq D w w') :
+TurmiteLean.Parity.FiniteProjection	389	theorem		TurmiteLean.Parity.projEq_run	theorem projEq_run (D : Cell → Prop) (w w' : WalkerState) (h : ProjEq D w w') :
+TurmiteLean.Parity.FiniteProjection	400	theorem		TurmiteLean.Parity.projEq_exit	theorem projEq_exit {D : Cell → Prop} {w w' : WalkerState} (hD : D w.cell) (h : ProjEq D w w') :
+TurmiteLean.Parity.FiniteProjection	406	theorem		TurmiteLean.Parity.counters_zero_before_departure	theorem counters_zero_before_departure (σ₀ : SymbolField) (D : Cell → Prop) :
+TurmiteLean.Parity.FiniteProjection	425	theorem		TurmiteLean.Parity.before_departure	theorem before_departure :
+TurmiteLean.Parity.FiniteProjection	441	theorem		TurmiteLean.Parity.bounded_pigeonhole	theorem bounded_pigeonhole (N : Nat) (f : Nat → Nat) (hf : ∀ k, k ≤ N → f k < N) :
+TurmiteLean.Parity.FiniteProjection	470	theorem		TurmiteLean.Parity.running_projection_repeats	theorem running_projection_repeats (σ₀ : SymbolField) (L : List Cell)
+TurmiteLean.Parity.FiniteProjection	478	theorem		TurmiteLean.Parity.projectedStateBound_mono	theorem projectedStateBound_mono {m m' : Nat} (h : m ≤ m') : projectedStateBound m ≤ projectedStateBound m' :=
+TurmiteLean.Parity.FiniteProjection	482	theorem		TurmiteLean.Parity.exists_nodup_presentation	theorem exists_nodup_presentation (L : List Cell) :
+TurmiteLean.Parity.FiniteProjection	502	theorem		TurmiteLean.Parity.projectedStateBound_nodup_le	theorem projectedStateBound_nodup_le (L L' : List Cell) (hnd : L'.Nodup) (hmem : ∀ x : Cell, x ∈ L' ↔ x ∈ L) :
+TurmiteLean.Parity.FiniteSupport	36	def		TurmiteLean.Parity.FiniteRotorSupport	def FiniteRotorSupport (σ : SymbolField) : Prop := FinitePorts {x : Cell // rotorOf (σ x) = .right}
+TurmiteLean.Parity.FiniteSupport	41	def		TurmiteLean.Parity.allLeft	def allLeft : Configuration := rotorConfiguration (fun _ => .left)
+TurmiteLean.Parity.FiniteSupport	43	theorem		TurmiteLean.Parity.allLeft_apply	theorem allLeft_apply (c : Cell) : allLeft c = Tile.ofRotor (oddColour c) .left := rfl
+TurmiteLean.Parity.FiniteSupport	45	theorem		TurmiteLean.Parity.decide_parity_flip	theorem decide_parity_flip (z w : Int) (h : w = z + 1 ∨ w = z - 1) :
+TurmiteLean.Parity.FiniteSupport	54	theorem		TurmiteLean.Parity.oddColour_neighbour	theorem oddColour_neighbour (c : Cell) (s : Side) : oddColour (neighbour c s) = !oddColour c := by
+TurmiteLean.Parity.FiniteSupport	62	theorem		TurmiteLean.Parity.allLeft_Q	theorem allLeft_Q (c : Cell) (s : Side) :
+TurmiteLean.Parity.FiniteSupport	66	theorem		TurmiteLean.Parity.allLeft_power_four	theorem allLeft_power_four (p : LatticeHalfEdge) : allLeft.curveGraph.power 4 p = p := by
+TurmiteLean.Parity.FiniteSupport	79	theorem		TurmiteLean.Parity.allLeft_component_finite	theorem allLeft_component_finite (p : LatticeHalfEdge) :
+TurmiteLean.Parity.FiniteSupport	101	theorem		TurmiteLean.Parity.allLeft_terminates	theorem allLeft_terminates (F : ExchangedCells) : SegmentExtraction.Terminates allLeft F :=
+TurmiteLean.Parity.FiniteSupport	108	def		TurmiteLean.Parity.dedup	def dedup : List Cell → List Cell
+TurmiteLean.Parity.FiniteSupport	112	theorem		TurmiteLean.Parity.mem_dedup	theorem mem_dedup (l : List Cell) (a : Cell) : a ∈ dedup l ↔ a ∈ l := by
+TurmiteLean.Parity.FiniteSupport	137	theorem		TurmiteLean.Parity.dedup_nodup	theorem dedup_nodup (l : List Cell) : (dedup l).Nodup := by
+TurmiteLean.Parity.FiniteSupport	150	def	noncomputable	TurmiteLean.Parity.rightCells	noncomputable def rightCells {σ : SymbolField} (h : FiniteRotorSupport σ) : ExchangedCells :=
+TurmiteLean.Parity.FiniteSupport	153	theorem		TurmiteLean.Parity.rightCells_contains	theorem rightCells_contains {σ : SymbolField} (h : FiniteRotorSupport σ) (c : Cell) :
+TurmiteLean.Parity.FiniteSupport	167	theorem		TurmiteLean.Parity.switch_allLeft_eq_tiling	theorem switch_allLeft_eq_tiling {σ : SymbolField} (h : FiniteRotorSupport σ) :
+TurmiteLean.Parity.FiniteSupport	182	theorem		TurmiteLean.Parity.agree_allLeft	theorem agree_allLeft {σ : SymbolField} (h : FiniteRotorSupport σ) :
+TurmiteLean.Parity.FiniteSupport	191	theorem		TurmiteLean.Parity.finitePorts_component_transport	theorem finitePorts_component_transport (T : Configuration) {p r : LatticeHalfEdge}
+TurmiteLean.Parity.FiniteSupport	202	theorem		TurmiteLean.Parity.component_finite_of_finiteRotorSupport	theorem component_finite_of_finiteRotorSupport {σ : SymbolField} (h : FiniteRotorSupport σ)
+TurmiteLean.Parity.FiniteSupport	230	theorem		TurmiteLean.Parity.finiteOrigin_of_finiteRotorSupport	theorem finiteOrigin_of_finiteRotorSupport {σ : SymbolField} (h : FiniteRotorSupport σ) : FiniteOrigin σ :=
+TurmiteLean.Parity.History	30	def		TurmiteLean.Parity.crossesAt	def crossesAt (w : WalkerState) (k : Nat) (p : LatticeHalfEdge) : Prop :=
+TurmiteLean.Parity.History	34	theorem		TurmiteLean.Parity.counters_eq_moves	theorem counters_eq_moves (w : WalkerState) (n : Nat) (p : LatticeHalfEdge) :
+TurmiteLean.Parity.History	52	theorem		TurmiteLean.Parity.W_counters_eq_moves	theorem W_counters_eq_moves (σ₀ : SymbolField) (n : Nat) (p : LatticeHalfEdge) :
+TurmiteLean.Parity.History	62	theorem		TurmiteLean.Parity.visited_iff_stepped	theorem visited_iff_stepped (w : WalkerState) (n : Nat) (x : Cell) :
+TurmiteLean.Parity.History	84	theorem		TurmiteLean.Parity.W_visited_iff	theorem W_visited_iff (σ₀ : SymbolField) (n : Nat) (x : Cell) :
+TurmiteLean.Parity.History	93	theorem		TurmiteLean.Parity.stageCertificate_τ	theorem stageCertificate_τ (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat) (p : LatticeHalfEdge) :
+TurmiteLean.Parity.History	109	theorem		TurmiteLean.Parity.stageCertificate_eq_history	theorem stageCertificate_eq_history (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat)
+TurmiteLean.Parity.History	117	theorem		TurmiteLean.Parity.counters_axis_returnTime	theorem counters_axis_returnTime (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat) :
+TurmiteLean.Parity.History	130	theorem		TurmiteLean.Parity.history_constant_on_curve	theorem history_constant_on_curve (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat)
+TurmiteLean.Parity.History	139	theorem		TurmiteLean.Parity.history_cell_equation	theorem history_cell_equation (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat) (x : Cell) :
+TurmiteLean.Parity.History	149	theorem		TurmiteLean.Parity.history_origin_label	theorem history_origin_label (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat) :
+TurmiteLean.Parity.History	154	theorem		TurmiteLean.Parity.stageCertificate_origin	theorem stageCertificate_origin (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat) :
+TurmiteLean.Parity.History	159	theorem		TurmiteLean.Parity.history_unvisited	theorem history_unvisited (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat) (x : Cell)
+TurmiteLean.Parity.History	168	theorem		TurmiteLean.Parity.history_doubly_passed_even	theorem history_doubly_passed_even (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat) (x : Cell)
+TurmiteLean.Parity.History	176	theorem		TurmiteLean.Parity.blank_returns	theorem blank_returns (i : Nat) :
+TurmiteLean.Parity.IntervalVisits	34	def		TurmiteLean.Parity.departureCount	def departureCount (σ₀ : SymbolField) (a n : Nat) (c : Cell) : Nat :=
+TurmiteLean.Parity.IntervalVisits	38	theorem		TurmiteLean.Parity.countP_range_succ	theorem countP_range_succ (p : Nat → Bool) (n : Nat) :
+TurmiteLean.Parity.IntervalVisits	43	theorem		TurmiteLean.Parity.departureCount_zero	theorem departureCount_zero (σ₀ : SymbolField) (a : Nat) (c : Cell) : departureCount σ₀ a 0 c = 0 := rfl
+TurmiteLean.Parity.IntervalVisits	46	theorem		TurmiteLean.Parity.departureCount_succ_of_eq	theorem departureCount_succ_of_eq (σ₀ : SymbolField) (a n : Nat) (c : Cell)
+TurmiteLean.Parity.IntervalVisits	54	theorem		TurmiteLean.Parity.departureCount_succ_of_ne	theorem departureCount_succ_of_ne (σ₀ : SymbolField) (a n : Nat) (c : Cell)
+TurmiteLean.Parity.IntervalVisits	62	theorem		TurmiteLean.Parity.departureCount_pos	theorem departureCount_pos (σ₀ : SymbolField) (a n : Nat) (c : Cell) (k : Nat) (hk : k < n)
+TurmiteLean.Parity.IntervalVisits	79	theorem		TurmiteLean.Parity.exists_departure_with_count	theorem exists_departure_with_count : ∀ (σ₀ : SymbolField) (a : Nat) (c : Cell) (n j : Nat),
+TurmiteLean.Parity.IntervalVisits	103	theorem		TurmiteLean.Parity.W_symbols_interval	theorem W_symbols_interval : ∀ (σ₀ : SymbolField) (a n : Nat) (c : Cell),
+TurmiteLean.Parity.IntervalVisits	121	theorem		TurmiteLean.Parity.W_symbols_of_no_departure	theorem W_symbols_of_no_departure (σ₀ : SymbolField) (a n : Nat) (c : Cell)
+TurmiteLean.Parity.Itinerary	30	def		TurmiteLean.Parity.itinerary	def itinerary (σ : SymbolField) (n : Nat) : LatticeHalfEdge := (tiling σ).curveGraph.power n axisEdge
+TurmiteLean.Parity.Itinerary	32	theorem		TurmiteLean.Parity.itinerary_zero	theorem itinerary_zero (σ : SymbolField) : itinerary σ 0 = axisEdge := rfl
+TurmiteLean.Parity.Itinerary	35	theorem		TurmiteLean.Parity.itinerary_succ	theorem itinerary_succ (σ : SymbolField) (n : Nat) :
+TurmiteLean.Parity.Itinerary	38	theorem		TurmiteLean.Parity.itinerary_succ_q	theorem itinerary_succ_q (σ : SymbolField) (n : Nat) :
+TurmiteLean.Parity.Itinerary	41	theorem		TurmiteLean.Parity.isEntry_axisEdge	theorem isEntry_axisEdge : TruchetOrientation.isEntry axisEdge = true := by decide
+TurmiteLean.Parity.Itinerary	43	theorem		TurmiteLean.Parity.isEntry_eq'	theorem isEntry_eq' (p : LatticeHalfEdge) :
+TurmiteLean.Parity.Itinerary	48	theorem		TurmiteLean.Parity.itinerary_entry	theorem itinerary_entry (σ : SymbolField) (n : Nat) :
+TurmiteLean.Parity.Itinerary	54	theorem		TurmiteLean.Parity.itinerary_onGamma	theorem itinerary_onGamma (σ : SymbolField) (n : Nat) : OnGamma σ (itinerary σ n) :=
+TurmiteLean.Parity.Itinerary	57	theorem		TurmiteLean.Parity.itinerary_succ_injective	theorem itinerary_succ_injective (σ : SymbolField) {m n : Nat}
+TurmiteLean.Parity.Itinerary	62	def		TurmiteLean.Parity.FiniteOrigin	def FiniteOrigin (σ : SymbolField) : Prop := FinitePorts {s : LatticeHalfEdge // OnGamma σ s}
+TurmiteLean.Parity.Itinerary	65	structure		TurmiteLean.Parity.Lap	structure Lap (σ : SymbolField) where
+TurmiteLean.Parity.Itinerary	72	theorem		TurmiteLean.Parity.exists_lap	theorem exists_lap {σ : SymbolField} (hfin : FiniteOrigin σ) : Nonempty (Lap σ) := by
+TurmiteLean.Parity.Itinerary	89	theorem		TurmiteLean.Parity.Lap.itinerary_mod	theorem itinerary_mod (n : Nat) : itinerary σ n = itinerary σ (n % lap.length) :=
+TurmiteLean.Parity.Itinerary	93	theorem		TurmiteLean.Parity.Lap.injective	theorem injective (i j : Nat) (hi : i < lap.length) (hj : j < lap.length)
+TurmiteLean.Parity.Itinerary	99	theorem		TurmiteLean.Parity.Lap.succ_injective	theorem succ_injective (i j : Nat) (hi : i < lap.length) (hj : j < lap.length)
+TurmiteLean.Parity.Itinerary	104	theorem		TurmiteLean.Parity.Lap.axis_iff	theorem axis_iff (n : Nat) : itinerary σ n = axisEdge ↔ n % lap.length = 0 := by
+TurmiteLean.Parity.Itinerary	115	theorem		TurmiteLean.Parity.Lap.not_axis_of_lt	theorem not_axis_of_lt (n : Nat) (h0 : 0 < n) (hn : n < lap.length) : itinerary σ n ≠ axisEdge :=
+TurmiteLean.Parity.Itinerary	120	theorem		TurmiteLean.Parity.Lap.onGamma_entry_iff	theorem onGamma_entry_iff (p : LatticeHalfEdge) (hp : TruchetOrientation.isEntry p = true) :
+TurmiteLean.Parity.Itinerary	149	theorem		TurmiteLean.Parity.countP_or_disjoint	theorem countP_or_disjoint {α : Type u} (p q : α → Bool) (l : List α)
+TurmiteLean.Parity.Itinerary	160	theorem		TurmiteLean.Parity.countP_le_one_of_injective	theorem countP_le_one_of_injective {α : Type u} [DecidableEq α] (f : Nat → α) (l : List Nat)
+TurmiteLean.Parity.Itinerary	182	theorem		TurmiteLean.Parity.countP_range_injective	theorem countP_range_injective {α : Type u} [DecidableEq α] (f : Nat → α) (L : Nat)
+TurmiteLean.Parity.Itinerary	198	theorem		TurmiteLean.Parity.halfEdge_eq_of	theorem halfEdge_eq_of (p : LatticeHalfEdge) {x : Cell} {s : Side} (hc : p.cell = x) (hs : p.side = s) :
+TurmiteLean.Parity.Itinerary	208	def	noncomputable	TurmiteLean.Parity.visitsBefore	noncomputable def visitsBefore (σ : SymbolField) (n : Nat) (x : Cell) : Nat :=
+TurmiteLean.Parity.Itinerary	213	def	noncomputable	TurmiteLean.Parity.crossingsBefore	noncomputable def crossingsBefore (σ : SymbolField) (n : Nat) (p : LatticeHalfEdge) : Nat :=
+TurmiteLean.Parity.Itinerary	217	theorem		TurmiteLean.Parity.visitsBefore_zero	theorem visitsBefore_zero (σ : SymbolField) (x : Cell) : visitsBefore σ 0 x = 0 := rfl
+TurmiteLean.Parity.Itinerary	218	theorem		TurmiteLean.Parity.crossingsBefore_zero	theorem crossingsBefore_zero (σ : SymbolField) (p : LatticeHalfEdge) : crossingsBefore σ 0 p = 0 := rfl
+TurmiteLean.Parity.Itinerary	220	theorem		TurmiteLean.Parity.visitsBefore_succ	theorem visitsBefore_succ (σ : SymbolField) (n : Nat) (x : Cell) :
+TurmiteLean.Parity.Itinerary	226	theorem		TurmiteLean.Parity.crossingsBefore_succ	theorem crossingsBefore_succ (σ : SymbolField) (n : Nat) (p : LatticeHalfEdge) :
+TurmiteLean.Parity.Itinerary	233	theorem		TurmiteLean.Parity.visitsBefore_mono	theorem visitsBefore_mono (σ : SymbolField) {m n : Nat} (h : m ≤ n) (x : Cell) :
+TurmiteLean.Parity.Itinerary	241	def	noncomputable	TurmiteLean.Parity.Lap.occurrences	noncomputable def occurrences (x : Cell) : Nat := visitsBefore σ lap.length x
+TurmiteLean.Parity.Itinerary	244	def	noncomputable	TurmiteLean.Parity.Lap.crossings	noncomputable def crossings (p : LatticeHalfEdge) : Nat := crossingsBefore σ lap.length p
+TurmiteLean.Parity.Itinerary	247	theorem		TurmiteLean.Parity.Lap.occurrences_eq_visitCount	theorem occurrences_eq_visitCount (x : Cell) : lap.occurrences x = visitCount σ x := by
+TurmiteLean.Parity.Itinerary	291	theorem		TurmiteLean.Parity.Lap.exists_succ_iff	theorem exists_succ_iff (p : LatticeHalfEdge) :
+TurmiteLean.Parity.Itinerary	311	theorem		TurmiteLean.Parity.Lap.crossings_eq_gammaIndicator	theorem crossings_eq_gammaIndicator (p : LatticeHalfEdge) : lap.crossings p = gammaIndicator σ p := by
+TurmiteLean.Parity.Lap	27	def		TurmiteLean.Parity.OnGamma	def OnGamma (σ : SymbolField) (p : LatticeHalfEdge) : Prop := (tiling σ).CurveConnected axisEdge p
+TurmiteLean.Parity.Lap	29	theorem		TurmiteLean.Parity.onGamma_axis	theorem onGamma_axis (σ : SymbolField) : OnGamma σ axisEdge := .refl _
+TurmiteLean.Parity.Lap	31	theorem		TurmiteLean.Parity.onGamma_cross	theorem onGamma_cross (σ : SymbolField) (p : LatticeHalfEdge) :
+TurmiteLean.Parity.Lap	40	theorem		TurmiteLean.Parity.onGamma_internal	theorem onGamma_internal (σ : SymbolField) (p : LatticeHalfEdge) :
+TurmiteLean.Parity.Lap	49	theorem		TurmiteLean.Parity.onGamma_mate	theorem onGamma_mate (σ : SymbolField) (x : Cell) (s : Side) :
+TurmiteLean.Parity.Lap	52	theorem		TurmiteLean.Parity.onGamma_arcEntry	theorem onGamma_arcEntry (σ : SymbolField) (x : Cell) (s : Side) :
+TurmiteLean.Parity.Lap	59	def	noncomputable	TurmiteLean.Parity.gammaIndicator	noncomputable def gammaIndicator (σ : SymbolField) (p : LatticeHalfEdge) : Nat :=
+TurmiteLean.Parity.Lap	63	def	noncomputable	TurmiteLean.Parity.gammaParity	noncomputable def gammaParity (σ : SymbolField) (p : LatticeHalfEdge) : Parity :=
+TurmiteLean.Parity.Lap	66	theorem		TurmiteLean.Parity.gammaIndicator_le_one	theorem gammaIndicator_le_one (σ : SymbolField) (p : LatticeHalfEdge) : gammaIndicator σ p ≤ 1 := by
+TurmiteLean.Parity.Lap	70	def	noncomputable	TurmiteLean.Parity.visitCount	noncomputable def visitCount (σ : SymbolField) (x : Cell) : Nat :=
+TurmiteLean.Parity.Lap	73	theorem		TurmiteLean.Parity.visitCount_le_two	theorem visitCount_le_two (σ : SymbolField) (x : Cell) : visitCount σ x ≤ 2 := by
+TurmiteLean.Parity.Lap	79	theorem		TurmiteLean.Parity.visitCount_cases	theorem visitCount_cases (σ : SymbolField) (x : Cell) :
+TurmiteLean.Parity.Lap	84	def	noncomputable	TurmiteLean.Parity.lapSymbols	noncomputable def lapSymbols (σ : SymbolField) : SymbolField :=
+TurmiteLean.Parity.Lap	88	def	noncomputable	TurmiteLean.Parity.lapVisited	noncomputable def lapVisited (σ : SymbolField) (V : Cell → Bool) : Cell → Bool :=
+TurmiteLean.Parity.Lap	92	def		TurmiteLean.Parity.Exchanged	def Exchanged (σ : SymbolField) (x : Cell) : Prop := rotorOf (lapSymbols σ x) ≠ rotorOf (σ x)
+TurmiteLean.Parity.Lap	95	abbrev		TurmiteLean.Parity.Counters	abbrev Counters := LatticeHalfEdge → Nat
+TurmiteLean.Parity.Lap	98	def	noncomputable	TurmiteLean.Parity.lapCounters	noncomputable def lapCounters (σ : SymbolField) (t : Counters) : Counters :=
+TurmiteLean.Parity.Lap	102	def	noncomputable	TurmiteLean.Parity.lapLabels	noncomputable def lapLabels (σ : SymbolField) (τ : Labels) : Labels :=
+TurmiteLean.Parity.Lap	105	theorem		TurmiteLean.Parity.gammaParity_of	theorem gammaParity_of (σ : SymbolField) (p : LatticeHalfEdge) (h : OnGamma σ p) : gammaParity σ p = 1 := by
+TurmiteLean.Parity.Lap	107	theorem		TurmiteLean.Parity.gammaParity_of_not	theorem gammaParity_of_not (σ : SymbolField) (p : LatticeHalfEdge) (h : ¬ OnGamma σ p) :
+TurmiteLean.Parity.Lap	110	theorem		TurmiteLean.Parity.gammaIndicator_of	theorem gammaIndicator_of (σ : SymbolField) (p : LatticeHalfEdge) (h : OnGamma σ p) :
+TurmiteLean.Parity.Lap	113	theorem		TurmiteLean.Parity.gammaIndicator_of_not	theorem gammaIndicator_of_not (σ : SymbolField) (p : LatticeHalfEdge) (h : ¬ OnGamma σ p) :
+TurmiteLean.Parity.Lap	118	theorem		TurmiteLean.Parity.lapLabels_eq_counters_mod	theorem lapLabels_eq_counters_mod (σ : SymbolField) (τ : Labels) (t : Counters)
+TurmiteLean.Parity.Lap	132	theorem		TurmiteLean.Parity.tiling_lap	theorem tiling_lap (σ : SymbolField) (x : Cell) :
+TurmiteLean.Parity.Lap	143	theorem		TurmiteLean.Parity.tiling_lap_of_not	theorem tiling_lap_of_not (σ : SymbolField) (x : Cell) (h : ¬ Exchanged σ x) :
+TurmiteLean.Parity.Lap	147	theorem		TurmiteLean.Parity.tiling_lap_of	theorem tiling_lap_of (σ : SymbolField) (x : Cell) (h : Exchanged σ x) :
+TurmiteLean.Parity.Lap	153	theorem		TurmiteLean.Parity.exchanged_iff	theorem exchanged_iff (σ : SymbolField) (x : Cell) :
+TurmiteLean.Parity.Lap	164	theorem		TurmiteLean.Parity.exchanged_of_double	theorem exchanged_of_double (σ : SymbolField) (x : Cell) (h : visitCount σ x = 2) : Exchanged σ x :=
+TurmiteLean.Parity.Lap	167	theorem		TurmiteLean.Parity.exchanged_single_iff	theorem exchanged_single_iff (σ : SymbolField) (x : Cell) (h : visitCount σ x = 1) :
+TurmiteLean.Parity.Lap	176	theorem		TurmiteLean.Parity.not_exchanged_of_zero	theorem not_exchanged_of_zero (σ : SymbolField) (x : Cell) (h : visitCount σ x = 0) : ¬ Exchanged σ x := by
+TurmiteLean.Parity.Lap	183	theorem		TurmiteLean.Parity.visitCount_zero_iff	theorem visitCount_zero_iff (σ : SymbolField) (x : Cell) :
+TurmiteLean.Parity.Lap	200	theorem		TurmiteLean.Parity.visitCount_two_iff	theorem visitCount_two_iff (σ : SymbolField) (x : Cell) :
+TurmiteLean.Parity.Lap	221	theorem		TurmiteLean.Parity.visitCount_one_iff	theorem visitCount_one_iff (σ : SymbolField) (x : Cell) :
+TurmiteLean.Parity.LapPreservation	23	theorem		TurmiteLean.Parity.originCell_iff	theorem originCell_iff (σ : SymbolField) (x : Cell) :
+TurmiteLean.Parity.LapPreservation	35	theorem		TurmiteLean.Parity.finitePorts_mono	theorem finitePorts_mono {P Q : Cell → Prop} (h : ∀ x, P x → Q x)
+TurmiteLean.Parity.LapPreservation	45	theorem		TurmiteLean.Parity.finitePorts_or	theorem finitePorts_or {P Q : Cell → Prop} (hP : FinitePorts {x : Cell // P x})
+TurmiteLean.Parity.LapPreservation	55	theorem		TurmiteLean.Parity.originCells_finite	theorem originCells_finite (σ : SymbolField) (hfin : FiniteOrigin σ) :
+TurmiteLean.Parity.LapPreservation	67	theorem		TurmiteLean.Parity.rotor_right_lap	theorem rotor_right_lap (σ : SymbolField) (x : Cell) (h : rotorOf (lapSymbols σ x) = .right) :
+TurmiteLean.Parity.LapPreservation	77	theorem		TurmiteLean.Parity.finiteRotorSupport_lap	theorem finiteRotorSupport_lap (σ : SymbolField) (h : FiniteRotorSupport σ) :
+TurmiteLean.Parity.LapPreservation	82	theorem		TurmiteLean.Parity.finiteRotorSupport_iter	theorem finiteRotorSupport_iter : ∀ (k : Nat) (σ : SymbolField), FiniteRotorSupport σ →
+TurmiteLean.Parity.LapPreservation	88	theorem		TurmiteLean.Parity.finiteOrigin_iter	theorem finiteOrigin_iter (k : Nat) (σ : SymbolField) (h : FiniteRotorSupport σ) :
+TurmiteLean.Parity.LapPreservation	95	theorem		TurmiteLean.Parity.exchanged_finite	theorem exchanged_finite (σ : SymbolField) (hfin : FiniteOrigin σ) :
+TurmiteLean.Parity.LapPreservation	101	def	noncomputable	TurmiteLean.Parity.exchangedCells	noncomputable def exchangedCells (σ : SymbolField) (hfin : FiniteOrigin σ) : ExchangedCells :=
+TurmiteLean.Parity.LapPreservation	104	theorem		TurmiteLean.Parity.exchangedCells_contains	theorem exchangedCells_contains (σ : SymbolField) (hfin : FiniteOrigin σ) (c : Cell) :
+TurmiteLean.Parity.LapPreservation	118	theorem		TurmiteLean.Parity.tiling_lap_eq_switch	theorem tiling_lap_eq_switch (σ : SymbolField) (hfin : FiniteOrigin σ) :
+TurmiteLean.Parity.Lookups	39	theorem		TurmiteLean.Parity.optionGet_of_eq_some	theorem optionGet_of_eq_some {α : Type} {o : Option α} {a : α} (h : o = some a) (hs : o.isSome = true) :
+TurmiteLean.Parity.Lookups	48	def	noncomputable	TurmiteLean.Parity.StoredArcState.materialRotor	noncomputable def materialRotor (x : Cell) (h : R.Material x) : Rotor :=
+TurmiteLean.Parity.Lookups	52	def	noncomputable	TurmiteLean.Parity.StoredArcState.materialRotor1	noncomputable def materialRotor1 (x : Cell) (h : R.Material x) : Rotor :=
+TurmiteLean.Parity.Lookups	56	def	noncomputable	TurmiteLean.Parity.StoredArcState.materialRotor2	noncomputable def materialRotor2 (x : Cell) (h : R.Material x) : Rotor :=
+TurmiteLean.Parity.Lookups	61	def	noncomputable	TurmiteLean.Parity.StoredArcState.rotorLookup	noncomputable def rotorLookup (oracle : {c : Cell // ¬ R.Material c} → Rotor) (x : Cell) : Rotor :=
+TurmiteLean.Parity.Lookups	65	def	noncomputable	TurmiteLean.Parity.StoredArcState.rotorLookup1	noncomputable def rotorLookup1 (oracle : {c : Cell // ¬ R.Material c} → Rotor) (x : Cell) : Rotor :=
+TurmiteLean.Parity.Lookups	69	def	noncomputable	TurmiteLean.Parity.StoredArcState.rotorLookup2	noncomputable def rotorLookup2 (oracle : {c : Cell // ¬ R.Material c} → Rotor) (x : Cell) : Rotor :=
+TurmiteLean.Parity.Lookups	74	theorem		TurmiteLean.Parity.StoredArcState.rotorLookup_material	theorem rotorLookup_material (o : {c : Cell // ¬ R.Material c} → Rotor) (x : Cell) (h : R.Material x) :
+TurmiteLean.Parity.Lookups	77	theorem		TurmiteLean.Parity.StoredArcState.rotorLookup_oracle	theorem rotorLookup_oracle (o : {c : Cell // ¬ R.Material c} → Rotor) (x : Cell) (h : ¬ R.Material x) :
+TurmiteLean.Parity.Lookups	80	theorem		TurmiteLean.Parity.StoredArcState.rotorLookup1_material	theorem rotorLookup1_material (o : {c : Cell // ¬ R.Material c} → Rotor) (x : Cell) (h : R.Material x) :
+TurmiteLean.Parity.Lookups	83	theorem		TurmiteLean.Parity.StoredArcState.rotorLookup1_oracle	theorem rotorLookup1_oracle (o : {c : Cell // ¬ R.Material c} → Rotor) (x : Cell) (h : ¬ R.Material x) :
+TurmiteLean.Parity.Lookups	86	theorem		TurmiteLean.Parity.StoredArcState.rotorLookup2_material	theorem rotorLookup2_material (o : {c : Cell // ¬ R.Material c} → Rotor) (x : Cell) (h : R.Material x) :
+TurmiteLean.Parity.Lookups	89	theorem		TurmiteLean.Parity.StoredArcState.rotorLookup2_oracle	theorem rotorLookup2_oracle (o : {c : Cell // ¬ R.Material c} → Rotor) (x : Cell) (h : ¬ R.Material x) :
+TurmiteLean.Parity.Lookups	95	theorem		TurmiteLean.Parity.StoredArcState.rotorLookup_ext	theorem rotorLookup_ext (o o' : {c : Cell // ¬ R.Material c} → Rotor) (x : Cell)
+TurmiteLean.Parity.Lookups	100	theorem		TurmiteLean.Parity.StoredArcState.rotorLookup1_ext	theorem rotorLookup1_ext (o o' : {c : Cell // ¬ R.Material c} → Rotor) (x : Cell)
+TurmiteLean.Parity.Lookups	105	theorem		TurmiteLean.Parity.StoredArcState.rotorLookup2_ext	theorem rotorLookup2_ext (o o' : {c : Cell // ¬ R.Material c} → Rotor) (x : Cell)
+TurmiteLean.Parity.Lookups	112	theorem		TurmiteLean.Parity.StoredArcState.rotorLookup_material_ext	theorem rotorLookup_material_ext (o o' : {c : Cell // ¬ R.Material c} → Rotor) (x : Cell)
+TurmiteLean.Parity.Lookups	126	def	noncomputable	TurmiteLean.Parity.visitedLookup	noncomputable def visitedLookup (S : ObservableState) (oracle : {u : Cell // ¬ S.NDom u} → Bool) (u : Cell) :
+TurmiteLean.Parity.Lookups	130	theorem		TurmiteLean.Parity.visitedLookup_stored	theorem visitedLookup_stored (S : ObservableState) (o : {u : Cell // ¬ S.NDom u} → Bool) (u : Cell)
+TurmiteLean.Parity.Lookups	133	theorem		TurmiteLean.Parity.visitedLookup_oracle	theorem visitedLookup_oracle (S : ObservableState) (o : {u : Cell // ¬ S.NDom u} → Bool) (u : Cell)
+TurmiteLean.Parity.Lookups	136	theorem		TurmiteLean.Parity.visitedLookup_ext	theorem visitedLookup_ext (S : ObservableState) (o o' : {u : Cell // ¬ S.NDom u} → Bool) (u : Cell)
+TurmiteLean.Parity.Lookups	142	theorem		TurmiteLean.Parity.visitedLookup_stored_ext	theorem visitedLookup_stored_ext (S : ObservableState) (o o' : {u : Cell // ¬ S.NDom u} → Bool) (u : Cell)
+TurmiteLean.Parity.Lookups	149	def		TurmiteLean.Parity.RotorOracleCorrect	def RotorOracleCorrect (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat) (R : StoredArcState)
+TurmiteLean.Parity.Lookups	155	def		TurmiteLean.Parity.VisOracleCorrect	def VisOracleCorrect (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat) (S : ObservableState)
+TurmiteLean.Parity.Lookups	164	theorem		TurmiteLean.Parity.RealisesArcs.materialRotor_eq	theorem materialRotor_eq (hR : RealisesArcs R σ₀ i) (x : Cell) (hx : R.Material x) :
+TurmiteLean.Parity.Lookups	169	theorem		TurmiteLean.Parity.RealisesArcs.materialRotor1_eq	theorem materialRotor1_eq (hR : RealisesArcs R σ₀ i) (x : Cell) (hx : R.Material x) :
+TurmiteLean.Parity.Lookups	174	theorem		TurmiteLean.Parity.RealisesArcs.materialRotor2_eq	theorem materialRotor2_eq (hR : RealisesArcs R σ₀ i) (x : Cell) (hx : R.Material x) :
+TurmiteLean.Parity.Lookups	182	theorem		TurmiteLean.Parity.RealisesArcs.exchanged_subset_material	theorem exchanged_subset_material (hR : RealisesArcs R σ₀ i) (x : Cell) :
+TurmiteLean.Parity.Lookups	198	theorem		TurmiteLean.Parity.RealisesArcs.offMaterial_untouchedDuring	theorem offMaterial_untouchedDuring (hR : RealisesArcs R σ₀ i) (x : Cell) (hx : ¬ R.Material x) :
+TurmiteLean.Parity.Lookups	213	theorem		TurmiteLean.Parity.RealisesArcs.rotor_offMaterial	theorem rotor_offMaterial (hR : RealisesArcs R σ₀ i) (x : Cell) (hx : ¬ R.Material x) :
+TurmiteLean.Parity.Lookups	225	theorem		TurmiteLean.Parity.RealisesArcs.rotorLookup_correct	theorem rotorLookup_correct (hR : RealisesArcs R σ₀ i) (hb : BlockAligned σ₀)
+TurmiteLean.Parity.Lookups	235	theorem		TurmiteLean.Parity.RealisesArcs.rotorLookup1_correct	theorem rotorLookup1_correct (hR : RealisesArcs R σ₀ i) (hb : BlockAligned σ₀)
+TurmiteLean.Parity.Lookups	244	theorem		TurmiteLean.Parity.RealisesArcs.rotorLookup2_correct	theorem rotorLookup2_correct (hR : RealisesArcs R σ₀ i) (hb : BlockAligned σ₀)
+TurmiteLean.Parity.Lookups	257	theorem		TurmiteLean.Parity.visitedLookup_correct	theorem visitedLookup_correct (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat) (S : ObservableState)
+TurmiteLean.Parity.Lookups	265	theorem		TurmiteLean.Parity.visitedLookup_correct_arcs	theorem visitedLookup_correct_arcs (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat) (R : StoredArcState)
+TurmiteLean.Parity.Lookups	275	theorem		TurmiteLean.Parity.rotorLookup_ext_returns	theorem rotorLookup_ext_returns (σ₀ σ₀' : SymbolField) (hb : BlockAligned σ₀) (hb' : BlockAligned σ₀')
+TurmiteLean.Parity.NonRepetition	54	theorem		TurmiteLean.Parity.arrival_W	theorem arrival_W : ∀ (σ₀ : SymbolField) (n : Nat), Arrival (W σ₀ n) :=
+TurmiteLean.Parity.NonRepetition	58	def		TurmiteLean.Parity.walkFootprint	def walkFootprint (σ₀ : SymbolField) (a b : Nat) : List Cell :=
+TurmiteLean.Parity.NonRepetition	62	theorem		TurmiteLean.Parity.mem_walkFootprint	theorem mem_walkFootprint (σ₀ : SymbolField) (a b : Nat) (x : Cell) :
+TurmiteLean.Parity.NonRepetition	73	theorem		TurmiteLean.Parity.cell_mem_walkFootprint	theorem cell_mem_walkFootprint (σ₀ : SymbolField) (a b n : Nat) (han : a ≤ n) (hnb : n < b) :
+TurmiteLean.Parity.NonRepetition	80	theorem		TurmiteLean.Parity.walkFootprint_ne_nil	theorem walkFootprint_ne_nil (σ₀ : SymbolField) (a b : Nat) (hab : a < b) : walkFootprint σ₀ a b ≠ [] := by
+TurmiteLean.Parity.NonRepetition	88	theorem		TurmiteLean.Parity.W_pred_cell	theorem W_pred_cell (σ₀ : SymbolField) (n : Nat) :
+TurmiteLean.Parity.NonRepetition	94	theorem		TurmiteLean.Parity.pred_mem_walkFootprint_start	theorem pred_mem_walkFootprint_start (σ₀ : SymbolField) (a b : Nat) (hab : a < b)
+TurmiteLean.Parity.NonRepetition	104	theorem		TurmiteLean.Parity.pred_mem_walkFootprint_later	theorem pred_mem_walkFootprint_later (σ₀ : SymbolField) (a b n : Nat) (han : a < n) (hnb : n < b) :
+TurmiteLean.Parity.NonRepetition	114	theorem		TurmiteLean.Parity.succ_mem_walkFootprint	theorem succ_mem_walkFootprint (σ₀ : SymbolField) (a b n : Nat) (hcell : (W σ₀ a).cell = (W σ₀ b).cell)
+TurmiteLean.Parity.NonRepetition	125	theorem		TurmiteLean.Parity.corner_forced	theorem corner_forced : ∀ (odd : Bool) (h : Side) (r : Rotor), entryB odd h.opposite = true →
+TurmiteLean.Parity.NonRepetition	132	theorem		TurmiteLean.Parity.no_three_same_rotor	theorem no_three_same_rotor : ∀ (s : Symbol) (r : Rotor),
+TurmiteLean.Parity.NonRepetition	138	theorem		TurmiteLean.Parity.symbol_add_increment_ne	theorem symbol_add_increment_ne : ∀ s : Symbol, s + increment 1 ≠ s ∧ s + increment 2 ≠ s := by
+TurmiteLean.Parity.NonRepetition	142	theorem		TurmiteLean.Parity.parity_zero_of_rotor_add_one	theorem parity_zero_of_rotor_add_one : ∀ s : Symbol, rotorOf (s + increment 1) = rotorOf s → parity s = 0 := by
+TurmiteLean.Parity.NonRepetition	146	theorem		TurmiteLean.Parity.increment_one	theorem increment_one : (increment 1 : Symbol) = 1 := by decide
+TurmiteLean.Parity.NonRepetition	152	theorem		TurmiteLean.Parity.extremal_visit_forced	theorem extremal_visit_forced (σ₀ : SymbolField) (a b : Nat)
+TurmiteLean.Parity.NonRepetition	179	theorem		TurmiteLean.Parity.extremal_visit_forced_start	theorem extremal_visit_forced_start (σ₀ : SymbolField) (a b : Nat) (hab : a < b)
+TurmiteLean.Parity.NonRepetition	191	theorem		TurmiteLean.Parity.extremal_cell_visits	theorem extremal_cell_visits : ∀ (σ₀ : SymbolField) (a b : Nat), a < b →
+TurmiteLean.Parity.NonRepetition	235	theorem		TurmiteLean.Parity.core_state_no_repeat	theorem core_state_no_repeat : ∀ (σ₀ : SymbolField) (a b : Nat), a < b →
+TurmiteLean.Parity.NonRepetition	252	theorem		TurmiteLean.Parity.extremal_single_visit	theorem extremal_single_visit : ∀ (σ₀ : SymbolField) (a b : Nat), a < b → (W σ₀ a).cell = (W σ₀ b).cell →
+TurmiteLean.Parity.NonRepetition	274	theorem		TurmiteLean.Parity.start_state_no_return	theorem start_state_no_return : ∀ (σ₀ : SymbolField) (b : Nat), 0 < b → (W σ₀ b).cell = (0, 0) →
+TurmiteLean.Parity.Observable	48	def		TurmiteLean.Parity.ArcCells	def ArcCells (A : LatticeHalfEdge → Prop) (x : Cell) : Prop := ∃ s, A ⟨x, s⟩
+TurmiteLean.Parity.Observable	54	def		TurmiteLean.Parity.ObsPi	def ObsPi (x : Cell) : Prop := ArcCells fos x ∧ ¬ ArcCells G0 x ∧ ¬ ArcCells G1 x
+TurmiteLean.Parity.Observable	57	def		TurmiteLean.Parity.ObsK2	def ObsK2 (x : Cell) : Prop := ArcCells G0 x ∨ ArcCells G1 x ∨ ObsPi G0 G1 fos x
+TurmiteLean.Parity.Observable	60	def		TurmiteLean.Parity.ObsN	def ObsN (x : Cell) : Prop := ObsK2 G0 G1 fos x ∨ ∃ s, ObsK2 G0 G1 fos (neighbour x s)
+TurmiteLean.Parity.Observable	68	structure		TurmiteLean.Parity.ObservableState	structure ObservableState where
+TurmiteLean.Parity.Observable	84	abbrev		TurmiteLean.Parity.ObservableState.Gamma0Cell	abbrev Gamma0Cell (x : Cell) : Prop := ArcCells S.G0 x
+TurmiteLean.Parity.Observable	86	abbrev		TurmiteLean.Parity.ObservableState.Gamma1Cell	abbrev Gamma1Cell (x : Cell) : Prop := ArcCells S.G1 x
+TurmiteLean.Parity.Observable	88	abbrev		TurmiteLean.Parity.ObservableState.FosCell	abbrev FosCell (x : Cell) : Prop := ArcCells S.fos x
+TurmiteLean.Parity.Observable	90	abbrev		TurmiteLean.Parity.ObservableState.PiDom	abbrev PiDom (x : Cell) : Prop := ObsPi S.G0 S.G1 S.fos x
+TurmiteLean.Parity.Observable	92	abbrev		TurmiteLean.Parity.ObservableState.K2Dom	abbrev K2Dom (x : Cell) : Prop := ObsK2 S.G0 S.G1 S.fos x
+TurmiteLean.Parity.Observable	94	abbrev		TurmiteLean.Parity.ObservableState.NDom	abbrev NDom (x : Cell) : Prop := ObsN S.G0 S.G1 S.fos x
+TurmiteLean.Parity.Observable	103	theorem		TurmiteLean.Parity.storedProjection_G0	theorem storedProjection_G0 : (storedProjection σ₀ i).G0 = OnGamma (lapIter i σ₀) := rfl
+TurmiteLean.Parity.Observable	104	theorem		TurmiteLean.Parity.storedProjection_c0	theorem storedProjection_c0 : (storedProjection σ₀ i).c0 = visitCount (lapIter i σ₀) := rfl
+TurmiteLean.Parity.Observable	105	theorem		TurmiteLean.Parity.storedProjection_F0	theorem storedProjection_F0 : (storedProjection σ₀ i).F0 = Exchanged (lapIter i σ₀) := rfl
+TurmiteLean.Parity.Observable	106	theorem		TurmiteLean.Parity.storedProjection_att	theorem storedProjection_att : (storedProjection σ₀ i).att = OnCompanion (lapIter i σ₀) := rfl
+TurmiteLean.Parity.Observable	107	theorem		TurmiteLean.Parity.storedProjection_G1	theorem storedProjection_G1 : (storedProjection σ₀ i).G1 = OnGamma (lapIter (i + 1) σ₀) := rfl
+TurmiteLean.Parity.Observable	108	theorem		TurmiteLean.Parity.storedProjection_c1	theorem storedProjection_c1 : (storedProjection σ₀ i).c1 = visitCount (lapIter (i + 1) σ₀) := rfl
+TurmiteLean.Parity.Observable	109	theorem		TurmiteLean.Parity.storedProjection_F1	theorem storedProjection_F1 : (storedProjection σ₀ i).F1 = Exchanged (lapIter (i + 1) σ₀) := rfl
+TurmiteLean.Parity.Observable	110	theorem		TurmiteLean.Parity.storedProjection_fos	theorem storedProjection_fos : (storedProjection σ₀ i).fos = OnCompanion (lapIter (i + 1) σ₀) := rfl
+TurmiteLean.Parity.Observable	111	theorem		TurmiteLean.Parity.storedProjection_N	theorem storedProjection_N (x : Cell) (hx : NDomain σ₀ i x) :
+TurmiteLean.Parity.Observable	113	theorem		TurmiteLean.Parity.storedProjection_π	theorem storedProjection_π (x : Cell) (hx : PiDomain σ₀ i x) :
+TurmiteLean.Parity.Observable	123	structure		TurmiteLean.Parity.Realises	structure Realises (S : ObservableState) (σ₀ : SymbolField) (i : Nat) : Prop where
+TurmiteLean.Parity.Observable	140	theorem		TurmiteLean.Parity.Realises.G0_iff	theorem G0_iff (h : Realises S σ₀ i) (p : LatticeHalfEdge) : S.G0 p ↔ OnGamma (lapIter i σ₀) p := by
+TurmiteLean.Parity.Observable	142	theorem		TurmiteLean.Parity.Realises.G1_iff	theorem G1_iff (h : Realises S σ₀ i) (p : LatticeHalfEdge) : S.G1 p ↔ OnGamma (lapIter (i + 1) σ₀) p := by
+TurmiteLean.Parity.Observable	144	theorem		TurmiteLean.Parity.Realises.F0_iff	theorem F0_iff (h : Realises S σ₀ i) (x : Cell) : S.F0 x ↔ Exchanged (lapIter i σ₀) x := by
+TurmiteLean.Parity.Observable	146	theorem		TurmiteLean.Parity.Realises.F1_iff	theorem F1_iff (h : Realises S σ₀ i) (x : Cell) : S.F1 x ↔ Exchanged (lapIter (i + 1) σ₀) x := by
+TurmiteLean.Parity.Observable	148	theorem		TurmiteLean.Parity.Realises.att_iff	theorem att_iff (h : Realises S σ₀ i) (p : LatticeHalfEdge) : S.att p ↔ OnCompanion (lapIter i σ₀) p := by
+TurmiteLean.Parity.Observable	150	theorem		TurmiteLean.Parity.Realises.fos_iff	theorem fos_iff (h : Realises S σ₀ i) (p : LatticeHalfEdge) : S.fos p ↔ OnCompanion (lapIter (i + 1) σ₀) p := by
+TurmiteLean.Parity.Observable	152	theorem		TurmiteLean.Parity.Realises.c0_eq	theorem c0_eq (h : Realises S σ₀ i) (x : Cell) : S.c0 x = visitCount (lapIter i σ₀) x := by
+TurmiteLean.Parity.Observable	154	theorem		TurmiteLean.Parity.Realises.c1_eq	theorem c1_eq (h : Realises S σ₀ i) (x : Cell) : S.c1 x = visitCount (lapIter (i + 1) σ₀) x := by
+TurmiteLean.Parity.Observable	158	theorem		TurmiteLean.Parity.Realises.gamma0_iff	theorem gamma0_iff (h : Realises S σ₀ i) (x : Cell) : S.Gamma0Cell x ↔ GammaCells σ₀ i x := by
+TurmiteLean.Parity.Observable	161	theorem		TurmiteLean.Parity.Realises.gamma1_iff	theorem gamma1_iff (h : Realises S σ₀ i) (x : Cell) : S.Gamma1Cell x ↔ GammaCells σ₀ (i + 1) x := by
+TurmiteLean.Parity.Observable	164	theorem		TurmiteLean.Parity.Realises.fosCell_iff	theorem fosCell_iff (h : Realises S σ₀ i) (x : Cell) : S.FosCell x ↔ AttachedCells σ₀ (i + 1) x := by
+TurmiteLean.Parity.Observable	168	theorem		TurmiteLean.Parity.Realises.pi_iff	theorem pi_iff (h : Realises S σ₀ i) (x : Cell) : S.PiDom x ↔ PiDomain σ₀ i x := by
+TurmiteLean.Parity.Observable	173	theorem		TurmiteLean.Parity.Realises.k2_iff	theorem k2_iff (h : Realises S σ₀ i) (x : Cell) : S.K2Dom x ↔ K2 σ₀ i x := by
+TurmiteLean.Parity.Observable	178	theorem		TurmiteLean.Parity.Realises.n_iff	theorem n_iff (h : Realises S σ₀ i) (x : Cell) : S.NDom x ↔ NDomain σ₀ i x := by
+TurmiteLean.Parity.Observable	188	theorem		TurmiteLean.Parity.Realises.N_eq	theorem N_eq (h : Realises S σ₀ i) (x : Cell) (hx : S.NDom x) : S.N ⟨x, hx⟩ = visitedIter i σ₀ emptyVisited x := by
+TurmiteLean.Parity.Observable	190	theorem		TurmiteLean.Parity.Realises.π_eq	theorem π_eq (h : Realises S σ₀ i) (x : Cell) (hx : S.PiDom x) : S.π ⟨x, hx⟩ = parity (lapIter i σ₀ x) := by
+TurmiteLean.Parity.Observable	198	theorem		TurmiteLean.Parity.obsPi_storedProjection	theorem obsPi_storedProjection (σ₀ : SymbolField) (i : Nat) (x : Cell) :
+TurmiteLean.Parity.Observable	201	theorem		TurmiteLean.Parity.obsN_storedProjection	theorem obsN_storedProjection (σ₀ : SymbolField) (i : Nat) (x : Cell) :
+TurmiteLean.Parity.Observable	207	def	noncomputable	TurmiteLean.Parity.observe	noncomputable def observe (σ₀ : SymbolField) (i : Nat) : ObservableState where
+TurmiteLean.Parity.Observable	220	theorem		TurmiteLean.Parity.observe_realises	theorem observe_realises (σ₀ : SymbolField) (i : Nat) : Realises (observe σ₀ i) σ₀ i where
+TurmiteLean.Parity.Observable	235	theorem		TurmiteLean.Parity.observe_actual	theorem observe_actual (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat) :
+TurmiteLean.Parity.Observable	254	def	noncomputable	TurmiteLean.Parity.oddMark	noncomputable def oddMark (c : Nat) (F : Prop) : Parity := if c = 1 ∧ F then 1 else 0
+TurmiteLean.Parity.Observable	257	def	noncomputable	TurmiteLean.Parity.freshMark	noncomputable def freshMark (c : Nat) (F : Prop) : Parity := if c = 1 ∧ ¬ F then 1 else 0
+TurmiteLean.Parity.Observable	261	def	noncomputable	TurmiteLean.Parity.recoverParity0	noncomputable def recoverParity0 (S : ObservableState) (x : Cell) : Option Parity :=
+TurmiteLean.Parity.Observable	268	def	noncomputable	TurmiteLean.Parity.recoverParity2	noncomputable def recoverParity2 (S : ObservableState) (x : Cell) : Option Parity :=
+TurmiteLean.Parity.Observable	273	theorem		TurmiteLean.Parity.recoverParity0_none	theorem recoverParity0_none (S : ObservableState) (x : Cell) (hx : ¬ S.K2Dom x) :
+TurmiteLean.Parity.Observable	281	theorem		TurmiteLean.Parity.recoverParity2_none	theorem recoverParity2_none (S : ObservableState) (x : Cell) (hx : ¬ S.K2Dom x) :
+TurmiteLean.Parity.Observable	290	theorem		TurmiteLean.Parity.parity_eq_oddMark	theorem parity_eq_oddMark (σ : SymbolField) (h1 : H1 σ) (x : Cell) (hx : GammaCell σ x) :
+TurmiteLean.Parity.Observable	302	theorem		TurmiteLean.Parity.parity_lap_eq_freshMark	theorem parity_lap_eq_freshMark (σ : SymbolField) (h1 : H1 σ) (x : Cell) (hx : GammaCell σ x) :
+TurmiteLean.Parity.Observable	319	theorem		TurmiteLean.Parity.lapIter_one	theorem lapIter_one (σ : SymbolField) : lapIter 1 σ = lapSymbols σ := rfl
+TurmiteLean.Parity.Observable	320	theorem		TurmiteLean.Parity.lapIter_two	theorem lapIter_two (σ : SymbolField) : lapIter 2 σ = lapSymbols (lapSymbols σ) := rfl
+TurmiteLean.Parity.Observable	323	theorem		TurmiteLean.Parity.recoverParity0_correct	theorem recoverParity0_correct (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat) (S : ObservableState)
+TurmiteLean.Parity.Observable	352	theorem		TurmiteLean.Parity.recoverParity2_correct	theorem recoverParity2_correct (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat) (S : ObservableState)
+TurmiteLean.Parity.Observable	389	theorem		TurmiteLean.Parity.overlap_reconciled	theorem overlap_reconciled (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat) (x : Cell)
+TurmiteLean.Parity.Observable	402	theorem		TurmiteLean.Parity.parity_ext	theorem parity_ext (σ₀ σ₀' : SymbolField) (hb : BlockAligned σ₀) (hb' : BlockAligned σ₀') (i i' : Nat)
+TurmiteLean.Parity.PrefixPresentation	33	def		TurmiteLean.Parity.PresentsOld	def PresentsOld (R : StoredArcState) (D : List Cell) : Prop :=
+TurmiteLean.Parity.PrefixPresentation	37	def		TurmiteLean.Parity.budget	def budget (D : List Cell) : Nat := 2 * D.length
+TurmiteLean.Parity.PrefixPresentation	42	theorem		TurmiteLean.Parity.presentsOld_of_mem_iff	theorem presentsOld_of_mem_iff {R : StoredArcState} {D D' : List Cell} (h : ∀ x, x ∈ D ↔ x ∈ D')
+TurmiteLean.Parity.PrefixPresentation	46	theorem		TurmiteLean.Parity.dedup_length_le	theorem dedup_length_le : ∀ (l : List Cell), (dedup l).length ≤ l.length
+TurmiteLean.Parity.PrefixPresentation	60	theorem		TurmiteLean.Parity.presentsOld_dedup	theorem presentsOld_dedup {R : StoredArcState} {D : List Cell} (hD : PresentsOld R D) : PresentsOld R (dedup D) :=
+TurmiteLean.Parity.PrefixPresentation	63	theorem		TurmiteLean.Parity.budget_dedup_le	theorem budget_dedup_le (D : List Cell) : budget (dedup D) ≤ budget D := by
+TurmiteLean.Parity.PrefixPresentation	70	theorem		TurmiteLean.Parity.old_material	theorem old_material (R : StoredArcState) (x : Cell) (h : HasArc R.arcs1 x ∨ HasArc R.arcsFos x) :
+TurmiteLean.Parity.PrefixPresentation	76	theorem		TurmiteLean.Parity.old_k2	theorem old_k2 (R : StoredArcState) (x : Cell) (h : HasArc R.arcs1 x ∨ HasArc R.arcsFos x) :
+TurmiteLean.Parity.PrefixPresentation	87	theorem		TurmiteLean.Parity.presented_old	theorem presented_old {R : StoredArcState} {D : List Cell} (hD : PresentsOld R D) {x : Cell} (hx : x ∈ D) :
+TurmiteLean.Parity.PrefixPresentation	91	theorem		TurmiteLean.Parity.presented_material	theorem presented_material {R : StoredArcState} {D : List Cell} (hD : PresentsOld R D) {x : Cell} (hx : x ∈ D) :
+TurmiteLean.Parity.PrefixPresentation	95	theorem		TurmiteLean.Parity.presented_k2	theorem presented_k2 {R : StoredArcState} {D : List Cell} (hD : PresentsOld R D) {x : Cell} (hx : x ∈ D) :
+TurmiteLean.Parity.PrefixPresentation	100	theorem		TurmiteLean.Parity.recoverRotor2_isSome_of_material	theorem recoverRotor2_isSome_of_material (R : StoredArcState) (x : Cell) (hm : R.Material x) :
+TurmiteLean.Parity.PrefixPresentation	107	theorem		TurmiteLean.Parity.presented_rotor2	theorem presented_rotor2 {R : StoredArcState} {D : List Cell} (hD : PresentsOld R D) {x : Cell} (hx : x ∈ D) :
+TurmiteLean.Parity.PrefixPresentation	114	theorem		TurmiteLean.Parity.finitePorts_of_list	theorem finitePorts_of_list {P : Cell → Prop} (L : List Cell) (h : ∀ x, P x → x ∈ L) :
+TurmiteLean.Parity.PrefixPresentation	124	theorem		TurmiteLean.Parity.companionCells_finite	theorem companionCells_finite (σ : SymbolField) (hs : FiniteRotorSupport σ) :
+TurmiteLean.Parity.PrefixPresentation	146	theorem		TurmiteLean.Parity.exists_presentation	theorem exists_presentation {R : StoredArcState} {σ₀ : SymbolField} {i : Nat} (hR : RealisesArcs R σ₀ i)
+TurmiteLean.Parity.PrefixReconstruction	29	def	noncomputable	TurmiteLean.Parity.segment	noncomputable def segment (σ : SymbolField) (a b : Nat) : List LatticeHalfEdge :=
+TurmiteLean.Parity.PrefixReconstruction	32	theorem		TurmiteLean.Parity.segment_cons	theorem segment_cons (σ : SymbolField) (a b : Nat) (h : a < b) :
+TurmiteLean.Parity.PrefixReconstruction	45	theorem		TurmiteLean.Parity.segment_zero	theorem segment_zero (σ : SymbolField) (L : Nat) : segment σ 0 L = (List.range L).map (itinerary σ) := by
+TurmiteLean.Parity.PrefixReconstruction	53	theorem		TurmiteLean.Parity.segment_length	theorem segment_length (σ : SymbolField) (a b : Nat) : (segment σ a b).length = b - a := by
+TurmiteLean.Parity.PrefixReconstruction	59	theorem		TurmiteLean.Parity.length_le_two_mul	theorem length_le_two_mul : ∀ (D l : List Cell), (∀ c ∈ l, c ∈ D) →
+TurmiteLean.Parity.PrefixReconstruction	91	theorem		TurmiteLean.Parity.gamma2_cell_old	theorem gamma2_cell_old (hR : RealisesArcs R σ₀ i) (x : Cell) (hx : GammaCell (lapIter (i + 2) σ₀) x) :
+TurmiteLean.Parity.PrefixReconstruction	98	theorem		TurmiteLean.Parity.gamma2_cell_mem	theorem gamma2_cell_mem (hR : RealisesArcs R σ₀ i) (hD : PresentsOld R D) (x : Cell)
+TurmiteLean.Parity.PrefixReconstruction	103	theorem		TurmiteLean.Parity.onGamma2_mem	theorem onGamma2_mem (hR : RealisesArcs R σ₀ i) (hD : PresentsOld R D) (e : LatticeHalfEdge)
+TurmiteLean.Parity.PrefixReconstruction	109	theorem		TurmiteLean.Parity.stepOpt_eq_Q	theorem stepOpt_eq_Q (hR : RealisesArcs R σ₀ i) (hD : PresentsOld R D) (e : LatticeHalfEdge)
+TurmiteLean.Parity.PrefixReconstruction	119	theorem		TurmiteLean.Parity.traverse_period	theorem traverse_period (hR : RealisesArcs R σ₀ i) (hD : PresentsOld R D)
+TurmiteLean.Parity.PrefixReconstruction	161	theorem		TurmiteLean.Parity.period_le_budget	theorem period_le_budget (hR : RealisesArcs R σ₀ i) (hD : PresentsOld R D) (lap : Lap (lapIter (i + 2) σ₀)) :
+TurmiteLean.Parity.PrefixReconstruction	182	theorem		TurmiteLean.Parity.reconstruct_eq	theorem reconstruct_eq (hR : RealisesArcs R σ₀ i) (hD : PresentsOld R D)
+TurmiteLean.Parity.PrefixReconstruction	190	theorem		TurmiteLean.Parity.reconstruct_closed	theorem reconstruct_closed (hR : RealisesArcs R σ₀ i) (hb : BlockAligned σ₀) (hD : PresentsOld R D) :
+TurmiteLean.Parity.PrefixReconstruction	196	theorem		TurmiteLean.Parity.reconstruct_path	theorem reconstruct_path (hR : RealisesArcs R σ₀ i) (hD : PresentsOld R D)
+TurmiteLean.Parity.PrefixReconstruction	203	theorem		TurmiteLean.Parity.reconstruct_length	theorem reconstruct_length (hR : RealisesArcs R σ₀ i) (hD : PresentsOld R D)
+TurmiteLean.Parity.PrefixReconstruction	208	theorem		TurmiteLean.Parity.reconstruct_mem	theorem reconstruct_mem (hR : RealisesArcs R σ₀ i) (hb : BlockAligned σ₀) (hD : PresentsOld R D)
+TurmiteLean.Parity.PrefixReconstruction	222	theorem		TurmiteLean.Parity.reconstruct_nodup	theorem reconstruct_nodup (hR : RealisesArcs R σ₀ i) (hb : BlockAligned σ₀) (hD : PresentsOld R D) :
+TurmiteLean.Parity.PrefixTraversal	33	def	noncomputable	TurmiteLean.Parity.stepOpt	noncomputable def stepOpt (R : StoredArcState) (D : List Cell) (e : LatticeHalfEdge) : Option LatticeHalfEdge :=
+TurmiteLean.Parity.PrefixTraversal	38	theorem		TurmiteLean.Parity.stepOpt_off	theorem stepOpt_off (R : StoredArcState) (D : List Cell) (e : LatticeHalfEdge) (h : e.cell ∉ D) :
+TurmiteLean.Parity.PrefixTraversal	43	theorem		TurmiteLean.Parity.stepOpt_missing	theorem stepOpt_missing (R : StoredArcState) (D : List Cell) (e : LatticeHalfEdge) (h : e.cell ∈ D)
+TurmiteLean.Parity.PrefixTraversal	48	theorem		TurmiteLean.Parity.stepOpt_some	theorem stepOpt_some (R : StoredArcState) (D : List Cell) (e : LatticeHalfEdge) (h : e.cell ∈ D) (r : Rotor)
+TurmiteLean.Parity.PrefixTraversal	55	theorem		TurmiteLean.Parity.stepOpt_entry	theorem stepOpt_entry (R : StoredArcState) (D : List Cell) (e e' : LatticeHalfEdge) (h : stepOpt R D e = some e') :
+TurmiteLean.Parity.PrefixTraversal	73	def	noncomputable	TurmiteLean.Parity.stepIter	noncomputable def stepIter (R : StoredArcState) (D : List Cell) : Nat → LatticeHalfEdge → Option LatticeHalfEdge
+TurmiteLean.Parity.PrefixTraversal	80	theorem		TurmiteLean.Parity.stepIter_zero	theorem stepIter_zero (R : StoredArcState) (D : List Cell) (e : LatticeHalfEdge) : stepIter R D 0 e = some e := rfl
+TurmiteLean.Parity.PrefixTraversal	82	theorem		TurmiteLean.Parity.stepIter_succ_some	theorem stepIter_succ_some (R : StoredArcState) (D : List Cell) (n : Nat) (e e' : LatticeHalfEdge)
+TurmiteLean.Parity.PrefixTraversal	86	theorem		TurmiteLean.Parity.stepIter_succ_none	theorem stepIter_succ_none (R : StoredArcState) (D : List Cell) (n : Nat) (e : LatticeHalfEdge)
+TurmiteLean.Parity.PrefixTraversal	90	theorem		TurmiteLean.Parity.stepIter_entry	theorem stepIter_entry (R : StoredArcState) (D : List Cell) : ∀ (n : Nat) (e q : LatticeHalfEdge),
+TurmiteLean.Parity.PrefixTraversal	109	inductive		TurmiteLean.Parity.PrefixOutcome	inductive PrefixOutcome where
+TurmiteLean.Parity.PrefixTraversal	116	structure		TurmiteLean.Parity.PrefixResult	structure PrefixResult where
+TurmiteLean.Parity.PrefixTraversal	121	def	noncomputable	TurmiteLean.Parity.traverseFrom	noncomputable def traverseFrom (R : StoredArcState) (D : List Cell) (e₀ : LatticeHalfEdge) :
+TurmiteLean.Parity.PrefixTraversal	135	def	noncomputable	TurmiteLean.Parity.reconstructGamma	noncomputable def reconstructGamma (R : StoredArcState) (D : List Cell) : PrefixResult :=
+TurmiteLean.Parity.PrefixTraversal	141	theorem		TurmiteLean.Parity.traverseFrom_zero	theorem traverseFrom_zero (e : LatticeHalfEdge) (path : List LatticeHalfEdge) :
+TurmiteLean.Parity.PrefixTraversal	144	theorem		TurmiteLean.Parity.traverseFrom_off	theorem traverseFrom_off (fuel : Nat) (e : LatticeHalfEdge) (path : List LatticeHalfEdge) (h : e.cell ∉ D) :
+TurmiteLean.Parity.PrefixTraversal	149	theorem		TurmiteLean.Parity.traverseFrom_missing	theorem traverseFrom_missing (fuel : Nat) (e : LatticeHalfEdge) (path : List LatticeHalfEdge) (h : e.cell ∈ D)
+TurmiteLean.Parity.PrefixTraversal	155	theorem		TurmiteLean.Parity.traverseFrom_closed	theorem traverseFrom_closed (fuel : Nat) (e : LatticeHalfEdge) (path : List LatticeHalfEdge) (h : e.cell ∈ D)
+TurmiteLean.Parity.PrefixTraversal	163	theorem		TurmiteLean.Parity.traverseFrom_cont	theorem traverseFrom_cont (fuel : Nat) (e : LatticeHalfEdge) (path : List LatticeHalfEdge) (h : e.cell ∈ D)
+TurmiteLean.Parity.PrefixTraversal	175	theorem		TurmiteLean.Parity.traverseFrom_mem	theorem traverseFrom_mem : ∀ (fuel : Nat) (e : LatticeHalfEdge) (path : List LatticeHalfEdge) (q : LatticeHalfEdge),
+TurmiteLean.Parity.PrefixTraversal	211	theorem		TurmiteLean.Parity.traverseFrom_path_length	theorem traverseFrom_path_length : ∀ (fuel : Nat) (e : LatticeHalfEdge) (path : List LatticeHalfEdge),
+TurmiteLean.Parity.PrefixTraversal	240	theorem		TurmiteLean.Parity.closed_spec	theorem closed_spec : ∀ (fuel : Nat) (e : LatticeHalfEdge) (path : List LatticeHalfEdge),
+TurmiteLean.Parity.PrefixTraversal	266	theorem		TurmiteLean.Parity.exhausted_spec	theorem exhausted_spec : ∀ (fuel : Nat) (e : LatticeHalfEdge) (path : List LatticeHalfEdge) (e' : LatticeHalfEdge),
+TurmiteLean.Parity.PrefixTraversal	297	theorem		TurmiteLean.Parity.offDomain_spec	theorem offDomain_spec : ∀ (fuel : Nat) (e : LatticeHalfEdge) (path : List LatticeHalfEdge) (e' : LatticeHalfEdge),
+TurmiteLean.Parity.PrefixTraversal	324	theorem		TurmiteLean.Parity.missing_spec	theorem missing_spec : ∀ (fuel : Nat) (e : LatticeHalfEdge) (path : List LatticeHalfEdge) (e' : LatticeHalfEdge),
+TurmiteLean.Parity.PrefixTraversal	353	theorem		TurmiteLean.Parity.traverseFrom_stable	theorem traverseFrom_stable : ∀ (fuel : Nat) (e : LatticeHalfEdge) (path : List LatticeHalfEdge),
+TurmiteLean.Parity.PrefixTraversal	382	theorem		TurmiteLean.Parity.traverseFrom_mem_ext	theorem traverseFrom_mem_ext (R : StoredArcState) (D D' : List Cell) (hmem : ∀ x, x ∈ D ↔ x ∈ D')
+TurmiteLean.Parity.PrefixTraversal	404	theorem		TurmiteLean.Parity.reconstruct_eq_of_closed	theorem reconstruct_eq_of_closed (R : StoredArcState) (D D' : List Cell) (hmem : ∀ x, x ∈ D ↔ x ∈ D')
+TurmiteLean.Parity.Propagation	26	theorem		TurmiteLean.Parity.parity_solve	theorem parity_solve (o a : Parity) : o + a = 1 ↔ a = o + 1 := by
+TurmiteLean.Parity.Propagation	28	theorem		TurmiteLean.Parity.parity_add_zero	theorem parity_add_zero (a : Parity) : a + 0 = a := by
+TurmiteLean.Parity.Propagation	30	theorem		TurmiteLean.Parity.parity_double	theorem parity_double (a : Parity) : a + a = 0 := by
+TurmiteLean.Parity.Propagation	37	theorem		TurmiteLean.Parity.Certificate.gamma_label	theorem gamma_label {p : LatticeHalfEdge} (h : OnGamma σ p) : C.τ p = o :=
+TurmiteLean.Parity.Propagation	40	theorem		TurmiteLean.Parity.Certificate.lapLabels_cross	theorem lapLabels_cross (p : LatticeHalfEdge) :
+TurmiteLean.Parity.Propagation	50	theorem		TurmiteLean.Parity.Certificate.flip_law_fst	theorem flip_law_fst (x : Cell)
+TurmiteLean.Parity.Propagation	59	theorem		TurmiteLean.Parity.Certificate.flip_law_snd	theorem flip_law_snd (x : Cell)
+TurmiteLean.Parity.Propagation	68	theorem		TurmiteLean.Parity.Certificate.exchanged_uniform	theorem exchanged_uniform (x : Cell) (hx : Exchanged σ x) (s : Side) :
+TurmiteLean.Parity.Propagation	93	theorem		TurmiteLean.Parity.Certificate.lapLabels_arc_constant	theorem lapLabels_arc_constant (p : LatticeHalfEdge) :
+TurmiteLean.Parity.Propagation	107	theorem		TurmiteLean.Parity.Certificate.lapLabels_cell_equation	theorem lapLabels_cell_equation (x : Cell) :
+TurmiteLean.Parity.Propagation	136	theorem		TurmiteLean.Parity.Certificate.lapLabels_origin	theorem lapLabels_origin : lapLabels σ C.τ axisEdge = o + 1 := by
+TurmiteLean.Parity.Propagation	140	theorem		TurmiteLean.Parity.Certificate.lapVisited_false_iff	theorem lapVisited_false_iff (x : Cell) :
+TurmiteLean.Parity.Propagation	146	theorem		TurmiteLean.Parity.Certificate.lapLabels_unvisited	theorem lapLabels_unvisited (x : Cell) (h : lapVisited σ V x = false) (s : Side) :
+TurmiteLean.Parity.Propagation	155	def	noncomputable	TurmiteLean.Parity.Certificate.propagate	noncomputable def propagate : Certificate (lapSymbols σ) (lapVisited σ V) (o + 1) where
+TurmiteLean.Parity.Propagation	163	theorem		TurmiteLean.Parity.Certificate.propagate_τ	theorem propagate_τ (p : LatticeHalfEdge) : C.propagate.τ p = C.τ p + gammaParity σ p := rfl
+TurmiteLean.Parity.Propagation	166	theorem		TurmiteLean.Parity.Certificate.next_gamma_label	theorem next_gamma_label {p : LatticeHalfEdge} (h : OnGamma (lapSymbols σ) p) :
+TurmiteLean.Parity.Propagation	171	theorem		TurmiteLean.Parity.Certificate.next_doubly_passed_even	theorem next_doubly_passed_even (C : Certificate σ V o) (x : Cell) (h : visitCount (lapSymbols σ) x = 2) :
+TurmiteLean.Parity.Realisation	36	def		TurmiteLean.Parity.H1	def H1 (σ : SymbolField) : Prop := ∀ x, visitCount σ x = 2 → parity (σ x) = 0
+TurmiteLean.Parity.Realisation	38	theorem		TurmiteLean.Parity.increment_succ	theorem increment_succ (v : Nat) : increment (v + 1) = increment v + 1 := by
+TurmiteLean.Parity.Realisation	42	theorem		TurmiteLean.Parity.symbol_add_assoc	theorem symbol_add_assoc (a b c : Symbol) : a + b + c = a + (b + c) := by
+TurmiteLean.Parity.Realisation	46	theorem		TurmiteLean.Parity.rotorOf_visits	theorem rotorOf_visits (σ : SymbolField) (h1 : H1 σ) (x : Cell) (v : Nat)
+TurmiteLean.Parity.Realisation	59	structure		TurmiteLean.Parity.Prefix	structure Prefix (σ : SymbolField) (V : Cell → Bool) (t : Counters) (n : Nat) : Prop where
+TurmiteLean.Parity.Realisation	65	theorem		TurmiteLean.Parity.prefix_zero	theorem prefix_zero (σ : SymbolField) (V : Cell → Bool) (t : Counters) : Prefix σ V t 0 where
+TurmiteLean.Parity.Realisation	79	theorem		TurmiteLean.Parity.step_realises	theorem step_realises (σ : SymbolField) (V : Cell → Bool) (t : Counters) (lap : Lap σ) (h1 : H1 σ)
+TurmiteLean.Parity.Realisation	146	theorem		TurmiteLean.Parity.prefix_succ	theorem prefix_succ (σ : SymbolField) (V : Cell → Bool) (t : Counters) (lap : Lap σ) (h1 : H1 σ)
+TurmiteLean.Parity.Realisation	153	theorem		TurmiteLean.Parity.prefix_invariant	theorem prefix_invariant (σ : SymbolField) (V : Cell → Bool) (t : Counters) (lap : Lap σ) (h1 : H1 σ) :
+TurmiteLean.Parity.Realisation	163	theorem		TurmiteLean.Parity.one_lap_realisation	theorem one_lap_realisation (σ : SymbolField) (V : Cell → Bool) (t : Counters)
+TurmiteLean.Parity.Realisation	203	theorem		TurmiteLean.Parity.lapCounters_crossConsistent	theorem lapCounters_crossConsistent (σ : SymbolField) (t : Counters) (h : CrossConsistent t) :
+TurmiteLean.Parity.Realisation	213	theorem		TurmiteLean.Parity.Certificate.h1	theorem Certificate.h1 {σ : SymbolField} {V : Cell → Bool} {o : Parity} (C : Certificate σ V o) :
+TurmiteLean.Parity.Realisation	221	theorem		TurmiteLean.Parity.one_lap_realisation_of_certificate	theorem one_lap_realisation_of_certificate {σ : SymbolField} {V : Cell → Bool} {o : Parity}
+TurmiteLean.Parity.Reflection	45	def		TurmiteLean.Parity.reflectCell	def reflectCell (c : Cell) : Cell := (c.1, -1 - c.2)
+TurmiteLean.Parity.Reflection	48	def		TurmiteLean.Parity.reflectSide	def reflectSide : Side → Side
+TurmiteLean.Parity.Reflection	55	def		TurmiteLean.Parity.reflectHalfEdge	def reflectHalfEdge (p : LatticeHalfEdge) : LatticeHalfEdge := ⟨reflectCell p.cell, reflectSide p.side⟩
+TurmiteLean.Parity.Reflection	58	def		TurmiteLean.Parity.reflectEntry	def reflectEntry (p : LatticeHalfEdge) : LatticeHalfEdge := cross (reflectHalfEdge p)
+TurmiteLean.Parity.Reflection	60	theorem		TurmiteLean.Parity.reflectCell_involutive	theorem reflectCell_involutive (c : Cell) : reflectCell (reflectCell c) = c := by
+TurmiteLean.Parity.Reflection	67	theorem		TurmiteLean.Parity.reflectCell_ne	theorem reflectCell_ne (c : Cell) : reflectCell c ≠ c := by
+TurmiteLean.Parity.Reflection	74	theorem		TurmiteLean.Parity.reflectSide_involutive	theorem reflectSide_involutive (s : Side) : reflectSide (reflectSide s) = s := by cases s <;> rfl
+TurmiteLean.Parity.Reflection	76	theorem		TurmiteLean.Parity.reflectHalfEdge_involutive	theorem reflectHalfEdge_involutive (p : LatticeHalfEdge) : reflectHalfEdge (reflectHalfEdge p) = p := by
+TurmiteLean.Parity.Reflection	81	theorem		TurmiteLean.Parity.reflectHalfEdge_cell	theorem reflectHalfEdge_cell (p : LatticeHalfEdge) : (reflectHalfEdge p).cell = reflectCell p.cell := rfl
+TurmiteLean.Parity.Reflection	82	theorem		TurmiteLean.Parity.reflectHalfEdge_side	theorem reflectHalfEdge_side (p : LatticeHalfEdge) : (reflectHalfEdge p).side = reflectSide p.side := rfl
+TurmiteLean.Parity.Reflection	84	theorem		TurmiteLean.Parity.reflectSide_opposite	theorem reflectSide_opposite (s : Side) : (reflectSide s).opposite = reflectSide s.opposite := by
+TurmiteLean.Parity.Reflection	88	theorem		TurmiteLean.Parity.neighbour_reflect	theorem neighbour_reflect (c : Cell) (s : Side) :
+TurmiteLean.Parity.Reflection	94	theorem		TurmiteLean.Parity.cross_reflect	theorem cross_reflect (p : LatticeHalfEdge) : cross (reflectHalfEdge p) = reflectHalfEdge (cross p) := by
+TurmiteLean.Parity.Reflection	100	theorem		TurmiteLean.Parity.reflectEntry_involutive	theorem reflectEntry_involutive (p : LatticeHalfEdge) : reflectEntry (reflectEntry p) = p := by
+TurmiteLean.Parity.Reflection	105	theorem		TurmiteLean.Parity.oddColour_reflect	theorem oddColour_reflect (c : Cell) : oddColour (reflectCell c) = !oddColour c := by
+TurmiteLean.Parity.Reflection	115	theorem		TurmiteLean.Parity.midpoint_reflect	theorem midpoint_reflect (p : LatticeHalfEdge) :
+TurmiteLean.Parity.Reflection	121	theorem		TurmiteLean.Parity.midpoint_reflectEntry	theorem midpoint_reflectEntry (p : LatticeHalfEdge) : midpoint (reflectEntry p) = midpoint (reflectHalfEdge p) :=
+TurmiteLean.Parity.Reflection	124	theorem		TurmiteLean.Parity.midpoint_fixed_iff	theorem midpoint_fixed_iff (p : LatticeHalfEdge) :
+TurmiteLean.Parity.Reflection	140	theorem		TurmiteLean.Parity.entryB_reflect	theorem entryB_reflect (odd : Bool) (s : Side) : entryB (!odd) (reflectSide s) = !entryB odd s := by
+TurmiteLean.Parity.Reflection	144	theorem		TurmiteLean.Parity.isEntry_reflect	theorem isEntry_reflect (p : LatticeHalfEdge) :
+TurmiteLean.Parity.Reflection	152	theorem		TurmiteLean.Parity.isEntry_reflectEntry	theorem isEntry_reflectEntry (p : LatticeHalfEdge) :
+TurmiteLean.Parity.Reflection	158	theorem		TurmiteLean.Parity.reflectHalfEdge_axis	theorem reflectHalfEdge_axis : reflectHalfEdge axisEdge = cross axisEdge := by decide
+TurmiteLean.Parity.Reflection	160	theorem		TurmiteLean.Parity.reflectHalfEdge_axis_ne	theorem reflectHalfEdge_axis_ne : reflectHalfEdge axisEdge ≠ axisEdge := by
+TurmiteLean.Parity.Reflection	165	theorem		TurmiteLean.Parity.reflectEntry_axis	theorem reflectEntry_axis : reflectEntry axisEdge = axisEdge := by
+TurmiteLean.Parity.Reflection	172	def		TurmiteLean.Parity.ReflInvariant	def ReflInvariant (σ : SymbolField) : Prop := ∀ c, σ (reflectCell c) = σ c
+TurmiteLean.Parity.Reflection	175	theorem		TurmiteLean.Parity.ofRotor_not	theorem ofRotor_not (b : Bool) (r : Rotor) : Tile.ofRotor (!b) r = (Tile.ofRotor b r).switch := by
+TurmiteLean.Parity.Reflection	179	theorem		TurmiteLean.Parity.switch_mate_reflect	theorem switch_mate_reflect (t : Tile) (s : Side) : t.switch.mate (reflectSide s) = reflectSide (t.mate s) := by
+TurmiteLean.Parity.Reflection	186	theorem		TurmiteLean.Parity.tiling_reflect	theorem tiling_reflect (hρ : ReflInvariant σ) (c : Cell) : tiling σ (reflectCell c) = (tiling σ c).switch := by
+TurmiteLean.Parity.Reflection	190	theorem		TurmiteLean.Parity.internal_reflect	theorem internal_reflect (hρ : ReflInvariant σ) (p : LatticeHalfEdge) :
+TurmiteLean.Parity.Reflection	198	theorem		TurmiteLean.Parity.arcEntry_reflect	theorem arcEntry_reflect (hρ : ReflInvariant σ) (x : Cell) (s : Side) (hs : entryB (oddColour x) s = true) :
+TurmiteLean.Parity.Reflection	206	theorem		TurmiteLean.Parity.Q_reflect	theorem Q_reflect (hρ : ReflInvariant σ) (p : LatticeHalfEdge) :
+TurmiteLean.Parity.Reflection	211	theorem		TurmiteLean.Parity.power_reflect	theorem power_reflect (hρ : ReflInvariant σ) (n : Nat) (p : LatticeHalfEdge) :
+TurmiteLean.Parity.Reflection	219	theorem		TurmiteLean.Parity.connected_reflect	theorem connected_reflect (hρ : ReflInvariant σ) {p q : LatticeHalfEdge} (h : (tiling σ).CurveConnected p q) :
+TurmiteLean.Parity.Reflection	232	theorem		TurmiteLean.Parity.connected_reflect_iff	theorem connected_reflect_iff (hρ : ReflInvariant σ) (p q : LatticeHalfEdge) :
+TurmiteLean.Parity.Reflection	242	theorem		TurmiteLean.Parity.connected_reflectEntry	theorem connected_reflectEntry (hρ : ReflInvariant σ) {p q : LatticeHalfEdge} (h : (tiling σ).CurveConnected p q) :
+TurmiteLean.Parity.Reflection	249	theorem		TurmiteLean.Parity.connected_reflectEntry_iff	theorem connected_reflectEntry_iff (hρ : ReflInvariant σ) (p q : LatticeHalfEdge) :
+TurmiteLean.Parity.Reflection	260	theorem		TurmiteLean.Parity.onGamma_reflect	theorem onGamma_reflect (hρ : ReflInvariant σ) (p : LatticeHalfEdge) :
+TurmiteLean.Parity.Reflection	274	theorem		TurmiteLean.Parity.onGamma_reflectEntry	theorem onGamma_reflectEntry (hρ : ReflInvariant σ) (p : LatticeHalfEdge) :
+TurmiteLean.Parity.Reflection	280	theorem		TurmiteLean.Parity.onGamma_reflect_side	theorem onGamma_reflect_side (hρ : ReflInvariant σ) (x : Cell) (s : Side) :
+TurmiteLean.Parity.Reflection	290	theorem		TurmiteLean.Parity.reflectEntry_Q	theorem reflectEntry_Q (hρ : ReflInvariant σ) (p : LatticeHalfEdge) :
+TurmiteLean.Parity.Reflection	296	theorem		TurmiteLean.Parity.Q_reflectEntry_Q	theorem Q_reflectEntry_Q (hρ : ReflInvariant σ) (p : LatticeHalfEdge) :
+TurmiteLean.Parity.Reflection	300	theorem		TurmiteLean.Parity.power_reflectEntry	theorem power_reflectEntry (hρ : ReflInvariant σ) (n : Nat) : ∀ p : LatticeHalfEdge,
+TurmiteLean.Parity.Reflection	311	theorem		TurmiteLean.Parity.reflectEntry_itinerary	theorem reflectEntry_itinerary (hρ : ReflInvariant σ) (lap : Lap σ) (n : Nat) (hn : n ≤ lap.length) :
+TurmiteLean.Parity.ReflectionLap	39	theorem		TurmiteLean.Parity.visitCount_reflect	theorem visitCount_reflect (hρ : ReflInvariant σ) (x : Cell) : visitCount σ (reflectCell x) = visitCount σ x := by
+TurmiteLean.Parity.ReflectionLap	74	theorem		TurmiteLean.Parity.lapSymbols_reflect	theorem lapSymbols_reflect (hρ : ReflInvariant σ) : ReflInvariant (lapSymbols σ) := by
+TurmiteLean.Parity.ReflectionLap	80	theorem		TurmiteLean.Parity.exchanged_reflect	theorem exchanged_reflect (hρ : ReflInvariant σ) (x : Cell) : Exchanged σ (reflectCell x) ↔ Exchanged σ x := by
+TurmiteLean.Parity.ReflectionLap	84	theorem		TurmiteLean.Parity.gammaIndicator_reflect	theorem gammaIndicator_reflect (hρ : ReflInvariant σ) (p : LatticeHalfEdge) :
+TurmiteLean.Parity.ReflectionLap	95	theorem		TurmiteLean.Parity.gammaParity_reflect	theorem gammaParity_reflect (hρ : ReflInvariant σ) (p : LatticeHalfEdge) :
+TurmiteLean.Parity.ReflectionLap	107	def		TurmiteLean.Parity.VisitedReflInvariant	def VisitedReflInvariant (V : Cell → Bool) : Prop := ∀ c, V (reflectCell c) = V c
+TurmiteLean.Parity.ReflectionLap	110	def		TurmiteLean.Parity.CountersReflInvariant	def CountersReflInvariant (t : Counters) : Prop := ∀ p, t (reflectHalfEdge p) = t p
+TurmiteLean.Parity.ReflectionLap	112	theorem		TurmiteLean.Parity.lapVisited_reflect	theorem lapVisited_reflect (hρ : ReflInvariant σ) {V : Cell → Bool} (hV : VisitedReflInvariant V) :
+TurmiteLean.Parity.ReflectionLap	118	theorem		TurmiteLean.Parity.lapCounters_reflect	theorem lapCounters_reflect (hρ : ReflInvariant σ) {t : Counters} (ht : CountersReflInvariant t) :
+TurmiteLean.Parity.ReflectionLap	128	theorem		TurmiteLean.Parity.lapIter_reflect	theorem lapIter_reflect : ∀ (k : Nat) (σ : SymbolField), ReflInvariant σ → ReflInvariant (lapIter k σ)
+TurmiteLean.Parity.ReflectionLap	132	theorem		TurmiteLean.Parity.visitedIter_reflect	theorem visitedIter_reflect : ∀ (k : Nat) (σ : SymbolField) (V : Cell → Bool), ReflInvariant σ →
+TurmiteLean.Parity.ReflectionLap	137	theorem		TurmiteLean.Parity.countersIter_reflect	theorem countersIter_reflect : ∀ (k : Nat) (σ : SymbolField) (t : Counters), ReflInvariant σ →
+TurmiteLean.Parity.ReflectionLap	142	theorem		TurmiteLean.Parity.emptyVisited_reflInvariant	theorem emptyVisited_reflInvariant : VisitedReflInvariant emptyVisited := fun _ => rfl
+TurmiteLean.Parity.ReflectionLap	143	theorem		TurmiteLean.Parity.zeroCounters_reflInvariant	theorem zeroCounters_reflInvariant : CountersReflInvariant zeroCounters := fun _ => rfl
+TurmiteLean.Parity.ReflectionLap	151	theorem		TurmiteLean.Parity.stage_reflect	theorem stage_reflect (hρ : ReflInvariant σ₀) (i : Nat) : ReflInvariant (lapIter i σ₀) := lapIter_reflect i σ₀ hρ
+TurmiteLean.Parity.ReflectionLap	154	theorem		TurmiteLean.Parity.return_symbols_reflect	theorem return_symbols_reflect (hρ : ReflInvariant σ₀) (i : Nat) :
+TurmiteLean.Parity.ReflectionLap	160	theorem		TurmiteLean.Parity.return_visited_reflect	theorem return_visited_reflect (hρ : ReflInvariant σ₀) (i : Nat) :
+TurmiteLean.Parity.ReflectionLap	166	theorem		TurmiteLean.Parity.return_counters_reflect	theorem return_counters_reflect (hρ : ReflInvariant σ₀) (i : Nat) :
+TurmiteLean.Parity.ReflectionLap	172	theorem		TurmiteLean.Parity.W_crossConsistent	theorem W_crossConsistent (n : Nat) : CrossConsistent (W σ₀ n).counters :=
+TurmiteLean.Parity.ReflectionLap	177	theorem		TurmiteLean.Parity.return_head	theorem return_head (i : Nat) : incoming (W σ₀ (returnTime σ₀ hb.finiteRotorSupport i)) = axisEdge :=
+TurmiteLean.Parity.ReflectionLap	181	theorem		TurmiteLean.Parity.return_tiling_reflect	theorem return_tiling_reflect (hρ : ReflInvariant σ₀) (i : Nat) (c : Cell) :
+TurmiteLean.Parity.ReflectionLap	186	theorem		TurmiteLean.Parity.return_connected_reflect	theorem return_connected_reflect (hρ : ReflInvariant σ₀) (i : Nat) {p q : LatticeHalfEdge}
+TurmiteLean.Parity.ReflectionLap	191	theorem		TurmiteLean.Parity.return_onGamma_reflect	theorem return_onGamma_reflect (hρ : ReflInvariant σ₀) (i : Nat) (p : LatticeHalfEdge) :
+TurmiteLean.Parity.ReflectionLap	199	theorem		TurmiteLean.Parity.counters_mirror	theorem counters_mirror (hρ : ReflInvariant σ₀) (i : Nat) (p : LatticeHalfEdge) :
+TurmiteLean.Parity.ReflectionLap	205	theorem		TurmiteLean.Parity.counters_mirror_entry	theorem counters_mirror_entry (hρ : ReflInvariant σ₀) (i : Nat) (p : LatticeHalfEdge) :
+TurmiteLean.Parity.ReflectionLap	212	theorem		TurmiteLean.Parity.historyParity_reflect	theorem historyParity_reflect (hρ : ReflInvariant σ₀) (i : Nat) (p : LatticeHalfEdge) :
+TurmiteLean.Parity.ReflectionLap	219	theorem		TurmiteLean.Parity.historyParity_reflectEntry	theorem historyParity_reflectEntry (hρ : ReflInvariant σ₀) (i : Nat) (p : LatticeHalfEdge) :
+TurmiteLean.Parity.ReflectionLap	228	theorem		TurmiteLean.Parity.mirror_label_eq	theorem mirror_label_eq (hρ : ReflInvariant σ₀) (i : Nat) {p q : LatticeHalfEdge}
+TurmiteLean.Parity.ReflectionLap	239	theorem		TurmiteLean.Parity.mirror_label_eq_entry	theorem mirror_label_eq_entry (hρ : ReflInvariant σ₀) (i : Nat) {p q : LatticeHalfEdge}
+TurmiteLean.Parity.ReflectionLap	247	theorem		TurmiteLean.Parity.mirror_component_labels	theorem mirror_component_labels (hρ : ReflInvariant σ₀) (i : Nat) {p q : LatticeHalfEdge}
+TurmiteLean.Parity.ReflectionLap	261	theorem		TurmiteLean.Parity.blank_reflInvariant	theorem blank_reflInvariant : ReflInvariant (blank : SymbolField) := fun _ => rfl
+TurmiteLean.Parity.ReflectionLap	263	theorem		TurmiteLean.Parity.blank_return_symbols_reflect	theorem blank_return_symbols_reflect (i : Nat) :
+TurmiteLean.Parity.ReflectionLap	267	theorem		TurmiteLean.Parity.blank_return_visited_reflect	theorem blank_return_visited_reflect (i : Nat) :
+TurmiteLean.Parity.ReflectionLap	271	theorem		TurmiteLean.Parity.blank_counters_mirror	theorem blank_counters_mirror (i : Nat) (p : LatticeHalfEdge) :
+TurmiteLean.Parity.ReflectionLap	276	theorem		TurmiteLean.Parity.blank_mirror_label_eq	theorem blank_mirror_label_eq (i : Nat) {p q : LatticeHalfEdge}
+TurmiteLean.Parity.Returns	34	def		TurmiteLean.Parity.BlockAligned	def BlockAligned (σ : SymbolField) : Prop :=
+TurmiteLean.Parity.Returns	37	theorem		TurmiteLean.Parity.BlockAligned.even	theorem BlockAligned.even {σ : SymbolField} (h : BlockAligned σ) (x : Cell) : parity (σ x) = 0 := by
+TurmiteLean.Parity.Returns	40	theorem		TurmiteLean.Parity.BlockAligned.finiteRotorSupport	theorem BlockAligned.finiteRotorSupport {σ : SymbolField} (h : BlockAligned σ) : FiniteRotorSupport σ :=
+TurmiteLean.Parity.Returns	44	def		TurmiteLean.Parity.blank	def blank : SymbolField := fun _ => 0
+TurmiteLean.Parity.Returns	46	theorem		TurmiteLean.Parity.blank_blockAligned	theorem blank_blockAligned : BlockAligned blank :=
+TurmiteLean.Parity.Returns	51	def		TurmiteLean.Parity.emptyVisited	def emptyVisited : Cell → Bool := fun _ => false
+TurmiteLean.Parity.Returns	52	def		TurmiteLean.Parity.zeroCounters	def zeroCounters : Counters := fun _ => 0
+TurmiteLean.Parity.Returns	55	def		TurmiteLean.Parity.W	def W (σ₀ : SymbolField) (n : Nat) : WalkerState := run n (initial σ₀ emptyVisited zeroCounters)
+TurmiteLean.Parity.Returns	58	theorem		TurmiteLean.Parity.run_add	theorem run_add (n m : Nat) (w : WalkerState) : run (n + m) w = run m (run n w) := by
+TurmiteLean.Parity.Returns	68	theorem		TurmiteLean.Parity.Lap.length_unique	theorem Lap.length_unique {σ : SymbolField} (l1 l2 : Lap σ) : l1.length = l2.length := by
+TurmiteLean.Parity.Returns	78	def	noncomputable	TurmiteLean.Parity.stageLap	noncomputable def stageLap (σ₀ : SymbolField) (hs : FiniteRotorSupport σ₀) (i : Nat) :
+TurmiteLean.Parity.Returns	82	theorem		TurmiteLean.Parity.stageLap_length_eq	theorem stageLap_length_eq (σ₀ : SymbolField) (hs : FiniteRotorSupport σ₀) (i : Nat)
+TurmiteLean.Parity.Returns	87	def	noncomputable	TurmiteLean.Parity.returnTime	noncomputable def returnTime (σ₀ : SymbolField) (hs : FiniteRotorSupport σ₀) : Nat → Nat
+TurmiteLean.Parity.Returns	91	theorem		TurmiteLean.Parity.returnTime_zero	theorem returnTime_zero (σ₀ : SymbolField) (hs : FiniteRotorSupport σ₀) : returnTime σ₀ hs 0 = 0 := rfl
+TurmiteLean.Parity.Returns	93	theorem		TurmiteLean.Parity.returnTime_succ	theorem returnTime_succ (σ₀ : SymbolField) (hs : FiniteRotorSupport σ₀) (i : Nat) :
+TurmiteLean.Parity.Returns	96	theorem		TurmiteLean.Parity.returnTime_lt	theorem returnTime_lt (σ₀ : SymbolField) (hs : FiniteRotorSupport σ₀) (i : Nat) :
+TurmiteLean.Parity.Returns	103	theorem		TurmiteLean.Parity.returnTime_ge	theorem returnTime_ge (σ₀ : SymbolField) (hs : FiniteRotorSupport σ₀) (i : Nat) : i ≤ returnTime σ₀ hs i := by
+TurmiteLean.Parity.Returns	112	theorem		TurmiteLean.Parity.lapIter_succ'	theorem lapIter_succ' (k : Nat) (σ : SymbolField) : lapIter (k + 1) σ = lapSymbols (lapIter k σ) := by
+TurmiteLean.Parity.Returns	117	theorem		TurmiteLean.Parity.visitedIter_succ'	theorem visitedIter_succ' (k : Nat) (σ : SymbolField) (V : Cell → Bool) :
+TurmiteLean.Parity.Returns	123	theorem		TurmiteLean.Parity.countersIter_succ'	theorem countersIter_succ' (k : Nat) (σ : SymbolField) (t : Counters) :
+TurmiteLean.Parity.Returns	129	theorem		TurmiteLean.Parity.labelsIter_succ'	theorem labelsIter_succ' (k : Nat) (σ : SymbolField) (τ : Labels) :
+TurmiteLean.Parity.Returns	137	theorem		TurmiteLean.Parity.WalkerState.ext'	theorem WalkerState.ext' (w w' : WalkerState) (h1 : w.symbols = w'.symbols) (h2 : w.cell = w'.cell)
+TurmiteLean.Parity.Returns	146	theorem		TurmiteLean.Parity.lap_final_state	theorem lap_final_state (σ : SymbolField) (V : Cell → Bool) (t : Counters) (lap : Lap σ) (h1 : H1 σ) :
+TurmiteLean.Parity.Returns	174	def	noncomputable	TurmiteLean.Parity.stageCertificate	noncomputable def stageCertificate (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat) :
+TurmiteLean.Parity.Returns	179	theorem		TurmiteLean.Parity.stageH1	theorem stageH1 (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat) : H1 (lapIter i σ₀) :=
+TurmiteLean.Parity.Returns	186	theorem		TurmiteLean.Parity.W_returnTime	theorem W_returnTime (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat) :
+TurmiteLean.Parity.Returns	199	theorem		TurmiteLean.Parity.W_returnTime_symbols	theorem W_returnTime_symbols (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat) :
+TurmiteLean.Parity.Returns	203	theorem		TurmiteLean.Parity.W_returnTime_visited	theorem W_returnTime_visited (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat) :
+TurmiteLean.Parity.Returns	207	theorem		TurmiteLean.Parity.W_returnTime_counters	theorem W_returnTime_counters (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat) :
+TurmiteLean.Parity.Returns	212	theorem		TurmiteLean.Parity.W_returnTime_finiteRotorSupport	theorem W_returnTime_finiteRotorSupport (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat) :
+TurmiteLean.Parity.Returns	218	theorem		TurmiteLean.Parity.W_returnTime_h1	theorem W_returnTime_h1 (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat) :
+TurmiteLean.Parity.Returns	225	theorem		TurmiteLean.Parity.atOrigin_W_returnTime	theorem atOrigin_W_returnTime (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat) :
+TurmiteLean.Parity.Returns	231	theorem		TurmiteLean.Parity.W_returnTime_add	theorem W_returnTime_add (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i m : Nat) :
+TurmiteLean.Parity.Returns	240	theorem		TurmiteLean.Parity.no_return_between	theorem no_return_between (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i n : Nat)
+TurmiteLean.Parity.Returns	255	theorem		TurmiteLean.Parity.returns_complete	theorem returns_complete (σ₀ : SymbolField) (hb : BlockAligned σ₀) (n : Nat) (hat : AtOrigin (W σ₀ n)) :
+TurmiteLean.Parity.StoredArcs	50	def		TurmiteLean.Parity.cornerTile	def cornerTile : Corner → Tile
+TurmiteLean.Parity.StoredArcs	55	def		TurmiteLean.Parity.cornerHasSide	def cornerHasSide : Corner → Side → Bool
+TurmiteLean.Parity.StoredArcs	62	theorem		TurmiteLean.Parity.corner_tile	theorem corner_tile (t : Tile) (s : Side) : cornerTile (t.corner s) = t := by
+TurmiteLean.Parity.StoredArcs	65	theorem		TurmiteLean.Parity.corner_hasSide_self	theorem corner_hasSide_self (t : Tile) (s : Side) : cornerHasSide (t.corner s) s = true := by
+TurmiteLean.Parity.StoredArcs	69	theorem		TurmiteLean.Parity.hasSide_corner_iff	theorem hasSide_corner_iff (t : Tile) (s s' : Side) :
+TurmiteLean.Parity.StoredArcs	74	theorem		TurmiteLean.Parity.corner_of_hasSide	theorem corner_of_hasSide (c : Corner) (s : Side) (h : cornerHasSide c s = true) : (cornerTile c).corner s = c := by
+TurmiteLean.Parity.StoredArcs	77	theorem		TurmiteLean.Parity.corner_exists_side	theorem corner_exists_side (c : Corner) : ∃ s, cornerHasSide c s = true := by
+TurmiteLean.Parity.StoredArcs	86	def		TurmiteLean.Parity.rotorOfTile	def rotorOfTile (odd : Bool) : Tile → Rotor
+TurmiteLean.Parity.StoredArcs	90	theorem		TurmiteLean.Parity.ofRotor_rotorOfTile	theorem ofRotor_rotorOfTile (odd : Bool) (t : Tile) : Tile.ofRotor odd (rotorOfTile odd t) = t := by
+TurmiteLean.Parity.StoredArcs	93	theorem		TurmiteLean.Parity.rotorOfTile_ofRotor	theorem rotorOfTile_ofRotor (odd : Bool) (r : Rotor) : rotorOfTile odd (Tile.ofRotor odd r) = r := by
+TurmiteLean.Parity.StoredArcs	97	theorem		TurmiteLean.Parity.rotorOfTile_tiling	theorem rotorOfTile_tiling (σ : SymbolField) (x : Cell) :
+TurmiteLean.Parity.StoredArcs	101	theorem		TurmiteLean.Parity.rotorOfTile_switch	theorem rotorOfTile_switch (odd : Bool) (t : Tile) :
+TurmiteLean.Parity.StoredArcs	106	theorem		TurmiteLean.Parity.rotorOf_lapSymbols	theorem rotorOf_lapSymbols (σ : SymbolField) (x : Cell) :
+TurmiteLean.Parity.StoredArcs	119	structure		TurmiteLean.Parity.StoredArc	structure StoredArc where
+TurmiteLean.Parity.StoredArcs	126	def		TurmiteLean.Parity.StoredArc.tile	def tile (a : StoredArc) : Tile := cornerTile a.corner
+TurmiteLean.Parity.StoredArcs	129	def		TurmiteLean.Parity.StoredArc.has	def has (a : StoredArc) (p : LatticeHalfEdge) : Prop := p.cell = a.cell ∧ cornerHasSide a.corner p.side = true
+TurmiteLean.Parity.StoredArcs	134	abbrev		TurmiteLean.Parity.ArcSet	abbrev ArcSet := StoredArc → Prop
+TurmiteLean.Parity.StoredArcs	138	def		TurmiteLean.Parity.arcsOf	def arcsOf (T : Configuration) (P : LatticeHalfEdge → Prop) : ArcSet :=
+TurmiteLean.Parity.StoredArcs	142	def		TurmiteLean.Parity.arcHalfEdges	def arcHalfEdges (A : ArcSet) (p : LatticeHalfEdge) : Prop := ∃ a, A a ∧ a.has p
+TurmiteLean.Parity.StoredArcs	145	def		TurmiteLean.Parity.HasArc	def HasArc (A : ArcSet) (x : Cell) : Prop := ∃ c, A ⟨x, c⟩
+TurmiteLean.Parity.StoredArcs	148	def		TurmiteLean.Parity.MateClosed	def MateClosed (T : Configuration) (P : LatticeHalfEdge → Prop) : Prop :=
+TurmiteLean.Parity.StoredArcs	151	theorem		TurmiteLean.Parity.onGamma_mateClosed	theorem onGamma_mateClosed (σ : SymbolField) : MateClosed (tiling σ) (OnGamma σ) :=
+TurmiteLean.Parity.StoredArcs	154	theorem		TurmiteLean.Parity.onCompanion_mateClosed	theorem onCompanion_mateClosed (σ : SymbolField) : MateClosed (tiling σ) (OnCompanion σ) :=
+TurmiteLean.Parity.StoredArcs	158	theorem		TurmiteLean.Parity.arcHalfEdges_arcsOf	theorem arcHalfEdges_arcsOf (T : Configuration) (P : LatticeHalfEdge → Prop) (hP : MateClosed T P)
+TurmiteLean.Parity.StoredArcs	174	theorem		TurmiteLean.Parity.hasArc_arcsOf_iff	theorem hasArc_arcsOf_iff (T : Configuration) (P : LatticeHalfEdge → Prop) (x : Cell) :
+TurmiteLean.Parity.StoredArcs	183	theorem		TurmiteLean.Parity.hasArc_iff_arcCells	theorem hasArc_iff_arcCells (A : ArcSet) (x : Cell) : HasArc A x ↔ ArcCells (arcHalfEdges A) x := by
+TurmiteLean.Parity.StoredArcs	194	theorem		TurmiteLean.Parity.arc_tile	theorem arc_tile (T : Configuration) (P : LatticeHalfEdge → Prop) (x : Cell) (c : Corner)
+TurmiteLean.Parity.StoredArcs	202	theorem		TurmiteLean.Parity.arcsOf_consistent	theorem arcsOf_consistent (T : Configuration) (P : LatticeHalfEdge → Prop) (x : Cell) (c c' : Corner)
+TurmiteLean.Parity.StoredArcs	208	theorem		TurmiteLean.Parity.arc_rotor	theorem arc_rotor (σ : SymbolField) (P : LatticeHalfEdge → Prop) (x : Cell) (c : Corner)
+TurmiteLean.Parity.StoredArcs	216	def	noncomputable	TurmiteLean.Parity.tileFrom	noncomputable def tileFrom (A : ArcSet) (x : Cell) : Option Tile :=
+TurmiteLean.Parity.StoredArcs	219	theorem		TurmiteLean.Parity.tileFrom_none	theorem tileFrom_none (A : ArcSet) (x : Cell) (h : ¬ HasArc A x) : tileFrom A x = none := by
+TurmiteLean.Parity.StoredArcs	222	theorem		TurmiteLean.Parity.tileFrom_isSome	theorem tileFrom_isSome (A : ArcSet) (x : Cell) (h : HasArc A x) : (tileFrom A x).isSome = true := by
+TurmiteLean.Parity.StoredArcs	226	theorem		TurmiteLean.Parity.tileFrom_eq	theorem tileFrom_eq (A : ArcSet) (x : Cell) (c : Corner) (hc : A ⟨x, c⟩)
+TurmiteLean.Parity.StoredArcs	233	theorem		TurmiteLean.Parity.tileFrom_arcsOf	theorem tileFrom_arcsOf (T : Configuration) (P : LatticeHalfEdge → Prop) (x : Cell) :
+TurmiteLean.Parity.StoredArcs	248	structure		TurmiteLean.Parity.StoredArcState	structure StoredArcState where
+TurmiteLean.Parity.StoredArcs	265	def		TurmiteLean.Parity.StoredArcState.erase	def erase : ObservableState where
+TurmiteLean.Parity.StoredArcs	278	def		TurmiteLean.Parity.StoredArcState.Material	def Material (x : Cell) : Prop :=
+TurmiteLean.Parity.StoredArcs	282	theorem		TurmiteLean.Parity.StoredArcState.material_iff_cells	theorem material_iff_cells (x : Cell) :
+TurmiteLean.Parity.StoredArcs	290	theorem		TurmiteLean.Parity.StoredArcState.k2_subset_material	theorem k2_subset_material (x : Cell) (h : R.erase.K2Dom x) : R.Material x := by
+TurmiteLean.Parity.StoredArcs	300	def	noncomputable	TurmiteLean.Parity.StoredArcState.recoverTile	noncomputable def recoverTile (x : Cell) : Option Tile :=
+TurmiteLean.Parity.StoredArcs	308	def	noncomputable	TurmiteLean.Parity.StoredArcState.recoverRotor	noncomputable def recoverRotor (x : Cell) : Option Rotor :=
+TurmiteLean.Parity.StoredArcs	312	def	noncomputable	TurmiteLean.Parity.StoredArcState.recoverRotor1	noncomputable def recoverRotor1 (x : Cell) : Option Rotor :=
+TurmiteLean.Parity.StoredArcs	316	def	noncomputable	TurmiteLean.Parity.StoredArcState.recoverRotor2	noncomputable def recoverRotor2 (x : Cell) : Option Rotor :=
+TurmiteLean.Parity.StoredArcs	319	theorem		TurmiteLean.Parity.StoredArcState.recoverTile_none	theorem recoverTile_none (x : Cell) (h : ¬ R.Material x) : R.recoverTile x = none := by
+TurmiteLean.Parity.StoredArcs	326	theorem		TurmiteLean.Parity.StoredArcState.recoverTile_isSome	theorem recoverTile_isSome (x : Cell) (h : R.Material x) : (R.recoverTile x).isSome = true := by
+TurmiteLean.Parity.StoredArcs	349	theorem		TurmiteLean.Parity.StoredArcState.recoverRotor_none	theorem recoverRotor_none (x : Cell) (h : ¬ R.Material x) : R.recoverRotor x = none := by
+TurmiteLean.Parity.StoredArcs	354	theorem		TurmiteLean.Parity.StoredArcState.recoverRotor1_none	theorem recoverRotor1_none (x : Cell) (h : ¬ R.Material x) : R.recoverRotor1 x = none := by
+TurmiteLean.Parity.StoredArcs	359	theorem		TurmiteLean.Parity.StoredArcState.recoverRotor2_none	theorem recoverRotor2_none (x : Cell) (h : ¬ R.Material x) : R.recoverRotor2 x = none := by
+TurmiteLean.Parity.StoredArcs	372	structure		TurmiteLean.Parity.RealisesArcs	structure RealisesArcs (R : StoredArcState) (σ₀ : SymbolField) (i : Nat) : Prop where
+TurmiteLean.Parity.StoredArcs	389	theorem		TurmiteLean.Parity.RealisesArcs.erase_realises	theorem erase_realises (h : RealisesArcs R σ₀ i) : Realises R.erase σ₀ i where
+TurmiteLean.Parity.StoredArcs	422	theorem		TurmiteLean.Parity.RealisesArcs.material_iff	theorem material_iff (h : RealisesArcs R σ₀ i) (x : Cell) :
+TurmiteLean.Parity.StoredArcs	430	theorem		TurmiteLean.Parity.RealisesArcs.hasArc0_iff	theorem hasArc0_iff (h : RealisesArcs R σ₀ i) (x : Cell) : HasArc R.arcs0 x ↔ GammaCells σ₀ i x := by
+TurmiteLean.Parity.StoredArcs	433	theorem		TurmiteLean.Parity.RealisesArcs.hasArcAtt_iff	theorem hasArcAtt_iff (h : RealisesArcs R σ₀ i) (x : Cell) :
+TurmiteLean.Parity.StoredArcs	437	theorem		TurmiteLean.Parity.RealisesArcs.hasArc1_iff	theorem hasArc1_iff (h : RealisesArcs R σ₀ i) (x : Cell) :
+TurmiteLean.Parity.StoredArcs	441	theorem		TurmiteLean.Parity.RealisesArcs.hasArcFos_iff	theorem hasArcFos_iff (h : RealisesArcs R σ₀ i) (x : Cell) :
+TurmiteLean.Parity.StoredArcs	447	theorem		TurmiteLean.Parity.RealisesArcs.tile_next_of_not_gamma	theorem tile_next_of_not_gamma (h : RealisesArcs R σ₀ i) (x : Cell) (hx : ¬ HasArc R.arcs0 x) :
+TurmiteLean.Parity.StoredArcs	455	theorem		TurmiteLean.Parity.RealisesArcs.recoverTile_eq	theorem recoverTile_eq (h : RealisesArcs R σ₀ i) (x : Cell) (hx : R.Material x) :
+TurmiteLean.Parity.StoredArcs	489	theorem		TurmiteLean.Parity.RealisesArcs.recoverRotor_eq	theorem recoverRotor_eq (h : RealisesArcs R σ₀ i) (x : Cell) (hx : R.Material x) :
+TurmiteLean.Parity.StoredArcs	497	theorem		TurmiteLean.Parity.RealisesArcs.recoverRotor1_eq	theorem recoverRotor1_eq (h : RealisesArcs R σ₀ i) (x : Cell) (hx : R.Material x) :
+TurmiteLean.Parity.StoredArcs	505	theorem		TurmiteLean.Parity.RealisesArcs.recoverRotor2_eq	theorem recoverRotor2_eq (h : RealisesArcs R σ₀ i) (x : Cell) (hx : R.Material x) :
+TurmiteLean.Parity.StoredArcs	515	theorem		TurmiteLean.Parity.RealisesArcs.recoverRotor_actual	theorem recoverRotor_actual (h : RealisesArcs R σ₀ i) (hb : BlockAligned σ₀) (x : Cell)
+TurmiteLean.Parity.StoredArcs	526	theorem		TurmiteLean.Parity.RealisesArcs.arcs0_att_overlap	theorem arcs0_att_overlap (h : RealisesArcs R σ₀ i) (x : Cell) (h0 : HasArc R.arcs0 x)
+TurmiteLean.Parity.StoredArcs	534	theorem		TurmiteLean.Parity.RealisesArcs.arcs1_fos_overlap	theorem arcs1_fos_overlap (h : RealisesArcs R σ₀ i) (x : Cell) (h1 : HasArc R.arcs1 x)
+TurmiteLean.Parity.StoredArcs	545	theorem		TurmiteLean.Parity.RealisesArcs.next_candidate_reconciled	theorem next_candidate_reconciled (h : RealisesArcs R σ₀ i) (x : Cell) (h1 : HasArc R.arcs1 x) :
+TurmiteLean.Parity.StoredArcs	554	theorem		TurmiteLean.Parity.RealisesArcs.next_fossil_reconciled	theorem next_fossil_reconciled (h : RealisesArcs R σ₀ i) (x : Cell) (hF : HasArc R.arcsFos x) :
+TurmiteLean.Parity.StoredArcs	563	theorem		TurmiteLean.Parity.RealisesArcs.next_candidate_off_gamma	theorem next_candidate_off_gamma (h : RealisesArcs R σ₀ i) (x : Cell) (h0 : ¬ HasArc R.arcs0 x)
+TurmiteLean.Parity.StoredArcs	574	theorem		TurmiteLean.Parity.rotor_ext	theorem rotor_ext (σ₀ σ₀' : SymbolField) (i i' : Nat) (R : StoredArcState) (h : RealisesArcs R σ₀ i)
+TurmiteLean.Parity.StoredArcs	588	def	noncomputable	TurmiteLean.Parity.observeArcs	noncomputable def observeArcs (σ₀ : SymbolField) (i : Nat) : StoredArcState where
+TurmiteLean.Parity.StoredArcs	600	theorem		TurmiteLean.Parity.observeArcs_realises	theorem observeArcs_realises (σ₀ : SymbolField) (i : Nat) : RealisesArcs (observeArcs σ₀ i) σ₀ i where
+TurmiteLean.Parity.StoredArcs	613	theorem		TurmiteLean.Parity.observeArcs_erase_realises	theorem observeArcs_erase_realises (σ₀ : SymbolField) (i : Nat) :
+TurmiteLean.Parity.StoredArcs	621	theorem		TurmiteLean.Parity.observeArcs_actual	theorem observeArcs_actual (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat) :
+TurmiteLean.Parity.Symbols	24	abbrev		TurmiteLean.Parity.Symbol	abbrev Symbol := Fin 4
+TurmiteLean.Parity.Symbols	26	abbrev		TurmiteLean.Parity.SymbolField	abbrev SymbolField := Cell → Symbol
+TurmiteLean.Parity.Symbols	28	abbrev		TurmiteLean.Parity.Parity	abbrev Parity := Fin 2
+TurmiteLean.Parity.Symbols	31	def		TurmiteLean.Parity.parity	def parity (a : Symbol) : Parity := ⟨a.val % 2, Nat.mod_lt _ (by decide)⟩
+TurmiteLean.Parity.Symbols	34	def		TurmiteLean.Parity.rotorOf	def rotorOf (a : Symbol) : Rotor := if a.val < 2 then .left else .right
+TurmiteLean.Parity.Symbols	37	def		TurmiteLean.Parity.tiling	def tiling (σ : SymbolField) : Configuration := rotorConfiguration (fun c => rotorOf (σ c))
+TurmiteLean.Parity.Symbols	39	theorem		TurmiteLean.Parity.tiling_apply	theorem tiling_apply (σ : SymbolField) (c : Cell) :
+TurmiteLean.Parity.Symbols	43	def		TurmiteLean.Parity.increment	def increment (n : Nat) : Symbol := ⟨n % 4, Nat.mod_lt _ (by decide)⟩
+TurmiteLean.Parity.Symbols	45	theorem		TurmiteLean.Parity.parity_add	theorem parity_add (a b : Symbol) : parity (a + b) = parity a + parity b := by
+TurmiteLean.Parity.Symbols	48	theorem		TurmiteLean.Parity.add_increment_zero	theorem add_increment_zero (a : Symbol) : a + increment 0 = a := by
+TurmiteLean.Parity.Symbols	51	theorem		TurmiteLean.Parity.parity_increment_one	theorem parity_increment_one : parity (increment 1) = 1 := by decide
+TurmiteLean.Parity.Symbols	52	theorem		TurmiteLean.Parity.parity_increment_two	theorem parity_increment_two : parity (increment 2) = 0 := by decide
+TurmiteLean.Parity.Symbols	54	theorem		TurmiteLean.Parity.rotorOf_add_two	theorem rotorOf_add_two (a : Symbol) :
+TurmiteLean.Parity.Symbols	58	theorem		TurmiteLean.Parity.rotorOf_add_one	theorem rotorOf_add_one (a : Symbol) :
+TurmiteLean.Parity.Symbols	63	theorem		TurmiteLean.Parity.switchRotor_ne	theorem switchRotor_ne (r : Rotor) : Tile.switchRotor r ≠ r := by cases r <;> decide
+TurmiteLean.Parity.Symbols	65	theorem		TurmiteLean.Parity.rotor_ne_iff_switch	theorem rotor_ne_iff_switch (r r' : Rotor) : r' ≠ r ↔ r' = Tile.switchRotor r := by
+TurmiteLean.Parity.Symbols	68	theorem		TurmiteLean.Parity.parity_add_comm	theorem parity_add_comm (a b : Parity) : a + b = b + a := by
+TurmiteLean.Parity.Symbols	71	theorem		TurmiteLean.Parity.parity_cases	theorem parity_cases (a : Parity) : a = 0 ∨ a = 1 := by
+TurmiteLean.Parity.Symbols	75	def		TurmiteLean.Parity.entryB	def entryB (odd : Bool) : Side → Bool
+TurmiteLean.Parity.Symbols	79	theorem		TurmiteLean.Parity.isEntry_eq	theorem isEntry_eq (x : Cell) (s : Side) :
+TurmiteLean.Parity.Symbols	84	def		TurmiteLean.Parity.entryPair	def entryPair (odd : Bool) : Side × Side := if odd then (.east, .west) else (.north, .south)
+TurmiteLean.Parity.Symbols	87	def		TurmiteLean.Parity.arcEntry	def arcEntry (odd : Bool) (t : Tile) (s : Side) : Side := if entryB odd s then s else t.mate s
+TurmiteLean.Parity.Symbols	89	theorem		TurmiteLean.Parity.entryPair_fst_entry	theorem entryPair_fst_entry (odd : Bool) : entryB odd (entryPair odd).1 = true := by
+TurmiteLean.Parity.Symbols	91	theorem		TurmiteLean.Parity.entryPair_snd_entry	theorem entryPair_snd_entry (odd : Bool) : entryB odd (entryPair odd).2 = true := by
+TurmiteLean.Parity.Symbols	93	theorem		TurmiteLean.Parity.entryPair_ne	theorem entryPair_ne (odd : Bool) : (entryPair odd).1 ≠ (entryPair odd).2 := by
+TurmiteLean.Parity.Symbols	96	theorem		TurmiteLean.Parity.entry_iff_pair	theorem entry_iff_pair (odd : Bool) (s : Side) :
+TurmiteLean.Parity.Symbols	100	theorem		TurmiteLean.Parity.arcEntry_entry	theorem arcEntry_entry (odd : Bool) (t : Tile) (s : Side) : entryB odd (arcEntry odd t s) = true := by
+TurmiteLean.Parity.Symbols	103	theorem		TurmiteLean.Parity.arcEntry_mem	theorem arcEntry_mem (odd : Bool) (t : Tile) (s : Side) :
+TurmiteLean.Parity.Symbols	108	theorem		TurmiteLean.Parity.arcEntry_of_entry	theorem arcEntry_of_entry (odd : Bool) (t : Tile) (s : Side) (h : entryB odd s = true) :
+TurmiteLean.Parity.Symbols	113	theorem		TurmiteLean.Parity.entryPair_different_arcs	theorem entryPair_different_arcs (odd : Bool) (t : Tile) :
+TurmiteLean.Parity.Symbols	119	theorem		TurmiteLean.Parity.arcEntry_pair	theorem arcEntry_pair (odd : Bool) (t : Tile) (s u : Side) (hu : u ≠ s) (hm : u ≠ t.mate s) :
+TurmiteLean.Parity.Transport	22	def		TurmiteLean.Parity.Untouched	def Untouched (σ : SymbolField) (x : Cell) : Prop := visitCount σ x = 0
+TurmiteLean.Parity.Transport	24	theorem		TurmiteLean.Parity.untouched_iff	theorem untouched_iff (σ : SymbolField) (x : Cell) :
+TurmiteLean.Parity.Transport	29	theorem		TurmiteLean.Parity.untouched_symbol	theorem untouched_symbol (h : Untouched σ x) : lapSymbols σ x = σ x := by
+TurmiteLean.Parity.Transport	33	theorem		TurmiteLean.Parity.untouched_not_exchanged	theorem untouched_not_exchanged (h : Untouched σ x) : ¬ Exchanged σ x :=
+TurmiteLean.Parity.Transport	36	theorem		TurmiteLean.Parity.untouched_tile	theorem untouched_tile (h : Untouched σ x) : tiling (lapSymbols σ) x = tiling σ x :=
+TurmiteLean.Parity.Transport	39	theorem		TurmiteLean.Parity.untouched_counters	theorem untouched_counters (h : Untouched σ x) (t : Counters) (s : Side) :
+TurmiteLean.Parity.Transport	44	theorem		TurmiteLean.Parity.untouched_labels	theorem untouched_labels (h : Untouched σ x) (τ : Labels) (s : Side) :
+TurmiteLean.Parity.Transport	49	theorem		TurmiteLean.Parity.untouched_visited	theorem untouched_visited (h : Untouched σ x) (V : Cell → Bool) : lapVisited σ V x = V x := by
+TurmiteLean.Parity.Transport	57	def	noncomputable	TurmiteLean.Parity.lapIter	noncomputable def lapIter : Nat → SymbolField → SymbolField
+TurmiteLean.Parity.Transport	61	def	noncomputable	TurmiteLean.Parity.visitedIter	noncomputable def visitedIter : Nat → SymbolField → (Cell → Bool) → (Cell → Bool)
+TurmiteLean.Parity.Transport	65	def	noncomputable	TurmiteLean.Parity.countersIter	noncomputable def countersIter : Nat → SymbolField → Counters → Counters
+TurmiteLean.Parity.Transport	69	def	noncomputable	TurmiteLean.Parity.labelsIter	noncomputable def labelsIter : Nat → SymbolField → Labels → Labels
+TurmiteLean.Parity.Transport	73	def		TurmiteLean.Parity.originIter	def originIter : Nat → Parity → Parity
+TurmiteLean.Parity.Transport	78	def		TurmiteLean.Parity.natParity	def natParity (k : Nat) : Parity := ⟨k % 2, Nat.mod_lt _ (by decide)⟩
+TurmiteLean.Parity.Transport	80	theorem		TurmiteLean.Parity.natParity_succ	theorem natParity_succ (k : Nat) : natParity (k + 1) = natParity k + 1 := by
+TurmiteLean.Parity.Transport	84	theorem		TurmiteLean.Parity.parity_add_assoc	theorem parity_add_assoc (a b c : Parity) : a + b + c = a + (b + c) := by
+TurmiteLean.Parity.Transport	87	theorem		TurmiteLean.Parity.originIter_eq	theorem originIter_eq : ∀ (k : Nat) (o : Parity), originIter k o = o + natParity k
+TurmiteLean.Parity.Transport	96	def	noncomputable	TurmiteLean.Parity.Certificate.propagateIter	noncomputable def Certificate.propagateIter :
+TurmiteLean.Parity.Transport	102	theorem		TurmiteLean.Parity.Certificate.propagateIter_τ	theorem Certificate.propagateIter_τ :
+TurmiteLean.Parity.Transport	109	def		TurmiteLean.Parity.UntouchedDuring	def UntouchedDuring (σ : SymbolField) (k : Nat) (x : Cell) : Prop :=
+TurmiteLean.Parity.Transport	112	theorem		TurmiteLean.Parity.untouchedDuring_zero	theorem untouchedDuring_zero (σ : SymbolField) (x : Cell) : UntouchedDuring σ 0 x :=
+TurmiteLean.Parity.Transport	115	theorem		TurmiteLean.Parity.untouchedDuring_succ_iff	theorem untouchedDuring_succ_iff (σ : SymbolField) (k : Nat) (x : Cell) :
+TurmiteLean.Parity.Transport	127	theorem		TurmiteLean.Parity.untouchedDuring_mono	theorem untouchedDuring_mono {σ : SymbolField} {k l : Nat} {x : Cell} (hkl : k ≤ l)
+TurmiteLean.Parity.Transport	132	theorem		TurmiteLean.Parity.iter_symbol	theorem iter_symbol : ∀ (k : Nat) {σ : SymbolField} (x : Cell), UntouchedDuring σ k x → lapIter k σ x = σ x
+TurmiteLean.Parity.Transport	140	theorem		TurmiteLean.Parity.iter_tile	theorem iter_tile (k : Nat) {σ : SymbolField} (x : Cell) (h : UntouchedDuring σ k x) :
+TurmiteLean.Parity.Transport	145	theorem		TurmiteLean.Parity.iter_counters	theorem iter_counters : ∀ (k : Nat) {σ : SymbolField} (x : Cell), UntouchedDuring σ k x →
+TurmiteLean.Parity.Transport	154	theorem		TurmiteLean.Parity.iter_labels	theorem iter_labels : ∀ (k : Nat) {σ : SymbolField} (x : Cell), UntouchedDuring σ k x →
+TurmiteLean.Parity.Transport	162	theorem		TurmiteLean.Parity.iter_visited	theorem iter_visited : ∀ (k : Nat) {σ : SymbolField} (x : Cell), UntouchedDuring σ k x →
+TurmiteLean.Parity.Transport	172	theorem		TurmiteLean.Parity.Certificate.iter_curveLabel	theorem Certificate.iter_curveLabel {σ : SymbolField} {V : Cell → Bool} {o : Parity}
+TurmiteLean.Parity.Transport	180	theorem		TurmiteLean.Parity.Certificate.iter_label	theorem Certificate.iter_label {σ : SymbolField} {V : Cell → Bool} {o : Parity}
+TurmiteLean.Parity.VisitedSet	29	theorem		TurmiteLean.Parity.W_zero	theorem W_zero (σ₀ : SymbolField) : W σ₀ 0 = initial σ₀ emptyVisited zeroCounters := rfl
+TurmiteLean.Parity.VisitedSet	32	theorem		TurmiteLean.Parity.W_succ	theorem W_succ (σ₀ : SymbolField) (n : Nat) : W σ₀ (n + 1) = step (W σ₀ n) := rfl
+TurmiteLean.Parity.VisitedSet	35	theorem		TurmiteLean.Parity.W_add	theorem W_add (σ₀ : SymbolField) (n m : Nat) : W σ₀ (n + m) = run m (W σ₀ n) :=
+TurmiteLean.Parity.VisitedSet	39	theorem		TurmiteLean.Parity.W_zero_fields	theorem W_zero_fields (σ₀ : SymbolField) :
+TurmiteLean.Parity.VisitedSet	45	theorem		TurmiteLean.Parity.W_succ_cell	theorem W_succ_cell (σ₀ : SymbolField) (n : Nat) :
+TurmiteLean.Parity.VisitedSet	49	theorem		TurmiteLean.Parity.W_succ_visited	theorem W_succ_visited (σ₀ : SymbolField) (n : Nat) (x : Cell) :
+TurmiteLean.Parity.VisitedSet	55	theorem		TurmiteLean.Parity.neighbour_ne	theorem neighbour_ne (c : Cell) (s : Side) : neighbour c s ≠ c := by
+TurmiteLean.Parity.VisitedSet	72	theorem		TurmiteLean.Parity.arrival_not_marked	theorem arrival_not_marked (σ₀ : SymbolField) (n : Nat) :
+TurmiteLean.Parity.VisitedSet	80	theorem		TurmiteLean.Parity.unvisited_symbols_start	theorem unvisited_symbols_start :
+TurmiteLean.Parity.VisitedSet	95	theorem		TurmiteLean.Parity.visited_mono_step	theorem visited_mono_step (σ₀ : SymbolField) (n : Nat) (x : Cell) (h : (W σ₀ n).visited x = true) :
+TurmiteLean.Parity.VisitedSet	100	theorem		TurmiteLean.Parity.visited_mono	theorem visited_mono :
+TurmiteLean.Parity.VisitedSet	108	theorem		TurmiteLean.Parity.visited_mono_le	theorem visited_mono_le (σ₀ : SymbolField) {n n' : Nat} (hle : n ≤ n') (x : Cell)
+TurmiteLean.Parity.VisitedSet	114	theorem		TurmiteLean.Parity.unvisited_of_le	theorem unvisited_of_le (σ₀ : SymbolField) {n n' : Nat} (hle : n ≤ n') (x : Cell)
+TurmiteLean.Parity.VisitedSet	123	theorem		TurmiteLean.Parity.occupied_visited	theorem occupied_visited (σ₀ : SymbolField) {k n : Nat} (hk : k < n) :
+TurmiteLean.Parity.VisitedSet	129	theorem		TurmiteLean.Parity.visited_iff_mem_occupied	theorem visited_iff_mem_occupied (σ₀ : SymbolField) (n : Nat) (x : Cell) :
+TurmiteLean.Parity.VisitedSet	140	theorem		TurmiteLean.Parity.visited_finite	theorem visited_finite (σ₀ : SymbolField) (n : Nat) :
+TurmiteLean.Parity.VisitedSet	147	theorem		TurmiteLean.Parity.visited_closure	theorem visited_closure :
+TurmiteLean.Parity.VisitedSet	167	theorem		TurmiteLean.Parity.origin_visited	theorem origin_visited (σ₀ : SymbolField) {n : Nat} (hn : 0 < n) : (W σ₀ n).visited (0, 0) = true :=
+TurmiteLean.Parity.VisitedSet	171	theorem		TurmiteLean.Parity.origin_visited_returnTime	theorem origin_visited_returnTime (σ₀ : SymbolField) (hs : FiniteRotorSupport σ₀) {i : Nat} (hi : 1 ≤ i) :
+TurmiteLean.Parity.VisitedSet	179	theorem		TurmiteLean.Parity.visitedLookup_closure_of	theorem visitedLookup_closure_of (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat) (R : StoredArcState)
+TurmiteLean.Parity.VisitedSet	197	theorem		TurmiteLean.Parity.visitedLookup_closure	theorem visitedLookup_closure :
+TurmiteLean.Parity.Walker	29	def		TurmiteLean.Parity.turnLeft	def turnLeft : Side → Side
+TurmiteLean.Parity.Walker	33	def		TurmiteLean.Parity.turnRight	def turnRight : Side → Side
+TurmiteLean.Parity.Walker	37	def		TurmiteLean.Parity.turn	def turn : Rotor → Side → Side
+TurmiteLean.Parity.Walker	42	structure		TurmiteLean.Parity.WalkerState	structure WalkerState where
+TurmiteLean.Parity.Walker	50	def		TurmiteLean.Parity.exitSide	def exitSide (w : WalkerState) : Side := turn (rotorOf (w.symbols w.cell)) w.heading
+TurmiteLean.Parity.Walker	54	def		TurmiteLean.Parity.step	def step (w : WalkerState) : WalkerState where
+TurmiteLean.Parity.Walker	63	def		TurmiteLean.Parity.run	def run : Nat → WalkerState → WalkerState
+TurmiteLean.Parity.Walker	67	theorem		TurmiteLean.Parity.run_zero	@[simp] theorem run_zero (w : WalkerState) : run 0 w = w := rfl
+TurmiteLean.Parity.Walker	68	theorem		TurmiteLean.Parity.run_succ	@[simp] theorem run_succ (n : Nat) (w : WalkerState) : run (n + 1) w = step (run n w) := rfl
+TurmiteLean.Parity.Walker	71	def		TurmiteLean.Parity.initial	def initial (σ : SymbolField) (V : Cell → Bool) (t : Counters) : WalkerState :=
+TurmiteLean.Parity.Walker	75	def		TurmiteLean.Parity.incoming	def incoming (w : WalkerState) : LatticeHalfEdge := ⟨w.cell, w.heading.opposite⟩
+TurmiteLean.Parity.Walker	77	theorem		TurmiteLean.Parity.incoming_initial	theorem incoming_initial (σ : SymbolField) (V : Cell → Bool) (t : Counters) :
+TurmiteLean.Parity.Walker	81	def		TurmiteLean.Parity.AtOrigin	def AtOrigin (w : WalkerState) : Prop := w.cell = (0, 0) ∧ w.heading = .north
+TurmiteLean.Parity.Walker	83	theorem		TurmiteLean.Parity.atOrigin_iff	theorem atOrigin_iff (w : WalkerState) : AtOrigin w ↔ incoming w = axisEdge := by
+TurmiteLean.Parity.Walker	98	theorem		TurmiteLean.Parity.turn_eq_mate	theorem turn_eq_mate (odd : Bool) (r : Rotor) (h : Side) (hin : entryB odd h.opposite = true) :
+TurmiteLean.Parity.Walker	103	def		TurmiteLean.Parity.Arrival	def Arrival (w : WalkerState) : Prop := entryB (oddColour w.cell) w.heading.opposite = true
+TurmiteLean.Parity.Walker	105	theorem		TurmiteLean.Parity.arrival_iff_isEntry	theorem arrival_iff_isEntry (w : WalkerState) :
+TurmiteLean.Parity.Walker	110	theorem		TurmiteLean.Parity.arrival_initial	theorem arrival_initial (σ : SymbolField) (V : Cell → Bool) (t : Counters) :
+TurmiteLean.Parity.Walker	116	theorem		TurmiteLean.Parity.exit_eq_internal	theorem exit_eq_internal (w : WalkerState) (hw : Arrival w) :
+TurmiteLean.Parity.Walker	123	theorem		TurmiteLean.Parity.incoming_step	theorem incoming_step (w : WalkerState) (hw : Arrival w) :
+TurmiteLean.Parity.Walker	128	theorem		TurmiteLean.Parity.arrival_step	theorem arrival_step (w : WalkerState) (hw : Arrival w) : Arrival (step w) := by
+TurmiteLean.Parity.Walker	136	theorem		TurmiteLean.Parity.arrival_run	theorem arrival_run (n : Nat) (w : WalkerState) (hw : Arrival w) : Arrival (run n w) := by
+TurmiteLean.Parity.Walker	142	def		TurmiteLean.Parity.CrossConsistent	def CrossConsistent (t : Counters) : Prop := ∀ p, t (cross p) = t p
+TurmiteLean.Parity.Walker	144	theorem		TurmiteLean.Parity.cross_injective	theorem cross_injective {p q : LatticeHalfEdge} (h : cross p = cross q) : p = q := by
+TurmiteLean.Parity.Walker	148	theorem		TurmiteLean.Parity.step_crossConsistent	theorem step_crossConsistent (w : WalkerState) (h : CrossConsistent w.counters) :
+TurmiteLean.Parity.Walker	166	theorem		TurmiteLean.Parity.run_crossConsistent	theorem run_crossConsistent (n : Nat) (w : WalkerState) (h : CrossConsistent w.counters) :
+TurmiteLean.ReconstructionBijection	9	def		TurmiteLean.Reconstruction.newComponent	def newComponent (p : F.Port) : F.AffectedComponents (F.switchConfiguration T) :=
+TurmiteLean.ReconstructionBijection	12	theorem		TurmiteLean.Reconstruction.affected_component_has_port	theorem affected_component_has_port
+TurmiteLean.ReconstructionBijection	17	theorem		TurmiteLean.Reconstruction.newComponent_eq_iff	theorem newComponent_eq_iff (termination : Terminates T F) (p q : F.Port) :
+TurmiteLean.ReconstructionBijection	34	def	noncomputable	TurmiteLean.Reconstruction.reconstructionBijection	noncomputable def reconstructionBijection (termination : Terminates T F) :
+TurmiteLean.ReconstructionBijection	53	theorem		TurmiteLean.Reconstruction.reconstruction_port	theorem reconstruction_port (termination : Terminates T F) (p : F.Port) :
+TurmiteLean.ReconstructionBijection	57	theorem		TurmiteLean.Reconstruction.reconstruction_injective	theorem reconstruction_injective (termination : Terminates T F)
+TurmiteLean.ReconstructionBijection	64	theorem		TurmiteLean.Reconstruction.reconstruction_surjective	theorem reconstruction_surjective (termination : Terminates T F)
+TurmiteLean.ReconstructionBijection	70	def	noncomputable	TurmiteLean.Reconstruction.reconstruction_of_finite	noncomputable def reconstruction_of_finite (finite : AffectedOldFinite T F) :
+TurmiteLean.ReconstructionBijection	77	def	noncomputable	TurmiteLean.Reconstruction.affectedOrbitPairBijection	noncomputable def affectedOrbitPairBijection (termination : Terminates T F) :
+TurmiteLean.ReconstructionConnectivity	9	def		TurmiteLean.ReconstructionConnectivity.portAt	def portAt (r : LatticeHalfEdge) (hit : F.Contains r.cell) : F.Port :=
+TurmiteLean.ReconstructionConnectivity	11	theorem		TurmiteLean.ReconstructionConnectivity.global_portAt	@[simp] theorem global_portAt (r : LatticeHalfEdge) (hit : F.Contains r.cell) :
+TurmiteLean.ReconstructionConnectivity	14	theorem		TurmiteLean.ReconstructionConnectivity.internal_unchanged	theorem internal_unchanged (r : LatticeHalfEdge) (outside : ¬ F.Contains r.cell) :
+TurmiteLean.ReconstructionConnectivity	19	theorem		TurmiteLean.ReconstructionConnectivity.surviving_connected_new	theorem surviving_connected_new {r s : LatticeHalfEdge} (h : SurvivingConnected T F r s) :
+TurmiteLean.ReconstructionConnectivity	28	theorem		TurmiteLean.ReconstructionConnectivity.segment_connected_new	theorem segment_connected_new (termination : Terminates T F) (p : F.Port) :
+TurmiteLean.ReconstructionConnectivity	34	theorem		TurmiteLean.ReconstructionConnectivity.repairing_connected_new	theorem repairing_connected_new (p : F.Port) :
+TurmiteLean.ReconstructionConnectivity	40	theorem		TurmiteLean.ReconstructionConnectivity.skeleton_connected_new	theorem skeleton_connected_new (termination : Terminates T F) {p q : F.Port}
+TurmiteLean.ReconstructionConnectivity	51	def		TurmiteLean.ReconstructionConnectivity.ResidualTail	def ResidualTail (termination : Terminates T F) (p : F.Port) (r : LatticeHalfEdge) : Prop :=
+TurmiteLean.ReconstructionConnectivity	55	theorem		TurmiteLean.ReconstructionConnectivity.tail_at_port	theorem tail_at_port (termination : Terminates T F) {p q : F.Port}
+TurmiteLean.ReconstructionConnectivity	65	theorem		TurmiteLean.ReconstructionConnectivity.new_path_decomposition	theorem new_path_decomposition (termination : Terminates T F) (p : F.Port)
+TurmiteLean.ReconstructionConnectivity	86	theorem		TurmiteLean.ReconstructionConnectivity.new_curve_connected_skeleton	theorem new_curve_connected_skeleton (termination : Terminates T F) {p q : F.Port}
+TurmiteLean.ReconstructionConnectivity	91	theorem		TurmiteLean.ReconstructionConnectivity.skeleton_connected_iff_new_curve_connected	theorem skeleton_connected_iff_new_curve_connected (termination : Terminates T F) (p q : F.Port) :
+TurmiteLean.SegmentExtraction	8	def		TurmiteLean.SegmentExtraction.trajectory	def trajectory (p : LatticeHalfEdge) (n : Nat) : LatticeHalfEdge := T.curveGraph.power n (cross p)
+TurmiteLean.SegmentExtraction	9	theorem		TurmiteLean.SegmentExtraction.trajectory_zero	@[simp] theorem trajectory_zero (p : LatticeHalfEdge) : trajectory T p 0 = cross p := rfl
+TurmiteLean.SegmentExtraction	10	theorem		TurmiteLean.SegmentExtraction.trajectory_succ	theorem trajectory_succ (p : LatticeHalfEdge) (n : Nat) :
+TurmiteLean.SegmentExtraction	13	def		TurmiteLean.SegmentExtraction.FirstReturn	def FirstReturn (p q : F.Port) (n : Nat) : Prop :=
+TurmiteLean.SegmentExtraction	16	def		TurmiteLean.SegmentExtraction.Segment	def Segment (p q : F.Port) : Prop := ∃ n, FirstReturn T F p q n
+TurmiteLean.SegmentExtraction	19	def		TurmiteLean.SegmentExtraction.Terminates	def Terminates : Prop := ∀ p : F.Port, ∃ n, F.Contains (trajectory T (F.global p) n).cell
+TurmiteLean.SegmentExtraction	20	def		TurmiteLean.SegmentExtraction.AffectedOldFinite	def AffectedOldFinite : Prop := ∀ p : F.Port,
+TurmiteLean.SegmentExtraction	23	theorem		TurmiteLean.SegmentExtraction.finite_affected_implies_termination	theorem finite_affected_implies_termination (finite : AffectedOldFinite T F) : Terminates T F := by
+TurmiteLean.SegmentExtraction	49	theorem		TurmiteLean.SegmentExtraction.firstReturn_exists	theorem firstReturn_exists (termination : Terminates T F) (p : F.Port) :
+TurmiteLean.SegmentExtraction	57	theorem		TurmiteLean.SegmentExtraction.firstReturn_unique	theorem firstReturn_unique {p q r : F.Port} {n m : Nat}
+TurmiteLean.SegmentExtraction	70	theorem		TurmiteLean.SegmentExtraction.firstReturn_ne	theorem firstReturn_ne {p q : F.Port} {n : Nat} (h : FirstReturn T F p q n) : q ≠ p := by
+TurmiteLean.SegmentExtraction	77	theorem		TurmiteLean.SegmentExtraction.reverse_endpoint	theorem reverse_endpoint {p q : F.Port} {n : Nat}
+TurmiteLean.SegmentExtraction	85	theorem		TurmiteLean.SegmentExtraction.reverse_interior	theorem reverse_interior {p q : F.Port} {n k j : Nat}
+TurmiteLean.SegmentExtraction	100	theorem		TurmiteLean.SegmentExtraction.firstReturn_symm	theorem firstReturn_symm {p q : F.Port} {n : Nat} (h : FirstReturn T F p q n) :
+TurmiteLean.SegmentExtraction	109	inductive		TurmiteLean.SegmentExtraction.SurvivingConnected	inductive SurvivingConnected : LatticeHalfEdge → LatticeHalfEdge → Prop where
+TurmiteLean.SegmentExtraction	114	theorem		TurmiteLean.SegmentExtraction.surviving_trans	theorem surviving_trans {p q r : LatticeHalfEdge}
+TurmiteLean.SegmentExtraction	122	theorem		TurmiteLean.SegmentExtraction.surviving_symm	theorem surviving_symm {p q : LatticeHalfEdge} (h : SurvivingConnected T F p q) :
+TurmiteLean.SegmentExtraction	133	def		TurmiteLean.SegmentExtraction.survivingSetoid	def survivingSetoid : Setoid LatticeHalfEdge where
+TurmiteLean.SegmentExtraction	136	def		TurmiteLean.SegmentExtraction.survivingComponent	def survivingComponent (p : LatticeHalfEdge) : Quotient (survivingSetoid T F) := Quotient.mk _ p
+TurmiteLean.SegmentExtraction	137	def		TurmiteLean.SegmentExtraction.GeometricSegment	def GeometricSegment := {c : Quotient (survivingSetoid T F) //
+TurmiteLean.SegmentExtraction	140	theorem		TurmiteLean.SegmentExtraction.firstReturn_trajectory_connected	theorem firstReturn_trajectory_connected {p q : F.Port} {n : Nat}
+TurmiteLean.SegmentExtraction	147	theorem		TurmiteLean.SegmentExtraction.firstReturn_connected	theorem firstReturn_connected {p q : F.Port} {n : Nat} (h : FirstReturn T F p q n) :
+TurmiteLean.SegmentExtraction	153	def		TurmiteLean.SegmentExtraction.OnTrace	def OnTrace (p q : F.Port) (n : Nat) (r : LatticeHalfEdge) : Prop :=
+TurmiteLean.SegmentExtraction	157	theorem		TurmiteLean.SegmentExtraction.onTrace_cross	theorem onTrace_cross {p q : F.Port} {n : Nat} (h : FirstReturn T F p q n)
+TurmiteLean.SegmentExtraction	179	theorem		TurmiteLean.SegmentExtraction.onTrace_internal	theorem onTrace_internal {p q : F.Port} {n : Nat} (_h : FirstReturn T F p q n)
+TurmiteLean.SegmentExtraction	189	theorem		TurmiteLean.SegmentExtraction.firstReturn_trace_iff	theorem firstReturn_trace_iff {p q : F.Port} {n : Nat} (h : FirstReturn T F p q n)
+TurmiteLean.SegmentExtraction	203	theorem		TurmiteLean.SegmentExtraction.firstReturn_component_finite	theorem firstReturn_component_finite {p q : F.Port} {n : Nat} (h : FirstReturn T F p q n) :
+TurmiteLean.SegmentExtraction	225	theorem		TurmiteLean.SegmentExtraction.firstReturn_two_ports	theorem firstReturn_two_ports {p q : F.Port} {n : Nat} (h : FirstReturn T F p q n) (r : F.Port) :
+TurmiteLean.SegmentExtraction	240	def	noncomputable	TurmiteLean.SegmentExtraction.endpoint	noncomputable def endpoint (termination : Terminates T F) (p : F.Port) : F.Port :=
+TurmiteLean.SegmentExtraction	242	theorem		TurmiteLean.SegmentExtraction.endpoint_segment	theorem endpoint_segment (termination : Terminates T F) (p : F.Port) :
+TurmiteLean.SegmentExtraction	246	theorem		TurmiteLean.SegmentExtraction.segment_endpoint_iff	theorem segment_endpoint_iff (termination : Terminates T F) (p q : F.Port) :
+TurmiteLean.SegmentExtraction	252	theorem		TurmiteLean.SegmentExtraction.endpoint_involutive	theorem endpoint_involutive (termination : Terminates T F) (p : F.Port) :
+TurmiteLean.SegmentExtraction	257	theorem		TurmiteLean.SegmentExtraction.endpoint_ne	theorem endpoint_ne (termination : Terminates T F) (p : F.Port) : endpoint T F termination p ≠ p := by
+TurmiteLean.SegmentExtraction	262	def	noncomputable	TurmiteLean.SegmentExtraction.matching	noncomputable def matching (termination : Terminates T F) : PerfectMatching F.Port :=
+TurmiteLean.SegmentExtraction	265	theorem		TurmiteLean.SegmentExtraction.surviving_ports_iff	theorem surviving_ports_iff (termination : Terminates T F) (p q : F.Port) :
+TurmiteLean.SegmentExtraction	271	theorem		TurmiteLean.SegmentExtraction.empty_segment	theorem empty_segment (p q : F.Port) (h : cross (F.global p) = F.global q) :
+TurmiteLean.SegmentExtraction	273	theorem		TurmiteLean.SegmentExtraction.empty_segment_endpoint	theorem empty_segment_endpoint (termination : Terminates T F) (p q : F.Port)
+TurmiteLean.SegmentGeometry	10	def		TurmiteLean.SegmentGeometry.Support	def Support (s : GeometricSegment T F) (c : Cell) : Prop :=
+TurmiteLean.SegmentGeometry	14	theorem		TurmiteLean.SegmentGeometry.support_trace	theorem support_trace {p q : F.Port} {n : Nat} (h : FirstReturn T F p q n) (c : Cell) :
+TurmiteLean.SegmentGeometry	30	def		TurmiteLean.SegmentGeometry.traceCells	def traceCells (p : F.Port) (n : Nat) : List Cell :=
+TurmiteLean.SegmentGeometry	33	theorem		TurmiteLean.SegmentGeometry.traceCells_exact	theorem traceCells_exact {p q : F.Port} {n : Nat} (h : FirstReturn T F p q n) :
+TurmiteLean.SegmentGeometry	38	theorem		TurmiteLean.SegmentGeometry.support_finite	theorem support_finite (termination : Terminates T F) (s : GeometricSegment T F) :
+TurmiteLean.SegmentGeometry	45	def	noncomputable	TurmiteLean.SegmentGeometry.box	noncomputable def box (termination : Terminates T F) (s : GeometricSegment T F) : OptionalBox :=
+TurmiteLean.SegmentGeometry	48	theorem		TurmiteLean.SegmentGeometry.box_exact	theorem box_exact (termination : Terminates T F) (s : GeometricSegment T F) :
+TurmiteLean.SegmentGeometry	51	theorem		TurmiteLean.SegmentGeometry.box_trace	theorem box_trace (termination : Terminates T F) {p q : F.Port} {n : Nat}
+TurmiteLean.SegmentGeometry	59	theorem		TurmiteLean.SegmentGeometry.empty_support	theorem empty_support {p q : F.Port} (h : FirstReturn T F p q 0) (c : Cell) :
+TurmiteLean.SegmentGeometry	63	theorem		TurmiteLean.SegmentGeometry.empty_box	theorem empty_box (termination : Terminates T F) {p q : F.Port} (h : FirstReturn T F p q 0) :
+TurmiteLean.SegmentGeometry	67	theorem		TurmiteLean.SegmentGeometry.reverse_segment	theorem reverse_segment {p q : F.Port} {n : Nat} (h : FirstReturn T F p q n) :
+TurmiteLean.SegmentGeometry	71	theorem		TurmiteLean.SegmentGeometry.orientation_support	theorem orientation_support {p q : F.Port} {n : Nat} (h : FirstReturn T F p q n) (c : Cell) :
+TurmiteLean.SegmentGeometry	75	theorem		TurmiteLean.SegmentGeometry.orientation_box	theorem orientation_box (termination : Terminates T F) {p q : F.Port} {n : Nat}
+TurmiteLean.SegmentGeometry	80	theorem		TurmiteLean.SegmentGeometry.reversed_trace_box	theorem reversed_trace_box {p q : F.Port} {n : Nat} (h : FirstReturn T F p q n) :
+TurmiteLean.SequentialRepairing	9	def		TurmiteLean.SequentialRepairing.AgreeOutside	def AgreeOutside (T U : Configuration) (F : ExchangedCells) : Prop :=
+TurmiteLean.SequentialRepairing	12	theorem		TurmiteLean.SequentialRepairing.matching_ext	theorem matching_ext {P : Type u} {M N : PerfectMatching P} (h : ∀ p, M.mate p = N.mate p) : M = N := by
+TurmiteLean.SequentialRepairing	15	theorem		TurmiteLean.SequentialRepairing.firstReturn_transport	theorem firstReturn_transport (T U : Configuration) (F : ExchangedCells) (agree : AgreeOutside T U F)
+TurmiteLean.SequentialRepairing	26	theorem		TurmiteLean.SequentialRepairing.termination_transport	theorem termination_transport (T U : Configuration) (F : ExchangedCells) (agree : AgreeOutside T U F)
+TurmiteLean.SequentialRepairing	33	theorem		TurmiteLean.SequentialRepairing.segment_matching_transport	theorem segment_matching_transport (T U : Configuration) (F : ExchangedCells) (agree : AgreeOutside T U F)
+TurmiteLean.SequentialRepairing	41	def		TurmiteLean.SequentialRepairing.localMate	def localMate (U : Configuration) (F : ExchangedCells) (p : F.Port) : F.Port :=
+TurmiteLean.SequentialRepairing	43	def		TurmiteLean.SequentialRepairing.localMatching	def localMatching (U : Configuration) (F : ExchangedCells) : PerfectMatching F.Port where
+TurmiteLean.SequentialRepairing	48	def	noncomputable	TurmiteLean.SequentialRepairing.fixedSkeleton	noncomputable def fixedSkeleton (T : Configuration) (F : ExchangedCells) (termination : Terminates T F)
+TurmiteLean.SequentialRepairing	51	theorem		TurmiteLean.SequentialRepairing.unswitch_agrees	theorem unswitch_agrees (T U : Configuration) (F : ExchangedCells) (agree : AgreeOutside T U F) :
+TurmiteLean.SequentialRepairing	55	theorem		TurmiteLean.SequentialRepairing.unswitch_matching	theorem unswitch_matching (U : Configuration) (F : ExchangedCells) :
+TurmiteLean.SequentialRepairing	63	theorem		TurmiteLean.SequentialRepairing.fixedSkeleton_unswitch	theorem fixedSkeleton_unswitch (T U : Configuration) (F : ExchangedCells) (h : Terminates T F)
+TurmiteLean.SequentialRepairing	71	def	noncomputable	TurmiteLean.SequentialRepairing.intermediateBijection	noncomputable def intermediateBijection (T U : Configuration) (F : ExchangedCells) (h : Terminates T F)
+TurmiteLean.SequentialRepairing	78	theorem		TurmiteLean.SequentialRepairing.intermediate_port_connectivity	theorem intermediate_port_connectivity (T U : Configuration) (F : ExchangedCells) (h : Terminates T F)
+TurmiteLean.SequentialRepairing	86	theorem		TurmiteLean.SequentialRepairing.affected_finite	theorem affected_finite (U : Configuration) (F : ExchangedCells) : FinitePorts (F.AffectedComponents U) := by
+TurmiteLean.SequentialRepairing	93	theorem		TurmiteLean.SequentialRepairing.intermediate_support_finite	theorem intermediate_support_finite (T U : Configuration) (F : ExchangedCells) (h : Terminates T F)
+TurmiteLean.SequentialRepairing	102	structure		TurmiteLean.SequentialRepairing.Order	structure Order (F : ExchangedCells) where
+TurmiteLean.SequentialRepairing	107	def		TurmiteLean.SequentialRepairing.canonicalOrder	def canonicalOrder (F : ExchangedCells) : Order F := ⟨F.cells,F.nodup,fun _ => Iff.rfl⟩
+TurmiteLean.SequentialRepairing	109	def		TurmiteLean.SequentialRepairing.partialConfiguration	def partialConfiguration (T : Configuration) (cells : List Cell) : Configuration :=
+TurmiteLean.SequentialRepairing	112	def		TurmiteLean.SequentialRepairing.stage	def stage (T : Configuration) {F : ExchangedCells} (order : Order F) (k : Nat) : Configuration :=
+TurmiteLean.SequentialRepairing	115	def		TurmiteLean.SequentialRepairing.singleton	def singleton (c : Cell) : ExchangedCells := ⟨[c],by simp⟩
+TurmiteLean.SequentialRepairing	116	def		TurmiteLean.SequentialRepairing.toggle	def toggle (T : Configuration) (c : Cell) : Configuration := (singleton c).switchConfiguration T
+TurmiteLean.SequentialRepairing	118	theorem		TurmiteLean.SequentialRepairing.stage_zero	@[simp] theorem stage_zero (T : Configuration) {F : ExchangedCells} (order : Order F) : stage T order 0 = T := by
+TurmiteLean.SequentialRepairing	120	theorem		TurmiteLean.SequentialRepairing.stage_final	@[simp] theorem stage_final (T : Configuration) {F : ExchangedCells} (order : Order F) :
+TurmiteLean.SequentialRepairing	124	theorem		TurmiteLean.SequentialRepairing.stage_agrees	theorem stage_agrees (T : Configuration) {F : ExchangedCells} (order : Order F) (k : Nat) :
+TurmiteLean.SequentialRepairing	131	theorem		TurmiteLean.SequentialRepairing.next_not_switched	theorem next_not_switched {F : ExchangedCells} (order : Order F) (i : Fin order.cells.length) :
+TurmiteLean.SequentialRepairing	140	theorem		TurmiteLean.SequentialRepairing.stage_step	theorem stage_step (T : Configuration) {F : ExchangedCells} (order : Order F) (i : Fin order.cells.length) :
+TurmiteLean.SequentialRepairing	152	theorem		TurmiteLean.SequentialRepairing.stage_next_in_F	theorem stage_next_in_F {F : ExchangedCells} (order : Order F) (i : Fin order.cells.length) :
+TurmiteLean.SequentialRepairing	155	theorem		TurmiteLean.SequentialRepairing.each_cell_once	theorem each_cell_once {F : ExchangedCells} (order : Order F) (x : Cell) (hit : F.Contains x) :
+TurmiteLean.SequentialRepairing	163	theorem		TurmiteLean.SequentialRepairing.initial_local_matching	theorem initial_local_matching (T : Configuration) {F : ExchangedCells} (order : Order F) :
+TurmiteLean.SequentialRepairing	166	def	noncomputable	TurmiteLean.SequentialRepairing.stageSkeleton	noncomputable def stageSkeleton (T : Configuration) (F : ExchangedCells) (h : Terminates T F)
+TurmiteLean.SequentialRepairing	169	def	noncomputable	TurmiteLean.SequentialRepairing.stageBijection	noncomputable def stageBijection (T : Configuration) (F : ExchangedCells) (h : Terminates T F)
+TurmiteLean.SequentialRepairing	174	theorem		TurmiteLean.SequentialRepairing.final_local_matching	theorem final_local_matching (T : Configuration) (F : ExchangedCells) :
+TurmiteLean.TilingConnectivity	5	def		TurmiteLean.Configuration.internal	def internal (T : Configuration) (p : LatticeHalfEdge) : LatticeHalfEdge := ⟨p.cell, (T p.cell).mate p.side⟩
+TurmiteLean.TilingConnectivity	6	theorem		TurmiteLean.Configuration.internal_cell	@[simp] theorem internal_cell (T : Configuration) (p : LatticeHalfEdge) : (T.internal p).cell = p.cell := rfl
+TurmiteLean.TilingConnectivity	7	theorem		TurmiteLean.Configuration.internal_involutive	@[simp] theorem internal_involutive (T : Configuration) (p : LatticeHalfEdge) : T.internal (T.internal p) = p := by
+TurmiteLean.TilingConnectivity	10	theorem		TurmiteLean.Configuration.internal_ne	theorem internal_ne (T : Configuration) (p : LatticeHalfEdge) : T.internal p ≠ p := by
+TurmiteLean.TilingConnectivity	13	def		TurmiteLean.Configuration.internalMatching	def internalMatching (T : Configuration) : PerfectMatching LatticeHalfEdge :=
+TurmiteLean.TilingConnectivity	16	def		TurmiteLean.Configuration.curveGraph	def curveGraph (T : Configuration) : AlternatingGraph LatticeHalfEdge := ⟨externalMatching, T.internalMatching⟩
+TurmiteLean.TilingConnectivity	17	def		TurmiteLean.Configuration.CurveConnected	def CurveConnected (T : Configuration) := T.curveGraph.Connected
+TurmiteLean.TilingConnectivity	18	theorem		TurmiteLean.Configuration.curve_equivalence	theorem curve_equivalence (T : Configuration) : Equivalence T.CurveConnected := T.curveGraph.componentSetoid.iseqv
+TurmiteLean.TilingConnectivity	19	abbrev		TurmiteLean.Configuration.CurveComponent	abbrev CurveComponent (T : Configuration) := T.curveGraph.Component
+TurmiteLean.TilingConnectivity	20	def		TurmiteLean.Configuration.curveComponent	def curveComponent (T : Configuration) (p : LatticeHalfEdge) : T.CurveComponent := T.curveGraph.component p
+TurmiteLean.TruchetOrientation	7	def		TurmiteLean.TruchetOrientation.isEntry	def isEntry (r : LatticeHalfEdge) : Bool := match r.side with
+TurmiteLean.TruchetOrientation	11	theorem		TurmiteLean.TruchetOrientation.cross_entry	theorem cross_entry (r : LatticeHalfEdge) : isEntry (cross r) = !(isEntry r) := by
+TurmiteLean.TruchetOrientation	18	theorem		TurmiteLean.TruchetOrientation.internal_entry	theorem internal_entry (T : Configuration) (r : LatticeHalfEdge) : isEntry (T.internal r) = !(isEntry r) := by
+TurmiteLean.TruchetOrientation	22	theorem		TurmiteLean.TruchetOrientation.opposite_entry	theorem opposite_entry (c : Cell) (s : Side) : isEntry ⟨c,s.opposite⟩ = isEntry ⟨c,s⟩ := by
+TurmiteLean.TruchetOrientation	25	theorem		TurmiteLean.TruchetOrientation.power_entry	theorem power_entry (T : Configuration) (n : Nat) (r : LatticeHalfEdge) :
+TurmiteLean.TruchetOrientation	33	theorem		TurmiteLean.TruchetOrientation.segment_entry	theorem segment_entry (T : Configuration) (F : ExchangedCells) (h : Terminates T F) (p : F.Port) :
+TurmiteLean.TruchetOrientation	40	theorem		TurmiteLean.TruchetOrientation.singleton_cell	@[simp] theorem singleton_cell (x : Cell) (p : (singleton x).Port) : p.cell.val = x := by
+TurmiteLean.TruchetOrientation	44	def		TurmiteLean.TruchetOrientation.atSide	def atSide (x : Cell) (s : Side) : (singleton x).Port := ⟨⟨x,by simp [SequentialRepairing.singleton,ExchangedCells.Contains]⟩,s⟩
+TurmiteLean.TruchetOrientation	46	theorem		TurmiteLean.TruchetOrientation.singleton_side_spec	theorem singleton_side_spec (x : Cell) (p : (singleton x).Port) : atSide x p.side = p := by
+TurmiteLean.TruchetOrientation	53	def		TurmiteLean.TruchetOrientation.sideBijection	def sideBijection (x : Cell) : Bijection (singleton x).Port Side :=
+TurmiteLean.TruchetOrientation	56	def	noncomputable	TurmiteLean.TruchetOrientation.sideMatching	noncomputable def sideMatching (T : Configuration) (x : Cell) (h : Terminates T (singleton x)) : PerfectMatching Side where
+TurmiteLean.TruchetOrientation	67	theorem		TurmiteLean.TruchetOrientation.sideMatching_noncrossing	theorem sideMatching_noncrossing (T : Configuration) (x : Cell) (h : Terminates T (singleton x)) (s : Side) :
+TurmiteLean.TruchetOrientation	79	theorem		TurmiteLean.TruchetOrientation.component_finite	theorem component_finite (T U : Configuration) (F : ExchangedCells) (h : Terminates T F)
+TurmiteLean.TruchetOrientation	100	theorem		TurmiteLean.TruchetOrientation.singleton_termination	theorem singleton_termination (T U : Configuration) (F : ExchangedCells) (h : Terminates T F)
+TurmiteLean.TruchetOrientation	107	theorem		TurmiteLean.TruchetOrientation.matching_is_tile	theorem matching_is_tile (M : PerfectMatching Side) (noncrossing : ∀ s, M.mate s ≠ s.opposite) :
+TurmiteLean.TruchetOrientation	121	theorem		TurmiteLean.TruchetOrientation.singleton_segments_are_tile	theorem singleton_segments_are_tile (T : Configuration) (x : Cell) (h : Terminates T (singleton x)) :
+TurmiteLean.TruchetTiles	4	inductive		TurmiteLean.Tile	inductive Tile where
+TurmiteLean.TruchetTiles	7	inductive		TurmiteLean.Corner	inductive Corner where
+TurmiteLean.TruchetTiles	10	inductive		TurmiteLean.Rotor	inductive Rotor where
+TurmiteLean.TruchetTiles	15	def		TurmiteLean.Tile.mate	def mate : Tile → Side → Side
+TurmiteLean.TruchetTiles	20	def		TurmiteLean.Tile.switch	def switch : Tile → Tile | .neSw => .nwSe | .nwSe => .neSw
+TurmiteLean.TruchetTiles	21	theorem		TurmiteLean.Tile.mate_involutive	@[simp] theorem mate_involutive (t : Tile) (s : Side) : t.mate (t.mate s) = s := by cases t <;> cases s <;> rfl
+TurmiteLean.TruchetTiles	22	theorem		TurmiteLean.Tile.mate_ne	theorem mate_ne (t : Tile) (s : Side) : t.mate s ≠ s := by cases t <;> cases s <;> decide
+TurmiteLean.TruchetTiles	23	def		TurmiteLean.Tile.matching	def matching (t : Tile) : PerfectMatching Side := ⟨t.mate, t.mate_involutive, t.mate_ne⟩
+TurmiteLean.TruchetTiles	24	theorem		TurmiteLean.Tile.unique_partner	theorem unique_partner (t : Tile) (s : Side) :
+TurmiteLean.TruchetTiles	27	theorem		TurmiteLean.Tile.switch_involutive	@[simp] theorem switch_involutive (t : Tile) : t.switch.switch = t := by cases t <;> rfl
+TurmiteLean.TruchetTiles	28	theorem		TurmiteLean.Tile.switch_distinct	theorem switch_distinct (t : Tile) : t.switch ≠ t := by cases t <;> decide
+TurmiteLean.TruchetTiles	29	theorem		TurmiteLean.Tile.pairings_distinct	theorem pairings_distinct (s : Side) : Tile.neSw.mate s ≠ Tile.nwSe.mate s := by cases s <;> decide
+TurmiteLean.TruchetTiles	30	theorem		TurmiteLean.Tile.switch_partner_distinct	theorem switch_partner_distinct (t : Tile) (s : Side) : t.switch.mate s ≠ t.mate s := by cases t <;> cases s <;> decide
+TurmiteLean.TruchetTiles	31	theorem		TurmiteLean.Tile.noncrossing_partner	theorem noncrossing_partner (t : Tile) (s : Side) : t.mate s ≠ s.opposite := by cases t <;> cases s <;> decide
+TurmiteLean.TruchetTiles	33	def		TurmiteLean.Tile.corner	def corner : Tile → Side → Corner
+TurmiteLean.TruchetTiles	38	theorem		TurmiteLean.Tile.partner_same_corner	theorem partner_same_corner (t : Tile) (s : Side) : t.corner (t.mate s) = t.corner s := by cases t <;> cases s <;> rfl
+TurmiteLean.TruchetTiles	40	def		TurmiteLean.Tile.ofRotor	def ofRotor (oddColour : Bool) : Rotor → Tile
+TurmiteLean.TruchetTiles	43	def		TurmiteLean.Tile.switchRotor	def switchRotor : Rotor → Rotor | .left => .right | .right => .left
+TurmiteLean.TruchetTiles	44	theorem		TurmiteLean.Tile.rotor_switch_table	theorem rotor_switch_table (colour : Bool) (r : Rotor) :
+TurmiteLean.TruchetTiles	48	def		TurmiteLean.oddColour	def oddColour (c : Cell) : Bool := (c.1+c.2)%2 = 1
+TurmiteLean.TruchetTiles	49	def		TurmiteLean.Configuration	def Configuration := Cell → Tile
+TurmiteLean.TruchetTiles	50	def		TurmiteLean.rotorConfiguration	def rotorConfiguration (r : Cell → Rotor) : Configuration := fun c => Tile.ofRotor (oddColour c) (r c)
+TurmiteLean.UnaffectedComponents	6	def		TurmiteLean.ExchangedCells.UnaffectedComponents	def UnaffectedComponents (F : ExchangedCells) (T : Configuration) :=
+TurmiteLean.UnaffectedComponents	14	theorem		TurmiteLean.Reconstruction.unaffected_iff_avoids	theorem unaffected_iff_avoids (p : LatticeHalfEdge) :
+TurmiteLean.UnaffectedComponents	27	theorem		TurmiteLean.Reconstruction.unaffected_old_path_new	theorem unaffected_old_path_new (p : LatticeHalfEdge)
+TurmiteLean.UnaffectedComponents	39	theorem		TurmiteLean.Reconstruction.unaffected_new_path_old	theorem unaffected_new_path_old (p : LatticeHalfEdge)
+TurmiteLean.UnaffectedComponents	51	theorem		TurmiteLean.Reconstruction.unaffected_connected_iff	theorem unaffected_connected_iff (p : LatticeHalfEdge)
+TurmiteLean.UnaffectedComponents	56	theorem		TurmiteLean.Reconstruction.unaffected_switch	theorem unaffected_switch (p : LatticeHalfEdge)
+TurmiteLean.UnaffectedComponents	64	theorem		TurmiteLean.Reconstruction.unaffected_switch_iff	theorem unaffected_switch_iff (p : LatticeHalfEdge) :
+TurmiteLean.UnaffectedComponents	75	theorem		TurmiteLean.Reconstruction.curve_component_has_representative	theorem curve_component_has_representative (c : T.CurveComponent) :
+TurmiteLean.UnaffectedComponents	79	def	noncomputable	TurmiteLean.Reconstruction.curveRepresentative	noncomputable def curveRepresentative (c : T.CurveComponent) : LatticeHalfEdge :=
+TurmiteLean.UnaffectedComponents	81	theorem		TurmiteLean.Reconstruction.curveRepresentative_spec	theorem curveRepresentative_spec (c : T.CurveComponent) :
+TurmiteLean.UnaffectedComponents	85	def	noncomputable	TurmiteLean.Reconstruction.unaffectedForward	noncomputable def unaffectedForward (c : F.UnaffectedComponents T) :
+TurmiteLean.UnaffectedComponents	90	def	noncomputable	TurmiteLean.Reconstruction.unaffectedBackward	noncomputable def unaffectedBackward (c : F.UnaffectedComponents (F.switchConfiguration T)) :
+TurmiteLean.UnaffectedComponents	95	theorem		TurmiteLean.Reconstruction.unaffected_forward_component	theorem unaffected_forward_component (p : LatticeHalfEdge)
+TurmiteLean.UnaffectedComponents	104	theorem		TurmiteLean.Reconstruction.unaffected_backward_component	theorem unaffected_backward_component (p : LatticeHalfEdge)
+TurmiteLean.UnaffectedComponents	115	def	noncomputable	TurmiteLean.Reconstruction.unaffectedBijection	noncomputable def unaffectedBijection :
