@@ -1,0 +1,187 @@
+def TurmiteLean.Highways.PlateauSeparation.labelDifference : Nat → Nat → Labels :=
+fun i j q => historyParity Parity.blank blank_blockAligned i q + historyParity Parity.blank blank_blockAligned j q
+def TurmiteLean.Highways.PlateauSeparation.returnMask : Nat → Nat → Cell → Prop :=
+fun i j => changeMask (labelDifference i j)
+labelDifference : Nat → Nat → Labels
+'TurmiteLean.Highways.PlateauSeparation.labelDifference' depends on axioms: [propext, Classical.choice, Quot.sound]
+returnMask : Nat → Nat → Cell → Prop
+'TurmiteLean.Highways.PlateauSeparation.returnMask' depends on axioms: [propext, Classical.choice, Quot.sound]
+labelDifference_admissible : ∀ (i j : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        AdmissibleChange (lapIter i Parity.blank) (visitedIter i Parity.blank emptyVisited) (labelDifference i j)
+'TurmiteLean.Highways.PlateauSeparation.labelDifference_admissible' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+field_eq_toggle : ∀ (i j : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 → BlankReturnDataEq i j → lapIter j Parity.blank = toggleOn (lapIter i Parity.blank) (returnMask i j)
+'TurmiteLean.Highways.PlateauSeparation.field_eq_toggle' depends on axioms: [propext, Classical.choice, Quot.sound]
+returnMask_visitCount_zero : ∀ (i j : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 → BlankReturnDataEq i j → ∀ (x : Cell), returnMask i j x → visitCount (lapIter i Parity.blank) x = 0
+'TurmiteLean.Highways.PlateauSeparation.returnMask_visitCount_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+returnMask_visitCount_one_zero : ∀ (i j : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 → BlankReturnDataEq i j → ∀ (x : Cell), returnMask i j x → visitCount (lapIter (i + 1) Parity.blank) x = 0
+'TurmiteLean.Highways.PlateauSeparation.returnMask_visitCount_one_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+returnMask_not_companion : ∀ (i j : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 → BlankReturnDataEq i j → ∀ (x : Cell), CompanionCell (lapIter (i + 1) Parity.blank) x → ¬returnMask i j x
+'TurmiteLean.Highways.PlateauSeparation.returnMask_not_companion' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+returnMask_visitCount_two_zero : ∀ (i j : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 → BlankReturnDataEq i j → ∀ (x : Cell), returnMask i j x → visitCount (lapIter (i + 2) Parity.blank) x = 0
+'TurmiteLean.Highways.PlateauSeparation.returnMask_visitCount_two_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+returnMask_off_origin_curves : ∀ (i j : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        ∀ (x : Cell),
+          returnMask i j x →
+            ¬GammaCell (lapIter i Parity.blank) x ∧
+              ¬GammaCell (lapIter (i + 1) Parity.blank) x ∧
+                ¬GammaCell (lapIter (i + 2) Parity.blank) x ∧ ¬CompanionCell (lapIter (i + 1) Parity.blank) x
+'TurmiteLean.Highways.PlateauSeparation.returnMask_off_origin_curves' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+field_shadow : ∀ (i j : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        ∀ (k : Nat), k ≤ 3 → lapIter (j + k) Parity.blank = toggleOn (lapIter (i + k) Parity.blank) (returnMask i j)
+'TurmiteLean.Highways.PlateauSeparation.field_shadow' depends on axioms: [propext, Classical.choice, Quot.sound]
+visitCount_shadow : ∀ (i j : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        ∀ (k : Nat), k ≤ 3 → visitCount (lapIter (j + k) Parity.blank) = visitCount (lapIter (i + k) Parity.blank)
+'TurmiteLean.Highways.PlateauSeparation.visitCount_shadow' depends on axioms: [propext, Classical.choice, Quot.sound]
+visited_shadow : ∀ (i j : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        ∀ (k : Nat),
+          k ≤ 4 → visitedIter (j + k) Parity.blank emptyVisited = visitedIter (i + k) Parity.blank emptyVisited
+'TurmiteLean.Highways.PlateauSeparation.visited_shadow' depends on axioms: [propext, Classical.choice, Quot.sound]
+same_plateau_visited_eq : ∀ (m i j : Nat),
+  0 < m →
+    firstReturn m ≤ i →
+      i ≤ lastReturn m →
+        firstReturn m ≤ j →
+          j ≤ lastReturn m → visitedIter i Parity.blank emptyVisited = visitedIter j Parity.blank emptyVisited
+'TurmiteLean.Highways.PlateauSeparation.same_plateau_visited_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+firstReturn_odd : ∀ (m : Nat), 0 < m → firstReturn m % 2 = 1
+'TurmiteLean.Highways.PlateauSeparation.firstReturn_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+lastReturn_even : ∀ (m : Nat), lastReturn m % 2 = 0
+'TurmiteLean.Highways.PlateauSeparation.lastReturn_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+firstReturn_ne_lastReturn : ∀ (m : Nat), 0 < m → firstReturn m ≠ lastReturn m
+'TurmiteLean.Highways.PlateauSeparation.firstReturn_ne_lastReturn' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+nonempty_proper : ∀ (m : Nat), 0 < m → firstReturn m ≤ lastReturn m → firstReturn m < lastReturn m
+'TurmiteLean.Highways.PlateauSeparation.nonempty_proper' depends on axioms: [propext, Classical.choice, Quot.sound]
+end_strip_records_ne : ∀ (m i j : Nat),
+  0 < m →
+    i % 2 = 1 →
+      j % 2 = 1 →
+        i < j →
+          firstReturn m ≤ i →
+            j ≤ lastReturn m →
+              lastReturn m < j + 4 →
+                (∀ (x : Cell), rotorOf (lapIter j Parity.blank x) = rotorOf (lapIter i Parity.blank x)) →
+                  stageRecord (lapIter i Parity.blank) (visitedIter i Parity.blank emptyVisited) ≠
+                    stageRecord (lapIter j Parity.blank) (visitedIter j Parity.blank emptyVisited)
+'TurmiteLean.Highways.PlateauSeparation.end_strip_records_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+collision_margin : ∀ (m i j : Nat),
+  0 < m →
+    i % 2 = 1 → j % 2 = 1 → i < j → firstReturn m ≤ i → j ≤ lastReturn m → BlankReturnDataEq i j → j + 4 ≤ lastReturn m
+'TurmiteLean.Highways.PlateauSeparation.collision_margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+collision_margin_odd : ∀ (m i j : Nat),
+  0 < m →
+    i % 2 = 1 →
+      j % 2 = 1 →
+        i < j →
+          firstReturn m ≤ i →
+            j ≤ lastReturn m → BlankReturnDataEq i j → j + 5 ≤ lastReturn m ∧ 5 ≤ lastReturn m ∧ j ≤ lastReturn m - 5
+'TurmiteLean.Highways.PlateauSeparation.collision_margin_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+collision_margin_exists : ∀ (i j : Nat),
+  i % 2 = 1 → j % 2 = 1 → i < j → BlankReturnDataEq i j → ∃ m, 0 < m ∧ firstReturn m ≤ i ∧ j + 5 ≤ lastReturn m
+'TurmiteLean.Highways.PlateauSeparation.collision_margin_exists' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+equal_visited_mem_plateau : ∀ (m k l : Nat),
+  0 < m →
+    firstReturn m ≤ k →
+      k ≤ lastReturn m →
+        0 < l →
+          visitedIter k Parity.blank emptyVisited = visitedIter l Parity.blank emptyVisited →
+            firstReturn m ≤ l ∧ l ≤ lastReturn m
+'TurmiteLean.Highways.PlateauSeparation.equal_visited_mem_plateau' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+end_strip_isolated : ∀ (m k : Nat),
+  0 < m →
+    firstReturn m ≤ k →
+      k ≤ lastReturn m → k % 2 = 1 → lastReturn m < k + 4 → ∀ (l : Nat), l % 2 = 1 → BlankReturnDataEq k l → l = k
+'TurmiteLean.Highways.PlateauSeparation.end_strip_isolated' depends on axioms: [propext, Classical.choice, Quot.sound]
+last_odd_return_mem : ∀ (m : Nat),
+  0 < m →
+    firstReturn m ≤ lastReturn m →
+      firstReturn m ≤ lastReturn m - 1 ∧
+        lastReturn m - 1 ≤ lastReturn m ∧ (lastReturn m - 1) % 2 = 1 ∧ lastReturn m < lastReturn m - 1 + 4
+'TurmiteLean.Highways.PlateauSeparation.last_odd_return_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+last_odd_return_isolated : ∀ (m : Nat),
+  0 < m →
+    firstReturn m ≤ lastReturn m →
+      ∀ (l : Nat), l % 2 = 1 → BlankReturnDataEq (lastReturn m - 1) l → l = lastReturn m - 1
+'TurmiteLean.Highways.PlateauSeparation.last_odd_return_isolated' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+third_last_odd_return_mem : ∀ (m : Nat),
+  0 < m →
+    firstReturn m + 3 ≤ lastReturn m →
+      firstReturn m ≤ lastReturn m - 3 ∧
+        lastReturn m - 3 ≤ lastReturn m ∧ (lastReturn m - 3) % 2 = 1 ∧ lastReturn m < lastReturn m - 3 + 4
+'TurmiteLean.Highways.PlateauSeparation.third_last_odd_return_mem' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+third_last_odd_return_isolated : ∀ (m : Nat),
+  0 < m →
+    firstReturn m + 3 ≤ lastReturn m →
+      ∀ (l : Nat), l % 2 = 1 → BlankReturnDataEq (lastReturn m - 3) l → l = lastReturn m - 3
+'TurmiteLean.Highways.PlateauSeparation.third_last_odd_return_isolated' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+H4_lower : ∀ (m : Nat), 0 < m → m ≤ H4 m + 1
+'TurmiteLean.Highways.PlateauSeparation.H4_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+H4_unbounded : ∀ (N : Nat), ∃ m, 0 < m ∧ N < H4 m
+'TurmiteLean.Highways.PlateauSeparation.H4_unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+tour_H4_mono : ∀ (m n : Nat), 0 < m → m ≤ n → tour (H4 m) ≤ tour (H4 n)
+'TurmiteLean.Highways.PlateauSeparation.tour_H4_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+tour_H4_unbounded : ∀ (N : Nat), ∃ m, 0 < m ∧ N < tour (H4 m)
+'TurmiteLean.Highways.PlateauSeparation.tour_H4_unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+tour_H4_strict_increase : ∀ (N : Nat), ∃ m, 0 < m ∧ N < tour (H4 m) ∧ tour (H4 m) < tour (H4 (m + 1))
+'TurmiteLean.Highways.PlateauSeparation.tour_H4_strict_increase' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+late_nonempty_plateau : ∀ (N : Nat), ∃ m, 0 < m ∧ N < firstReturn m ∧ firstReturn m < lastReturn m
+'TurmiteLean.Highways.PlateauSeparation.late_nonempty_plateau' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+infinitely_many_isolated_odd_returns : ∀ (N : Nat),
+  ∃ k, N < k ∧ k % 2 = 1 ∧ ∀ (l : Nat), l % 2 = 1 → BlankReturnDataEq k l → l = k
+'TurmiteLean.Highways.PlateauSeparation.infinitely_many_isolated_odd_returns' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

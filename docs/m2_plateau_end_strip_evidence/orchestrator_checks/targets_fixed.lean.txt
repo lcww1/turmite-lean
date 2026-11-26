@@ -1,0 +1,127 @@
+import TurmiteLean.Highways.Plateau.Geometry
+import TurmiteLean.Highways.TourStarts
+import TurmiteLean.Parity.ReflectionReturns
+
+/-!
+Orchestrator scratch file (plateau end-strip commission): the TARGET PROPOSITIONS, fixed before the brief.
+Nothing is proved here. Each `#check (P : Prop)` line only asks Lean to elaborate the proposition against the
+baseline; the two definitions below are the session's reference forms of the label difference and of its mask.
+No concrete stage is constructed or evaluated.
+-/
+
+namespace TurmiteLean.Highways.PlateauSeparation
+open TurmiteLean.Parity GrowthClock AreaClock ZeroTours Plateau
+
+/-- D1 (reference form). The actual label difference of two returns of the blank start. -/
+noncomputable def labelDifference (i j : Nat) : Labels :=
+  fun q => historyParity Parity.blank blank_blockAligned i q + historyParity Parity.blank blank_blockAligned j q
+
+/-- D2 (reference form). Its existing toggle mask. -/
+def returnMask (i j : Nat) : Cell → Prop := changeMask (labelDifference i j)
+
+-- ===== S: the finite shadow (no order between i and j) =====
+-- S1 labelDifference_admissible
+#check (∀ (i j : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j →
+    AdmissibleChange (lapIter i Parity.blank) (visitedIter i Parity.blank emptyVisited) (labelDifference i j) : Prop)
+-- S2 field_eq_toggle
+#check (∀ (i j : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j →
+    lapIter j Parity.blank = toggleOn (lapIter i Parity.blank) (returnMask i j) : Prop)
+-- S3 returnMask_visitCount_zero
+#check (∀ (i j : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j →
+    ∀ x : Cell, returnMask i j x → visitCount (lapIter i Parity.blank) x = 0 : Prop)
+-- S4 returnMask_visitCount_one_zero
+#check (∀ (i j : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j →
+    ∀ x : Cell, returnMask i j x → visitCount (lapIter (i + 1) Parity.blank) x = 0 : Prop)
+-- S5 returnMask_not_companion
+#check (∀ (i j : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j →
+    ∀ x : Cell, CompanionCell (lapIter (i + 1) Parity.blank) x → ¬ returnMask i j x : Prop)
+-- S6 returnMask_visitCount_two_zero
+#check (∀ (i j : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j →
+    ∀ x : Cell, returnMask i j x → visitCount (lapIter (i + 2) Parity.blank) x = 0 : Prop)
+-- S7 returnMask_off_origin_curves
+#check (∀ (i j : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j →
+    ∀ x : Cell, returnMask i j x →
+      ¬ GammaCell (lapIter i Parity.blank) x ∧ ¬ GammaCell (lapIter (i + 1) Parity.blank) x ∧
+      ¬ GammaCell (lapIter (i + 2) Parity.blank) x ∧ ¬ CompanionCell (lapIter (i + 1) Parity.blank) x : Prop)
+-- S8 field_shadow
+#check (∀ (i j : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j →
+    ∀ k : Nat, k ≤ 3 →
+      lapIter (j + k) Parity.blank = toggleOn (lapIter (i + k) Parity.blank) (returnMask i j) : Prop)
+-- S9 visitCount_shadow
+#check (∀ (i j : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j →
+    ∀ k : Nat, k ≤ 3 →
+      visitCount (lapIter (j + k) Parity.blank) = visitCount (lapIter (i + k) Parity.blank) : Prop)
+-- S10 visited_shadow
+#check (∀ (i j : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j →
+    ∀ k : Nat, k ≤ 4 →
+      visitedIter (j + k) Parity.blank emptyVisited = visitedIter (i + k) Parity.blank emptyVisited : Prop)
+
+-- ===== E: endpoint parity and Theorem E =====
+-- E0 same_plateau_visited_eq
+#check (∀ (m i j : Nat), 0 < m → firstReturn m ≤ i → i ≤ lastReturn m → firstReturn m ≤ j → j ≤ lastReturn m →
+    visitedIter i Parity.blank emptyVisited = visitedIter j Parity.blank emptyVisited : Prop)
+-- E1 firstReturn_odd
+#check (∀ (m : Nat), 0 < m → firstReturn m % 2 = 1 : Prop)
+-- E2 lastReturn_even
+#check (∀ (m : Nat), lastReturn m % 2 = 0 : Prop)
+-- E3 firstReturn_ne_lastReturn
+#check (∀ (m : Nat), 0 < m → firstReturn m ≠ lastReturn m : Prop)
+-- E4 nonempty_proper
+#check (∀ (m : Nat), 0 < m → firstReturn m ≤ lastReturn m → firstReturn m < lastReturn m : Prop)
+-- E5 end_strip_records_ne (the commission's statement)
+#check (∀ (m i j : Nat) (_pos : 0 < m) (_hi : i % 2 = 1) (_hj : j % 2 = 1) (_hij : i < j)
+    (_lo : firstReturn m ≤ i) (_up : j ≤ lastReturn m) (_strip : lastReturn m < j + 4)
+    (_hrot : ∀ x, rotorOf (lapIter j Parity.blank x) = rotorOf (lapIter i Parity.blank x)),
+    stageRecord (lapIter i Parity.blank) (visitedIter i Parity.blank emptyVisited) ≠
+      stageRecord (lapIter j Parity.blank) (visitedIter j Parity.blank emptyVisited) : Prop)
+-- E6 collision_margin
+#check (∀ (m i j : Nat), 0 < m → i % 2 = 1 → j % 2 = 1 → i < j → firstReturn m ≤ i → j ≤ lastReturn m →
+    BlankReturnDataEq i j → j + 4 ≤ lastReturn m : Prop)
+-- E7 collision_margin_odd
+#check (∀ (m i j : Nat), 0 < m → i % 2 = 1 → j % 2 = 1 → i < j → firstReturn m ≤ i → j ≤ lastReturn m →
+    BlankReturnDataEq i j → j + 5 ≤ lastReturn m ∧ 5 ≤ lastReturn m ∧ j ≤ lastReturn m - 5 : Prop)
+-- E8 collision_margin_exists
+#check (∀ (i j : Nat), i % 2 = 1 → j % 2 = 1 → i < j → BlankReturnDataEq i j →
+    ∃ m : Nat, 0 < m ∧ firstReturn m ≤ i ∧ j + 5 ≤ lastReturn m : Prop)
+
+-- ===== I: global isolation of the terminal odd returns =====
+-- I0 equal_visited_mem_plateau
+#check (∀ (m k l : Nat), 0 < m → firstReturn m ≤ k → k ≤ lastReturn m → 0 < l →
+    visitedIter k Parity.blank emptyVisited = visitedIter l Parity.blank emptyVisited →
+    firstReturn m ≤ l ∧ l ≤ lastReturn m : Prop)
+-- I1 end_strip_isolated
+#check (∀ (m k : Nat), 0 < m → firstReturn m ≤ k → k ≤ lastReturn m → k % 2 = 1 → lastReturn m < k + 4 →
+    ∀ l : Nat, l % 2 = 1 → BlankReturnDataEq k l → l = k : Prop)
+-- I2 last_odd_return_mem
+#check (∀ (m : Nat), 0 < m → firstReturn m ≤ lastReturn m →
+    firstReturn m ≤ lastReturn m - 1 ∧ lastReturn m - 1 ≤ lastReturn m ∧ (lastReturn m - 1) % 2 = 1 ∧
+    lastReturn m < (lastReturn m - 1) + 4 : Prop)
+-- I3 last_odd_return_isolated
+#check (∀ (m : Nat), 0 < m → firstReturn m ≤ lastReturn m →
+    ∀ l : Nat, l % 2 = 1 → BlankReturnDataEq (lastReturn m - 1) l → l = lastReturn m - 1 : Prop)
+-- I4 third_last_odd_return_mem
+#check (∀ (m : Nat), 0 < m → firstReturn m + 3 ≤ lastReturn m →
+    firstReturn m ≤ lastReturn m - 3 ∧ lastReturn m - 3 ≤ lastReturn m ∧ (lastReturn m - 3) % 2 = 1 ∧
+    lastReturn m < (lastReturn m - 3) + 4 : Prop)
+-- I5 third_last_odd_return_isolated
+#check (∀ (m : Nat), 0 < m → firstReturn m + 3 ≤ lastReturn m →
+    ∀ l : Nat, l % 2 = 1 → BlankReturnDataEq (lastReturn m - 3) l → l = lastReturn m - 3 : Prop)
+
+-- ===== N: infinitely many isolated odd returns =====
+-- N1 H4_lower
+#check (∀ (m : Nat), 0 < m → m ≤ H4 m + 1 : Prop)
+-- N2 H4_unbounded
+#check (∀ N : Nat, ∃ m : Nat, 0 < m ∧ N < H4 m : Prop)
+-- N3 tour_H4_mono
+#check (∀ (m n : Nat), 0 < m → m ≤ n → tour (H4 m) ≤ tour (H4 n) : Prop)
+-- N4 tour_H4_unbounded
+#check (∀ N : Nat, ∃ m : Nat, 0 < m ∧ N < tour (H4 m) : Prop)
+-- N5 tour_H4_strict_increase
+#check (∀ N : Nat, ∃ m : Nat, 0 < m ∧ N < tour (H4 m) ∧ tour (H4 m) < tour (H4 (m + 1)) : Prop)
+-- N6 late_nonempty_plateau
+#check (∀ N : Nat, ∃ m : Nat, 0 < m ∧ N < firstReturn m ∧ firstReturn m < lastReturn m : Prop)
+-- N7 infinitely_many_isolated_odd_returns (the commission's explicit unbounded form)
+#check (∀ N : Nat, ∃ k : Nat, N < k ∧ k % 2 = 1 ∧
+    ∀ l : Nat, l % 2 = 1 → BlankReturnDataEq k l → l = k : Prop)
+
+end TurmiteLean.Highways.PlateauSeparation

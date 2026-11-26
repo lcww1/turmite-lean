@@ -1,0 +1,192 @@
+import TurmiteLean.Highways.PlateauSeparation.Infinitude
+
+/-! Conformance check of the M2 plateau end-strip modules (scratch; not a repository file). Every fixed
+proposition of `targets_fixed.lean` is copied verbatim by script and checked against the declared theorem;
+two `rfl` examples check the two definitions against their reference forms. -/
+
+namespace TurmiteLean.Highways.PlateauSeparation
+open TurmiteLean.Parity GrowthClock AreaClock ZeroTours Plateau
+
+-- Def1 and Def2: the reference forms
+example (i j : Nat) : labelDifference i j =
+    (fun q => historyParity Parity.blank blank_blockAligned i q + historyParity Parity.blank blank_blockAligned j q :
+      Labels) := rfl
+example (i j : Nat) : returnMask i j = changeMask (labelDifference i j) := rfl
+
+-- S1 labelDifference_admissible
+example : (∀ (i j : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j →
+    AdmissibleChange (lapIter i Parity.blank) (visitedIter i Parity.blank emptyVisited) (labelDifference i j) : Prop) := @labelDifference_admissible
+-- S2 field_eq_toggle
+example : (∀ (i j : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j →
+    lapIter j Parity.blank = toggleOn (lapIter i Parity.blank) (returnMask i j) : Prop) := @field_eq_toggle
+-- S3 returnMask_visitCount_zero
+example : (∀ (i j : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j →
+    ∀ x : Cell, returnMask i j x → visitCount (lapIter i Parity.blank) x = 0 : Prop) := @returnMask_visitCount_zero
+-- S4 returnMask_visitCount_one_zero
+example : (∀ (i j : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j →
+    ∀ x : Cell, returnMask i j x → visitCount (lapIter (i + 1) Parity.blank) x = 0 : Prop) := @returnMask_visitCount_one_zero
+-- S5 returnMask_not_companion
+example : (∀ (i j : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j →
+    ∀ x : Cell, CompanionCell (lapIter (i + 1) Parity.blank) x → ¬ returnMask i j x : Prop) := @returnMask_not_companion
+-- S6 returnMask_visitCount_two_zero
+example : (∀ (i j : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j →
+    ∀ x : Cell, returnMask i j x → visitCount (lapIter (i + 2) Parity.blank) x = 0 : Prop) := @returnMask_visitCount_two_zero
+-- S7 returnMask_off_origin_curves
+example : (∀ (i j : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j →
+    ∀ x : Cell, returnMask i j x →
+      ¬ GammaCell (lapIter i Parity.blank) x ∧ ¬ GammaCell (lapIter (i + 1) Parity.blank) x ∧
+      ¬ GammaCell (lapIter (i + 2) Parity.blank) x ∧ ¬ CompanionCell (lapIter (i + 1) Parity.blank) x : Prop) := @returnMask_off_origin_curves
+-- S8 field_shadow
+example : (∀ (i j : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j →
+    ∀ k : Nat, k ≤ 3 →
+      lapIter (j + k) Parity.blank = toggleOn (lapIter (i + k) Parity.blank) (returnMask i j) : Prop) := @field_shadow
+-- S9 visitCount_shadow
+example : (∀ (i j : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j →
+    ∀ k : Nat, k ≤ 3 →
+      visitCount (lapIter (j + k) Parity.blank) = visitCount (lapIter (i + k) Parity.blank) : Prop) := @visitCount_shadow
+-- S10 visited_shadow
+example : (∀ (i j : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j →
+    ∀ k : Nat, k ≤ 4 →
+      visitedIter (j + k) Parity.blank emptyVisited = visitedIter (i + k) Parity.blank emptyVisited : Prop) := @visited_shadow
+-- E0 same_plateau_visited_eq
+example : (∀ (m i j : Nat), 0 < m → firstReturn m ≤ i → i ≤ lastReturn m → firstReturn m ≤ j → j ≤ lastReturn m →
+    visitedIter i Parity.blank emptyVisited = visitedIter j Parity.blank emptyVisited : Prop) := @same_plateau_visited_eq
+-- E1 firstReturn_odd
+example : (∀ (m : Nat), 0 < m → firstReturn m % 2 = 1 : Prop) := @firstReturn_odd
+-- E2 lastReturn_even
+example : (∀ (m : Nat), lastReturn m % 2 = 0 : Prop) := @lastReturn_even
+-- E3 firstReturn_ne_lastReturn
+example : (∀ (m : Nat), 0 < m → firstReturn m ≠ lastReturn m : Prop) := @firstReturn_ne_lastReturn
+-- E4 nonempty_proper
+example : (∀ (m : Nat), 0 < m → firstReturn m ≤ lastReturn m → firstReturn m < lastReturn m : Prop) := @nonempty_proper
+-- E5 end_strip_records_ne
+example : (∀ (m i j : Nat) (_pos : 0 < m) (_hi : i % 2 = 1) (_hj : j % 2 = 1) (_hij : i < j)
+    (_lo : firstReturn m ≤ i) (_up : j ≤ lastReturn m) (_strip : lastReturn m < j + 4)
+    (_hrot : ∀ x, rotorOf (lapIter j Parity.blank x) = rotorOf (lapIter i Parity.blank x)),
+    stageRecord (lapIter i Parity.blank) (visitedIter i Parity.blank emptyVisited) ≠
+      stageRecord (lapIter j Parity.blank) (visitedIter j Parity.blank emptyVisited) : Prop) := @end_strip_records_ne
+-- E6 collision_margin
+example : (∀ (m i j : Nat), 0 < m → i % 2 = 1 → j % 2 = 1 → i < j → firstReturn m ≤ i → j ≤ lastReturn m →
+    BlankReturnDataEq i j → j + 4 ≤ lastReturn m : Prop) := @collision_margin
+-- E7 collision_margin_odd
+example : (∀ (m i j : Nat), 0 < m → i % 2 = 1 → j % 2 = 1 → i < j → firstReturn m ≤ i → j ≤ lastReturn m →
+    BlankReturnDataEq i j → j + 5 ≤ lastReturn m ∧ 5 ≤ lastReturn m ∧ j ≤ lastReturn m - 5 : Prop) := @collision_margin_odd
+-- E8 collision_margin_exists
+example : (∀ (i j : Nat), i % 2 = 1 → j % 2 = 1 → i < j → BlankReturnDataEq i j →
+    ∃ m : Nat, 0 < m ∧ firstReturn m ≤ i ∧ j + 5 ≤ lastReturn m : Prop) := @collision_margin_exists
+-- I0 equal_visited_mem_plateau
+example : (∀ (m k l : Nat), 0 < m → firstReturn m ≤ k → k ≤ lastReturn m → 0 < l →
+    visitedIter k Parity.blank emptyVisited = visitedIter l Parity.blank emptyVisited →
+    firstReturn m ≤ l ∧ l ≤ lastReturn m : Prop) := @equal_visited_mem_plateau
+-- I1 end_strip_isolated
+example : (∀ (m k : Nat), 0 < m → firstReturn m ≤ k → k ≤ lastReturn m → k % 2 = 1 → lastReturn m < k + 4 →
+    ∀ l : Nat, l % 2 = 1 → BlankReturnDataEq k l → l = k : Prop) := @end_strip_isolated
+-- I2 last_odd_return_mem
+example : (∀ (m : Nat), 0 < m → firstReturn m ≤ lastReturn m →
+    firstReturn m ≤ lastReturn m - 1 ∧ lastReturn m - 1 ≤ lastReturn m ∧ (lastReturn m - 1) % 2 = 1 ∧
+    lastReturn m < (lastReturn m - 1) + 4 : Prop) := @last_odd_return_mem
+-- I3 last_odd_return_isolated
+example : (∀ (m : Nat), 0 < m → firstReturn m ≤ lastReturn m →
+    ∀ l : Nat, l % 2 = 1 → BlankReturnDataEq (lastReturn m - 1) l → l = lastReturn m - 1 : Prop) := @last_odd_return_isolated
+-- I4 third_last_odd_return_mem
+example : (∀ (m : Nat), 0 < m → firstReturn m + 3 ≤ lastReturn m →
+    firstReturn m ≤ lastReturn m - 3 ∧ lastReturn m - 3 ≤ lastReturn m ∧ (lastReturn m - 3) % 2 = 1 ∧
+    lastReturn m < (lastReturn m - 3) + 4 : Prop) := @third_last_odd_return_mem
+-- I5 third_last_odd_return_isolated
+example : (∀ (m : Nat), 0 < m → firstReturn m + 3 ≤ lastReturn m →
+    ∀ l : Nat, l % 2 = 1 → BlankReturnDataEq (lastReturn m - 3) l → l = lastReturn m - 3 : Prop) := @third_last_odd_return_isolated
+-- N1 H4_lower
+example : (∀ (m : Nat), 0 < m → m ≤ H4 m + 1 : Prop) := @H4_lower
+-- N2 H4_unbounded
+example : (∀ N : Nat, ∃ m : Nat, 0 < m ∧ N < H4 m : Prop) := @H4_unbounded
+-- N3 tour_H4_mono
+example : (∀ (m n : Nat), 0 < m → m ≤ n → tour (H4 m) ≤ tour (H4 n) : Prop) := @tour_H4_mono
+-- N4 tour_H4_unbounded
+example : (∀ N : Nat, ∃ m : Nat, 0 < m ∧ N < tour (H4 m) : Prop) := @tour_H4_unbounded
+-- N5 tour_H4_strict_increase
+example : (∀ N : Nat, ∃ m : Nat, 0 < m ∧ N < tour (H4 m) ∧ tour (H4 m) < tour (H4 (m + 1)) : Prop) := @tour_H4_strict_increase
+-- N6 late_nonempty_plateau
+example : (∀ N : Nat, ∃ m : Nat, 0 < m ∧ N < firstReturn m ∧ firstReturn m < lastReturn m : Prop) := @late_nonempty_plateau
+-- N7 infinitely_many_isolated_odd_returns
+example : (∀ N : Nat, ∃ k : Nat, N < k ∧ k % 2 = 1 ∧
+    ∀ l : Nat, l % 2 = 1 → BlankReturnDataEq k l → l = k : Prop) := @infinitely_many_isolated_odd_returns
+
+-- public declarations of Shadow
+#check @labelDifference
+#check @returnMask
+#check @labelDifference_admissible
+#check @field_eq_toggle
+#check @returnMask_visitCount_zero
+#check @returnMask_visitCount_one_zero
+#check @returnMask_not_companion
+#check @returnMask_visitCount_two_zero
+#check @returnMask_off_origin_curves
+#check @field_shadow_step
+#check @field_shadow
+#check @visitCount_shadow
+#check @visited_shadow_step
+#check @visited_shadow
+-- public declarations of EndStrip
+#check @same_plateau_visited_eq
+#check @firstReturn_odd
+#check @lastReturn_even
+#check @firstReturn_ne_lastReturn
+#check @nonempty_proper
+#check @end_strip_records_ne
+#check @collision_margin
+#check @collision_margin_odd
+#check @collision_margin_exists
+#check @equal_visited_mem_plateau
+#check @end_strip_isolated
+#check @last_odd_return_mem
+#check @last_odd_return_isolated
+#check @third_last_odd_return_mem
+#check @third_last_odd_return_isolated
+-- public declarations of Infinitude
+#check @H4_lower
+#check @H4_unbounded
+#check @tour_H4_mono
+#check @tour_H4_unbounded
+#check @tour_H4_flat_of_no_increase
+#check @tour_H4_strict_increase
+#check @late_nonempty_plateau
+#check @infinitely_many_isolated_odd_returns
+#print axioms labelDifference
+#print axioms returnMask
+#print axioms labelDifference_admissible
+#print axioms field_eq_toggle
+#print axioms returnMask_visitCount_zero
+#print axioms returnMask_visitCount_one_zero
+#print axioms returnMask_not_companion
+#print axioms returnMask_visitCount_two_zero
+#print axioms returnMask_off_origin_curves
+#print axioms field_shadow_step
+#print axioms field_shadow
+#print axioms visitCount_shadow
+#print axioms visited_shadow_step
+#print axioms visited_shadow
+#print axioms same_plateau_visited_eq
+#print axioms firstReturn_odd
+#print axioms lastReturn_even
+#print axioms firstReturn_ne_lastReturn
+#print axioms nonempty_proper
+#print axioms end_strip_records_ne
+#print axioms collision_margin
+#print axioms collision_margin_odd
+#print axioms collision_margin_exists
+#print axioms equal_visited_mem_plateau
+#print axioms end_strip_isolated
+#print axioms last_odd_return_mem
+#print axioms last_odd_return_isolated
+#print axioms third_last_odd_return_mem
+#print axioms third_last_odd_return_isolated
+#print axioms H4_lower
+#print axioms H4_unbounded
+#print axioms tour_H4_mono
+#print axioms tour_H4_unbounded
+#print axioms tour_H4_flat_of_no_increase
+#print axioms tour_H4_strict_increase
+#print axioms late_nonempty_plateau
+#print axioms infinitely_many_isolated_odd_returns
+
+end TurmiteLean.Highways.PlateauSeparation

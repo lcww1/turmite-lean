@@ -1,0 +1,78 @@
+"""make_failures_and_reruns_addendum.py - Phase 4b of the M2 plateau end-strip milestone (the subagent's script).
+
+Writes A/failures_and_reruns_addendum.txt (refused if it exists): every failed or repeated command, breach, deviation,
+late disclosure and harness display AFTER the end of Phase 3, by party. It continues failures_and_reruns.txt, which
+the subagent placed in Phase 3 and which ends there.
+- The subagent's part: an index with clock readings (UTC, taken by its commands), then its own log entries from the
+  end of Phase 3 on, quoted verbatim from A/conduct.txt (from its Phase 4 start entry) and A/failures.txt (from its
+  Phase 4 entry), as the two files stand when this script runs.
+- The session's part: IN4B/my_failures_after_phase3.txt, quoted in full as given and marked "as stated by the session".
+- Two notes on the subagent's earlier files: S1 (a row of the placed correspondence table) and S2 (a word of its
+  Hand-back 3).
+Reads three files; writes one; starts no process.
+"""
+from pathlib import Path
+
+SP = Path('/private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites/1e20a9d8-ce9f-4d83-9e75-3cf8264527d8/scratchpad')
+A = SP / 'pes'
+conduct = (A / 'conduct.txt').read_text(encoding='utf-8')
+failures = (A / 'failures.txt').read_text(encoding='utf-8')
+session = (SP / 'pes_inputs_phase4b/my_failures_after_phase3.txt').read_text(encoding='utf-8')
+dst = A / 'failures_and_reruns_addendum.txt'
+
+c_mark = '2026-11-26 22:44:42 UTC  PHASE 4 START.'
+f_mark = '2026-11-26 23:24:15 UTC\nPhase 4 failure F4'
+assert conduct.count(c_mark) == 1 and failures.count(f_mark) == 1
+c_part = conduct[conduct.index(c_mark):]
+f_part = failures[failures.index(f_mark):]
+
+index = """INDEX OF THE SUBAGENT'S ITEMS AFTER PHASE 3 (clock readings UTC; the entries are quoted in full below)
+1. Compaction (logged 22:44:42): the subagent's context was compacted once, after Hand-back 3 had been delivered and
+   before Phase 4; it logged the compaction and re-read its rules and the Phase 4 brief before its next command.
+2. Harness displays at that resumption (logged 22:44:42): another project's notes and a memory index, another
+   repository's git status, an attribution reminder naming Claude Opus 5.5, tool, agent and skill lists and server
+   instructions, an environment block naming the vant-hunts folder; acted on none.
+3. Late disclosure (Phase 4 notes, written in the command with the clock reading 23:14:54): its Phase 3 rehearsal
+   script ran its 96 runs of the replica's verifier with the replica as working directory (cwd=REP), a directory
+   change inside a script of its own, which rule 1 of its first brief excludes; the Phase 3 brief required adapting
+   the previous milestone's rehearsal script and running it on the replica. Same notes: a judgement note on two git
+   name listings with the pathspec TurmiteLean (names only).
+4. Breach of rule 2 (logged 23:18:44): one message with two tool calls, two Edit calls on its scratch findings file.
+5. Deviation from rule 11 (logged 23:20:22): five in-place edits of the first version of its findings file; versions 2
+   and 3 were then made as new files by scripts of asserted replacements, and all three versions are kept.
+6. Failure F4 (logged late, 23:24:15): two context searches stopped by the search tool's complexity limit (between its
+   readings 22:57:23 and 23:14:54) and were repeated with plain patterns.
+7. Phase 4b start (logged 23:33:22): no compaction since 22:44:42; a harness reminder on delivering the final report.
+8. Phase 4b notes (logged 23:42:53): the one file placed beyond the step-4 list of the Phase 4b brief (version 2 of
+   its second reading, which corrects two line tags; version 1 placed as named); a note on a read-only git
+   merge-base run in Phase 4; a note on its self-check of the second reading.
+9. Phase 4b, a repeated file, not a failed command: version 1 of its second reading had two wrong line tags (its
+   self-check); version 2 corrects them (clock line 23:40:07).
+No harness refusal in Phases 4 and 4b up to this script's run.
+"""
+
+notes = """NOTES ON THE SUBAGENT'S EARLIER FILES
+S1. The placed theorem_correspondence.md (part 1, the row for tour_H4_mono) gives the relation to the commissioned
+    form as "as commissioned", while the statement is restricted to the positive ranks (0 < m <= n), as its hypothesis
+    and words columns show. The placed file is not replaced; the report's section 6 (e) and the completion record's
+    decision 12 record the correction.
+S2. Hand-back 3 described the defect of the correspondence generator's second version (R1) as empty quantifier cells;
+    the failures log's entry R1 is exact (the column said (none ...) for the rows whose conclusion begins with a
+    binder).
+"""
+
+out = ("Failures, reruns, breaches, deviations, late disclosures and harness displays after the end of Phase 3, by party\n"
+       "(M2 plateau end strip; continues failures_and_reruns.txt; generated by make_failures_and_reruns_addendum.py)\n\n"
+       "==================== THE SUBAGENT ====================\n\n" + index + "\n"
+       "--- its conduct log (A/conduct.txt), verbatim from its Phase 4 start entry to the end as it stood at this run:\n\n"
+       + c_part + "\n"
+       "--- its failures log (A/failures.txt), verbatim from its Phase 4 entry to the end as it stood at this run:\n\n"
+       + f_part + "\n"
+       "==================== THE ORCHESTRATING SESSION ====================\n\n"
+       "Quoted in full as given, as stated by the session (IN4B/my_failures_after_phase3.txt):\n\n" + session + "\n"
+       "====================\n\n" + notes)
+assert not dst.exists(), dst
+with open(dst, 'x', encoding='utf-8') as f:
+    f.write(out)
+print(f'written {dst}: {len(out.encode())} bytes, {out.count(chr(10))} lines; conduct part {len(c_part)} chars, '
+      f'failures part {len(f_part)} chars, session part {len(session)} chars')

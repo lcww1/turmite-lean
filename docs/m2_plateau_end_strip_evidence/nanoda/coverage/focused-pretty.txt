@@ -1,0 +1,49 @@
+theorem TurmiteLean.Highways.PlateauSeparation.visited_shadow (i j : Nat)
+  (hi : Eq (HMod.hMod i (OfNat.ofNat 2)) (OfNat.ofNat 1)) (hj : Eq (HMod.hMod j (OfNat.ofNat 2)) (OfNat.ofNat 1))
+  (h : TurmiteLean.Parity.BlankReturnDataEq i j) :
+  forall (k : Nat),
+  LE.le k (OfNat.ofNat 4) → Eq
+    (TurmiteLean.Parity.visitedIter (HAdd.hAdd j k) TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited)
+    (TurmiteLean.Parity.visitedIter (HAdd.hAdd i k) TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited) :=
+  _
+
+theorem TurmiteLean.Highways.PlateauSeparation.end_strip_records_ne (m i j : Nat) (pos : LT.lt (OfNat.ofNat 0) m)
+  (hi : Eq (HMod.hMod i (OfNat.ofNat 2)) (OfNat.ofNat 1)) (hj : Eq (HMod.hMod j (OfNat.ofNat 2)) (OfNat.ofNat 1))
+  (hij : LT.lt i j) (lo : LE.le (TurmiteLean.Highways.Plateau.firstReturn m) i)
+  (up : LE.le j (TurmiteLean.Highways.Plateau.lastReturn m))
+  (strip : LT.lt (TurmiteLean.Highways.Plateau.lastReturn m) (HAdd.hAdd j (OfNat.ofNat 4)))
+  (hrot :
+    (forall (x : TurmiteLean.Cell),
+    Eq (TurmiteLean.Parity.rotorOf (TurmiteLean.Parity.lapIter j TurmiteLean.Parity.blank x))
+      (TurmiteLean.Parity.rotorOf (TurmiteLean.Parity.lapIter i TurmiteLean.Parity.blank x)))) :
+  Ne
+    (TurmiteLean.Parity.stageRecord (TurmiteLean.Parity.lapIter i TurmiteLean.Parity.blank)
+      (TurmiteLean.Parity.visitedIter i TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited))
+    (TurmiteLean.Parity.stageRecord (TurmiteLean.Parity.lapIter j TurmiteLean.Parity.blank)
+      (TurmiteLean.Parity.visitedIter j TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited)) :=
+  _
+
+theorem TurmiteLean.Highways.PlateauSeparation.end_strip_isolated (m k : Nat) (pos : LT.lt (OfNat.ofNat 0) m)
+  (lk : LE.le (TurmiteLean.Highways.Plateau.firstReturn m) k) (uk : LE.le k (TurmiteLean.Highways.Plateau.lastReturn m))
+  (hk : Eq (HMod.hMod k (OfNat.ofNat 2)) (OfNat.ofNat 1))
+  (strip : LT.lt (TurmiteLean.Highways.Plateau.lastReturn m) (HAdd.hAdd k (OfNat.ofNat 4))) (l : Nat)
+  (a._@._internal._hyg.0 : Eq (HMod.hMod l (OfNat.ofNat 2)) (OfNat.ofNat 1))
+  (a._@._internal._hyg.0 : TurmiteLean.Parity.BlankReturnDataEq k l) :
+  Eq l k :=
+  _
+
+theorem TurmiteLean.Highways.PlateauSeparation.infinitely_many_isolated_odd_returns (N : Nat) :
+  Exists
+    (fun (k : Nat) =>
+    And (LT.lt N k)
+      (And (Eq (HMod.hMod k (OfNat.ofNat 2)) (OfNat.ofNat 1))
+        (forall (l : Nat),
+        Eq (HMod.hMod l (OfNat.ofNat 2)) (OfNat.ofNat 1) → TurmiteLean.Parity.BlankReturnDataEq k l → Eq l k))) :=
+  _
+
+axiom propext {a b : Prop} : Iff a b → Eq a b
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+

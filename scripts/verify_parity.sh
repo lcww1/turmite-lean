@@ -15,7 +15,8 @@
 # m6-collision-constraints, m6-stage3-oc-witness, m6-stage3-residual-components,
 # m6-stage5-residual-components, m6-stage7-residual-components, m6-stage9-residual-components,
 # m6-stage11-residual-components, m6-stage13-residual-components, m6-stage13-zero-forcing,
-# m6-stage13-reachability-exclusion, m2-growth-clock-integration and m2-plateau-reduction milestones).
+# m6-stage13-reachability-exclusion, m2-growth-clock-integration, m2-plateau-reduction and
+# m2-plateau-end-strip milestones).
 # Usage — the evidence destination is REQUIRED and must be genuinely new:
 #     EVIDENCE=docs/<milestone>_evidence sh scripts/verify_parity.sh
 # EVIDENCE is resolved against the repository root (dot segments, absolute paths and symlinks in existing
@@ -51,7 +52,8 @@
 # docs/m6_stage7_residual_components_evidence, docs/m6_stage9_residual_components_evidence,
 # docs/m6_stage11_residual_components_evidence, docs/m6_stage13_residual_components_evidence,
 # docs/m6_stage13_zero_forcing_evidence, docs/m6_stage13_reachability_exclusion_evidence,
-# docs/m6_nanoda_audit_record_evidence, docs/m2_growth_clock_integration_evidence) or a path
+# docs/m6_nanoda_audit_record_evidence, docs/m2_growth_clock_integration_evidence,
+# docs/m2_plateau_reduction_evidence, docs/m2_plateau_separation_audit_evidence) or a path
 # beneath one, and must not exist yet as a file, directory or symlink. Every check runs before any
 # directory is created, anything is built or regenerated, or any evidence is written; a refusal exits 2.
 #
@@ -66,6 +68,10 @@
 # each of them, and writes their kernel dependency audit (by defining module, private constants included)
 # and their signatures as evidence (plateau_kernel_axiom_audit.txt, plateau_theorem_statements.txt); the scan
 # and the audit checks cover them as well.
+# Last it builds the root of the plateau end-strip modules under TurmiteLean/Highways/PlateauSeparation,
+# compiles each of them, and writes their kernel dependency audit (by defining module, private and generated
+# constants included) and their signatures as evidence (plateau_separation_kernel_axiom_audit.txt,
+# plateau_separation_theorem_statements.txt); the scan and the audit checks cover them as well.
 # Nothing outside turmite-lean is read or written.
 set -eu
 cd "$(dirname "$0")/.."
@@ -125,7 +131,8 @@ historical = ['docs/parity_certificate_evidence', 'docs/one_lap_realisation_evid
               'docs/m6_stage9_residual_components_evidence', 'docs/m6_stage11_residual_components_evidence',
               'docs/m6_stage13_residual_components_evidence', 'docs/m6_stage13_zero_forcing_evidence',
               'docs/m6_stage13_reachability_exclusion_evidence', 'docs/m6_nanoda_audit_record_evidence',
-              'docs/m2_growth_clock_integration_evidence']
+              'docs/m2_growth_clock_integration_evidence', 'docs/m2_plateau_reduction_evidence',
+              'docs/m2_plateau_separation_audit_evidence']
 for name in historical:
     archive = os.path.realpath(os.path.join(root, name))
     if resolved == archive or resolved.startswith(archive + os.sep):
@@ -167,6 +174,14 @@ done
 python3 scripts/plateau/generate_plateau_statement_checks.py
 lake env lean scripts/plateau/KernelAudit.lean > "$EVIDENCE/plateau_kernel_axiom_audit.txt"
 lake env lean scripts/plateau/TheoremStatements.lean > "$EVIDENCE/plateau_theorem_statements.txt"
+lake build TurmiteLean.Highways.PlateauSeparation.Infinitude
+for module in Shadow EndStrip Infinitude; do
+  lake env lean "TurmiteLean/Highways/PlateauSeparation/$module.lean"
+  echo "Compiled TurmiteLean/Highways/PlateauSeparation/$module.lean"
+done
+python3 scripts/plateau_separation/generate_plateau_separation_statement_checks.py
+lake env lean scripts/plateau_separation/KernelAudit.lean > "$EVIDENCE/plateau_separation_kernel_axiom_audit.txt"
+lake env lean scripts/plateau_separation/TheoremStatements.lean > "$EVIDENCE/plateau_separation_theorem_statements.txt"
 EVIDENCE="$EVIDENCE" python3 - <<'PY'
 from pathlib import Path
 import re
@@ -236,6 +251,35 @@ for name in tuple('TurmiteLean.Highways.Plateau.' + n for n in ('firstReturn', '
         'gapBound_imp_zeroWorkBound', 'zeroWorkBound_imp_gapBound', 'zeroWorkBound_iff_timeAreaBound',
         'polynomial_bounds_equivalent')):
     assert any(line.startswith("'" + name + "' ") for line in paudit), name
+separation = [*Path('TurmiteLean/Highways/PlateauSeparation').glob('*.lean'),
+              *Path('scripts/plateau_separation').glob('*.lean')]
+for path in separation:
+    text = path.read_text()
+    if path.name != 'KernelAudit.lean':
+        assert not re.search(r'\b(sorry|admit|axiom|native_decide|unsafe|implemented_by)\b', text), path
+    else:
+        assert not re.search(r'\b(sorry|admit|native_decide|unsafe|implemented_by)\b', text), path
+    assert not re.search(r'#eval|#reduce', text), path
+saudit = Path(os.environ['EVIDENCE'] + '/plateau_separation_kernel_axiom_audit.txt').read_text().splitlines()
+assert saudit, 'Empty plateau end-strip kernel dependency audit'
+for line in saudit:
+    assert re.match(r"^'(_private\.)?TurmiteLean\.Highways\.PlateauSeparation\.[^ ]+' (does not depend on any axioms|depends on axioms: \[.*\])$", line), line
+    if 'depends on axioms:' in line:
+        used = set(line.rsplit('[', 1)[1].rstrip(']').split(', '))
+        assert used <= {'propext', 'Classical.choice', 'Quot.sound'}, line
+for name in tuple('TurmiteLean.Highways.PlateauSeparation.' + n for n in ('labelDifference', 'returnMask',
+        'labelDifference_admissible', 'field_eq_toggle', 'returnMask_visitCount_zero',
+        'returnMask_visitCount_one_zero', 'returnMask_not_companion', 'returnMask_visitCount_two_zero',
+        'returnMask_off_origin_curves', 'field_shadow', 'visitCount_shadow', 'visited_shadow',
+        'same_plateau_visited_eq', 'firstReturn_odd', 'lastReturn_even', 'firstReturn_ne_lastReturn',
+        'nonempty_proper', 'end_strip_records_ne', 'collision_margin', 'collision_margin_odd',
+        'collision_margin_exists', 'equal_visited_mem_plateau', 'end_strip_isolated', 'last_odd_return_mem',
+        'last_odd_return_isolated', 'third_last_odd_return_mem', 'third_last_odd_return_isolated', 'H4_lower',
+        'H4_unbounded', 'tour_H4_mono', 'tour_H4_unbounded', 'tour_H4_strict_increase', 'late_nonempty_plateau',
+        'infinitely_many_isolated_odd_returns')):
+    assert any(line.startswith("'" + name + "' ") for line in saudit), name
+print(f'Proof-source scan passed for {len(separation)} plateau end-strip Lean files.')
+print(f'Kernel dependency audit passed for {len(saudit)} plateau end-strip declarations.')
 print(f'Proof-source scan passed for {len(plateau)} plateau-reduction Lean files.')
 print(f'Kernel dependency audit passed for {len(paudit)} plateau-reduction declarations.')
 print(f'Proof-source scan passed for {len(highways)} growth-clock Lean files.')
