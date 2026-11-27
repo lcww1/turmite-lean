@@ -1,0 +1,8 @@
+def TurmiteLean.Highways.PlateauFirstContact.SinglePass : Nat → Nat → Nat → TurmiteLean.Cell → Prop :=
+fun i j k x =>
+  TurmiteLean.Highways.PlateauSeparation.returnMask i j x ∧
+    TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter (i + k) TurmiteLean.Parity.blank) x = 1
+def TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass : Nat → Nat → Nat → Prop :=
+fun i j τ =>
+  (∃ x, TurmiteLean.Highways.PlateauFirstContact.SinglePass i j τ x) ∧
+    ∀ (k : Nat), k < τ → ∀ (x : TurmiteLean.Cell), ¬TurmiteLean.Highways.PlateauFirstContact.SinglePass i j k x

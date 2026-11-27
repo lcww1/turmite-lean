@@ -1,0 +1,97 @@
+M2 plateau: the first single-pass contact in Lean (conditional)
+
+Commissioned by the author on 2026-11-27; the commission is recorded in
+docs/m2_plateau_first_single_pass_instruction_verbatim.md. Branch
+lean/m2-plateau-first-single-pass-2026-11-27, from 6abe849a. One local
+commit of explicit paths; nothing is pushed or tagged.
+
+What is proved. Four new modules under
+TurmiteLean/Highways/PlateauFirstContact (namespace
+TurmiteLean.Highways.PlateauFirstContact), compiled by the pinned Lean
+4.34.1; the kernel dependency audit names propext, Classical.choice and
+Quot.sound and nothing else. No existing Lean source, definition or
+theorem statement is changed.
+- LocalLaws.lean, for every symbol field and every cell predicate: the
+  lap commutes with the low-bit toggle exactly when no cell of the
+  predicate is passed exactly once (lapSymbols_toggleOn_iff); after one
+  lap the rotors of the toggled and the untoggled field differ at a cell
+  exactly when the cell satisfies the predicate and is passed exactly
+  once (rotorOf_lapSymbols_toggleOn_ne_iff); if a field and its toggle
+  both satisfy H1, no cell of the predicate is passed twice
+  (no_double_pass_of_H1).
+- Contact.lean, for odd returns i < j of the blank start with
+  BlankReturnDataEq i j: the return mask is not empty; every mask cell
+  is passed exactly once by a lap i + k with i + k < j; a least offset
+  tau with a singly passed mask cell exists (definitions SinglePass and
+  FirstSinglePass), it is unique, i + tau < j and 3 <= tau.
+- StoppedShadow.lean, for that tau: no mask cell is touched below tau;
+  the field relation and equal visit counts for every k <= tau; equal
+  visited sets and the label identity (the actual label at j + k is the
+  actual label at i + k plus the label difference) for every
+  k <= tau + 1; at tau no mask cell is passed twice; at tau + 1 the
+  rotors differ exactly at the mask cells singly passed at tau, so the
+  field at j + tau + 1 is the toggle of the field at i + tau + 1 on no
+  cell predicate; first_single_pass_shadow is the statement of section 8
+  of docs/m2_plateau_first_contact_report.md.
+- Bounds.lean: the label difference vanishes on the common origin curve
+  for every k <= tau; i + tau + 2 <= j; for a rank m >= 1 with
+  firstReturn m <= i and j <= lastReturn m, j + tau + 1 <= lastReturn m;
+  both with tau % 2 added; i + 6 <= j and j + 5 <= lastReturn m
+  recovered; such a rank derived from odd_collision_same_plateau;
+  first_single_pass_contact gives every clause and both bounds for one
+  tau.
+
+What is not proved. Every theorem above with a collision hypothesis (the
+oddness of i and j and BlankReturnDataEq i j, with i < j where a proof
+uses it) says nothing unless a collision exists; the local laws, the H1
+lemma and the uniqueness of the least offset have no such hypothesis.
+Nothing here shows that a collision exists or that none does, and
+determination on R stays open. Deferred, not
+stated: the classification of the data of shifted pairs, persistence of
+the components of the support of the label difference, terminal sliding,
+later admissibility of the label difference. The rotor difference at
+tau + 1 concerns the shifted pair and contradicts nothing about the
+pair (i, j), whose data are equal by hypothesis.
+
+The 30 target statements and the two definitions were fixed by the
+orchestrating session before the proofs were written. Where they differ
+from the commission's wording, the report
+docs/m2_plateau_first_single_pass_report.md says so.
+
+Checks newly run in this milestone:
+- scripts/verify_parity.sh, with an additive fifth stage for the new
+  modules (new scripts under scripts/plateau_first_contact; two more
+  protected evidence directories), run once, by the subagent, into
+  docs/m2_plateau_first_single_pass_evidence: "verify_parity: PASS". Its
+  nine inherited output files are byte-identical to those in
+  docs/m2_plateau_end_strip_evidence.
+- Its two new outputs: signatures of 45 named declarations (2
+  definitions, the 30 fixed statements, 13 helpers), and the kernel
+  dependency audit by defining module of 61 constants (those 45 and 16
+  generated ones; none private).
+- An exporter and nanoda check run by the orchestrating session from an
+  isolated snapshot of the final sources (not an independent check):
+  "Checked 3778 declarations with no errors"; eight mutated exports were
+  rejected.
+- Also: the builds and explicit compiles of the four modules, both
+  parties' conformance checks, the dry runs of the new audit, a refusal
+  rehearsal of the verifier on a scratch replica (98 of 98 cases as
+  expected), the identity and inclusion checks, and the session's state
+  checks against hash lists taken before the work.
+Not rerun, inherited as recorded in the repository: the evidence of the
+earlier milestones and the reviews of them.
+
+Who wrote what. The subagent (Claude Opus 5.5) wrote the four modules
+and their helper lemmas, made the new scripts, edited the verifier and
+ran it, and wrote the correspondence table and the report. The
+orchestrating session (Claude Fable 5.2) fixed the target statements;
+wrote the briefs, with the texts of the verifier's new stage; wrote the
+evidence README, the nanoda evidence and this message; and reviewed the
+work. The attribution line below is the formula that the earlier commits
+of this series carry, kept verbatim; where it and this paragraph differ,
+this paragraph says who wrote what.
+
+Attribution: Written by a Claude Opus 5.5 subagent at max effort under a brief from, and reviewed by, the orchestrating Claude Fable 5.2 session.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>

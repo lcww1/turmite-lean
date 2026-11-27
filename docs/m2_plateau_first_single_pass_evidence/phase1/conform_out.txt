@@ -1,0 +1,293 @@
+flip0_add_increment_two : ∀ (a : Symbol), flip0 a + Parity.increment 2 = flip0 (a + Parity.increment 2)
+flip0_add_increment_one_ne : ∀ (a : Symbol), flip0 a + Parity.increment 1 ≠ flip0 (a + Parity.increment 1)
+rotorOf_flip0_add_increment_one_ne : ∀ (a : Symbol),
+  rotorOf (flip0 a + Parity.increment 1) ≠ rotorOf (a + Parity.increment 1)
+parity_zero_add_one_ne_zero : 0 + 1 ≠ 0
+lapSymbols_toggleOn_iff : ∀ (σ : SymbolField) (T : Cell → Prop),
+  lapSymbols (toggleOn σ T) = toggleOn (lapSymbols σ) T ↔ ∀ (x : Cell), T x → visitCount σ x ≠ 1
+rotorOf_lapSymbols_toggleOn_ne_iff : ∀ (σ : SymbolField) (T : Cell → Prop) (x : Cell),
+  rotorOf (lapSymbols (toggleOn σ T) x) ≠ rotorOf (lapSymbols σ x) ↔ T x ∧ visitCount σ x = 1
+no_double_pass_of_H1 : ∀ (σ : SymbolField) (T : Cell → Prop),
+  H1 σ → H1 (toggleOn σ T) → ∀ (x : Cell), T x → visitCount σ x ≠ 2
+gammaParity_toggleOn : ∀ (σ : SymbolField) (T : Cell → Prop), gammaParity (toggleOn σ T) = gammaParity σ
+parity_add_add_self_cancel : ∀ (a b : Parity), a + (a + b) = b
+parity_add_add_swap : ∀ (a b c : Parity), a + b + c = a + c + b
+SinglePass : Nat → Nat → Nat → Cell → Prop
+FirstSinglePass : Nat → Nat → Nat → Prop
+parity_constant_of_no_single_pass : ∀ (i n : Nat) (x : Cell),
+  (∀ (k : Nat), k < n → visitCount (lapIter (i + k) Parity.blank) x ≠ 1) →
+    parity (lapIter (i + n) Parity.blank x) = parity (lapIter i Parity.blank x)
+exists_least_of_lt : ∀ (P : Nat → Prop) (n : Nat), (∃ m, m < n ∧ P m) → ∃ m, P m ∧ ∀ (k : Nat), k < m → ¬P k
+returnMask_nonempty : ∀ (i j : Nat), i % 2 = 1 → j % 2 = 1 → i < j → BlankReturnDataEq i j → ∃ x, returnMask i j x
+mask_cell_single_pass : ∀ (i j : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      i < j →
+        BlankReturnDataEq i j →
+          ∀ (x : Cell), returnMask i j x → ∃ k, i + k < j ∧ visitCount (lapIter (i + k) Parity.blank) x = 1
+single_pass_in_interval : ∀ (i j : Nat),
+  i % 2 = 1 → j % 2 = 1 → i < j → BlankReturnDataEq i j → ∃ k, i + k < j ∧ ∃ x, SinglePass i j k x
+firstSinglePass_exists : ∀ (i j : Nat),
+  i % 2 = 1 → j % 2 = 1 → i < j → BlankReturnDataEq i j → ∃ τ, FirstSinglePass i j τ ∧ i + τ < j
+firstSinglePass_unique : ∀ (i j τ τ' : Nat), FirstSinglePass i j τ → FirstSinglePass i j τ' → τ = τ'
+firstSinglePass_lt : ∀ (i j τ : Nat),
+  i % 2 = 1 → j % 2 = 1 → i < j → BlankReturnDataEq i j → FirstSinglePass i j τ → i + τ < j
+firstSinglePass_three_le : ∀ (i j τ : Nat),
+  i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ → 3 ≤ τ
+field_shadow_upto : ∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (k : Nat), k ≤ τ → lapIter (j + k) Parity.blank = toggleOn (lapIter (i + k) Parity.blank) (returnMask i j)
+zero_below : ∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (k : Nat), k < τ → ∀ (x : Cell), returnMask i j x → visitCount (lapIter (i + k) Parity.blank) x = 0
+visitCount_shadow_upto : ∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (k : Nat), k ≤ τ → visitCount (lapIter (j + k) Parity.blank) = visitCount (lapIter (i + k) Parity.blank)
+visited_shadow_upto : ∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (k : Nat),
+            k ≤ τ + 1 → visitedIter (j + k) Parity.blank emptyVisited = visitedIter (i + k) Parity.blank emptyVisited
+mask_not_double_at : ∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ → ∀ (x : Cell), returnMask i j x → visitCount (lapIter (i + τ) Parity.blank) x ≠ 2
+mask_positive_iff_singlePass : ∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (x : Cell), returnMask i j x ∧ 0 < visitCount (lapIter (i + τ) Parity.blank) x ↔ SinglePass i j τ x
+rotor_break : ∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (x : Cell),
+            rotorOf (lapIter (j + (τ + 1)) Parity.blank x) ≠ rotorOf (lapIter (i + (τ + 1)) Parity.blank x) ↔
+              SinglePass i j τ x
+no_toggle_after : ∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ¬∃ T, lapIter (j + (τ + 1)) Parity.blank = toggleOn (lapIter (i + (τ + 1)) Parity.blank) T
+label_shadow_upto : ∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (k : Nat),
+            k ≤ τ + 1 →
+              ∀ (p : LatticeHalfEdge),
+                historyParity Parity.blank blank_blockAligned (j + k) p =
+                  historyParity Parity.blank blank_blockAligned (i + k) p + labelDifference i j p
+labelDifference_shift : ∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ → ∀ (k : Nat), k ≤ τ + 1 → labelDifference (i + k) (j + k) = labelDifference i j
+first_single_pass_shadow : ∀ (i j : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      i < j →
+        BlankReturnDataEq i j →
+          ∃ τ,
+            3 ≤ τ ∧
+              i + τ < j ∧
+                (∀ (k : Nat),
+                    k < τ → ∀ (x : Cell), returnMask i j x → visitCount (lapIter (i + k) Parity.blank) x = 0) ∧
+                  (∃ x, returnMask i j x ∧ visitCount (lapIter (i + τ) Parity.blank) x = 1) ∧
+                    (∀ (k : Nat),
+                        k ≤ τ →
+                          lapIter (j + k) Parity.blank = toggleOn (lapIter (i + k) Parity.blank) (returnMask i j)) ∧
+                      (∀ (k : Nat),
+                          k ≤ τ + 1 →
+                            visitedIter (j + k) Parity.blank emptyVisited =
+                              visitedIter (i + k) Parity.blank emptyVisited) ∧
+                        ∀ (x : Cell),
+                          rotorOf (lapIter (j + (τ + 1)) Parity.blank x) ≠
+                              rotorOf (lapIter (i + (τ + 1)) Parity.blank x) ↔
+                            returnMask i j x ∧ visitCount (lapIter (i + τ) Parity.blank) x = 1
+parity_eq_one_of_ne : ∀ (a b : Parity), a ≠ b → a = 1 ∨ b = 1
+parity_eq_zero_of_add_eq_self : ∀ (a d : Parity), a + d = a → d = 0
+parity_one_ne_zero : 1 ≠ 0
+historyParity_blank_const_off_gamma : ∀ (i n : Nat) (p : LatticeHalfEdge),
+  (∀ (m : Nat), m < n → ¬OnGamma (lapIter (i + m) Parity.blank) p) →
+    historyParity Parity.blank blank_blockAligned (i + n) p = historyParity Parity.blank blank_blockAligned i p
+labelDifference_zero_on_gamma : ∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (k : Nat),
+            k ≤ τ → ∀ (q : LatticeHalfEdge), OnGamma (lapIter (i + k) Parity.blank) q → labelDifference i j q = 0
+gap_bound : ∀ (i j τ : Nat),
+  i % 2 = 1 → j % 2 = 1 → i < j → BlankReturnDataEq i j → FirstSinglePass i j τ → i + τ + 2 ≤ j
+gap_bound_parity : ∀ (i j τ : Nat),
+  i % 2 = 1 → j % 2 = 1 → i < j → BlankReturnDataEq i j → FirstSinglePass i j τ → i + τ + 2 + τ % 2 ≤ j
+gap_six : ∀ (i j : Nat), i % 2 = 1 → j % 2 = 1 → i < j → BlankReturnDataEq i j → i + 6 ≤ j
+margin_bound : ∀ (m i j τ : Nat),
+  0 < m →
+    i % 2 = 1 →
+      j % 2 = 1 →
+        i < j →
+          firstReturn m ≤ i →
+            j ≤ lastReturn m → BlankReturnDataEq i j → FirstSinglePass i j τ → j + τ + 1 ≤ lastReturn m
+margin_bound_parity : ∀ (m i j τ : Nat),
+  0 < m →
+    i % 2 = 1 →
+      j % 2 = 1 →
+        i < j →
+          firstReturn m ≤ i →
+            j ≤ lastReturn m → BlankReturnDataEq i j → FirstSinglePass i j τ → j + τ + 1 + τ % 2 ≤ lastReturn m
+margin_five : ∀ (m i j : Nat),
+  0 < m →
+    i % 2 = 1 → j % 2 = 1 → i < j → firstReturn m ≤ i → j ≤ lastReturn m → BlankReturnDataEq i j → j + 5 ≤ lastReturn m
+contact_bounds_exists : ∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      i < j →
+        BlankReturnDataEq i j →
+          FirstSinglePass i j τ →
+            ∃ m,
+              0 < m ∧
+                firstReturn m ≤ i ∧
+                  i ≤ lastReturn m ∧
+                    firstReturn m ≤ j ∧ j ≤ lastReturn m ∧ i + τ + 2 + τ % 2 ≤ j ∧ j + τ + 1 + τ % 2 ≤ lastReturn m
+first_single_pass_contact : ∀ (i j : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      i < j →
+        BlankReturnDataEq i j →
+          ∃ τ,
+            FirstSinglePass i j τ ∧
+              3 ≤ τ ∧
+                i + τ < j ∧
+                  (∀ (k : Nat),
+                      k < τ → ∀ (x : Cell), returnMask i j x → visitCount (lapIter (i + k) Parity.blank) x = 0) ∧
+                    (∃ x, returnMask i j x ∧ visitCount (lapIter (i + τ) Parity.blank) x = 1) ∧
+                      (∀ (k : Nat),
+                          k ≤ τ →
+                            lapIter (j + k) Parity.blank = toggleOn (lapIter (i + k) Parity.blank) (returnMask i j)) ∧
+                        (∀ (k : Nat),
+                            k ≤ τ →
+                              visitCount (lapIter (j + k) Parity.blank) = visitCount (lapIter (i + k) Parity.blank)) ∧
+                          (∀ (k : Nat),
+                              k ≤ τ + 1 →
+                                visitedIter (j + k) Parity.blank emptyVisited =
+                                  visitedIter (i + k) Parity.blank emptyVisited) ∧
+                            (∀ (k : Nat),
+                                k ≤ τ + 1 →
+                                  ∀ (p : LatticeHalfEdge),
+                                    historyParity Parity.blank blank_blockAligned (j + k) p =
+                                      historyParity Parity.blank blank_blockAligned (i + k) p + labelDifference i j p) ∧
+                              (∀ (x : Cell),
+                                  rotorOf (lapIter (j + (τ + 1)) Parity.blank x) ≠
+                                      rotorOf (lapIter (i + (τ + 1)) Parity.blank x) ↔
+                                    returnMask i j x ∧ visitCount (lapIter (i + τ) Parity.blank) x = 1) ∧
+                                i + τ + 2 + τ % 2 ≤ j ∧
+                                  ∃ m,
+                                    0 < m ∧
+                                      firstReturn m ≤ i ∧
+                                        i ≤ lastReturn m ∧
+                                          firstReturn m ≤ j ∧ j ≤ lastReturn m ∧ j + τ + 1 + τ % 2 ≤ lastReturn m
+'TurmiteLean.Highways.PlateauFirstContact.flip0_add_increment_two' depends on axioms: [propext]
+'TurmiteLean.Highways.PlateauFirstContact.flip0_add_increment_one_ne' depends on axioms: [propext]
+'TurmiteLean.Highways.PlateauFirstContact.rotorOf_flip0_add_increment_one_ne' depends on axioms: [propext]
+'TurmiteLean.Highways.PlateauFirstContact.parity_zero_add_one_ne_zero' depends on axioms: [propext]
+'TurmiteLean.Highways.PlateauFirstContact.lapSymbols_toggleOn_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TurmiteLean.Highways.PlateauFirstContact.rotorOf_lapSymbols_toggleOn_ne_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TurmiteLean.Highways.PlateauFirstContact.no_double_pass_of_H1' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TurmiteLean.Highways.PlateauFirstContact.gammaParity_toggleOn' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TurmiteLean.Highways.PlateauFirstContact.parity_add_add_self_cancel' does not depend on any axioms
+'TurmiteLean.Highways.PlateauFirstContact.parity_add_add_swap' does not depend on any axioms
+'TurmiteLean.Highways.PlateauFirstContact.SinglePass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Highways.PlateauFirstContact.parity_constant_of_no_single_pass' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TurmiteLean.Highways.PlateauFirstContact.exists_least_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Highways.PlateauFirstContact.returnMask_nonempty' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TurmiteLean.Highways.PlateauFirstContact.mask_cell_single_pass' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TurmiteLean.Highways.PlateauFirstContact.single_pass_in_interval' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TurmiteLean.Highways.PlateauFirstContact.firstSinglePass_exists' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TurmiteLean.Highways.PlateauFirstContact.firstSinglePass_unique' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TurmiteLean.Highways.PlateauFirstContact.firstSinglePass_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Highways.PlateauFirstContact.firstSinglePass_three_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TurmiteLean.Highways.PlateauFirstContact.field_shadow_upto' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Highways.PlateauFirstContact.zero_below' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Highways.PlateauFirstContact.visitCount_shadow_upto' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TurmiteLean.Highways.PlateauFirstContact.visited_shadow_upto' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TurmiteLean.Highways.PlateauFirstContact.mask_not_double_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Highways.PlateauFirstContact.mask_positive_iff_singlePass' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TurmiteLean.Highways.PlateauFirstContact.rotor_break' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Highways.PlateauFirstContact.no_toggle_after' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Highways.PlateauFirstContact.label_shadow_upto' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Highways.PlateauFirstContact.labelDifference_shift' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TurmiteLean.Highways.PlateauFirstContact.first_single_pass_shadow' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TurmiteLean.Highways.PlateauFirstContact.parity_eq_one_of_ne' depends on axioms: [propext]
+'TurmiteLean.Highways.PlateauFirstContact.parity_eq_zero_of_add_eq_self' depends on axioms: [propext]
+'TurmiteLean.Highways.PlateauFirstContact.parity_one_ne_zero' depends on axioms: [propext]
+'TurmiteLean.Highways.PlateauFirstContact.historyParity_blank_const_off_gamma' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TurmiteLean.Highways.PlateauFirstContact.labelDifference_zero_on_gamma' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TurmiteLean.Highways.PlateauFirstContact.gap_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Highways.PlateauFirstContact.gap_bound_parity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Highways.PlateauFirstContact.gap_six' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Highways.PlateauFirstContact.margin_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Highways.PlateauFirstContact.margin_bound_parity' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TurmiteLean.Highways.PlateauFirstContact.margin_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Highways.PlateauFirstContact.contact_bounds_exists' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TurmiteLean.Highways.PlateauFirstContact.first_single_pass_contact' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

@@ -1,0 +1,143 @@
+import TurmiteLean.Highways.PlateauSeparation.EndStrip
+
+/-!
+Orchestrator scratch file (plateau first-single-pass commission): the TARGET PROPOSITIONS, fixed before the brief.
+Nothing is proved here. Each `#check (P : Prop)` line only asks Lean to elaborate the proposition against the
+baseline; the two definitions below are the session's reference forms of the commission's S_k(x) and of
+"the least k with ∃ x, S_k(x)". No concrete stage is constructed or evaluated.
+-/
+
+namespace TurmiteLean.Highways.PlateauFirstContact
+open TurmiteLean.Parity GrowthClock AreaClock ZeroTours Plateau PlateauSeparation
+
+/-- D1 (reference form). The commission's S_k(x): a mask cell singly passed by the lap at offset `k` of the lower
+segment. -/
+def SinglePass (i j k : Nat) (x : Cell) : Prop :=
+  returnMask i j x ∧ visitCount (lapIter (i + k) Parity.blank) x = 1
+
+/-- D2 (reference form). `τ` is the least offset with a singly passed mask cell; it reads the lower segment only. -/
+def FirstSinglePass (i j τ : Nat) : Prop :=
+  (∃ x, SinglePass i j τ x) ∧ ∀ k, k < τ → ∀ x, ¬ SinglePass i j k x
+
+-- ===== L: the two local laws and the H1 lemma (any field, any cell predicate; no stage certificate) =====
+-- L1 lapSymbols_toggleOn_iff
+#check (∀ (σ : SymbolField) (T : Cell → Prop),
+    lapSymbols (toggleOn σ T) = toggleOn (lapSymbols σ) T ↔ ∀ x, T x → visitCount σ x ≠ 1 : Prop)
+-- L2 rotorOf_lapSymbols_toggleOn_ne_iff
+#check (∀ (σ : SymbolField) (T : Cell → Prop) (x : Cell),
+    rotorOf (lapSymbols (toggleOn σ T) x) ≠ rotorOf (lapSymbols σ x) ↔ T x ∧ visitCount σ x = 1 : Prop)
+-- L3 no_double_pass_of_H1
+#check (∀ (σ : SymbolField) (T : Cell → Prop), H1 σ → H1 (toggleOn σ T) →
+    ∀ x, T x → visitCount σ x ≠ 2 : Prop)
+
+-- ===== C: the contact is chosen before the shadow induction =====
+-- C1 returnMask_nonempty
+#check (∀ (i j : Nat), i % 2 = 1 → j % 2 = 1 → i < j → BlankReturnDataEq i j → ∃ x, returnMask i j x : Prop)
+-- C2 mask_cell_single_pass
+#check (∀ (i j : Nat), i % 2 = 1 → j % 2 = 1 → i < j → BlankReturnDataEq i j →
+    ∀ x, returnMask i j x → ∃ k, i + k < j ∧ visitCount (lapIter (i + k) Parity.blank) x = 1 : Prop)
+-- C3 single_pass_in_interval
+#check (∀ (i j : Nat), i % 2 = 1 → j % 2 = 1 → i < j → BlankReturnDataEq i j →
+    ∃ k, i + k < j ∧ ∃ x, SinglePass i j k x : Prop)
+-- C4 firstSinglePass_exists
+#check (∀ (i j : Nat), i % 2 = 1 → j % 2 = 1 → i < j → BlankReturnDataEq i j →
+    ∃ τ, FirstSinglePass i j τ ∧ i + τ < j : Prop)
+-- C5 firstSinglePass_unique
+#check (∀ (i j τ τ' : Nat), FirstSinglePass i j τ → FirstSinglePass i j τ' → τ = τ' : Prop)
+-- C6 firstSinglePass_lt
+#check (∀ (i j τ : Nat), i % 2 = 1 → j % 2 = 1 → i < j → BlankReturnDataEq i j → FirstSinglePass i j τ →
+    i + τ < j : Prop)
+-- C7 firstSinglePass_three_le
+#check (∀ (i j τ : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ → 3 ≤ τ : Prop)
+
+-- ===== S: the stopped shadow, every clause for the same least witness =====
+-- S1 zero_below
+#check (∀ (i j τ : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ →
+    ∀ k, k < τ → ∀ x, returnMask i j x → visitCount (lapIter (i + k) Parity.blank) x = 0 : Prop)
+-- S2 field_shadow_upto
+#check (∀ (i j τ : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ →
+    ∀ k, k ≤ τ → lapIter (j + k) Parity.blank = toggleOn (lapIter (i + k) Parity.blank) (returnMask i j) : Prop)
+-- S3 visitCount_shadow_upto
+#check (∀ (i j τ : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ →
+    ∀ k, k ≤ τ → visitCount (lapIter (j + k) Parity.blank) = visitCount (lapIter (i + k) Parity.blank) : Prop)
+-- S4 visited_shadow_upto
+#check (∀ (i j τ : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ →
+    ∀ k, k ≤ τ + 1 →
+      visitedIter (j + k) Parity.blank emptyVisited = visitedIter (i + k) Parity.blank emptyVisited : Prop)
+-- S5 mask_not_double_at
+#check (∀ (i j τ : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ →
+    ∀ x, returnMask i j x → visitCount (lapIter (i + τ) Parity.blank) x ≠ 2 : Prop)
+-- S6 mask_positive_iff_singlePass
+#check (∀ (i j τ : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ →
+    ∀ x, (returnMask i j x ∧ 0 < visitCount (lapIter (i + τ) Parity.blank) x) ↔ SinglePass i j τ x : Prop)
+-- S7 rotor_break
+#check (∀ (i j τ : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ →
+    ∀ x, rotorOf (lapIter (j + (τ + 1)) Parity.blank x) ≠ rotorOf (lapIter (i + (τ + 1)) Parity.blank x) ↔
+      SinglePass i j τ x : Prop)
+-- S8 no_toggle_after
+#check (∀ (i j τ : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ →
+    ¬ ∃ T : Cell → Prop,
+      lapIter (j + (τ + 1)) Parity.blank = toggleOn (lapIter (i + (τ + 1)) Parity.blank) T : Prop)
+-- S9 label_shadow_upto
+#check (∀ (i j τ : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ →
+    ∀ k, k ≤ τ + 1 → ∀ p : LatticeHalfEdge,
+      historyParity Parity.blank blank_blockAligned (j + k) p =
+        historyParity Parity.blank blank_blockAligned (i + k) p + labelDifference i j p : Prop)
+-- S10 labelDifference_shift
+#check (∀ (i j τ : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ →
+    ∀ k, k ≤ τ + 1 → labelDifference (i + k) (j + k) = labelDifference i j : Prop)
+-- S11 first_single_pass_shadow
+#check (∀ (i j : Nat), i % 2 = 1 → j % 2 = 1 → i < j → BlankReturnDataEq i j →
+    ∃ τ : Nat, 3 ≤ τ ∧ i + τ < j ∧
+      (∀ k, k < τ → ∀ x, returnMask i j x → visitCount (lapIter (i + k) Parity.blank) x = 0) ∧
+      (∃ x, returnMask i j x ∧ visitCount (lapIter (i + τ) Parity.blank) x = 1) ∧
+      (∀ k, k ≤ τ → lapIter (j + k) Parity.blank = toggleOn (lapIter (i + k) Parity.blank) (returnMask i j)) ∧
+      (∀ k, k ≤ τ + 1 → visitedIter (j + k) Parity.blank emptyVisited =
+        visitedIter (i + k) Parity.blank emptyVisited) ∧
+      (∀ x, rotorOf (lapIter (j + (τ + 1)) Parity.blank x) ≠ rotorOf (lapIter (i + (τ + 1)) Parity.blank x) ↔
+        returnMask i j x ∧ visitCount (lapIter (i + τ) Parity.blank) x = 1) : Prop)
+
+-- ===== B: the strengthened contact bounds, for the same least witness =====
+-- B1 labelDifference_zero_on_gamma
+#check (∀ (i j τ : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ →
+    ∀ k, k ≤ τ → ∀ q : LatticeHalfEdge, OnGamma (lapIter (i + k) Parity.blank) q → labelDifference i j q = 0 : Prop)
+-- B2 gap_bound
+#check (∀ (i j τ : Nat), i % 2 = 1 → j % 2 = 1 → i < j → BlankReturnDataEq i j → FirstSinglePass i j τ →
+    i + τ + 2 ≤ j : Prop)
+-- B3 gap_bound_parity
+#check (∀ (i j τ : Nat), i % 2 = 1 → j % 2 = 1 → i < j → BlankReturnDataEq i j → FirstSinglePass i j τ →
+    i + τ + 2 + τ % 2 ≤ j : Prop)
+-- B4 gap_six
+#check (∀ (i j : Nat), i % 2 = 1 → j % 2 = 1 → i < j → BlankReturnDataEq i j → i + 6 ≤ j : Prop)
+-- B5 margin_bound
+#check (∀ (m i j τ : Nat), 0 < m → i % 2 = 1 → j % 2 = 1 → i < j → firstReturn m ≤ i → j ≤ lastReturn m →
+    BlankReturnDataEq i j → FirstSinglePass i j τ → j + τ + 1 ≤ lastReturn m : Prop)
+-- B6 margin_bound_parity
+#check (∀ (m i j τ : Nat), 0 < m → i % 2 = 1 → j % 2 = 1 → i < j → firstReturn m ≤ i → j ≤ lastReturn m →
+    BlankReturnDataEq i j → FirstSinglePass i j τ → j + τ + 1 + τ % 2 ≤ lastReturn m : Prop)
+-- B7 margin_five
+#check (∀ (m i j : Nat), 0 < m → i % 2 = 1 → j % 2 = 1 → i < j → firstReturn m ≤ i → j ≤ lastReturn m →
+    BlankReturnDataEq i j → j + 5 ≤ lastReturn m : Prop)
+-- B8 contact_bounds_exists
+#check (∀ (i j τ : Nat), i % 2 = 1 → j % 2 = 1 → i < j → BlankReturnDataEq i j → FirstSinglePass i j τ →
+    ∃ m : Nat, 0 < m ∧ firstReturn m ≤ i ∧ i ≤ lastReturn m ∧ firstReturn m ≤ j ∧ j ≤ lastReturn m ∧
+      i + τ + 2 + τ % 2 ≤ j ∧ j + τ + 1 + τ % 2 ≤ lastReturn m : Prop)
+-- B9 first_single_pass_contact
+#check (∀ (i j : Nat), i % 2 = 1 → j % 2 = 1 → i < j → BlankReturnDataEq i j →
+    ∃ τ : Nat, FirstSinglePass i j τ ∧ 3 ≤ τ ∧ i + τ < j ∧
+      (∀ k, k < τ → ∀ x, returnMask i j x → visitCount (lapIter (i + k) Parity.blank) x = 0) ∧
+      (∃ x, returnMask i j x ∧ visitCount (lapIter (i + τ) Parity.blank) x = 1) ∧
+      (∀ k, k ≤ τ → lapIter (j + k) Parity.blank = toggleOn (lapIter (i + k) Parity.blank) (returnMask i j)) ∧
+      (∀ k, k ≤ τ → visitCount (lapIter (j + k) Parity.blank) = visitCount (lapIter (i + k) Parity.blank)) ∧
+      (∀ k, k ≤ τ + 1 → visitedIter (j + k) Parity.blank emptyVisited =
+        visitedIter (i + k) Parity.blank emptyVisited) ∧
+      (∀ k, k ≤ τ + 1 → ∀ p : LatticeHalfEdge,
+        historyParity Parity.blank blank_blockAligned (j + k) p =
+          historyParity Parity.blank blank_blockAligned (i + k) p + labelDifference i j p) ∧
+      (∀ x, rotorOf (lapIter (j + (τ + 1)) Parity.blank x) ≠ rotorOf (lapIter (i + (τ + 1)) Parity.blank x) ↔
+        returnMask i j x ∧ visitCount (lapIter (i + τ) Parity.blank) x = 1) ∧
+      i + τ + 2 + τ % 2 ≤ j ∧
+      ∃ m : Nat, 0 < m ∧ firstReturn m ≤ i ∧ i ≤ lastReturn m ∧ firstReturn m ≤ j ∧ j ≤ lastReturn m ∧
+        j + τ + 1 + τ % 2 ≤ lastReturn m : Prop)
+
+end TurmiteLean.Highways.PlateauFirstContact

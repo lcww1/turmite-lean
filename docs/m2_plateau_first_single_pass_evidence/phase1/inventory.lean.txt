@@ -1,0 +1,37 @@
+import TurmiteLean.Highways.PlateauFirstContact.Bounds
+import Lean
+
+-- Inventory by defining module (scratch, not a repository file; the technique of
+-- scripts/plateau_separation/KernelAudit.lean): every constant of the environment whose DEFINING MODULE is one of
+-- the four new modules under TurmiteLean/Highways/PlateauFirstContact, private and generated auxiliary constants
+-- included, sorted by name, each with its kind and its module. It reads the environment only.
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mods : List Name :=
+    [`TurmiteLean.Highways.PlateauFirstContact.LocalLaws, `TurmiteLean.Highways.PlateauFirstContact.Contact,
+      `TurmiteLean.Highways.PlateauFirstContact.StoppedShadow, `TurmiteLean.Highways.PlateauFirstContact.Bounds]
+  let modOf (n : Name) : Option Name :=
+    match env.getModuleIdxFor? n with
+    | some idx => some env.header.moduleNames[idx.toNat]!
+    | none => none
+  let inNew (n : Name) : Bool :=
+    match modOf n with
+    | some m => mods.contains m
+    | none => false
+  let names := env.constants.toList.map Prod.fst |>.filter inNew
+  let names := names.toArray.qsort (fun a b => a.toString < b.toString)
+  for name in names do
+    let kind : String :=
+      match env.find? name with
+      | some (.axiomInfo _) => "AXIOM-LEVEL"
+      | some (.defnInfo _) => "definition"
+      | some (.thmInfo _) => "theorem"
+      | some (.opaqueInfo _) => "opaque"
+      | some (.quotInfo _) => "quot"
+      | some (.inductInfo _) => "inductive"
+      | some (.ctorInfo _) => "constructor"
+      | some (.recInfo _) => "recursor"
+      | none => "unknown"
+    logInfo m!"INV | {name} | {kind} | {(modOf name).getD Name.anonymous}"
+  logInfo m!"INV-TOTAL | {names.size}"

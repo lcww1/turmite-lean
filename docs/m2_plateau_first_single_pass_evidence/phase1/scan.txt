@@ -1,0 +1,74 @@
+scan2.txt — scans of the four new modules, final sources (by script scan2.py)
+
+(1) forbidden words (substring search) and the word 'axiom' (whole word)
+  forbidden-word hits (sorry, admit, native_decide, unsafe, implemented_by, #eval, #reduce, set_option, whole word axiom): 0
+  lines containing the substring 'axiom' other than '#print axioms ...' lines: 0
+
+(2) every decide / rfl / simp / omega call (whole word), with the goal it proves
+  Bounds.lean:55 decide (x1): parity table: forall a b : Parity, a /= b -> a = 1 or b = 1
+  Bounds.lean:59 decide (x1): parity table: forall a d : Parity, a + d = a -> d = 0
+  Bounds.lean:63 decide (x1): parity fact: (1 : Parity) /= 0
+  Bounds.lean:106 omega (x1): arithmetic: (i + k) % 2 = (j + k) % 2 from i % 2 = 1, j % 2 = 1
+  Bounds.lean:129 omega (x1): arithmetic: m <= tau from m < j - i and j < i + tau + 2
+  Bounds.lean:146 omega (x1): arithmetic: i + tau + 2 + tau % 2 <= j from i + tau + 2 <= j, i % 2 = 1, j % 2 = 1
+  Bounds.lean:154 omega (x1): arithmetic: i + 6 <= j from 3 <= tau and i + tau + 2 + tau % 2 <= j
+  Bounds.lean:166 omega (x1): arithmetic: q <= tau + 1 from lastReturn m + 1 - j = q and lastReturn m < j + tau + 1 (lastReturn m an atom, m a variable)
+  Bounds.lean:167 omega (x1): arithmetic: j + q = lastReturn m + 1 from the definition of q and j <= lastReturn m (m a variable)
+  Bounds.lean:168 omega (x1): arithmetic: firstReturn m <= i + q from firstReturn m <= i (m a variable)
+  Bounds.lean:169 omega (x1): arithmetic: i + q <= lastReturn m from i < j and j + q = lastReturn m + 1 (m a variable)
+  Bounds.lean:170 omega (x1): arithmetic: 0 < i + q from i % 2 = 1
+  Bounds.lean:171 omega (x1): arithmetic: 0 < j + q from j % 2 = 1
+  Bounds.lean:179 omega (x1): arithmetic: False from j + q <= lastReturn m and j + q = lastReturn m + 1 (m a variable)
+  Bounds.lean:188 omega (x1): arithmetic: j + tau + 1 + tau % 2 <= lastReturn m from j + tau + 1 <= lastReturn m, lastReturn m % 2 = 0, j % 2 = 1 (m a variable)
+  Bounds.lean:197 omega (x1): arithmetic: j + 5 <= lastReturn m from 3 <= tau and j + tau + 1 + tau % 2 <= lastReturn m (m a variable)
+  Contact.lean:97 omega (x1): arithmetic: k < n from k < m and m < n + 1 (least-element step)
+  Contact.lean:124 omega (x1): arithmetic: i + k < j from k < j - i
+  Contact.lean:174 omega (x1): arithmetic: tau = 0 or tau = 1 or tau = 2 from tau < 3
+  LocalLaws.lean:48 decide (x1): four-case symbol table: forall a : Symbol, flip0 a + increment 2 = flip0 (a + increment 2)
+  LocalLaws.lean:53 decide (x1): four-case symbol table: forall a, flip0 a + increment 1 /= flip0 (a + increment 1)
+  LocalLaws.lean:59 decide (x1): four-case symbol table: forall a, rotorOf (flip0 a + increment 1) /= rotorOf (a + increment 1)
+  LocalLaws.lean:63 decide (x1): parity fact: (0 : Parity) + 1 /= 0
+  LocalLaws.lean:92 rfl (x1): definitional unfolding of lapSymbols at a generic field: sigma x + increment (visitCount sigma x) = lapSymbols sigma x
+  LocalLaws.lean:102 rfl (x1): definitional unfolding of lapSymbols at a generic field: lapSymbols sigma x = sigma x + increment (visitCount sigma x)
+  LocalLaws.lean:108 rfl (x1): reflexivity rotorOf (sigma x) = rotorOf (sigma x) (generic field)
+  LocalLaws.lean:110 rfl (x1): reflexivity (1 : Nat) = 1 (the count conjunct after rewriting the case visitCount sigma x = 1)
+  LocalLaws.lean:112 decide (x1): Nat fact: not (2 = 1) (the count conjunct after rewriting the case visitCount sigma x = 2)
+  LocalLaws.lean:112 rfl (x1): reflexivity Tile.switchRotor (rotorOf (sigma x)) = Tile.switchRotor (rotorOf (sigma x)) (generic field)
+  LocalLaws.lean:114 rfl (x1): reflexivity rotorOf (sigma x + increment (visitCount sigma x)) = the same (generic field, cell off T)
+  LocalLaws.lean:146 decide (x1): parity table: forall a b : Parity, a + (a + b) = b
+  LocalLaws.lean:150 decide (x1): parity table: forall a b c : Parity, a + b + c = a + c + b
+  calls found: 32; distinct (module, line, tactic): 32; annotated set equals found set: True
+  per module and tactic: Bounds/decide: 3, Bounds/omega: 13, Contact/omega: 3, LocalLaws/decide: 7, LocalLaws/rfl: 6
+  None of these calls has a goal with a numeral index of lapIter, visitedIter, visitCount, historyParity,
+  firstReturn or lastReturn: the decide calls are symbol, parity and Nat tables; the rfl calls concern a
+  generic field sigma (LocalLaws); the omega goals are arithmetic in i, j, k, m, n, q, tau, where
+  firstReturn m and lastReturn m occur only at the variable rank m, as atoms.
+
+(3) index expressions with a numeral offset in the source text (a bare numeral, or a parenthesised variable
+    plus a numeral) at lapIter / visitedIter / historyParity / firstReturn / lastReturn
+  StoppedShadow.lean:208: 'blank_blockAligned (m + 1)' in: have upd : ∀ (m : Nat) (p : LatticeHalfEdge), historyParity Parity.blank blank_blockAligned (m + 1) p =
+  StoppedShadow.lean:211: 'blank_blockAligned (m + 1)' in: have h1 : (stageCertificate Parity.blank blank_blockAligned (m + 1)).τ p =
+  StoppedShadow.lean:212: 'blank_blockAligned (m + 1)' in: historyParity Parity.blank blank_blockAligned (m + 1) p :=
+  StoppedShadow.lean:213: 'blank_blockAligned (m + 1)' in: stageCertificate_eq_history Parity.blank blank_blockAligned (m + 1) p
+  Bounds.lean:72: 'blank_blockAligned (m + 1)' in: have upd : ∀ m : Nat, historyParity Parity.blank blank_blockAligned (m + 1) p =
+  Bounds.lean:75: 'blank_blockAligned (m + 1)' in: have h1 : (stageCertificate Parity.blank blank_blockAligned (m + 1)).τ p =
+  Bounds.lean:76: 'blank_blockAligned (m + 1)' in: historyParity Parity.blank blank_blockAligned (m + 1) p :=
+  Bounds.lean:77: 'blank_blockAligned (m + 1)' in: stageCertificate_eq_history Parity.blank blank_blockAligned (m + 1) p
+  hits: 8
+
+(4) base cases and offset rewrites (lines with '| zero', 'Nat.add_zero' or 'Nat.add_assoc'), where goals at
+    the offsets 0 and 1 of a variable index arise after rewriting; none is closed by decide/rfl/simp/omega
+  Contact.lean:67: | zero => rw [Nat.add_zero]
+  Contact.lean:71: have e : i + (n + 1) = (i + n) + 1 := (Nat.add_assoc i n 1).symm
+  Contact.lean:87: | zero =>
+  Contact.lean:175: · rw [e, Nat.add_zero]
+  StoppedShadow.lean:75: | zero =>
+  StoppedShadow.lean:129: | zero =>
+  StoppedShadow.lean:179: have ej : j + (τ + 1) = (j + τ) + 1 := (Nat.add_assoc j τ 1).symm
+  StoppedShadow.lean:180: have ei : i + (τ + 1) = (i + τ) + 1 := (Nat.add_assoc i τ 1).symm
+  StoppedShadow.lean:221: | zero =>
+  StoppedShadow.lean:232: have ej : j + (k + 1) = (j + k) + 1 := (Nat.add_assoc j k 1).symm
+  StoppedShadow.lean:233: have ei : i + (k + 1) = (i + k) + 1 := (Nat.add_assoc i k 1).symm
+  Bounds.lean:84: | zero => rw [Nat.add_zero]
+  Bounds.lean:86: have e : i + (n + 1) = (i + n) + 1 := (Nat.add_assoc i n 1).symm
+

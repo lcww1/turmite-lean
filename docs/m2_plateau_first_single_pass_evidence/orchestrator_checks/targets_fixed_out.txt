@@ -1,0 +1,185 @@
+∀ (σ : SymbolField) (T : Cell → Prop),
+  lapSymbols (toggleOn σ T) = toggleOn (lapSymbols σ) T ↔ ∀ (x : Cell), T x → visitCount σ x ≠ 1 : Prop
+∀ (σ : SymbolField) (T : Cell → Prop) (x : Cell),
+  rotorOf (lapSymbols (toggleOn σ T) x) ≠ rotorOf (lapSymbols σ x) ↔ T x ∧ visitCount σ x = 1 : Prop
+∀ (σ : SymbolField) (T : Cell → Prop), H1 σ → H1 (toggleOn σ T) → ∀ (x : Cell), T x → visitCount σ x ≠ 2 : Prop
+∀ (i j : Nat), i % 2 = 1 → j % 2 = 1 → i < j → BlankReturnDataEq i j → ∃ x, returnMask i j x : Prop
+∀ (i j : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      i < j →
+        BlankReturnDataEq i j →
+          ∀ (x : Cell), returnMask i j x → ∃ k, i + k < j ∧ visitCount (lapIter (i + k) Parity.blank) x = 1 : Prop
+∀ (i j : Nat), i % 2 = 1 → j % 2 = 1 → i < j → BlankReturnDataEq i j → ∃ k, i + k < j ∧ ∃ x, SinglePass i j k x : Prop
+∀ (i j : Nat), i % 2 = 1 → j % 2 = 1 → i < j → BlankReturnDataEq i j → ∃ τ, FirstSinglePass i j τ ∧ i + τ < j : Prop
+∀ (i j τ τ' : Nat), FirstSinglePass i j τ → FirstSinglePass i j τ' → τ = τ' : Prop
+∀ (i j τ : Nat), i % 2 = 1 → j % 2 = 1 → i < j → BlankReturnDataEq i j → FirstSinglePass i j τ → i + τ < j : Prop
+∀ (i j τ : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ → 3 ≤ τ : Prop
+∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (k : Nat), k < τ → ∀ (x : Cell), returnMask i j x → visitCount (lapIter (i + k) Parity.blank) x = 0 : Prop
+∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (k : Nat),
+            k ≤ τ → lapIter (j + k) Parity.blank = toggleOn (lapIter (i + k) Parity.blank) (returnMask i j) : Prop
+∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (k : Nat),
+            k ≤ τ → visitCount (lapIter (j + k) Parity.blank) = visitCount (lapIter (i + k) Parity.blank) : Prop
+∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (k : Nat),
+            k ≤ τ + 1 →
+              visitedIter (j + k) Parity.blank emptyVisited = visitedIter (i + k) Parity.blank emptyVisited : Prop
+∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ → ∀ (x : Cell), returnMask i j x → visitCount (lapIter (i + τ) Parity.blank) x ≠ 2 : Prop
+∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (x : Cell), returnMask i j x ∧ 0 < visitCount (lapIter (i + τ) Parity.blank) x ↔ SinglePass i j τ x : Prop
+∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (x : Cell),
+            rotorOf (lapIter (j + (τ + 1)) Parity.blank x) ≠ rotorOf (lapIter (i + (τ + 1)) Parity.blank x) ↔
+              SinglePass i j τ x : Prop
+∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ¬∃ T, lapIter (j + (τ + 1)) Parity.blank = toggleOn (lapIter (i + (τ + 1)) Parity.blank) T : Prop
+∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (k : Nat),
+            k ≤ τ + 1 →
+              ∀ (p : LatticeHalfEdge),
+                historyParity Parity.blank blank_blockAligned (j + k) p =
+                  historyParity Parity.blank blank_blockAligned (i + k) p + labelDifference i j p : Prop
+∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ → ∀ (k : Nat), k ≤ τ + 1 → labelDifference (i + k) (j + k) = labelDifference i j : Prop
+∀ (i j : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      i < j →
+        BlankReturnDataEq i j →
+          ∃ τ,
+            3 ≤ τ ∧
+              i + τ < j ∧
+                (∀ (k : Nat),
+                    k < τ → ∀ (x : Cell), returnMask i j x → visitCount (lapIter (i + k) Parity.blank) x = 0) ∧
+                  (∃ x, returnMask i j x ∧ visitCount (lapIter (i + τ) Parity.blank) x = 1) ∧
+                    (∀ (k : Nat),
+                        k ≤ τ →
+                          lapIter (j + k) Parity.blank = toggleOn (lapIter (i + k) Parity.blank) (returnMask i j)) ∧
+                      (∀ (k : Nat),
+                          k ≤ τ + 1 →
+                            visitedIter (j + k) Parity.blank emptyVisited =
+                              visitedIter (i + k) Parity.blank emptyVisited) ∧
+                        ∀ (x : Cell),
+                          rotorOf (lapIter (j + (τ + 1)) Parity.blank x) ≠
+                              rotorOf (lapIter (i + (τ + 1)) Parity.blank x) ↔
+                            returnMask i j x ∧ visitCount (lapIter (i + τ) Parity.blank) x = 1 : Prop
+∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (k : Nat),
+            k ≤ τ → ∀ (q : LatticeHalfEdge), OnGamma (lapIter (i + k) Parity.blank) q → labelDifference i j q = 0 : Prop
+∀ (i j τ : Nat), i % 2 = 1 → j % 2 = 1 → i < j → BlankReturnDataEq i j → FirstSinglePass i j τ → i + τ + 2 ≤ j : Prop
+∀ (i j τ : Nat),
+  i % 2 = 1 → j % 2 = 1 → i < j → BlankReturnDataEq i j → FirstSinglePass i j τ → i + τ + 2 + τ % 2 ≤ j : Prop
+∀ (i j : Nat), i % 2 = 1 → j % 2 = 1 → i < j → BlankReturnDataEq i j → i + 6 ≤ j : Prop
+∀ (m i j τ : Nat),
+  0 < m →
+    i % 2 = 1 →
+      j % 2 = 1 →
+        i < j →
+          firstReturn m ≤ i →
+            j ≤ lastReturn m → BlankReturnDataEq i j → FirstSinglePass i j τ → j + τ + 1 ≤ lastReturn m : Prop
+∀ (m i j τ : Nat),
+  0 < m →
+    i % 2 = 1 →
+      j % 2 = 1 →
+        i < j →
+          firstReturn m ≤ i →
+            j ≤ lastReturn m → BlankReturnDataEq i j → FirstSinglePass i j τ → j + τ + 1 + τ % 2 ≤ lastReturn m : Prop
+∀ (m i j : Nat),
+  0 < m →
+    i % 2 = 1 →
+      j % 2 = 1 → i < j → firstReturn m ≤ i → j ≤ lastReturn m → BlankReturnDataEq i j → j + 5 ≤ lastReturn m : Prop
+∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      i < j →
+        BlankReturnDataEq i j →
+          FirstSinglePass i j τ →
+            ∃ m,
+              0 < m ∧
+                firstReturn m ≤ i ∧
+                  i ≤ lastReturn m ∧
+                    firstReturn m ≤ j ∧
+                      j ≤ lastReturn m ∧ i + τ + 2 + τ % 2 ≤ j ∧ j + τ + 1 + τ % 2 ≤ lastReturn m : Prop
+∀ (i j : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      i < j →
+        BlankReturnDataEq i j →
+          ∃ τ,
+            FirstSinglePass i j τ ∧
+              3 ≤ τ ∧
+                i + τ < j ∧
+                  (∀ (k : Nat),
+                      k < τ → ∀ (x : Cell), returnMask i j x → visitCount (lapIter (i + k) Parity.blank) x = 0) ∧
+                    (∃ x, returnMask i j x ∧ visitCount (lapIter (i + τ) Parity.blank) x = 1) ∧
+                      (∀ (k : Nat),
+                          k ≤ τ →
+                            lapIter (j + k) Parity.blank = toggleOn (lapIter (i + k) Parity.blank) (returnMask i j)) ∧
+                        (∀ (k : Nat),
+                            k ≤ τ →
+                              visitCount (lapIter (j + k) Parity.blank) = visitCount (lapIter (i + k) Parity.blank)) ∧
+                          (∀ (k : Nat),
+                              k ≤ τ + 1 →
+                                visitedIter (j + k) Parity.blank emptyVisited =
+                                  visitedIter (i + k) Parity.blank emptyVisited) ∧
+                            (∀ (k : Nat),
+                                k ≤ τ + 1 →
+                                  ∀ (p : LatticeHalfEdge),
+                                    historyParity Parity.blank blank_blockAligned (j + k) p =
+                                      historyParity Parity.blank blank_blockAligned (i + k) p + labelDifference i j p) ∧
+                              (∀ (x : Cell),
+                                  rotorOf (lapIter (j + (τ + 1)) Parity.blank x) ≠
+                                      rotorOf (lapIter (i + (τ + 1)) Parity.blank x) ↔
+                                    returnMask i j x ∧ visitCount (lapIter (i + τ) Parity.blank) x = 1) ∧
+                                i + τ + 2 + τ % 2 ≤ j ∧
+                                  ∃ m,
+                                    0 < m ∧
+                                      firstReturn m ≤ i ∧
+                                        i ≤ lastReturn m ∧
+                                          firstReturn m ≤ j ∧ j ≤ lastReturn m ∧ j + τ + 1 + τ % 2 ≤ lastReturn m : Prop

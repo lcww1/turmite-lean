@@ -1,0 +1,260 @@
+def TurmiteLean.Highways.PlateauFirstContact.SinglePass : Nat → Nat → Nat → Cell → Prop :=
+fun i j k x => returnMask i j x ∧ visitCount (lapIter (i + k) Parity.blank) x = 1
+def TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass : Nat → Nat → Nat → Prop :=
+fun i j τ => (∃ x, SinglePass i j τ x) ∧ ∀ (k : Nat), k < τ → ∀ (x : Cell), ¬SinglePass i j k x
+SinglePass : Nat → Nat → Nat → Cell → Prop
+'TurmiteLean.Highways.PlateauFirstContact.SinglePass' depends on axioms: [propext, Classical.choice, Quot.sound]
+FirstSinglePass : Nat → Nat → Nat → Prop
+'TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass' depends on axioms: [propext, Classical.choice, Quot.sound]
+lapSymbols_toggleOn_iff : ∀ (σ : SymbolField) (T : Cell → Prop),
+  lapSymbols (toggleOn σ T) = toggleOn (lapSymbols σ) T ↔ ∀ (x : Cell), T x → visitCount σ x ≠ 1
+'TurmiteLean.Highways.PlateauFirstContact.lapSymbols_toggleOn_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+rotorOf_lapSymbols_toggleOn_ne_iff : ∀ (σ : SymbolField) (T : Cell → Prop) (x : Cell),
+  rotorOf (lapSymbols (toggleOn σ T) x) ≠ rotorOf (lapSymbols σ x) ↔ T x ∧ visitCount σ x = 1
+'TurmiteLean.Highways.PlateauFirstContact.rotorOf_lapSymbols_toggleOn_ne_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+no_double_pass_of_H1 : ∀ (σ : SymbolField) (T : Cell → Prop),
+  H1 σ → H1 (toggleOn σ T) → ∀ (x : Cell), T x → visitCount σ x ≠ 2
+'TurmiteLean.Highways.PlateauFirstContact.no_double_pass_of_H1' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+returnMask_nonempty : ∀ (i j : Nat), i % 2 = 1 → j % 2 = 1 → i < j → BlankReturnDataEq i j → ∃ x, returnMask i j x
+'TurmiteLean.Highways.PlateauFirstContact.returnMask_nonempty' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+mask_cell_single_pass : ∀ (i j : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      i < j →
+        BlankReturnDataEq i j →
+          ∀ (x : Cell), returnMask i j x → ∃ k, i + k < j ∧ visitCount (lapIter (i + k) Parity.blank) x = 1
+'TurmiteLean.Highways.PlateauFirstContact.mask_cell_single_pass' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+single_pass_in_interval : ∀ (i j : Nat),
+  i % 2 = 1 → j % 2 = 1 → i < j → BlankReturnDataEq i j → ∃ k, i + k < j ∧ ∃ x, SinglePass i j k x
+'TurmiteLean.Highways.PlateauFirstContact.single_pass_in_interval' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+firstSinglePass_exists : ∀ (i j : Nat),
+  i % 2 = 1 → j % 2 = 1 → i < j → BlankReturnDataEq i j → ∃ τ, FirstSinglePass i j τ ∧ i + τ < j
+'TurmiteLean.Highways.PlateauFirstContact.firstSinglePass_exists' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+firstSinglePass_unique : ∀ (i j τ τ' : Nat), FirstSinglePass i j τ → FirstSinglePass i j τ' → τ = τ'
+'TurmiteLean.Highways.PlateauFirstContact.firstSinglePass_unique' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+firstSinglePass_lt : ∀ (i j τ : Nat),
+  i % 2 = 1 → j % 2 = 1 → i < j → BlankReturnDataEq i j → FirstSinglePass i j τ → i + τ < j
+'TurmiteLean.Highways.PlateauFirstContact.firstSinglePass_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+firstSinglePass_three_le : ∀ (i j τ : Nat),
+  i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ → 3 ≤ τ
+'TurmiteLean.Highways.PlateauFirstContact.firstSinglePass_three_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+zero_below : ∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (k : Nat), k < τ → ∀ (x : Cell), returnMask i j x → visitCount (lapIter (i + k) Parity.blank) x = 0
+'TurmiteLean.Highways.PlateauFirstContact.zero_below' depends on axioms: [propext, Classical.choice, Quot.sound]
+field_shadow_upto : ∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (k : Nat), k ≤ τ → lapIter (j + k) Parity.blank = toggleOn (lapIter (i + k) Parity.blank) (returnMask i j)
+'TurmiteLean.Highways.PlateauFirstContact.field_shadow_upto' depends on axioms: [propext, Classical.choice, Quot.sound]
+visitCount_shadow_upto : ∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (k : Nat), k ≤ τ → visitCount (lapIter (j + k) Parity.blank) = visitCount (lapIter (i + k) Parity.blank)
+'TurmiteLean.Highways.PlateauFirstContact.visitCount_shadow_upto' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+visited_shadow_upto : ∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (k : Nat),
+            k ≤ τ + 1 → visitedIter (j + k) Parity.blank emptyVisited = visitedIter (i + k) Parity.blank emptyVisited
+'TurmiteLean.Highways.PlateauFirstContact.visited_shadow_upto' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+mask_not_double_at : ∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ → ∀ (x : Cell), returnMask i j x → visitCount (lapIter (i + τ) Parity.blank) x ≠ 2
+'TurmiteLean.Highways.PlateauFirstContact.mask_not_double_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+mask_positive_iff_singlePass : ∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (x : Cell), returnMask i j x ∧ 0 < visitCount (lapIter (i + τ) Parity.blank) x ↔ SinglePass i j τ x
+'TurmiteLean.Highways.PlateauFirstContact.mask_positive_iff_singlePass' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+rotor_break : ∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (x : Cell),
+            rotorOf (lapIter (j + (τ + 1)) Parity.blank x) ≠ rotorOf (lapIter (i + (τ + 1)) Parity.blank x) ↔
+              SinglePass i j τ x
+'TurmiteLean.Highways.PlateauFirstContact.rotor_break' depends on axioms: [propext, Classical.choice, Quot.sound]
+no_toggle_after : ∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ¬∃ T, lapIter (j + (τ + 1)) Parity.blank = toggleOn (lapIter (i + (τ + 1)) Parity.blank) T
+'TurmiteLean.Highways.PlateauFirstContact.no_toggle_after' depends on axioms: [propext, Classical.choice, Quot.sound]
+label_shadow_upto : ∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (k : Nat),
+            k ≤ τ + 1 →
+              ∀ (p : LatticeHalfEdge),
+                historyParity Parity.blank blank_blockAligned (j + k) p =
+                  historyParity Parity.blank blank_blockAligned (i + k) p + labelDifference i j p
+'TurmiteLean.Highways.PlateauFirstContact.label_shadow_upto' depends on axioms: [propext, Classical.choice, Quot.sound]
+labelDifference_shift : ∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ → ∀ (k : Nat), k ≤ τ + 1 → labelDifference (i + k) (j + k) = labelDifference i j
+'TurmiteLean.Highways.PlateauFirstContact.labelDifference_shift' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+first_single_pass_shadow : ∀ (i j : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      i < j →
+        BlankReturnDataEq i j →
+          ∃ τ,
+            3 ≤ τ ∧
+              i + τ < j ∧
+                (∀ (k : Nat),
+                    k < τ → ∀ (x : Cell), returnMask i j x → visitCount (lapIter (i + k) Parity.blank) x = 0) ∧
+                  (∃ x, returnMask i j x ∧ visitCount (lapIter (i + τ) Parity.blank) x = 1) ∧
+                    (∀ (k : Nat),
+                        k ≤ τ →
+                          lapIter (j + k) Parity.blank = toggleOn (lapIter (i + k) Parity.blank) (returnMask i j)) ∧
+                      (∀ (k : Nat),
+                          k ≤ τ + 1 →
+                            visitedIter (j + k) Parity.blank emptyVisited =
+                              visitedIter (i + k) Parity.blank emptyVisited) ∧
+                        ∀ (x : Cell),
+                          rotorOf (lapIter (j + (τ + 1)) Parity.blank x) ≠
+                              rotorOf (lapIter (i + (τ + 1)) Parity.blank x) ↔
+                            returnMask i j x ∧ visitCount (lapIter (i + τ) Parity.blank) x = 1
+'TurmiteLean.Highways.PlateauFirstContact.first_single_pass_shadow' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+labelDifference_zero_on_gamma : ∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (k : Nat),
+            k ≤ τ → ∀ (q : LatticeHalfEdge), OnGamma (lapIter (i + k) Parity.blank) q → labelDifference i j q = 0
+'TurmiteLean.Highways.PlateauFirstContact.labelDifference_zero_on_gamma' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+gap_bound : ∀ (i j τ : Nat),
+  i % 2 = 1 → j % 2 = 1 → i < j → BlankReturnDataEq i j → FirstSinglePass i j τ → i + τ + 2 ≤ j
+'TurmiteLean.Highways.PlateauFirstContact.gap_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+gap_bound_parity : ∀ (i j τ : Nat),
+  i % 2 = 1 → j % 2 = 1 → i < j → BlankReturnDataEq i j → FirstSinglePass i j τ → i + τ + 2 + τ % 2 ≤ j
+'TurmiteLean.Highways.PlateauFirstContact.gap_bound_parity' depends on axioms: [propext, Classical.choice, Quot.sound]
+gap_six : ∀ (i j : Nat), i % 2 = 1 → j % 2 = 1 → i < j → BlankReturnDataEq i j → i + 6 ≤ j
+'TurmiteLean.Highways.PlateauFirstContact.gap_six' depends on axioms: [propext, Classical.choice, Quot.sound]
+margin_bound : ∀ (m i j τ : Nat),
+  0 < m →
+    i % 2 = 1 →
+      j % 2 = 1 →
+        i < j →
+          firstReturn m ≤ i →
+            j ≤ lastReturn m → BlankReturnDataEq i j → FirstSinglePass i j τ → j + τ + 1 ≤ lastReturn m
+'TurmiteLean.Highways.PlateauFirstContact.margin_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+margin_bound_parity : ∀ (m i j τ : Nat),
+  0 < m →
+    i % 2 = 1 →
+      j % 2 = 1 →
+        i < j →
+          firstReturn m ≤ i →
+            j ≤ lastReturn m → BlankReturnDataEq i j → FirstSinglePass i j τ → j + τ + 1 + τ % 2 ≤ lastReturn m
+'TurmiteLean.Highways.PlateauFirstContact.margin_bound_parity' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+margin_five : ∀ (m i j : Nat),
+  0 < m →
+    i % 2 = 1 → j % 2 = 1 → i < j → firstReturn m ≤ i → j ≤ lastReturn m → BlankReturnDataEq i j → j + 5 ≤ lastReturn m
+'TurmiteLean.Highways.PlateauFirstContact.margin_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+contact_bounds_exists : ∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      i < j →
+        BlankReturnDataEq i j →
+          FirstSinglePass i j τ →
+            ∃ m,
+              0 < m ∧
+                firstReturn m ≤ i ∧
+                  i ≤ lastReturn m ∧
+                    firstReturn m ≤ j ∧ j ≤ lastReturn m ∧ i + τ + 2 + τ % 2 ≤ j ∧ j + τ + 1 + τ % 2 ≤ lastReturn m
+'TurmiteLean.Highways.PlateauFirstContact.contact_bounds_exists' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+first_single_pass_contact : ∀ (i j : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      i < j →
+        BlankReturnDataEq i j →
+          ∃ τ,
+            FirstSinglePass i j τ ∧
+              3 ≤ τ ∧
+                i + τ < j ∧
+                  (∀ (k : Nat),
+                      k < τ → ∀ (x : Cell), returnMask i j x → visitCount (lapIter (i + k) Parity.blank) x = 0) ∧
+                    (∃ x, returnMask i j x ∧ visitCount (lapIter (i + τ) Parity.blank) x = 1) ∧
+                      (∀ (k : Nat),
+                          k ≤ τ →
+                            lapIter (j + k) Parity.blank = toggleOn (lapIter (i + k) Parity.blank) (returnMask i j)) ∧
+                        (∀ (k : Nat),
+                            k ≤ τ →
+                              visitCount (lapIter (j + k) Parity.blank) = visitCount (lapIter (i + k) Parity.blank)) ∧
+                          (∀ (k : Nat),
+                              k ≤ τ + 1 →
+                                visitedIter (j + k) Parity.blank emptyVisited =
+                                  visitedIter (i + k) Parity.blank emptyVisited) ∧
+                            (∀ (k : Nat),
+                                k ≤ τ + 1 →
+                                  ∀ (p : LatticeHalfEdge),
+                                    historyParity Parity.blank blank_blockAligned (j + k) p =
+                                      historyParity Parity.blank blank_blockAligned (i + k) p + labelDifference i j p) ∧
+                              (∀ (x : Cell),
+                                  rotorOf (lapIter (j + (τ + 1)) Parity.blank x) ≠
+                                      rotorOf (lapIter (i + (τ + 1)) Parity.blank x) ↔
+                                    returnMask i j x ∧ visitCount (lapIter (i + τ) Parity.blank) x = 1) ∧
+                                i + τ + 2 + τ % 2 ≤ j ∧
+                                  ∃ m,
+                                    0 < m ∧
+                                      firstReturn m ≤ i ∧
+                                        i ≤ lastReturn m ∧
+                                          firstReturn m ≤ j ∧ j ≤ lastReturn m ∧ j + τ + 1 + τ % 2 ≤ lastReturn m
+'TurmiteLean.Highways.PlateauFirstContact.first_single_pass_contact' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

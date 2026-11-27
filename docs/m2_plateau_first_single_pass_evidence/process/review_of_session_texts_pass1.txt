@@ -1,0 +1,333 @@
+Adversarial reading, pass 1, of the session's three texts (Phase 3, Task 2), by the subagent (Claude Opus 5.5)
+==============================================================================================================
+
+Texts read (scratch copies, not edited): IN3/texts/evidence_README.md (102 lines), IN3/texts/nanoda_README.md (153
+lines; byte-identical to SP/fsp_orch_evidence/nanoda/README.md, checked by cmp), IN3/texts/commit_message.txt (80
+lines). Sources read against them: the four modules; EV (in particular verifier_runs.txt, verify_parity_output.txt,
+theorem_correspondence.md, plateau_first_contact_theorem_statements.txt, failures_and_reruns.txt,
+make_first_contact_scripts.py, edit_verifier.py, dryrun_block_vi_output.txt, first_contact_dryrun_analysis.txt,
+inclusion_check_output.txt, phase1/); SP/fsp_orch_evidence/nanoda (step_outputs/, logs/*.json.txt and *.time.txt,
+configs/focused.json, coverage/compiler-helpers.tsv, scripts/common.py, s01_snapshot.py, s07_mutation_control.py);
+IN3/session_record/ (clock entries 1-9, check_pre_after_P1/P2, the transcript audits); the commission; the three
+briefs; B/archives_tracked.sha256 (directory list only); scripts/verify_parity.sh; the subagent's own clock log.
+Line numbers are those of the IN3 copies. Classes: MATERIAL = stops the placement until changed; WORDING = recorded,
+the session decides. Every figure below was read from the file named for it in this session.
+
+-----------------------------------------------------------------------------------------------------------------
+A. evidence_README.md
+-----------------------------------------------------------------------------------------------------------------
+
+1. MATERIAL — evidence_README.md, lines 83-84.
+   Text: "the verifier's run of record, which recompiles the whole library;"
+   What is wrong: unsupported, and false for the explicit compiles. The run compiles explicitly only the modules of
+   its five stages, and its `lake build` calls replay what is up to date; nothing shows a recompilation of the
+   whole library. It misstates the newly-run side of the distinction the commission asks for.
+   Evidence: EV/verifier_runs.txt counts the explicit compiles by directory: "Compiled TurmiteLean/Parity/ lines:
+   235", top level of TurmiteLean/Highways 9, Plateau 3, PlateauSeparation 3, PlateauFirstContact 4 (254 in all).
+   verify_parity_output.txt has 0 lines "Compiled TurmiteLean/<file>.lean" for the top level of TurmiteLean,
+   although the library has such modules (the session's own fresh build lists TurmiteLean.Matching,
+   TurmiteLean.AlternatingGraph, TurmiteLean.FiniteCycles ...: nanoda step_outputs/s02_output.txt). The `lake build`
+   lines (scripts/verify_parity.sh lines 158, 159, 167, 175, 183, 191, 334) print only "Build completed
+   successfully (N jobs)"; the compiled library was present under .lake/build (Phase 1 brief), and the Phase 1
+   record builds were "three of them replays" (phase1/build_outputs.txt line 2).
+   Proposed replacement: "the verifier's run of record, which builds its targets with `lake build` (Lake rebuilds
+   what is out of date and replays the rest) and compiles 254 modules explicitly with `lake env lean` (235 under
+   TurmiteLean/Parity, 19 under TurmiteLean/Highways, the four new ones among them; verifier_runs.txt);"
+
+2. MATERIAL — evidence_README.md, lines 99-100.
+   Text: "Every theorem of this milestone about a pair of returns is conditional on a collision of two odd returns
+   of the blank start."
+   What is wrong: an exhaustive claim that fails. `firstSinglePass_unique` is a theorem of this milestone about the
+   pair (i, j) and has no collision hypothesis.
+   Evidence: EV/plateau_first_contact_theorem_statements.txt lines 174-176 (its only premises are
+   `FirstSinglePass i j τ` and `FirstSinglePass i j τ'`); theorem_correspondence.md part 1, its row: "no collision
+   hypothesis". The same sentence pattern was found false in the module docstrings in Phase 1 and repaired there
+   (failures_and_reruns.txt, entry of 15:23:40: "Contact 'Every theorem about returns here is conditional on a
+   collision' (false for firstSinglePass_unique)").
+   Proposed replacement (the wording of theorem_correspondence.md part 5): "Every theorem of this milestone that has
+   a collision hypothesis (the oddness of i and j and BlankReturnDataEq i j, with i < j where a proof uses it) says
+   nothing unless a collision exists; the two local laws, the H1 lemma, firstSinglePass_unique and the helpers have
+   none. None shows that a collision exists or that none does."
+
+3. WORDING — evidence_README.md, lines 83-86.
+   Text: "Newly run in this milestone: the builds of the four modules; the verifier's run of record, ...; the
+   session's conformance check; the session's exporter and nanoda check, ..."
+   What is wrong: the list reads as complete but omits newly run checks: the explicit compiles of the four modules
+   (15:28:59-15:29:23), the subagent's conformance check (15:29:42-43), its inventory by defining module and scans,
+   the dry runs of the new audit (15:45:15-15:47:21) and of block (vi) (15:49:33), the refusal rehearsal
+   (15:51:35-39, 98 of 98), the identity and inclusion checks (15:59:41, "ALL INCLUSION CHECKS PASSED"), the #print
+   of the definitions, and the session's own state checks (15:35:19, 16:12:42) and comparison of the nine outputs
+   (entry 9).
+   Evidence: phase1/build_outputs.txt lines 2-3; phase1/sources.txt; refusal_rehearsal_log.txt;
+   inclusion_check_output.txt; the session's record, entries 6 and 9; the subagent's clock.
+   Proposed replacement: "Newly run in this milestone (each in the report's section 5): the builds and explicit
+   compiles of the four modules; both parties' conformance checks; the subagent's inventory and scans; the dry runs
+   of the new audit; the refusal rehearsal; the verifier's run of record ...; the identity and inclusion checks; the
+   session's state checks and its comparison of the nine outputs; the session's exporter and nanoda check, ..."
+
+4. WORDING — evidence_README.md, lines 88-89.
+   Text: "the evidence folders of the earlier milestones, which the verifier protects and nobody changed (the
+   session's hash lists cover every tracked file in them)"
+   What is wrong: the relative clause is true of 79 of the folders only. The session's archive list has 102
+   directories under docs; the verifier's `historical` list has 79 entries, all among the 102; 23 of the 102 are
+   not protected by the verifier (for example docs/archive_evidence, docs/closure_evidence,
+   docs/phase2_D1_evidence, docs/phase3_D5b1_evidence, docs/postrelease_adjacent_box_M2_evidence).
+   Evidence: B/archives_tracked.sha256 (directories by their first two path components: 102); the `historical` list
+   of scripts/verify_parity.sh (79 entries, 79 distinct); IN3/session_record/check_pre_after_P2.txt line 36
+   ("archives: 102 directories, 5734 tracked files").
+   Proposed replacement: "the evidence folders of the earlier milestones (102 directories under docs, 5,734 tracked
+   files in the session's hash list, unchanged after each phase; 79 of them are archives that the verifier
+   protects)"
+
+5. WORDING — evidence_README.md, lines 90-93.
+   Text: "Of the earlier evidence the parties opened, ...: the nine output files compared above and eight model
+   scripts in docs/m2_plateau_end_strip_evidence (the subagent); ..."
+   What is wrong: incomplete as a list of what the subagent opened. Before its run of record it also looked at the
+   previous run's docs/m2_plateau_end_strip_evidence/verify_parity_output.txt.
+   Evidence: the subagent's clock: "step4 pre-run look at PREV/verify_parity_output.txt (allowed file): Fri Nov 27
+   15:52:00 UTC 2026" (the session's script audit lists Read-tool paths only, so it does not show this Bash read).
+   Proposed replacement: "... the nine output files compared above, eight model scripts and the previous run's
+   verify_parity_output.txt in docs/m2_plateau_end_strip_evidence (the subagent; the last at 15:52:00 by its
+   clock); ..."
+
+6. WORDING — evidence_README.md, lines 93-95.
+   Text: "Hashing scripts — the session's baseline and check scripts, the verifier's own preservation check, the
+   rehearsal's digest of its scratch replica — read the bytes of tracked files without displaying them."
+   What is wrong: the enumeration omits two readers of the bytes of tracked files: the subagent's own baseline check
+   (scratch script baseline_check.py, 16:10:40, which hashed 5,592 tracked files other than Lean sources against
+   B/tracked.sha256, earlier evidence included) and the one local rsync that copied the tree into the rehearsal
+   replica (between the clock readings 15:50:33 and 15:50:51); also the session's own cmp of the nine outputs.
+   Evidence: the subagent's clock ("step8 baseline hash check of the tracked non-Lean files against B: ...
+   16:10:40"; "step3 replica copy by ONE rsync -a (local) ...: 15:50:33"); its output baseline_check_out.txt
+   ("5592 other files hashed"); failures_and_reruns.txt section 3 (the rsync times); the session's record, entry 9
+   ("no network (one local rsync for the replica)").
+   Proposed replacement: "Copying and hashing — the session's baseline and check scripts and its cmp of the nine
+   outputs, the subagent's baseline check and the rsync that made its rehearsal replica, the verifier's own
+   preservation check, the rehearsal's digest of the replica — read the bytes of tracked files without displaying
+   them."
+
+7. WORDING — evidence_README.md, lines 23-24.
+   Text: "made the three files under scripts/plateau_first_contact/ from the end-strip stage's files by scripted
+   replacements;"
+   What is wrong: two of the three were made that way; the third, TheoremStatements.lean, is the output of the new
+   generator.
+   Evidence: EV/make_first_contact_scripts.py lines 1-3 ("derive the two hand-written files of
+   scripts/plateau_first_contact/ from their plateau_separation models by exact, counted text replacements");
+   verifier_runs.txt ("the first-contact one, untracked, equals its step-1(c) bytes"); the subagent's clock ("step1
+   generator run (alone) printed 'Prepared signatures for 45 named plateau-first-contact declarations.': 15:45:07").
+   Proposed replacement: "made KernelAudit.lean and the statement generator under scripts/plateau_first_contact/
+   from the end-strip stage's files by counted scripted replacements, and generated TheoremStatements.lean with the
+   new generator;" (and in lines 45-46: "how the three files ... were made and tested" can stay if the generator's
+   run is named).
+
+8. WORDING — evidence_README.md, lines 47-49.
+   Text: "first_contact_audit_dryrun.txt, ..., dryrun_block_vi.py, dryrun_block_vi_output.txt — the dry run of the
+   new audit before the verifier was edited."
+   What is wrong: true of the first four files only. The block (vi) dry run tested the EDITED verifier text, after
+   the scripted edit and before the placement.
+   Evidence: the subagent's clock: dry runs 15:45:15-15:45:29, analysis 15:47:21, "step2 run edit_verifier.py
+   (writes A/verify_parity.sh.new only): 15:48:52", "step2 dry run of block (vi) ...: 15:49:33", "step2 verifier
+   placed (install alone) ...: 15:49:51"; dryrun_block_vi_output.txt line 1 ("block (vi): verifier lines 295-322").
+   Proposed replacement: "— the dry runs of the new audit: its outputs before the verifier was edited, and block
+   (vi) on the edited text before it was placed."
+
+9. WORDING — evidence_README.md, lines 15-16.
+   Text: "wrote the briefs (process/briefs/), including the texts of the verifier's new comment paragraph, build
+   lines and audit block;"
+   What is wrong: the audit block had one placeholder, its name pattern, which the subagent's edit script filled by
+   the brief's rule from the dry run; and insertion (iv) is a changed word (Last -> Then) and a new four-line
+   sentence rather than a paragraph.
+   Evidence: EV/edit_verifier.py lines 5-8 ("its placeholder `<THE PATTERN FIXED IN STEP 1(d)>` is replaced by
+   ..."); the Phase 2 brief, insertion (iv) (line 126) and its step 1(d) rule; the diff (git diff of
+   scripts/verify_parity.sh, new lines 72-76).
+   Proposed replacement: "including the texts of the verifier's new comment sentences, build lines and audit block
+   (the block's name pattern filled in by the subagent by the brief's rule);"
+
+10. WORDING (forward) — evidence_README.md, lines 26-27.
+   Text: "The commit that contains this file is made by the subagent on the session's go-ahead, from a list of
+   explicit paths."
+   What is wrong: no brief that the subagent has received assigns the commit to a party (the Phase 1 brief's "Later
+   phases" says only "ONE local commit of explicit paths"). The sentence is true only if the last phase's brief
+   gives the commit to the subagent.
+   What must be produced: the last brief's assignment; otherwise name the party that makes it.
+
+11. WORDING (forward) — evidence_README.md, lines 17-18, 21, 26.
+   Texts: "audited the subagent's record by script after each of its phases that ended before the final placement
+   (process/orchestrator_transcript_audits.txt)"; "reviewed the report"; "wrote the report".
+   Whether the plan makes them true: the audits exist for Phases 1 and 2
+   (IN3/session_record/orchestrator_transcript_audits_to_phase2.txt); Phase 3 ends before the final placement, so
+   an audit of Phase 3 must be added to the placed file. The report is a draft (A/main_text_v1.md) to be placed as
+   docs/m2_plateau_first_single_pass_report.md after the session's review; both sentences hold once that is done.
+
+12. WORDING (forward) — evidence_README.md, line 36.
+   Text: "the session's own comparison is in process/orchestrator_clock.txt, entry 9"
+   Whether the plan makes it true: entry 9 of the session's clock records it ("MY cmp of the NINE inherited outputs
+   against docs/m2_plateau_end_strip_evidence: all identical", IN3/session_record snapshot); it holds when the
+   snapshot is placed at that path with entry 9 unchanged. It gives no time for the cmp (the Phase 3 brief says
+   16:12-16:13 GMT); if a time is wanted, it must be recorded.
+
+13. WORDING (forward) — evidence_README.md, lines 61-74, "Placed from the session's staging tree (process/stage_fsp.py
+   built it; the manifest's hashes were checked before and after placement)".
+   For each entry, whether the plan makes it true, and what must be produced:
+   - README.md: the plan is this text; it holds after the revision of findings 1-12 and the placement.
+   - orchestrator_checks/: named only in this README (no brief names it). Needs: targets_fixed.lean.txt (= OPEN/
+     targets_fixed.lean) and its output; the generator of conform_orch.lean, that file, and conform_orch_out.txt
+     (IN3/session_record/conform_orch_out.txt); check_*_output.txt for each phase (P1 and P2 exist in IN3/
+     session_record) and one before the final placement (not yet run).
+   - nanoda/: staged at SP/fsp_orch_evidence/nanoda (117 files; README byte-identical to the text read); the Phase 3
+     brief says it will stand under EV/nanoda/. Holds after placement (with the README revised for findings 14-20
+     if the session accepts them).
+   - process/: named only in this README. Needs: the commit message, the clock snapshot (with entry 9), the briefs
+     and the session's failure lists as given, the messages that started each phase, the baseline and check
+     scripts and the baseline script's output, the transcript-audit scripts and outputs, the scripts that found the
+     issuing message and composed the record with the header template, the first versions of changed texts with
+     the lists of changes, and process/stage_fsp.py.
+   - "the manifest's hashes were checked before and after placement": past tense for a future check. Needs: the
+     staging manifest and the before/after check outputs, recorded in a placed file (none is named).
+
+14. WORDING (forward) — evidence_README.md, lines 56-57 and 76-79.
+   Texts: "process/failures_and_reruns_addendum.txt continues it"; "Added by the subagent after that placement: its
+   readings of the session's texts (process/review_of_session_texts_*.txt), process/failures_and_reruns_addendum.txt
+   with its generator, snapshots of its three logs (process/subagent_clock.txt, process/subagent_conduct.txt,
+   process/subagent_failures.txt), and last evidence_inventory.txt, which lists every other file of this folder with
+   its size and hash."
+   Whether the plan makes them true: the addendum is planned by the Phase 3 brief ("its addendum (to be made in the
+   last phase)"), without a path; the readings exist in scratch (this file; a later pass may follow); the log
+   snapshots and evidence_inventory.txt are named only in this README. Needs: the last brief to commission each, at
+   these paths; evidence_inventory.txt generated after every other placement, excluding itself. The addendum must
+   record, among other things, this phase's compaction of the subagent's conversation (logged at 16:28:31 GMT).
+
+-----------------------------------------------------------------------------------------------------------------
+B. nanoda_README.md (= SP/fsp_orch_evidence/nanoda/README.md)
+-----------------------------------------------------------------------------------------------------------------
+
+15. WORDING — nanoda_README.md, line 109 and line 128.
+   Texts: "(s01_snapshot.py, output written 15:36:34)"; "(s05_index.py, output written 15:39:06)".
+   What is wrong: no file of the staged folder or of the session's record gives these two times. The step outputs
+   carry no time, their file times are now 16:13:59 (the staging), and logs/*.json.txt have start stamps for steps
+   3, 4, 6, 7 and 8 only.
+   Evidence: logs/*.json.txt start_utc fields (inventory 15:38:50.26; focused-export 15:38:56.78; focused-check
+   15:38:57.98; focused-match 15:39:07.06; controls 15:39:11.18-15:39:11.20; mutations 15:39:21.04-15:39:32.42;
+   defining-modules 15:39:33.49); stat of step_outputs/s01_output.txt and s05_output.txt: 16:13:59; the session's
+   record, entry 7 (gives s02 15:36:41-15:38:42 and 15:39:51 only).
+   Proposed replacement: give the source of the two times (for example a recorded listing of the original outputs'
+   modification times, placed with the evidence) or drop them: "(s01_snapshot.py, before the build)", "(s05_index.py,
+   between the check and the read-back)".
+
+16. WORDING — nanoda_README.md, lines 122, 124, 138, 141, 142.
+   Texts: "from 15:38:50", "to 15:38:58", "to 15:39:11", "15:39:21–15:39:33", "to 15:39:36".
+   What is wrong: correct, but derived: start stamps from logs/*.json.txt plus the recorded wall times (e.g. step 8:
+   15:39:33.49 + 2.533 s; step 4: 15:38:57.98 + 0.85 s); the README does not say so.
+   Proposed replacement: add once, under Method: "Times: start stamps from logs/*.json.txt; end times are the start
+   plus the wall time recorded in the step output."
+
+17. WORDING — nanoda_README.md, line 127.
+   Text: "Export 1.2 s, check 0.9 s."
+   What is wrong: the recorded check time is 0.85 s (0.78 s real in the time log); "0.9" is a rounding not stated.
+   Evidence: step_outputs/s04_output.txt ("focused-export exit 0 wall_s 1.208", "focused-check exit 0 wall_s 0.85");
+   logs/focused-check.time.txt ("0.78 real").
+   Proposed replacement: "Export 1.21 s, check 0.85 s (wall times of the step output)."
+
+18. WORDING — nanoda_README.md, line 84 against lines 90-91 and 103-106.
+   Text: "Inherited, not rerun, and not opened by this session in this milestone."
+   What is wrong: the same section and Method say that the check uses, and pins its tools against, the committed
+   manifests of docs/m6_nanoda_audit_record_evidence, which are part of the Codex audit's record; the evidence README
+   (lines 92-93) also says the session opened them. "not opened" is therefore false for those manifests.
+   Evidence: step_outputs/s01_output.txt ("equals the committed manifest of the reviewed audit: True", three tools;
+   "reviewed scripts read as models: 11"); s06_output.txt (comparator sha256); evidence_README.md lines 92-93.
+   Proposed replacement: "Inherited and not rerun. Of them this session opened only the committed manifests named
+   under Method."
+
+19. WORDING — nanoda_README.md, lines 94-95.
+   Text: "that part overlaps with the earlier checks and does not extend them."
+   What is wrong: unsupported. The README says the session did not open the earlier checks and reproduced none of
+   them (lines 84, 89); no file of the folder shows which of the 3,717 non-new records an earlier check covered, so
+   "does not extend them" is not established.
+   Proposed replacement: "that part was checked here again as dependencies of the new roots; whether an earlier
+   check covered each of these constants was not examined."
+
+20. WORDING — nanoda_README.md, line 115.
+   Text: "its bytes were copied, hashed and compiled like every other file and were displayed to nobody"
+   What is wrong: "to nobody" is a claim about every party's conduct that the staged files cannot show. What can be
+   shown: no tool call of the session displayed it (the session's own statement) and the session's script audits of
+   the subagent's record found no read of a closed module.
+   Evidence: IN3/session_record/orchestrator_transcript_audits_to_phase2.txt ("closed modules: 0" in both phases).
+   Proposed replacement: "... and were displayed by no tool call of the session; the session's script audits of the
+   subagent's record found no read of a closed module."
+
+21. WORDING — nanoda_README.md, line 152.
+   Text: "None in the eight steps: each ran once and exited 0 (the controls with their expected non-zero codes)."
+   What is wrong: step 7 ran once per theorem (eight runs, line 141), and "ran once" is shown by the logs only as one
+   record per label; the two extra checks (15:39:51, 16:13:01) are outside the eight steps and not covered by the
+   sentence.
+   Proposed replacement: "None in the eight steps: the logs hold one run per label (step 7 one per theorem), each
+   exiting 0 except the controls, with their expected codes; the two later checks also ran once each."
+
+-----------------------------------------------------------------------------------------------------------------
+C. commit_message.txt
+-----------------------------------------------------------------------------------------------------------------
+
+22. MATERIAL — commit_message.txt, lines 44-45.
+   Text: "Every theorem above about a pair of returns is conditional on a collision;"
+   What is wrong: as finding 2. Among the theorems "above" is the uniqueness of the least offset (line 26, "it is
+   unique"), firstSinglePass_unique, which has no collision hypothesis.
+   Evidence: EV/plateau_first_contact_theorem_statements.txt lines 174-176; theorem_correspondence.md part 1.
+   Proposed replacement: "Every theorem above with a collision hypothesis (the oddness of i and j and
+   BlankReturnDataEq i j, with i < j where a proof uses it) says nothing unless a collision exists; the local laws,
+   the H1 lemma and the uniqueness of the least offset have none;"
+
+23. MATERIAL — commit_message.txt, line 76.
+   Text: "Attribution: Written by a Claude Opus 5.5 subagent at max effort under a brief from, and reviewed by, the
+   orchestrating Claude Fable 5.2 session."
+   What is wrong: wrong attribution for this commit. It contains texts the session wrote: the fixed statements
+   (in orchestrator_checks/), the texts of the verifier insertions (iv)-(vi), the evidence README, the nanoda
+   evidence, the process/ files and this message (evidence_README.md lines 13-21; the session's record, entries 3,
+   8 and 9). There were several briefs, not one. The line is also 148 characters long, against about 72 in the rest
+   of the message.
+   Proposed replacement (wrapped): "Attribution: the four modules, the new scripts and the subagent's evidence
+   files were written by a Claude Opus 5.5 subagent at max effort under briefs from the orchestrating Claude Fable
+   5.2 session; the session fixed the target statements, wrote the texts of the verifier's new stage, the evidence
+   README, the nanoda evidence and this message, and reviewed the work."
+
+24. WORDING — commit_message.txt, lines 58-72.
+   Text: "Checks newly run in this milestone:" followed by the verifier run, its two new outputs and the nanoda check.
+   What is wrong: as finding 3; the list omits the module builds and explicit compiles, both conformance checks, the
+   dry runs, the refusal rehearsal (98 of 98), the inclusion checks and the session's state checks.
+   Proposed replacement: insert before "Not rerun": "- also: the builds and explicit compiles of the four modules,
+   both parties' conformance checks, the dry runs of the new audit, a refusal rehearsal of the verifier on a scratch
+   replica (98 of 98 as expected), and the session's state checks against hash lists taken before the work."
+
+-----------------------------------------------------------------------------------------------------------------
+D. Checked and found supported (no finding), for the record
+-----------------------------------------------------------------------------------------------------------------
+- evidence_README.md: lines 3-7, 11-14, 18-20, 22-23 (modules, 13 helpers), 31-39 (times 15:52:10-15:59:19 =
+  verifier_runs.txt; nine outputs byte-identical = inclusion_check_output.txt; 45 and 61), 41-59 (the 41 files
+  listed match the evidence folder's 52 files minus the 11 outputs), 85-86 (not independent).
+- nanoda_README.md: lines 3-6 (nice -n 19 in scripts/common.py and s02_build.py; the subagent idle: its clock has no
+  reading between 15:34:07 and 15:42:44), 13-27 (3,778; kinds 2,170 / 1,218 / 115 / 150 / 117 / 4 / 1 / 3; by
+  module 61 / 17 (16 + 1) / 36 / 132 / 1,140 / 2,392; axioms; read-back), 33-45 (fixtures; eight mutations, line
+  numbers 346,437 / 342,739 / 322,920 / 345,055 / 326,570 / 328,382 / 333,500 / 344,844, one differing line, exit
+  101 on the same assertion, wall 0.803-0.871 s, limit 600 s in s07_mutation_control.py), 49-72 (61 roots; 45 + 16;
+  per module 10 / 14 / 11 / 26; verifier audit names equal; compiler-helpers.tsv header only; 179 files, 175 tracked
+  and unchanged; olean comparison; export bytes, lines, expressions, sha256), 77-79 (79 project modules with
+  records), 99-107 (tool hashes), 109-121 (179 = 4 + 2 + 1 + 7 + 165; the refusal pattern of s01; 121.4 s; no
+  warning or error line in the build logs), 132-137 (closures; 1,304 / 2,413 / 21 private project names).
+- commit_message.txt: lines 1-42 (every mathematical sentence matches the elaborated statements), 46-51, 53-56,
+  59-72 (figures), 73-74.
+
+-----------------------------------------------------------------------------------------------------------------
+E. A note on the subagent's own evidence (not a finding against the session's texts)
+-----------------------------------------------------------------------------------------------------------------
+theorem_correspondence.md part 1, row of `SinglePass`, relation column: "first_single_pass_shadow and
+first_single_pass_contact are stated in unfolded form". first_single_pass_contact's first conjunct is
+`FirstSinglePass i j τ` (statements file line 82), so the cell is right for first_single_pass_shadow only. It
+repeats the Phase 1 brief's note (a). The file is placed and is not changed here; the draft text corrects it under
+its section 4 (a), and the correction belongs in the addendum.
+
+-----------------------------------------------------------------------------------------------------------------
+Counts
+-----------------------------------------------------------------------------------------------------------------
+evidence_README.md : 14 findings — MATERIAL 2 (1, 2), WORDING 12 (3-14; of them 10-14 forward)
+nanoda_README.md   :  7 findings — MATERIAL 0, WORDING 7 (15-21)
+commit_message.txt :  3 findings — MATERIAL 2 (22, 23), WORDING 1 (24)
+total              : 24 findings — MATERIAL 4, WORDING 20

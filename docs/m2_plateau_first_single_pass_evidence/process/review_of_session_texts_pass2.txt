@@ -1,0 +1,192 @@
+Adversarial reading, pass 2, of the session's three texts (Phase 4, Task 2), by the subagent (Claude Opus 5.5)
+==============================================================================================================
+
+Scope, as the Phase 4 brief limits it: every changed passage of IN4/changes_v1_to_v2.txt, read in its second version
+(IN4/texts/evidence_README.md, 111 lines; IN4/texts/nanoda_README.md, 157 lines; IN4/texts/commit_message.txt, 97
+lines), against the sources; and, for each of the 24 findings of pass 1, whether IN4/session_decisions_on_pass1.txt
+describes truly what the second version does. Passages that did not change were not re-read. The session's texts were
+not edited. Sources used in this pass: the session's record (IN4/orchestrator_clock_snapshot_entries_1_to_11.txt; its
+lines 1-10 are byte-identical to the Phase 3 snapshot of entries 1-9), EV (print_definitions_out.txt,
+inclusion_check_output.txt, verifier_runs.txt, edit_verifier.py, dryrun_block_vi_output.txt), SP/fsp_orch_evidence/
+nanoda (logs/*.json.txt, step_outputs/, coverage/closed-modules-in-closure.txt, README.md), `git log` of the twelve
+newest commits (read-only, the Attribution line only), and the subagent's clock. Line numbers are those of the second
+versions. Classes: MATERIAL = stops the placement until changed; WORDING = recorded and reported to the author.
+
+-----------------------------------------------------------------------------------------------------------------
+A. evidence_README.md (second version)
+-----------------------------------------------------------------------------------------------------------------
+
+P2-1. WORDING — evidence_README.md, lines 36-37.
+   Text: "the session's own comparison, made between its state check of 16:12:42 GMT and its root check of 16:13:01
+   GMT, is in `process/orchestrator_clock.txt`, entry 9"
+   What is wrong: the time now given is not in entry 9. The session's clock records it in entry 11 ("TIME OF MY cmp
+   of the nine inherited outputs (not given in entry 9): it ran in one command with the root check, before it, after
+   the state check stamped 16:12:42 and before the date reading 16:13:01 ..."). A reader who opens entry 9 finds no
+   time. The decision on pass-1 finding 12 says the time is "recorded in the session's clock, entry 11", which is
+   true of the clock but not said by the README.
+   Evidence: IN4/orchestrator_clock_snapshot_entries_1_to_11.txt, entries 9 and 11.
+   Proposed replacement: "... is in `process/orchestrator_clock.txt`, entry 9, and its time in entry 11)."
+
+P2-2. WORDING — evidence_README.md, lines 85-92 (pass-1 finding 3; decision: "applied in substance (the list of newly
+   run checks completed ...)").
+   Text: "Newly run in this milestone (the report's section 5 has the table): the builds and explicit compiles ...; the
+   identity and inclusion checks; the session's state checks and its comparison of the nine outputs; the session's
+   exporter and nanoda check, ..."
+   What is wrong: "completed" is not quite true. Two newly run checks that the report's section 5 table lists are
+   still missing: the `#print` of the two definitions (15:59:59-16:00:00, `print_definitions_out.txt`; named in
+   pass-1 finding 3), and the subagent's preservation check of the 5,592 tracked files that are not Lean sources
+   (16:10:40; its output is to be placed as `process/subagent_baseline_check_out.txt`, the session's own R7).
+   Evidence: the subagent's clock ("step7 input: #print of the two definitions start/end: 15:59:59 / 16:00:00";
+   "step8 baseline hash check of the tracked non-Lean files against B: 16:10:40"); the second version of the report
+   draft (A/main_text_v2.md, section 5 table).
+   Proposed replacement: after "the identity and inclusion checks;" insert "the `#print` of the two definitions; the
+   subagent's baseline hash check of the tracked files that are not Lean sources;".
+
+P2-3. WORDING — evidence_README.md, lines 100-103 (pass-1 finding 6; decision: "applied as proposed").
+   Text: "Copying and hashing — the session's baseline and check scripts and its comparison of the nine outputs, the
+   subagent's baseline check and the local copy that made its rehearsal replica, the verifier's own preservation
+   check, the rehearsal's digest of the replica — read the bytes of tracked files without displaying them."
+   What is wrong: the enumeration (as my own pass-1 proposal had it) still omits the session's nanoda snapshot, which
+   copied and hashed the 179 source files of the closure, tracked files among them (nanoda README lines 112-119: "its
+   bytes were copied, hashed and compiled like every other file"), and the session's root and source check of
+   16:13:01, which compared the 179 snapshot files with the working tree. The omission is mine as much as the
+   session's.
+   Evidence: SP/fsp_orch_evidence/nanoda/step_outputs/s01_output.txt ("modules in the closure: 179"),
+   step_outputs/root_and_source_checks.txt ("snapshot files: 179 | equal to the working-tree file now: 179").
+   Proposed replacement: "... the verifier's own preservation check, the rehearsal's digest of the replica, the
+   session's nanoda snapshot and its root and source check — read the bytes of tracked files without displaying
+   them."
+
+P2-4. WORDING (layout) — evidence_README.md, lines 16, 24 and 96.
+   What is wrong: the three changed lines were not rewrapped (199, 213 and 184 characters); every other line of the
+   file is at most 120 characters (counted by script). Markdown renders them, so this is layout only.
+   Proposed replacement: rewrap the three paragraphs to the file's width.
+
+-----------------------------------------------------------------------------------------------------------------
+B. nanoda_README.md (second version)
+-----------------------------------------------------------------------------------------------------------------
+
+P2-5. MATERIAL — the staged copy of this file, SP/fsp_orch_evidence/nanoda/README.md.
+   What is wrong: the staged folder that the Phase 3 brief describes as the nanoda evidence "as it will stand under
+   EV/nanoda/" still holds the FIRST version of the README. `cmp` of the staged README.md with
+   IN4/texts/nanoda_README.md: "differ: char 6610, line 84" (line 84 is the first line the session changed); in
+   Phase 3 the same staged file was byte-identical to the first version IN3/texts/nanoda_README.md. The decisions on
+   pass-1 findings 15-21 ("applied") are true of IN4/texts/nanoda_README.md, not of the staged copy; placed as it
+   stands, the committed README would carry the first-version sentences those findings corrected.
+   Evidence: the subagent's command of this phase (clock: "P4: sources for R5 (15:39:52) and for the README's time
+   sentence (read-only)"), whose output records the cmp result; Phase 3 cmp ("README identical to IN3 copy").
+   Proposed change: before placement, replace the staged README.md by the second version (or build the staging tree
+   from it) and record a cmp of the staged file against IN4/texts/nanoda_README.md (identical) in the staging check.
+
+P2-6. WORDING — nanoda_README.md, lines 116-119 (pass-1 finding 20; decision: "applied as proposed").
+   Text: "One closed module, `TurmiteLean.Parity.ReplayTraversal`, lies in the closure: its bytes were copied, hashed
+   and compiled like every other file and were displayed by no tool call of the session; the session's script audits
+   of the subagent's record found no read of a closed module (`coverage/closed-modules-in-closure.txt`)."
+   What is wrong: the citation now stands after the clause on the script audits, but the cited file holds only the
+   module's name and supports "lies in the closure"; the audits are in the session's transcript-audit outputs. And
+   for "the session's script audits ... found no read of a closed module" to hold of every audit placed (the decision
+   on finding 11: the placed audits file will include the third and the fourth phase), those audits must report it:
+   the Phase 1 and 2 outputs do ("closed modules: 0"); the session's account of its Phase 3 audit (Phase 4 brief, item
+   1; entry 11) does not mention closed modules.
+   Evidence: coverage/closed-modules-in-closure.txt (one line, "TurmiteLean.Parity.ReplayTraversal");
+   IN3/session_record/orchestrator_transcript_audits_to_phase2.txt ("closed modules: 0", both phases); entry 11.
+   Proposed replacement: "One closed module, `TurmiteLean.Parity.ReplayTraversal`, lies in the closure
+   (`coverage/closed-modules-in-closure.txt`): its bytes were copied, hashed and compiled like every other file and
+   were displayed by no tool call of the session; the session's script audits of the subagent's record found no read
+   of a closed module (`../process/orchestrator_transcript_audits.txt`)", with the Phase 3 and 4 audits reporting the
+   count.
+
+P2-7. WORDING (layout) — nanoda_README.md, lines 84-85 and 132.
+   What is wrong: line 85 is a fragment left by the change ("  nanoda audit of the library at"), and line 132 is 128
+   characters against the file's 120 (line 54, unchanged, is 122). Layout only.
+   Proposed replacement: rewrap the two changed paragraphs.
+
+   Checked in the changed passages of this file and found supported: lines 84-92 (consistent with Method); line 96;
+   lines 108-110 (the json logs carry "start_utc" and "wall_s"; every remaining time of Method is a start stamp or a
+   start plus its wall time, truncated to the second: 15:38:50.26; 15:38:57.98 + 0.85 s; 15:39:11.18-.20 + 0.012 s;
+   15:39:21.04 to 15:39:32.42 + 0.865 s; 15:39:33.49 + 2.533 s); lines 112 and 132 (the two times dropped, consistent
+   with the stamps); line 131 (s04_output: 1.208 s and 0.85 s); lines 156-157 (one json log per label, exits as
+   stated).
+
+-----------------------------------------------------------------------------------------------------------------
+C. commit_message.txt (second version)
+-----------------------------------------------------------------------------------------------------------------
+
+P2-8. MATERIAL — commit_message.txt, lines 84-92, the new paragraph "Who wrote what" (the session's answer to pass-1
+   finding 23). Is each sentence true of the commit as it will be?
+   - "The subagent (Claude Opus 5.5) wrote the four modules and their helper lemmas" — true.
+   - "made the new scripts" — FALSE as a statement about the commit: it will also contain scripts the session made:
+     the nanoda driver (`nanoda/scripts/`: adapt_nanoda_scripts.py, common.py, s01-s08, extra_checks_fsp.py and the
+     Lean and olean-comparison scripts; nanoda README line 100: "The driver scripts are the session's own"), the
+     generator of the session's conformance file (`orchestrator_checks/`), and the scripts in `process/`
+     (`stage_fsp.py`, the baseline and check scripts, the transcript-audit scripts, the scripts that found the issuing
+     message and composed the record: evidence README lines 62-76).
+   - "edited the verifier and ran it" — true (the inserted texts are the session's, as the next sentence says).
+   - "and wrote the correspondence table and the report" — true, but incomplete for a paragraph that governs: the
+     subagent's other evidence files (the 41 it placed after the run and its last files) are not named, so the
+     attribution line is the only statement about them.
+   - "The orchestrating session (Claude Fable 5.2) fixed the target statements" — true (and the two definitions).
+   - "wrote the briefs, with the texts of the verifier's new stage" — true; the audit block's name pattern was filled
+     in by the subagent's edit script (evidence README line 16 says so; this paragraph does not).
+   - "wrote the evidence README, the nanoda evidence and this message; and reviewed the work" — true, but the
+     session's files in `orchestrator_checks/` and `process/` are not named; as the paragraph governs only "where it
+     and this paragraph differ", the attribution line ("Written by a Claude Opus 5.5 subagent ...") remains the only
+     statement about them, and it attributes them to the subagent.
+   - "The attribution line below is the formula that the earlier commits of this series carry, kept verbatim" — true:
+     each of the twelve newest commits (6abe849, 52d93f1, fa03343, f0f5a9c, d63245c, 97a2556, d16bdf0, 4e2dbd4,
+     b6ba91b, 9632161, a22ca04, 86fff8b) carries exactly this line (`git log`, read-only).
+   - "where it and this paragraph differ, this paragraph says who wrote what" — a rule of reading; true as a rule, but
+     it settles the attribution only for what the paragraph names.
+   Why MATERIAL: the paragraph is the session's remedy for a MATERIAL attribution finding, and as written it makes a
+   false attribution of its own (the scripts) and leaves the session's orchestrator_checks/ and process/ files under
+   the attribution line.
+   Proposed replacement (to be wrapped at 72 columns): "Who wrote what. The subagent (Claude Opus 5.5) wrote the
+   four modules and their helper lemmas; made the three files under scripts/plateau_first_contact/; edited the
+   verifier, inserting the session's texts, and ran it; and wrote the correspondence table, its other files in the
+   evidence folder and the report. The orchestrating session (Claude Fable 5.2) fixed the target statements and the
+   two definitions; wrote the briefs, with the texts of the verifier's new stage (the audit block's name pattern
+   filled in by the subagent's edit script); wrote the evidence README, the nanoda evidence with its scripts, the
+   files of orchestrator_checks/, its own files in process/ and this message; and reviewed the work. The attribution
+   line below is the formula that the earlier commits of this series carry, kept verbatim; where it and this
+   paragraph differ, this paragraph says who wrote what."
+
+   Checked in the other changed passages of this file and found supported: line 1 (the title); lines 22-26 ("by a
+   lap i + k": the same existential); lines 44-49 (the collision-hypothesis partition matches the elaborated
+   statements: firstSinglePass_unique and the three LocalLaws theorems are the only theorems named above without O and
+   D); lines 76-80 (98 of 98: refusal_rehearsal_log.txt; the identity and inclusion checks: inclusion_check_output.txt);
+   the decision's "only the attribution line exceeds 72 characters" (by script: line 94, 145 characters, is the only
+   line over 72).
+
+-----------------------------------------------------------------------------------------------------------------
+D. Whether session_decisions_on_pass1.txt describes the second versions truly (pass-1 findings 1-24)
+-----------------------------------------------------------------------------------------------------------------
+   1  true (lines 87-89: `lake build` plus 254 explicit compiles; "whole library" gone).
+   2  true (lines 107-111; "of two odd returns of the blank start" kept; the last sentence as quoted).
+   3  in part: the list is extended and points to section 5, but it is not "completed" (P2-2).
+   4  true (lines 94-96, "unchanged at each of the session's state checks").
+   5  true (lines 96-99; no time; "(both parties)" added).
+   6  true (lines 100-103, "the local copy that made its rehearsal replica"); the list still omits the nanoda snapshot
+      (P2-3, an omission of the pass-1 proposal itself).
+   7  true (lines 23-24).
+   8  true (lines 49-50).
+   9  true (lines 15-16).
+  10  kept, forward: true only if the last brief gives the commit to the subagent (not yet issued).
+  11  kept, forward: requires the third- and fourth-phase audits in the placed file (and P2-6).
+  12  true of the clock (entry 11); the README cites entry 9 only (P2-1).
+  13  true (lines 62-68); forward: requires the manifest, the subagent's pre-placement check and the session's
+      post-placement check to be recorded.
+  14  kept, forward: requires the last brief to commission each file at its path.
+  15-21  true of IN4/texts/nanoda_README.md (lines 84, 96, 108-110, 112, 118-119, 131, 132, 156-157); NOT yet true of
+      the staged copy SP/fsp_orch_evidence/nanoda/README.md, which is the first version (P2-5).
+  22  true (lines 44-47).
+  23  true as a description (attribution line kept verbatim, paragraph added); the paragraph needs P2-8.
+  24  true (lines 76-80, with the identity and inclusion checks).
+  "Also changed by the session": true (line 1; line 24; only line 94 exceeds 72 characters).
+
+-----------------------------------------------------------------------------------------------------------------
+Counts
+-----------------------------------------------------------------------------------------------------------------
+evidence_README.md : 4 findings — MATERIAL 0, WORDING 4 (P2-1 to P2-4; P2-4 layout)
+nanoda_README.md   : 3 findings — MATERIAL 1 (P2-5, the staged copy), WORDING 2 (P2-6, P2-7; P2-7 layout)
+commit_message.txt : 1 finding  — MATERIAL 1 (P2-8), WORDING 0
+total              : 8 findings — MATERIAL 2, WORDING 6
