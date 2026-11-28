@@ -1,0 +1,112 @@
+M2 plateau: shifted records and terminal sliding in Lean (conditional)
+
+Commissioned by the author on 2026-11-27; the commission is recorded in
+docs/m2_plateau_terminal_sliding_instruction_verbatim.md. Branch
+lean/m2-plateau-terminal-sliding-2026-11-27, from c2d8f0d7. One local
+commit of explicit paths; nothing is pushed or tagged.
+
+What is proved. Four new modules under
+TurmiteLean/Highways/PlateauTerminalSliding (namespace
+TurmiteLean.Highways.PlateauTerminalSliding), compiled by the pinned
+Lean 4.34.1; the kernel dependency audit names propext,
+Classical.choice and Quot.sound and nothing else. No existing Lean
+source, definition or theorem statement is changed. Throughout, i and j
+are odd return indices of the blank start with BlankReturnDataEq i j,
+tau is their least single-pass offset (FirstSinglePass i j tau, from
+commit c2d8f0d7), M is their return mask, and the shifted pair at
+offset k is (i + k, j + k).
+- ShiftedData.lean: for every k <= tau the complete data of the shifted
+  pair are equal exactly when its two stored records are equal; for
+  every k with k + 2 <= tau both hold exactly when no cell of M lies on
+  a companion attached by the lap at i + k + 1 (shifted_data_iff,
+  shifted_record_iff), equivalently when M avoids K2 Parity.blank
+  (i + k) (shifted_data_iff_K2); at the original pair M avoids
+  K2 Parity.blank i.
+- Witnesses.lean, for a mask cell x passed exactly once by the lap at
+  i + tau: at offset tau - 2 the stored parities (the pi field) of the
+  two records differ at x; at tau - 1 their stored F1 decisions; at tau
+  their stored F0 decisions; at tau + 1 the rotor fields (the inherited
+  rotor_break). Hence the complete data differ for every k with
+  tau - 2 <= k <= tau + 1 (four_differences), and the stored records
+  for every k with tau - 2 <= k <= tau.
+- Slide.lean: the data at (i + 2, j + 2) are equal exactly when
+  4 <= tau and no cell of M lies on a companion attached by the lap at
+  i + 3 (two_step_slide_iff); then 5 <= tau, and for i < j the pair
+  (i + 2, j + 2) is an ordered odd collision with the same label
+  difference, the same mask and least offset tau - 2 (slide_package).
+- Terminal.lean, for i < j: some n <= (tau - 3) / 2 such that every
+  pair (i + 2r, j + 2r) with r <= n is an ordered odd collision with
+  the original label difference and mask and a least offset tau_r with
+  tau_r + 2r = tau, the slide criterion holding at it for r < n; the
+  data at (i + 2n + 2, j + 2n + 2) differ; and either tau_n = 3 and a
+  cell of M lies on a companion attached by the lap at i + 2n + 2, or
+  4 <= tau_n and a cell of M lies on a companion attached by the lap at
+  i + 2n + 3 (terminal_sliding, which derives tau and n from the
+  collision hypotheses alone).
+
+What is not proved. Each of the statements above says nothing unless a
+collision exists; four of the eight helper lemmas have no collision
+hypothesis. Nothing here shows that a collision exists or that none
+does, and determination on R stays open. The reduction stops at the
+first pair whose immediate successor, two indices later, is not a
+collision; it classifies no later pair. A difference of shifted data
+contradicts nothing about the pair (i, j), whose data are equal by
+hypothesis. No proof uses persistence of components. Not stated:
+persistence at tau + 1 or of unrelated components, admissibility of the
+label difference at a shifted stage from mask equality alone,
+reflection, a general component classification, a reachability proof.
+
+The 28 target statements were fixed by the orchestrating session before
+the proofs were written; it fixed no definition. Where they differ from
+the commission's wording, the report
+docs/m2_plateau_terminal_sliding_report.md says so.
+
+Checks newly run in this milestone:
+- scripts/verify_parity.sh, with an additive sixth stage for the new
+  modules (new scripts under scripts/plateau_terminal_sliding;
+  docs/m2_plateau_first_single_pass_evidence added to the protected
+  archives), run once, by the subagent, into
+  docs/m2_plateau_terminal_sliding_evidence: "verify_parity: PASS". Its
+  eleven inherited output files are byte-identical to those in
+  docs/m2_plateau_first_single_pass_evidence.
+- Its two new outputs: signatures of 36 named declarations (the 28
+  fixed statements and 8 helpers), and the kernel dependency audit by
+  defining module of 96 constants (those 36 and 60 generated ones; none
+  private).
+- An exporter and nanoda check run by the orchestrating session from an
+  isolated snapshot of the final sources (not an independent check):
+  "Checked 3554 declarations with no errors"; eight mutated exports were
+  rejected.
+- Also: the builds and explicit compiles of the four modules, both
+  parties' conformance checks, the dry runs of the new audit, a refusal
+  rehearsal of the verifier on a scratch replica (93 of 93 cases as
+  expected), the identity and inclusion checks, the subagent's
+  inventory, scans and baseline hash check, and the session's state
+  checks against hash lists taken before the work.
+Not rerun, inherited as recorded in the repository: the evidence of the
+earlier milestones and the reviews of them.
+
+Who wrote what. The subagent (Claude Opus 5.5) wrote the four modules:
+every proof, the eight helper lemmas and the docstrings, one passage of
+which it replaced by the session's text. It made the three files under
+scripts/plateau_terminal_sliding/, edited the verifier, inserting the
+session's texts, and ran it; it wrote its files in the evidence
+folder or made them with its own scripts and commands (the dry-run,
+conformance and inventory outputs are Lean's), and wrote the report.
+The orchestrating session (Claude Fable 5.2) fixed the target
+statements; wrote the header of the commission's record; wrote the
+briefs, with the texts of the verifier's new stage (the audit block's
+name pattern was filled in by the subagent's edit script) and of the
+docstring passage; made the evidence README, the nanoda evidence with
+its scripts, the files of orchestrator_checks/ and its own files in
+process/; wrote this message; and reviewed the work. The thirteen
+verifier outputs are tool output; the build outputs and the nanoda logs
+are tool output under, respectively, the subagent's headings and the
+session's run records. The attribution line below is the formula that
+the earlier commits of this series carry, kept verbatim; where it and
+this paragraph differ, this paragraph says who wrote what.
+
+Attribution: Written by a Claude Opus 5.5 subagent at max effort under a brief from, and reviewed by, the orchestrating Claude Fable 5.2 session.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>

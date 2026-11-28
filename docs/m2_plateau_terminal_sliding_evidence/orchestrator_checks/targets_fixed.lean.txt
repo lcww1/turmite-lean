@@ -1,0 +1,176 @@
+import TurmiteLean.Highways.PlateauFirstContact.Bounds
+import TurmiteLean.Parity.ChangeClassification
+import TurmiteLean.Parity.DecisionDomains
+
+/-!
+Orchestrator scratch file (shifted records and finite terminal sliding): the TARGET PROPOSITIONS, fixed before the
+brief. Nothing is proved here and nothing is defined. Each `#check (P : Prop)` line only asks Lean to elaborate the
+proposition against the baseline (commit c2d8f0d7). No concrete stage is constructed or evaluated.
+
+Reading aid (not Lean): σ_r = `lapIter r Parity.blank`, V_r = `visitedIter r Parity.blank emptyVisited`,
+R_r = `stageRecord σ_r V_r`, M = `returnMask i j`, δ = `labelDifference i j`, S_τ(x) = `SinglePass i j τ x`.
+Hypothesis order in every statement: the indices, `i % 2 = 1`, `j % 2 = 1`, (`i < j` where listed),
+`BlankReturnDataEq i j`, (`FirstSinglePass i j τ` where listed), then the statement's own binders.
+-/
+
+namespace TurmiteLean.Highways.PlateauTerminalSliding
+open TurmiteLean.Parity PlateauSeparation PlateauFirstContact
+
+-- ===== P: complete shifted data before the break (commission section 2) =====
+-- P1 shifted_data_iff_record
+#check (∀ (i j τ : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ →
+    ∀ k, k ≤ τ →
+      (BlankReturnDataEq (i + k) (j + k) ↔
+        stageRecord (lapIter (i + k) Parity.blank) (visitedIter (i + k) Parity.blank emptyVisited) =
+          stageRecord (lapIter (j + k) Parity.blank) (visitedIter (j + k) Parity.blank emptyVisited)) : Prop)
+-- P2 shifted_record_iff
+#check (∀ (i j τ : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ →
+    ∀ k, k + 2 ≤ τ →
+      (stageRecord (lapIter (i + k) Parity.blank) (visitedIter (i + k) Parity.blank emptyVisited) =
+          stageRecord (lapIter (j + k) Parity.blank) (visitedIter (j + k) Parity.blank emptyVisited) ↔
+        ∀ x, returnMask i j x → ¬ CompanionCell (lapIter (i + k + 1) Parity.blank) x) : Prop)
+-- P3 shifted_data_iff
+#check (∀ (i j τ : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ →
+    ∀ k, k + 2 ≤ τ →
+      (BlankReturnDataEq (i + k) (j + k) ↔
+        ∀ x, returnMask i j x → ¬ CompanionCell (lapIter (i + k + 1) Parity.blank) x) : Prop)
+-- P4 mask_avoids_K2_iff
+#check (∀ (i j τ : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ →
+    ∀ k, k + 2 ≤ τ →
+      ((∀ x, returnMask i j x → ¬ K2 Parity.blank (i + k) x) ↔
+        ∀ x, returnMask i j x → ¬ CompanionCell (lapIter (i + k + 1) Parity.blank) x) : Prop)
+-- P5 shifted_data_iff_K2
+#check (∀ (i j τ : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ →
+    ∀ k, k + 2 ≤ τ →
+      (BlankReturnDataEq (i + k) (j + k) ↔ ∀ x, returnMask i j x → ¬ K2 Parity.blank (i + k) x) : Prop)
+-- P6 mask_companion_in_piDom
+#check (∀ (i j τ : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ →
+    ∀ k, k + 2 ≤ τ → ∀ x, returnMask i j x → CompanionCell (lapIter (i + k + 1) Parity.blank) x →
+      (stageRecord (lapIter (i + k) Parity.blank) (visitedIter (i + k) Parity.blank emptyVisited)).erase.PiDom x :
+    Prop)
+-- P7 original_mask_avoids_K2
+#check (∀ (i j : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j →
+    ∀ x, returnMask i j x → ¬ K2 Parity.blank i x : Prop)
+
+-- ===== W: the four guaranteed differences (commission section 3) =====
+-- W1 contact_cell_on_companion
+#check (∀ (i j τ : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ →
+    ∀ x, SinglePass i j τ x →
+      CompanionCell (lapIter (i + (τ - 1)) Parity.blank) x ∧
+      ¬ GammaCell (lapIter (i + (τ - 2)) Parity.blank) x ∧
+      ¬ GammaCell (lapIter (i + (τ - 1)) Parity.blank) x : Prop)
+-- W2 pi_witness
+#check (∀ (i j τ : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ →
+    ∀ x, SinglePass i j τ x →
+      ∃ (h₁ : (stageRecord (lapIter (i + (τ - 2)) Parity.blank)
+            (visitedIter (i + (τ - 2)) Parity.blank emptyVisited)).erase.PiDom x)
+        (h₂ : (stageRecord (lapIter (j + (τ - 2)) Parity.blank)
+            (visitedIter (j + (τ - 2)) Parity.blank emptyVisited)).erase.PiDom x),
+        (stageRecord (lapIter (i + (τ - 2)) Parity.blank)
+            (visitedIter (i + (τ - 2)) Parity.blank emptyVisited)).π ⟨x, h₁⟩ ≠
+          (stageRecord (lapIter (j + (τ - 2)) Parity.blank)
+            (visitedIter (j + (τ - 2)) Parity.blank emptyVisited)).π ⟨x, h₂⟩ : Prop)
+-- W3 avoidance_fails_at_tau_minus_two
+#check (∀ (i j τ : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ →
+    ¬ ∀ x, returnMask i j x → ¬ CompanionCell (lapIter (i + (τ - 2) + 1) Parity.blank) x : Prop)
+-- W4 exchange_decisions_opposite
+#check (∀ (i j τ : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ →
+    ∀ x, SinglePass i j τ x →
+      (Exchanged (lapIter (i + τ) Parity.blank) x ↔ ¬ Exchanged (lapIter (j + τ) Parity.blank) x) : Prop)
+-- W5 F1_witness
+#check (∀ (i j τ : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ →
+    ∀ x, SinglePass i j τ x →
+      ¬ ((stageRecord (lapIter (i + (τ - 1)) Parity.blank)
+            (visitedIter (i + (τ - 1)) Parity.blank emptyVisited)).F1 x ↔
+          (stageRecord (lapIter (j + (τ - 1)) Parity.blank)
+            (visitedIter (j + (τ - 1)) Parity.blank emptyVisited)).F1 x) : Prop)
+-- W6 F0_witness
+#check (∀ (i j τ : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ →
+    ∀ x, SinglePass i j τ x →
+      ¬ ((stageRecord (lapIter (i + τ) Parity.blank) (visitedIter (i + τ) Parity.blank emptyVisited)).F0 x ↔
+          (stageRecord (lapIter (j + τ) Parity.blank) (visitedIter (j + τ) Parity.blank emptyVisited)).F0 x) :
+    Prop)
+-- W7 shifted_data_ne_at_tau_minus_two
+#check (∀ (i j τ : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ →
+    ¬ BlankReturnDataEq (i + (τ - 2)) (j + (τ - 2)) : Prop)
+-- W8 shifted_data_ne_at_tau_minus_one
+#check (∀ (i j τ : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ →
+    ¬ BlankReturnDataEq (i + (τ - 1)) (j + (τ - 1)) : Prop)
+-- W9 shifted_data_ne_at_tau
+#check (∀ (i j τ : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ →
+    ¬ BlankReturnDataEq (i + τ) (j + τ) : Prop)
+-- W10 shifted_data_ne_at_tau_plus_one
+#check (∀ (i j τ : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ →
+    ¬ BlankReturnDataEq (i + (τ + 1)) (j + (τ + 1)) : Prop)
+-- W11 four_differences
+#check (∀ (i j τ : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ →
+    ∀ k, τ - 2 ≤ k → k ≤ τ + 1 → ¬ BlankReturnDataEq (i + k) (j + k) : Prop)
+-- W12 three_record_differences
+#check (∀ (i j τ : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ →
+    ∀ k, τ - 2 ≤ k → k ≤ τ →
+      stageRecord (lapIter (i + k) Parity.blank) (visitedIter (i + k) Parity.blank emptyVisited) ≠
+        stageRecord (lapIter (j + k) Parity.blank) (visitedIter (j + k) Parity.blank emptyVisited) : Prop)
+
+-- ===== S: the exact two-step slide (commission section 4) =====
+-- S1 two_step_slide_iff
+#check (∀ (i j τ : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ →
+    (BlankReturnDataEq (i + 2) (j + 2) ↔
+      4 ≤ τ ∧ ∀ x, returnMask i j x → ¬ CompanionCell (lapIter (i + 3) Parity.blank) x) : Prop)
+-- S2 slide_requires_five
+#check (∀ (i j τ : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ →
+    BlankReturnDataEq (i + 2) (j + 2) → 5 ≤ τ : Prop)
+-- S3 returnMask_shift
+#check (∀ (i j τ : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ →
+    ∀ k, k ≤ τ + 1 → returnMask (i + k) (j + k) = returnMask i j : Prop)
+-- S4 firstSinglePass_shift
+#check (∀ (i j τ : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ →
+    ∀ k, k ≤ τ → FirstSinglePass (i + k) (j + k) (τ - k) : Prop)
+-- S5 firstSinglePass_shift_two
+#check (∀ (i j τ : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ →
+    FirstSinglePass (i + 2) (j + 2) (τ - 2) : Prop)
+-- S6 slide_package
+#check (∀ (i j τ : Nat), i % 2 = 1 → j % 2 = 1 → i < j → BlankReturnDataEq i j → FirstSinglePass i j τ →
+    BlankReturnDataEq (i + 2) (j + 2) →
+      (i + 2) % 2 = 1 ∧ (j + 2) % 2 = 1 ∧ i + 2 < j + 2 ∧ BlankReturnDataEq (i + 2) (j + 2) ∧
+      labelDifference (i + 2) (j + 2) = labelDifference i j ∧
+      returnMask (i + 2) (j + 2) = returnMask i j ∧
+      FirstSinglePass (i + 2) (j + 2) (τ - 2) ∧ 5 ≤ τ : Prop)
+
+-- ===== T: the terminal collision (commission section 5) =====
+-- T1 terminal_alternatives
+#check (∀ (i j τ : Nat), i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ →
+    ¬ BlankReturnDataEq (i + 2) (j + 2) →
+      (τ = 3 ∧ ∃ x, returnMask i j x ∧ CompanionCell (lapIter (i + 2) Parity.blank) x) ∨
+      (4 ≤ τ ∧ ∃ x, returnMask i j x ∧ CompanionCell (lapIter (i + 3) Parity.blank) x) : Prop)
+-- T2 terminal_chain_of_first
+#check (∀ (i j τ : Nat), i % 2 = 1 → j % 2 = 1 → i < j → BlankReturnDataEq i j → FirstSinglePass i j τ →
+    ∃ n : Nat, n ≤ (τ - 3) / 2 ∧
+      (∀ r, r ≤ n →
+        (i + 2 * r) % 2 = 1 ∧ (j + 2 * r) % 2 = 1 ∧ i + 2 * r < j + 2 * r ∧
+        BlankReturnDataEq (i + 2 * r) (j + 2 * r) ∧
+        labelDifference (i + 2 * r) (j + 2 * r) = labelDifference i j ∧
+        returnMask (i + 2 * r) (j + 2 * r) = returnMask i j ∧
+        ∃ τr : Nat, FirstSinglePass (i + 2 * r) (j + 2 * r) τr ∧ τr + 2 * r = τ ∧
+          (r < n → 4 ≤ τr ∧
+            ∀ x, returnMask i j x → ¬ CompanionCell (lapIter (i + 2 * r + 3) Parity.blank) x)) ∧
+      ¬ BlankReturnDataEq (i + 2 * n + 2) (j + 2 * n + 2) ∧
+      ∃ τs : Nat, FirstSinglePass (i + 2 * n) (j + 2 * n) τs ∧ τs + 2 * n = τ ∧
+        ((τs = 3 ∧ ∃ x, returnMask i j x ∧ CompanionCell (lapIter (i + 2 * n + 2) Parity.blank) x) ∨
+         (4 ≤ τs ∧ ∃ x, returnMask i j x ∧ CompanionCell (lapIter (i + 2 * n + 3) Parity.blank) x)) : Prop)
+-- T3 terminal_sliding
+#check (∀ (i j : Nat), i % 2 = 1 → j % 2 = 1 → i < j → BlankReturnDataEq i j →
+    ∃ τ n : Nat, FirstSinglePass i j τ ∧ n ≤ (τ - 3) / 2 ∧
+      (∀ r, r ≤ n →
+        (i + 2 * r) % 2 = 1 ∧ (j + 2 * r) % 2 = 1 ∧ i + 2 * r < j + 2 * r ∧
+        BlankReturnDataEq (i + 2 * r) (j + 2 * r) ∧
+        labelDifference (i + 2 * r) (j + 2 * r) = labelDifference i j ∧
+        returnMask (i + 2 * r) (j + 2 * r) = returnMask i j ∧
+        ∃ τr : Nat, FirstSinglePass (i + 2 * r) (j + 2 * r) τr ∧ τr + 2 * r = τ ∧
+          (r < n → 4 ≤ τr ∧
+            ∀ x, returnMask i j x → ¬ CompanionCell (lapIter (i + 2 * r + 3) Parity.blank) x)) ∧
+      ¬ BlankReturnDataEq (i + 2 * n + 2) (j + 2 * n + 2) ∧
+      ∃ τs : Nat, FirstSinglePass (i + 2 * n) (j + 2 * n) τs ∧ τs + 2 * n = τ ∧
+        ((τs = 3 ∧ ∃ x, returnMask i j x ∧ CompanionCell (lapIter (i + 2 * n + 2) Parity.blank) x) ∨
+         (4 ≤ τs ∧ ∃ x, returnMask i j x ∧ CompanionCell (lapIter (i + 2 * n + 3) Parity.blank) x)) : Prop)
+
+end TurmiteLean.Highways.PlateauTerminalSliding

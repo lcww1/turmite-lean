@@ -1,0 +1,150 @@
+   1 # Theorem correspondence — M2 shifted records and finite terminal sliding (commission sections 2–5)
+  14 ## 1. One row per commission target, in the commission's order
+  52 ## 2. Every elaborated statement, in full (`plateau_terminal_sliding_theorem_statements.txt`)
+ 519 ## 3. Helper lemmas (all public theorems; there are no helper definitions and no private declarations)
+ 532 ## 4. Inherited results the proofs rest on
+ 536 ### 4.1 The Parity library (`TurmiteLean/Parity`)
+ 573 ### 4.2 The plateau first-contact modules of commit c2d8f0d7 (`TurmiteLean/Highways/PlateauFirstContact`)
+ 587 ### 4.3 The plateau end-strip shadow module (`TurmiteLean/Highways/PlateauSeparation/Shadow.lean`)
+ 595 ### 4.4 Core Lean lemmas and constants named in the proofs
+ 621 ## 5. Notes
+part 1: lines 14-51; table lines 31
+header: | commission target | Lean name | module:line | exact hypotheses | witness | offset range or timestamp of the conclusion | conclusion in words | relation to the commissioned form | foundations |
+separator: |---|---|---|---|---|---|---|---|---|
+body rows: 29
+column counts: {9: 29}
+distinct hypothesis items: 18
+   30  `∀ (i j τ : Nat)` [binder]
+   36  `i % 2 = 1` [oddness]
+   36  `j % 2 = 1` [oddness]
+   36  `BlankReturnDataEq i j` [data equality]
+   30  `FirstSinglePass i j τ` [least witness]
+   10  `∀ (k : Nat)` [binder]
+    5  `k + 2 ≤ τ` [range]
+    3  `k ≤ τ` [range]
+    7  `∀ (x : Cell)` [binder]
+    2  `returnMask i j x` [cell]
+    1  `CompanionCell (lapIter (i + k + 1) Parity.blank) x` [cell]
+    5  `SinglePass i j τ x` [cell]
+    2  `τ - 2 ≤ k` [range]
+    2  `k ≤ τ + 1` [range]
+    6  `∀ (i j : Nat)` [binder]
+    2  `BlankReturnDataEq (i + 2) (j + 2)` [data equality of the slid pair (the slide succeeds)]
+   11  `i < j` [order]
+    1  `¬BlankReturnDataEq (i + 2) (j + 2)` [data inequality of the slid pair (the slide fails)]
+ROW §2 the criterion, both directions: BlankReturnDataEq (i+k) ( || `shifted_data_iff` || ShiftedData.lean:178
+   witness: none
+   range  : k + 2 ≤ τ; the companions attached by the lap at i + k + 1
+   relation: as commissioned (both directions; odd k included); stronger: holds without the hypothesis i < j
+ROW §2 'the same criterion classifies R_(i+k) = R_(j+k)' || `shifted_record_iff` || ShiftedData.lean:152
+   witness: none
+   range  : k + 2 ≤ τ; the records at i + k and j + k; the lap at i + k + 1
+   relation: as commissioned; stronger: holds without the hypothesis i < j
+ROW §2 'On this range the visited sets and rotor fields already  || `shifted_data_iff_record` || ShiftedData.lean:133
+   witness: none
+   range  : k ≤ τ (wider than the commissioned k + 2 ≤ τ)
+   relation: the session's addition (the wider range k ≤ τ); holds without the hypothesis i < j
+ROW §2 necessity: a mask cell on the indicated companion 'is off || `mask_companion_in_piDom` || ShiftedData.lean:240
+   witness: the given mask cell x (cell hypotheses M x and CompanionCell σ_(i+k+1) x)
+   range  : k + 2 ≤ τ; the stored π domain of the record at i + k
+   relation: the session's addition: a step of the commissioned necessity proof stated as a theorem; holds without the hypothesis i < j
+ROW §2 the equivalent formulation 'M avoids K2 Parity.blank (i+k || `mask_avoids_K2_iff` || ShiftedData.lean:214
+   witness: none
+   range  : k + 2 ≤ τ; K2 at i + k; the lap at i + k + 1
+   relation: as commissioned (K2_iff with the zero counts on M at k and k + 1); holds without the hypothesis i < j
+ROW §2 the criterion in the K2 form || `shifted_data_iff_K2` || ShiftedData.lean:229
+   witness: none
+   range  : k + 2 ≤ τ; K2 at i + k
+   relation: as commissioned; holds without the hypothesis i < j
+ROW §3 k = τ−2: 'Use gammaCell_lap_confined at offset τ−1 and th || `contact_cell_on_companion` || Witnesses.lean:88
+   witness: a contact cell x (cell hypothesis S_τ(x)); no existential witness
+   range  : the companions attached by the lap at i + (τ − 1); the origin curves of the laps at i + (τ − 2) and i + (τ − 1)
+   relation: the session's addition: the first step of the commissioned τ − 2 witness stated as a theorem; holds without the hypothesis i < j
+ROW §3 k = τ−2: 'Stored π differs at x. ... Exhibit membership i || `pi_witness` || Witnesses.lean:113
+   witness: the contact cell x; the existential witnesses h₁ and h₂ (x in the stored π domain of the record at i + (τ − 2) and of the record at j + (τ − 2), each in its own record); the stored field π
+   range  : at τ − 2: the records at i + (τ − 2) and j + (τ − 2)
+   relation: as commissioned; holds without the hypothesis i < j
+ROW §3 k = τ−1 and k = τ: the exchange decisions of 'the laps at || `exchange_decisions_opposite` || Witnesses.lean:146
+   witness: the contact cell x
+   range  : the laps at i + τ and j + τ
+   relation: the session's addition: the shared step of the F1 and F0 witnesses stated as a theorem; holds without the hypothesis i < j
+ROW §3 k = τ−1: 'The stored F1 decisions at x differ.' || `F1_witness` || Witnesses.lean:157
+   witness: the contact cell x; the stored field F1
+   range  : at τ − 1: the records at i + (τ − 1) and j + (τ − 1), whose F1 fields are the exchange decisions of the laps at i + τ and j + τ
+   relation: as commissioned; holds without the hypothesis i < j
+ROW §3 k = τ: 'The stored F0 decisions at x differ.' || `F0_witness` || Witnesses.lean:175
+   witness: the contact cell x; the stored field F0
+   range  : at τ: the records at i + τ and j + τ, whose F0 fields are the exchange decisions of the laps at i + τ and j + τ
+   relation: as commissioned; holds without the hypothesis i < j
+ROW §3 k = τ+1: 'The rotor fields differ at x by rotor_break. Th || `shifted_data_ne_at_tau_plus_one` || Witnesses.lean:220
+   witness: none in the statement; inside the proof a contact cell x (from FirstSinglePass) and the rotor fields, through the inherited rotor_break
+   range  : at τ + 1: the stages at i + (τ + 1) and j + (τ + 1)
+   relation: as commissioned (the rotor witness is the inherited rotor_break); holds without the hypothesis i < j
+ROW §3 'deduce ¬ BlankReturnDataEq (i+k) (j+k)' at τ − 2, at τ − || `shifted_data_ne_at_tau_minus_two` ‖ `shifted_data_ne_at_tau_minus_one` ‖ `shift || Witnesses.lean:187 ‖ Witnesses.lean:198 
+   witness: none in the statements; inside the proofs a contact cell and, in turn, the π, F1 and F0 witnesses
+   range  : at τ − 2; at τ − 1; at τ
+   relation: the session's addition: the commissioned deduction stated offset by offset; holds without the hypothesis i < j
+ROW §3 'deduce ¬ BlankReturnDataEq (i+k) (j+k) for every τ−2 ≤ k || `four_differences` || Witnesses.lean:229
+   witness: none
+   range  : τ − 2 ≤ k ≤ τ + 1
+   relation: as commissioned; holds without the hypothesis i < j
+ROW (the stored records differ at the three offsets where a stor || `three_record_differences` || Witnesses.lean:247
+   witness: none in the statement; inside the proof a contact cell and the π, F1 and F0 witnesses
+   range  : τ − 2 ≤ k ≤ τ
+   relation: the session's addition; holds without the hypothesis i < j
+ROW §3 'At τ−2 the criterion in §2 still holds and its avoidance || `avoidance_fails_at_tau_minus_two` || Witnesses.lean:133
+   witness: none in the statement (a negated universal); inside the proof a contact cell
+   range  : at τ − 2: the companions attached by the lap at i + (τ − 2) + 1
+   relation: as commissioned; holds without the hypothesis i < j
+ROW §3 'At the original pair M avoids K2 Parity.blank i.' || `original_mask_avoids_K2` || ShiftedData.lean:256
+   witness: none
+   range  : at the original pair: K2 at i
+   relation: as commissioned; holds without the hypothesis i < j and without a least offset
+ROW §4 the exact two-step slide: BlankReturnDataEq (i+2) (j+2) ↔ || `two_step_slide_iff` || Slide.lean:56
+   witness: none
+   range  : the slid pair (i + 2, j + 2); the lap at i + 3
+   relation: as commissioned (τ = 3 by the F1 witness at k = 2; τ ≥ 4 by the criterion at k = 2); holds without the hypothesis i < j
+ROW §4 'a successful slide in fact requires τ ≥ 5' || `slide_requires_five` || Slide.lean:72
+   witness: none
+   range  : the slid pair (i + 2, j + 2)
+   relation: as commissioned (at τ = 4 the offset 2 is the endpoint τ − 2 of the four differences); holds without the hypothesis i < j
+ROW §4 'For a successful slide prove that i+2 and j+2 form an or || `slide_package` || Slide.lean:128
+   witness: none
+   range  : the slid pair (i + 2, j + 2); its least offset τ − 2
+   relation: as commissioned, with 5 ≤ τ added; the δ, M and least-offset clauses hold without the slide (labelDifference_shift, returnMask_shift, firstSinglePass_shift_two)
+ROW §4 'their return mask is M' (general form; 'Use labelDiffere || `returnMask_shift` || Slide.lean:86
+   witness: none
+   range  : k ≤ τ + 1
+   relation: the session's addition: the general form; holds without the slide and without i < j
+ROW §4 'Transport the contact witness and its minimality by rein || `firstSinglePass_shift` || Slide.lean:97
+   witness: none in the statement (the transported contact witness is the existential of FirstSinglePass)
+   range  : k ≤ τ; the least offset τ − k
+   relation: the session's addition: the general form; holds without the slide and without i < j
+ROW §4 'FirstSinglePass (i+2) (j+2) (τ−2) holds' || `firstSinglePass_shift_two` || Slide.lean:118
+   witness: none
+   range  : the slid pair; its least offset τ − 2
+   relation: as commissioned; holds without the slide and without i < j
+ROW §5 'a single existence theorem for the full chain', 'For som || `terminal_sliding` || Terminal.lean:187
+   witness: the existential witnesses τ (a least single-pass offset), n (the number of slides), τr for every r ≤ n, τs for the terminal pair, and an existential mask cell x in the terminal alternative
+   range  : n ≤ (τ − 3) / 2 (natural division; n = 0 permitted); r ≤ n; r < n; the laps at i + 2r + 3, i + 2n + 2, i + 2n + 3
+   relation: as commissioned
+ROW §5 the chain for the given least offset τ || `terminal_chain_of_first` || Terminal.lean:165
+   witness: the existential witnesses n, τr for every r ≤ n, τs and the terminal mask cell x
+   range  : n ≤ (τ − 3) / 2; r ≤ n; r < n
+   relation: the session's addition (terminal_sliding derives τ from firstSinglePass_exists and applies it)
+ROW §5 clause: 'For every r ≤ n require an ordered odd collision || `terminal_sliding` ‖ `terminal_chain_of_first` || Terminal.lean:187 ‖ Terminal.lean:165
+   witness: the existential τr for every r ≤ n
+   range  : r ≤ n
+   relation: as commissioned
+ROW §5 clause: 'For each r < n the proved one-step criterion lic || `terminal_sliding` ‖ `terminal_chain_of_first` || Terminal.lean:187 ‖ Terminal.lean:165
+   witness: none
+   range  : r < n; the lap at i + 2r + 3
+   relation: as commissioned (the criterion written with the original M)
+ROW §5 the stopping condition: 'At r = n require both the collis || `terminal_sliding` ‖ `terminal_chain_of_first` || Terminal.lean:187 ‖ Terminal.lean:165
+   witness: none
+   range  : at r = n: the immediate +2 successor (i + 2n + 2, j + 2n + 2)
+   relation: as commissioned
+ROW §5 the two terminal alternatives: 'τ* = 3 and ∃ x, M x ∧ Com || `terminal_sliding` ‖ `terminal_chain_of_first` ‖ `terminal_alternatives` || Terminal.lean:187 ‖ Terminal.lean:165 ‖ 
+   witness: the existential τs (the terminal pair's least offset) and an existential mask cell x
+   range  : at the terminal pair (i + 2n, j + 2n), τs + 2n = τ: the laps at i + 2n + 2 (τs = 3) and i + 2n + 3 (4 ≤ τs); for terminal_alternatives, one pair: the laps at i + 2 and i + 3
+   relation: as commissioned; terminal_alternatives (the one-pair form, the session's addition) is stated under the failed slide, and its first alternative does not use that premise

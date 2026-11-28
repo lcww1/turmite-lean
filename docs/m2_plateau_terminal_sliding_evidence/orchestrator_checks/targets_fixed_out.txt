@@ -1,0 +1,254 @@
+∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (k : Nat),
+            k ≤ τ →
+              (BlankReturnDataEq (i + k) (j + k) ↔
+                stageRecord (lapIter (i + k) Parity.blank) (visitedIter (i + k) Parity.blank emptyVisited) =
+                  stageRecord (lapIter (j + k) Parity.blank) (visitedIter (j + k) Parity.blank emptyVisited)) : Prop
+∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (k : Nat),
+            k + 2 ≤ τ →
+              (stageRecord (lapIter (i + k) Parity.blank) (visitedIter (i + k) Parity.blank emptyVisited) =
+                  stageRecord (lapIter (j + k) Parity.blank) (visitedIter (j + k) Parity.blank emptyVisited) ↔
+                ∀ (x : Cell), returnMask i j x → ¬CompanionCell (lapIter (i + k + 1) Parity.blank) x) : Prop
+∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (k : Nat),
+            k + 2 ≤ τ →
+              (BlankReturnDataEq (i + k) (j + k) ↔
+                ∀ (x : Cell), returnMask i j x → ¬CompanionCell (lapIter (i + k + 1) Parity.blank) x) : Prop
+∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (k : Nat),
+            k + 2 ≤ τ →
+              ((∀ (x : Cell), returnMask i j x → ¬K2 Parity.blank (i + k) x) ↔
+                ∀ (x : Cell), returnMask i j x → ¬CompanionCell (lapIter (i + k + 1) Parity.blank) x) : Prop
+∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (k : Nat),
+            k + 2 ≤ τ →
+              (BlankReturnDataEq (i + k) (j + k) ↔ ∀ (x : Cell), returnMask i j x → ¬K2 Parity.blank (i + k) x) : Prop
+∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (k : Nat),
+            k + 2 ≤ τ →
+              ∀ (x : Cell),
+                returnMask i j x →
+                  CompanionCell (lapIter (i + k + 1) Parity.blank) x →
+                    (stageRecord (lapIter (i + k) Parity.blank)
+                            (visitedIter (i + k) Parity.blank emptyVisited)).erase.PiDom
+                      x : Prop
+∀ (i j : Nat),
+  i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → ∀ (x : Cell), returnMask i j x → ¬K2 Parity.blank i x : Prop
+∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (x : Cell),
+            SinglePass i j τ x →
+              CompanionCell (lapIter (i + (τ - 1)) Parity.blank) x ∧
+                ¬GammaCell (lapIter (i + (τ - 2)) Parity.blank) x ∧
+                  ¬GammaCell (lapIter (i + (τ - 1)) Parity.blank) x : Prop
+∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (x : Cell),
+            SinglePass i j τ x →
+              ∃ h₁ h₂,
+                (stageRecord (lapIter (i + (τ - 2)) Parity.blank)
+                        (visitedIter (i + (τ - 2)) Parity.blank emptyVisited)).π
+                    ⟨x, h₁⟩ ≠
+                  (stageRecord (lapIter (j + (τ - 2)) Parity.blank)
+                        (visitedIter (j + (τ - 2)) Parity.blank emptyVisited)).π
+                    ⟨x, h₂⟩ : Prop
+∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ¬∀ (x : Cell), returnMask i j x → ¬CompanionCell (lapIter (i + (τ - 2) + 1) Parity.blank) x : Prop
+∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (x : Cell),
+            SinglePass i j τ x →
+              (Exchanged (lapIter (i + τ) Parity.blank) x ↔ ¬Exchanged (lapIter (j + τ) Parity.blank) x) : Prop
+∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (x : Cell),
+            SinglePass i j τ x →
+              ¬((stageRecord (lapIter (i + (τ - 1)) Parity.blank)
+                        (visitedIter (i + (τ - 1)) Parity.blank emptyVisited)).F1
+                    x ↔
+                  (stageRecord (lapIter (j + (τ - 1)) Parity.blank)
+                        (visitedIter (j + (τ - 1)) Parity.blank emptyVisited)).F1
+                    x) : Prop
+∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (x : Cell),
+            SinglePass i j τ x →
+              ¬((stageRecord (lapIter (i + τ) Parity.blank) (visitedIter (i + τ) Parity.blank emptyVisited)).F0 x ↔
+                  (stageRecord (lapIter (j + τ) Parity.blank) (visitedIter (j + τ) Parity.blank emptyVisited)).F0
+                    x) : Prop
+∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ → ¬BlankReturnDataEq (i + (τ - 2)) (j + (τ - 2)) : Prop
+∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ → ¬BlankReturnDataEq (i + (τ - 1)) (j + (τ - 1)) : Prop
+∀ (i j τ : Nat),
+  i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ → ¬BlankReturnDataEq (i + τ) (j + τ) : Prop
+∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ → ¬BlankReturnDataEq (i + (τ + 1)) (j + (τ + 1)) : Prop
+∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ → ∀ (k : Nat), τ - 2 ≤ k → k ≤ τ + 1 → ¬BlankReturnDataEq (i + k) (j + k) : Prop
+∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (k : Nat),
+            τ - 2 ≤ k →
+              k ≤ τ →
+                stageRecord (lapIter (i + k) Parity.blank) (visitedIter (i + k) Parity.blank emptyVisited) ≠
+                  stageRecord (lapIter (j + k) Parity.blank) (visitedIter (j + k) Parity.blank emptyVisited) : Prop
+∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          (BlankReturnDataEq (i + 2) (j + 2) ↔
+            4 ≤ τ ∧ ∀ (x : Cell), returnMask i j x → ¬CompanionCell (lapIter (i + 3) Parity.blank) x) : Prop
+∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ → BlankReturnDataEq (i + 2) (j + 2) → 5 ≤ τ : Prop
+∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ → ∀ (k : Nat), k ≤ τ + 1 → returnMask (i + k) (j + k) = returnMask i j : Prop
+∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ → ∀ (k : Nat), k ≤ τ → FirstSinglePass (i + k) (j + k) (τ - k) : Prop
+∀ (i j τ : Nat),
+  i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ → FirstSinglePass (i + 2) (j + 2) (τ - 2) : Prop
+∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      i < j →
+        BlankReturnDataEq i j →
+          FirstSinglePass i j τ →
+            BlankReturnDataEq (i + 2) (j + 2) →
+              (i + 2) % 2 = 1 ∧
+                (j + 2) % 2 = 1 ∧
+                  i + 2 < j + 2 ∧
+                    BlankReturnDataEq (i + 2) (j + 2) ∧
+                      labelDifference (i + 2) (j + 2) = labelDifference i j ∧
+                        returnMask (i + 2) (j + 2) = returnMask i j ∧
+                          FirstSinglePass (i + 2) (j + 2) (τ - 2) ∧ 5 ≤ τ : Prop
+∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ¬BlankReturnDataEq (i + 2) (j + 2) →
+            (τ = 3 ∧ ∃ x, returnMask i j x ∧ CompanionCell (lapIter (i + 2) Parity.blank) x) ∨
+              4 ≤ τ ∧ ∃ x, returnMask i j x ∧ CompanionCell (lapIter (i + 3) Parity.blank) x : Prop
+∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      i < j →
+        BlankReturnDataEq i j →
+          FirstSinglePass i j τ →
+            ∃ n,
+              n ≤ (τ - 3) / 2 ∧
+                (∀ (r : Nat),
+                    r ≤ n →
+                      (i + 2 * r) % 2 = 1 ∧
+                        (j + 2 * r) % 2 = 1 ∧
+                          i + 2 * r < j + 2 * r ∧
+                            BlankReturnDataEq (i + 2 * r) (j + 2 * r) ∧
+                              labelDifference (i + 2 * r) (j + 2 * r) = labelDifference i j ∧
+                                returnMask (i + 2 * r) (j + 2 * r) = returnMask i j ∧
+                                  ∃ τr,
+                                    FirstSinglePass (i + 2 * r) (j + 2 * r) τr ∧
+                                      τr + 2 * r = τ ∧
+                                        (r < n →
+                                          4 ≤ τr ∧
+                                            ∀ (x : Cell),
+                                              returnMask i j x →
+                                                ¬CompanionCell (lapIter (i + 2 * r + 3) Parity.blank) x)) ∧
+                  ¬BlankReturnDataEq (i + 2 * n + 2) (j + 2 * n + 2) ∧
+                    ∃ τs,
+                      FirstSinglePass (i + 2 * n) (j + 2 * n) τs ∧
+                        τs + 2 * n = τ ∧
+                          ((τs = 3 ∧ ∃ x, returnMask i j x ∧ CompanionCell (lapIter (i + 2 * n + 2) Parity.blank) x) ∨
+                            4 ≤ τs ∧
+                              ∃ x, returnMask i j x ∧ CompanionCell (lapIter (i + 2 * n + 3) Parity.blank) x) : Prop
+∀ (i j : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      i < j →
+        BlankReturnDataEq i j →
+          ∃ τ n,
+            FirstSinglePass i j τ ∧
+              n ≤ (τ - 3) / 2 ∧
+                (∀ (r : Nat),
+                    r ≤ n →
+                      (i + 2 * r) % 2 = 1 ∧
+                        (j + 2 * r) % 2 = 1 ∧
+                          i + 2 * r < j + 2 * r ∧
+                            BlankReturnDataEq (i + 2 * r) (j + 2 * r) ∧
+                              labelDifference (i + 2 * r) (j + 2 * r) = labelDifference i j ∧
+                                returnMask (i + 2 * r) (j + 2 * r) = returnMask i j ∧
+                                  ∃ τr,
+                                    FirstSinglePass (i + 2 * r) (j + 2 * r) τr ∧
+                                      τr + 2 * r = τ ∧
+                                        (r < n →
+                                          4 ≤ τr ∧
+                                            ∀ (x : Cell),
+                                              returnMask i j x →
+                                                ¬CompanionCell (lapIter (i + 2 * r + 3) Parity.blank) x)) ∧
+                  ¬BlankReturnDataEq (i + 2 * n + 2) (j + 2 * n + 2) ∧
+                    ∃ τs,
+                      FirstSinglePass (i + 2 * n) (j + 2 * n) τs ∧
+                        τs + 2 * n = τ ∧
+                          ((τs = 3 ∧ ∃ x, returnMask i j x ∧ CompanionCell (lapIter (i + 2 * n + 2) Parity.blank) x) ∨
+                            4 ≤ τs ∧
+                              ∃ x, returnMask i j x ∧ CompanionCell (lapIter (i + 2 * n + 3) Parity.blank) x) : Prop

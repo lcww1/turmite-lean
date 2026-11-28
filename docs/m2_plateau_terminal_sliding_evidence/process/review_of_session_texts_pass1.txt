@@ -1,0 +1,290 @@
+Adversarial reading, pass 1, of the orchestrating session's three texts (first versions, scratch copies in IN3/texts/):
+evidence_README.md (E), nanoda_README.md (N), commit_message.txt (C). Written by the subagent (Claude Opus 5.5) in
+Phase 3, 2026-11-28, from 00:18 UTC (the clock log A/clock.txt has the steps). Line numbers are those of the scratch
+copies. The texts were not edited.
+
+Sources used: the four modules; EV (docs/m2_plateau_terminal_sliding_evidence); the session's staged nanoda folder
+SP/pts_orch_evidence/nanoda (README excepted: the text under review is IN3/texts/nanoda_README.md); IN3/session_record
+(clock entries 1-8, the two state-check outputs, the transcript audits, the nanoda step outputs); the commission copy;
+the three briefs; the session's baseline lists in B (paths and hashes only); a read-only `git log -4` of the branch.
+Classes: MATERIAL = stops the placement until changed; WORDING = recorded, the session decides.
+
+========================================================================================================================
+FINDINGS
+========================================================================================================================
+
+[1] MATERIAL — E, lines 60-61
+Text: "`failures_and_reruns.txt`, `make_failures_and_reruns.py` — failures, reruns, breaches and harness displays up to
+  the end of the second phase, by party; `process/failures_and_reruns_addendum.txt` continues it."
+What is wrong: an exhaustive claim that fails. The file was generated during step 6 of the second phase, not at its
+  end: A/clock.txt "step 6 staging of verifier_runs, failures_and_reruns, phase1/build_outputs: Fri Nov 27 23:58:35 UTC
+  2026", before the placements (23:59:00-00:02:11) and the step-8 checks (00:02:47). It does not hold (i) the
+  subagent's step-8 disclosure (A/conduct.txt, the entry stamped 00:02:47, which says it postdates the placed file) or
+  (ii) the second phase's relative-path breach (54 of 78 commands, 32 writing; found by the session afterwards,
+  IN3/session_record/orchestrator_transcript_audits_to_phase2.txt, last section). Its section 4 is the session's list
+  as of 23:32 GMT, three items (EV/failures_and_reruns.txt line 148: "State of 2026-11-27 23:32 GMT"), not the six of
+  IN3/my_failures.txt. The same over-wide scope stands in the file's own first lines ("up to and including Phase 2"),
+  which is the subagent's defect (see O1 below); the README should not repeat it.
+Proposed replacement: "`failures_and_reruns.txt`, `make_failures_and_reruns.py` — failures, reruns, breaches and
+  harness displays as the logs held them when the file was generated (2026-11-27 23:58:35 GMT, during step 6 of the
+  second phase), by party, with the session's list as it stood at 23:32 GMT; it lacks the subagent's step-8 disclosure
+  and the relative-path breach of the second phase. `process/failures_and_reruns_addendum.txt` continues it from
+  there and corrects the scope of its first line."
+
+[2] MATERIAL — N, lines 96-98
+Text: "The driver scripts are the session's own, adapted by exact replacements (`scripts/adapt_nanoda_scripts.py`) from
+  the driver of the previous Lean milestone, which the session still had in its scratch folder; the reviewed audit's
+  own scripts were not run."
+What is wrong: false as written. One of the reviewed audit's own scripts was run: the comparator `scripts/Compare.lean`
+  (the next sentence says "The two reviewed executables and the comparator were executed in place"). Evidence: staged
+  nanoda/scripts/s06_readback_controls.py, `compare = AUD / 'scripts/Compare.lean'` run as `[LEAN, '-j1', '--run',
+  compare, ...]`; common.py lists 'scripts/Compare.lean' among MODEL_SCRIPTS, the eleven reviewed scripts that s01
+  checks against the committed manifest; s06 output "comparator sha256: 63a85ba0...".
+Proposed replacement: "...; of the reviewed audit's own scripts only the comparator `scripts/Compare.lean` was run
+  (unmodified, in place); its other ten scripts were read as models and not run."
+
+[3] MATERIAL — N, lines 98-103
+Text: "The two reviewed executables and the comparator were executed in place from the author's review directory
+  `…/review-artifacts/nanoda-20261121T101021Z-d16bdf03/` and are pinned against the manifests COMMITTED in this
+  repository (...manifests/): lean4export `17da1e16…`, nanoda_bin `44ec7b3f…`, the pinned `lean` `1b370cfc…`,
+  `scripts/Compare.lean` `63a85ba0…`, the three control fixtures; checked before the run and again after step 6
+  (`manifests/tools.sha256`)."
+What is wrong: the times and the record are wrong for part of the list. (i) The fixtures were not checked "before the
+  run": s01 checks the three executables and the eleven reviewed scripts only (s01_snapshot.py: the loop over PINNED,
+  then MODEL_SCRIPTS; nanoda_s01_out.txt lists "tool lean4export", "tool nanoda_bin", "tool lean" and "reviewed scripts
+  read as models: 11 | with the committed manifest's sha256: 11", no fixture). Each fixture is checked once, when step 6
+  copies it, before its use (s06: `assert sha256(dst) == pinned['controls/' + name + '.ndjson']`), and not again
+  after step 6. (ii) `manifests/tools.sha256` holds no fixture: it lists the three executables and the eleven scripts
+  (written by s01); the fixtures' hashes are in `manifests/exports_and_fixtures.sha256` (controls/valid.ndjson,
+  illtyped.ndjson, forbidden.ndjson). (iii) The executables are re-checked at the END of step 6 ("tool hashes unchanged
+  after the run", nanoda_s06_out.txt), the comparator in step 6 after its read-back run.
+Proposed replacement: "...: lean4export `17da1e16…`, nanoda_bin `44ec7b3f…` and the pinned `lean` `1b370cfc…`, checked in
+  step 1 and again at the end of step 6, and the comparator `scripts/Compare.lean` `63a85ba0…`, checked in step 1 with
+  the other ten reviewed scripts and again in step 6 (`manifests/tools.sha256`); the three control fixtures, each
+  checked when step 6 copied it, before its use (`manifests/exports_and_fixtures.sha256`)."
+
+[4] WORDING — E, lines 6-7
+Text: "This README was written by the orchestrating session (Claude Fable 5.2); it says what each file is and which party
+  made it."
+What is wrong: "each file" is an exhaustive claim the README does not meet: it describes `nanoda/` (117 files),
+  `orchestrator_checks/` and `process/` by kinds of content, not file by file (`nanoda/README.md` does that for its
+  folder; `evidence_inventory.txt` lists every file).
+Proposed replacement: "...; it says what the files and folders here are and which party made them (file by file for
+  the folder's top level and `phase1/`; `nanoda/README.md` for `nanoda/`; `evidence_inventory.txt` lists every file)."
+
+[5] WORDING — E, lines 32-33 (the same point as [17] in C)
+Text: "**Tools.** The thirteen verifier outputs, the build and compile outputs and the nanoda logs are what Lean, Lake, the
+  exporter and nanoda printed; no party wrote their text."
+What is wrong: two of the three groups contain text that a party wrote. `phase1/build_outputs.txt` begins with a
+  four-line header and carries a heading per quoted file, written by the subagent's joining command (its lines 1-6:
+  "Phase 1 build and compile outputs ... each quoted in full and unchanged under its heading"). The nanoda logs include
+  sixteen run records `logs/*.json.txt` (label, cwd, argv, start_utc, limit_s, exit, wall_s) written by the session's
+  driver (`scripts/common.py`, `run()`), and resource figures written by `/usr/bin/time`, which the sentence does not
+  name. The thirteen verifier outputs are as stated.
+Proposed replacement: "**Tools.** The thirteen verifier outputs are what the verifier and Lean wrote; the build and
+  compile outputs in `phase1/build_outputs.txt` are what Lake and Lean printed, quoted in full under the subagent's
+  header and headings; the nanoda logs hold what Lean, the exporter and nanoda printed, beside run records written by
+  the session's driver and the figures of `/usr/bin/time`. The sections below say which party ran each tool."
+
+[6] WORDING — E, lines 62-63 (a gap in the plan, not a false sentence)
+Text: "`phase1/` — the subagent's first phase: build outputs, its conformance file and output, its inventory by defining
+  module, its scan and four of its scripts."
+What is wrong: two of the four scripts, `gen_conform_ctx.py` and `compare_types.py`, are placed without their outputs,
+  and no entry of the README places them: A/conform_ctx.lean, A/conform_ctx_out.txt and A/compare_types_out.txt
+  ("identical: 28 of 28") are in the subagent's scratch folder only. The report draft (section 3, "Outcome") relies on
+  compare_types_out.txt for "printed types equal to the targets file's, 28 of 28".
+Proposed replacement (either): place the three files in `phase1/` or under `process/subagent_phase2/`, and add "...,
+  its second conformance file (in the import context of the targets file) with its output and the type comparison"; or
+  keep the plan and say "its scan and four of its scripts (the outputs of `gen_conform_ctx.py` and `compare_types.py`
+  are not kept)" — then the report must drop or re-source its "28 of 28".
+
+[7] WORDING — E, lines 75-92 (a gap in the plan)
+What is wrong: the plan places nothing of the subagent's third phase except its readings
+  (`process/review_of_session_texts_*.txt`) and the draft with its list of changes (`process/report_versions/`). Not
+  covered: the draft's generator and template (`A/scripts/make_main_text_v1.py`, `A/main_text_v1_template.md`, with
+  its log `A/make_main_text_v1_out.txt`), which the draft itself names ("Generated by the subagent's script
+  `make_main_text_v1.py`"); the tag checker and its output (`A/scripts/cite_check_main_v1.py`,
+  `A/cite_check_main_v1_out.txt`); the scripts and outputs behind the draft's state read and this reading
+  (`A/phase3_state.txt`; `A/scripts/phase3_e3_check.py` with `A/phase3_e3_check_out.txt`;
+  `A/scripts/phase3_corr_probe.py` with its output; `A/scripts/phase3_print_lines.py`); and the superseded draft runs
+  kept in `A/superseded/` (see the hand-back).
+Proposed replacement: add to "Added by the subagent after that placement": "the generator, template and tag checker of
+  the report draft with their outputs (`process/report_versions/`), and the scripts and outputs of its third phase
+  (`process/subagent_phase3/`)".
+
+[8] WORDING — E, lines 106-108
+Text: "the evidence folders of the earlier milestones (103 directories under `docs`, 5,971 tracked files in the session's
+  hash list, unchanged at each of the session's state checks; 80 of them are archives that the verifier protects)"
+What is wrong: the counts are right, the reference is not: the nearest plural is "5,971 tracked files", so "80 of them"
+  reads as 80 files; it means 80 of the 103 directories. Checked by A/scripts/phase3_e3_check.py (output
+  A/phase3_e3_check_out.txt): B/archives_tracked.sha256 has 5,971 lines, all under docs/, in 103 first-level
+  directories, equal to B/archives_all.txt; the edited verifier's `historical` list has 80 distinct entries, all among
+  those 103 (the other 23 are not in it). The 80 hold for the edited verifier only (79 at the baseline; EV
+  edit_verifier_output.txt: "historical entries: 79 -> 80").
+Proposed replacement: "...; 80 of the 103 directories are archives that the edited verifier protects)".
+
+[9] WORDING — E, lines 109-113
+Text: "Of the earlier evidence the parties opened, ...: the eleven output files compared above (both parties); ten model
+  scripts and the previous run's `verify_parity_output.txt` in `docs/m2_plateau_first_single_pass_evidence` (the
+  subagent); the file list `evidence_inventory.txt` of that folder, and the committed manifests of
+  `docs/m6_nanoda_audit_record_evidence`, against which the nanoda check pins its tools (the session)."
+What is wrong: if the specification report counts as earlier evidence, the list is not complete: both parties opened
+  `docs/m2_plateau_first_contact_report.md` (the session: clock entry 3, "section 5 ... (lines 65-79)"; the subagent:
+  the whole file in Phase 1, lines 1-12 and 65-79 in Phase 3, its conduct log). The ten model scripts check out against
+  the session's own audit (Phase 2 Read paths: ten files of that folder).
+Proposed replacement: add "; the specification `docs/m2_plateau_first_contact_report.md` (both parties)", or say "Of
+  the earlier evidence folders the parties opened ...".
+
+[10] WORDING — E, lines 24-31 (the subagent's bullet of "Who did what"; completeness only)
+What is wrong: every sentence is true of the commit as planned (the report and the commit are forward statements made
+  true by the plan), but the bullet omits checks the subagent ran that the README credits elsewhere ("the subagent's
+  inventory and scans", "the subagent's baseline hash check", lines 97 and 101-102): its conformance checks, its
+  inventory and scans, the dry runs of the new audit and of block (vi), and the baseline hash check of step 8.
+Proposed replacement: after "made the verifier's one run of record;" insert "ran its conformance checks, its inventory
+  and scans, the dry runs of the new audit and its baseline hash check;".
+
+[11] WORDING — N, lines 6-8
+Text: "It covers what the commission asks for — a check, with the pinned exporter and nanoda, of every new safe
+  declaration and its complete dependency closure, from an isolated snapshot of the final sources — and nothing else."
+What is wrong: "and nothing else" fails both ways. The commission asks more of this check than the dash says: "Reconcile
+  the export roots with the audit, bind results to source and export hashes, and use the established axiom policy and
+  positive and negative controls. Use conservative serial M2 resources." (commission line 67), all of which the folder
+  does; and the folder also holds checks beyond that request (the comparison of Lake's objects with the fresh ones;
+  the split by defining module).
+Proposed replacement: "It is the check that the commission asks for: with the pinned exporter and nanoda, every new safe
+  declaration and its complete dependency closure, from an isolated snapshot of the final sources, with the roots
+  reconciled with the verifier's audit, the results bound to source and export hashes, the established axiom policy
+  and positive and negative controls. It checks no declaration outside that closure."
+
+[12] WORDING — N, lines 86-88
+Text: "Of the Codex record, this check uses only the committed manifests named under "Method", against which it pins the
+  two executables, the comparator and the three fixtures."
+What is wrong: the list of what is pinned against the committed manifests is short of the scripts: s01 also pins the
+  pinned `lean` (common.py: `PINNED` = EXPORTER, NANODA, LEAN, all from `committed_pins()`) and checks all eleven
+  reviewed scripts (not only the comparator) against the committed manifests (s01_snapshot.py lines 67-68; the pins
+  come from `manifests/audit-material.sha256` and `manifests/binaries.sha256`, common.py line 22).
+Proposed replacement: "..., against which it pins three executables (lean4export, nanoda_bin and the pinned `lean`),
+  the eleven reviewed scripts it read as models (the comparator among them) and the three fixtures."
+
+[13] WORDING — N, lines 111-114
+Text: "...: its bytes were copied, hashed and compiled like every other file and were displayed by no tool call of the
+  session; the session's script audits of the subagent's record found no read of a closed module
+  (`../process/orchestrator_transcript_audits.txt`, the line "closed modules" of each phase)."
+What is wrong: the cited field stands on the audit's Read row ("Read: 24 | under review_pts: [] | closed modules: 0";
+  Phase 2: "Read: 17 | ... | closed modules: 0"), so it counts Read tool calls; Bash commands (the subagent's Lake and
+  Lean runs among them) are not what that field counts. "found no read of a closed module" is wider than the line
+  shows.
+Proposed replacement: "...; the session's script audits of the subagent's record found no Read tool call naming a
+  closed module (`../process/orchestrator_transcript_audits.txt`, the field "closed modules" of the Read row of each
+  phase)."
+
+[14] WORDING — C, lines 64-67
+Text: "scripts/verify_parity.sh, with an additive sixth stage for the new modules (new scripts under
+  scripts/plateau_terminal_sliding; one more protected evidence directory), ..."
+What is wrong: "one more protected evidence directory" reads as the new evidence folder; the edit protects the PREVIOUS
+  milestone's folder, docs/m2_plateau_first_single_pass_evidence (EV edit_verifier_output.txt: "historical entries:
+  79 -> 80 (the 79th and 80th: docs/m2_plateau_first_contact_evidence, docs/m2_plateau_first_single_pass_evidence)").
+Proposed replacement: "(new scripts under scripts/plateau_terminal_sliding; docs/m2_plateau_first_single_pass_evidence
+  added to the protected archives)".
+
+[15] WORDING — C, lines 79-83
+Text: "Also: the builds and explicit compiles of the four modules, both parties' conformance checks, the dry runs of the
+  new audit, a refusal rehearsal ..., the identity and inclusion checks, and the session's state checks against hash
+  lists taken before the work."
+What is wrong: under "Checks newly run in this milestone" the list reads as complete; it omits the subagent's
+  inventory and scans and its baseline hash check of step 8, which the evidence README lists (lines 97, 101-102).
+Proposed replacement: "..., the identity and inclusion checks, the subagent's inventory, scans and baseline hash check,
+  and the session's state checks against hash lists taken before the work."
+
+[16] WORDING — C, lines 91-93 ("Who wrote what", sentence 3)
+Text: "it made the correspondence table and its other files in the evidence folder with its scripts, and wrote the
+  report."
+What is wrong: not every file of the subagent's in EV was made "with its scripts": the scripts themselves (six .py
+  files at the top level and four in phase1/) and `phase1/inventory.lean.txt` were written directly; the two dry-run
+  outputs are Lean's output from the subagent's commands. "wrote the report" is a forward statement, true if the final
+  report is the subagent's text after the session's review.
+Proposed replacement: "it wrote the scripts in the evidence folder and generated with them the correspondence table and
+  its other files there (the dry-run outputs are Lean's), and wrote the report."
+
+[17] WORDING — C, lines 99-101 (the same point as [5] in E)
+Text: "The thirteen verifier outputs, the build outputs and the nanoda logs are tool output."
+What is wrong: `phase1/build_outputs.txt` carries the subagent's header and headings around the tool output; the nanoda
+  logs carry the session's driver records (`logs/*.json.txt`) and the figures of `/usr/bin/time`.
+Proposed replacement: "The thirteen verifier outputs are tool output; the build outputs and the nanoda logs are tool
+  output under, respectively, the subagent's headings and the session's run records."
+
+[18] WORDING, for the author (no change proposed) — C, lines 105-108, the attribution line and the two lines after it
+Text: "Attribution: Written by a Claude Opus 5.5 subagent at max effort under a brief from, and reviewed by, the
+  orchestrating Claude Fable 5.2 session." / "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" /
+  "Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>"
+What I find: (i) the three lines are character for character those of the four previous commits of the branch
+  (read-only `git log -4`: c2d8f0d, 6abe849, 52d93f1, fa03343), so the message's "the formula that the earlier commits
+  of this series carry, kept verbatim" (lines 101-102) holds for those four. (ii) Read literally, the attribution line
+  says the commit was written by the subagent, while the commit will contain files written by the session: the 28
+  fixed statements (orchestrator_checks/), the header of the commission's record, the texts of three inserted pieces
+  of the verifier and of lines 16-20 of ShiftedData.lean's module docstring, the evidence README, the nanoda folder
+  (117 files with its README), and the session's process/ files. The paragraph before it says that where the two
+  differ the paragraph decides (lines 102-103), and the Co-Authored-By lines name both models. Recorded for the
+  author; I propose no change.
+
+========================================================================================================================
+THE README AS IT WILL BE: entries that do not exist yet
+========================================================================================================================
+(Exists now: the 39 files of EV listed in its lines 37-63, placed in Phase 2. Does the plan make the rest true, and
+what must be produced?)
+- `README.md` (line 68): the reviewed text of the session, placed from the staging tree — plan: yes; produce: the
+  second version after this reading.
+- `docs/m2_plateau_terminal_sliding_report.md` (line 5; outside EV): plan: yes (my draft now; later the report);
+  produce: the final report after the session's review, and its list of changes from the draft.
+- Staging (lines 65-67): `process/stage_pts.py` and its manifest of hashes — produce: both (the session); the
+  subagent's check of the tree against the manifest before placing, and the session's check of the placed files
+  before the commit — later steps.
+- `orchestrator_checks/` (lines 69-71): the fixed statements and their elaboration output, the session's
+  conformance generator, file and output, the two state-check outputs exist in the session's scratch; produce: the
+  output of the state check "before the final placement".
+- `nanoda/` (lines 72-74): staged (117 files) except the README; produce: the reviewed `nanoda/README.md`.
+- `process/` (lines 75-83): produce (the session): the commit message (final), the snapshot of its clock log (it must
+  include entry 7, cited by line 44), the briefs and its failure lists as given (three exist now), the messages that
+  started the subagent's phases, the baseline and check scripts with the baseline output, the transcript-audit scripts
+  and outputs (they must cover every subagent phase that ends before the final placement, line 18: Phase 3 and any
+  later one), the extraction script, header template and composing script, the small reading/editing scripts, the
+  staging script, its review of the report draft, its decisions on these readings, its citation check of the report
+  with the checker, the first and second versions of its three texts with the lists of changes. Produce (the
+  subagent): `process/report_versions/` (the draft exists: A/main_text_v1.md; the list of changes from the draft to the
+  report comes later) — see [7] for what the plan should add.
+- Lines 85-92, "Added by the subagent after that placement": `process/review_of_session_texts_*.txt` (pass 1 exists:
+  this file; later passes if the session asks for them); `process/subagent_phase2/` (exists in A: the
+  make_terminal_sliding_scripts/pretest files, dryrun_analysis.py and _v2 with outputs, make_verifier_runs.py, the
+  step-0a record, step8_checks.py with its output); `process/failures_and_reruns_addendum.txt` with its generator
+  (to be written in the last phase; it must carry the Phase 2 relative-path breach, the Phase 2 step-8 disclosure,
+  everything of Phase 3 onward, and the correction of [1]/O1); the three log snapshots (at the end); and last
+  `evidence_inventory.txt`. The plan makes all of these true if they are produced in that order.
+- Commit-message forward statements: "One local commit of explicit paths; nothing is pushed or tagged" (lines 5-6) and
+  "the report docs/m2_plateau_terminal_sliding_report.md says so" (lines 61-62): true if the commit is made as planned
+  and the report keeps its section 4. The README's "The commit that contains this file is made by the subagent on the
+  session's go-ahead, from a list of explicit paths" (lines 30-31) holds only if the plan keeps the commit with the
+  subagent.
+
+========================================================================================================================
+OTHER OBSERVATIONS (not findings against the three texts)
+========================================================================================================================
+O1 (the subagent's own placed file). EV/failures_and_reruns.txt, lines 1-2: "Failures, reruns, breaches and harness
+  displays of the M2 plateau terminal-sliding milestone, up to and including Phase 2, BY PARTY." The scope is too
+  wide, for the reasons of [1]. Logged in A/failures.txt; the addendum of the last phase must correct it.
+O2 (the session's list, item 5, which the report draft quotes as stated by the session). "it therefore showed 7 of the
+  32 repository-writing commands of Phase 2". The audit output it refers to (orchestrator_transcript_audits_to_phase2.txt
+  lines 60-67) lists seven commands: two marked alone=True, which do write into the repository (23:46:35, the copy of
+  the edited verifier; 23:48:33, the run of record), and five marked alone=False (23:36:27, 23:40:26, 23:45:39,
+  23:46:30, 23:46:45), which by A/clock.txt are the Phase 2 preflight, the model-hash step, the start of the verifier
+  edit in A, a clock line and the post-placement cmp; to my knowledge none of these five wrote into the repository. If
+  so, the script showed 2 of the 32, plus 5 commands that are not repository writes. For the session to check.
+O3 (rule 8). I could not check the README's "the record above reproduces that text and gives the times" (line 12):
+  the record is in docs/ and outside the files that rule 8 opens to me in this phase.
+
+========================================================================================================================
+COUNTS
+========================================================================================================================
+evidence_README.md: MATERIAL 1 ([1]); WORDING 7 ([4] [5] [6] [7] [8] [9] [10]).
+nanoda_README.md:   MATERIAL 2 ([2] [3]); WORDING 3 ([11] [12] [13]).
+commit_message.txt: MATERIAL 0; WORDING 5 ([14] [15] [16] [17] [18], [18] for the author, no change proposed).
+Total: 18 findings, 3 MATERIAL and 15 WORDING; three further observations O1-O3 outside the three texts.

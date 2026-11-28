@@ -1,0 +1,305 @@
+shifted_data_iff_record : ∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (k : Nat),
+            k ≤ τ →
+              (BlankReturnDataEq (i + k) (j + k) ↔
+                stageRecord (lapIter (i + k) blank) (visitedIter (i + k) blank emptyVisited) =
+                  stageRecord (lapIter (j + k) blank) (visitedIter (j + k) blank emptyVisited))
+'TurmiteLean.Highways.PlateauTerminalSliding.shifted_data_iff_record' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+shifted_record_iff : ∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (k : Nat),
+            k + 2 ≤ τ →
+              (stageRecord (lapIter (i + k) blank) (visitedIter (i + k) blank emptyVisited) =
+                  stageRecord (lapIter (j + k) blank) (visitedIter (j + k) blank emptyVisited) ↔
+                ∀ (x : Cell), returnMask i j x → ¬CompanionCell (lapIter (i + k + 1) blank) x)
+'TurmiteLean.Highways.PlateauTerminalSliding.shifted_record_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+shifted_data_iff : ∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (k : Nat),
+            k + 2 ≤ τ →
+              (BlankReturnDataEq (i + k) (j + k) ↔
+                ∀ (x : Cell), returnMask i j x → ¬CompanionCell (lapIter (i + k + 1) blank) x)
+'TurmiteLean.Highways.PlateauTerminalSliding.shifted_data_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+mask_avoids_K2_iff : ∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (k : Nat),
+            k + 2 ≤ τ →
+              ((∀ (x : Cell), returnMask i j x → ¬K2 blank (i + k) x) ↔
+                ∀ (x : Cell), returnMask i j x → ¬CompanionCell (lapIter (i + k + 1) blank) x)
+'TurmiteLean.Highways.PlateauTerminalSliding.mask_avoids_K2_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+shifted_data_iff_K2 : ∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (k : Nat),
+            k + 2 ≤ τ → (BlankReturnDataEq (i + k) (j + k) ↔ ∀ (x : Cell), returnMask i j x → ¬K2 blank (i + k) x)
+'TurmiteLean.Highways.PlateauTerminalSliding.shifted_data_iff_K2' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+mask_companion_in_piDom : ∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (k : Nat),
+            k + 2 ≤ τ →
+              ∀ (x : Cell),
+                returnMask i j x →
+                  CompanionCell (lapIter (i + k + 1) blank) x →
+                    (stageRecord (lapIter (i + k) blank) (visitedIter (i + k) blank emptyVisited)).erase.PiDom x
+'TurmiteLean.Highways.PlateauTerminalSliding.mask_companion_in_piDom' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+original_mask_avoids_K2 : ∀ (i j : Nat),
+  i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → ∀ (x : Cell), returnMask i j x → ¬K2 blank i x
+'TurmiteLean.Highways.PlateauTerminalSliding.original_mask_avoids_K2' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+contact_cell_on_companion : ∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (x : Cell),
+            SinglePass i j τ x →
+              CompanionCell (lapIter (i + (τ - 1)) blank) x ∧
+                ¬GammaCell (lapIter (i + (τ - 2)) blank) x ∧ ¬GammaCell (lapIter (i + (τ - 1)) blank) x
+'TurmiteLean.Highways.PlateauTerminalSliding.contact_cell_on_companion' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+pi_witness : ∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (x : Cell),
+            SinglePass i j τ x →
+              ∃ h₁ h₂,
+                (stageRecord (lapIter (i + (τ - 2)) blank) (visitedIter (i + (τ - 2)) blank emptyVisited)).π ⟨x, h₁⟩ ≠
+                  (stageRecord (lapIter (j + (τ - 2)) blank) (visitedIter (j + (τ - 2)) blank emptyVisited)).π ⟨x, h₂⟩
+'TurmiteLean.Highways.PlateauTerminalSliding.pi_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+avoidance_fails_at_tau_minus_two : ∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ → ¬∀ (x : Cell), returnMask i j x → ¬CompanionCell (lapIter (i + (τ - 2) + 1) blank) x
+'TurmiteLean.Highways.PlateauTerminalSliding.avoidance_fails_at_tau_minus_two' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+exchange_decisions_opposite : ∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (x : Cell),
+            SinglePass i j τ x → (Exchanged (lapIter (i + τ) blank) x ↔ ¬Exchanged (lapIter (j + τ) blank) x)
+'TurmiteLean.Highways.PlateauTerminalSliding.exchange_decisions_opposite' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+F1_witness : ∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (x : Cell),
+            SinglePass i j τ x →
+              ¬((stageRecord (lapIter (i + (τ - 1)) blank) (visitedIter (i + (τ - 1)) blank emptyVisited)).F1 x ↔
+                  (stageRecord (lapIter (j + (τ - 1)) blank) (visitedIter (j + (τ - 1)) blank emptyVisited)).F1 x)
+'TurmiteLean.Highways.PlateauTerminalSliding.F1_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+F0_witness : ∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (x : Cell),
+            SinglePass i j τ x →
+              ¬((stageRecord (lapIter (i + τ) blank) (visitedIter (i + τ) blank emptyVisited)).F0 x ↔
+                  (stageRecord (lapIter (j + τ) blank) (visitedIter (j + τ) blank emptyVisited)).F0 x)
+'TurmiteLean.Highways.PlateauTerminalSliding.F0_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+shifted_data_ne_at_tau_minus_two : ∀ (i j τ : Nat),
+  i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ → ¬BlankReturnDataEq (i + (τ - 2)) (j + (τ - 2))
+'TurmiteLean.Highways.PlateauTerminalSliding.shifted_data_ne_at_tau_minus_two' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+shifted_data_ne_at_tau_minus_one : ∀ (i j τ : Nat),
+  i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ → ¬BlankReturnDataEq (i + (τ - 1)) (j + (τ - 1))
+'TurmiteLean.Highways.PlateauTerminalSliding.shifted_data_ne_at_tau_minus_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+shifted_data_ne_at_tau : ∀ (i j τ : Nat),
+  i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ → ¬BlankReturnDataEq (i + τ) (j + τ)
+'TurmiteLean.Highways.PlateauTerminalSliding.shifted_data_ne_at_tau' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+shifted_data_ne_at_tau_plus_one : ∀ (i j τ : Nat),
+  i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ → ¬BlankReturnDataEq (i + (τ + 1)) (j + (τ + 1))
+'TurmiteLean.Highways.PlateauTerminalSliding.shifted_data_ne_at_tau_plus_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+four_differences : ∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ → ∀ (k : Nat), τ - 2 ≤ k → k ≤ τ + 1 → ¬BlankReturnDataEq (i + k) (j + k)
+'TurmiteLean.Highways.PlateauTerminalSliding.four_differences' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+three_record_differences : ∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ∀ (k : Nat),
+            τ - 2 ≤ k →
+              k ≤ τ →
+                stageRecord (lapIter (i + k) blank) (visitedIter (i + k) blank emptyVisited) ≠
+                  stageRecord (lapIter (j + k) blank) (visitedIter (j + k) blank emptyVisited)
+'TurmiteLean.Highways.PlateauTerminalSliding.three_record_differences' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+two_step_slide_iff : ∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          (BlankReturnDataEq (i + 2) (j + 2) ↔
+            4 ≤ τ ∧ ∀ (x : Cell), returnMask i j x → ¬CompanionCell (lapIter (i + 3) blank) x)
+'TurmiteLean.Highways.PlateauTerminalSliding.two_step_slide_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+slide_requires_five : ∀ (i j τ : Nat),
+  i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ → BlankReturnDataEq (i + 2) (j + 2) → 5 ≤ τ
+'TurmiteLean.Highways.PlateauTerminalSliding.slide_requires_five' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+returnMask_shift : ∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ → ∀ (k : Nat), k ≤ τ + 1 → returnMask (i + k) (j + k) = returnMask i j
+'TurmiteLean.Highways.PlateauTerminalSliding.returnMask_shift' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+firstSinglePass_shift : ∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j → FirstSinglePass i j τ → ∀ (k : Nat), k ≤ τ → FirstSinglePass (i + k) (j + k) (τ - k)
+'TurmiteLean.Highways.PlateauTerminalSliding.firstSinglePass_shift' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+firstSinglePass_shift_two : ∀ (i j τ : Nat),
+  i % 2 = 1 → j % 2 = 1 → BlankReturnDataEq i j → FirstSinglePass i j τ → FirstSinglePass (i + 2) (j + 2) (τ - 2)
+'TurmiteLean.Highways.PlateauTerminalSliding.firstSinglePass_shift_two' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+slide_package : ∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      i < j →
+        BlankReturnDataEq i j →
+          FirstSinglePass i j τ →
+            BlankReturnDataEq (i + 2) (j + 2) →
+              (i + 2) % 2 = 1 ∧
+                (j + 2) % 2 = 1 ∧
+                  i + 2 < j + 2 ∧
+                    BlankReturnDataEq (i + 2) (j + 2) ∧
+                      labelDifference (i + 2) (j + 2) = labelDifference i j ∧
+                        returnMask (i + 2) (j + 2) = returnMask i j ∧ FirstSinglePass (i + 2) (j + 2) (τ - 2) ∧ 5 ≤ τ
+'TurmiteLean.Highways.PlateauTerminalSliding.slide_package' depends on axioms: [propext, Classical.choice, Quot.sound]
+terminal_alternatives : ∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      BlankReturnDataEq i j →
+        FirstSinglePass i j τ →
+          ¬BlankReturnDataEq (i + 2) (j + 2) →
+            (τ = 3 ∧ ∃ x, returnMask i j x ∧ CompanionCell (lapIter (i + 2) blank) x) ∨
+              4 ≤ τ ∧ ∃ x, returnMask i j x ∧ CompanionCell (lapIter (i + 3) blank) x
+'TurmiteLean.Highways.PlateauTerminalSliding.terminal_alternatives' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+terminal_chain_of_first : ∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      i < j →
+        BlankReturnDataEq i j →
+          FirstSinglePass i j τ →
+            ∃ n,
+              n ≤ (τ - 3) / 2 ∧
+                (∀ (r : Nat),
+                    r ≤ n →
+                      (i + 2 * r) % 2 = 1 ∧
+                        (j + 2 * r) % 2 = 1 ∧
+                          i + 2 * r < j + 2 * r ∧
+                            BlankReturnDataEq (i + 2 * r) (j + 2 * r) ∧
+                              labelDifference (i + 2 * r) (j + 2 * r) = labelDifference i j ∧
+                                returnMask (i + 2 * r) (j + 2 * r) = returnMask i j ∧
+                                  ∃ τr,
+                                    FirstSinglePass (i + 2 * r) (j + 2 * r) τr ∧
+                                      τr + 2 * r = τ ∧
+                                        (r < n →
+                                          4 ≤ τr ∧
+                                            ∀ (x : Cell),
+                                              returnMask i j x → ¬CompanionCell (lapIter (i + 2 * r + 3) blank) x)) ∧
+                  ¬BlankReturnDataEq (i + 2 * n + 2) (j + 2 * n + 2) ∧
+                    ∃ τs,
+                      FirstSinglePass (i + 2 * n) (j + 2 * n) τs ∧
+                        τs + 2 * n = τ ∧
+                          ((τs = 3 ∧ ∃ x, returnMask i j x ∧ CompanionCell (lapIter (i + 2 * n + 2) blank) x) ∨
+                            4 ≤ τs ∧ ∃ x, returnMask i j x ∧ CompanionCell (lapIter (i + 2 * n + 3) blank) x)
+'TurmiteLean.Highways.PlateauTerminalSliding.terminal_chain_of_first' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+terminal_sliding : ∀ (i j : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      i < j →
+        BlankReturnDataEq i j →
+          ∃ τ n,
+            FirstSinglePass i j τ ∧
+              n ≤ (τ - 3) / 2 ∧
+                (∀ (r : Nat),
+                    r ≤ n →
+                      (i + 2 * r) % 2 = 1 ∧
+                        (j + 2 * r) % 2 = 1 ∧
+                          i + 2 * r < j + 2 * r ∧
+                            BlankReturnDataEq (i + 2 * r) (j + 2 * r) ∧
+                              labelDifference (i + 2 * r) (j + 2 * r) = labelDifference i j ∧
+                                returnMask (i + 2 * r) (j + 2 * r) = returnMask i j ∧
+                                  ∃ τr,
+                                    FirstSinglePass (i + 2 * r) (j + 2 * r) τr ∧
+                                      τr + 2 * r = τ ∧
+                                        (r < n →
+                                          4 ≤ τr ∧
+                                            ∀ (x : Cell),
+                                              returnMask i j x → ¬CompanionCell (lapIter (i + 2 * r + 3) blank) x)) ∧
+                  ¬BlankReturnDataEq (i + 2 * n + 2) (j + 2 * n + 2) ∧
+                    ∃ τs,
+                      FirstSinglePass (i + 2 * n) (j + 2 * n) τs ∧
+                        τs + 2 * n = τ ∧
+                          ((τs = 3 ∧ ∃ x, returnMask i j x ∧ CompanionCell (lapIter (i + 2 * n + 2) blank) x) ∨
+                            4 ≤ τs ∧ ∃ x, returnMask i j x ∧ CompanionCell (lapIter (i + 2 * n + 3) blank) x)
+'TurmiteLean.Highways.PlateauTerminalSliding.terminal_sliding' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

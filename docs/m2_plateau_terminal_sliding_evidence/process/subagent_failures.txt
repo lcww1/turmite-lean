@@ -1,0 +1,45 @@
+failures.txt — failed or rerun commands (rule 13); compilations of proofs under development counted per module
+
+[ShiftedData] build attempt 1 (23:14:48–23:14:52 UTC, clock.txt): exit 0, one warning
+  "ShiftedData.lean:92:23: `if_pos` has been deprecated: Use `ite_eq_left` instead".
+  Rerun needed (the final modules must compile without warnings): `if_pos hx` replaced by `ite_eq_left hx`.
+[Witnesses] build attempt 1 (23:16:43–23:16:44 UTC): exit 1, error 'Witnesses.lean:262:25: Unknown identifier τ' (subst of e : k = τ eliminated τ); fixed by rw [e] at hrec in the three branches; rerun as attempt 2.
+[Slide] build attempt 1 (23:18:11–23:18:12 UTC): exit 0, no warning; final.
+[Terminal] build attempt 1 (23:19:34–23:19:36 UTC): exit 0, no warning; final.
+Per-module `lake build` attempts: ShiftedData 2 (attempt 1 exit 0 with the deprecation warning above; attempt 2 clean),
+Witnesses 2 (attempt 1 failed with the error above; attempt 2 clean), Slide 1 (clean), Terminal 1 (clean).
+Explicit `nice -n 19 lake env lean` compilations: one each, exit 0, no warning (23:20:03–23:20:06 UTC).
+conform.lean 1 run (exit 0), conform_ctx.lean 1 run (exit 0), inventory.lean 1 run (exit 0); the python scripts
+gen_conform.py, gen_conform_ctx.py, compare_types.py, scan.py and the two inline counting scripts each ran once,
+without error. No other command failed or was rerun.
+
+[Phase 2]
+[step 0a] The first Edit call on ShiftedData.lean (after the clock line 23:36:35 UTC and the Read of StageRecord.lean
+  lines 32-46) failed without applying: the Edit tool answered "File has not been read yet. Read it first before
+  writing to it." (a precondition of the tool in this resumed context, not a permission refusal). The module is
+  unchanged (its sha256 is checked again before the retry). Rerun: Read of ShiftedData.lean, then the same Edit again.
+[step 1(d)] dryrun_analysis.py (clock 23:43:37 UTC) reported 1 FAIL: the block of not_iff_of_iff_not_left was not found among
+  the Phase 1 #check messages (Phase 1: None). Cause: a defect of the analysis script, not of the outputs: for a
+  declaration with implicit binders Lean prints `#check @name` as `@name : ...`, and the script stripped `@` from the
+  dry-run name only. Rerun as a new version, scripts/dryrun_analysis_v2.py, writing terminal_sliding_dryrun_analysis_v2.txt
+  (the first output stays as it is).
+[step 7] make_theorem_correspondence.py (version 1) ran once as a TEST (clock 23:57:27 UTC) into A/test/theorem_correspondence_test1.md
+  (never placed); its component-persistence sentence read awkwardly, so version 2 (scripts/make_theorem_correspondence_v2.py,
+  one sentence reworded) is the one that generates the placed table; a repeated run of the generator, by design.
+[Phase 2 summary, up to step 6] Failed or repeated commands of Phase 2: the failed first Edit (step 0a), the
+  defective first dry-run analysis (step 1(d), version 2 rerun) and the test run of the correspondence generator (step 7,
+  version 2 for the placed table), each above. The lake build of step 0a and the explicit compilations, the conformance
+  and inventory reruns, the generator run, the two dry runs, the block-(vi) dry run, the rehearsal and the verification
+  run of record each ran once, without error.
+
+[Phase 3]
+[Task 1, generator run 1] make_main_text_v1.py (clock: Phase 3 Task 1: generator run) ran without error but the draft had 4,814 prose words by its own count, over the brief's limit of 2,800 (tags with long Lean signatures and long sections). Kept as superseded/main_text_v1_run1.md with its log and its template; the template and the legend were shortened and the generator rerun (run 2) into main_text_v1.md.
+[Task 1, generator run 2] (clock: Phase 3 Task 1: generator run 2) ran without error; 3,213 prose words, still over 2,800. Kept as superseded/main_text_v1_run2.md with its log and template; the template shortened again for run 3.
+[Task 1, generator run 3] (clock: Phase 3 Task 1: generator run 3) ran without error; 3,006 prose words, still over 2,800. Kept as superseded/main_text_v1_run3.md with its log and template; the template shortened again for run 4.
+[Task 1, generator run 4] within the limit (2,759 prose words; tag check 27 of 27 OK), but superseded by deliberate edits found on rereading (section 4 (a)-(d) now give the commission's side; the git-diff sentence names the session's untracked-file check; two trims). A repeated run by design, not a failure: run 5 follows, then the tag check again.
+[Task 1, generator run 5] within the limit (2,778 prose words; tags 27 of 27 OK); superseded by three wording edits found on rereading (sections 3 and 5). A repeated run by design: run 6 follows, then the tag check again.
+[Phase 3, found during Task 2: a defect of a placed file of mine] EV/failures_and_reruns.txt (placed in Phase 2) says in its first two lines that it covers the milestone 'up to and including Phase 2'. It was generated at 23:58:35 UTC on 2026-11-27, during step 6 of Phase 2 (clock: 'step 6 staging of verifier_runs, failures_and_reruns, phase1/build_outputs'), so it lacks the step-8 disclosure of my conduct log (00:02:47 UTC, which itself notes that it postdates the placed file) and the Phase 2 relative-path breach that the session found afterwards; its section 4 is the session's list of 23:32 GMT (three items). The claim is too wide. Not corrected (this phase changes nothing in the repository); the addendum of the last phase must say so and carry the missing entries.
+[Phase 4] No failed command and no rerun: make_v2_inputs.py, make_main_text_v2.py, cite_check_main_v2.py and annotate_changes_v1_to_v2.py each ran once, exit 0; the diff ran once (exit 1, files differ, as intended).
+[Phase 4b] No failed command and no rerun: make_main_text_v3.py, cite_check_main_v3.py and annotate_changes_v2_to_v3.py each ran once, exit 0; the diff ran once (exit 1, files differ, as intended).
+
+[Phase 5, step 1] phase5_check_stage.py (clock: 'Phase 5 step 1: check of the session's staging tree') ran once and FAILED two checks of the brief: every file under ST/place must have mode 644 and every directory 755, but all 173 files are mode 444 and all 16 directories (ST/place included) 555 (find + stat, clock 'Phase 5 step 1 FAILED (modes)'). Every other check passed (manifest sha256 def37e54..., 173 entries = 173 files, hashes, sizes, paths, suffixes, no link, no destination in REPO, the report = A/main_text_v3.md, the three texts = IN5/texts). Per the brief ('If anything fails: STOP.') nothing was placed: step 2 and later were not started. Not rerun.
