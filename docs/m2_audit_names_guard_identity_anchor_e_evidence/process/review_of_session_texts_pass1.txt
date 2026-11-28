@@ -1,0 +1,119 @@
+review_of_session_texts_pass1.txt -- Phase 3 step 4: the subagent's adversarial reading of the session's two texts,
+FIRST versions: IN3/texts/evidence_README.md (to be EV/README.md; 110 lines, sha256 f93b6857...71f9) and
+IN3/texts/commit_message.txt (76 lines, sha256 e1f17114...98), against the subagent's logs and files in A, the
+repository state (p3 checks), the commission and the placement plan (A/last_map_draft.tsv, the Phase 2 brief's plan,
+the Phase 3 brief's point 6). Nothing applied. Written by the subagent, Phase 3.
+
+COUNTS: 12 findings -- README 8 (3 MATERIAL: P1-1, P1-4, P1-5; 5 WORDING: P1-2, P1-3, P1-6, P1-7, P1-8); commit message
+4 (4 WORDING: P1-9, P1-10, P1-11, and P1-12 for the author).
+
+EVIDENCE README
+
+P1-1 MATERIAL (Who did what, the subagent's item). Text: "ran the observation run and both control suites twice (on
+  each version), in both file-system modes, with the two full runs of the repaired entry point inside each run of
+  the name controls".
+  What is wrong: only the GUARD controls ran in both file-system modes; the name (audit) controls ran twice, both
+  times on the scratch volume only (runs/audit, runs_v2/audit: isolated copies under A, a case-insensitive volume).
+  As written, the sentence says the name controls ran in the case-sensitive mode too. (The commit message says it
+  correctly: "the guard controls on a case-insensitive volume and on a case-sensitive APFS disk image, ... twice
+  ...; the name controls twice".)
+  Proposed: "ran the observation run; the guard controls twice (on each version) in both file-system modes; and the
+  name controls twice (on each version), each with two full runs of the repaired entry point in an isolated copy".
+
+P1-2 WORDING (Who did what; regression/). Text: "adapted the previous milestone's control scripts" and "The scripts
+  are adaptations of the previous milestone's controls: guard_controls_nfa.py (...), cs_mode_nfa.py (...),
+  compare_modes_nfa.py, compare_runs_v1_v2_nfa.py, and audit_controls_nfa.py (...)".
+  What is wrong: two scripts are adaptations (guard_controls_nfa.py of guard_controls.py; audit_controls_nfa.py of
+  private_audit_controls.py); cs_mode_nfa.py, compare_modes_nfa.py and compare_runs_v1_v2_nfa.py are new (the
+  previous milestone had no disk-image wrapper and no mode comparison; its compare_v1_v2.py compared two guard
+  results files of one mode).
+  Proposed: "adapted two of the previous milestone's control scripts and wrote three new ones" and "Two scripts are
+  adaptations of the previous milestone's controls, guard_controls_nfa.py (...) and audit_controls_nfa.py (...);
+  three are new: cs_mode_nfa.py (...), compare_modes_nfa.py and compare_runs_v1_v2_nfa.py."
+
+P1-3 WORDING (Who did what). Text: "read the session's B5/B7 text three times before it was applied and applied it by
+  one command".
+  What is wrong: the subagent's script applied the four pairs to a COPY (apply_rep_edit.py, in scratch) and one
+  command, a `cp`, placed the result; "applied it by one command" merges the two.
+  Proposed: "read the session's B5/B7 text three times before it was applied, applied it to a copy by its script and
+  placed the result by one command".
+
+P1-4 MATERIAL (regression/, guard_ci/ and guard_cs/). Text: "the cases that differ between the two verifier versions".
+  What is wrong: version_differences.txt lists the cases whose outcome or standard error differs between the BASELINE
+  (the verifier of 6a1e91bf) and the script under test (the final one); in this README "the two versions" otherwise
+  means the subagent's first and second versions (compare_runs_v1_v2.txt "compares the runs on the two versions of
+  the script"), between which NO case differs. So the file is described wrongly.
+  Proposed: "the cases whose outcome or standard error differs between the verifier of 6a1e91bf and the final one".
+
+P1-5 MATERIAL (process/, the subagent's files). Text: "failures_and_reruns.txt -- the failures, reruns and breaches of
+  both parties, generated at the end by its script from its logs and from the session's list as given -- with that
+  script".
+  What is wrong: the generator as it exists (failures_and_reruns_gen.py, mapped to process/) reads only the
+  subagent's failures.txt and conduct.txt; it does not take the session's list. The file would be described wrongly.
+  Proposed: either the README says "the subagent's failures, reruns, breaches and harness displays, generated at the
+  end by its script from its two logs, with that script (the session's own lists are in process/briefs/)", or the
+  session asks the subagent for a second version of the generator that appends the session's last list verbatim --
+  then the present wording is right.
+
+P1-6 WORDING (What was run here). Text: "Run in this milestone, all by the subagent: ...; the one production run.
+  Read-only checks by both parties."
+  What is wrong: the README itself says above that the session "created, attached and detached one small
+  case-sensitive disk image in its own scratch folder" before the brief -- a command of the session that is neither
+  by the subagent nor read-only. The completeness claim ("all by the subagent"; checks of both parties read-only)
+  needs that exception.
+  Proposed: "Run in this milestone, all by the subagent: ...; the one production run. Otherwise read-only checks by
+  both parties, and the session's one disk-image probe before the brief (see above)."
+
+P1-7 WORDING (What was run here). Text: "one observation run (the stage build and the inventory in an isolated copy)".
+  What is wrong: the observation run also ran the stage's statement generator and its #check file (the verifier's
+  own lines 249 and 251; runs/observe/audit_controls_log.txt, processes #06 and #07) -- that is how the generated
+  #check of PaperReview.ordinaryName was seen to be valid.
+  Proposed: "one observation run (the stage build, the inventory, the statement generator and the statement check in
+  an isolated copy)".
+
+P1-8 WORDING (report_edit/). Text: "and the citation check of the whole edited report".
+  What is wrong: the whole-report check ran twice: the first version (citation_check_whole.py) found every quotation
+  but printed an inexact offset for the commission's lines (candidates 5, 6 and 7); the second
+  (citation_check_whole_v2.py) prints the exact one (7). The plan places the second in report_edit/ and the first,
+  as superseded, in process/subagent/ (A/last_map.tsv).
+  Proposed: "and the citation check of the whole edited report (its second version; the first, which printed an
+  inexact offset for the commission's lines, is in process/subagent/)".
+
+COMMIT MESSAGE
+
+P1-9 WORDING (Who wrote what, the subagent). Text: "applied the report edit and placed the files".
+  What is wrong: by the end of Phase 3 the subagent has placed two files, the verifier and the edited report, each by
+  one `cp`, and the production run wrote the thirteen outputs; the other evidence files are placed later through
+  staging trees (the Phase 2 brief), by a party this text should name only once it is known.
+  Proposed: "applied the report edit to a copy and placed the verifier and the edited report, one `cp` each[; and
+  placed the staged evidence files]" -- the bracket only if the subagent makes that placement.
+
+P1-10 WORDING (Who wrote what, the session). Text: "it ran its own read-only checks and reviewed the work".
+  What is wrong: as in P1-6, the session also created, attached and detached a disk image before the brief (the
+  README says so); "read-only" needs that exception or a mention.
+  Proposed: "it ran its own read-only checks (and, before the brief, one disk-image probe) and reviewed the work".
+
+P1-11 WORDING (Destination guard). Text: "a reserved name spelled differently reserves a destination only when both
+  would name the same entry of docs/".
+  What is wrong: "both" has no clear antecedent; the rule compares the destination's component directly beneath
+  docs/ with the reserved name, and it reserves that component and everything beneath it.
+  Proposed: "a reserved name spelled differently reserves the destination only when the destination's component
+  beneath docs/ and that name would name the same entry of docs/".
+
+P1-12 WORDING, a finding for the author (the last three lines, kept verbatim as the author's standing formula).
+  "Attribution: Written by a Claude Opus 5.5 subagent at max effort under a brief from, and reviewed by, the
+  orchestrating Claude Fable 5.2 session." and the two Co-Authored-By lines.
+  Whether it fits this commit: in part. It fits the verifier's changed lines, the control scripts, this milestone's
+  report and the subagent's evidence files (written by the subagent, at maximum effort, under the session's briefs,
+  reviewed by the session). It does not fit the session-written parts of the commit: the three replaced lines of the
+  previous report (the session's B5/B7 text), the commission record's header, EV/README.md, orchestrator_checks/,
+  the session's files in process/ and the message itself. The message's own paragraph says so ("where it and this
+  paragraph differ, this paragraph says who wrote what"), and the two Co-Authored-By lines name both models. The
+  author may keep the formula as it stands, as intended.
+
+CHECKED AND FOUND RIGHT (both texts): the two changed tracked files and the three report lines (129, 137, 139; my
+numstat 3 3); 62 added and 16 removed; the thirteen outputs byte-identical (13 of 13), 36 and 96; PASS; every
+expectation met (CI and CS 278 each, the audit 66, twice); one production run; nothing pushed or tagged (as a plan);
+the subagent's report edit and placements as far as P1-3 and P1-9 say; the paths of the top level, regression/,
+report_edit/ and process/subagent/ as they stand in A/last_map.tsv; no file with a forbidden suffix in the
+subagent's part of the map.

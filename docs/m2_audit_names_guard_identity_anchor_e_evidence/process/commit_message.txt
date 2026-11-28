@@ -1,0 +1,82 @@
+M2: accept Lean's record names; guard by file-system identity; fix B5/B7
+
+Commissioned by the author on 2026-11-28; the commission is recorded in
+docs/m2_audit_names_guard_identity_anchor_e_instruction_verbatim.md.
+Branch lean/m2-audit-names-guard-identity-anchor-e-2026-11-28, from
+6a1e91bf. One local commit of explicit paths; nothing is pushed or
+tagged.
+
+What changed. Two tracked files of the baseline:
+scripts/verify_parity.sh (62 lines added, 16 removed) and three lines of
+docs/m2_verifier_repair_terminal_contact_report.md (129, 137 and 139,
+the affected prose of B5 and B7). No Lean source, theorem statement,
+toolchain or dependency file changes, and no theorem is added. New
+files: the commission's record, this milestone's report
+(docs/m2_audit_names_guard_identity_anchor_e_report.md) and the evidence
+folder docs/m2_audit_names_guard_identity_anchor_e_evidence/.
+- Record names. The terminal-sliding consumer no longer tests whether a
+  name is spelled like a constant of the stage: the inventory by
+  defining module alone decides membership. The full printed name is
+  the record's identity, with white space only inside an escaped
+  identifier; records and axiom payloads are parsed completely; names
+  are unique; the 28 required targets and the allowlist propext,
+  Classical.choice, Quot.sound stay. At 6a1e91bf Lean's own records of
+  a public theorem outside the stage's namespace and of a private
+  theorem with an escaped name holding a space were rejected.
+- Destination guard. The casefold comparison of 6a1e91bf is replaced: a
+  reserved name spelled differently reserves the destination only when
+  the destination's component beneath docs/ and that name would name the
+  same entry of docs/. If either exists, the file system's own lookups
+  decide; if neither exists, one lookup shows whether docs/ folds letter
+  case, and only then are the names compared after case folding. On a
+  case-sensitive volume 6a1e91bf refused fresh case-distinct siblings of
+  reserved names; they are accepted now and protected in their own right
+  after a first run.
+- B5 and B7 of the previous report. The claims that the curve K passes
+  no anchor cell and that the anchor route is closed are replaced: the
+  audit derives no shared anchor E that forces equal labels on K from
+  the equal base records. The verdict stays inconclusive.
+
+What was run in this milestone, by the subagent. An observation run (the
+stage build, the inventory, the statement generator and the statement
+check) in an isolated copy; the guard controls on a case-insensitive
+volume and on a case-sensitive APFS disk image, the same cases in both,
+twice (on both versions of the script); the name controls twice, each
+with two full runs of the repaired entry point; every expectation was
+met. Then the repaired verifier once on the production sources, into the
+new evidence folder: PASS; its thirteen outputs are byte-identical to
+those of docs/m2_verifier_repair_terminal_contact_evidence (36
+signatures and 96 audited declarations of the terminal-sliding modules).
+The session compared the outputs read-only. No exporter and no nanoda
+ran.
+
+Not claimed: the corrected passages are a paper argument, not
+kernel-checked; whether a collision exists, and determination on R,
+remain open. Known limits are in the report's section 5.
+
+Who wrote what. The subagent (Claude Opus 5.5; a new one for this
+milestone) wrote the changed lines of the verifier and the control
+scripts with their reproduction note; ran the observation run, every
+control, every Lean, Lake and verifier command of the milestone and the
+after-run checks; applied the report edit to a copy and placed the
+verifier and the edited report, one cp each, this milestone's report and
+the staged evidence files; made its files of the evidence folder with
+its own scripts and commands; read the session's B5/B7 text and the
+session's texts adversarially; wrote this milestone's report; and made
+this commit (one git add of an explicit path list, one git commit) on
+the session's go-ahead. The orchestrating session (Claude Fable 5.2)
+wrote the header of the commission's record, the two repair
+specifications and the briefs, the replacement text of B5 and B7, the
+evidence README, the files of orchestrator_checks/ and its own files in
+process/, and this message; it created the branch, placed the
+commission's record, ran its own read-only checks (and, before the
+brief, one disk-image probe in its scratch folder) and reviewed the
+work. The thirteen verifier outputs and the captured run output are tool
+output. The attribution line below is the formula that the earlier
+commits of this series carry, kept verbatim; where it and this paragraph
+differ, this paragraph says who wrote what.
+
+Attribution: Written by a Claude Opus 5.5 subagent at max effort under a brief from, and reviewed by, the orchestrating Claude Fable 5.2 session.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>

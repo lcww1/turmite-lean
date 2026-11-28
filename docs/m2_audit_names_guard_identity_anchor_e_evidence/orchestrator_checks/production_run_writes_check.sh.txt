@@ -1,0 +1,29 @@
+#!/bin/zsh
+# Orchestrator (audit names, guard identity, anchor E): what the one production run of the verifier wrote in the
+# repository, by modification time. Read-only: stat and find; reads no file content.
+# The window: the subagent's command started the run at 18:46:14 GMT on 2026-11-28 (the session's audit of the
+# submitted command) and the run had ended before the subagent's clock reading 18:49:56 GMT.
+# Usage: zsh production_run_writes_check.sh
+set -u
+export TZ=UTC
+REPO=/Users/liamwelsh/Claude/turmite-lean
+A='2026-11-28 18:46:00'; B='2026-11-28 18:50:00'
+echo "written $(date -u '+%Y-%m-%d %H:%M:%S GMT'); window $A to $B GMT"
+echo "== files outside .git and .lake with a modification time inside the window =="
+find "$REPO" -path "$REPO/.git" -prune -o -path "$REPO/.lake" -prune -o -type f -newermt "$A" ! -newermt "$B" -print | sed "s|$REPO/||" | sort | while read -r f; do
+  if git -C "$REPO" cat-file -e "6a1e91bf344d31377b2092c60f1bfd6af513984b:$f" 2>/dev/null; then
+    t="yes; differs from the baseline now: $(git -C "$REPO" diff --quiet 6a1e91bf344d31377b2092c60f1bfd6af513984b -- "$f" && echo no || echo YES)"
+  else
+    t="no"
+  fi
+  printf '%s  %s  tracked at the baseline: %s\n' "$(stat -f '%Sm' -t '%H:%M:%S' "$REPO/$f")" "$f" "$t"
+done
+echo "== every file under scripts/ that differs from the baseline now, whenever it was written (git diff --name-only against the baseline) =="
+git -C "$REPO" diff --name-only 6a1e91bf344d31377b2092c60f1bfd6af513984b -- scripts | sed 's/^/   /'
+echo "== .lake =="
+echo ".lake is a directory: $([ -d "$REPO/.lake" ] && echo yes || echo no); ignored by git: $(git -C "$REPO" check-ignore -q .lake && echo yes || echo no)"
+echo "regular files under .lake: $(find "$REPO/.lake" -type f | wc -l | tr -d ' ')"
+echo "of them with a modification time inside the window: $(find "$REPO/.lake" -type f -newermt "$A" ! -newermt "$B" | wc -l | tr -d ' ')"
+echo "directories under .lake with a modification time inside the window: $(find "$REPO/.lake" -type d -newermt "$A" ! -newermt "$B" | wc -l | tr -d ' ')"
+echo "newest file under .lake: $(find "$REPO/.lake" -type f -exec stat -f '%m %Sm' -t '%Y-%m-%d %H:%M:%S' {} + | sort -n | tail -n 1 | cut -d' ' -f2-) GMT"
+echo "files under .lake modified on 2026-11-28 at or after 17:27:53 GMT (the commission's time): $(find "$REPO/.lake" -type f -newermt '2026-11-28 17:27:53' | wc -l | tr -d ' ')"

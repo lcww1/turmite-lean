@@ -1,0 +1,108 @@
+--- a/scripts/verify_parity.sh (6a1e91bf)
++++ b/scripts/verify_parity.sh (repaired v2)
+@@ -67,7 +67,16 @@
+ # destination is recognised whatever its name, whether or not its run completed). Archives completed after the
+ # list was closed are protected by R2 and R3 without any edit of this script. Every check runs before any
+ # directory is created, anything is built or regenerated, or any evidence is written; a refusal exits 2.
+-# A reserved name is refused in any letter case (on a case-insensitive volume another spelling is the same name).
++# A path at or beneath docs/F, F being the component of the resolved destination directly beneath docs/, is also
++# refused when F differs in spelling from a reserved name docs/N but F and N would name the same entry of docs/ (name
++# equivalence in the directory where the name is looked up): if docs/F or docs/N exists, the file system decides (the
++# same entry exactly when both lookups, made without following a final link, succeed with the same device and inode);
++# if neither exists, a lookup of an existing entry of docs/ with its ASCII letters in the other case shows whether
++# docs/ folds letter case (a docs/ without such an entry counts as folding), and F and N are then equivalent exactly
++# when docs/ folds and they agree after Unicode case folding applied after canonical decomposition. So on a
++# case-insensitive volume an equivalent spelling of a reserved name, and every path beneath it, is refused even where
++# the reserved directory is absent; on a case-sensitive volume a fresh case-distinct sibling is a different name,
++# protected in its own right once a run has written into it (R3; R2 too if its name ends in _evidence in any case).
+ #
+ # Verification: it builds the root library and the Parity sub-root, compiles each
+ # Parity module, writes the kernel dependency audit and the theorem signatures as evidence, scans the new
+@@ -184,13 +193,49 @@
+                'these archives are preserved byte-for-byte')
+ if os.path.lexists(joined) or os.path.lexists(resolved):
+     refuse(f'{dest!r} already exists (file, directory or symlink); choose a genuinely new destination')
+-# A reserved name is refused in any letter case: on a case-insensitive volume another spelling is the same name,
+-# and where the reserved directory does not exist neither the comparison by spelling above nor R1 recognises it.
+-folded = os.path.relpath(resolved, root).casefold()
++# Name equivalence in docs/, the directory where F, the component of the resolved destination directly beneath docs/,
++# is looked up: a reserved name docs/N spelled differently from F reserves docs/F and every path beneath it when F and
++# N would name the same entry of docs/. If docs/F or docs/N exists (lstat: no final link followed), the file system
++# answers: the same entry exactly when both lookups succeed with the same device and inode. If neither exists, docs/ is
++# probed once: the first entry of docs/ (sorted) whose name holds an ASCII letter is looked up with the case of those
++# letters swapped, and docs/ folds letter case exactly when that lookup finds the same entry; a docs/ holding no such
++# entry (or that cannot be listed) is treated as folding, which protects. On a folding docs/ F and N are equivalent
++# exactly when they agree after canonical decomposition (NFD) followed by Unicode case folding (casefold), a comparison
++# that can only over-protect; on a non-folding docs/ they are different names. Only lookups are made (lstat, listdir).
++import unicodedata
++first = os.path.relpath(resolved, docs).split(os.sep)[0]
++def entry(name):
++    try:
++        st = os.lstat(os.path.join(docs, name))
++    except OSError:
++        return None
++    return (st.st_dev, st.st_ino)
++def docs_folds():
++    try:
++        listed = sorted(os.listdir(docs))
++    except OSError:
++        return True
++    for name in listed:
++        probe = ''.join(c.lower() if 'A' <= c <= 'Z' else c.upper() if 'a' <= c <= 'z' else c for c in name)
++        if probe != name and entry(name) is not None:
++            return entry(probe) == entry(name)
++    return True
++here, folds = entry(first), None
+ for name in historical:
+-    if folded == name.casefold() or folded.startswith(name.casefold() + os.sep):
+-        refuse(f'{dest!r} resolves to {resolved}, the reserved archive name {name} in another letter case or a '
+-               'path beneath it; these archives are preserved byte-for-byte')
++    other = name[len('docs/'):]
++    if other == first:
++        continue
++    there = entry(other)
++    if here is not None or there is not None:
++        same = here is not None and here == there
++    else:
++        folds = docs_folds() if folds is None else folds
++        same = folds and (unicodedata.normalize('NFD', first).casefold()
++                          == unicodedata.normalize('NFD', other).casefold())
++    if same:
++        refuse(f'{dest!r} resolves to {resolved}, at or beneath docs/{first}, which would name the same entry of docs/ '
++               f'as the reserved archive name {name} (name equivalence in docs/); these archives are preserved '
++               'byte-for-byte')
+ print(resolved)
+ PY
+ ) || exit 2
+@@ -382,21 +427,22 @@
+     assert not re.search(r'#eval|#reduce', text), path
+ taudit = Path(os.environ['EVIDENCE'] + '/plateau_terminal_sliding_kernel_axiom_audit.txt').read_text().splitlines()
+ assert taudit, 'Empty plateau terminal-sliding kernel dependency audit'
+-# The inventory (scripts/plateau_terminal_sliding/KernelAudit.lean) decides WHICH constants are audited: every
++# The inventory (scripts/plateau_terminal_sliding/KernelAudit.lean) alone decides WHICH constants are audited: every
+ # constant whose defining module lies under TurmiteLean/Highways/PlateauTerminalSliding, private and generated ones
+-# included. Here (V1) every line must be one complete record; (V2) its name has no space and is a public constant
+-# of the stage's namespace or a private constant of a stage module as Lean prints it, with no spelling imposed
+-# after Lean's separator; (V3) a payload is parsed completely and lists only propext, Classical.choice and
+-# Quot.sound, each at most once; (V4) no name occurs in two records; (V5) every required target is a record's name.
+-trecord = re.compile(r"'([^ ]+)' (?:does not depend on any axioms|depends on axioms: \[(.*)\])")
+-tname = re.compile(r"TurmiteLean\.Highways\.PlateauTerminalSliding\.[^ ]+"
+-                   r"|_private\.TurmiteLean\.Highways\.PlateauTerminalSliding\.[^ ]+\.0\.[^ ]+")
++# included; no test of a name's spelling decides membership. Here, the inventory being not empty, (V1) every line must
++# be one complete record, the whole line: a quote, the name, a quote, one space and a status, nothing before, between
++# or after; (V2) the name is read in full as Lean prints it and is the record's identity: any characters, with white
++# space only inside an escaped identifier (between the guillemets U+00AB and U+00BB), never empty; (V3) a payload is
++# parsed completely and lists only propext, Classical.choice and Quot.sound, each at most once; (V4) no name occurs
++# in two records; (V5) every required target is a record's name.
++trecord = re.compile(r"'(.+)' (?:does not depend on any axioms|depends on axioms: \[(.*)\])")
++tname = re.compile(r"(?:\u00ab[^\u00bb]*\u00bb|[^\s\u00ab])+")
+ tnames = set()
+ for line in taudit:
+     record = trecord.fullmatch(line)
+     assert record, f'V1: not one complete audit record: {line!r}'
+     record_name, payload = record.group(1), record.group(2)
+-    assert tname.fullmatch(record_name), f'V2: not a constant of the stage as Lean prints it: {line!r}'
++    assert tname.fullmatch(record_name), f'V2: not a name as Lean prints it (white space only inside an escaped identifier): {line!r}'
+     if payload is not None:
+         used = payload.split(', ')
+         assert '[' not in payload and ']' not in payload, f'V3: bracket inside the payload: {line!r}'

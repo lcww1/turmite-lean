@@ -1,0 +1,134 @@
+spec_check.txt -- step 1: each sentence of the commission's sections 2 and 3 (OPEN/commission_nfa.txt, 39 lines,
+sha256 286bd27d...7dd), the clause of SPECIFICATION N / I of the brief that answers it, and the control of steps 4-6
+that tests it. "none" marks what no clause or no control answers. Written once at step 1 (frozen).
+
+Labels for the controls: guard cases a-j of step 4 (both modes, CI and CS); N controls of step 6: B-pub, B-priv,
+R-both, R-ordinary, R-forbidden, R-labelled. Extra controls that I add (cheap, marked EXTRA, not in the brief's list)
+are named where a sentence otherwise has no control.
+
+SECTION 2 (audit-name validation)
+2.1 "scripts/plateau_terminal_sliding/KernelAudit.lean selects constants by defining module."
+    N: preamble + N1 (KernelAudit.lean NOT changed; the inventory alone decides). Controls: R-both (review_foreign,
+    defined outside the stage with a name inside the stage namespace, has NO record); B-pub (the inventory emits
+    PaperReview.ordinaryName, outside the namespace). KernelAudit.lean byte-identity: checked by the diff boundary
+    (only scripts/verify_parity.sh differs in scratch) -- no separate control.
+2.2 "It includes private and generated declarations and rejects unproved declarations in the target modules."
+    N: preamble (KernelAudit.lean unchanged). Controls: private and generated -> R-ordinary (an ordinarily named
+    private theorem; vrc_fixture_private_def with its generated _proof_ auxiliaries), B-priv/R-both (the private
+    «review anchor»). "rejects unproved declarations in the target modules": NO control in the brief's list (the
+    previous milestone's N1b covered it at e14d1e05/6a1e91bf; KernelAudit.lean is unchanged since). EXTRA: I re-run
+    N1b at stage level (an axiom inside Terminal.lean of the copy -> "Unproved project declaration").
+2.3 "Keep that inventory authoritative." -> N1. Controls: R-both, B-pub.
+2.4 "... remove the second ownership test based on name spelling." -> N1 (the tname test of lines 392-393/399
+    removed). Controls: B-pub (6a1e91bf rejects PaperReview.ordinaryName by that test), R-both (accepted).
+2.5 "Read the full printed name as the record identity, preserving spaces inside escaped identifiers, punctuation
+    and namespace spelling." -> N3 (pattern fixed only after the observation of step 5). Controls: B-priv
+    (6a1e91bf rejects «review anchor»), R-both (accepted, quoted in full, once), R-labelled (white space outside «…»
+    rejected; the duplicate test keys on the full printed name).
+2.6 "Parse the complete record and its axiom status." -> N2 (whole line, nothing before/between/after) + N4
+    (payload parsed completely). Controls: R-labelled (trailing text; record cut after its name; malformed payloads),
+    R-forbidden.
+2.7 "Retain the nonempty inventory, unique names, all 28 required targets, and the exact dependency allowlist of
+    propext, Classical.choice and Quot.sound." -> N5 (nonempty, unique, 28 targets unchanged in order) + N4
+    (allowlist). Controls: unique -> R-labelled (one record duplicated); 28 targets -> R-labelled (one required
+    target's record removed); allowlist -> R-forbidden, R-labelled (payloads). "nonempty inventory": NO control in
+    the brief's list. EXTRA: an R-labelled variant with an EMPTY audit file (derived, labelled).
+2.8 "Reject malformed or trailing text, malformed or duplicate dependency entries, forbidden dependencies and
+    duplicate records." -> N2, N4, N5. Controls: R-labelled (trailing text; cut record; empty line; [propext,
+    propext]; [propext,Quot.sound]; [propext, ]; [sorryAx, [propext]; duplicated record), R-forbidden (a real
+    forbidden dependency).
+2.9 "Keep the historical output format and the other five audit stages intact." -> N preamble ("the other five
+    stages' checks are NOT changed; the historical output format is NOT changed"; "The two printed lines of the stage
+    stay as they are"). Controls: the scratch diff (only the terminal-sliding consumer and the guard change);
+    R-both (the other eleven outputs byte-identical to the 6a1e91bf evidence; the stage's two printed lines present
+    with the counts of the files). The full 13-output comparison on the production sources is Phase 2.
+2.10 "In an isolated copy, put a private theorem named «review anchor» and a public theorem named
+    PaperReview.ordinaryName in a target module." -> step 5 fixture (appended to the COPY's Terminal.lean).
+2.11 "Have the public theorem use the private one." -> step 5 fixture (PaperReview.ordinaryName's proof is the
+    private theorem). R-forbidden makes the use observable (the forbidden axiom reaches PaperReview.ordinaryName's
+    payload only through «review anchor»).
+2.12 "Include an imported declaration defined outside the target modules with a name inside the stage namespace."
+    -> step 5 fixture (review_foreign in an unrelated module imported by the copy's Terminal.lean). Control: R-both
+    (no record for it).
+2.13 "Run the real Lean inventory and feed its output to the production validator." -> R-both (full run of the
+    repaired entry point), B-pub/B-priv (the real stage inventories through the baseline's final block extracted
+    byte for byte), R-forbidden (full run).
+2.14 "Show that 6a1e91bf rejects each legitimate record for the reviewed reason, testing them separately if one
+    failure masks the other." -> B-pub (V2, the spelling test) and B-priv (V1, '[^ ]+'), two separate states.
+2.15 "Show that the repair accepts both in the same inventory, each once, and that the imported declaration is
+    absent." -> R-both.
+2.16 "Retain coverage of the ordinary private name and generated auxiliaries." -> R-ordinary.
+2.17 "Exercise a real forbidden dependency through the new name path." -> R-forbidden (axiom in the unrelated
+    module; «review anchor» proved from it; PaperReview.ordinaryName using it).
+2.18 "Check malformed, duplicate and missing-target records on labelled copies of genuine output." -> R-labelled.
+2.19 "Record commands, full-record examples and exit statuses." -> the logs of the N controls (each process: its
+    command, cwd, exit status; each record concerned quoted in full).
+2.20 "Keep fixtures out of production Lean sources." -> rule 10 of the brief: fixture text lives only in the control
+    script and in the isolated copy. Control: after the controls, `shasum -a 256 -c B/tracked.sha256` (7,114 OK) and
+    the status of rule 4.
+
+SECTION 3 (destination guard)
+3.1 "At 6a1e91bf the final casefold comparison treats a distinct sibling on a case-sensitive volume as a reserved
+    path." -> the finding; reproduced at the BASELINE by cases b, c (upper case), d, e in mode CS (expected R there).
+3.2 "Repair the guard ... so the reservation follows name equivalence in the directory where the name is looked
+    up." -> I (I1 lookup identity when either name exists; I2 case behaviour of docs/ established by lookup when
+    neither exists). Controls: a-e in both modes; i (g07, g14, g15, g16 re-derived per mode).
+3.3 "Protect all 80 exact historical reservations, including exceptional names and reservations absent on disk."
+    -> I keeps the spelling loop (lines 157-161) unchanged. Controls: i (g08 root + child for all 80; g08r: a
+    reservation removed), a and c (lower case, m6_collision_paper_scratch_archive present / absent), e (absent).
+3.4 "On a case-insensitive filesystem, protect equivalent spellings and descendants even while the reservation is
+    absent." -> I2 (docs/ folds -> casefold after NFD) and I1 (an existing equivalent spelling is found by lookup).
+    Controls: c and e (absent) in CI; g14 in CI.
+3.5 "On a case-sensitive filesystem, accept a genuinely fresh, case-distinct sibling and eligible children under a
+    distinct ordinary parent." -> I1/I2 in a non-folding docs/. Controls: b, c, d, e in CS; g07b/c, g14, g15 in CS.
+3.6 "Preserve the independent archive protections for existing ancestors identified by directory identity, the
+    _evidence suffix or the toolchain.txt marker." -> I keeps R1-R3 unchanged. Controls: i (g03-g06, g09, g10, g13),
+    f, h; b-child in CI (R1).
+3.7 "A sibling can acquire protection in its own right after its first run." -> R3 (and R2 for an _evidence name).
+    Controls: e in CS (first run into docs/PARITY_CERTIFICATE_EVIDENCE, then its child refused), h.
+3.8 "Check the resolved destination before mkdir, Lean, Lake or any evidence write." -> I: "every check before
+    mkdir, tools and writes" (the guard is the Python block before line 198). Controls: every REFUSED run (shim log
+    empty, replica unchanged).
+3.9 "Use read-only checks in the production guard." -> I (lstat / listdir only). Controls: REFUSED runs leave the
+    replica unchanged. For an ACCEPTED run the guard's lookups cannot be separated by observation from the mkdir that
+    follows: answered by the code only (no write call in the guard) -- partly none.
+3.10 "Preserve handling of paths outside docs/, existing destinations, dangling destination symlinks, dot segments
+    and symlink aliases." -> I ("Keep, unchanged in outcome and message"). Controls: j (g01, g11 with identical
+    standard error), f (aliases, dot segments), i (g02, g06).
+3.11 "Keep the script's usage comments consistent with its behaviour." -> I (header line 70 and the comment at the
+    code replaced) and N (the comment of the terminal-sliding block). Control: none mechanical; a reading check of
+    the diff (recorded in the hand-back).
+3.12 "Exercise the actual verifier entry point with stand-in archives and instrumented tools in disposable local
+    replicas on both real filesystem modes." -> step 4 (sh scripts/verify_parity.sh in a replica; lean/lake shims;
+    CI on the scratch volume, CS on an attached case-sensitive APFS image).
+3.13 "Establish each test directory's behaviour by lookup in the fixture." -> step 4 (a lower-case entry of the
+    replica's docs/ looked up in upper case; expectations of letter-case cases chosen from that).
+3.14 "Put the replica's docs/ on the filesystem under test." -> step 4 (the whole replica on the volume under test).
+3.15 "A disposable case-sensitive APFS disk image is suitable if the normal M2 work volume is case-insensitive."
+    -> step 4 (hdiutil create/attach/detach under A).
+3.16 "Record the filesystem and observations." -> step 4 (diskutil info and mount output for the mount point; the
+    lookup observation).
+3.17 "A mocked comparison alone leaves the case-sensitive result unverified." -> step 4 (a real CS volume, real
+    lookups; no mocked comparison).
+3.18 "Use the same cases in both modes." -> step 4 (one case list; only expectations differ, chosen from the
+    observed lookup).
+3.19 "For example, test docs/m6_collision_paper_scratch_archive and its upper-case spelling with the reservation
+    present and absent." -> a, b, c.
+3.20 "Cover the root, a fresh child and a deeper child." -> a, b, c (root, /child, /a/b).
+3.21 "This exceptional name also lets you test a distinct ordinary parent without the _evidence suffix." -> d.
+3.22 "Recheck an unlisted completed archive, aliases to it, an ordinary fresh sibling and the first-run/child-refusal
+    lifecycle." -> f, g, h.
+3.23 "For each refusal verify exit status 2, zero tool invocations and an unchanged replica." -> the REFUSED
+    definition of step 4.
+3.24 "For an acceptance show that the intended destination was created and the verifier reached the tool shim." ->
+    the ACCEPTED definition of step 4.
+3.25 "Confine every write test to a disposable replica." -> step 4 (replicas rebuilt from scratch under A or on the
+    image; nothing written in REPO).
+
+DIFFERENCES between this brief and the commission noted at step 1 (none material):
+- Section 1 names the branch lean/m2-verifier-repair-terminal-contact-2026-11-28 and says "use a fresh local branch
+  from this commit"; the checkout is on lean/m2-audit-names-guard-identity-anchor-e-2026-11-28 at 6a1e91bf
+  (preflight 17:41:41 UTC) -- consistent with the fresh-branch instruction.
+- Section 5 (production run, 13-output comparison, placement, commit) is Phase 2 in the brief; nothing of it here.
+- The brief's control list leaves two clauses of 2.2/2.7 without a control (unproved declarations; nonempty
+  inventory); I add EXTRA controls for them (above) rather than leave them unchecked.
