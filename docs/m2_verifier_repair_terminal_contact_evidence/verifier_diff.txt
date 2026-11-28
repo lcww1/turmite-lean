@@ -1,0 +1,103 @@
+--- /private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites--claude-worktrees-lean-programme-handover-4d4bb8/d6dcfc3d-20e0-4b8e-9afd-fb819af5f2cb/scratchpad/vrc_inputs_open/verify_parity_baseline.sh	2026-11-28 13:06:45
++++ /Users/liamwelsh/Claude/turmite-lean/scripts/verify_parity.sh	2026-11-28 14:21:04
+@@ -56,8 +56,18 @@
+ # docs/m2_plateau_reduction_evidence, docs/m2_plateau_separation_audit_evidence,
+ # docs/m2_plateau_end_strip_evidence, docs/m2_plateau_first_contact_evidence,
+ # docs/m2_plateau_first_single_pass_evidence) or a path
+-# beneath one, and must not exist yet as a file, directory or symlink. Every check runs before any
++# beneath one (these 80 reserved names stay refused even where the directory does not exist; the list is closed
++# and is not extended), must not lie at any depth beneath any other existing evidence archive, and must not exist
++# yet as a file, directory or symlink. An existing directory P strictly between docs/ and the resolved destination
++# is an existing evidence archive when (R1) it is the same directory as an existing reserved one, compared by
++# file-system identity rather than by spelling (so a spelling that differs only in letter case on a
++# case-insensitive volume is caught); (R2) its own name ends in _evidence, ignoring letter case (the naming rule
++# docs/<milestone>_evidence of every milestone archive); or (R3) it directly holds an entry named toolchain.txt
++# (the first file this script writes into every destination it accepts, so a directory that has once been a
++# destination is recognised whatever its name, whether or not its run completed). Archives completed after the
++# list was closed are protected by R2 and R3 without any edit of this script. Every check runs before any
+ # directory is created, anything is built or regenerated, or any evidence is written; a refusal exits 2.
++# A reserved name is refused in any letter case (on a case-insensitive volume another spelling is the same name).
+ #
+ # Verification: it builds the root library and the Parity sub-root, compiles each
+ # Parity module, writes the kernel dependency audit and the theorem signatures as evidence, scans the new
+@@ -149,8 +159,38 @@
+     if resolved == archive or resolved.startswith(archive + os.sep):
+         refuse(f'{dest!r} resolves to {resolved}, a historical evidence archive ({name}) or a path beneath it; '
+                'these archives are preserved byte-for-byte')
++# Nothing is accepted beneath an existing evidence archive. The reserved names above stay refused even where the
++# directory does not exist (the list is closed at 80 entries). In addition every existing directory P strictly
++# between docs/ and the resolved destination, from the one directly under docs/ downwards, is an archive when
++# (R1) it is the same directory as an existing reserved one (file-system identity, not spelling: a letter-case
++# alias is caught), (R2) its name ends in _evidence, ignoring case (every milestone archive is
++# docs/<milestone>_evidence), or (R3) it directly holds toolchain.txt (the first file written below into every
++# accepted destination, so an earlier destination is recognised whatever its name and whether or not its run
++# completed). R2 and R3 protect archives completed after the list was closed, with no edit of the list.
++reserved = [(name, os.path.join(root, name)) for name in historical if os.path.isdir(os.path.join(root, name))]
++parts = os.path.relpath(resolved, docs).split(os.sep)
++for depth in range(1, len(parts)):
++    parent = os.path.join(docs, *parts[:depth])
++    if not os.path.isdir(parent):
++        continue
++    found = [f'R1 (the same directory as {name})' for name, path in reserved if os.path.samefile(parent, path)]
++    if parts[depth - 1].casefold().endswith('_evidence'):
++        found.append('R2 (its name ends in _evidence)')
++    if os.path.lexists(os.path.join(parent, 'toolchain.txt')):
++        found.append('R3 (it holds toolchain.txt)')
++    if found:
++        refuse(f'{dest!r} resolves to {resolved}, beneath the existing evidence archive '
++               f'{os.path.relpath(parent, root)} (recognised by {"; ".join(found)}); '
++               'these archives are preserved byte-for-byte')
+ if os.path.lexists(joined) or os.path.lexists(resolved):
+     refuse(f'{dest!r} already exists (file, directory or symlink); choose a genuinely new destination')
++# A reserved name is refused in any letter case: on a case-insensitive volume another spelling is the same name,
++# and where the reserved directory does not exist neither the comparison by spelling above nor R1 recognises it.
++folded = os.path.relpath(resolved, root).casefold()
++for name in historical:
++    if folded == name.casefold() or folded.startswith(name.casefold() + os.sep):
++        refuse(f'{dest!r} resolves to {resolved}, the reserved archive name {name} in another letter case or a '
++               'path beneath it; these archives are preserved byte-for-byte')
+ print(resolved)
+ PY
+ ) || exit 2
+@@ -342,11 +382,28 @@
+     assert not re.search(r'#eval|#reduce', text), path
+ taudit = Path(os.environ['EVIDENCE'] + '/plateau_terminal_sliding_kernel_axiom_audit.txt').read_text().splitlines()
+ assert taudit, 'Empty plateau terminal-sliding kernel dependency audit'
++# The inventory (scripts/plateau_terminal_sliding/KernelAudit.lean) decides WHICH constants are audited: every
++# constant whose defining module lies under TurmiteLean/Highways/PlateauTerminalSliding, private and generated ones
++# included. Here (V1) every line must be one complete record; (V2) its name has no space and is a public constant
++# of the stage's namespace or a private constant of a stage module as Lean prints it, with no spelling imposed
++# after Lean's separator; (V3) a payload is parsed completely and lists only propext, Classical.choice and
++# Quot.sound, each at most once; (V4) no name occurs in two records; (V5) every required target is a record's name.
++trecord = re.compile(r"'([^ ]+)' (?:does not depend on any axioms|depends on axioms: \[(.*)\])")
++tname = re.compile(r"TurmiteLean\.Highways\.PlateauTerminalSliding\.[^ ]+"
++                   r"|_private\.TurmiteLean\.Highways\.PlateauTerminalSliding\.[^ ]+\.0\.[^ ]+")
++tnames = set()
+ for line in taudit:
+-    assert re.match(r"^'TurmiteLean\.Highways\.PlateauTerminalSliding\.[^ ]+' (does not depend on any axioms|depends on axioms: \[.*\])$", line), line
+-    if 'depends on axioms:' in line:
+-        used = set(line.rsplit('[', 1)[1].rstrip(']').split(', '))
+-        assert used <= {'propext', 'Classical.choice', 'Quot.sound'}, line
++    record = trecord.fullmatch(line)
++    assert record, f'V1: not one complete audit record: {line!r}'
++    record_name, payload = record.group(1), record.group(2)
++    assert tname.fullmatch(record_name), f'V2: not a constant of the stage as Lean prints it: {line!r}'
++    if payload is not None:
++        used = payload.split(', ')
++        assert '[' not in payload and ']' not in payload, f'V3: bracket inside the payload: {line!r}'
++        assert len(used) == len(set(used)), f'V3: repeated item in the payload: {line!r}'
++        assert set(used) <= {'propext', 'Classical.choice', 'Quot.sound'}, f'V3: empty item or item outside the allowlist: {line!r}'
++    assert record_name not in tnames, f'V4: name in two records: {line!r}'
++    tnames.add(record_name)
+ for name in tuple('TurmiteLean.Highways.PlateauTerminalSliding.' + n for n in ('shifted_data_iff_record', 'shifted_record_iff',
+         'shifted_data_iff', 'mask_avoids_K2_iff', 'shifted_data_iff_K2', 'mask_companion_in_piDom',
+         'original_mask_avoids_K2', 'contact_cell_on_companion', 'pi_witness', 'avoidance_fails_at_tau_minus_two',
+@@ -355,7 +412,7 @@
+         'four_differences', 'three_record_differences', 'two_step_slide_iff', 'slide_requires_five',
+         'returnMask_shift', 'firstSinglePass_shift', 'firstSinglePass_shift_two', 'slide_package',
+         'terminal_alternatives', 'terminal_chain_of_first', 'terminal_sliding')):
+-    assert any(line.startswith("'" + name + "' ") for line in taudit), name
++    assert name in tnames, f'V5: required target missing from the audit: {name}'
+ print(f'Proof-source scan passed for {len(sliding)} plateau terminal-sliding Lean files.')
+ print(f'Kernel dependency audit passed for {len(taudit)} plateau terminal-sliding declarations.')
+ print(f'Proof-source scan passed for {len(contact)} plateau first-contact Lean files.')

@@ -1,0 +1,154 @@
+ADVERSARIAL READING OF THE SESSION'S NOTE (Phase 4, step 1)
+Reader: the subagent (Claude Opus 5.5). Read: IN4/orchestrator_note_paper.md, 155 lines, sha256
+9ad89802c9dcacf8a279a30cb6f1b92943fa055d4e682cd776cc53a1350629b1 (equal to the hash in the Phase 4 brief), in full,
+after my blind pass A/paper_pass1.md was frozen (sha256 2d9f52451a4ae7dcf6051f6c31cc6bcf968a67781741ad2896a1a45cca6cac70).
+Sources: statement lines of the listed Lean files only (searches kept in A/p4_kt_grep2.txt, A/p4_kt_grep3.txt,
+A/p4_kt_grep4.txt; the namespace lines printed by the command whose A/clock.txt entry is "namespace lines of
+Transport, Certificate, Companions, DecisionDomains, Bounds"). Nothing was compiled, built or evaluated; every check below is a paper check against statement lines.
+Scope: every step of sections 1-4 and 8; every KT the note names, in any section; sections 5-7 read and checked only
+for their KT names and against my pass (one remark, N-10). Quotations of the note are verbatim (line breaks joined).
+
+1. THE KT NAMES (does the declaration exist, with that statement, under those hypotheses?)
+All exist, with the statements the note uses; every Highways one takes odd i, j and BlankReturnDataEq i j, and those
+marked (FSP) also FirstSinglePass i j tau. Exceptions of wording only: N-2, N-3.
+- field_shadow_upto (FSP) StoppedShadow.lean:70-72, k <= tau; visitCount_shadow_upto (FSP) 113-115, k <= tau;
+  zero_below (FSP) 99, k < tau; label_shadow_upto (FSP) 203-207, k <= tau + 1; labelDifference_shift (FSP) 240-242,
+  k <= tau + 1; labelDifference_zero_on_gamma (FSP) Bounds.lean:93-95, k <= tau; historyParity_blank_const_off_gamma
+  Bounds.lean:69-71 (no collision hypothesis: p off Gamma at laps i + m, m < n); gap_bound_parity Bounds.lean:143-144
+  and margin_bound_parity 183-185 (both also need i < j).
+- labelDifference_admissible Shadow.lean:59-60 (data only); the fields used: arc_constant AdmissibleChange.lean:67,
+  gamma_zero 71, next_gamma_zero 73, companion_zero 75 (each "every half-edge of every cell of", as the note says);
+  changeMask 78-79; returnMask := changeMask (labelDifference i j) Shadow.lean:55; returnMask_visitCount_two_zero
+  Shadow.lean:93-94 and returnMask_off_origin_curves 109-112 (data only).
+- original_mask_avoids_K2 ShiftedData.lean:257 (data only); shifted_pi_ne ShiftedData.lean:110;
+  mask_companion_in_piDom (FSP) ShiftedData.lean:240-243, k + 2 <= tau.
+- two_step_slide_iff (FSP) Slide.lean:56-59; terminal_alternatives (FSP) Terminal.lean:63-67 (terminality is its
+  antecedent, line 65); terminal_sliding Terminal.lean:187.
+- pi_witness (FSP) Witnesses.lean:113, F1_witness (FSP) 157, F0_witness (FSP) 175-179, exchange_decisions_opposite
+  (FSP) 146-149, contact_cell_on_companion 88: for contact cells (SinglePass i j tau x).
+- SinglePass Contact.lean:52-53; FirstSinglePass Contact.lean:57-58 (existence clause and minimality clause);
+  firstSinglePass_exists Contact.lean:139-140 (needs i < j); firstSinglePass_three_le (FSP) Contact.lean:168-169 (no
+  order).
+- onCompanion_toggleOn ComponentToggle.lean:266-267 (hypothesis: visit count 0 on the toggled set);
+  companionCell_toggleOn 272-273 (same); tiling_toggleOn 105 (no hypothesis); parity_toggleOn 98-99.
+- Certificate.companion_label Decision.lean:36-37 and Certificate.fossil_label 51-52 (namespace Certificate,
+  Decision.lean:32; hypotheses = the three conditions of AttachedAt, Companions.lean:31); Certificate.constant_on_connected
+  Certificate.lean:48-49 (along (tiling σ).CurveConnected); Certificate.castOrigin Certificate.lean:92.
+- stageCertificate Returns.lean:174-175 (origin label originIter i 0); stageCertificate_eq_history History.lean:109-112
+  (right side = the counters mod 2 = the definition of historyParity, DecisionDomains.lean:269-271).
+- Node7Domain DecisionDomains.lean:189-190, Node11Domain 193 (docstrings 188, 192 quoted verbatim by the note);
+  node7_exchange_history 296-299, node7_history_blank 328-331, node11_history_blank 334-337 (side b off the role arc
+  given as b ≠ a and b ≠ (tiling (lapIter (i + 3) …) y).mate a); untouched_of_not_K2 196-197.
+- originIter_eq Transport.lean:87 (originIter k o = o + natParity k); natParity Transport.lean:78 (namespace
+  TurmiteLean.Parity, Transport.lean:18); stageRecord StageRecord.lean:35; OddBlankReturnDataInjective
+  ReturnDataInjectivity.lean:47.
+- The quotation of Decision.lean's header in §4 is verbatim (Decision.lean:22-23).
+
+2. FINDINGS
+N-1 MATERIAL (§4, lines 84-85). "The same cell is in the corresponding domain of v (same counts, tilings and companions
+  at the offsets ≤ 3; K2_v = K2_u as sets because the offsets 0 and 1 are below ρ)." False as a general statement: at
+  ρ = 3 the toggled mask has visit count 1 at the contact cells at u + 3, so onCompanion_toggleOn (which needs count 0
+  on the toggled set) does not apply at offset 3, and the companions of the laps u + 3 and v + 3 may differ there
+  (exchange_decisions_opposite); a mask cell in Node11Domain blank u need not lie in Node11Domain blank v. What holds
+  is membership at v for the witness of each case (node 7 at ρ = 3; node 11 at ρ ≥ 4, offset 3 below ρ), as in my pass.
+  The sub-claim K2_v = K2_u is correct (visitCount_shadow_upto at 0 and 1; companionCell_toggleOn with zero_below at
+  offset 1), but the sentence does not enter the report. (The session found the same error itself: IN4/my_failures.txt
+  item 6.)
+N-2 WORDING (§0, lines 17-18). "natParity (u + k) = 1 + natParity k (`originIter_eq`)": originIter_eq gives the origin
+  label originIter (u + k) 0 = 0 + natParity (u + k) (= natParity (u + k) by parity_zero_add, Decision.lean:29); the
+  equality with 1 + natParity k for odd u is arithmetic on natParity's definition, not that lemma. The claim is right.
+N-3 WORDING (§1, lines 34-37). "`stageCertificate blank _ r` is a certificate of (σ_r, V_r) with origin label natParity
+  r": its type carries originIter r 0. companion_label and fossil_label take Certificate σ V 1 and Certificate σ V 0, so
+  the proof passes through Certificate.castOrigin: for odd r the library has it (originIter_odd and oddCertificate,
+  DecisionDomains.lean:259, 264); for even r no library lemma gives originIter r 0 = 0 (it follows from originIter_eq
+  and parity_zero_add as originIter_odd does). castOrigin keeps τ. The paper proof is right.
+N-4 WORDING (§2 (b)-(e), §3). "x being untouched" / "x keeps its tile" name no lemma. Count 0 means Untouched
+  (Transport.lean:22), hence no half-edge of x on Gamma (not_gammaCell_iff, Companions.lean:46, with GammaCell's
+  definition, Companions.lean:38) — the hypothesis of historyParity_blank_const_off_gamma; the tile is kept by iter_tile
+  (Transport.lean:140) with UntouchedDuring (Transport.lean:109) from zero_below. The library's
+  tile_unchanged_of_untouched (DecisionDomains.lean:245) covers three laps only; (c) needs k laps and §3 needs ρ laps.
+  With these lemmas the steps hold.
+N-5 WORDING (§3, lines 62-63). For a first-contact cell, the label natParity (u + ρ) on its Gamma_{u+ρ} arc is
+  gamma_label (Propagation.lean:37) for the stage certificate at u + ρ (with the cast of N-3), transported to u by
+  historyParity_blank_const_off_gamma with n = ρ; only labelDifference_zero_on_gamma is named. The step is right.
+N-6 WORDING (§3, lines 65-66). "`original_mask_avoids_K2` (offset 1) therefore constrains class-1 cells only": K2_u is
+  cells(Gamma_u) ∪ cells(Gamma_{u+1}) ∪ Π_u (DecisionDomains.lean:68), and its first two parts bind every mask cell;
+  the sentence is right for the companion part (Π_u lies in Comp(u + 1)), which a class-0 cell avoids anyway.
+N-7 WORDING (§4, lines 78-80). In the case ρ = 3 the contact cell comes from the existence clause of FirstSinglePass,
+  not from terminal_alternatives (whose first alternative names a mask cell on a lap-(u + 2) companion); "count 0 at
+  u + 2" gives "off Gamma_{u+2}" through not_gammaCell_iff (or directly returnMask_off_origin_curves). The step is right.
+N-8 WORDING (§4, lines 97-98). "they are the two places where the next record (at u + 2) is not a function of the
+  permitted data at u." True inside the collision hypothesis (equal data at u, records at u + 2 differing at the
+  witness, by (T)); read alone it asserts a non-determination that nothing establishes. State the hypothesis.
+N-9 WORDING (§8). F2 is not a statement as written and F3 is prose (changes in section 3, item F1-F3 below). "Dependencies:
+  the KT list of §0; no new definition." omits Certificate.castOrigin with originIter_eq, parity_zero_add and
+  originIter_odd; iter_tile (with lapIter_add); not_gammaCell_iff; returnMask_off_origin_curves; firstSinglePass_exists
+  (for F3 with u < v); gamma_label if the contact-cell class is formalised.
+N-10 WORDING (§5, outside the checked sections). "NOTHING CARRIES THE BIT BACK: for the record at u to see it, x would
+  have to be in K2_u, which the collision excludes." The bit is the label of the T_u curve K through x's other arc; the
+  record at u could read it at any cell of K, so the reason must be about K: K avoids K2_u because δ = 1 on K and the
+  zero fields of labelDifference_admissible forbid every cell of Gamma_u, Gamma_{u+1} and Comp(u + 1) (my pass, "The
+  curve K" and "Back to u"). The conclusion holds; the stated reason is incomplete. Not taken over.
+
+3. VERDICTS ON THE SIX ITEMS
+(L) CONFIRMED. For every r and p with OnCompanion σ_r p: h_r p = natParity (r + 1), no collision hypothesis. Lemmas:
+  stageCertificate (blank, blank_blockAligned, r); stageCertificate_eq_history with historyParity's definition;
+  originIter_eq and parity_zero_add (originIter_odd for odd r) and Certificate.castOrigin (N-3);
+  Certificate.companion_label (odd r) / Certificate.fossil_label (even r) at the site y and side w of AttachedAt σ_r y w;
+  Certificate.constant_on_connected along the T_r connection of OnCompanion. The tiling is T_r, as the note says.
+(C) CONFIRMED, with (a)-(e). For k < ρ: OnCompanion σ_{v+k} = OnCompanion σ_{u+k} (field_shadow_upto, k ≤ ρ;
+  zero_below, k < ρ; onCompanion_toggleOn), and δ = 0 on these components ((L) at u + k and v + k, equal parities since
+  u, v are odd; labelDifference_shift, k ≤ ρ + 1). (a) AttachedAt's count 1 against zero_below. (b) Untouched,
+  not_gammaCell_iff, GammaCell (N-4). (c) changeMask with arc_constant of labelDifference_admissible on the T_u arcs, and
+  iter_tile for the k laps (N-4): s lies on the δ = 0 arc, the other arc carries δ = 1. (d) historyParity_blank_const_
+  off_gamma (n = k), (L) at u + k, natParity (u + k + 1) = natParity k for odd u, and h_v = h_u + δ (the definition of
+  labelDifference, Shadow.lean:51-52). (e) from (C): a cell with both arcs in supp δ has δ = 1 on all four sides; a mask
+  cell's δ = 0 sides are one arc of its unchanged tile. No persistence is used.
+CLASS OF A MASK CELL AND THE SELECTION RULE: CONFIRMED. cl(x) is well defined (exactly one δ = 0 arc: changeMask and
+  arc_constant; h_u constant on it: the certificate's arc constancy). For k < ρ, x ∈ Comp(u + k) gives cl(x) =
+  natParity k by (C)(d). For a first-contact cell: iter_tile (ρ laps), labelDifference_zero_on_gamma (k = ρ), gamma_label
+  at u + ρ, historyParity_blank_const_off_gamma (n = ρ): cl(x) = natParity (u + ρ) = natParity (ρ + 1) (N-5). Hence
+  class 0 meets companions of laps below u + ρ only at even offsets, class 1 only at odd offsets; ρ = 3 contact cells are
+  class 0; for ρ ≥ 4 every mask cell on a lap-(u + 3) companion is class 1 (k = 3 < ρ); a contact cell is class 1 iff ρ
+  is even. (Wording of the offset-1 sentence: N-6.)
+ODD ρ ≥ 5: CONFIRMED. Every mask cell on a lap-(u + 3) companion (the second alternative of terminal_alternatives) is
+  class 1 and every first-contact cell (SinglePass u v ρ) is class natParity (ρ + 1) = 0, and a mask cell has one class;
+  so no such witness is a first-contact cell. For even ρ ≥ 6 the test does not separate them (OPEN); for ρ = 4 the
+  contact cells are such witnesses (contact_cell_on_companion).
+(T) CONFIRMED, with these exact hypotheses. Common: u, v odd; D; ρ with FirstSinglePass u v ρ. The order u < v is used
+  only to obtain ρ (firstSinglePass_exists); with ρ given, neither direction uses an order.
+  (⟹) also uses the terminality, through terminal_alternatives (FSP). ρ = 3: the existence clause of FirstSinglePass
+  gives a contact cell x, so passCount (u + 3) x = 1; off Gamma_{u+2} by returnMask_off_origin_curves (data only); off
+  K2_u by original_mask_avoids_K2 (data only): x ∈ Node7Domain blank u (N-7). ρ ≥ 4: the alternative's x lies on
+  Comp(u + 3) = AttachedCells (u + 3); off Gamma_{u+2} as before; off Gamma_{u+3} by zero_below at offset 3 < ρ (FSP)
+  with not_gammaCell_iff; off K2_u as before: x ∈ Node11Domain blank u.
+  (⟸) Node 7: passCount (u + 3) x = 1 with returnMask u v x is SinglePass u v 3 x; the minimality clause of
+  FirstSinglePass gives ρ ≤ 3, firstSinglePass_three_le (FSP) gives 3 ≤ ρ; two_step_slide_iff (FSP) then denies
+  BlankReturnDataEq (u + 2) (v + 2), its right side needing 4 ≤ ρ. Node 11: AttachedCells (u + 3) x with returnMask
+  u v x falsifies the right side of two_step_slide_iff for every ρ (the note's case split is not needed). Only these
+  clauses of the domains are used in (⟸); the clauses off K2_u and off Gamma are not.
+F1-F3: CONFIRMED WITH A CHANGE (on paper; nothing elaborated).
+  F1 should elaborate as written in a module that opens TurmiteLean.Parity, as the Highways modules do (Terminal.lean:
+  55-56): every identifier occurs in that form in inherited statements (StoppedShadow.lean:206), natParity is
+  TurmiteLean.Parity.natParity, and the binder types are forced (r : Nat by lapIter, p : LatticeHalfEdge by OnCompanion).
+  Change: write the binders explicitly. Its proof needs the even-r cast of N-3. True by (L).
+  F2 would not elaborate as written. Change: binders (u v ρ k : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1)
+  (h : BlankReturnDataEq u v) (hρ : FirstSinglePass u v ρ) (hk : k < ρ) (x : Cell) (hx : returnMask u v x) (s : Side)
+  (hs : OnCompanion (lapIter (u + k) Parity.blank) ⟨x, s⟩); "…" replaced by Parity.blank blank_blockAligned; "for b off
+  the arc of s" as (b : Side) (hb1 : b ≠ s) (hb2 : b ≠ (tiling (lapIter (u + k) Parity.blank) x).mate s), the form of
+  node7_history_blank; the three conclusions as one conjunction. So amended it states (C)(c)(d), true by (C).
+  F3 is prose. Change: (u v : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v) (h : BlankReturnDataEq u v) :
+  ¬ BlankReturnDataEq (u + 2) (v + 2) ↔ ∃ x, returnMask u v x ∧ (Node7Domain Parity.blank u x ∨ Node11Domain
+  Parity.blank u x); I would also state the order-free form with (ρ : Nat) (hρ : FirstSinglePass u v ρ) in place of
+  huv. True by (T). Dependencies: N-9.
+
+4. WHAT ENTERS PART B (marked "session, checked by the subagent in Phase 4"): (L); (C) with (a)-(e); the class and the
+  selection rule; the odd-ρ ≥ 5 conclusion; (T) with the hypotheses above; F1-F3 as amended; from §4, the second route
+  to δ = 1 on the other arc through the decision formulas (node7_exchange_history with exchange_decisions_opposite at
+  ρ = 3; node11_history_blank with parity_toggleOn and field_shadow_upto at ρ ≥ 4), checked above. NOT taken over:
+  N-1's sentence (including its correct sub-claim, which my pass does not need: it has M off K2_v by symmetry); the
+  reason of N-10; the rest of §§5-7 beyond what my pass already has; the note's capitalised reading "EXACTLY A REQUEST
+  OF THE EXISTING DECISION LAYER", which Part B states only through (T) and the node formulas.
+
+COUNTS: 10 findings — 1 MATERIAL (N-1), 9 WORDING (N-2 to N-10). Six items: 5 CONFIRMED, 1 CONFIRMED WITH A CHANGE
+(F1-F3), 0 NOT CONFIRMED.

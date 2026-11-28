@@ -1,0 +1,20 @@
+--- verify_parity_repaired_v1.sh
++++ verify_parity_repaired_v2.sh
+@@ -68,4 +68,5 @@
+ # list was closed are protected by R2 and R3 without any edit of this script. Every check runs before any
+ # directory is created, anything is built or regenerated, or any evidence is written; a refusal exits 2.
++# A reserved name is refused in any letter case (on a case-insensitive volume another spelling is the same name).
+ #
+ # Verification: it builds the root library and the Parity sub-root, compiles each
+@@ -184,4 +185,11 @@
+ if os.path.lexists(joined) or os.path.lexists(resolved):
+     refuse(f'{dest!r} already exists (file, directory or symlink); choose a genuinely new destination')
++# A reserved name is refused in any letter case: on a case-insensitive volume another spelling is the same name,
++# and where the reserved directory does not exist neither the comparison by spelling above nor R1 recognises it.
++folded = os.path.relpath(resolved, root).casefold()
++for name in historical:
++    if folded == name.casefold() or folded.startswith(name.casefold() + os.sep):
++        refuse(f'{dest!r} resolves to {resolved}, the reserved archive name {name} in another letter case or a '
++               'path beneath it; these archives are preserved byte-for-byte')
+ print(resolved)
+ PY

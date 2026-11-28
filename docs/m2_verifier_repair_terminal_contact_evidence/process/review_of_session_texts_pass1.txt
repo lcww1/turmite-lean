@@ -1,0 +1,139 @@
+ADVERSARIAL READING OF THE SESSION'S TWO TEXTS, FIRST VERSIONS (Phase 5, step 2)
+Reader: the subagent (Claude Opus 5.5). Read in full: IN5/texts/evidence_README.md (93 lines) and
+IN5/texts/commit_message.txt (76 lines), against my logs (clock, conduct, failures, steps_log), the files in A, the
+repository state (read-only git), the commission (OPEN/commission_vrc.txt) and the placement plan of the Phase 5
+brief. Checks made for this reading, by command: the attribution lines of the three previous commits (git log, read
+only); the listings of A/regression_v2/runs and A/regression/runs at depth 1 or 2 (never into a replica or an
+isolated copy); every line of the three Phase 2 console captures is in the log of the same run (script: 264, 190 and
+6 lines, 0 not in the log); the five script_used copies are byte-identical to the placed scripts, and the
+observation log is byte-identical to its console capture (cmp); no output of the Phase 3 searches was saved in A.
+Line numbers are those of the two texts. Classes: MATERIAL = stops the placement until changed; WORDING = to change
+where it costs nothing; FOR THE AUTHOR = the attribution question the brief asks about.
+
+=== evidence_README.md ===
+
+P1-1 MATERIAL (line 11). "No file here ends in `.lean`: Lean text appears only inside scripts and in files ending
+  `.txt` or `.diff`." Not true of the folder the plan builds: Lean text (statement lines, fixtures, quotations) is
+  also in `.md` files that will be here: process/subagent/paper_pass1.md and its draft, the report versions in
+  process/report_versions/ (main_text_v1.md, main_text_v2.md, main_text_v2_try1.md if placed),
+  process/orchestrator_note_paper.md, and regression/README_regression.md (it quotes the PA fixture
+  `private def vrc_fixture_private_def …`); possibly briefs. Replacement: "No file here ends in `.lean`, `.olean`,
+  `.ilean` or `.ndjson`; Lean text (fixtures, statement lines, quotations) appears only inside scripts and in files
+  ending `.txt`, `.diff` or `.md`."
+
+P1-2 MATERIAL (lines 78-82, with line 9). "The subagent's files (`process/subagent/` and `process/report_versions/`):
+  … its readings of the session's texts; `failures_and_reruns.txt`, the failures of both parties, generated at the
+  end." By the plan, the subagent's readings of the session's texts and failures_and_reruns.txt with its generator
+  are placed in process/ itself, beside the session's files, not in those two folders; process/ is then not
+  attributable "by folder" (line 9). Replacement: drop the two items from that sentence and add: "In `process/`
+  itself, beside the session's files: the subagent's readings of the session's texts
+  (`review_of_session_texts_pass1.txt`, …) and `failures_and_reruns.txt` (the failures, reruns and breaches of both
+  parties, generated at the end by the subagent's script from its logs and from the session's list as given) with
+  that script." Line 9: "(file by file for the top level and for `process/` itself; by folder below them; …)".
+
+P1-3 MATERIAL (lines 85-86). "Run in this milestone: the two control suites, twice; four full runs of the repaired
+  entry point inside the isolated copies (two per private-audit suite run); the one production run." As a list of
+  what was run it omits the observation run of the private-audit suite (Phase 1, 13:44:59-13:45:14 UTC,
+  `--observe-only`): Lake built the stage and Lean ran the inventory in an isolated copy, and the fixture records were
+  printed (steps_log, "STEP 5-6 OBSERVATION"). Replacement: "Run in this milestone: one observation run of the
+  private-audit suite (the stage build and the inventory in an isolated copy, before the Phase 1 controls); the two
+  control suites, twice; four full runs …; the one production run; and read-only checks (the subagent's comparison of
+  the two guard runs and after-run checks; the session's state checks and comparisons)."
+
+P1-4 WORDING (line 9 against line 40). "`evidence_inventory.txt` lists every file with its sha256 and size" against
+  "every other file of this directory": the inventory cannot list itself. Replacement: line 9 "every other file";
+  line 40 "every other file of this folder and its subfolders".
+
+P1-5 WORDING (lines 21-23). "ran both control suites twice (on its first version and on the final version of the
+  script) and the two full runs …": add the observation run (P1-3) and the comparison of the two guard runs:
+  "ran the observation run of the audit suite, both control suites twice (…), the two full runs … inside each
+  private-audit suite run, and the comparison of the two guard runs".
+
+P1-6 WORDING (lines 26-27). "`verify_parity_output.txt` is that run's standard output and error as the subagent's
+  redirection captured them." My logs do not support "and error": steps_log (step 5) records that the run's output
+  went to A/production_run_output.txt, not whether standard error was redirected with it. Replacement: confirm it
+  from the session's record of my command, or write "the run's output as the subagent's redirection captured it"
+  (line 36 already says "the captured output").
+
+P1-7 WORDING (lines 47-48). "Each takes an empty working directory and writes only there." Not true of
+  compare_v1_v2.py, which reads the results files of two guard runs and writes one log at a path it is given.
+  Replacement: "The two control scripts each take an empty working directory and write only there; `compare_v1_v2.py`
+  reads the results files of two guard runs and writes one log."
+
+P1-8 WORDING (lines 43-49 and 53-54). The section names neither the guard run's results file
+  (`guard_controls_results.json`, here and in `phase1/`) nor `regression/fixture_states/` (the five state diffs),
+  which the plan places; and "Not here" names only the replicas and the isolated copies. Also not here: the shims
+  and shim logs, the extracted blocks, the derived audits, the stage work areas, the console captures (every line of
+  each Phase 2 capture is in its run's log) and the Phase 2 script_used copies (byte-identical to the placed scripts).
+  The two README_regression.md files describe the runs' working layout (`runs/…`, console captures, an exit-status
+  file, `../regression/runs/guard_v1/…`), which will not exist under those paths here (see the map, open points).
+  Replacement: name the two files; extend "Not here"; add "The regression READMEs describe the working layout of the
+  runs in the subagent's scratch folder; the files of that layout that are kept here are named above."
+
+P1-9 WORDING (lines 37-38). "`diff -u` of the verifier as committed at the baseline against the repaired one": right,
+  but its header lines name the session's scratch copy of the committed file (…/vrc_inputs_open/
+  verify_parity_baseline.sh, byte-identical to it, sha256 09056f04…) and the repository path, with times. Add:
+  "(its header names a scratch copy of the committed file, byte-identical to it)".
+
+P1-10 WORDING (lines 65-66). "every directory under `docs/` is recognised by the list, the name rule or
+  `toolchain.txt`": say the depth the check covered; the guard examines every ancestor at any depth, the first brief's
+  facts concern the 110 directories directly under docs/. If the check covered depth 1: "every directory directly
+  under `docs/`".
+
+P1-11 WORDING (line 16). "audited the subagent's record by script after every phase": the briefs report such audits
+  after Phases 1, 2, 3 and 4 (Phase 2 brief line 8, Phase 3 brief lines 3-4, Phase 4 brief line 9, Phase 5 brief
+  line 14); an audit after the last phase cannot precede this commit. Replacement: "after every phase before the
+  placement".
+
+=== commit_message.txt ===
+
+P1-12 MATERIAL (lines 57-60). "The subagent … ran everything": false as an exhaustive claim. The session ran its own
+  read-only checks (its state checks, the comparison of the thirteen outputs and of the placed verifier, the
+  reserved-directories check, the script audits of the subagent's record, its citation checks), which the README
+  credits to it. Replacement: "ran the observation run, every control, every Lean, Lake and verifier command of the
+  milestone and the after-run checks".
+
+P1-13 MATERIAL (lines 29-34). "What was run in this milestone, by the subagent. Two control suites, each twice …":
+  omits the observation run (Lake and Lean in an isolated copy, Phase 1). Replacement: "An observation run of the
+  audit suite (the stage build and the inventory in an isolated copy); then two control suites, each twice …".
+
+P1-14 WORDING (lines 18-20). "At the baseline a fresh child of the previous milestone's archive was accepted, as
+  were the other paths beneath unlisted archives that the controls tried." (a) The baseline refused one destination
+  that resolves beneath the archive: the dangling symlink whose target is the archive's child (g06f; the link
+  exists). (b) It also accepted paths beneath two reserved archives spelled in another letter case (g07b, g07c) and
+  a removed reserved name in another letter case (g14), which the paragraph does not say. Replacement: "At the
+  baseline every new path beneath an unlisted archive that the controls tried was accepted (a dangling link to such
+  a path was refused, because the link exists), and so were paths beneath two reserved archives spelled in another
+  letter case and a removed reserved name in another letter case."
+
+P1-15 WORDING (lines 42-44). "Its result is inconclusive: the companion contact forced at a terminal collision
+  excludes no case." This reads as a claim that the contact cannot exclude a case; what the audit shows is that it
+  derives no exclusion: the route stops at the first unsupported implication, which, if it held, would exclude every
+  terminal collision. Replacement: "Its result is inconclusive: from the companion contact forced at a terminal
+  collision it derives no exclusion of any case." (My own text carries the same risk in B8, "The contact adds no
+  obstruction" and "it excludes no family"; I did not change them in the second version, the brief allowing only
+  R-1 to R-12. For the session to decide.)
+
+P1-16 WORDING (lines 50-55). "Known limits, recorded in the report: …" omits two limits the report records: an
+  existing ancestor that is a file is not examined (inferred from the code; no control), and the over-refusals of the
+  letter-case lines (O1, O2). Replacement: add both, or "Known limits, among those recorded in the report: …".
+
+P1-17 WORDING (lines 9-11). "What changed. One existing file, scripts/verify_parity.sh …": true of the existing
+  files; the commit also adds files. Add: "New: the commission's record
+  (docs/m2_verifier_repair_terminal_contact_instruction_verbatim.md), the report and the evidence folder
+  docs/m2_verifier_repair_terminal_contact_evidence/."
+
+P1-18 WORDING (lines 57-61). The subagent's part omits its reviews (of the session's eight lines, of the session's
+  note and of the session's texts), which are files of this commit. Add "reviewed the session's eight lines, its note
+  and its texts".
+
+P1-19 FOR THE AUTHOR (lines 73-76). The attribution line is verbatim the one the three previous commits carry
+  (e14d1e0, c2d8f0d, 6abe849, read with git log), with the same two Co-Authored-By lines. It fits this commit only in
+  part: the commit also holds files the session wrote itself (the evidence README, this message, the header of the
+  commission's record, eight lines of the verifier, its note on the paper question, orchestrator_checks/ and its
+  process files), which "under a brief from, and reviewed by" does not describe; the message's "Who wrote what" says
+  so and takes precedence. Whether the formula stays is the author's decision; the line itself is not changed.
+
+COUNTS: evidence_README.md 11 findings (3 MATERIAL: P1-1, P1-2, P1-3; 8 WORDING: P1-4 to P1-11); commit_message.txt
+8 findings (2 MATERIAL: P1-12, P1-13; 5 WORDING: P1-14 to P1-18; 1 FOR THE AUTHOR: P1-19). In all 19: 5 MATERIAL,
+13 WORDING, 1 for the author.

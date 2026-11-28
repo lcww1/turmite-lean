@@ -1,0 +1,153 @@
+spec_check.txt -- Phase 1, step 1. The commission's sections 2 and 3 (OPEN/commission_vrc.txt, lines 11-25), sentence by
+sentence, against the brief's SPECIFICATION G and SPECIFICATION V and the controls of its steps 4 and 6. Written after reading
+the commission, AGENTS.md, the baseline verifier, the terminal-sliding KernelAudit.lean and generator,
+verify_preserved_milestones.py and rehearse.py, and BEFORE any implementation. "gNN", "P+U", "PRE", "N1", "N1b", "N2", "N3",
+"M" are the brief's control names. Quotations are copied from the commission file.
+
+=== SECTION 2. Repair the evidence-destination guard ===
+
+2.1 "At the baseline, the guard refuses the existing docs/m2_plateau_terminal_sliding_evidence directory itself but accepts a
+    fresh child of it."
+    Answered by: the premise of G (baseline line 152 refuses the root only because it exists; the loop of lines 147-151
+    compares spelling against 80 names that do not include this archive). Controls: baseline column of g02 (R) and of
+    g03, g04, g05 (A, with the created directory shown inside the stand-in archive).
+
+2.2 "Close this gap for completed evidence archives, including subsequent ones, without depending solely on adding
+    yesterday's archive to a list."
+    Answered by: G's ancestor rule R1-R3 (R2: name ends in _evidence, any case; R3: holds toolchain.txt), with the list kept
+    at 80 entries (yesterday's archive deliberately NOT added; it is protected by R2/R3). Controls: g03-g06 (yesterday's
+    archive, by every spelling), g07, g09 (unlisted archives by name alone, R2), g10 (ordinary name + toolchain.txt, R3
+    alone), g13 (an archive made after the list was closed).
+
+2.3 "Keep the historical reservations, including exceptional directory names."
+    Answered by: G "Keep ... the 80 reservations with their messages"; R1 adds identity comparison against the existing
+    reserved directories (the only name without _evidence, docs/m6_collision_paper_scratch_archive, is recognised by R1
+    when spelled in another letter case). Controls: g08 (80 roots + 80 children, R -> R; a removed stand-in as root and
+    child, R -> R), g07 (the m6 stand-in without toolchain.txt: R1 alone).
+
+2.4 "Document the rule by which the guard recognises an existing archive."
+    Answered by: G "DOCUMENT the rule in the header comment ... and in a short comment at the code". No control: checked by
+    reading the diff (verifier_diff_vN.txt).
+
+2.5 "A new run must still be able to create its own genuinely fresh evidence directory under docs/ for the first time."
+    Answered by: G (the destination itself and docs/ are not ancestors; a destination directly under docs/ has no ancestor
+    to test). Controls: g12 (fresh name directly under docs/, A -> A), g13 (i)-(iii) first runs (A).
+
+2.6 "Apply the guard to the resolved destination before mkdir, tools, builds or evidence writes."
+    Answered by: G (ancestors of the RESOLVED destination; the new check sits inside the guard's here-document, before
+    line 158's mkdir and every tool call). Controls: every refused case asserts exit 2, the two-line message, an EMPTY shim
+    log (no lean/lake invocation) and an unchanged whole-tree snapshot of the replica.
+
+2.7 "Preserve existing handling of paths outside docs/, existing destinations and dangling destination symlinks."
+    Answered by: G "Keep everything the guard does now ..." (resolution, outside-docs refusal, exists refusal incl. dangling
+    symlinks, exit 2, message form). Controls: g11 (same standard-error text from both versions, compared byte for byte),
+    g02 (existing archive root), g06 (dangling symlink whose target lies beneath the archive: refused by both; the
+    repaired version's message comes from the new rule because it precedes the exists check -- the handling, a refusal
+    with exit 2 and no writes, is preserved; the wording for that one input changes).
+
+2.8 "Preserve legitimate fresh destinations in ordinary, unprotected parents."
+    Answered by: G consequences (an ordinary existing parent: no _evidence name, no toolchain.txt, not reserved).
+    Controls: g12 (docs/ordinary_parent/new_run, docs/new_parent/new_child, A -> A), g13 (iii) another_run (A).
+
+2.9 "Reproduce the original failure and exercise the repaired entry point in a disposable replica."
+    Answered by: steps 3-4 (every case against the baseline AND the repaired script, each from a pristine stand-in replica
+    rebuilt per case; shims for lean/lake).
+
+2.10 "Cover the archive root, a nonexistent child and deeper child, aliases through a symlink or dot segments, and a
+    different sibling with a similar name."
+    Controls: g02 (root, 4 spellings), g03 (child), g04 (deeper child), g05 (new name in an existing subdirectory), g06
+    (symlink under docs/, symlink outside docs/ by absolute path, three dot-segment forms, dangling symlink), g12 (four
+    similar sibling names).
+
+2.11 "Include a lifecycle control in which a fresh archive is accepted on its first run and a new child is refused after it
+    exists."
+    Controls: g13 (i) _evidence name, (ii) ordinary name (R3 alone after the first run left toolchain.txt), (iii) inside an
+    ordinary parent, with a further fresh sibling still accepted.
+
+2.12 "A prior historical archive must still be protected."
+    Controls: g08 (all 80 reserved names, root and child, both versions), g07 (reserved stand-ins in another letter case).
+
+2.13 "Verify refusal status and the absence of writes or tool invocations on refused cases."
+    Controls: per refused case: exit status 2, first line of standard error, shim-log length 0, replica snapshot (names,
+    types, sizes, link targets, file hashes) equal before and after.
+
+2.14 "Never test a write against a real historical archive."
+    Answered by: step 3 (stand-ins made by script; the real docs/ is never copied, listed or written); git status (rule 4)
+    before and after the matrix; shasum -c of B/tracked.sha256 after the controls.
+
+=== SECTION 3. Repair validation of private kernel declarations ===
+
+3.1 "The terminal-sliding KernelAudit.lean already selects constants by defining module."
+    Answered by: V (KernelAudit.lean is NOT changed). Read: its filter is env.getModuleIdxFor? + isPrefixOf on the module
+    name `TurmiteLean.Highways.PlateauTerminalSliding`. Control: P+U (vrc_fixture_foreign absent).
+
+3.2 "Its shell-side validator rejects Lean's printed _private.... names because it expects a public namespace prefix."
+    Answered by: the premise of V (baseline line 346). Control: PRE (the baseline's own final block, extracted byte for
+    byte, on the P+U outputs: AssertionError quoting the private record).
+
+3.3 "Keep the defining-module inventory authoritative."
+    Answered by: V (KernelAudit.lean unchanged; V2 is a spelling check on records the inventory chose, never a filter that
+    adds or drops constants; the comment at the code says so). Control: P+U (a public theorem from an unrelated module
+    whose NAME lies in the stage namespace does not appear).
+
+3.4 "Validate complete audit records and their axiom payloads without imposing public spelling on a private name."
+    Answered by: V1 (whole-line record), V2(b) (private prefix + stage module + Lean's separator + unconstrained rest), V3
+    (payload parsed completely). Controls: P+U (Lean's printed private record accepted), N3 (a)(b)(c)(d), M.
+
+3.5 "Preserve required named targets, coverage of generated auxiliaries, rejection of unproved project axioms, and the
+    existing foundation allowlist of propext, Classical.choice and Quot.sound."
+    Answered by: V5 (the 28 names of lines 350-357 unchanged, equality on the parsed name) -- control N2; generated
+    auxiliaries: the inventory is unchanged and V2(a) accepts exactly what line 346 accepts now -- control P+U (the 96
+    baseline records, which include generated auxiliaries, are present and accepted); unproved project axioms: the
+    inventory's abort is unchanged -- control N1b -- and V3 rejects every payload item outside the allowlist -- controls N1,
+    M, N3(b); the allowlist: V3 (the same three names).
+    PARTLY UNANSWERED: no fixture produces a PRIVATE generated auxiliary (the brief's private fixture, proved by True.intro,
+    generates none), so acceptance of a private auxiliary record is covered by V2(b)'s unconstrained rest but not shown by
+    a control. Improvable, not a stop (rule 16).
+
+3.6 "Keep unrelated audit stages and historical outputs stable."
+    Answered by: V (the other five stages' checks untouched; the first-contact stage's identical public-only pattern at
+    line 320 reported, not touched). Controls: P+U (the other eleven outputs byte-identical to the baseline's eleven);
+    repository unchanged (status, hashes). Phase 2's production run compares all 13.
+
+3.7 "In an isolated copy, use a harmless private theorem in a target module and a public theorem using it."
+    Control: P+U (fixtures in A/iso only).
+
+3.8 "Exercise the actual inventory and production validation path, and show that the private record was emitted, checked
+    and accepted."
+    Control: P+U, a FULL run of the repaired entry point in the copy: emitted (the record in the audit file, quoted as Lean
+    printed it), accepted (verify_parity: PASS and the stage's two printed lines); checked: M (changing ONLY that record's
+    payload makes the same block fail, quoting it).
+
+3.9 "Use a negative control for a forbidden dependency and one for a malformed record or missing required target."
+    Controls: N1 (FULL run; forbidden axiom from an unrelated module reached through a private stage theorem), N1b (the
+    inventory's own abort on an axiom in a stage module), N3 (malformed records), N2 (missing required target), M.
+
+3.10 "Check that declarations from unrelated defining modules do not enter the inventory."
+    Control: P+U (vrc_fixture_foreign, defined in TurmiteLean/VrcFixture/Unrelated.lean with a name in the stage namespace,
+    has no record).
+
+3.11 "Keep these fixtures out of the production theorem sources."
+    Answered by: rules 10-11 (fixtures only in A/iso and as inert text in the regression scripts / *.lean.txt); status of
+    rule 4 and shasum -c of B/tracked.sha256 after the controls.
+
+3.12 "A test that merely feeds a hand-written private-looking name to a second regex is insufficient."
+    Answered by: P+U and N1 run Lean's own inventory through the repaired script's own final block inside a full run; PRE
+    runs the BASELINE's own block, extracted byte for byte, on Lean's own output; N2, N3, M run the repaired script's own
+    extracted block on files derived from (or produced by) the real inventory. No second pattern is written for testing.
+
+3.13 "Run the repaired repository verifier once on the final production sources into a genuinely fresh evidence
+    destination."  -- Phase 2 (not this phase). Not answered here by design.
+3.14 "Compare all 13 baseline outputs byte for byte with docs/m2_plateau_terminal_sliding_evidence/ (the toolchain record and
+    six signature/audit pairs)."  -- Phase 2. (P+U compares the eleven outputs the fixtures do not touch.)
+3.15 "Preserve the 36 named signatures and 96 audited terminal-sliding declarations."  -- Phase 2; P+U shows 36 + the public
+    fixture's block and 96 + the fixture's records of Terminal.
+3.16 "Record the pre-fix failures, post-fix controls, inputs and results."  -- the regression logs of record (both columns of
+    the guard matrix; PRE) and this phase's logs; placement in the repository is Phase 2.
+3.17 "Recompilation of existing proofs is authorised for this phase."  -- the builds in A/iso (rule 9).
+3.18 "No new production Lean theorem or historical nanoda rerun is required."  -- rules 9-10 (fixtures only; no nanoda).
+
+=== Conflicts and gaps ===
+No material conflict between the commission's sections 2-3 and the brief's G, V or controls was found (rule 16: no stop).
+Gaps that answer no sentence fully: 3.5's private generated auxiliary (above); 2.4 has no control (reading only); 2.7's
+dangling-symlink-into-an-archive input keeps its refusal but changes its wording (the brief's g06 anticipates this).

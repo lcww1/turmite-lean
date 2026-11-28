@@ -1,0 +1,291 @@
+TurmiteLean/Highways/PlateauFirstContact/StoppedShadow.lean:110- 
+TurmiteLean/Highways/PlateauFirstContact/StoppedShadow.lean:111- /-- **Equal visit counts up to τ.** For odd returns with equal data and the least single-pass offset τ, the stage fields
+TurmiteLean/Highways/PlateauFirstContact/StoppedShadow.lean:112- at `j + k` and `i + k` have the same visit counts, for every `k ≤ τ` (a toggle keeps every visit count). -/
+TurmiteLean/Highways/PlateauFirstContact/StoppedShadow.lean:113: theorem visitCount_shadow_upto (i j τ : Nat) (hi : i % 2 = 1) (hj : j % 2 = 1) (h : BlankReturnDataEq i j)
+TurmiteLean/Highways/PlateauFirstContact/StoppedShadow.lean:114-     (hτ : FirstSinglePass i j τ) :
+TurmiteLean/Highways/PlateauFirstContact/StoppedShadow.lean:115-     ∀ k, k ≤ τ → visitCount (lapIter (j + k) Parity.blank) = visitCount (lapIter (i + k) Parity.blank) := by
+TurmiteLean/Highways/PlateauFirstContact/StoppedShadow.lean:116-   intro k hk
+--
+TurmiteLean/Highways/PlateauTerminalSliding/Terminal.lean:60- attached by the lap at `i + 2`, or `4 ≤ τ` and some mask cell lies on a companion attached by the lap at `i + 3`. In
+TurmiteLean/Highways/PlateauTerminalSliding/Terminal.lean:61- the first case a contact cell is such a cell (one lap before its single pass); in the second the failed slide
+TurmiteLean/Highways/PlateauTerminalSliding/Terminal.lean:62- criterion gives one. -/
+TurmiteLean/Highways/PlateauTerminalSliding/Terminal.lean:63: theorem terminal_alternatives (i j τ : Nat) (hi : i % 2 = 1) (hj : j % 2 = 1) (h : BlankReturnDataEq i j)
+TurmiteLean/Highways/PlateauTerminalSliding/Terminal.lean:64-     (hτ : FirstSinglePass i j τ) :
+TurmiteLean/Highways/PlateauTerminalSliding/Terminal.lean:65-     ¬ BlankReturnDataEq (i + 2) (j + 2) →
+TurmiteLean/Highways/PlateauTerminalSliding/Terminal.lean:66-       (τ = 3 ∧ ∃ x, returnMask i j x ∧ CompanionCell (lapIter (i + 2) Parity.blank) x) ∨
+--
+TurmiteLean/Highways/PlateauTerminalSliding/Witnesses.lean:110- /-- **The π witness at offset τ − 2.** For odd returns with equal data, the least single-pass offset τ and a contact
+TurmiteLean/Highways/PlateauTerminalSliding/Witnesses.lean:111- cell x: x lies in the stored π domain of the record at `i + (τ - 2)` and in that of the record at `j + (τ - 2)`
+TurmiteLean/Highways/PlateauTerminalSliding/Witnesses.lean:112- (each membership taken in its own record), and the two stored parities at x differ. -/
+TurmiteLean/Highways/PlateauTerminalSliding/Witnesses.lean:113: theorem pi_witness (i j τ : Nat) (hi : i % 2 = 1) (hj : j % 2 = 1) (h : BlankReturnDataEq i j)
+TurmiteLean/Highways/PlateauTerminalSliding/Witnesses.lean:114-     (hτ : FirstSinglePass i j τ) :
+TurmiteLean/Highways/PlateauTerminalSliding/Witnesses.lean:115-     ∀ x, SinglePass i j τ x →
+TurmiteLean/Highways/PlateauTerminalSliding/Witnesses.lean:116-       ∃ (h₁ : (stageRecord (lapIter (i + (τ - 2)) Parity.blank)
+--
+TurmiteLean/Highways/PlateauTerminalSliding/Witnesses.lean:154- /-- **The F1 witness at offset τ − 1.** For odd returns with equal data, the least single-pass offset τ and a contact
+TurmiteLean/Highways/PlateauTerminalSliding/Witnesses.lean:155- cell x, the stored F1 decisions of the records at `i + (τ - 1)` and `j + (τ - 1)` at x differ: they are the exchange
+TurmiteLean/Highways/PlateauTerminalSliding/Witnesses.lean:156- decisions of the laps at `i + τ` and `j + τ`. -/
+TurmiteLean/Highways/PlateauTerminalSliding/Witnesses.lean:157: theorem F1_witness (i j τ : Nat) (hi : i % 2 = 1) (hj : j % 2 = 1) (h : BlankReturnDataEq i j)
+TurmiteLean/Highways/PlateauTerminalSliding/Witnesses.lean:158-     (hτ : FirstSinglePass i j τ) :
+TurmiteLean/Highways/PlateauTerminalSliding/Witnesses.lean:159-     ∀ x, SinglePass i j τ x →
+TurmiteLean/Highways/PlateauTerminalSliding/Witnesses.lean:160-       ¬ ((stageRecord (lapIter (i + (τ - 1)) Parity.blank)
+--
+TurmiteLean/Parity/Certificate.lean:45- variable {σ : SymbolField} {V : Cell → Bool} {o : Parity} (C : Certificate σ V o)
+TurmiteLean/Parity/Certificate.lean:46- 
+TurmiteLean/Parity/Certificate.lean:47- /-- Labels are constant along curve components of the frozen tiling. -/
+TurmiteLean/Parity/Certificate.lean:48: theorem constant_on_connected {p q : LatticeHalfEdge} (h : (tiling σ).CurveConnected p q) :
+TurmiteLean/Parity/Certificate.lean:49-     C.τ p = C.τ q := by
+TurmiteLean/Parity/Certificate.lean:50-   induction h with
+TurmiteLean/Parity/Certificate.lean:51-   | refl => rfl
+--
+TurmiteLean/Parity/Companions.lean:35-   ∃ x u, AttachedAt σ x u ∧ (tiling σ).CurveConnected ⟨x, u⟩ p
+TurmiteLean/Parity/Companions.lean:36- 
+TurmiteLean/Parity/Companions.lean:37- /-- The cells of the origin curve of `σ`. -/
+TurmiteLean/Parity/Companions.lean:38: def GammaCell (σ : SymbolField) (x : Cell) : Prop := ∃ s, OnGamma σ ⟨x, s⟩
+TurmiteLean/Parity/Companions.lean:39- 
+TurmiteLean/Parity/Companions.lean:40- /-- The cells of the companions attached by the lap of `σ`. -/
+TurmiteLean/Parity/Companions.lean:41- def CompanionCell (σ : SymbolField) (x : Cell) : Prop := ∃ s, OnCompanion σ ⟨x, s⟩
+--
+TurmiteLean/Parity/Companions.lean:43- theorem gammaCell_iff (σ : SymbolField) (x : Cell) : GammaCell σ x ↔ 0 < visitCount σ x :=
+TurmiteLean/Parity/Companions.lean:44-   originCell_iff σ x
+TurmiteLean/Parity/Companions.lean:45- 
+TurmiteLean/Parity/Companions.lean:46: theorem not_gammaCell_iff (σ : SymbolField) (x : Cell) : ¬ GammaCell σ x ↔ Untouched σ x := by
+TurmiteLean/Parity/Companions.lean:47-   rw [gammaCell_iff]
+TurmiteLean/Parity/Companions.lean:48-   unfold Untouched
+TurmiteLean/Parity/Companions.lean:49-   omega
+--
+TurmiteLean/Parity/ComponentToggle.lean:95-   · rw [toggleOn_of_not σ h]
+TurmiteLean/Parity/ComponentToggle.lean:96- 
+TurmiteLean/Parity/ComponentToggle.lean:97- /-- The toggle complements the parity exactly on T. -/
+TurmiteLean/Parity/ComponentToggle.lean:98: theorem parity_toggleOn (σ : SymbolField) (T : Cell → Prop) (x : Cell) :
+TurmiteLean/Parity/ComponentToggle.lean:99-     parity (toggleOn σ T x) = parity (σ x) + (if T x then 1 else 0) := by
+TurmiteLean/Parity/ComponentToggle.lean:100-   by_cases h : T x
+TurmiteLean/Parity/ComponentToggle.lean:101-   · rw [toggleOn_of σ h, ite_eq_left h, parity_flip0]
+--
+TurmiteLean/Parity/ComponentToggle.lean:102-   · rw [toggleOn_of_not σ h, ite_eq_right h, parity_add_zero]
+TurmiteLean/Parity/ComponentToggle.lean:103- 
+TurmiteLean/Parity/ComponentToggle.lean:104- /-- The toggle keeps the frozen tiling (it is a function of the rotors). -/
+TurmiteLean/Parity/ComponentToggle.lean:105: theorem tiling_toggleOn (σ : SymbolField) (T : Cell → Prop) : tiling (toggleOn σ T) = tiling σ := by
+TurmiteLean/Parity/ComponentToggle.lean:106-   show rotorConfiguration (fun c => rotorOf (toggleOn σ T c)) = rotorConfiguration (fun c => rotorOf (σ c))
+TurmiteLean/Parity/ComponentToggle.lean:107-   exact congrArg rotorConfiguration (funext (rotorOf_toggleOn σ T))
+TurmiteLean/Parity/ComponentToggle.lean:108- 
+--
+TurmiteLean/Parity/Decision.lean:26- namespace TurmiteLean.Parity
+TurmiteLean/Parity/Decision.lean:27- open Classical
+TurmiteLean/Parity/Decision.lean:28- 
+TurmiteLean/Parity/Decision.lean:29: theorem parity_zero_add (a : Parity) : 0 + a = a := by
+TurmiteLean/Parity/Decision.lean:30-   revert a; decide
+TurmiteLean/Parity/Decision.lean:31- 
+TurmiteLean/Parity/Decision.lean:32- namespace Certificate
+--
+TurmiteLean/Parity/DecisionAnchor.lean:71-   exact (oddCertificate σ₀ hb i hi).constant_on_connected h
+TurmiteLean/Parity/DecisionAnchor.lean:72- 
+TurmiteLean/Parity/DecisionAnchor.lean:73- /-- The role arc of a node-(7) decision cell has actual crossing parity 0 at T_i. -/
+TurmiteLean/Parity/DecisionAnchor.lean:74: theorem node7_role_history (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat) (hi : i % 2 = 1) (y : Cell)
+TurmiteLean/Parity/DecisionAnchor.lean:75-     (h : Node7Domain σ₀ i y) (a : Side) (ha : OnGamma (lapIter (i + 3) σ₀) ⟨y, a⟩) :
+TurmiteLean/Parity/DecisionAnchor.lean:76-     historyParity σ₀ hb i ⟨y, a⟩ = 0 := by
+TurmiteLean/Parity/DecisionAnchor.lean:77-   obtain ⟨hy, _⟩ := node7_extract σ₀ i y h[18 matching lines]
+
+--
+TurmiteLean/Parity/DecisionAnchor.lean:81-   exact (oddCertificate σ₀ hb i hi).node7_role_label y hy x hx1 hx u hu a hinc
+TurmiteLean/Parity/DecisionAnchor.lean:82- 
+TurmiteLean/Parity/DecisionAnchor.lean:83- /-- The fossil arc of a node-(11) decision cell has actual crossing parity 1 at T_i. -/
+TurmiteLean/Parity/DecisionAnchor.lean:84: theorem node11_role_history (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat) (hi : i % 2 = 1) (z : Cell)
+TurmiteLean/Parity/DecisionAnchor.lean:85-     (h : Node11Domain σ₀ i z) (f : Side) (hf : AttachedArcs σ₀ (i + 3) ⟨z, f⟩) :
+TurmiteLean/Parity/DecisionAnchor.lean:86-     historyParity σ₀ hb i ⟨z, f⟩ = 1 := by
+TurmiteLean/Parity/DecisionAnchor.lean:87-   obtain ⟨hz, _, _⟩ := node11_extract σ₀ i z h
+--
+TurmiteLean/Parity/DecisionDomains.lean:55- 
+TurmiteLean/Parity/DecisionDomains.lean:56- /-- The arcs of the companions attached by lap j, in the T_j tiling: A_j (odd j) or the fossils Φ_{j−1}
+TurmiteLean/Parity/DecisionDomains.lean:57- (even j). -/
+TurmiteLean/Parity/DecisionDomains.lean:58: def AttachedArcs (j : Nat) (p : LatticeHalfEdge) : Prop := OnCompanion (lapIter j σ₀) p
+TurmiteLean/Parity/DecisionDomains.lean:59- 
+TurmiteLean/Parity/DecisionDomains.lean:60- /-- The cells of those companions. -/
+TurmiteLean/Parity/DecisionDomains.lean:61- def AttachedCells (j : Nat) (x : Cell) : Prop := CompanionCell (lapIter j σ₀) x
+--
+TurmiteLean/Parity/DecisionDomains.lean:186- variable (σ₀ : SymbolField)
+TurmiteLean/Parity/DecisionDomains.lean:187- 
+TurmiteLean/Parity/DecisionDomains.lean:188- /-- The unknown node-(7) cells: on Γ_{i+3} passed once, off cells(Γ_{i+2}), off K2_i. -/
+TurmiteLean/Parity/DecisionDomains.lean:189: def Node7Domain (i : Nat) (y : Cell) : Prop :=
+TurmiteLean/Parity/DecisionDomains.lean:190-   passCount σ₀ (i + 3) y = 1 ∧ ¬ GammaCells σ₀ (i + 2) y ∧ ¬ K2 σ₀ i y
+TurmiteLean/Parity/DecisionDomains.lean:191- 
+TurmiteLean/Parity/DecisionDomains.lean:192- /-- The unknown node-(11) cells: Π_{i+2} (the lap-(i+3) fossils' cells off Γ_{i+2} and Γ_{i+3}), off K2_i. -/
+--
+TurmiteLean/Parity/DecisionDomains.lean:242- 
+TurmiteLean/Parity/DecisionDomains.lean:243- /-- The tile of a decision cell is the same at T_i and T_{i+3} (P1), so "the other arc" is the same at both
+TurmiteLean/Parity/DecisionDomains.lean:244- times. -/
+TurmiteLean/Parity/DecisionDomains.lean:245: theorem tile_unchanged_of_untouched (i : Nat) (y : Cell) (hy : UntouchedDuring (lapIter i σ₀) 3 y) :
+TurmiteLean/Parity/DecisionDomains.lean:246-     tiling (lapIter (i + 3) σ₀) y = tiling (lapIter i σ₀) y := by
+TurmiteLean/Parity/DecisionDomains.lean:247-   rw [lapIter_add]
+TurmiteLean/Parity/DecisionDomains.lean:248-   exact iter_tile 3 y hy
+--
+TurmiteLean/Parity/DecisionDomains.lean:266-   (stageCertificate σ₀ hb i).castOrigin (originIter_odd i hi)
+TurmiteLean/Parity/DecisionDomains.lean:267- 
+TurmiteLean/Parity/DecisionDomains.lean:268- /-- The actual crossing parity of a half-edge at the return T_i. -/
+TurmiteLean/Parity/DecisionDomains.lean:269: noncomputable def historyParity (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat)
+TurmiteLean/Parity/DecisionDomains.lean:270-     (p : LatticeHalfEdge) : Parity :=
+TurmiteLean/Parity/DecisionDomains.lean:271-   ⟨(W σ₀ (returnTime σ₀ hb.finiteRotorSupport i)).counters p % 2, Nat.mod_lt _ (by decide)⟩
+TurmiteLean/Parity/DecisionDomains.lean:272- 
+--
+TurmiteLean/Parity/Lap.lean:24- open Classical
+TurmiteLean/Parity/Lap.lean:25- 
+TurmiteLean/Parity/Lap.lean:26- /-- The distinguished curve Γ(σ): the half-edges curve-connected to the axis edge in the tiling of σ. -/
+TurmiteLean/Parity/Lap.lean:27: def OnGamma (σ : SymbolField) (p : LatticeHalfEdge) : Prop := (tiling σ).CurveConnected axisEdge p
+TurmiteLean/Parity/Lap.lean:28- 
+TurmiteLean/Parity/Lap.lean:29- theorem onGamma_axis (σ : SymbolField) : OnGamma σ axisEdge := .refl _
+TurmiteLean/Parity/Lap.lean:30- 
+--
+TurmiteLean/Parity/Transport.lean:106-   | k + 1, _, _, _, C => Certificate.propagateIter_τ k C.propagate
+TurmiteLean/Parity/Transport.lean:107- 
+TurmiteLean/Parity/Transport.lean:108- /-- Untouched at every stage `0, …, k − 1` of the iteration. -/
+TurmiteLean/Parity/Transport.lean:109: def UntouchedDuring (σ : SymbolField) (k : Nat) (x : Cell) : Prop :=
+TurmiteLean/Parity/Transport.lean:110-   ∀ j, j < k → Untouched (lapIter j σ) x
+TurmiteLean/Parity/Transport.lean:111- 
+TurmiteLean/Parity/Transport.lean:112- theorem untouchedDuring_zero (σ : SymbolField) (x : Cell) : UntouchedDuring σ 0 x :=
+--
+=== PATTERN 2 ===
+TurmiteLean/Parity/AdmissibleChange.lean:66-   /-- Constancy along the tile arcs of `tiling σ`. -/
+TurmiteLean/Parity/AdmissibleChange.lean:67:   arc_constant : ∀ p, δ ((tiling σ).internal p) = δ p
+TurmiteLean/Parity/AdmissibleChange.lean:68-   /-- Zero on every half-edge of every unvisited cell. -/
+--
+TurmiteLean/Parity/AdmissibleChange.lean:70-   /-- Zero on every half-edge of every cell of the current origin curve. -/
+TurmiteLean/Parity/AdmissibleChange.lean:71:   gamma_zero : ∀ x, GammaCell σ x → ∀ s, δ ⟨x, s⟩ = 0
+TurmiteLean/Parity/AdmissibleChange.lean:72-   /-- Zero on every half-edge of every cell of the next origin curve. -/
+--
+TurmiteLean/Parity/AdmissibleChange.lean:72-   /-- Zero on every half-edge of every cell of the next origin curve. -/
+TurmiteLean/Parity/AdmissibleChange.lean:73:   next_gamma_zero : ∀ x, GammaCell (lapSymbols σ) x → ∀ s, δ ⟨x, s⟩ = 0
+TurmiteLean/Parity/AdmissibleChange.lean:74-   /-- Zero on every half-edge of every cell of a companion attached by the lap of `lapSymbols σ`. -/
+--
+TurmiteLean/Parity/AdmissibleChange.lean:242-   cross_consistent := changed_cross_consistent C hδ
+TurmiteLean/Parity/AdmissibleChange.lean:243:   arc_constant := changed_arc_constant C hδ
+TurmiteLean/Parity/AdmissibleChange.lean:244-   cell_equation := changed_cell_equation C δ
+--
+TurmiteLean/Parity/Anchors.lean:419- 
+TurmiteLean/Parity/Anchors.lean:420: /-! ## The anchors decide the node-(7′) and node-(11′) formulas -/
+TurmiteLean/Parity/Anchors.lean:421- 
+--
+TurmiteLean/Parity/Anchors.lean:421- 
+TurmiteLean/Parity/Anchors.lean:422: /-- **Node (7′) by an anchor.** For a node-(7) decision cell y with role arc a on Γ_{i+3} and other-arc side
+TurmiteLean/Parity/Anchors.lean:423- b: if the T_i curve through ⟨y, b⟩ carries a recognised anchor ⟨w, k⟩ with value v, then p′(y) = v and lap
+--
+TurmiteLean/Parity/Anchors.lean:440- 
+TurmiteLean/Parity/Anchors.lean:441: /-- **Node (11′) by an anchor.** For a node-(11) decision cell z with fossil arc f and other-arc side b: if
+TurmiteLean/Parity/Anchors.lean:442- the T_i curve through ⟨z, b⟩ carries a recognised anchor ⟨w, k⟩ with value v, then π′(z) = 1 + v. -/
+--
+TurmiteLean/Parity/CandidateCriterion.lean:41-    candidate's domain and to R's by step 6, then the π comparison and the input's `RealisesArcs.π` give both values.
+TurmiteLean/Parity/CandidateCriterion.lean:42: 8. `criterion_stageRecord_eq` (L7′, `stageRecord_congr`, from steps 2, 3, 5 and 7), `criterion_observeArcs_eq` (the
+TurmiteLean/Parity/CandidateCriterion.lean:43-    actual-stage bridge `observeArcs_eq_stageRecord` on both sides and the common visited set), `criterion_realises`
+--
+TurmiteLean/Parity/CandidateCriterion.lean:279- 
+TurmiteLean/Parity/CandidateCriterion.lean:280: /-- **Step 8 — L7′ at the actual stages**: the candidate's and the input's stage records with the common visited set
+TurmiteLean/Parity/CandidateCriterion.lean:281- are equal (`stageRecord_congr` with steps 2, 3, 5 and 7). -/
+--
+TurmiteLean/Parity/Certificate.lean:37-   cross_consistent : ∀ p, τ (cross p) = τ p
+TurmiteLean/Parity/Certificate.lean:38:   arc_constant : ∀ p, τ ((tiling σ).internal p) = τ p
+TurmiteLean/Parity/Certificate.lean:39-   cell_equation : ∀ x, parity (σ x) =
+--
+TurmiteLean/Parity/Certificate.lean:104-   cross_consistent := fun _ => rfl
+TurmiteLean/Parity/Certificate.lean:105:   arc_constant := fun _ => rfl
+TurmiteLean/Parity/Certificate.lean:106-   cell_equation := fun x => by rw [h x]; rfl
+--
+TurmiteLean/Parity/ComponentToggle.lean:463-   cross_consistent := toggled_cross_consistent C p
+TurmiteLean/Parity/ComponentToggle.lean:464:   arc_constant := toggled_arc_constant C p
+TurmiteLean/Parity/ComponentToggle.lean:465-   cell_equation := toggled_cell_equation C p
+--
+TurmiteLean/Parity/CurveCache.lean:14-   representative — the correspondence between the key and the arc;
+TurmiteLean/Parity/CurveCache.lean:15: * the label is a curve label τ_i; `NodeKind.bitOf` converts it to the decision bit (p′ = τ at node (7′),
+TurmiteLean/Parity/CurveCache.lean:16-   π′ = 1 + τ at node (11′), `bitOf_complement`);
+--
+TurmiteLean/Parity/CurveCache.lean:15- * the label is a curve label τ_i; `NodeKind.bitOf` converts it to the decision bit (p′ = τ at node (7′),
+TurmiteLean/Parity/CurveCache.lean:16:   π′ = 1 + τ at node (11′), `bitOf_complement`);
+TurmiteLean/Parity/CurveCache.lean:17- * `lookup` is an ordinary search on the stored finite keys (decidable half-edge equality), `insert` prepends
+--
+TurmiteLean/Parity/Decision.lean:21- question, whose other arc is curve-connected in that lap's tiling to the decision cell's role arc). The
+TurmiteLean/Parity/Decision.lean:22: residual convention is visible in the formulas: an external source supplying τ_i(K_i(b)) gives p′ directly
+TurmiteLean/Parity/Decision.lean:23- and π′ as its complement.
+--
+TurmiteLean/Parity/Decision.lean:64- 
+TurmiteLean/Parity/Decision.lean:65: /-- **Node (7′).** `C` certifies the odd return T_i. The decision cell `y` is untouched by laps i, i+1, i+2;
+TurmiteLean/Parity/Decision.lean:66- its role arc `a` lies on the companion attached at lap i+2 at the site `x` (singly passed by Γ_{i+2},
+--
+TurmiteLean/Parity/Decision.lean:84- 
+TurmiteLean/Parity/Decision.lean:85: /-- The node-(7′) bit decides membership of F_{i+3}: if y is passed once by Γ_{i+3}, lap i+3 exchanges it
+TurmiteLean/Parity/Decision.lean:86- iff the T_i-label of its other arc is 1. -/
+--
+TurmiteLean/Parity/Decision.lean:95- 
+TurmiteLean/Parity/Decision.lean:96: /-- **Node (11′).** `C` certifies the odd return T_i. The decision cell `z` is untouched by laps i, i+1,
+TurmiteLean/Parity/Decision.lean:97- i+2; its role arc `f` lies on the fossil attached at lap i+3 at the site `w` (singly passed by Γ_{i+3},
+--
+TurmiteLean/Parity/DecisionAnchor.lean:5- 
+TurmiteLean/Parity/DecisionAnchor.lean:6: M7_PARITY_REDUCTION.md v4 §3, Lemma P2(E): at a node-(7′) decision cell the anchor value is 0 and at a
+TurmiteLean/Parity/DecisionAnchor.lean:7- node-(11′) decision cell 1 when the traced curve K contains BOTH arcs of the cell — the other arc b and the
+--
+TurmiteLean/Parity/DecisionAnchor.lean:6- M7_PARITY_REDUCTION.md v4 §3, Lemma P2(E): at a node-(7′) decision cell the anchor value is 0 and at a
+TurmiteLean/Parity/DecisionAnchor.lean:7: node-(11′) decision cell 1 when the traced curve K contains BOTH arcs of the cell — the other arc b and the
+TurmiteLean/Parity/DecisionAnchor.lean:8- role arc (a_y on A_{i+2}, resp. f_z on Φ_{i+2}): the 𝒯_i curve through the role arc, which is K itself, has
+--
+TurmiteLean/Parity/DecisionAnchor.lean:106- 
+TurmiteLean/Parity/DecisionAnchor.lean:107: /-- **Node (7′) by E**: p′(y) = 0 and lap i+3 does not exchange y. -/
+TurmiteLean/Parity/DecisionAnchor.lean:108- theorem node7_E (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat) (hi : i % 2 = 1) (y : Cell)
+--
+TurmiteLean/Parity/DecisionAnchor.lean:118- 
+TurmiteLean/Parity/DecisionAnchor.lean:119: /-- **Node (11′) by E**: π′(z) = 1 + 1 = 0. -/
+TurmiteLean/Parity/DecisionAnchor.lean:120- theorem node11_E (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat) (hi : i % 2 = 1) (z : Cell)
+--
+TurmiteLean/Parity/DecisionAnchor.lean:129- 
+TurmiteLean/Parity/DecisionAnchor.lean:130: /-- The node kind: node (7′) or node (11′). -/
+TurmiteLean/Parity/DecisionAnchor.lean:131- inductive NodeKind where
+--
+TurmiteLean/Parity/DecisionAnchor.lean:135- 
+TurmiteLean/Parity/DecisionAnchor.lean:136: /-- The decision bit carried by the curve value v: p′ = v at node (7′), π′ = 1 + v at node (11′). -/
+TurmiteLean/Parity/DecisionAnchor.lean:137- def NodeKind.bitOf : NodeKind → Parity → Parity
+--
+TurmiteLean/Parity/DecisionAnchor.lean:140- 
+TurmiteLean/Parity/DecisionAnchor.lean:141: /-- The E value of the curve: 0 at node (7′), 1 at node (11′). -/
+TurmiteLean/Parity/DecisionAnchor.lean:142- def NodeKind.eValue : NodeKind → Parity
+--
+TurmiteLean/Parity/DecisionDomains.lean:277- 
+TurmiteLean/Parity/DecisionDomains.lean:278: /-- **Node (7′) on actual history.** For a block-aligned start, an odd return i, a cell y of the node-(7)[36 matching lines]
+
+TurmiteLean/Parity/DecisionDomains.lean:279- domain, an arc a of y on Γ_{i+3} and a side b of y's other arc: the parity of y's symbol at T_{i+3} is the
+--
+TurmiteLean/Parity/DecisionDomains.lean:302- 
+TurmiteLean/Parity/DecisionDomains.lean:303: /-- **Node (11′) on actual history.** For a block-aligned start, an odd return i, a cell z of the node-(11)
+TurmiteLean/Parity/DecisionDomains.lean:304- domain, a fossil arc f of z (on a lap-(i+3) fossil) and a side b of z's other arc — which may itself be a
+--
+TurmiteLean/Parity/Propagation.lean:157-   cross_consistent := C.lapLabels_cross
+TurmiteLean/Parity/Propagation.lean:158:   arc_constant := C.lapLabels_arc_constant
+TurmiteLean/Parity/Propagation.lean:159-   cell_equation := C.lapLabels_cell_equation
+--
+TurmiteLean/Parity/StageCongruence.lean:4- /-!
+TurmiteLean/Parity/StageCongruence.lean:5: # Stage-record congruence (L7′ of Appendix C of `docs/m6_finite_reduction_audit_report.md`)
+TurmiteLean/Parity/StageCongruence.lean:6- 
+--
+TurmiteLean/Parity/StageCongruence.lean:10- (`Exchanged (lapSymbols σ') = Exchanged (lapSymbols σ)`) and the symbol parities on the Π-domain of
+TurmiteLean/Parity/StageCongruence.lean:11: `stageRecord σ V`. Its statement is the Appendix C statement L7′ verbatim; no hypothesis is strengthened.
+TurmiteLean/Parity/StageCongruence.lean:12- 
+--
+TurmiteLean/Parity/StageCongruence.lean:53- 
+TurmiteLean/Parity/StageCongruence.lean:54: /-- **L7′ — congruence of stage records** (Appendix C, verbatim). For arbitrary σ, σ′ and a common V: equal current
+TurmiteLean/Parity/StageCongruence.lean:55- tilings, equal current exchange sets, equal exchange sets after one lap and equal symbol parities on the Π-domain of
+--
+TurmiteLean/Parity/Tracing.lean:510- 
+TurmiteLean/Parity/Tracing.lean:511: /-- **Node (7′) by tracing.** The trace from the other-arc side `b` of a node-(7) decision cell that finds
+TurmiteLean/Parity/Tracing.lean:512- a core anchor returns p′(y), and lap i+3 exchanges y iff the value is 1. K ≠ Γ_i is derived from y being off
+--
+TurmiteLean/Parity/Tracing.lean:529- 
+TurmiteLean/Parity/Tracing.lean:530: /-- **Node (11′) by tracing.** The trace from the other-arc side `b` of a node-(11) decision cell that finds
+TurmiteLean/Parity/Tracing.lean:531- a core anchor returns 1 + π′(z). -/
+--
+TurmiteLean/Parity/TracingE.lean:7- M7_PARITY_REDUCTION.md v4 §4: the anchor search tests, at each cell entered, "(E) w is the decision cell
+TurmiteLean/Parity/TracingE.lean:8: itself, entered through its role arc — K then contains both arcs of the cell → return τ_i(K) = 0 at node (7′),
+TurmiteLean/Parity/TracingE.lean:9- 1 at node (11′)" before the (B1)–(B3) membership tests and (C). `traceE` is `trace` with that test: it
+--
+TurmiteLean/Parity/TracingE.lean:8- itself, entered through its role arc — K then contains both arcs of the cell → return τ_i(K) = 0 at node (7′),
+TurmiteLean/Parity/TracingE.lean:9: 1 at node (11′)" before the (B1)–(B3) membership tests and (C). `traceE` is `trace` with that test: it
+TurmiteLean/Parity/TracingE.lean:10- receives the refined record, the two domain-restricted oracles, the public `DecisionContext` (kind, cell,
+--
+TurmiteLean/Parity/TracingE.lean:434- 
+TurmiteLean/Parity/TracingE.lean:435: /-- **The decision formulas by contextual tracing**: p′ = v at node (7′), π′ = 1 + v at node (11′), for the
+TurmiteLean/Parity/TracingE.lean:436- returned value v. -/
+--

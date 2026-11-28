@@ -1,0 +1,67 @@
+review_of_v2_lines.txt -- Phase 2, step 1: adversarial review of the eight lines added in
+IN2/verify_parity_repaired_v2.sh (432 lines, sha256 c01c5d6543ecc687d1cf3a8600c22b6aa51c6e0f0da570bb448a459f8e532c8e)
+against my v1 (A/verify_parity_repaired_v1.sh, sha256 c45de9bf...). Read: IN2/diff_v1_to_v2.txt and the guard block of v2
+as a whole (lines 96-197). Checked by command (14:0x UTC, logged in clock.txt): my own `diff -u` v1 -> v2 has exactly the
+same 8 added and 0 removed lines as IN2/diff_v1_to_v2.txt; `sh -n` passes; both here-documents of v2 compile; the 80
+reserved names are lower-case ASCII and none is, casefolded, equal to or a prefix-with-separator of another.
+
+THE LINES
+  header line 70: "# A reserved name is refused in any letter case (on a case-insensitive volume another spelling is the same name)."
+  guard lines 187-193 (after the "already exists" check, before print(resolved)):
+    folded = os.path.relpath(resolved, root).casefold()
+    for name in historical:
+        if folded == name.casefold() or folded.startswith(name.casefold() + os.sep):
+            refuse(f'{dest!r} resolves to {resolved}, the reserved archive name {name} in another letter case or a '
+                   'path beneath it; these archives are preserved byte-for-byte')
+    preceded by a two-line comment.
+
+WHAT WAS LOOKED FOR, AND THE ANSWER
+1. A destination the commission wants accepted that the new lines refuse. The lines refuse only a resolved destination whose
+   path relative to the root, casefolded, equals one of the 80 reserved names or lies beneath one. A genuinely fresh
+   destination directly under docs/ (e.g. the production one, docs/m2_verifier_repair_terminal_contact_evidence) is not a
+   reserved name; a fresh destination in an ordinary parent (docs/<parent>/<name>) can never equal 'docs/<reserved>' nor
+   start with 'docs/<reserved>/' unless the parent itself is a reserved name in another case (then it is beneath a reserved
+   name); a sibling that merely extends a reserved name (docs/PARITY_CERTIFICATE_EVIDENCE_2) is not matched because the
+   prefix test requires the separator. No such destination found.
+2. A case whose outcome or message changes against v1. The lines run only after every v1 check has passed, so every case v1
+   refuses keeps its outcome and its message. A case v1 accepts changes only if it casefolds to a reserved name or a path
+   beneath one; in the Phase 1 matrix those are exactly x08's two cases (to be confirmed by the v1/v2 comparison of step 3).
+   An existing reserved root in another letter case is still refused by the exists check with v1's message (g15), and a
+   child of an existing reserved directory in another case by R1 with v1's message (g07b, g07c).
+3. The two comments and the message. The message's claim "in another letter case" holds whenever the lines fire: a
+   resolved destination spelled exactly as a reserved name (or beneath one) is refused earlier by the loop over the
+   reservations (it compares realpath strings: equal when the name does not exist or is a real directory; and through a
+   reserved symlink the resolved path follows the link and matches that loop too), so here the spelling must differ, and
+   the reserved names are lower-case ASCII. The comment's claim that, where the reserved directory does not exist, neither
+   the comparison by spelling nor R1 recognises a case variant is right (R1 needs an existing directory; the exists check
+   needs an existing entry).
+4. The code. relpath of two realpath'd absolute paths is a string operation independent of the working directory and yields
+   'docs/...' here (resolved is strictly beneath root/docs by the first check); os.sep is '/', the separator the reserved
+   names use; casefold applies full Unicode case folding to the destination only (the reserved names are ASCII); the
+   separator in the prefix test prevents a name that extends a reserved name without a separator from matching; no
+   reserved name is a prefix of another. Exit status 2 and the two-line form come from refuse(); everything still runs
+   before mkdir. No error found.
+
+FINDINGS
+V2L-1  WORDING  The header line says "A reserved name is refused in any letter case" but the lines (and the message) also
+                refuse any path BENEATH a reserved name in another letter case; the preceding header sentence's "or a path
+                beneath one" makes the intent recoverable. Suggested: "A reserved name, or a path beneath one, is refused
+                in any letter case ...".
+V2L-2  WORDING  "on a case-insensitive volume another spelling is the same name" (header line and the code comment): only a
+                spelling that differs in letter case is the same name; suggested "a spelling that differs only in letter
+                case is the same name".
+
+OBSERVATIONS (neither material nor wording; recorded for completeness)
+O1  On a case-sensitive volume the lines also refuse a letter-case variant of a reserved name, although there it is a
+    different name; this matches "refused in any letter case" and only over-protects.
+O2  casefold folds 'ß' to 'ss', the long s to 's' and the Kelvin sign to 'k' (checked); 6 reserved names contain 'ss', 6
+    contain 'k', all contain 's'. A destination written with such characters can be refused although the volume might hold
+    it as a different name (for the sharp s in particular). Exotic spellings only; the effect is over-refusal, never
+    acceptance of an archive.
+O3  The production destination docs/m2_verifier_repair_terminal_contact_evidence is unaffected (its casefolded relative path
+    matches no reserved name and lies beneath none).
+
+COUNTS: MATERIAL 0, WORDING 2 (V2L-1, V2L-2); observations 3. No MATERIAL finding: the placement is not stopped by this review.
+
+CORRECTION (appended Sat Nov 28 14:08:31 UTC 2026): the time written above as "14:0x UTC" was not taken from an output; the checks ran at the clock
+reading "PHASE 2 step 1 review checks: Sat Nov 28 14:07:34 UTC 2026".

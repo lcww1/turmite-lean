@@ -1,0 +1,37 @@
+[6 matching lines]
+TurmiteLean/Parity/DecisionDomains.lean:257- /-! ## The odd-return certificate and the formulas on actual history -/
+TurmiteLean/Parity/DecisionDomains.lean:258- 
+TurmiteLean/Parity/DecisionDomains.lean:259: theorem originIter_odd (i : Nat) (hi : i % 2 = 1) : originIter i 0 = 1 := by
+TurmiteLean/Parity/DecisionDomains.lean:260-   rw [originIter_eq, parity_zero_add]
+TurmiteLean/Parity/DecisionDomains.lean:261-   exact Fin.ext hi
+--
+TurmiteLean/Parity/DecisionDomains.lean:262- 
+TurmiteLean/Parity/DecisionDomains.lean:263- /-- The certificate at the odd return T_i, with origin label 1. -/
+TurmiteLean/Parity/DecisionDomains.lean:264: noncomputable def oddCertificate (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat) (hi : i % 2 = 1) :
+TurmiteLean/Parity/DecisionDomains.lean:265-     Certificate (lapIter i σ₀) (visitedIter i σ₀ emptyVisited) 1 :=
+TurmiteLean/Parity/DecisionDomains.lean:266-   (stageCertificate σ₀ hb i).castOrigin (originIter_odd i hi)
+--
+TurmiteLean/Parity/Transport.lean:20- 
+TurmiteLean/Parity/Transport.lean:21- /-- A cell untouched by the lap: none of its arcs lies on Γ(σ). -/
+TurmiteLean/Parity/Transport.lean:22: def Untouched (σ : SymbolField) (x : Cell) : Prop := visitCount σ x = 0
+TurmiteLean/Parity/Transport.lean:23- 
+TurmiteLean/Parity/Transport.lean:24- theorem untouched_iff (σ : SymbolField) (x : Cell) :
+--
+TurmiteLean/Parity/Transport.lean:42-   rw [gammaIndicator_of_not σ _ ((untouched_iff σ x).mp h s), Nat.add_zero]
+TurmiteLean/Parity/Transport.lean:43- 
+TurmiteLean/Parity/Transport.lean:44: theorem untouched_labels (h : Untouched σ x) (τ : Labels) (s : Side) :
+TurmiteLean/Parity/Transport.lean:45-     lapLabels σ τ ⟨x, s⟩ = τ ⟨x, s⟩ := by
+TurmiteLean/Parity/Transport.lean:46-   unfold lapLabels
+--
+TurmiteLean/Parity/Transport.lean:71-   | k + 1, σ, τ => labelsIter k (lapSymbols σ) (lapLabels σ τ)
+TurmiteLean/Parity/Transport.lean:72- 
+TurmiteLean/Parity/Transport.lean:73: def originIter : Nat → Parity → Parity
+TurmiteLean/Parity/Transport.lean:74-   | 0, o => o
+TurmiteLean/Parity/Transport.lean:75-   | k + 1, o => originIter k (o + 1)
+--
+TurmiteLean/Parity/Transport.lean:138- 
+TurmiteLean/Parity/Transport.lean:139- /-- P1 for tiles. -/
+TurmiteLean/Parity/Transport.lean:140: theorem iter_tile (k : Nat) {σ : SymbolField} (x : Cell) (h : UntouchedDuring σ k x) :
+TurmiteLean/Parity/Transport.lean:141-     tiling (lapIter k σ) x = tiling σ x := by
+TurmiteLean/Parity/Transport.lean:142-   rw [tiling_apply, tiling_apply, iter_symbol k x h]
+--

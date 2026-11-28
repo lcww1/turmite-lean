@@ -1,0 +1,129 @@
+[steps_log.txt — entry written Sat Nov 28 13:16:16 UTC 2026]
+STEP 0 PREFLIGHT (command run at the clock reading 'step 0 preflight (start)' in clock.txt):
+ - A existed and was empty (ls -la showed only . and ..).
+ - HEAD e14d1e050bdf68f26353d0e9126cb086118ac3bc; HEAD^ c2d8f0d7cb95b2e4f13a6a9f6d840421939e3492.
+ - branch lean/m2-verifier-repair-terminal-contact-2026-11-28.
+ - status --porcelain: 18 lines, all '??': backups/, docs/m2_verifier_repair_terminal_contact_instruction_verbatim.md, and 16 docs/postrelease_* entries.
+ - staged entries (diff --cached --name-only | wc -l): 0. Tracked files (ls-files | wc -l): 6954.
+ - shasum -a 256: REPO/scripts/verify_parity.sh = OPEN/verify_parity_baseline.sh = 09056f041a9de43e59ad8f452bc3dc41c05485f68e208ecb072f5d5b0f1286ac;
+   OPEN/commission_vrc.txt = f95507fceb163572a15b9f29964cfaa9af2f832d606d43ad164f1271c547ff9a (both as the brief states).
+ - lean-toolchain (hashed, not displayed): d5edba4e...7b = sha256 of the string "leanprover/lean4:v4.34.1\n".
+ - OPEN holds 4 files: brief_vrc.md, commission_vrc.txt, lean_files_no_replay.txt, verify_parity_baseline.sh.
+ - B holds 7 files: archives_all.files, archives_all.sha256, archives_all.tracked_files, archives_all.txt, archives_tracked.sha256,
+   tracked.sha256, untracked.sha256 (the brief names three of them; the four archives_all.* files are not named in the brief).
+[entry written Sat Nov 28 13:30:55 UTC 2026]
+STEP 1 READ (each in full unless stated): OPEN/commission_vrc.txt (57 lines); REPO/AGENTS.md (99 lines); OPEN/verify_parity_baseline.sh
+ (375 lines); scripts/plateau_terminal_sliding/KernelAudit.lean (24), .../generate_plateau_terminal_sliding_statement_checks.py (32),
+ .../TheoremStatements.lean (39); scripts/{highways,plateau,plateau_separation,plateau_first_contact,parity}/KernelAudit.lean;
+ scripts/verify_preserved_milestones.py (34); docs/m2_plateau_terminal_sliding_evidence/rehearse.py (139). Partly: head 20 / tail 25
+ of docs/m2_plateau_terminal_sliding_evidence/verify_parity_output.txt; wc of the 13 outputs; Terminal.lean (import/namespace/end lines
+ and its last 12 lines); whole-word counts of the 28 required names in the four stage modules and the lines of five of them.
+ Checks: the record's last 57 lines are byte-identical to the commission (cmp); record 64 lines / 14202 bytes; baseline 375 lines,
+ historical list 80 distinct entries (79 end in _evidence; the other is docs/m6_collision_paper_scratch_archive); anchor lines as
+ the brief states (95 guard, 147 loop, 152 exists, 158 mkdir, 162 toolchain.txt, 204/210 stage build/inventory, 212/372 final block,
+ 343-360 terminal-sliding validation). The commission's branch lean/m2-plateau-terminal-sliding-2026-11-27 = e14d1e05.
+ Findings for later: (a) the highways/plateau/separation/first-contact audits select by defining-module prefix but import only their
+ own stage roots, so the fixtures in Terminal.lean cannot reach them; (b) Terminal.lean imports only ...PlateauTerminalSliding.Slide
+ (line 1) and closes its namespace at line 210; (c) every required name has a '#print axioms' line in its module, so a rename (N2)
+ must rename that line too; (d) the shell refusal for an unset/empty EVIDENCE has THREE lines (lines 90-92), not two.
+ spec_check.txt written.
+STEP 2: A/make_repaired.py -> A/verify_parity_repaired_v1.sh (424 lines, sha256 c45de9bf5c7411483f7e78312cdb9070287700cf56b081257e6bd57f4899f595)
+ and A/verifier_diff_v1.txt (4 hunks, +55 / -6). sh -n OK; both here-documents compile (python 3.13.12).
+ NOTE: v1's private-name alternative (_private.<stage module>.0.<rest>) was written BEFORE any observation, from Lean's private-name
+ construction (_private ++ module ++ 0 ++ name); it is PROVISIONAL until step 6 observes what the real inventory prints.
+[entry written Sat Nov 28 13:44:49 UTC 2026]
+STEP 3-4 (guard, v1): A/regression/guard_controls.py run once into A/regression/runs/guard_v1 (13:34:16-13:34:51 UTC): 418 verifier
+ runs (198 single cases x 2 versions, 9 lifecycle steps x 2, 2 informational cases x 2); 216 expectation rows met, 0 not met;
+ the volume is case-insensitive (test in the replica); repository status 18 lines before = after. Script as used archived:
+ A/regression/runs/guard_v1.script_used.py.txt (sha256 9d4aa787...). Console: A/regression/runs/guard_v1.console.txt.
+ Observation beyond the brief (x08, informational): a reserved name whose stand-in is removed, given in upper case
+ (docs/VERIFICATION_PATH_CHECK_EVIDENCE and .../child), is ACCEPTED by both versions (spelling-based reservation; R1 needs an
+ existing directory). Expectation difference: the unset/empty-EVIDENCE refusal has 3 lines on standard error, not 2 (shell text,
+ lines 90-92, unchanged); the script checks 3 for g01.
+STEP 5 survey: REPO/.lake = 6.7G, 137,866 files, 6,022 dirs, 0 symlinks, 0 .git, NO packages directory, and 795 entry names
+ containing 'report' (in maintenance_adjacent_box 592, phase3_reference_reconciliation 48, phase3_immutable_prefix 48,
+ phase3_closure 44, phase3_release 25, postrelease_adjacent_box 24, archive-reproduction 7, detached_review_backup_validation 7);
+ Lake's build directory REPO/.lake/build = 149M, 2,688 files, 22 dirs, 0 symlinks, 0 'report' names, 0 '_evidence'/toolchain.txt names.
+ DECISION (deviation from the letter of step 5, reported): the copy's build directory is a cp -cR clone of REPO/.lake/BUILD, not of
+ the whole REPO/.lake: cloning .lake whole would create 795 scratch names containing 'report' (rule 13) and import the other
+ milestones' verification/release work areas into the copy; Lake uses only .lake/build here (no .lake/packages exists).
+ Copy list: 334 tracked files under TurmiteLean/ + 50 under scripts/ + 8 named files = 392.
+ lean/lake are elan proxies (/opt/homebrew/bin -> ../Cellar/elan-init/4.2.4/bin).
+[entry written Sat Nov 28 13:46:50 UTC 2026]
+STEP 5-6 OBSERVATION (A/regression/runs/observe, 13:44:59-13:45:14 UTC, --observe-only, script under test = v1):
+ copy of 392 files, byte-identical to the working tree and to B/tracked.sha256; cp -cR of REPO/.lake/build: 0.4 s, 2,688 files,
+ 148,887,606 bytes apparent; version check (the one of rule 9): 'Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit
+ 5045d0056413266e57c625dcd7c365b10e377c52, Release)'; pristine stage build (line 204): 0.2 s, "Built" 0, "Replayed" 8,
+ 'Build completed successfully (168 jobs).' -> Lake did not rebuild after the clone. P+U stage build 4.2 s (169 jobs);
+ inventory (line 210) 9.5 s, 98 records; no record for vrc_fixture_foreign. The private record EXACTLY as Lean printed it:
+ '_private.TurmiteLean.Highways.PlateauTerminalSliding.Terminal.0.TurmiteLean.Highways.PlateauTerminalSliding.vrc_fixture_private' does not depend on any axioms
+ i.e. the private prefix _private, the defining module TurmiteLean.Highways.PlateauTerminalSliding.Terminal, Lean's separator 0
+ (a numeric name component, printed .0.), then the declaration's full name.
+PATTERN (V2(b)) FIXED from that record: _private\.TurmiteLean\.Highways\.PlateauTerminalSliding\.[^ ]+\.0\.[^ ]+ -- which is the
+ provisional pattern v1 already carried (written before the observation). The observed record has exactly this structure, so no
+ change is needed: v1 stays the final version (no v2).
+[entry written Sat Nov 28 13:57:04 UTC 2026]
+STEP 6 FULL CONTROLS (A/regression/runs/audit_v1, 13:46:59-13:54:29 UTC; script under test v1; --skip-version-check):
+ 33 expectations met, 0 not met; 5 observations; 19 processes; 449 s. P+U full run 227.1 s (exit 0, 'verify_parity: PASS',
+ stage lines 'Proof-source scan passed for 6 plateau terminal-sliding Lean files.' / 'Kernel dependency audit passed for 98
+ plateau terminal-sliding declarations.'; Lake built only TurmiteLean.VrcFixture.Unrelated and ...PlateauTerminalSliding.Terminal);
+ audit = 96 baseline records (same text and order) + 2 fixture records; statements = 36 baseline blocks + 'TurmiteLean.Highways.
+ PlateauTerminalSliding.vrc_fixture_public : True'; the other eleven outputs byte-identical. PRE: baseline block exit 1,
+ "AssertionError: '_private...Terminal.0...vrc_fixture_private' does not depend on any axioms". N3a/N3b/N3c/N3d/M rejected by the
+ repaired block (V1/V3/V1/V4/V3) quoting the line; baseline block ACCEPTS N3b' (97 records) and N3d' (98 records). N1 full run
+ 208.1 s, exit 1, V3 assertion quoting "'_private...Terminal.0...vrc_fixture_uses_forbidden' depends on axioms:
+ [vrc_fixture_forbidden]"; all 13 outputs written; no PASS. N1b: stage build 0.9 s; inventory exit 1:
+ 'scripts/plateau_terminal_sliding/KernelAudit.lean:8:0: error: Unproved project declaration: TurmiteLean.Highways.
+ PlateauTerminalSliding.vrc_fixture_stage_axiom'. N2: stage build 0.8 s, inventory 96 records, repaired block 'AssertionError:
+ V5: required target missing from the audit: TurmiteLean.Highways.PlateauTerminalSliding.terminal_sliding'. After restoring,
+ only scripts/verify_parity.sh differs from the pristine copy (the generators rewrote every TheoremStatements.lean identically).
+AFTER THE CONTROLS: status 18 lines; staged 0; shasum -a 256 -c B/tracked.sha256: 6954 OK, 0 other lines, exit 0; the
+ repository's verifier cmp-identical to OPEN/verify_parity_baseline.sh.
+STEP 7: logs of record copied (cp -p): A/regression/guard_controls_log.txt (sha256 e524ee95...) and
+ A/regression/private_audit_controls_log.txt (sha256 d622b973...); A/regression/README_regression.md written.
+[entry written Sat Nov 28 13:58:18 UTC 2026]
+STEP 8 STATE CHECK (13:57:19 UTC): HEAD e14d1e050bdf68f26353d0e9126cb086118ac3bc on lean/m2-verifier-repair-terminal-contact-2026-11-28;
+ status (rule 4) 18 lines, cmp-identical to the status taken after the controls and listing the same 18 entries as the preflight
+ (backups/, the record, 16 docs/postrelease_*); staged 0; scripts/verify_parity.sh sha256 09056f04... = OPEN baseline; no
+ lean, lake, verifier or regression-script process of mine running (the ps match list held only the shell of the ps command
+ and the orchestrating session's process). Final repaired script: A/verify_parity_repaired_v1.sh (424 lines, sha256 c45de9bf...);
+ diff A/verifier_diff_v1.txt (92 lines, sha256 d5590754..., 4 hunks, +55 / -6). No v2.
+[entry written Sat Nov 28 14:13:20 UTC 2026] ===== PHASE 2 =====
+STEP 0 (14:05:37): HEAD e14d1e05, branch as before, status 18 lines cmp-identical to Phase 1 step 8, staged 0, REPO verifier
+ sha256 09056f04... (baseline), IN2 v2 sha256 c01c5d65... (432 lines), EV absent.
+STEP 1 (checks 14:07:34): A/review_of_v2_lines.txt -- MATERIAL 0, WORDING 2 (V2L-1, V2L-2), 3 observations; my own diff v1->v2 has
+ the same 8 added / 0 removed lines as IN2/diff_v1_to_v2.txt; sh -n and both here-documents compile. Correction appended at 14:08:31.
+STEP 2: A/regression_v2/ = copies (cp -p, 14:10:02) of guard_controls.py and private_audit_controls.py, then edited: guard gets
+ g14 (x08 as an expectation), g15, g16 and two message checks ('contains', 'names'); new companion compare_v1_v2.py; the
+ private-audit script gets the PA control (states PA and, only if needed, PA2) after N2, docstrings updated.
+STEP 3 guard (14:12:12-14:12:43): 422 verifier runs, 220 rows met, 0 not met; g14-root/child baseline A -> v2 R (refusal names
+ docs/verification_path_check_evidence), g15 R -> R ('already exists', identical standard error), g16 A -> A; repository status
+ 18 lines before = after. compare_v1_v2.py (run 1 = Phase 1 guard_v1 results, run 2 = guard_v2 results, x08u-* excepted):
+ 414 pairs (207 script-under-test, 207 baseline) all equal; 0 different, 0 missing; new in run 2: g14-child, g14-root, g15, g16.
+ Log of record of the comparison: A/regression_v2/compare_v1_v2_log.txt.
+[entry written Sat Nov 28 14:20:54 UTC 2026]
+STEP 3 private audit (14:13:06-14:20:22): 38 expectations met, 0 not met; 5 observations; 22 processes; 435 s. P+U full run 209.0 s
+ (exit 0, PASS), N1 full run 205.3 s (exit 1, V3 assertion); PA (14:20:15-14:20:21): stage build 0.9 s, inventory 4.9 s, 100 records;
+ the 4 records outside the baseline's 96, exactly as printed:
+ 'TurmiteLean.Highways.PlateauTerminalSliding.vrc_fixture_public_def' depends on axioms: [propext, Quot.sound]
+ '_private.TurmiteLean.Highways.PlateauTerminalSliding.Terminal.0.TurmiteLean.Highways.PlateauTerminalSliding.vrc_fixture_private_def' depends on axioms: [propext, Quot.sound]
+ '_private.TurmiteLean.Highways.PlateauTerminalSliding.Terminal.0.TurmiteLean.Highways.PlateauTerminalSliding.vrc_fixture_private_def._proof_1' depends on axioms: [propext, Quot.sound]
+ '_private.TurmiteLean.Highways.PlateauTerminalSliding.Terminal.0.TurmiteLean.Highways.PlateauTerminalSliding.vrc_fixture_private_def._proof_2' depends on axioms: [propext, Quot.sound]
+ repaired block on P+U's twelve + this audit: exit 0, 'Kernel dependency audit passed for 100 plateau terminal-sliding declarations.'
+ The second fixture (PA2) was not needed and was not applied. Logs of record copied into A/regression_v2/; the scripts as used
+ archived beside the runs. No script was edited after its run of record.
+[entry written Sat Nov 28 14:27:14 UTC 2026]
+STEP 4 PLACEMENT: the one cp ran alone between the clock readings 14:20:54 and 14:21:20 (the placed file's mtime: 14:21:04);
+ read-only check 14:21:20: sha256 c01c5d6543ecc687d1cf3a8600c22b6aa51c6e0f0da570bb448a459f8e532c8e, mode 644, 36566 bytes,
+ cmp-identical to IN2 v2; status 19 lines = the 18 + ' M scripts/verify_parity.sh'; staged 0; EV absent; numstat (rerun alone at
+ 14:21:32 after a 'cat -A' failure in the first check) '63<TAB>6<TAB>scripts/verify_parity.sh'.
+STEP 5 THE ONE PRODUCTION RUN: date -u before 14:21:43; the run command alone, in the background, output to
+ A/production_run_output.txt; completion notice: exit code 0; the output's last modification 14:25:24; date -u after 14:25:32;
+ last line 'verify_parity: PASS'.
+STEP 6 A/after_run_checks.py -> A/after_run_checks_output.txt: 23 checks ok, 0 NOT OK: 258 'Compiled' lines (baseline 258); 0 lines
+ with 'warning' or 'error'; the run's output byte-identical to the baseline verify_parity_output.txt (98648 bytes, 1181 lines);
+ EV holds exactly the 13 outputs, each cmp-identical with equal sha256 to its namesake in docs/m2_plateau_terminal_sliding_evidence;
+ 36 signature blocks, 96 records, none '_private.'; status 20 lines as expected; staged 0; shasum -c B/tracked.sha256: 6953 OK,
+ 1 FAILED (scripts/verify_parity.sh); the placed verifier still c01c5d65...; no process of mine left running.
+STEP 7: A/verifier_diff_final.txt (diff -u baseline -> placed file): 103 lines, 4 hunks, 63 added, 6 removed (sha256 efb2e5d2...);
+ A/regression_v2/README_regression.md written (one Edit after writing, to state where the exit statuses are).

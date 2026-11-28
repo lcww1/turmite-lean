@@ -1,0 +1,301 @@
+TurmiteLean/Highways/PlateauFirstContact/Contact.lean:48- open TurmiteLean.Parity PlateauSeparation
+TurmiteLean/Highways/PlateauFirstContact/Contact.lean:49- 
+TurmiteLean/Highways/PlateauFirstContact/Contact.lean:50- /-- The commission's S_k(x): the cell `x` lies in the return mask of `i` and `j` and is passed exactly once by the lap
+TurmiteLean/Highways/PlateauFirstContact/Contact.lean:51- at offset `k` of the lower segment (the lap of the stage field at `i + k`). -/
+TurmiteLean/Highways/PlateauFirstContact/Contact.lean:52: def SinglePass (i j k : Nat) (x : Cell) : Prop :=
+TurmiteLean/Highways/PlateauFirstContact/Contact.lean:53-   returnMask i j x ∧ visitCount (lapIter (i + k) Parity.blank) x = 1
+TurmiteLean/Highways/PlateauFirstContact/Contact.lean:54- 
+TurmiteLean/Highways/PlateauFirstContact/Contact.lean:55- /-- `τ` is the least offset with a singly passed mask cell: some cell satisfies `SinglePass i j τ`, and no cell
+TurmiteLean/Highways/PlateauFirstContact/Contact.lean:56- satisfies `SinglePass i j k` at any smaller offset `k`. It reads the lower segment only. -/
+--
+TurmiteLean/Highways/PlateauFirstContact/Contact.lean:53-   returnMask i j x ∧ visitCount (lapIter (i + k) Parity.blank) x = 1
+TurmiteLean/Highways/PlateauFirstContact/Contact.lean:54- 
+TurmiteLean/Highways/PlateauFirstContact/Contact.lean:55- /-- `τ` is the least offset with a singly passed mask cell: some cell satisfies `SinglePass i j τ`, and no cell
+TurmiteLean/Highways/PlateauFirstContact/Contact.lean:56- satisfies `SinglePass i j k` at any smaller offset `k`. It reads the lower segment only. -/
+TurmiteLean/Highways/PlateauFirstContact/Contact.lean:57: def FirstSinglePass (i j τ : Nat) : Prop :=
+TurmiteLean/Highways/PlateauFirstContact/Contact.lean:58-   (∃ x, SinglePass i j τ x) ∧ ∀ k, k < τ → ∀ x, ¬ SinglePass i j k x
+TurmiteLean/Highways/PlateauFirstContact/Contact.lean:59- 
+TurmiteLean/Highways/PlateauFirstContact/Contact.lean:60- /-- Helper (the interval induction): if no lap at `i + k` with `k < n` passes the cell `x` exactly once, the symbol at
+TurmiteLean/Highways/PlateauFirstContact/Contact.lean:61- `x` has the same parity at `i + n` as at `i`. Each lap adds the increment of the visit count, and the counts 0 and 2
+--
+TurmiteLean/Highways/PlateauFirstContact/Contact.lean:135-   exact ⟨k, hk, x, hx, c⟩
+TurmiteLean/Highways/PlateauFirstContact/Contact.lean:136- 
+TurmiteLean/Highways/PlateauFirstContact/Contact.lean:137- /-- **The least offset τ exists.** For odd returns `i < j` with equal data there is a least offset τ with a singly
+TurmiteLean/Highways/PlateauFirstContact/Contact.lean:138- passed mask cell, and `i + τ < j`. It is chosen from the lower segment alone. -/
+TurmiteLean/Highways/PlateauFirstContact/Contact.lean:139: theorem firstSinglePass_exists (i j : Nat) (hi : i % 2 = 1) (hj : j % 2 = 1) (hij : i < j)
+TurmiteLean/Highways/PlateauFirstContact/Contact.lean:140-     (h : BlankReturnDataEq i j) : ∃ τ, FirstSinglePass i j τ ∧ i + τ < j := by
+TurmiteLean/Highways/PlateauFirstContact/Contact.lean:141-   obtain ⟨k₀, hk₀, x₀, hx₀⟩ := single_pass_in_interval i j hi hj hij h
+TurmiteLean/Highways/PlateauFirstContact/Contact.lean:142-   obtain ⟨τ, hex, hmin⟩ :=
+TurmiteLean/Highways/PlateauFirstContact/Contact.lean:143-     exists_least_of_lt (fun k => ∃ x, SinglePass i j k x) (k₀ + 1) ⟨k₀, Nat.lt_succ_self k₀, x₀, hx₀⟩
+--
+TurmiteLean/Highways/PlateauFirstContact/Contact.lean:164- 
+TurmiteLean/Highways/PlateauFirstContact/Contact.lean:165- /-- **The first single pass is at offset 3 or later.** For odd returns with equal data, the least offset τ satisfies
+TurmiteLean/Highways/PlateauFirstContact/Contact.lean:166- `3 ≤ τ`: the mask has visit count zero at the offsets 0, 1 and 2 (the inherited zero-count theorems), so no mask cell
+TurmiteLean/Highways/PlateauFirstContact/Contact.lean:167- is singly passed there. No order between `i` and `j` is used. -/
+TurmiteLean/Highways/PlateauFirstContact/Contact.lean:168: theorem firstSinglePass_three_le (i j τ : Nat) (hi : i % 2 = 1) (hj : j % 2 = 1) (h : BlankReturnDataEq i j)
+TurmiteLean/Highways/PlateauFirstContact/Contact.lean:169-     (hτ : FirstSinglePass i j τ) : 3 ≤ τ := by
+TurmiteLean/Highways/PlateauFirstContact/Contact.lean:170-   obtain ⟨x, hx, c⟩ := hτ.1
+TurmiteLean/Highways/PlateauFirstContact/Contact.lean:171-   apply Nat.le_of_not_gt
+TurmiteLean/Highways/PlateauFirstContact/Contact.lean:172-   intro hlt
+--
+TurmiteLean/Highways/PlateauFirstContact/StoppedShadow.lean:66- /-- **The field relation up to τ.** For odd returns with equal data and the least single-pass offset τ, the stage field
+TurmiteLean/Highways/PlateauFirstContact/StoppedShadow.lean:67- at `j + k` is the stage field at `i + k` toggled on the mask, for every `k ≤ τ`. At each offset `k < τ` the relation
+TurmiteLean/Highways/PlateauFirstContact/StoppedShadow.lean:68- at `k` and the two H1 proofs (`stageH1` at `i + k` and, through the relation, at `j + k`) exclude a double pass on the
+TurmiteLean/Highways/PlateauFirstContact/StoppedShadow.lean:69- mask, the minimality of τ excludes a single pass, and `field_shadow_step` gives the relation at `k + 1`. -/
+TurmiteLean/Highways/PlateauFirstContact/StoppedShadow.lean:70: theorem field_shadow_upto (i j τ : Nat) (hi : i % 2 = 1) (hj : j % 2 = 1) (h : BlankReturnDataEq i j)
+TurmiteLean/Highways/PlateauFirstContact/StoppedShadow.lean:71-     (hτ : FirstSinglePass i j τ) :
+TurmiteLean/Highways/PlateauFirstContact/StoppedShadow.lean:72-     ∀ k, k ≤ τ → lapIter (j + k) Parity.blank = toggleOn (lapIter (i + k) Parity.blank) (returnMask i j) := by
+TurmiteLean/Highways/PlateauFirstContact/StoppedShadow.lean:73-   intro k
+TurmiteLean/Highways/PlateauFirstContact/StoppedShadow.lean:74-   induction k with
+--
+TurmiteLean/Highways/PlateauFirstContact/StoppedShadow.lean:199- label at `j + k` is the actual label at `i + k` plus the label difference δ = `labelDifference i j`, at every
+TurmiteLean/Highways/PlateauFirstContact/StoppedShadow.lean:200- half-edge, for every `k ≤ τ + 1`. The actual label update (`stageCertificate_eq_history`, `stageCertificate_succ_τ`
+TurmiteLean/Highways/PlateauFirstContact/StoppedShadow.lean:201- and `lapLabels`) adds the origin-curve indicator of the field being lapped, which is the same for the two related
+TurmiteLean/Highways/PlateauFirstContact/StoppedShadow.lean:202- fields (`gammaParity_toggleOn`). -/
+TurmiteLean/Highways/PlateauFirstContact/StoppedShadow.lean:203: theorem label_shadow_upto (i j τ : Nat) (hi : i % 2 = 1) (hj : j % 2 = 1) (h : BlankReturnDataEq i j)
+TurmiteLean/Highways/PlateauFirstContact/StoppedShadow.lean:204-     (hτ : FirstSinglePass i j τ) :
+TurmiteLean/Highways/PlateauFirstContact/StoppedShadow.lean:205-     ∀ k, k ≤ τ + 1 → ∀ p : LatticeHalfEdge,
+TurmiteLean/Highways/PlateauFirstContact/StoppedShadow.lean:206-       historyParity Parity.blank blank_blockAligned (j + k) p =
+TurmiteLean/Highways/PlateauFirstContact/StoppedShadow.lean:207-         historyParity Parity.blank blank_blockAligned (i + k) p + labelDifference i j p := by
+--
+TurmiteLean/Highways/PlateauFirstContact/StoppedShadow.lean:236- 
+TurmiteLean/Highways/PlateauFirstContact/StoppedShadow.lean:237- /-- **The label difference is unchanged up to τ + 1.** For odd returns with equal data and the least single-pass
+TurmiteLean/Highways/PlateauFirstContact/StoppedShadow.lean:238- offset τ, `labelDifference (i + k) (j + k) = labelDifference i j` for every `k ≤ τ + 1` (the label identity,
+TurmiteLean/Highways/PlateauFirstContact/StoppedShadow.lean:239- rearranged in `Parity`). -/
+TurmiteLean/Highways/PlateauFirstContact/StoppedShadow.lean:240: theorem labelDifference_shift (i j τ : Nat) (hi : i % 2 = 1) (hj : j % 2 = 1) (h : BlankReturnDataEq i j)
+TurmiteLean/Highways/PlateauFirstContact/StoppedShadow.lean:241-     (hτ : FirstSinglePass i j τ) :
+TurmiteLean/Highways/PlateauFirstContact/StoppedShadow.lean:242-     ∀ k, k ≤ τ + 1 → labelDifference (i + k) (j + k) = labelDifference i j := by
+TurmiteLean/Highways/PlateauFirstContact/StoppedShadow.lean:243-   intro k hk
+TurmiteLean/Highways/PlateauFirstContact/StoppedShadow.lean:244-   funext p
+--
+TurmiteLean/Highways/PlateauSeparation/Shadow.lean:51- noncomputable def labelDifference (i j : Nat) : Labels :=
+TurmiteLean/Highways/PlateauSeparation/Shadow.lean:52-   fun q => historyParity Parity.blank blank_blockAligned i q + historyParity Parity.blank blank_blockAligned j q
+TurmiteLean/Highways/PlateauSeparation/Shadow.lean:53- 
+TurmiteLean/Highways/PlateauSeparation/Shadow.lean:54- /-- The toggle mask M of the label difference: the existing `changeMask` of `labelDifference i j`. -/
+TurmiteLean/Highways/PlateauSeparation/Shadow.lean:55: def returnMask (i j : Nat) : Cell → Prop := changeMask (labelDifference i j)
+TurmiteLean/Highways/PlateauSeparation/Shadow.lean:56- 
+TurmiteLean/Highways/PlateauSeparation/Shadow.lean:57- /-- For odd returns with equal data, the label difference is an admissible change of the stage at `i`: the first
+TurmiteLean/Highways/PlateauSeparation/Shadow.lean:58- conjunct of the classification. -/
+TurmiteLean/Highways/PlateauSeparation/Shadow.lean:59- theorem labelDifference_admissible (i j : Nat) (hi : i % 2 = 1) (hj : j % 2 = 1) (h : BlankReturnDataEq i j) :
+--
+TurmiteLean/Highways/PlateauSeparation/Shadow.lean:55- def returnMask (i j : Nat) : Cell → Prop := changeMask (labelDifference i j)
+TurmiteLean/Highways/PlateauSeparation/Shadow.lean:56- 
+TurmiteLean/Highways/PlateauSeparation/Shadow.lean:57- /-- For odd returns with equal data, the label difference is an admissible change of the stage at `i`: the first
+TurmiteLean/Highways/PlateauSeparation/Shadow.lean:58- conjunct of the classification. -/
+TurmiteLean/Highways/PlateauSeparation/Shadow.lean:59: theorem labelDifference_admissible (i j : Nat) (hi : i % 2 = 1) (hj : j % 2 = 1) (h : BlankReturnDataEq i j) :
+TurmiteLean/Highways/PlateauSeparation/Shadow.lean:60-     AdmissibleChange (lapIter i Parity.blank) (visitedIter i Parity.blank emptyVisited) (labelDifference i j) := by
+TurmiteLean/Highways/PlateauSeparation/Shadow.lean:61-   obtain ⟨hV, hrot, hrec⟩ := (blankReturnDataEq_iff i j).mp h
+TurmiteLean/Highways/PlateauSeparation/Shadow.lean:62-   exact (blank_returns_classification i j hi hj hV hrot hrec).1
+TurmiteLean/Highways/PlateauSeparation/Shadow.lean:63- 
+--
+TurmiteLean/Highways/PlateauSeparation/Shadow.lean:89-   exact changeMask_not_companion (labelDifference_admissible i j hi hj h) x hc
+TurmiteLean/Highways/PlateauSeparation/Shadow.lean:90- 
+TurmiteLean/Highways/PlateauSeparation/Shadow.lean:91- /-- No cell of the mask lies on the origin curve at `i + 2`: by `gammaCell_lap_confined` that curve lies on the origin
+TurmiteLean/Highways/PlateauSeparation/Shadow.lean:92- curve at `i + 1` and on the companions of lap `i + 1`, and the mask avoids both. -/
+TurmiteLean/Highways/PlateauSeparation/Shadow.lean:93: theorem returnMask_visitCount_two_zero (i j : Nat) (hi : i % 2 = 1) (hj : j % 2 = 1) (h : BlankReturnDataEq i j) :
+TurmiteLean/Highways/PlateauSeparation/Shadow.lean:94-     ∀ x : Cell, returnMask i j x → visitCount (lapIter (i + 2) Parity.blank) x = 0 := by
+TurmiteLean/Highways/PlateauSeparation/Shadow.lean:95-   intro x hx
+TurmiteLean/Highways/PlateauSeparation/Shadow.lean:96-   have one : visitCount (lapIter (i + 1) Parity.blank) x = 0 := returnMask_visitCount_one_zero i j hi hj h x hx
+TurmiteLean/Highways/PlateauSeparation/Shadow.lean:97-   have notGamma : ¬ GammaCell (lapIter (i + 2) Parity.blank) x := by
+--
+TurmiteLean/Highways/PlateauSeparation/Shadow.lean:105-   exact (not_gammaCell_iff _ x).mp notGamma
+TurmiteLean/Highways/PlateauSeparation/Shadow.lean:106- 
+TurmiteLean/Highways/PlateauSeparation/Shadow.lean:107- /-- The four avoidances in the form of the origin-curve and companion predicates: a mask cell lies on none of the
+TurmiteLean/Highways/PlateauSeparation/Shadow.lean:108- origin curves at `i`, `i + 1` and `i + 2`, and on no companion of lap `i + 1`. -/
+TurmiteLean/Highways/PlateauSeparation/Shadow.lean:109: theorem returnMask_off_origin_curves (i j : Nat) (hi : i % 2 = 1) (hj : j % 2 = 1) (h : BlankReturnDataEq i j) :
+TurmiteLean/Highways/PlateauSeparation/Shadow.lean:110-     ∀ x : Cell, returnMask i j x →
+TurmiteLean/Highways/PlateauSeparation/Shadow.lean:111-       ¬ GammaCell (lapIter i Parity.blank) x ∧ ¬ GammaCell (lapIter (i + 1) Parity.blank) x ∧
+TurmiteLean/Highways/PlateauSeparation/Shadow.lean:112-       ¬ GammaCell (lapIter (i + 2) Parity.blank) x ∧ ¬ CompanionCell (lapIter (i + 1) Parity.blank) x := by
+TurmiteLean/Highways/PlateauSeparation/Shadow.lean:113-   intro x hx
+--
+TurmiteLean/Highways/PlateauTerminalSliding/ShiftedData.lean:236- /-- **A mask cell on the indicated companion lies in the stored π domain.** For odd returns with equal data and the
+TurmiteLean/Highways/PlateauTerminalSliding/ShiftedData.lean:237- least single-pass offset τ, and every offset `k` with `k + 2 ≤ τ`, a mask cell on a companion attached by the lap at
+TurmiteLean/Highways/PlateauTerminalSliding/ShiftedData.lean:238- `i + k + 1` lies in the stored π domain of the record at `i + k`: it is off the origin curves of the laps at `i + k`
+TurmiteLean/Highways/PlateauTerminalSliding/ShiftedData.lean:239- and `i + k + 1`, where the mask has visit count zero. -/
+TurmiteLean/Highways/PlateauTerminalSliding/ShiftedData.lean:240: theorem mask_companion_in_piDom (i j τ : Nat) (hi : i % 2 = 1) (hj : j % 2 = 1) (h : BlankReturnDataEq i j)
+TurmiteLean/Highways/PlateauTerminalSliding/ShiftedData.lean:241-     (hτ : FirstSinglePass i j τ) :
+TurmiteLean/Highways/PlateauTerminalSliding/ShiftedData.lean:242-     ∀ k, k + 2 ≤ τ → ∀ x, returnMask i j x → CompanionCell (lapIter (i + k + 1) Parity.blank) x →
+TurmiteLean/Highways/PlateauTerminalSliding/ShiftedData.lean:243-       (stageRecord (lapIter (i + k) Parity.blank) (visitedIter (i + k) Parity.blank emptyVisited)).erase.PiDom x := by
+TurmiteLean/Highways/PlateauTerminalSliding/ShiftedData.lean:244-   intro k hk x hx hc
+--
+TurmiteLean/Highways/PlateauTerminalSliding/Slide.lean:52- /-- **The exact two-step slide.** For odd returns with equal data and the least single-pass offset τ, the complete data
+TurmiteLean/Highways/PlateauTerminalSliding/Slide.lean:53- of the pair (i + 2, j + 2) are equal exactly when `4 ≤ τ` and no cell of the mask lies on a companion attached by the
+TurmiteLean/Highways/PlateauTerminalSliding/Slide.lean:54- lap at `i + 3`. At τ = 3 the F1 witness at offset 2 = τ − 1 excludes equality; for τ ≥ 4 this is the shifted-data
+TurmiteLean/Highways/PlateauTerminalSliding/Slide.lean:55- criterion at offset 2. -/
+TurmiteLean/Highways/PlateauTerminalSliding/Slide.lean:56: theorem two_step_slide_iff (i j τ : Nat) (hi : i % 2 = 1) (hj : j % 2 = 1) (h : BlankReturnDataEq i j)
+TurmiteLean/Highways/PlateauTerminalSliding/Slide.lean:57-     (hτ : FirstSinglePass i j τ) :
+TurmiteLean/Highways/PlateauTerminalSliding/Slide.lean:58-     (BlankReturnDataEq (i + 2) (j + 2) ↔
+TurmiteLean/Highways/PlateauTerminalSliding/Slide.lean:59-       4 ≤ τ ∧ ∀ x, returnMask i j x → ¬ CompanionCell (lapIter (i + 3) Parity.blank) x) := by
+TurmiteLean/Highways/PlateauTerminalSliding/Slide.lean:60-   have t3 := firstSinglePass_three_le i j τ hi hj h hτ
+--
+TurmiteLean/Highways/PlateauTerminalSliding/Witnesses.lean:142- 
+TurmiteLean/Highways/PlateauTerminalSliding/Witnesses.lean:143- /-- **Opposite exchange decisions at τ.** For odd returns with equal data, the least single-pass offset τ and a contact
+TurmiteLean/Highways/PlateauTerminalSliding/Witnesses.lean:144- cell x, the lap at `i + τ` exchanges x exactly when the lap at `j + τ` does not: both pass x once, and the field at
+TurmiteLean/Highways/PlateauTerminalSliding/Witnesses.lean:145- `j + τ` is the field at `i + τ` toggled on the mask, with the opposite symbol parity at x. -/
+TurmiteLean/Highways/PlateauTerminalSliding/Witnesses.lean:146: theorem exchange_decisions_opposite (i j τ : Nat) (hi : i % 2 = 1) (hj : j % 2 = 1) (h : BlankReturnDataEq i j)
+TurmiteLean/Highways/PlateauTerminalSliding/Witnesses.lean:147-     (hτ : FirstSinglePass i j τ) :
+TurmiteLean/Highways/PlateauTerminalSliding/Witnesses.lean:148-     ∀ x, SinglePass i j τ x →
+TurmiteLean/Highways/PlateauTerminalSliding/Witnesses.lean:149-       (Exchanged (lapIter (i + τ) Parity.blank) x ↔ ¬ Exchanged (lapIter (j + τ) Parity.blank) x) := by
+TurmiteLean/Highways/PlateauTerminalSliding/Witnesses.lean:150-   intro x hs
+--
+TurmiteLean/Highways/PlateauTerminalSliding/Witnesses.lean:171- 
+TurmiteLean/Highways/PlateauTerminalSliding/Witnesses.lean:172- /-- **The F0 witness at offset τ.** For odd returns with equal data, the least single-pass offset τ and a contact cell
+TurmiteLean/Highways/PlateauTerminalSliding/Witnesses.lean:173- x, the stored F0 decisions of the records at `i + τ` and `j + τ` at x differ: they are the exchange decisions of the
+TurmiteLean/Highways/PlateauTerminalSliding/Witnesses.lean:174- same two laps, now the current laps. -/
+TurmiteLean/Highways/PlateauTerminalSliding/Witnesses.lean:175: theorem F0_witness (i j τ : Nat) (hi : i % 2 = 1) (hj : j % 2 = 1) (h : BlankReturnDataEq i j)
+TurmiteLean/Highways/PlateauTerminalSliding/Witnesses.lean:176-     (hτ : FirstSinglePass i j τ) :
+TurmiteLean/Highways/PlateauTerminalSliding/Witnesses.lean:177-     ∀ x, SinglePass i j τ x →
+TurmiteLean/Highways/PlateauTerminalSliding/Witnesses.lean:178-       ¬ ((stageRecord (lapIter (i + τ) Parity.blank) (visitedIter (i + τ) Parity.blank emptyVisited)).F0 x ↔
+TurmiteLean/Highways/PlateauTerminalSliding/Witnesses.lean:179-           (stageRecord (lapIter (j + τ) Parity.blank) (visitedIter (j + τ) Parity.blank emptyVisited)).F0 x) := by
+--
+TurmiteLean/Parity/AdmissibleChange.lean:74-   /-- Zero on every half-edge of every cell of a companion attached by the lap of `lapSymbols σ`. -/
+TurmiteLean/Parity/AdmissibleChange.lean:75-   companion_zero : ∀ x, CompanionCell (lapSymbols σ) x → ∀ s, δ ⟨x, s⟩ = 0
+TurmiteLean/Parity/AdmissibleChange.lean:76- 
+TurmiteLean/Parity/AdmissibleChange.lean:77- /-- The toggle mask of a label change: the cells whose two entry sides (one per arc) carry different changes. -/
+TurmiteLean/Parity/AdmissibleChange.lean:78: def changeMask (δ : Labels) (x : Cell) : Prop :=
+TurmiteLean/Parity/AdmissibleChange.lean:79-   δ ⟨x, (entryPair (oddColour x)).1⟩ ≠ δ ⟨x, (entryPair (oddColour x)).2⟩
+TurmiteLean/Parity/AdmissibleChange.lean:80- 
+TurmiteLean/Parity/AdmissibleChange.lean:81- /-- The changed field: bit 0 toggled by the reviewed `toggleOn` exactly on the toggle mask. -/
+TurmiteLean/Parity/AdmissibleChange.lean:82- noncomputable def changedField (σ : SymbolField) (δ : Labels) : SymbolField :=
+--
+TurmiteLean/Parity/Decision.lean:32- namespace Certificate
+TurmiteLean/Parity/Decision.lean:33- variable {σ : SymbolField} {V : Cell → Bool}
+TurmiteLean/Parity/Decision.lean:34- 
+TurmiteLean/Parity/Decision.lean:35- /-- Companion label 0 (odd lap): an exchanged singly passed cell has label 0 on its other arc. -/
+TurmiteLean/Parity/Decision.lean:36: theorem companion_label (C : Certificate σ V 1) (x : Cell) (hc : visitCount σ x = 1)
+TurmiteLean/Parity/Decision.lean:37-     (hx : Exchanged σ x) (u : Side) (hu : ¬ OnGamma σ ⟨x, u⟩) : C.τ ⟨x, u⟩ = 0 := by
+TurmiteLean/Parity/Decision.lean:38-   rcases (visitCount_one_iff σ x).mp hc with ⟨h1, h2⟩ | ⟨h1, h2⟩
+TurmiteLean/Parity/Decision.lean:39-   · have he2 : C.τ ⟨x, (entryPair (oddColour x)).2⟩ = 1 + 1 := (C.flip_law_fst x h1 h2).mp hx
+TurmiteLean/Parity/Decision.lean:40-     rw [C.label_arcEntry x u]
+--
+TurmiteLean/Parity/Decision.lean:47-     · rw [h, he1]; decide
+TurmiteLean/Parity/Decision.lean:48-     · exact absurd ((onGamma_arcEntry σ x u).mp (by rw [h]; exact h2)) hu
+TurmiteLean/Parity/Decision.lean:49- 
+TurmiteLean/Parity/Decision.lean:50- /-- Fossil label 1 (even lap): an exchanged singly passed cell has label 1 on its other arc. -/
+TurmiteLean/Parity/Decision.lean:51: theorem fossil_label (C : Certificate σ V 0) (x : Cell) (hc : visitCount σ x = 1)
+TurmiteLean/Parity/Decision.lean:52-     (hx : Exchanged σ x) (u : Side) (hu : ¬ OnGamma σ ⟨x, u⟩) : C.τ ⟨x, u⟩ = 1 := by
+TurmiteLean/Parity/Decision.lean:53-   rcases (visitCount_one_iff σ x).mp hc with ⟨h1, h2⟩ | ⟨h1, h2⟩
+TurmiteLean/Parity/Decision.lean:54-   · have he2 : C.τ ⟨x, (entryPair (oddColour x)).2⟩ = 0 + 1 := (C.flip_law_fst x h1 h2).mp hx
+TurmiteLean/Parity/Decision.lean:55-     rw [C.label_arcEntry x u]
+--
+TurmiteLean/Parity/DecisionDomains.lean:41- section Objects
+TurmiteLean/Parity/DecisionDomains.lean:42- variable (σ₀ : SymbolField)
+TurmiteLean/Parity/DecisionDomains.lean:43- 
+TurmiteLean/Parity/DecisionDomains.lean:44- /-- cells(Γ_j). -/
+TurmiteLean/Parity/DecisionDomains.lean:45: def GammaCells (j : Nat) (x : Cell) : Prop := GammaCell (lapIter j σ₀) x
+TurmiteLean/Parity/DecisionDomains.lean:46- 
+TurmiteLean/Parity/DecisionDomains.lean:47- /-- c_j(x): the pass multiplicity of Γ_j at x. -/
+TurmiteLean/Parity/DecisionDomains.lean:48- noncomputable def passCount (j : Nat) (x : Cell) : Nat := visitCount (lapIter j σ₀) x
+TurmiteLean/Parity/DecisionDomains.lean:49- 
+--
+TurmiteLean/Parity/DecisionDomains.lean:44- /-- cells(Γ_j). -/
+TurmiteLean/Parity/DecisionDomains.lean:45- def GammaCells (j : Nat) (x : Cell) : Prop := GammaCell (lapIter j σ₀) x
+TurmiteLean/Parity/DecisionDomains.lean:46- 
+TurmiteLean/Parity/DecisionDomains.lean:47- /-- c_j(x): the pass multiplicity of Γ_j at x. -/
+TurmiteLean/Parity/DecisionDomains.lean:48: noncomputable def passCount (j : Nat) (x : Cell) : Nat := visitCount (lapIter j σ₀) x
+TurmiteLean/Parity/DecisionDomains.lean:49- 
+TurmiteLean/Parity/DecisionDomains.lean:50- /-- F_j: the exchange set of lap j. -/
+TurmiteLean/Parity/DecisionDomains.lean:51- def ExchangeSet (j : Nat) (x : Cell) : Prop := Exchanged (lapIter j σ₀) x
+TurmiteLean/Parity/DecisionDomains.lean:52- 
+--
+TurmiteLean/Parity/DecisionDomains.lean:60- /-- The cells of those companions. -/
+TurmiteLean/Parity/DecisionDomains.lean:61- def AttachedCells (j : Nat) (x : Cell) : Prop := CompanionCell (lapIter j σ₀) x
+TurmiteLean/Parity/DecisionDomains.lean:62- 
+TurmiteLean/Parity/DecisionDomains.lean:63- /-- Π_i = cells(Φ_i) ∖ (cells(Γ_i) ∪ cells(Γ_{i+1})), with Φ_i the fossils attached by lap i+1. -/
+TurmiteLean/Parity/DecisionDomains.lean:64: def PiDomain (i : Nat) (x : Cell) : Prop :=
+TurmiteLean/Parity/DecisionDomains.lean:65-   AttachedCells σ₀ (i + 1) x ∧ ¬ GammaCells σ₀ i x ∧ ¬ GammaCells σ₀ (i + 1) x
+TurmiteLean/Parity/DecisionDomains.lean:66- 
+TurmiteLean/Parity/DecisionDomains.lean:67- /-- K2_i = cells(Γ_i) ∪ cells(Γ_{i+1}) ∪ Π_i. -/
+TurmiteLean/Parity/DecisionDomains.lean:68- def K2 (i : Nat) (x : Cell) : Prop := GammaCells σ₀ i x ∨ GammaCells σ₀ (i + 1) x ∨ PiDomain σ₀ i x
+--
+TurmiteLean/Parity/DecisionDomains.lean:64- def PiDomain (i : Nat) (x : Cell) : Prop :=
+TurmiteLean/Parity/DecisionDomains.lean:65-   AttachedCells σ₀ (i + 1) x ∧ ¬ GammaCells σ₀ i x ∧ ¬ GammaCells σ₀ (i + 1) x
+TurmiteLean/Parity/DecisionDomains.lean:66- 
+TurmiteLean/Parity/DecisionDomains.lean:67- /-- K2_i = cells(Γ_i) ∪ cells(Γ_{i+1}) ∪ Π_i. -/
+TurmiteLean/Parity/DecisionDomains.lean:68: def K2 (i : Nat) (x : Cell) : Prop := GammaCells σ₀ i x ∨ GammaCells σ₀ (i + 1) x ∨ PiDomain σ₀ i x
+TurmiteLean/Parity/DecisionDomains.lean:69- 
+TurmiteLean/Parity/DecisionDomains.lean:70- /-- K2_i equals cells(Γ_i) ∪ cells(Γ_{i+1}) ∪ cells(Φ_i). -/
+TurmiteLean/Parity/DecisionDomains.lean:71- theorem K2_iff (i : Nat) (x : Cell) :
+TurmiteLean/Parity/DecisionDomains.lean:72-     K2 σ₀ i x ↔ GammaCells σ₀ i x ∨ GammaCells σ₀ (i + 1) x ∨ AttachedCells σ₀ (i + 1) x := by
+--
+TurmiteLean/Parity/DecisionDomains.lean:192- /-- The unknown node-(11) cells: Π_{i+2} (the lap-(i+3) fossils' cells off Γ_{i+2} and Γ_{i+3}), off K2_i. -/
+TurmiteLean/Parity/DecisionDomains.lean:193- def Node11Domain (i : Nat) (z : Cell) : Prop := PiDomain σ₀ (i + 2) z ∧ ¬ K2 σ₀ i z
+TurmiteLean/Parity/DecisionDomains.lean:194- 
+TurmiteLean/Parity/DecisionDomains.lean:195- /-- A cell off K2_i and off Γ_{i+2} is untouched during laps i, i+1, i+2. -/
+TurmiteLean/Parity/DecisionDomains.lean:196: theorem untouched_of_not_K2 (i : Nat) (y : Cell) (h : ¬ K2 σ₀ i y) (h2 : ¬ GammaCells σ₀ (i + 2) y) :
+TurmiteLean/Parity/DecisionDomains.lean:197-     UntouchedDuring (lapIter i σ₀) 3 y := by[30 matching lines]
+
+TurmiteLean/Parity/DecisionDomains.lean:198-   intro j hj
+TurmiteLean/Parity/DecisionDomains.lean:199-   rw [← lapIter_add, ← not_gammaCell_iff]
+TurmiteLean/Parity/DecisionDomains.lean:200-   rcases (show j = 0 ∨ j = 1 ∨ j = 2 by omega) with rfl | rfl | rfl
+--
+TurmiteLean/Parity/DecisionDomains.lean:292-   exact (oddCertificate σ₀ hb i hi).node7_formula y hy x hx1 hx u hu a hinc b hb1 hb2'
+TurmiteLean/Parity/DecisionDomains.lean:293- 
+TurmiteLean/Parity/DecisionDomains.lean:294- /-- The node-(7) bit decides membership of F_{i+3}: lap i+3 exchanges y iff the actual crossing count at
+TurmiteLean/Parity/DecisionDomains.lean:295- T_i of y's other arc is odd. -/
+TurmiteLean/Parity/DecisionDomains.lean:296: theorem node7_exchange_history (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat) (hi : i % 2 = 1)
+TurmiteLean/Parity/DecisionDomains.lean:297-     (y : Cell) (h : Node7Domain σ₀ i y) (a : Side) (ha : OnGamma (lapIter (i + 3) σ₀) ⟨y, a⟩)
+TurmiteLean/Parity/DecisionDomains.lean:298-     (b : Side) (hb1 : b ≠ a) (hb2 : b ≠ (tiling (lapIter (i + 3) σ₀) y).mate a) :
+TurmiteLean/Parity/DecisionDomains.lean:299-     ExchangeSet σ₀ (i + 3) y ↔ historyParity σ₀ hb i ⟨y, b⟩ = 1 := by
+TurmiteLean/Parity/DecisionDomains.lean:300-   unfold ExchangeSet
+--
+TurmiteLean/Parity/DecisionDomains.lean:324-   exact ⟨f, x, u, hx, hc⟩
+TurmiteLean/Parity/DecisionDomains.lean:325- 
+TurmiteLean/Parity/DecisionDomains.lean:326- /-! ## The blank start -/
+TurmiteLean/Parity/DecisionDomains.lean:327- 
+TurmiteLean/Parity/DecisionDomains.lean:328: theorem node7_history_blank (i : Nat) (hi : i % 2 = 1) (y : Cell) (h : Node7Domain blank i y) (a : Side)
+TurmiteLean/Parity/DecisionDomains.lean:329-     (ha : OnGamma (lapIter (i + 3) blank) ⟨y, a⟩) (b : Side) (hb1 : b ≠ a)
+TurmiteLean/Parity/DecisionDomains.lean:330-     (hb2 : b ≠ (tiling (lapIter (i + 3) blank) y).mate a) :
+TurmiteLean/Parity/DecisionDomains.lean:331-     parity (lapIter (i + 3) blank y) = historyParity blank blank_blockAligned i ⟨y, b⟩ :=
+TurmiteLean/Parity/DecisionDomains.lean:332-   node7_history blank blank_blockAligned i hi y h a ha b hb1 hb2
+--
+TurmiteLean/Parity/DecisionDomains.lean:330-     (hb2 : b ≠ (tiling (lapIter (i + 3) blank) y).mate a) :
+TurmiteLean/Parity/DecisionDomains.lean:331-     parity (lapIter (i + 3) blank y) = historyParity blank blank_blockAligned i ⟨y, b⟩ :=
+TurmiteLean/Parity/DecisionDomains.lean:332-   node7_history blank blank_blockAligned i hi y h a ha b hb1 hb2
+TurmiteLean/Parity/DecisionDomains.lean:333- 
+TurmiteLean/Parity/DecisionDomains.lean:334: theorem node11_history_blank (i : Nat) (hi : i % 2 = 1) (z : Cell) (h : Node11Domain blank i z) (f : Side)
+TurmiteLean/Parity/DecisionDomains.lean:335-     (hf : AttachedArcs blank (i + 3) ⟨z, f⟩) (b : Side) (hb1 : b ≠ f)
+TurmiteLean/Parity/DecisionDomains.lean:336-     (hb2 : b ≠ (tiling (lapIter (i + 3) blank) z).mate f) :
+TurmiteLean/Parity/DecisionDomains.lean:337-     parity (lapIter (i + 2) blank z) = 1 + historyParity blank blank_blockAligned i ⟨z, b⟩ :=
+TurmiteLean/Parity/DecisionDomains.lean:338-   node11_history blank blank_blockAligned i hi z h f hf b hb1 hb2
+--
+TurmiteLean/Parity/History.lean:105-     exact hq
+TurmiteLean/Parity/History.lean:106- 
+TurmiteLean/Parity/History.lean:107- /-- **The certificate is the actual crossing history**: at every return the propagated label of a
+TurmiteLean/Parity/History.lean:108- half-edge is the actual crossing count of its physical edge modulo 2. -/
+TurmiteLean/Parity/History.lean:109: theorem stageCertificate_eq_history (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat)
+TurmiteLean/Parity/History.lean:110-     (p : LatticeHalfEdge) :
+TurmiteLean/Parity/History.lean:111-     (stageCertificate σ₀ hb i).τ p =
+TurmiteLean/Parity/History.lean:112-       ⟨(W σ₀ (returnTime σ₀ hb.finiteRotorSupport i)).counters p % 2, Nat.mod_lt _ (by decide)⟩ := by
+TurmiteLean/Parity/History.lean:113-   rw [W_returnTime_counters σ₀ hb i]
+--
+TurmiteLean/Parity/Returns.lean:170- 
+TurmiteLean/Parity/Returns.lean:171- /-! ## Stage certificates -/
+TurmiteLean/Parity/Returns.lean:172- 
+TurmiteLean/Parity/Returns.lean:173- /-- The certificate at the i-th stage: the initial zero-label certificate propagated i times. -/
+TurmiteLean/Parity/Returns.lean:174: noncomputable def stageCertificate (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat) :
+TurmiteLean/Parity/Returns.lean:175-     Certificate (lapIter i σ₀) (visitedIter i σ₀ emptyVisited) (originIter i 0) :=
+TurmiteLean/Parity/Returns.lean:176-   (evenZeroCertificate σ₀ hb.even emptyVisited).propagateIter i
+TurmiteLean/Parity/Returns.lean:177- 
+TurmiteLean/Parity/Returns.lean:178- /-- H1 at every stage, derived from the propagated certificate. -/
+--
+TurmiteLean/Parity/Transport.lean:74-   | 0, o => o
+TurmiteLean/Parity/Transport.lean:75-   | k + 1, o => originIter k (o + 1)
+TurmiteLean/Parity/Transport.lean:76- 
+TurmiteLean/Parity/Transport.lean:77- /-- The parity of a natural number. -/
+TurmiteLean/Parity/Transport.lean:78: def natParity (k : Nat) : Parity := ⟨k % 2, Nat.mod_lt _ (by decide)⟩
+TurmiteLean/Parity/Transport.lean:79- 
+TurmiteLean/Parity/Transport.lean:80- theorem natParity_succ (k : Nat) : natParity (k + 1) = natParity k + 1 := by
+TurmiteLean/Parity/Transport.lean:81-   apply Fin.ext
+TurmiteLean/Parity/Transport.lean:82-   (try simp [natParity, Fin.val_add]) <;> omega
+--
+TurmiteLean/Parity/Transport.lean:83- 
+TurmiteLean/Parity/Transport.lean:84- theorem parity_add_assoc (a b c : Parity) : a + b + c = a + (b + c) := by
+TurmiteLean/Parity/Transport.lean:85-   revert a b c; decide
+TurmiteLean/Parity/Transport.lean:86- 
+TurmiteLean/Parity/Transport.lean:87: theorem originIter_eq : ∀ (k : Nat) (o : Parity), originIter k o = o + natParity k
+TurmiteLean/Parity/Transport.lean:88-   | 0, o => by
+TurmiteLean/Parity/Transport.lean:89-       change o = o + natParity 0
+TurmiteLean/Parity/Transport.lean:90-       rw [show natParity 0 = 0 from rfl, parity_add_zero]
+TurmiteLean/Parity/Transport.lean:91-   | k + 1, o => by
+--
