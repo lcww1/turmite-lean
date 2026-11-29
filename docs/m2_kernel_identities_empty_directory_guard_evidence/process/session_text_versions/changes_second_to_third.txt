@@ -1,0 +1,131 @@
+Changes from the second to the third version of the evidence README (a unified diff made by diff -u; the commit
+message has no third version: its second version is its last). The decisions behind the changes are in
+session_decisions_on_readings.txt.
+
+===== evidence_README.md =====
+--- second/evidence_README.md
++++ third/evidence_README.md
+@@ -26,9 +26,9 @@
+   the specifications, the results of the controls, the report. It decided the two comment-wording changes of the
+   second version and the three full runs of the entry point of `06fc1f00`. Its own checks of the result are in
+   `orchestrator_checks/`. It wrote this README and the commit message. By the session's count of its own commands
+-  (`orchestrator_checks/session_commands_check_output.txt`) none starts Lean or Lake and none starts the verifier
+-  directly; the verifier's script ran for the session only inside its guard sample, in replicas on its two disk
+-  images, with shims in place of `lean` and `lake`.
++  (`orchestrator_checks/session_commands_check_output.txt`) none has `lean` or `lake` as a command word and none
++  starts the verifier directly; the verifier's script ran for the session only inside its guard sample, in replicas
++  on its two disk images, with shims in place of `lean` and `lake`.
+ - **The subagent** checked the two specifications before writing (it classed no finding unsound), wrote every
+   changed line of the two files (two versions; the second differs from the first in comment lines only) and every
+   control script, ran the controls on each version (the observation run with the scripts of `06fc1f00` before the
+@@ -67,39 +67,40 @@
+ `audit/` and `guard/` hold the logs and results of record, from the runs on the FINAL versions of the two files. In
+ `audit/`: the hashes of the isolated copy's sources, the results of the damaged-evidence variants, the records they
+ concern and the codec output; `logs/` (one log per invocation, each with the script as it was used); `states/` (the
+-fixture states as diffs); `blocks/` (the final check blocks of both verifiers, extracted, as inert `.sh.txt`);
+-`full_runs/` (the start, output and exit records of the seven full runs); `fixture_run/` (the stream and the
+-transcript of the genuine fixture run, labelled as such in their names: fixture output, not production evidence). In
+-`guard/`: the summary and, per case mode (`cs/`, `ci/`), the log, the results, the file-system record, the script as
+-used and the `hdiutil` blocks. `first_version/` holds the first forms of the scripts and their runs on the first
+-versions, with the observation run. Not here: the working directories of the runs (isolated copies, replicas, disk
+-images, shims, derived and damaged folders); the scripts rebuild them.
++states of the isolated copy as diffs: the fixture states and the pristine one); `blocks/` (the final check blocks of
++both verifiers, extracted, as inert `.sh.txt`); `full_runs/` (the start, output and exit records of the seven full
++runs); `fixture_run/` (the stream and the transcript of the genuine fixture run, labelled as such in their names:
++fixture output, not production evidence). In `guard/`: the summary and, per case mode (`cs/`, `ci/`), the log, the
++results, the file-system record, the script as used and the `hdiutil` blocks. `first_version/` holds the first forms
++of the scripts and their runs on the first versions, with the observation run. Not here: the working directories of
++the runs (isolated copies, replicas, disk images, shims, derived and damaged folders); the scripts rebuild them.
+ 
+ ## `orchestrator_checks/` — the session's own checks
+ - The preservation baseline: `baseline_out.txt`, `tracked.sha256` (the 7,332 tracked files at `06fc1f00`) and
+   `archives_tracked.sha256` (the 6,653 tracked files of the 106 evidence and archive directories under `docs/`); of
+   the list of the author's 1,514 untracked files only the digest and the line count (`untracked_list_digest.txt`),
+   so that their paths do not enter a tracked file. The outputs of the session's state check at the launch, after
+-  each phase and before the final placement (`check_…_output.txt`; its script is `process/check_script.sh.txt`,
+-  read-only; it re-hashes every file of the three lists).
++  each of Phases 1 to 4 and before the final placement (`check_…_output.txt`; its script is
++  `process/check_script.sh.txt`, read-only; it re-hashes every file of the three lists).
+ - `thirteen_outputs_check.py` with its output: the thirteen outputs against the blobs committed at `06fc1f00` and
+   against the working tree, the stream read by the session's own decoder, the placed files against the subagent's
+-  final versions. `my_stream_check.py` with its output: the same decoder's reading of the subagent's fixture run on
+-  the final versions and of the production folder.
++  final versions. `my_stream_check.py` with its output: the session's separate reader of the stream, on the
++  subagent's fixture run on the final versions and on the production folder.
+ - `production_run_writes_check.sh.txt` with its output: what the production run wrote in the repository, by
+   modification time.
+-- `my_guard_spot.py` with two outputs: the session's guard sample (40 runs: both versions of the script, both case
+-  modes, an empty and a digit-only `docs/`, five destinations), on the subagent's first version and on the placed
+-  verifier.
++- `my_guard_spot.py` with two outputs: the session's guard sample (40 runs: the script of `06fc1f00` and the
++  repaired one, both case modes, an empty and a digit-only `docs/`, five destinations), once with the subagent's
++  first version as the repaired script and once with the placed verifier.
+ - `pathconf_probe_record.txt`: the session's probe before the first brief. `pathconf_key_check_output.txt`: the key
+   that the guard passes to `pathconf` on this host, and the SDK's definition.
+ - `my_placed_diff_verify_parity.txt`, `my_placed_diff_KernelAudit.txt`: `git diff` of `06fc1f00` against the placed
+   files. `no_eval_check.sh.txt` with its output: the session's search for `#eval` and `#reduce` (see below).
+-- `session_commands_check.py` with its output: the session's own Bash commands of this milestone by kind (those that
+-  start Lean, Lake or the verifier, its guard sample, its disk-image commands, its writes into the repository).
+-  `copied_scripts_check.py` with its output: which of the session's scripts are byte-for-byte copies of the previous
+-  milestone's files of the same names, which are adapted from them and which are new; some of the copies still name
+-  an earlier milestone in their first lines.
++- `session_commands_check.py` with its output: the session's own Bash commands of this milestone by kind (`lean` or
++  `lake` as a command word, the verifier started directly, its syntax checks of the verifier's versions, its guard
++  sample, its disk-image commands, its writes into the repository). `copied_scripts_check.py` with its output: which
++  of the session's scripts are byte-for-byte copies of the previous milestone's files of the same names, which are
++  adapted from them (one, `stage_kie.py`, from `stage_nfa.py`) and which are new; some of the copies still name an
++  earlier milestone in their first lines.
+ 
+ ## `process/` — how the work went
+ - The session's files, in `process/` itself: the tools that extracted and composed the commission's record
+@@ -111,7 +112,8 @@
+   `multi_call_messages.py`, `make_audits_file.sh.txt`, `make_audits_all.sh.txt`, `show_hits.py`,
+   `bash_timeline.py`); `my_errors.py` and `my_commands.py`, which list the session's own error-flagged tool results
+   and search its own commands; the baseline, check and staging scripts (`baseline_script.sh.txt`,
+-  `check_script.sh.txt`, `stage_kie.py`); the session's readings of the report
++  `check_script.sh.txt`, `stage_kie.py`, `make_stage_inputs.sh.txt`) and the session's own check of the names in
++  this README (`readme_names_check.py`); the session's readings of the report
+   (`session_review_of_main_text_v1.txt`, `session_review_of_main_text_v2.txt`); its decisions on the subagent's
+   readings (`session_decisions_on_readings.txt`); `commit_message.txt`. In `process/briefs/`: the briefs of the
+   phases before the commit, with the session's lists of its own failures and, for Phase 3, the plan of its staging
+@@ -119,10 +121,11 @@
+   changes between the versions.
+ - The subagent's files, in `process/` itself: `readings_of_session_texts.txt` (which of the session's texts it read,
+   how and when); its adversarial readings of this README and of the commit message and its checks of their later
+-  versions (`review_of_session_texts_….txt`, `check_of_session_texts_….txt`); `failures_and_reruns.txt` (generated
+-  by its script `make_failures_and_reruns.py`, also here, from its logs: its failures, reruns and breaches, and its
+-  records of harness displays and of a context compaction); and `inventory.txt`, made after both staging trees were
+-  placed and placed last.
++  versions (`review_of_session_texts_….txt`, `check_of_session_texts_….txt`), with the scripts and outputs of its
++  checks of the names and numbers in them; `failures_and_reruns.txt` (generated by its script
++  `make_failures_and_reruns.py`, also here, from its logs: its failures, reruns and breaches, and its records of
++  harness displays and of a context compaction); and `inventory.txt`, made after both staging trees were placed and
++  placed last.
+ - `process/subagent/` (the subagent's): its logs, its check of the specifications, its record of departures from the
+   briefs, the scripts that made the two versions of the two files with their outputs, both versions as inert text,
+   their diffs, its state captures, the production run's start and exit lines, its tracked-file check after the run,
+@@ -140,12 +143,18 @@
+ images in all; each time 669 verifier runs in the case-sensitive mode and 665 in the case-insensitive one, of the
+ script of `06fc1f00` and of the repaired one, with shims in place of `lean` and `lake`); the one production run. Run
+ by the session: its `pathconf` probe and its guard sample (above), and read-only checks. Every Lean input of the
+-controls is a tracked source, a version of the inventory script (kept in `process/subagent/`) or text written inside
+-the control scripts (the fixtures and one inspection script); the session's search of those scripts and of the
+-versions of the two files finds `#eval` and `#reduce` only in the control scripts' own statement of the rule and in
+-the verifier's scans for the two words (`orchestrator_checks/no_eval_check_output.txt`). The fixtures declare
+-theorems, a definition and axioms (one fixture metaprogram adds theorems through `addDecl`), and the inventory script
+-inspects declarations. No exporter and no nanoda ran.
++controls is a tracked source, a version of the inventory script (kept in `process/subagent/`), text written inside
++the control scripts (the fixtures and one inspection script) or a statement-check file that the verifier's own
++generators write into the copy during a run (for the terminal-sliding stage
++`scripts/plateau_terminal_sliding/TheoremStatements.lean`; in fixture states that hold the public fixture theorem
++the generator prepared 37 signatures, one more than for the tracked sources). The session's search of the control
++scripts and of the versions of the two files finds `#eval` and `#reduce` only in the control scripts' own statement
++of the rule and in the verifier's scans for the two words (`orchestrator_checks/no_eval_check_output.txt`); that
++search does not cover the generated statement-check files, which the isolated copies no longer hold in that form.
++The verifier's final block scans the terminal-sliding one, with the stage's modules, for both words (lines 457 to
++465 of the placed `scripts/verify_parity.sh`). The fixtures declare theorems, a definition and axioms (one fixture
++metaprogram adds theorems through `addDecl`), and the inventory script inspects declarations. No exporter and no
++nanoda ran.
+ 
+ Writes into the repository, by party: the session created the branch and placed the commission's record (one command
+ each); the subagent placed the two files, made the production run (which created this folder with its fourteen files

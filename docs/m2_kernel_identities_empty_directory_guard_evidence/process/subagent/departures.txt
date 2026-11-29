@@ -1,0 +1,30 @@
+departures.txt -- departures D-n from the brief's design (rule 16), Phase 1 (kie)
+
+No departure was needed: no observation showed a detail of SPECIFICATION K or E to be wrong (spec_check_v2.txt, D8).
+Lean renders names and messages as the brief remembered (spec_check_v2.txt A1-A4, confirmed in D1-D3); the API names
+used exist in the pinned Lean (TheoremVal.all defaults to [name]; MonadLiftT IO CommandElabM; String.ofList).
+
+Implementation choices inside the specification (not departures; listed so that they can be judged):
+ C-1 (K3 V1) The text field's hex must hold at least one byte; a string component's hex may be empty (s: alone).
+ C-2 (K3 V1) Counts (N, i, d, k, the trailer totals) must match 0|[1-9][0-9]{0,17}: a syntactically valid count of 19 or
+     more digits is a V1 rejection (no genuine stream reaches it), so that int() never meets an unbounded string.
+ C-3 (K3 V2) A numeric component's identity is ('n', canonical decimal string): typed, injective under the grammar, and
+     total (CPython's int() refuses decimal strings longer than 4300 digits by default).
+ C-4 (K3 V1) A missing stream file is reported as a V1 rejection ("the identity stream ... was not written").
+ C-5 (K3 V5) The transcript rule is "text + one LF" per record; it is what lean prints for every text that passes V6
+     (spec_check_v2.txt A2, S-5).
+ C-6 (E3) The refusal for an unknown mode reads "... which may name the same entry of docs/ as the reserved archive
+     name N (name equivalence in docs/: the case mode of docs/ could not be established, and the two spellings agree
+     after case folding); these archives are preserved byte-for-byte"; the refusal in a known mode is the parent's,
+     byte for byte.
+ C-7 (E1) The query is os.pathconf(os.path.realpath(docs), key); OSError, ValueError, TypeError and AttributeError, a
+     negative result and a non-int result all leave the mode to E2.
+ C-8 (K1) The sort is qsort with (decide (a.toString < b.toString)) || (a.toString == b.toString && Name.lt a b).
+
+Phase 3 (written after the clock reading Sun Nov 29 01:59:43 UTC 2026)
+ D-1 (Phase 3 brief, step 3) The brief names the final pending list `A/last_map_pending.txt`; that file is the Phase 2
+     draft's pending list, which the same brief keeps frozen ("Your frozen files of Phases 1 and 2 stay as they are
+     (..., the map draft); new work goes into new files"), and make_map.py opened it with mode 'x'. The final list is
+     therefore `A/last_map_pending_final.txt`, written by make_map_final.py; the draft's file stays as it is and is
+     mapped as part of the draft. Likewise the final check script and its output are new files
+     (check_map_final.py, check_map_final_output.txt).

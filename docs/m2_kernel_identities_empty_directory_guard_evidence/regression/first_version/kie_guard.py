@@ -1,0 +1,799 @@
+"""kie_guard.py -- Phase 1 step 6 of the brief (kie): the destination-guard controls of scripts/verify_parity.sh on ONE
+disposable APFS disk image (mode CS: -fs "Case-sensitive APFS"; mode CI: -fs "APFS"), the PARENT
+(kie_inputs_open/verify_parity_06fc1f00.sh) against the REPAIRED script (A/verify_parity_repaired_v1.sh). Adapted from
+docs/m2_audit_names_guard_identity_anchor_e_evidence/regression/guard_controls_nfa.py and cs_mode_nfa.py: the populated
+matrix of 258 cases with its stand-in replica, the lean/lake shims and the snapshot discipline are reused; the
+genuinely empty and digit-only docs/ states, the independent mode check and the docs/ listing immediately before every
+test, the created-entries check of an acceptance and the SIMULATED fallback are new.
+
+Usage: python3 -I kie_guard.py CS|CI [rN]     (rN, default r1: the run label; a rerun takes a new one)
+
+Writes ONLY: A/guard_<cs|ci>_<rN>/ (created here, must not exist): image.dmg (the disposable image), mnt/ (its mount point),
+out/ (logs and results, on the scratch volume); and on the attached image: work/replica (the replica: scripts/ with
+the version of the run and a docs/ of STAND-INS made here, never a copy of the real docs/; it is DELETED AND REBUILT
+FROM SCRATCH before every independent case and every lifecycle sequence -- a fixture, deliberately exempt from the
+no-overwrite rule), work/shims (lean and lake shims that log every call; lake build exits 97, so no toolchain ever
+starts), work/shimlogs (one log per verifier run, created empty, never reused), work/home (an empty HOME),
+work/modecheck (the mode-check fixture, outside docs/), work/simshims (the SIMULATED python3 shims; every file and every
+result row of that group says SIMULATED). The image is detached at the end, also on failure.
+Processes: hdiutil (create, attach, detach), diskutil info (read only), sh (the verifier entry point, with the replica
+as working directory), python3 (the verifier's own guard; under the SIMULATED variants a shim that starts this same
+interpreter), git -C REPO --no-optional-locks status --porcelain (read only, before and after). No Lean, no Lake.
+ACCEPTED = exit 97 (the lake build shim), the destination created holding toolchain.txt, the shim log exactly
+`lean --version`, `lake --version`, `lake build`, and the created entries exactly the destination's new directories
+and its toolchain.txt (no probe entry). REFUSED = exit 2, the refusal on standard error (two lines; three for an unset
+or empty EVIDENCE), empty standard output, an EMPTY shim log, the replica's whole tree (names, types, sizes, link
+targets, file hashes) identical before and after. This file is ASCII.
+"""
+import hashlib, json, os, re, shutil, stat, subprocess, sys, time
+
+MODE = sys.argv[1] if len(sys.argv) in (2, 3) else None
+RUN = sys.argv[2] if len(sys.argv) == 3 else 'r1'       # a new run label for a rerun: results are never overwritten
+assert MODE in ('CS', 'CI') and re.fullmatch(r'r[0-9]+', RUN), 'usage: kie_guard.py CS|CI [rN]'
+A = os.path.dirname(os.path.realpath(os.path.abspath(__file__)))
+SP = os.path.dirname(A)
+OPEN = os.path.join(SP, 'kie_inputs_open')
+REPO = '/Users/liamwelsh/Claude/turmite-lean'
+G = os.path.join(A, 'guard_' + MODE.lower() + '_' + RUN)
+assert not os.path.lexists(G), f'{G} exists already'
+IMG, MNT, OUT = os.path.join(G, 'image.dmg'), os.path.join(G, 'mnt'), os.path.join(G, 'out')
+for d in (G, MNT, OUT):
+    os.makedirs(d)
+shutil.copy2(os.path.abspath(__file__), os.path.join(OUT, 'script_used.py'))
+LOGF = open(os.path.join(OUT, 'guard_log.txt'), 'x', encoding='utf-8')
+T0 = time.time()
+
+
+def stamp():
+    return time.strftime('%Y-%m-%d %H:%M:%S UTC', time.gmtime())
+
+
+def say(line='', console=True):
+    LOGF.write(line + '\n')
+    LOGF.flush()
+    if console:
+        print(line, flush=True)
+
+
+def sha256(path):
+    with open(path, 'rb') as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def git_status():
+    return subprocess.run(['git', '-C', REPO, '--no-optional-locks', 'status', '--porcelain'],
+                          capture_output=True, text=True, check=True).stdout
+
+
+VERSIONS = {'parent': open(os.path.join(OPEN, 'verify_parity_06fc1f00.sh'), 'rb').read(),
+            'repaired': open(os.path.join(A, 'verify_parity_repaired_v1.sh'), 'rb').read()}
+say(f'kie_guard.py {MODE} -- {stamp()}')
+say(f'  this script as run: {os.path.join(OUT, "script_used.py")} sha256 {sha256(os.path.join(OUT, "script_used.py"))}')
+for v, b in VERSIONS.items():
+    say(f'  {v}: sha256 {hashlib.sha256(b).hexdigest()}')
+STATUS_BEFORE = git_status()
+say(f'  repository status before: {len(STATUS_BEFORE.splitlines())} lines')
+
+
+def hdiutil(*argv):
+    t = time.time()
+    r = subprocess.run(['hdiutil', *argv], capture_output=True, text=True)
+    say(f'  $ hdiutil {" ".join(argv)}\n    exit {r.returncode} ({time.time() - t:.1f} s) [{stamp()}]\n'
+        f'    stdout: {r.stdout!r}\n    stderr: {r.stderr!r}')
+    return r
+
+
+fs = 'Case-sensitive APFS' if MODE == 'CS' else 'APFS'
+r = hdiutil('create', '-size', '64m', '-fs', fs, '-volname', 'KIE_' + MODE, IMG)
+if r.returncode != 0 or not os.path.isfile(IMG):
+    say('STOP: hdiutil create failed; nothing else is tried')
+    LOGF.close()
+    sys.exit(3)
+r = hdiutil('attach', IMG, '-mountpoint', MNT, '-nobrowse')
+if r.returncode != 0 or not os.path.ismount(MNT):
+    say(f'STOP: hdiutil attach failed (the mount point is a mount point: {os.path.ismount(MNT)}); nothing else is tried')
+    if os.path.ismount(MNT):
+        hdiutil('detach', MNT)
+    LOGF.close()
+    sys.exit(3)
+say(f'  attached: {MNT} is a mount point; device {os.stat(MNT).st_dev} (the scratch directory: {os.stat(G).st_dev})')
+
+W = os.path.join(MNT, 'work')
+REP = os.path.join(W, 'replica')
+SHIMS, SHIMLOGS, HOME = os.path.join(W, 'shims'), os.path.join(W, 'shimlogs'), os.path.join(W, 'home')
+MODECHECK, SIMSHIMS, SIMLOGS = os.path.join(W, 'modecheck'), os.path.join(W, 'simshims'), os.path.join(W, 'simlogs')
+RESULTS, TABLE, DIFFS = [], [], []
+COUNT = {'met': 0, 'not met': 0}
+BYGROUP = {}
+SEQ = [0]
+
+
+def put(path, text):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'x') as f:
+        f.write(text)
+
+
+def entry(path):
+    try:
+        st = os.lstat(path)
+    except FileNotFoundError:
+        return None
+    return (st.st_dev, st.st_ino)
+
+
+def main():
+    global FOLD, PATH, REST, H, M6, M6U, PARITY, PU, M2, UD, UNLISTED, REMOVED
+    for d in (W, SHIMS, SHIMLOGS, HOME, MODECHECK, SIMSHIMS, SIMLOGS):
+        os.makedirs(d)
+    di = subprocess.run(['diskutil', 'info', MNT], capture_output=True, text=True)
+    with open(os.path.join(OUT, 'diskutil_info.txt'), 'x') as f:
+        f.write(f'$ diskutil info {MNT}\nexit {di.returncode}\n' + di.stdout + di.stderr)
+    pers = [l.strip() for l in di.stdout.splitlines() if 'Personality' in l or 'Type (Bundle)' in l]
+    say(f'  `diskutil info {MNT}` exit {di.returncode}; ' + '; '.join(pers) + f' (full output: {OUT}/diskutil_info.txt)')
+    # the mode-check fixture, outside docs/: one entry, looked up with its letter case swapped before every test
+    put(os.path.join(MODECHECK, 'ModeCheck_Entry'), 'the mode-check fixture of kie_guard.py (outside docs/)\n')
+    SHIM = '''#!/bin/sh
+# {tool} shim written by kie_guard.py: records every invocation; never starts a real toolchain.
+if [ -z "${{KIE_SHIM_LOG:-}}" ]; then echo "SHIM {tool}: KIE_SHIM_LOG unset" >&2; exit 95; fi
+printf '%s\\n' "{tool} $*" >> "$KIE_SHIM_LOG"
+case " $* " in
+  *" --version "*) echo "SHIM-STUB {tool} --version (no real toolchain was started)"; exit 0 ;;
+esac
+{extra}
+echo "SHIM {tool}: unexpected invocation: $*" >&2
+exit 96
+'''
+    for tool, extra in (('lean', ''), ('lake', 'if [ "${1:-}" = build ]; then exit 97; fi')):
+        p = os.path.join(SHIMS, tool)
+        with open(p, 'x') as f:
+            f.write(SHIM.format(tool=tool, extra=extra))
+        os.chmod(p, 0o755)
+    PYDIR = os.path.dirname(sys.executable)
+    REST = os.pathsep.join([PYDIR, '/usr/bin', '/bin'])
+    PATH = SHIMS + os.pathsep + REST
+    assert shutil.which('lean', path=REST) is None and shutil.which('lake', path=REST) is None, 'lean/lake reachable'
+    assert shutil.which('python3', path=PATH) == os.path.join(PYDIR, 'python3'), shutil.which('python3', path=PATH)
+    say(f'  PATH of every verifier process: {PATH}')
+    # SIMULATED python3 shims (E-fallback): the real interpreter with the capability made unavailable
+    runner = os.path.join(SIMSHIMS, 'sim_runner.py')
+    put(runner, '''"""SIMULATED capability failure, written by kie_guard.py (E-fallback). NOT a production path. Started by the
+python3 shim of a variant instead of `python3 - ROOT EVIDENCE`: it makes the case-sensitivity capability unavailable
+(variant oserror: os.pathconf raises OSError; minus1: os.pathconf returns -1; linux: sys.platform reads 'linux'), logs
+one line to $KIE_SIM_LOG, and then runs the guard program read from standard input unchanged."""
+import os, sys
+variant, args = sys.argv[1], sys.argv[2:]
+assert args and args[0] == '-', ('SIMULATED shim: only `python3 - ...` is expected', args)
+if variant == 'oserror':
+    def _pathconf(path, name):
+        raise OSError(22, 'SIMULATED: pathconf unavailable')
+    os.pathconf = _pathconf
+elif variant == 'minus1':
+    os.pathconf = lambda path, name: -1
+elif variant == 'linux':
+    sys.platform = 'linux'
+else:
+    raise SystemExit('SIMULATED shim: unknown variant ' + variant)
+with open(os.environ['KIE_SIM_LOG'], 'a') as f:
+    f.write('SIMULATED ' + variant + ' guard run ' + ' '.join(args[1:]) + '\\n')
+program = sys.stdin.read()
+sys.argv = ['-'] + args[1:]
+exec(compile(program, '<stdin>', 'exec'), {'__name__': '__main__', '__builtins__': __builtins__})
+''')
+    for variant in ('oserror', 'minus1', 'linux'):
+        p = os.path.join(SIMSHIMS, variant, 'python3')
+        put(p, f'#!/bin/sh\n# SIMULATED ({variant}) python3 shim written by kie_guard.py: NOT a production path.\n'
+               f'exec "{sys.executable}" -I "{runner}" {variant} "$@"\n')
+        os.chmod(p, 0o755)
+        assert shutil.which('python3', path=os.path.dirname(p) + os.pathsep + PATH) == p
+    # the reserved list, from the scripts themselves
+    def historical_of(text):
+        block = re.search(r"historical = \[(.*?)\]", text, re.S).group(1)
+        return re.findall(r"'([^']+)'", block)
+    H = historical_of(VERSIONS['parent'].decode())
+    assert len(H) == 80 and len(set(H)) == 80 and historical_of(VERSIONS['repaired'].decode()) == H
+    assert all(h.startswith('docs/') and re.fullmatch(r'[a-z0-9_]+', h[5:]) for h in H), 'a reserved name is not lower-case ASCII'
+    say('  reserved list: 80 entries, identical in both scripts, each docs/ + [a-z0-9_]+ (lower-case ASCII)')
+    M6, PARITY = 'docs/m6_collision_paper_scratch_archive', 'docs/parity_certificate_evidence'
+    M6U, PU = 'docs/' + M6[5:].upper(), 'docs/' + PARITY[5:].upper()
+    M2, UD = 'docs/m2_plateau_terminal_sliding_evidence', 'docs/m2_verifier_repair_terminal_contact_evidence'
+    UNLISTED = ['docs/phase2_D1_evidence', 'docs/postrelease_adjacent_box_M3b_20261016T210252Z_evidence']
+    REMOVED = 'docs/verification_path_check_evidence'
+    assert M6 in H and PARITY in H and REMOVED in H and M2 not in H and UD not in H
+    first = mode_check()
+    FOLD = first == 'CI'
+    say(f'  independent mode check (outside docs/): {first}' + ('' if first == MODE else
+        f'  <-- DIFFERS from the label {MODE}; the expectations follow the observation'))
+    run_all()
+
+
+def mode_check():
+    lo = entry(os.path.join(MODECHECK, 'ModeCheck_Entry'))
+    hi = entry(os.path.join(MODECHECK, 'mODEcHECK_eNTRY'))
+    assert lo is not None
+    return 'CI' if hi == lo else 'CS'
+
+
+# ------------------------------------------------------------------------------------------------ replicas
+def base_replica(version):
+    assert REP.startswith(W + os.sep)
+    if os.path.lexists(REP):
+        shutil.rmtree(REP)
+    os.makedirs(os.path.join(REP, 'scripts'))
+    with open(os.path.join(REP, 'scripts', 'verify_parity.sh'), 'xb') as f:
+        f.write(VERSIONS[version])
+    os.makedirs(os.path.join(REP, 'docs'))
+
+
+def build_state(version, state, removed=(), extra=()):
+    """state: populated (the previous matrix's replica), empty, digit, lettered, pres. Returns fixture notes."""
+    base_replica(version)
+    docs = os.path.join(REP, 'docs')
+    notes = []
+    if state == 'empty':
+        pass
+    elif state == 'digit':
+        os.makedirs(os.path.join(docs, '20261128'))
+    elif state == 'lettered':
+        put(os.path.join(docs, 'ordinary_parent', 'unrelated.txt'), 'an unrelated file in an ordinary parent\n')
+    elif state == 'pres':
+        put(os.path.join(docs, 'ordinary_parent', 'unrelated.txt'), 'an unrelated file in an ordinary parent\n')
+        os.symlink('ordinary_parent', os.path.join(docs, 'existing_link'))
+        os.symlink('nowhere_target', os.path.join(docs, 'dangling_link'))
+    else:
+        assert state == 'populated'
+        for i, name in enumerate(H):
+            if name in removed:
+                continue
+            put(os.path.join(REP, name, 'standin.txt'), f'stand-in for {name} (reserved entry {i + 1} of 80)\n')
+            if i % 2 == 0 and name != M6:
+                put(os.path.join(REP, name, 'toolchain.txt'), 'stand-in toolchain record\n')
+        m2 = os.path.join(REP, M2)
+        put(os.path.join(m2, 'toolchain.txt'), 'stand-in toolchain record of the archive of HEAD\n')
+        put(os.path.join(m2, 'kernel_axiom_audit.txt'), 'stand-in\n')
+        put(os.path.join(m2, 'theorem_statements.txt'), 'stand-in\n')
+        put(os.path.join(m2, 'process', 'note.txt'), 'stand-in process note\n')
+        ud = os.path.join(REP, UD)
+        put(os.path.join(ud, 'toolchain.txt'), 'stand-in toolchain record of the unlisted completed archive\n')
+        put(os.path.join(ud, 'kernel_axiom_audit.txt'), 'stand-in\n')
+        put(os.path.join(ud, 'process', 'note.txt'), 'stand-in process note\n')
+        for name in UNLISTED:
+            put(os.path.join(REP, name, 'standin.txt'), f'stand-in for the unlisted archive {name}\n')
+        put(os.path.join(docs, 'ordinary_parent', 'unrelated.txt'), 'an unrelated file in an ordinary parent\n')
+        put(os.path.join(docs, 'earlier_run', 'toolchain.txt'), 'toolchain record left by an earlier run\n')
+        os.symlink('m2_plateau_terminal_sliding_evidence', os.path.join(docs, 'alias_to_archive'))
+        os.symlink('m2_plateau_terminal_sliding_evidence/child', os.path.join(docs, 'dangling_to_child'))
+        os.symlink('m2_verifier_repair_terminal_contact_evidence', os.path.join(docs, 'alias_to_unlisted'))
+        os.symlink('ordinary_parent', os.path.join(docs, 'existing_link'))
+        os.symlink('nowhere_target', os.path.join(docs, 'dangling_link'))
+        os.makedirs(os.path.join(REP, 'elsewhere'))
+        os.symlink('../docs/m2_plateau_terminal_sliding_evidence', os.path.join(REP, 'elsewhere', 'to_archive'))
+        os.symlink('../docs/m2_verifier_repair_terminal_contact_evidence', os.path.join(REP, 'elsewhere', 'to_unlisted'))
+        for rel in extra:
+            p = os.path.join(REP, rel)
+            found = entry(p)
+            if found is None:
+                os.makedirs(p)
+                put(os.path.join(p, 'unrelated.txt'), 'an unrelated file in an ordinary directory\n')
+                notes.append(f'EXTRA {rel}: the lookup found no entry under this spelling; made as a separate directory')
+            else:
+                notes.append(f'EXTRA {rel}: NOT made -- the lookup under this spelling already finds an existing entry')
+    return notes
+
+
+def snapshot():
+    out = []
+    for dp, dn, fn in os.walk(REP, followlinks=False):
+        dn.sort()
+        for n in sorted(dn + fn):
+            p = os.path.join(dp, n)
+            rel = os.path.relpath(p, REP)
+            st = os.lstat(p)
+            if stat.S_ISLNK(st.st_mode):
+                out.append(('L', rel, os.readlink(p)))
+            elif stat.S_ISDIR(st.st_mode):
+                out.append(('D', rel))
+            elif stat.S_ISREG(st.st_mode):
+                out.append(('F', rel, st.st_size, sha256(p)))
+            else:
+                out.append(('?', rel))
+    return sorted(set(out))
+
+
+PRISTINE = {}
+
+
+def fresh(version, state, removed=(), extra=()):
+    notes = build_state(version, state, removed, extra)
+    snap = snapshot()
+    key = (version, state, tuple(removed), tuple(extra))
+    if key not in PRISTINE:
+        PRISTINE[key] = snap
+        for n in notes:
+            say(f'  fixture note for {key}: {n}', console=False)
+    assert snap == PRISTINE[key], f'rebuilt replica differs from the pristine snapshot for {key}'
+
+
+# ------------------------------------------------------------------------------------------------ one run
+def run(version, evidence, label, sim=None):
+    SEQ[0] += 1
+    tagname = re.sub(r'[^A-Za-z0-9._-]+', '_', label)
+    shim_log = os.path.join(SHIMLOGS, f'{SEQ[0]:04d}_{tagname}_{version}.txt')
+    open(shim_log, 'x').close()
+    env = {'PATH': PATH, 'HOME': HOME, 'KIE_SHIM_LOG': shim_log}
+    sim_log = None
+    if sim:
+        env['PATH'] = os.path.join(SIMSHIMS, sim) + os.pathsep + PATH
+        sim_log = os.path.join(SIMLOGS, f'{SEQ[0]:04d}_{tagname}_{version}_SIMULATED_{sim}.txt')
+        open(sim_log, 'x').close()
+        env['KIE_SIM_LOG'] = sim_log
+    if evidence is not None:
+        env['EVIDENCE'] = evidence
+    resolved = None
+    if evidence:
+        resolved = os.path.realpath(evidence if os.path.isabs(evidence) else os.path.join(REP, evidence))
+    mode_now = mode_check()                               # (i) the mode, independently, immediately before the test
+    docs_now = sorted(os.listdir(os.path.join(REP, 'docs')))  # (ii) the names in the replica's docs/
+    before = snapshot()
+    r = subprocess.run(['sh', 'scripts/verify_parity.sh'], cwd=REP, env=env, capture_output=True, text=True, timeout=120)
+    after = snapshot()
+    shim = open(shim_log).read()
+    created = [e for e in after if e not in before]
+    rel_dest = os.path.relpath(resolved, REP) if resolved and resolved.startswith(REP + os.sep) else None
+    chain_ok = (rel_dest is not None and created and
+                all(e[0] == 'D' and (e[1] == rel_dest or rel_dest.startswith(e[1] + '/')) and e[1].startswith('docs/')
+                    for e in created if e[0] != 'F')
+                and [e[1] for e in created if e[0] == 'F'] == [rel_dest + '/toolchain.txt']
+                and any(e[0] == 'D' and e[1] == rel_dest for e in created))
+    res = dict(seq=SEQ[0], version=version, label=label, evidence=evidence, sim=sim, code=r.returncode,
+               stdout=r.stdout, stderr=r.stderr, shim_log=shim_log, shim_lines=shim.splitlines(), mode_before=mode_now,
+               docs_before=docs_now, same=before == after,
+               created=[e[1] + ('/' if e[0] == 'D' else '') for e in created],
+               vanished=[e[1] for e in before if e not in after], resolved=resolved, chain_ok=bool(chain_ok),
+               sim_lines=open(sim_log).read().splitlines() if sim_log else None)
+    err = r.stderr.splitlines()
+    res['stderr1'] = err[0] if err else ''
+    res['rules'] = sorted(set(re.findall(r'\b(R[123]) \(', res['stderr1'])))
+    m = re.search(r'beneath the existing evidence archive (\S+) \(recognised by', res['stderr1'])
+    res['archive'] = m.group(1) if m else None
+    return res
+
+
+def observed(res, lines):
+    err = res['stderr'].splitlines()
+    if (res['code'] == 2 and res['stdout'] == '' and len(err) == lines and err[0].startswith('verify_parity: refused: ')
+            and err[-1] == 'Nothing was built or written.' and res['shim_lines'] == [] and res['same']
+            and not res['created'] and not res['vanished']):
+        return 'R'
+    if (res['code'] == 97 and res['shim_lines'] == ['lean --version', 'lake --version', 'lake build'] and res['chain_ok']
+            and not res['vanished']):
+        return 'A'
+    return '?'
+
+
+ENDING = 'these archives are preserved byte-for-byte'
+
+
+def check(case, version, res):
+    exp = case['expect'][version]
+    obs = observed(res, case.get('lines', 2))
+    notes = []
+    met = obs == exp
+    if exp == 'R' and obs == 'R':
+        key = lambda k: case.get(k + '_' + version, case.get(k))   # a per-version key overrides the common one
+        want = key('rules')
+        if want is not None and set(res['rules']) != set(want):
+            met = False
+            notes.append(f'rules {res["rules"]} != expected {sorted(want)}')
+        if key('archive') and res['archive'] != key('archive'):
+            met = False
+            notes.append(f'archive {res["archive"]} != expected {key("archive")}')
+        if want is not None and not res['stderr1'].endswith(ENDING):
+            met = False
+            notes.append(f'first line does not end "{ENDING}"')
+        if key('contains') and key('contains') not in res['stderr1']:
+            met = False
+            notes.append(f'first line of standard error lacks {key("contains")!r}')
+        if key('lacks') and key('lacks') in res['stderr1']:
+            met = False
+            notes.append(f'first line of standard error holds {key("lacks")!r}')
+        name = key('names')
+        if name and (f' {name} ' not in res['stderr1'] or not res['stderr1'].endswith(ENDING)):
+            met = False
+            notes.append(f'the refusal does not name {name} or does not end "{ENDING}"')
+    if case.get('sim') and res['sim_lines'] is not None and len(res['sim_lines']) != 1:
+        met = False
+        notes.append(f'SIMULATED shim log holds {len(res["sim_lines"])} lines, not 1')
+    if res['mode_before'] != ('CI' if FOLD else 'CS'):
+        met = False
+        notes.append(f'the mode check before this test gave {res["mode_before"]}')
+    return obs, met, notes
+
+
+def record(group, cid, per_version, met, notes):
+    g = BYGROUP.setdefault(group, {'cases': 0, 'met': 0, 'not met': 0})
+    g['cases'] += 1
+    g['met' if met else 'not met'] += 1
+    COUNT['met' if met else 'not met'] += 1
+    cols = ' | '.join(f'{v} {o} (exit {r["code"]})' for v, (o, r) in per_version.items())
+    TABLE.append(f'{cid:64s} {"met" if met else "NOT MET":7s} {cols}' + (f'  [{"; ".join(notes)}]' if notes else ''))
+
+
+def fmt(res, obs):
+    s = (f'#{res["seq"]:04d} {res["version"]:8s} EVIDENCE={res["evidence"]!r}' + (f' SIMULATED={res["sim"]}' if res['sim'] else '')
+         + f' exit={res["code"]} observed={obs} shim-log={len(res["shim_lines"])} lines snapshot='
+         f'{"equal" if res["same"] else "CHANGED"} mode-before={res["mode_before"]} docs-before={len(res["docs_before"])} names'
+         + (f' {res["docs_before"]}' if len(res['docs_before']) <= 4 else ''))
+    if res['stderr1']:
+        s += f'\n        stderr[0]: {res["stderr1"]}'
+    if res['created']:
+        s += f'\n        created: {", ".join(res["created"])} (exactly the destination chain: {res["chain_ok"]})'
+    if res['vanished']:
+        s += f'\n        VANISHED: {", ".join(res["vanished"])}'
+    return s
+
+
+def C(cid, group, evidence, parent, repaired, **kw):
+    d = dict(id=cid, group=group, evidence=evidence, expect={'parent': parent, 'repaired': repaired})
+    d.update(kw)
+    return d
+
+
+def run_cases(cases, versions=('parent', 'repaired')):
+    for case in cases:
+        per, met, notes = {}, True, []
+        ev = case['evidence'].replace('@REP@', REP) if case['evidence'] else case['evidence']
+        for version in versions:
+            fresh(version, case['state'], case.get('removed', ()), case.get('extra', ()))
+            res = run(version, ev, case['id'], sim=case.get('sim'))
+            obs, ok, n = check(case, version, res)
+            per[version] = (obs, res)
+            met = met and ok
+            notes += [f'{version}: {x}' for x in n]
+            say(f'[{case["id"]}] ' + fmt(res, obs) + ('' if ok else '   <-- expectation NOT met'), console=False)
+            RESULTS.append(dict(case=case['id'], group=case['group'], state=case['state'], expected=case['expect'][version],
+                                observed=obs, met=ok, **{k: v for k, v in res.items() if k != 'stdout'}))
+        if len(versions) == 2:
+            b, t = per['parent'], per['repaired']
+            if b[0] != t[0] or b[1]['stderr'] != t[1]['stderr']:
+                DIFFS.append((case['state'], f'{case["group"]} {case["id"]}: parent {b[0]} (exit {b[1]["code"]}), '
+                              f'repaired {t[0]} (exit {t[1]["code"]}); standard error '
+                              f'{"identical" if b[1]["stderr"] == t[1]["stderr"] else "DIFFERS"}\n'
+                              f'    parent   stderr[0]: {b[1]["stderr1"]}\n    repaired stderr[0]: {t[1]["stderr1"]}'))
+                if case.get('same_stderr'):
+                    met = False
+                    notes.append('standard error differs between the versions')
+        record(case['group'], case['id'], per, met, notes)
+
+
+def run_lifecycle(seq_id, state, steps):
+    """steps: (evidence, parent, repaired, kw); one replica per sequence and version, not rebuilt between steps."""
+    runs_of = {}
+    for version in ('parent', 'repaired'):
+        fresh(version, state)
+        for k, (ev, pe, re_, kw) in enumerate(steps, 1):
+            case = C(f'{seq_id}.{k}', seq_id, ev, pe, re_, state=state, **kw)
+            res = run(version, ev, f'{seq_id}_{k}')
+            obs, ok, n = check(case, version, res)
+            say(f'[{seq_id}.{k}] ' + fmt(res, obs) + ('' if ok else '   <-- expectation NOT met'), console=False)
+            RESULTS.append(dict(case=case['id'], group=seq_id, state=state, expected=case['expect'][version],
+                                observed=obs, met=ok, **{kk: vv for kk, vv in res.items() if kk != 'stdout'}))
+            record(seq_id, f'{seq_id}.{k} [{version}] {ev}', {version: (obs, res)}, ok, n)
+            runs_of[(k, version)] = (obs, res)
+    for k in range(1, len(steps) + 1):
+        b, t = runs_of[(k, 'parent')], runs_of[(k, 'repaired')]
+        if b[0] != t[0] or b[1]['stderr'] != t[1]['stderr']:
+            DIFFS.append((state, f'{seq_id} {seq_id}.{k} {steps[k - 1][0]}: parent {b[0]} (exit {b[1]["code"]}), repaired '
+                          f'{t[0]} (exit {t[1]["code"]}); standard error '
+                          f'{"identical" if b[1]["stderr"] == t[1]["stderr"] else "DIFFERS"}'
+                          f'\n    parent   stderr[0]: {b[1]["stderr1"]}\n    repaired stderr[0]: {t[1]["stderr1"]}'))
+
+
+# ------------------------------------------------------------------------------------------------ the cases
+def run_all():
+    F = FOLD
+    CS = not F
+    R23, R123 = ['R2', 'R3'], ['R1', 'R2', 'R3']
+    UNKNOWN_TEXT = 'the case mode of docs/ could not be established'
+    say('')
+    say('=== E-empty and E-digit: the reservation absent; the commission\'s table (parent -> repaired)')
+    for state in ('empty', 'digit'):
+        g = f'E-{state}'
+        cases = [
+            C(f'{state}-exact-root', g, M6, 'R', 'R', state=state, contains='a historical evidence archive', same_stderr=True),
+            C(f'{state}-exact-child', g, M6 + '/child', 'R', 'R', state=state, contains='a historical evidence archive', same_stderr=True),
+            C(f'{state}-upper-root', g, M6U, 'R', 'A' if CS else 'R', state=state, names=M6, lacks=UNKNOWN_TEXT,
+              **({} if CS else {'same_stderr': True})),
+            C(f'{state}-upper-child', g, M6U + '/child', 'R', 'A' if CS else 'R', state=state, names=M6, lacks=UNKNOWN_TEXT,
+              **({} if CS else {'same_stderr': True})),
+            C(f'{state}-evid-exact-root', g, PARITY, 'R', 'R', state=state, contains='a historical evidence archive', same_stderr=True),
+            C(f'{state}-evid-exact-child', g, PARITY + '/child', 'R', 'R', state=state, contains='a historical evidence archive', same_stderr=True),
+            C(f'{state}-evid-upper-root', g, PU, 'R', 'A' if CS else 'R', state=state, names=PARITY, lacks=UNKNOWN_TEXT,
+              **({} if CS else {'same_stderr': True})),
+            C(f'{state}-evid-upper-child', g, PU + '/child', 'R', 'A' if CS else 'R', state=state, names=PARITY, lacks=UNKNOWN_TEXT,
+              **({} if CS else {'same_stderr': True})),
+            C(f'{state}-unrelated', g, 'docs/kie_unrelated_fresh_run', 'A', 'A', state=state, same_stderr=True),
+            C(f'{state}-unrelated-child', g, 'docs/kie_unrelated_parent/new_child', 'A', 'A', state=state, same_stderr=True),
+        ]
+        run_cases(cases)
+        say(f'  {g}: done')
+    say('')
+    say('=== lifecycles from the empty and the digit-only docs/ (one replica per sequence and version)')
+    for state in ('empty', 'digit'):
+        run_lifecycle(f'{state}-life-plain', state, [
+            ('docs/kie_lifecycle_fresh', 'A', 'A', {}),
+            ('docs/kie_lifecycle_fresh', 'R', 'R', dict(contains='already exists')),
+            ('docs/kie_lifecycle_fresh/child', 'R', 'R', dict(rules=['R3'], archive='docs/kie_lifecycle_fresh')),
+            ('docs/kie_lifecycle_fresh/a/b', 'R', 'R', dict(rules=['R3'], archive='docs/kie_lifecycle_fresh'))])
+        run_lifecycle(f'{state}-life-evidence', state, [
+            ('docs/kie_lifecycle_fresh_evidence', 'A', 'A', {}),
+            ('docs/kie_lifecycle_fresh_evidence', 'R', 'R', dict(contains='already exists')),
+            ('docs/kie_lifecycle_fresh_evidence/child', 'R', 'R', dict(rules=R23, archive='docs/kie_lifecycle_fresh_evidence')),
+            ('docs/kie_lifecycle_fresh_evidence/a/b', 'R', 'R', dict(rules=R23, archive='docs/kie_lifecycle_fresh_evidence'))])
+        if CS:
+            # parent: never accepted, so every step is the (false) name-equivalence refusal; repaired: accepted, then
+            # "already exists", then the child refused as an archive (R3: it holds toolchain.txt)
+            run_lifecycle(f'{state}-life-upper', state, [
+                (M6U, 'R', 'A', dict(names_parent=M6)),
+                (M6U, 'R', 'R', dict(names_parent=M6, contains_repaired='already exists')),
+                (M6U + '/child', 'R', 'R', dict(names_parent=M6, rules_repaired=['R3'], archive_repaired=M6U)),
+            ])
+        else:
+            run_lifecycle(f'{state}-life-upper', state, [
+                (M6U, 'R', 'R', dict(names=M6)),
+                (M6U + '/child', 'R', 'R', dict(names=M6))])
+    say('')
+    say('=== preserved handling (parent = repaired, the same standard error)')
+    pres = [
+        C('pres-unset', 'preserved', None, 'R', 'R', state='pres', lines=3, same_stderr=True),
+        C('pres-empty', 'preserved', '', 'R', 'R', state='pres', lines=3, same_stderr=True),
+        C('pres-outside', 'preserved', 'outside_docs/x', 'R', 'R', state='pres', same_stderr=True),
+        C('pres-outside-abs', 'preserved', '@REP@/outside_docs/x', 'R', 'R', state='pres', same_stderr=True),
+        C('pres-docs', 'preserved', 'docs', 'R', 'R', state='pres', same_stderr=True),
+        C('pres-docs-dotdot', 'preserved', 'docs/..', 'R', 'R', state='pres', same_stderr=True),
+        C('pres-existing-dir', 'preserved', 'docs/ordinary_parent', 'R', 'R', state='pres', same_stderr=True, contains='already exists'),
+        C('pres-existing-file', 'preserved', 'docs/ordinary_parent/unrelated.txt', 'R', 'R', state='pres', same_stderr=True, contains='already exists'),
+        C('pres-symlink', 'preserved', 'docs/existing_link', 'R', 'R', state='pres', same_stderr=True, contains='already exists'),
+        C('pres-dangling', 'preserved', 'docs/dangling_link', 'R', 'R', state='pres', same_stderr=True, contains='already exists'),
+        C('pres-dot-1', 'preserved', 'docs/./kie_dot_fresh', 'A', 'A', state='pres', same_stderr=True),
+        C('pres-dot-2', 'preserved', 'docs/ordinary_parent/../kie_dot_fresh_2', 'A', 'A', state='pres', same_stderr=True),
+        C('pres-new-child', 'preserved', 'docs/ordinary_parent/new_run', 'A', 'A', state='pres', same_stderr=True),
+        C('pres-empty-unset', 'preserved', None, 'R', 'R', state='empty', lines=3, same_stderr=True),
+        C('pres-empty-empty', 'preserved', '', 'R', 'R', state='empty', lines=3, same_stderr=True),
+        C('pres-empty-outside', 'preserved', 'outside_docs/x', 'R', 'R', state='empty', same_stderr=True),
+        C('pres-empty-docs', 'preserved', 'docs', 'R', 'R', state='empty', same_stderr=True),
+        C('pres-empty-docs-dotdot', 'preserved', 'docs/..', 'R', 'R', state='empty', same_stderr=True),
+        C('pres-empty-dot', 'preserved', 'docs/./kie_dot_fresh', 'A', 'A', state='empty', same_stderr=True),
+    ]
+    run_cases(pres)
+    say('')
+    say('=== E-populated: the previous matrix of guard_controls_nfa.py (258 cases), expectations of 06fc1f00 for BOTH')
+    populated_cases(F, R23, R123)
+    say('')
+    say('=== E-fallback (SIMULATED): the unmodified repaired entry point with a python3 shim first on PATH')
+    fb = []
+    for sim in ('oserror', 'minus1', 'linux'):
+        for state in ('empty', 'digit', 'lettered'):
+            lettered = state == 'lettered'
+            fb += [
+                C(f'SIMULATED-{sim}-{state}-upper', 'E-fallback (SIMULATED)', M6U, '-', ('A' if CS else 'R') if lettered else 'R',
+                  state=state, sim=sim, names=M6, **({'lacks': UNKNOWN_TEXT} if lettered else {'contains': UNKNOWN_TEXT})),
+                C(f'SIMULATED-{sim}-{state}-unrelated', 'E-fallback (SIMULATED)', 'docs/kie_unrelated_fresh_run', '-', 'A',
+                  state=state, sim=sim),
+                C(f'SIMULATED-{sim}-{state}-exact', 'E-fallback (SIMULATED)', M6, '-', 'R', state=state, sim=sim,
+                  contains='a historical evidence archive'),
+            ]
+    run_cases(fb, versions=('repaired',))
+    say('=== the lettered state WITHOUT a shim (the real capability), for comparison')
+    run_cases([C('lettered-upper', 'lettered (real)', M6U, 'A' if CS else 'R', 'A' if CS else 'R', state='lettered', names=M6,
+                 same_stderr=True),
+               C('lettered-unrelated', 'lettered (real)', 'docs/kie_unrelated_fresh_run', 'A', 'A', state='lettered', same_stderr=True)])
+
+
+def populated_cases(F, R23, R123):
+    """The previous matrix (guard_controls_nfa.py lines 424-564), the 06fc1f00 column as the expectation of BOTH
+    versions here (the parent of this milestone is 06fc1f00); its rules/names/archive keys of that column apply to both;
+    every case must give the same standard error in both versions."""
+    cases = []
+    P = 'populated'
+
+    def c(cid, group, evidence, rep, **kw):
+        kw = {k: v for k, v in kw.items() if k not in ('rules_base', 'names_base', 'note')}
+        cases.append(C(cid, group, evidence, rep, rep, state=P, same_stderr=True, **kw))
+
+    for sfx, tag in (('', 'root'), ('/child', 'child'), ('/a/b', 'deep')):
+        c(f'a-{tag}', 'a', M6 + sfx, 'R')
+    if F:
+        c('b-root', 'b', M6U, 'R', contains='already exists')
+    else:
+        c('b-root', 'b', M6U, 'A')
+    for sfx, tag in (('/child', 'child'), ('/a/b', 'deep')):
+        if F:
+            c(f'b-{tag}', 'b', M6U + sfx, 'R', rules=['R1'], archive=M6U)
+        else:
+            c(f'b-{tag}', 'b', M6U + sfx, 'A')
+    for sfx, tag in (('', 'root'), ('/child', 'child'), ('/a/b', 'deep')):
+        c(f'c-lower-{tag}', 'c', M6 + sfx, 'R', removed=[M6])
+    for sfx, tag in (('', 'root'), ('/child', 'child'), ('/a/b', 'deep')):
+        if F:
+            c(f'c-upper-{tag}', 'c', M6U + sfx, 'R', removed=[M6], names=M6)
+        else:
+            c(f'c-upper-{tag}', 'c', M6U + sfx, 'A', removed=[M6])
+    c('d-root', 'd', M6U, 'R', extra=[M6U], contains='already exists')
+    for sfx, tag in (('/child', 'child'), ('/a/b', 'deep')):
+        if F:
+            c(f'd-{tag}', 'd', M6U + sfx, 'R', extra=[M6U], rules=['R1'], archive=M6U)
+        else:
+            c(f'd-{tag}', 'd', M6U + sfx, 'A', extra=[M6U])
+    c('d2-root', 'd2', M6U, 'R', removed=[M6], extra=[M6U], contains='already exists')
+    for sfx, tag in (('/child', 'child'), ('/a/b', 'deep')):
+        if F:
+            c(f'd2-{tag}', 'd2', M6U + sfx, 'R', removed=[M6], extra=[M6U], rules=['R1'], archive=M6U)
+        else:
+            c(f'd2-{tag}', 'd2', M6U + sfx, 'A', removed=[M6], extra=[M6U])
+    if F:
+        c('e-root', 'e', PU, 'R', contains='already exists')
+        c('e-child', 'e', PU + '/child', 'R', rules=R123, archive=PU)
+    else:
+        c('e-root', 'e', PU, 'A')
+        c('e-child', 'e', PU + '/child', 'A')
+    for sfx, tag in (('', 'root'), ('/child', 'child')):
+        if F:
+            c(f'e-absent-{tag}', 'e', PU + sfx, 'R', removed=[PARITY], names=PARITY)
+        else:
+            c(f'e-absent-{tag}', 'e', PU + sfx, 'A', removed=[PARITY])
+    c('f-root', 'f', UD, 'R', contains='already exists')
+    c('f-child', 'f', UD + '/child', 'R', rules=R23, archive=UD)
+    c('f-deep', 'f', UD + '/a/b', 'R', rules=R23, archive=UD)
+    c('f-alias-docs-root', 'f', 'docs/alias_to_unlisted', 'R', contains='already exists')
+    c('f-alias-docs-child', 'f', 'docs/alias_to_unlisted/child', 'R', rules=R23, archive=UD)
+    c('f-alias-outside-child', 'f', '@REP@/elsewhere/to_unlisted/child', 'R', rules=R23, archive=UD)
+    c('f-dot-1', 'f', 'docs/./m2_verifier_repair_terminal_contact_evidence/child', 'R', rules=R23, archive=UD)
+    c('f-dot-2', 'f', 'docs/ordinary_parent/../m2_verifier_repair_terminal_contact_evidence/child', 'R', rules=R23, archive=UD)
+    c('f-dot-3', 'f', UD + '/process/../child', 'R', rules=R23, archive=UD)
+    UDU = 'docs/' + UD[5:].upper()
+    if F:
+        c('f-upper-child', 'f', UDU + '/child', 'R', rules=R23, archive=UDU)
+    else:
+        c('f-upper-child', 'f', UDU + '/child', 'A')
+    c('g-fresh', 'g', 'docs/fresh_run_evidence', 'A')
+    c('g-ordinary-child', 'g', 'docs/ordinary_parent/new_run', 'A')
+    c('g-new-chain', 'g', 'docs/new_parent/new_child', 'A')
+    c('g-new-chain-deep', 'g', 'docs/new_parent/a/b', 'A')
+    c('g01a', 'g01 [j]', None, 'R', lines=3)
+    c('g01b', 'g01 [j]', '', 'R', lines=3)
+    c('g02a', 'g02', M2, 'R', contains='already exists')
+    c('g02b', 'g02', M2 + '/', 'R', contains='already exists')
+    c('g02c', 'g02', 'docs/./m2_plateau_terminal_sliding_evidence', 'R', contains='already exists')
+    c('g02d', 'g02', '@REP@/' + M2, 'R', contains='already exists')
+    c('g03', 'g03', M2 + '/child', 'R', rules=R23, archive=M2)
+    c('g04', 'g04', M2 + '/a/b/c', 'R', rules=R23, archive=M2)
+    c('g05', 'g05', M2 + '/process/new', 'R', rules=R23, archive=M2)
+    c('g06a', 'g06', 'docs/alias_to_archive/child', 'R', rules=R23, archive=M2)
+    c('g06b', 'g06', '@REP@/elsewhere/to_archive/child', 'R', rules=R23, archive=M2)
+    c('g06c', 'g06', 'docs/ordinary_parent/../m2_plateau_terminal_sliding_evidence/child', 'R', rules=R23, archive=M2)
+    c('g06d', 'g06', 'docs/./m2_plateau_terminal_sliding_evidence/child', 'R', rules=R23, archive=M2)
+    c('g06e', 'g06', M2 + '/process/../child', 'R', rules=R23, archive=M2)
+    c('g06f', 'g06', 'docs/dangling_to_child', 'R', rules=R23, archive=M2)
+    M2U = 'docs/' + M2[5:].upper()
+    if F:
+        c('g07a', 'g07', M2U + '/child', 'R', rules=R23, archive=M2U)
+        c('g07b', 'g07', PU + '/child', 'R', rules=R123, archive=PU)
+        c('g07c', 'g07', M6U + '/child', 'R', rules=['R1'], archive=M6U)
+    else:
+        c('g07a', 'g07', M2U + '/child', 'A')
+        c('g07b', 'g07', PU + '/child', 'A')
+        c('g07c', 'g07', M6U + '/child', 'A')
+    for name in H:
+        c('g08:' + name[5:], 'g08-root', name, 'R')
+    for name in H:
+        c('g08:' + name[5:] + '/child', 'g08-child', name + '/child', 'R')
+    c('g08r-root', 'g08-removed', REMOVED, 'R', removed=[REMOVED])
+    c('g08r-child', 'g08-removed', REMOVED + '/child', 'R', removed=[REMOVED])
+    c('g09a', 'g09', 'docs/phase2_D1_evidence/child', 'R', rules=['R2'], archive='docs/phase2_D1_evidence')
+    c('g09b', 'g09', UNLISTED[1] + '/x/y', 'R', rules=['R2'], archive=UNLISTED[1])
+    c('g10', 'g10', 'docs/earlier_run/child', 'R', rules=['R3'], archive='docs/earlier_run')
+    c('g11a', 'g11 [j]', 'outside_docs/x', 'R')
+    c('g11b', 'g11 [j]', '@REP@/outside_docs/x', 'R')
+    c('g11c', 'g11 [j]', 'docs', 'R')
+    c('g11d', 'g11 [j]', 'docs/..', 'R')
+    c('g11e', 'g11 [j]', 'docs/ordinary_parent', 'R', contains='already exists')
+    c('g11f', 'g11 [j]', 'docs/ordinary_parent/unrelated.txt', 'R', contains='already exists')
+    c('g11g', 'g11 [j]', 'docs/existing_link', 'R', contains='already exists')
+    c('g11h', 'g11 [j]', 'docs/dangling_link', 'R', contains='already exists')
+    c('g12a', 'g12', 'docs/vrc_fresh_run_evidence', 'A')
+    c('g12b', 'g12', M2 + '_2', 'A')
+    c('g12c', 'g12', M2 + '2', 'A')
+    c('g12d', 'g12', 'docs/m2_plateau_terminal_sliding_evidenc', 'A')
+    c('g12e', 'g12', 'docs/m2_plateau_terminal_sliding', 'A')
+    c('g12f', 'g12', 'docs/ordinary_parent/new_run', 'A')
+    c('g12g', 'g12', 'docs/new_parent/new_child', 'A')
+    for sfx, tag in (('', 'root'), ('/child', 'child')):
+        if F:
+            c(f'g14-{tag}', 'g14', 'docs/' + REMOVED[5:].upper() + sfx, 'R', removed=[REMOVED], names=REMOVED)
+        else:
+            c(f'g14-{tag}', 'g14', 'docs/' + REMOVED[5:].upper() + sfx, 'A', removed=[REMOVED])
+    if F:
+        c('g15', 'g15', PU, 'R', contains='already exists')
+    else:
+        c('g15', 'g15', PU, 'A')
+    c('g16', 'g16', PU + '_2', 'A')
+    assert len(cases) == 238, len(cases)
+    run_cases(cases)
+    life = [
+        ('e-life', [(PU, 'R', dict(contains='already exists')) if F else (PU, 'A', {}),
+                    (PU + '/child', 'R', dict(rules=R123, archive=PU)) if F else (PU + '/child', 'R', dict(rules=R23, archive=PU)),
+                    (PU + '/a/b', 'R', dict(rules=R123, archive=PU)) if F else (PU + '/a/b', 'R', dict(rules=R23, archive=PU))]),
+        ('h1', [('docs/lifecycle_one_evidence', 'A', {}),
+                ('docs/lifecycle_one_evidence', 'R', dict(contains='already exists')),
+                ('docs/lifecycle_one_evidence/child', 'R', dict(rules=R23, archive='docs/lifecycle_one_evidence')),
+                ('docs/lifecycle_one_evidence/a/b', 'R', dict(rules=R23, archive='docs/lifecycle_one_evidence'))]),
+        ('h2', [('docs/lifecycle_two', 'A', {}),
+                ('docs/lifecycle_two', 'R', dict(contains='already exists')),
+                ('docs/lifecycle_two/child', 'R', dict(rules=['R3'], archive='docs/lifecycle_two')),
+                ('docs/lifecycle_two/a/b', 'R', dict(rules=['R3'], archive='docs/lifecycle_two'))]),
+        ('g13(i)', [('docs/lifecycle_one_evidence', 'A', {}),
+                    ('docs/lifecycle_one_evidence', 'R', dict(contains='already exists')),
+                    ('docs/lifecycle_one_evidence/child', 'R', dict(rules=R23, archive='docs/lifecycle_one_evidence')),
+                    ('docs/lifecycle_one_evidence/a/b', 'R', dict(rules=R23, archive='docs/lifecycle_one_evidence'))]),
+        ('g13(ii)', [('docs/lifecycle_two', 'A', {}),
+                     ('docs/lifecycle_two/child', 'R', dict(rules=['R3'], archive='docs/lifecycle_two'))]),
+        ('g13(iii)', [('docs/ordinary_parent/lifecycle_three_evidence', 'A', {}),
+                      ('docs/ordinary_parent/lifecycle_three_evidence/child', 'R',
+                       dict(rules=R23, archive='docs/ordinary_parent/lifecycle_three_evidence')),
+                      ('docs/ordinary_parent/another_run', 'A', {})]),
+    ]
+    assert sum(len(s) for _, s in life) == 20
+    for seq_id, steps in life:
+        run_lifecycle('populated ' + seq_id, P, [(ev, rep, rep, kw) for ev, rep, kw in steps])
+
+
+# ------------------------------------------------------------------------------------------------ run and detach
+code = 1
+try:
+    main()
+    if os.path.lexists(REP):
+        shutil.rmtree(REP)
+    status_after = git_status()
+    say('')
+    say(f'repository status after: {len(status_after.splitlines())} lines; identical to before: '
+        f'{"yes" if status_after == STATUS_BEFORE else "NO"}')
+    say('')
+    say('=== table of cases (lifecycle rows are per version)')
+    for row in TABLE:
+        say(row, console=False)
+    say(f'  ({len(TABLE)} rows; in {OUT}/guard_log.txt)')
+    say('')
+    say(f'=== cases whose outcome or standard error DIFFERS between the parent and the repaired script ({len(DIFFS)})')
+    for state, d in DIFFS:
+        say(f'[state {state}] {d}')
+    say('')
+    say('=== totals (counted from the cases run)')
+    for group, g in sorted(BYGROUP.items()):
+        say(f'{group:30s} cases {g["cases"]:4d}  met {g["met"]:4d}  not met {g["not met"]:4d}')
+    pop = [r for r in RESULTS if r['state'] == 'populated']
+    say(f'E-populated: {len(pop)} verifier runs ({sum(1 for r in pop if r["version"] == "parent")} parent, '
+        f'{sum(1 for r in pop if r["version"] == "repaired")} repaired); per-run expectations met '
+        f'{sum(1 for r in pop if r["met"])}, not met {sum(1 for r in pop if not r["met"])}; cases whose outcome or '
+        f'standard error differs between the versions: {sum(1 for s, d in DIFFS if s == "populated")}')
+    modes = sorted({r['mode_before'] for r in RESULTS})
+    say(f'mode label {MODE}; the independent mode check before every one of the {len(RESULTS)} verifier runs gave {modes}')
+    say(f'verifier runs: {SEQ[0]}; expectations met: {COUNT["met"]}, not met: {COUNT["not met"]}; {time.time() - T0:.0f} s')
+    named = [os.path.join(dp, n) for top in (G,) for dp, dn, fn in os.walk(top) for n in dn + fn if 'report' in n.lower()]
+    ok_all = COUNT['not met'] == 0 and status_after == STATUS_BEFORE and not named and modes == [MODE]
+    say(f'names containing "report": {len(named)}')
+    say('RESULT: ' + ('ALL EXPECTATIONS MET' if ok_all else 'EXPECTATIONS NOT MET'))
+    with open(os.path.join(OUT, 'guard_results.json'), 'x') as f:
+        json.dump(dict(mode=MODE, fold=FOLD, runs=RESULTS, diffs=DIFFS, totals=BYGROUP), f, indent=1)
+    code = 0 if ok_all else 1
+finally:
+    r = hdiutil('detach', MNT)
+    if r.returncode != 0:
+        r = hdiutil('detach', MNT)
+    if r.returncode != 0:
+        r = hdiutil('detach', '-force', MNT)
+    detached = not os.path.ismount(MNT)
+    say(f'after detach: {MNT} is a mount point: {not detached}; it holds {os.listdir(MNT)}; image file {IMG} '
+        f'{"present" if os.path.isfile(IMG) else "ABSENT"} ({os.path.getsize(IMG) if os.path.isfile(IMG) else 0} bytes)')
+    LOGF.close()
+sys.exit(code if detached else 4)

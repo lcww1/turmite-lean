@@ -1,0 +1,179 @@
+EVIDENCE="$EVIDENCE" python3 - <<'PY'
+from pathlib import Path
+import re
+sources = [*Path('TurmiteLean/Parity').glob('*.lean'), *Path('scripts/parity').glob('*.lean')]
+for path in sources:
+    text = path.read_text()
+    if path.name != 'KernelAudit.lean':
+        assert not re.search(r'\b(sorry|admit|axiom|native_decide|unsafe|implemented_by)\b', text), path
+    else:
+        # The audit script names the forbidden tokens in order to reject them.
+        assert not re.search(r'\b(sorry|admit|native_decide|unsafe|implemented_by)\b', text), path
+import os
+audit = Path(os.environ['EVIDENCE'] + '/kernel_axiom_audit.txt').read_text()
+lines = audit.splitlines()
+assert lines, 'Empty kernel dependency audit'
+for line in lines:
+    assert re.match(r"^'TurmiteLean\.Parity\.[^ ]+' (does not depend on any axioms|depends on axioms: \[.*\])$", line), line
+    if 'depends on axioms:' in line:
+        used = set(line.rsplit('[', 1)[1].rstrip(']').split(', '))
+        assert used <= {'propext', 'Classical.choice', 'Quot.sound'}, line
+highways = [*Path('TurmiteLean/Highways').glob('*.lean'), *Path('scripts/highways').glob('*.lean')]
+for path in highways:
+    text = path.read_text()
+    if path.name != 'KernelAudit.lean':
+        assert not re.search(r'\b(sorry|admit|axiom|native_decide|unsafe|implemented_by)\b', text), path
+    else:
+        assert not re.search(r'\b(sorry|admit|native_decide|unsafe|implemented_by)\b', text), path
+    assert not re.search(r'#eval|#reduce', text), path
+haudit = Path(os.environ['EVIDENCE'] + '/highways_kernel_axiom_audit.txt').read_text().splitlines()
+assert haudit, 'Empty growth-clock kernel dependency audit'
+for line in haudit:
+    # names: the Highways namespace, or an auxiliary lemma that Lean created on demand for a library definition
+    assert re.match(r"^'(_private\.)?TurmiteLean\.(Highways|Parity)\.[^ ]+' (does not depend on any axioms|depends on axioms: \[.*\])$", line), line
+    if 'depends on axioms:' in line:
+        used = set(line.rsplit('[', 1)[1].rstrip(']').split(', '))
+        assert used <= {'propext', 'Classical.choice', 'Quot.sound'}, line
+for name in ('TurmiteLean.Highways.ofParity_step', 'TurmiteLean.Highways.GrowthClock.fast_parity',
+             'TurmiteLean.Highways.GrowthClock.footprint_at_offset', 'TurmiteLean.Highways.EdgeClock.return_balance',
+             'TurmiteLean.Highways.EdgeClock.local_hit_clock', 'TurmiteLean.Highways.EdgeClock.sharp_zero_clock',
+             'TurmiteLean.Highways.EdgeClock.sharp_zero_area', 'TurmiteLean.Highways.EdgeClock.sharp_quarter_area',
+             'TurmiteLean.Highways.VisitedBridge.seen_at_return'):
+    assert any(line.startswith("'" + name + "' ") for line in haudit), name
+plateau = [*Path('TurmiteLean/Highways/Plateau').glob('*.lean'), *Path('scripts/plateau').glob('*.lean')]
+for path in plateau:
+    text = path.read_text()
+    if path.name != 'KernelAudit.lean':
+        assert not re.search(r'\b(sorry|admit|axiom|native_decide|unsafe|implemented_by)\b', text), path
+    else:
+        assert not re.search(r'\b(sorry|admit|native_decide|unsafe|implemented_by)\b', text), path
+    assert not re.search(r'#eval|#reduce', text), path
+paudit = Path(os.environ['EVIDENCE'] + '/plateau_kernel_axiom_audit.txt').read_text().splitlines()
+assert paudit, 'Empty plateau-reduction kernel dependency audit'
+for line in paudit:
+    assert re.match(r"^'(_private\.)?TurmiteLean\.Highways\.Plateau\.[^ ]+' (does not depend on any axioms|depends on axioms: \[.*\])$", line), line
+    if 'depends on axioms:' in line:
+        used = set(line.rsplit('[', 1)[1].rstrip(']').split(', '))
+        assert used <= {'propext', 'Classical.choice', 'Quot.sound'}, line
+for name in tuple('TurmiteLean.Highways.Plateau.' + n for n in ('firstReturn', 'lastReturn', 'footprint',
+        'EqualVisitedBound', 'GapBound', 'ZeroWorkBound', 'TimeAreaBound', 'finish_eq_T_firstReturn',
+        'start_eq_T_lastReturn', 'zeroGap_eq', 'footprint_nodup', 'footprint_length', 'mem_footprint',
+        'area_of_mem_interval', 'area_eq_iff_mem_interval', 'area_eq_iff_presented', 'plateau_correspondence',
+        'firstReturn_le_lastReturn_succ', 'empty_iff_same_tour', 'empty_no_return', 'singleton_return',
+        'proper_interval', 'zeroGap_eq_zero_iff', 'presenting_length', 'equal_visited_same_plateau',
+        'odd_collision_same_plateau', 'zeroGap_lt', 'Z_zero', 'three_Z_lt', 'first_hits_le',
+        'time_lt_area_exp', 'gap_of_equalVisited', 'equalVisited_of_gap', 'zeroWork_of_gap', 'gap_of_zeroWork',
+        'timeArea_of_zeroWork', 'zeroWork_of_timeArea', 'equalVisitedBound_iff_gapBound',
+        'gapBound_imp_zeroWorkBound', 'zeroWorkBound_imp_gapBound', 'zeroWorkBound_iff_timeAreaBound',
+        'polynomial_bounds_equivalent')):
+    assert any(line.startswith("'" + name + "' ") for line in paudit), name
+separation = [*Path('TurmiteLean/Highways/PlateauSeparation').glob('*.lean'),
+              *Path('scripts/plateau_separation').glob('*.lean')]
+for path in separation:
+    text = path.read_text()
+    if path.name != 'KernelAudit.lean':
+        assert not re.search(r'\b(sorry|admit|axiom|native_decide|unsafe|implemented_by)\b', text), path
+    else:
+        assert not re.search(r'\b(sorry|admit|native_decide|unsafe|implemented_by)\b', text), path
+    assert not re.search(r'#eval|#reduce', text), path
+saudit = Path(os.environ['EVIDENCE'] + '/plateau_separation_kernel_axiom_audit.txt').read_text().splitlines()
+assert saudit, 'Empty plateau end-strip kernel dependency audit'
+for line in saudit:
+    assert re.match(r"^'(_private\.)?TurmiteLean\.Highways\.PlateauSeparation\.[^ ]+' (does not depend on any axioms|depends on axioms: \[.*\])$", line), line
+    if 'depends on axioms:' in line:
+        used = set(line.rsplit('[', 1)[1].rstrip(']').split(', '))
+        assert used <= {'propext', 'Classical.choice', 'Quot.sound'}, line
+for name in tuple('TurmiteLean.Highways.PlateauSeparation.' + n for n in ('labelDifference', 'returnMask',
+        'labelDifference_admissible', 'field_eq_toggle', 'returnMask_visitCount_zero',
+        'returnMask_visitCount_one_zero', 'returnMask_not_companion', 'returnMask_visitCount_two_zero',
+        'returnMask_off_origin_curves', 'field_shadow', 'visitCount_shadow', 'visited_shadow',
+        'same_plateau_visited_eq', 'firstReturn_odd', 'lastReturn_even', 'firstReturn_ne_lastReturn',
+        'nonempty_proper', 'end_strip_records_ne', 'collision_margin', 'collision_margin_odd',
+        'collision_margin_exists', 'equal_visited_mem_plateau', 'end_strip_isolated', 'last_odd_return_mem',
+        'last_odd_return_isolated', 'third_last_odd_return_mem', 'third_last_odd_return_isolated', 'H4_lower',
+        'H4_unbounded', 'tour_H4_mono', 'tour_H4_unbounded', 'tour_H4_strict_increase', 'late_nonempty_plateau',
+        'infinitely_many_isolated_odd_returns')):
+    assert any(line.startswith("'" + name + "' ") for line in saudit), name
+contact = [*Path('TurmiteLean/Highways/PlateauFirstContact').glob('*.lean'),
+           *Path('scripts/plateau_first_contact').glob('*.lean')]
+for path in contact:
+    text = path.read_text()
+    if path.name != 'KernelAudit.lean':
+        assert not re.search(r'\b(sorry|admit|axiom|native_decide|unsafe|implemented_by)\b', text), path
+    else:
+        assert not re.search(r'\b(sorry|admit|native_decide|unsafe|implemented_by)\b', text), path
+    assert not re.search(r'#eval|#reduce', text), path
+caudit = Path(os.environ['EVIDENCE'] + '/plateau_first_contact_kernel_axiom_audit.txt').read_text().splitlines()
+assert caudit, 'Empty plateau first-contact kernel dependency audit'
+for line in caudit:
+    assert re.match(r"^'TurmiteLean\.Highways\.PlateauFirstContact\.[^ ]+' (does not depend on any axioms|depends on axioms: \[.*\])$", line), line
+    if 'depends on axioms:' in line:
+        used = set(line.rsplit('[', 1)[1].rstrip(']').split(', '))
+        assert used <= {'propext', 'Classical.choice', 'Quot.sound'}, line
+for name in tuple('TurmiteLean.Highways.PlateauFirstContact.' + n for n in ('SinglePass', 'FirstSinglePass',
+        'lapSymbols_toggleOn_iff', 'rotorOf_lapSymbols_toggleOn_ne_iff', 'no_double_pass_of_H1',
+        'returnMask_nonempty', 'mask_cell_single_pass', 'single_pass_in_interval', 'firstSinglePass_exists',
+        'firstSinglePass_unique', 'firstSinglePass_lt', 'firstSinglePass_three_le', 'zero_below',
+        'field_shadow_upto', 'visitCount_shadow_upto', 'visited_shadow_upto', 'mask_not_double_at',
+        'mask_positive_iff_singlePass', 'rotor_break', 'no_toggle_after', 'label_shadow_upto',
+        'labelDifference_shift', 'first_single_pass_shadow', 'labelDifference_zero_on_gamma', 'gap_bound',
+        'gap_bound_parity', 'gap_six', 'margin_bound', 'margin_bound_parity', 'margin_five',
+        'contact_bounds_exists', 'first_single_pass_contact')):
+    assert any(line.startswith("'" + name + "' ") for line in caudit), name
+sliding = [*Path('TurmiteLean/Highways/PlateauTerminalSliding').glob('*.lean'),
+           *Path('scripts/plateau_terminal_sliding').glob('*.lean')]
+for path in sliding:
+    text = path.read_text()
+    if path.name != 'KernelAudit.lean':
+        assert not re.search(r'\b(sorry|admit|axiom|native_decide|unsafe|implemented_by)\b', text), path
+    else:
+        assert not re.search(r'\b(sorry|admit|native_decide|unsafe|implemented_by)\b', text), path
+    assert not re.search(r'#eval|#reduce', text), path
+taudit = Path(os.environ['EVIDENCE'] + '/plateau_terminal_sliding_kernel_axiom_audit.txt').read_text().splitlines()
+assert taudit, 'Empty plateau terminal-sliding kernel dependency audit'
+# The inventory (scripts/plateau_terminal_sliding/KernelAudit.lean) alone decides WHICH constants are audited: every
+# constant whose defining module lies under TurmiteLean/Highways/PlateauTerminalSliding, private and generated ones
+# included; no test of a name's spelling decides membership. Here, the inventory being not empty, (V1) every line must
+# be one complete record, the whole line: a quote, the name, a quote, one space and a status, nothing before, between
+# or after; (V2) the name is read in full as Lean prints it and is the record's identity: any characters, with white
+# space only inside an escaped identifier (between the guillemets U+00AB and U+00BB), never empty; (V3) a payload is
+# parsed completely and lists only propext, Classical.choice and Quot.sound, each at most once; (V4) no name occurs
+# in two records; (V5) every required target is a record's name.
+trecord = re.compile(r"'(.+)' (?:does not depend on any axioms|depends on axioms: \[(.*)\])")
+tname = re.compile(r"(?:\u00ab[^\u00bb]*\u00bb|[^\s\u00ab])+")
+tnames = set()
+for line in taudit:
+    record = trecord.fullmatch(line)
+    assert record, f'V1: not one complete audit record: {line!r}'
+    record_name, payload = record.group(1), record.group(2)
+    assert tname.fullmatch(record_name), f'V2: not a name as Lean prints it (white space only inside an escaped identifier): {line!r}'
+    if payload is not None:
+        used = payload.split(', ')
+        assert '[' not in payload and ']' not in payload, f'V3: bracket inside the payload: {line!r}'
+        assert len(used) == len(set(used)), f'V3: repeated item in the payload: {line!r}'
+        assert set(used) <= {'propext', 'Classical.choice', 'Quot.sound'}, f'V3: empty item or item outside the allowlist: {line!r}'
+    assert record_name not in tnames, f'V4: name in two records: {line!r}'
+    tnames.add(record_name)
+for name in tuple('TurmiteLean.Highways.PlateauTerminalSliding.' + n for n in ('shifted_data_iff_record', 'shifted_record_iff',
+        'shifted_data_iff', 'mask_avoids_K2_iff', 'shifted_data_iff_K2', 'mask_companion_in_piDom',
+        'original_mask_avoids_K2', 'contact_cell_on_companion', 'pi_witness', 'avoidance_fails_at_tau_minus_two',
+        'exchange_decisions_opposite', 'F1_witness', 'F0_witness', 'shifted_data_ne_at_tau_minus_two',
+        'shifted_data_ne_at_tau_minus_one', 'shifted_data_ne_at_tau', 'shifted_data_ne_at_tau_plus_one',
+        'four_differences', 'three_record_differences', 'two_step_slide_iff', 'slide_requires_five',
+        'returnMask_shift', 'firstSinglePass_shift', 'firstSinglePass_shift_two', 'slide_package',
+        'terminal_alternatives', 'terminal_chain_of_first', 'terminal_sliding')):
+    assert name in tnames, f'V5: required target missing from the audit: {name}'
+print(f'Proof-source scan passed for {len(sliding)} plateau terminal-sliding Lean files.')
+print(f'Kernel dependency audit passed for {len(taudit)} plateau terminal-sliding declarations.')
+print(f'Proof-source scan passed for {len(contact)} plateau first-contact Lean files.')
+print(f'Kernel dependency audit passed for {len(caudit)} plateau first-contact declarations.')
+print(f'Proof-source scan passed for {len(separation)} plateau end-strip Lean files.')
+print(f'Kernel dependency audit passed for {len(saudit)} plateau end-strip declarations.')
+print(f'Proof-source scan passed for {len(plateau)} plateau-reduction Lean files.')
+print(f'Kernel dependency audit passed for {len(paudit)} plateau-reduction declarations.')
+print(f'Proof-source scan passed for {len(highways)} growth-clock Lean files.')
+print(f'Kernel dependency audit passed for {len(haudit)} growth-clock declarations.')
+print(f'Proof-source scan passed for {len(sources)} Lean files.')
+print(f'Kernel dependency audit passed for {len(lines)} parity-certificate declarations.')
+print('Only standard Lean foundations occur; no project-specific or proof-placeholder axioms.')
+PY

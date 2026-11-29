@@ -1,0 +1,106 @@
+--- /private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites--claude-worktrees-lean-programme-handover-4d4bb8/d6dcfc3d-20e0-4b8e-9afd-fb819af5f2cb/scratchpad/kie/iso_pristine/TurmiteLean/Highways/PlateauTerminalSliding/Terminal.lean	2026-11-27 23:19:10
++++ /private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites--claude-worktrees-lean-programme-handover-4d4bb8/d6dcfc3d-20e0-4b8e-9afd-fb819af5f2cb/scratchpad/kie/iso/TurmiteLean/Highways/PlateauTerminalSliding/Terminal.lean	2026-11-28 23:05:20
+@@ -1,4 +1,6 @@
+ import TurmiteLean.Highways.PlateauTerminalSliding.Slide
++import TurmiteLean.ReviewFixture.Foreign
++import TurmiteLean.Highways.PlateauTerminalSliding.ReviewKernelNames
+ 
+ /-!
+ # Finite terminal sliding: every collision slides to a terminal collision (new module)
+@@ -207,4 +209,13 @@
+ #print axioms terminal_chain_of_first
+ #print axioms terminal_sliding
+ 
++private theorem «review line
++feed» : True := True.intro
++private theorem «review line separator» : True := True.intro
++private theorem review_ordinary_private : True := True.intro
++private def review_private_def (n : Nat) : Fin (n + 1) := Fin.mk 0 (by omega)
++
+ end TurmiteLean.Highways.PlateauTerminalSliding
++
++theorem PaperReview.ordinaryName : True := TurmiteLean.Highways.PlateauTerminalSliding.«review line
++feed»
+--- /dev/null	2026-11-28 23:05:20
++++ /private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites--claude-worktrees-lean-programme-handover-4d4bb8/d6dcfc3d-20e0-4b8e-9afd-fb819af5f2cb/scratchpad/kie/iso/TurmiteLean/ReviewFixture/Foreign.lean	2026-11-28 23:05:20
+@@ -0,0 +1 @@
++theorem TurmiteLean.Highways.PlateauTerminalSliding.review_foreign : True := True.intro
+--- /dev/null	2026-11-28 23:05:20
++++ /private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites--claude-worktrees-lean-programme-handover-4d4bb8/d6dcfc3d-20e0-4b8e-9afd-fb819af5f2cb/scratchpad/kie/iso/TurmiteLean/Highways/PlateauTerminalSliding/ReviewKernelNames.lean	2026-11-28 23:05:20
+@@ -0,0 +1,19 @@
++import Lean
++
++-- Review fixtures of the isolated copy (kie): theorems added through the kernel under names that no
++-- source identifier can spell. Declarations only; nothing is evaluated.
++open Lean Elab Command in
++run_cmd do
++  let base : Name := `TurmiteLean.Highways.PlateauTerminalSliding
++  let addTrue (n : Name) : CommandElabM Unit :=
++    liftCoreM <| addDecl <| Declaration.thmDecl
++      { name := n, levelParams := [], type := mkConst ``True, value := mkConst ``True.intro }
++  addTrue (Name.str base "review» anchor")
++  addTrue (Name.str base "review.twin»")
++  addTrue (Name.str (Name.str base "review") "twin»")
++  addTrue (Name.num (Name.str base "reviewDigits") 7)
++  addTrue (Name.str (Name.str base "reviewDigits") "7")
++  addTrue (Name.str (Name.str base "review.mark") "x✝")
++  addTrue (Name.str (Name.str (Name.str base "review") "mark") "x✝")
++  addTrue (Name.str (Name.num (Name.str base "reviewHidden") 7) "y✝")
++  addTrue (Name.str (Name.str (Name.str base "reviewHidden") "7") "y✝")
+--- /dev/null	2026-11-28 23:05:20
++++ /private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites--claude-worktrees-lean-programme-handover-4d4bb8/d6dcfc3d-20e0-4b8e-9afd-fb819af5f2cb/scratchpad/kie/iso/kie_probe/Inspect.lean	2026-11-28 23:05:20
+@@ -0,0 +1,54 @@
++import TurmiteLean.Highways.PlateauTerminalSliding.Terminal
++import Lean
++
++-- Inspection script of the isolated copy (kie), not part of the verifier: every constant whose defining module lies
++-- under TurmiteLean.Highways.PlateauTerminalSliding, with its kind, its module, its components (s: lower-case hex of
++-- the UTF-8 bytes, n: decimal; root first, preceded by their number), the hex of its Name.toString, and its
++-- collectAxioms result (encoded, then the hex of each display). Declarations are inspected; nothing is evaluated.
++def kieByteHex (b : UInt8) : String :=
++  let s := String.mk (Nat.toDigits 16 b.toNat)
++  if b.toNat < 16 then "0" ++ s else s
++
++def kieHex (s : String) : String :=
++  String.join (s.toUTF8.data.toList.map kieByteHex)
++
++def kieComps : Lean.Name -> List String
++  | .anonymous => []
++  | .str p s => kieComps p ++ ["s:" ++ kieHex s]
++  | .num p n => kieComps p ++ ["n:" ++ toString n]
++
++def kieEnc (n : Lean.Name) : String :=
++  let cs := kieComps n
++  String.intercalate "/" (toString cs.length :: cs)
++
++open Lean Elab Command in
++run_cmd do
++  let env <- getEnv
++  let modOf (n : Name) : Option Name :=
++    match env.getModuleIdxFor? n with
++    | some idx => some env.header.moduleNames[idx.toNat]!
++    | none => none
++  let inStage (n : Name) : Bool :=
++    match modOf n with
++    | some m => (`TurmiteLean.Highways.PlateauTerminalSliding).isPrefixOf m
++    | none => false
++  let names := (env.constants.toList.map Prod.fst |>.filter inStage).toArray.qsort Name.lt
++  for n in names do
++    let kind := match env.find? n with
++      | some (.thmInfo _) => "thm"
++      | some (.defnInfo _) => "def"
++      | some (.axiomInfo _) => "ax"
++      | some (.opaqueInfo _) => "opaque"
++      | some (.inductInfo _) => "induct"
++      | some (.ctorInfo _) => "ctor"
++      | some (.recInfo _) => "rec"
++      | some (.quotInfo _) => "quot"
++      | none => "none"
++    let used <- collectAxioms n
++    let deps := (used.qsort Name.lt).toList
++    let fields := ["PROBE", kind, kieEnc ((modOf n).getD .anonymous), kieEnc n, kieHex n.toString,
++      toString deps.length] ++ deps.map kieEnc ++ deps.map (fun d => kieHex d.toString)
++    logInfo (String.intercalate " " fields)
++  for n in [`TurmiteLean.Highways.PlateauTerminalSliding.review_foreign, `PaperReview.ordinaryName] do
++    logInfo (String.intercalate " " ["LOOKUP", kieEnc n, toString (env.contains n),
++      kieEnc ((modOf n).getD .anonymous), toString (inStage n)])

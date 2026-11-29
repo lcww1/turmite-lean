@@ -1,0 +1,22 @@
+#!/bin/zsh
+# Orchestrator: write the outputs of the script audits of the subagent's record, phase by phase, into one file.
+# Usage: zsh make_audits_file.sh <out file (must not exist)> <label>=<transcript copy>=<ISO start> ...
+# Each audit reads a COPY of the record and prints counts and shortened command heads only.
+set -e
+R=${0:A:h}
+out=$1; shift
+test ! -e "$out"
+{
+  echo "Script audits of the subagent's record by the orchestrating session (submitted tool inputs only; counts and"
+  echo "shortened heads; SP = the session's scratchpad, REPO = the repository). Written $(date -u '+%Y-%m-%d %H:%M:%S GMT')."
+  for spec in "$@"; do
+    label=${spec%%=*}; rest=${spec#*=}; copy=${rest%%=*}; start=${rest#*=}
+    echo
+    echo "===== $label: copy $(basename "$copy") ($(wc -c < "$copy" | tr -d ' ') bytes), calls since $start ====="
+    echo "--- audit_phase.py"
+    python3 -I "$R/audit_phase.py" "$copy" "$start" | cut -c1-240
+    echo "--- paths_touched.py"
+    python3 -I "$R/paths_touched.py" "$copy" "$start" | cut -c1-240
+  done
+} > "$out"
+echo "written: $(wc -l < "$out" | tr -d ' ') lines, $(wc -c < "$out" | tr -d ' ') bytes"

@@ -1,0 +1,34 @@
+#!/bin/zsh
+# Orchestrator (kernel identities, empty-directory guard): generate the files of kie_final/stage_inputs (the folder
+# must not exist) and kie_final/final (must not exist) that the staging tree takes: the messages to the subagent, a
+# snapshot of the clock, the script audits of every phase given (with the time lines), the session's decisions on
+# both readings, the count of the session's own commands, the copied-scripts check and the state check before the
+# final placement; and the final copies of the two texts. Read-only towards the repository.
+# Usage: zsh make_stage_inputs.sh <README version dir> <commit message version dir> <label>=<copy>=<ISO start>=- ...
+set -e
+SP=/private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites--claude-worktrees-lean-programme-handover-4d4bb8/d6dcfc3d-20e0-4b8e-9afd-fb819af5f2cb/scratchpad
+R=$SP/review_kie; O=$SP/kie_final/stage_inputs; F=$SP/kie_final/final
+J=/Users/liamwelsh/.claude/projects/-Users-liamwelsh-Claude-Turmites--claude-worktrees-lean-programme-handover-4d4bb8/d6dcfc3d-20e0-4b8e-9afd-fb819af5f2cb.jsonl
+START=2026-11-28T22:25:39
+readme_dir=$1; message_dir=$2; shift 2
+test ! -e $O; test ! -e $F
+mkdir $O $F
+cp $readme_dir/evidence_README.md $F/evidence_README.md
+cp $message_dir/commit_message.txt $F/commit_message.txt
+python3 -I $R/extract_sent.py $J $START $O/messages_to_subagent.txt
+cp $SP/kie_orchestrator_clock.txt $O/orchestrator_clock_snapshot.txt
+zsh $R/make_audits_all.sh $O/orchestrator_transcript_audits.txt "$@"
+{
+  echo
+  echo "===== time lines (bash_timeline.py --bash: the subagent's submitted Bash commands with their stamps and background flag; the script reads no completion notice: see the session's failure list) ====="
+  for spec in "$@"; do
+    label=${spec%%=*}; rest=${spec#*=}; copy=${rest%%=*}; rest=${rest#*=}; start=${rest%%=*}
+    echo "--- $label"
+    python3 -I $R/bash_timeline.py $copy $start 150 --bash
+  done
+} >> $O/orchestrator_transcript_audits.txt
+cat $SP/kie_inputs_phase4/session_decisions_on_readings.txt $SP/kie_inputs_phase5/session_decisions_on_second_reading.txt > $O/session_decisions_on_readings.txt
+python3 -I $R/session_commands_check.py $J $START > $O/session_commands_check_output.txt
+python3 -I $R/copied_scripts_check.py > $O/copied_scripts_check_output.txt
+zsh $R/check.sh pre > $O/check_before_final_placement_output.txt 2>&1
+ls -la $O $F | awk '{print $5, $9}'

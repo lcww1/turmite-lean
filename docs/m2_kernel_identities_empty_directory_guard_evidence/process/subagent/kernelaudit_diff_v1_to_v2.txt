@@ -1,0 +1,16 @@
+--- v1/KernelAudit_repaired_v1.lean
++++ v2/KernelAudit_repaired_v2.lean
+@@ -23,9 +23,10 @@
+ -- each record's text once and logs exactly that text (the human-readable transcript: lean prints it with one LF) and,
+ -- when TURMITE_LEAN_KERNEL_IDENTITIES names a file, writes there the identity stream that scripts/verify_parity.sh
+ -- checks: `turmite-lean-kernel-identities 1 plateau_terminal_sliding N`, then for i = 0 ... N-1 the record
+--- `D i NAME d DEP_1 ... DEP_d TEXT` (the declaration, its d dependencies in the order Name.lt as collectAxioms found
+--- them, and the hexadecimal of the record's text), then `end N SUM_d SUM_TEXT_BYTES`. Beyond the abort above, this
+--- script judges nothing: the verifier checks the stream, every identity and the transcript's bytes.
++-- `D i NAME d DEP_1 ... DEP_d TEXT` (the declaration, the d dependencies that collectAxioms returned, sorted by
++-- Name.lt, and the lower-case hexadecimal of the UTF-8 bytes of the record's text), then `end N SUM_d SUM_TEXT_BYTES`.
++-- Beyond the abort above, this script judges nothing: the verifier checks the stream, every identity and the
++-- transcript's bytes.
+ open Lean Elab Command in
+ run_cmd do
+   let env ← getEnv

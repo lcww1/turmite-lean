@@ -1,0 +1,89 @@
+M2: audit kernel identities; ask the directory for its case mode
+
+Commissioned by the author on 2026-11-28; the commission is recorded in
+docs/m2_kernel_identities_empty_directory_guard_instruction_verbatim.md.
+Branch lean/m2-kernel-identities-empty-directory-guard-2026-11-28, from
+06fc1f00. One local commit of explicit paths; nothing is pushed or
+tagged.
+
+What changed. Two tracked files of the baseline, both parts of the
+verifier: scripts/verify_parity.sh (151 lines added, 50 removed) and
+scripts/plateau_terminal_sliding/KernelAudit.lean (38 added, 6 removed).
+No research Lean source, theorem statement, toolchain or dependency
+file changes, no earlier report or evidence folder changes, and no
+theorem is added. New files: the commission's record, this milestone's
+report (docs/m2_kernel_identities_empty_directory_guard_report.md) and
+the evidence folder
+docs/m2_kernel_identities_empty_directory_guard_evidence/.
+- Kernel identities. At 06fc1f00 the terminal-sliding audit took the
+  names of declarations from the display transcript. Lean's own records
+  of a private theorem whose name holds a line feed or U+2028, and of a
+  generated name with the component "review» anchor", were rejected,
+  and two different names that print alike were rejected as one name
+  in two records. The inventory script now also writes, in the same
+  traversal, a stream of Lean.Name identities (string components in
+  hexadecimal, numeric components in decimal and marked as such, every
+  name with its number of components) with the text of each record. The
+  verifier checks the stream's framing and totals, that the declaration
+  identities are pairwise different, that every dependency is propext,
+  Classical.choice or Quot.sound, that the 28 required targets are
+  present, that the transcript is byte for byte the records' texts, and
+  that each text's status is the one its dependency identities
+  determine. The transcript is unchanged; the stream is a fourteenth
+  output file. The commission's simplest option, a check inside the
+  traversal, was not taken; the report's section 1 says why.
+- Destination guard. At 06fc1f00 a docs/ without a lettered entry
+  counted as folding letter case, so on a case-sensitive volume a fresh
+  destination that differs from a reserved name only in letter case was
+  refused. When neither name exists the guard now asks the directory:
+  on Darwin pathconf with _PC_CASE_SENSITIVE; elsewhere, or where that
+  gives no answer, the lookup of an existing lettered entry; where the
+  mode cannot be established, a spelling that is equal after case
+  folding is refused. Nothing is created to find out.
+
+What was run in this milestone, by the subagent. The kernel-identity
+controls on genuine Lean fixtures in an isolated copy, on each version
+of the two files: stage-level runs, four full runs of the repaired
+entry point, labelled damaged copies of genuine output (42, each
+rejected) and, on the final versions, three full runs of the entry
+point of 06fc1f00, each ending without PASS. The guard controls on two
+disposable APFS disk images, one per case mode, with shims in place of
+lean and lake: 669 verifier runs on the case-sensitive image and 665 on
+the other, for each version of the two files. Every expectation was
+met. Then the repaired verifier once on the production
+sources, into the new evidence folder: PASS; its thirteen historical
+outputs are byte-identical to those of
+docs/m2_audit_names_guard_identity_anchor_e_evidence at 06fc1f00 (36
+signature blocks; 96 distinct identities, counted from the stream). The
+session compared the outputs and decoded the stream itself, read-only,
+and ran a guard sample of its own. No #eval and no #reduce was used; no
+exporter and no nanoda ran.
+
+Not claimed. The guard's fallback and its refusal when the case mode
+cannot be established were exercised only with a simulated interpreter;
+no other host or file system was tried. Known limits of the identity
+checks are in the report's section 5.
+
+Who wrote what. The subagent (Claude Opus 5.5; a new one for this
+milestone) wrote the changed lines of the two files and the control
+scripts with their reproduction note; ran every control, every Lean,
+Lake and full verifier command of the milestone and the after-run
+checks; placed the two files, one cp each, this milestone's report and
+the staged evidence files; read the session's texts adversarially;
+wrote this milestone's report; and made this commit (one git add of an
+explicit path list, one git commit) on the session's go-ahead. The
+orchestrating session (Claude Fable 5.2) wrote the header of the
+commission's record, the two repair specifications and the briefs, the
+evidence README, the files of orchestrator_checks/ and its own files in
+process/, and this message; it created the branch, placed the
+commission's record, ran its own read-only checks, a disk-image probe
+before the first brief and a guard sample on its own two disk images,
+and reviewed the work. The fourteen verifier outputs and the captured
+run output are tool output. The attribution line below is the formula
+that the earlier commits of this series carry, kept verbatim; where it
+and this paragraph differ, this paragraph says who wrote what.
+
+Attribution: Written by a Claude Opus 5.5 subagent at max effort under a brief from, and reviewed by, the orchestrating Claude Fable 5.2 session.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>

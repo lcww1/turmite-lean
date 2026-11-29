@@ -1,0 +1,38 @@
+The session's Bash command with the stamp 2026-11-28T22:33:21.796Z, as its record holds it, and the result that the tool returned.
+(SP = the session's scratchpad, REPO = the repository; nothing else is changed.)
+===== command =====
+cd REPO && SP=SP && P="$SP/kie_fsprobe" && mkdir "$P" && date -u && echo "--- SDK header ---" && grep -n -E "_PC_CASE_SENSITIVE|_PC_CASE_PRESERVING" "$(xcrun --show-sdk-path)/usr/include/sys/unistd.h" && echo "--- the repository's docs/ (read-only query) ---" && python3 -I -c "
+import os
+d='REPO/docs'
+print('pathconf(docs, 11) =', os.pathconf(d, 11), '| pathconf(docs, 12) =', os.pathconf(d, 12))" && for mode in CS CI; do if [ $mode = CS ]; then FS="Case-sensitive APFS"; else FS="APFS"; fi; hdiutil create -size 40m -fs "$FS" -volname "kieprobe$mode" "$P/probe_$mode.dmg" 2>&1 | tail -1; mkdir "$P/mnt_$mode"; hdiutil attach "$P/probe_$mode.dmg" -mountpoint "$P/mnt_$mode" -nobrowse 2>&1 | tail -1 | cut -c1-120; mkdir "$P/mnt_$mode/docs" "$P/mnt_$mode/outside" "$P/mnt_$mode/outside/modeprobe"; python3 -I -c "
+import os,sys
+m=sys.argv[1]; docs=m+'/docs'
+print(sys.argv[2], '| docs entries:', os.listdir(docs), '| pathconf(docs, 11) =', os.pathconf(docs, 11), '| pathconf(docs, 12) =', os.pathconf(docs, 12), '| upper-case lookup of outside/modeprobe finds it:', os.path.lexists(m+'/outside/MODEPROBE'))
+try:
+    print('   pathconf on a path that does not exist:', os.pathconf(docs+'/absent', 11))
+except OSError as e:
+    print('   pathconf on a path that does not exist: OSError', e.errno, e.strerror)
+" "$P/mnt_$mode" "$mode"; mount | grep "kie_fsprobe/mnt_$mode" | sed 's/.* (/   mount: (/' ; hdiutil detach "$P/mnt_$mode" 2>&1 | tail -1; done; echo "--- left attached (expect nothing) ---"; mount | grep -c kie_fsprobe; date -u
+===== result =====
+Sat Nov 28 22:33:21 UTC 2026
+--- SDK header ---
+154:#define _PC_CASE_SENSITIVE               11
+155:#define _PC_CASE_PRESERVING              12
+--- the repository's docs/ (read-only query) ---
+pathconf(docs, 11) = 0 | pathconf(docs, 12) = 1
+
+/dev/disk9s1        	41504653-0000-11AA-AA11-0030654	/private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites--claude-wo
+CS | docs entries: [] | pathconf(docs, 11) = 1 | pathconf(docs, 12) = 1 | upper-case lookup of outside/modeprobe finds it: False
+   pathconf on a path that does not exist: OSError 2 No such file or directory
+   mount: (apfs, local, nodev, nosuid, journaled, noowners, nobrowse, mounted by liamwelsh)
+"disk8" ejected.
+
+/dev/disk9s1        	41504653-0000-11AA-AA11-0030654	/private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites--claude-wo
+CI | docs entries: [] | pathconf(docs, 11) = 0 | pathconf(docs, 12) = 1 | upper-case lookup of outside/modeprobe finds it: True
+   pathconf on a path that does not exist: OSError 2 No such file or directory
+   mount: (apfs, local, nodev, nosuid, journaled, noowners, nobrowse, mounted by liamwelsh)
+"disk8" ejected.
+--- left attached (expect nothing) ---
+0
+Sat Nov 28 22:33:35 UTC 2026
+Shell cwd was reset to /Users/liamwelsh/Claude/Turmites/.claude/worktrees/lean-programme-handover-4d4bb8

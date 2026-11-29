@@ -1,0 +1,197 @@
+spec_check.txt -- step 2 of the Phase 1 brief (kie). The commission's sections 2, 3 and 4 sentence by sentence against
+SPECIFICATION K / E and the controls of steps 3-6; then an adversarial reading of K and E with findings S-n.
+Written BEFORE any implementation (no repaired file exists yet), after reading: the parent verifier
+(OPEN/verify_parity_06fc1f00.sh, all 478 lines), the parent inventory (OPEN/KernelAudit_06fc1f00.lean), the statement
+generator, OLD/regression/{README_regression.md, audit_controls_nfa.py, guard_controls_nfa.py, cs_mode_nfa.py,
+compare_modes_nfa.py}, and the pinned Lean's own sources under the prefix that `lean --print-prefix` printed in the
+isolated copy (/Users/liamwelsh/.elan/toolchains/leanprover--lean4---v4.34.1, files under src/lean named below).
+Status: v1. Section A is what I READ in Lean's sources; step 3 confirms or corrects it by observation (any correction
+is appended as section D with the observation, never by rewriting A). Frozen when the last line says so.
+Notation: U+00AB and U+00BB are the guillemets, LF is U+000A, LS is U+2028. This file is ASCII.
+
+A. What the pinned Lean does, as read in its sources
+ A1 `lean FILE` prints every message on STANDARD OUTPUT: Lean/Language/Basic.lean, reportMessages (lines 414-440):
+    `let s <- msg.toString includeEndPos; IO.print s` (or one JSON line per message under --json, not used here).
+ A2 An information message is printed BARE (no file, position or severity) and an LF is appended exactly when the
+    text is empty or does not end with LF: Lean/Message.lean, SerialMessage.toString (lines 608-621; a caption, empty
+    for logInfo, would be prefixed). So a record whose text ends with "axioms" or "]" is printed as text + LF.
+ A3 `{name}` in m! is MessageData.ofName name = ofFormat (format name) (Lean/Message.lean 276, 838) and
+    `format n := n.toString` (Lean/Data/Format.lean 54-55); a String passed to logInfo becomes ofFormat (text s)
+    (Coe String MessageData, Lean/Message.lean 420). The printer emits a text up to each LF, then LF plus the current
+    indentation (Init/Data/Format/Basic.lean 266-275), which is 0 at the top level of a message. Hence the parent's
+    m!"'{name}' ..." and a String "'" ++ name.toString ++ "' ..." render to the same bytes.
+ A4 Name.toString (Init/Data/ToString/Name.lean 55-124): a string component that is a valid identifier part is
+    printed as is; otherwise, if it contains U+00BB it is printed RAW (escapePart returns none, getD s); otherwise it
+    is wrapped in U+00AB ... U+00BB (the empty string too); a numeric component is printed in decimal (Nat.repr);
+    Name.anonymous is "[anonymous]". Escaping of the WHOLE name is switched off when the name is an inaccessible user
+    name (its last string component contains U+271D or equals "_inaccessible"), has macro scopes (last string
+    component "_hyg"), has a root beginning with # or ?, or is `_`.
+    Consequences: (i) a component holding U+00BB is printed raw, so a dot or a space inside it is indistinguishable
+    from a component boundary or a field separator: Name.str P "a.b<BB>" and Name.str (Name.str P "a") "b<BB>" both
+    print P.a.b<BB>; (ii) with escaping switched off, Name.num P 7 and Name.str P "7" both print P.7; (iii) a raw
+    LF or LS inside U+00AB ... U+00BB is printed as is (A3), so a record spans several "lines" for a line splitter
+    (Python's str.splitlines also splits at LS, U+2029, U+0085, U+000B, U+000C, U+001C-U+001E).
+ A5 Name.cmp (Lean/Data/Name.lean 67-80) is structural: parents first, so a shallower name precedes a deeper one,
+    then componentwise with num < str, numbers and strings by `compare`; Name.lt x y = (cmp x y == lt) (82-83). A
+    strict total order: cmp is eq only for equal names.
+ A6 The parser's identifier escape takes every character up to the first U+00BB (takeUntilFn isIdEndEscape,
+    Lean/Parser/Basic.lean 984-986): a raw LF or LS between the guillemets is part of the component.
+ A7 collectAxioms (Lean/Util/CollectAxioms.lean 149-155) returns an Array Name; it uses precomputed axiom data of
+    imported exported declarations and walks bodies otherwise.
+
+B. The commission, sentence by sentence (section.sentence) -> clause of K / E -> control
+ 2.1 inventory obtains Lean.Name, selects by defining module, calls collectAxioms -> K "what stays", K1 -> R-all
+     (private, generated included; the imported review_foreign excluded), R-prod-stage.
+ 2.2 consumer splits the display transcript and infers boundaries -> the defect; K3 "never splits ... never reads a
+     name out of display text" -> P-lf, P-ls, P-gen (parent rejects), R-all (repaired accepts).
+ 2.3 Lean can print a line break inside a name -> A4(iii), A6; F-lf, F-ls observed in step 3 -> P-lf, P-ls.
+ 2.4 generated component with U+00BB followed by a space -> A4(i); F-gen observed in step 3 -> P-gen.
+ 2.5 both genuine declarations -> fixtures compiled by Lean in the copy; R-all PASS on the full entry point.
+ 2.6 carry actual declaration and dependency identities through validation -> K1 (stream of Lean.Name values and
+     collectAxioms results), K2, K3 V2-V4 on decoded identities -> R-all, X-forbidden, X-missing, X-evidence.
+ 2.7 simplest option: check Lean.Name values in the traversal -> considered in K1; my reading: finding S-1.
+ 2.8 lossless framed encoding of anonymous / str / num -> K2 -> codec property check over the R-all stream, F-num,
+     F-pair, the X-evidence grammar damages.
+ 2.9 same identity rule for dependencies and required targets -> K3 V3, V4 -> X-forbidden (V3), X-missing (V4),
+     X-evidence (dependency outside the three, dependency twice, required target removed from both files).
+ 2.10 a JSON string of Name.toString loses structure -> K2 encodes components, never a display; F-pair proves it.
+ 2.11 keep the human-readable transcript -> K "what stays" (byte-identical for the production sources) ->
+     R-prod-stage (byte comparison with OLD), R-all (production records unchanged amid the fixtures).
+ 2.12 preserve module selection, private/generated, nonempty inventory, unique identities, 28 targets, rejection of
+     unproved target declarations -> K1 selection and abort, V1 (N >= 1), V2, V4 -> R-all, X-axiom, X-missing,
+     X-evidence (identity twice; N = 0 and empty files: added, finding S-7).
+ 2.13 the exact foundation names -> V3 on three structural identities -> X-forbidden; X-evidence (a dependency
+     outside the three, incl. the one-component string "Classical.choice": added, S-7).
+ 2.14 complete transcript for the declarations and dependencies checked -> K1 (one record per selected constant,
+     the dependencies collectAxioms returned), V5 -> R-all, X-evidence (cut transcript).
+ 2.15 detect incomplete, duplicated or corrupted evidence before PASS -> V1, V2, V5, V6 -> X-evidence.
+ 2.16 check transcript bytes against the rendering of the authoritative traversal -> V5 (the traversal's own text
+     of each record travels in the stream as hex) -> X-evidence transcript damages.
+ 2.17 validate stream completeness, framing, dependency fields -> V1 (header, indices, field counts, grammar, trailer
+     totals), V3 -> X-evidence stream damages.
+ 2.18 new machine output distinct from the 13 historical outputs -> K4 (plateau_terminal_sliding_kernel_identities.txt)
+     -> R-all (the 13 outputs plus the new file; the other eleven byte-identical to OLD's).
+ 3.1 isolated copy; reproduce each rejection at 06fc1f00; repaired entry point with the same fixture sources ->
+     A/iso; P-lf, P-ls, P-gen (parent inventory + parent final block extracted byte for byte); R-all (full run).
+ 3.2 LF quoted private theorem; LS case; generated "review<BB> anchor" -> F-lf, F-ls, F-gen.
+ 3.3 public theorem depending on a private fixture -> F-pub (PaperReview.ordinaryName := the F-lf theorem).
+ 3.4 record exact components unambiguously -> step 3 inspection by run_cmd (components as code points / decimal);
+     every control record: string components as ensure_ascii JSON strings, numbers as numbers, text hex and repr.
+ 3.5 each declaration enters the audit once -> R-all (every identity once; N records; transcript = N records).
+ 3.6 same-display pair survives as two identities -> F-pair (found by observation), R-all.
+ 3.7 numeric vs string digits round-trip distinctly -> F-num, codec property check.
+ 3.8 reuse prior controls: ordinary private, generated auxiliaries, PaperReview.ordinaryName, imported declaration
+     outside the targets -> R-all fixtures (step 3 list).
+ 3.9 forbidden dependency via an awkward name; target-module axiom; missing required target -> X-forbidden (through
+     F-lf), X-axiom, X-missing (full runs).
+ 3.10 duplicate and damaged evidence on labelled copies of genuine output -> X-evidence (derived from R-all).
+ 3.11 reason and exit status for each rejection -> every control records both.
+ 3.12 fixtures and failing evidence out of production sources and archives -> all of it under A (copy only).
+ 4.1 docs_folds() returns True without a lettered entry -> read: parent lines 213-222 (also True when listdir fails).
+ 4.2 the false refusal on a real CS volume -> E-empty / E-digit, mode CS, parent column R.
+ 4.3 obtain the capability of the directory where lookup occurs -> E1 (pathconf on the resolved docs/).
+ 4.4 Darwin pathconf with _PC_CASE_SENSITIVE -> E1 (key from os.pathconf_names if present, else 11).
+ 4.5 host Python may omit the symbolic key -> E1 (11; SDK sys/unistd.h).
+ 4.6 distinguish positive, zero, unavailable/indeterminate -> E1 three outcomes -> E-fallback (OSError, -1 SIMULATED).
+ 4.7 documented read-only fallback without the capability -> E2 -> E-fallback (sys.platform linux SIMULATED).
+ 4.8 protect ambiguous reserved spellings when the mode cannot be established; accept unrelated fresh destinations
+     -> E3 UNKNOWN -> E-fallback on E-empty / E-digit.
+ 4.9 decision before mkdir, tools, writes; no probe entry -> E stays inside the guard here-document before mkdir;
+     REFUSED = empty shim log + unchanged tree; ACCEPTED: I also check that the created entries are exactly the
+     destination chain and its toolchain.txt (no probe entry), added.
+ 4.10 actual entry point, disposable replicas, CS and CI APFS -> step 6, two images, `sh scripts/verify_parity.sh`.
+ 4.11 independently establish the mode and record docs/ before each test -> mode-check entry outside docs/; names.
+ 4.12 empty docs/, then only a digit-named entry -> E-empty, E-digit.
+ 4.13 shims, logs, mode-check fixtures outside docs/ -> layout of step 6.
+ 4.14 reset the fixture between independent cases -> replica rebuilt per case (lifecycles: per sequence).
+ 4.15 the table -> E-empty / E-digit cases, parent and repaired, both modes.
+ 4.16 show the parent's false refusal and the repaired result -> both versions per case.
+ 4.17 retain 80 reservations, R1-R3, existing-destination and dangling-symlink checks, confinement, lifecycle ->
+     E-populated (the previous 258 cases) + the lifecycle from the empty docs/ + preserved handling.
+ 4.18 reuse the populated controls on both modes -> E-populated on both images.
+ 4.19 refusal: exit 2, zero tool invocations, unchanged replica -> REFUSED criterion.
+ 4.20 acceptance: path created, shim reached -> ACCEPTED criterion (+ the created-entries check of 4.9).
+ 4.21 disposable image or volume for the write tests -> two 64 MB images under A.
+ Answering none of K/E (noted, not a gap): 2.7's "simplest option" is a design alternative (S-1); 3.12 is conduct.
+
+C. Adversarial reading
+ Identity loss or merge. K2 is injective and canonical as specified: the name field carries k and exactly k
+   components, each `s:` + lower-case hex of UTF-8 (strict decoding; Lean strings are valid Unicode scalar sequences,
+   so encode-decode-encode is the identity) or `n:` + canonical decimal; no field can contain a space, `/` or LF.
+   The decoded identity must be compared as a tuple of TYPED components; any comparison through a display string
+   (or through str() of a numeric component) would re-open the merge of A4(ii).
+ S-1 IMPROVABLE (my answer to K1's question; not implemented). The in-traversal check would keep identities inside
+   Lean but would not replace the second channel: detection of damaged or incomplete evidence (2.15, 2.16) needs the
+   authoritative rendering outside the transcript, i.e. a stream. Added on top of K it would (a) duplicate the
+   allowlist and the 28 targets in two languages, (b) make V3 and V4 unreachable by any genuine run (X-forbidden and
+   X-missing would stop in Lean), (c) cut the transcript at the first bad record unless it logged everything and
+   threw at the end. I recommend K as written, without the in-traversal check.
+ S-2 IMPROVABLE (residual). V6 checks the text's status against the dependency fields but not its middle against the
+   identity: a byte changed inside the display name in BOTH files (hex and transcript, totals adjusted) passes V5 and
+   V6. Closing it means re-implementing Lean's Name.toString in Python (escapePart with Lean's Unicode identifier
+   classes, the switched-off cases of A4) -- a second rendering that can drift from Lean's. The Lean side builds both
+   from the same Name value in one expression, so the gap needs a deliberate consistent edit of both files.
+ S-3 IMPROVABLE (residual, inherent). A consistent removal of a non-required record from both files (indices
+   renumbered, totals adjusted) passes: there is no independent count. Accidental truncation is caught (the trailer;
+   V5). The 96 count is checked by Phase 2's acceptance comparison, not by the verifier.
+ S-4 IMPROVABLE (implementation detail of K3). Python's int() of a decimal string longer than 4300 digits raises
+   ValueError (CPython's default int_max_str_digits). To keep decoding TOTAL, a numeric COMPONENT is kept as its
+   canonical decimal string inside the typed tuple ('n', digits) -- injective because the grammar forbids leading
+   zeros -- and counts/indices are length-bounded before int(); an over-long count is a V1 rejection, not a crash.
+ S-5 IMPROVABLE (K3 detail). V5 per A2: lean appends LF exactly when the text does not end with LF; every text that
+   passes V6 ends with "axioms" or "]", so "text + one LF" is exactly what lean prints. A text ending in LF fails V6
+   (and V5).
+ S-6 IMPROVABLE (K2 detail). The record's text hex must hold at least one byte (`(?:[0-9a-f]{2})+`; V6 requires a
+   leading quote anyway); a string component may be empty (`s:` alone, Lean allows Name.str p "").
+ S-7 IMPROVABLE (controls). The X-evidence list lacks the nonempty-inventory case of 2.12 and a display-adjacent
+   foundation forgery for 2.13: I add an empty stream file, a stream with N = 0 (header + trailer), an empty
+   transcript, and a dependency with the ONE string component "Classical.choice" (it prints with guillemets, but a
+   display-based check of a JSON string would be the trap of 2.10).
+ S-8 IMPROVABLE (E, residual, pre-existing). E3's INSENSITIVE comparison (NFD then casefold, unchanged) is claimed
+   by the parent's comment to only over-protect relative to the volume's own folding; I did not verify that against
+   APFS's folding tables. Out of this milestone's scope (section 4 concerns the absent-entry mode only).
+ S-9 IMPROVABLE (E, soundness argument to record). E3 SENSITIVE ("different names, no reservation") is sound for
+   APFS although APFS volumes, case-sensitive ones included, are normalization-insensitive: every reserved name is
+   lower-case ASCII [a-z0-9_] (checked in the guard controls), and no character's canonical decomposition consists
+   of [a-z0-9_] alone (the only singleton decompositions to ASCII are U+212A -> K, U+037E -> ;, U+1FEF -> `; every
+   other decomposition keeps a non-ASCII mark), so a spelling F different from N is never canonically equivalent to
+   N. The argument depends on the closed list staying lower-case ASCII.
+ S-10 IMPROVABLE (E2 edge, unchanged from the parent). The probe reads a failed case-swapped lookup (any OSError) as
+   "sensitive". In one directory, swapping ASCII case changes neither permissions nor length, so a failure other
+   than absence needs a race (the entry removed between listdir and lstat; the parent skips an entry that vanished
+   before its own lookup, and so does E2).
+ S-11 note (E-fallback). E2 and UNKNOWN cannot be reached by a real APFS volume on this host (E1 establishes the
+   mode); they are exercised only by the SIMULATED python3 shim of step 6 and must be reported as simulated.
+ Damaged evidence that would pass: none found for accidental damage within K3's checks; deliberate consistent
+   co-edits: S-2, S-3. Refusals/acceptances against the commission's table: none found in E1-E3 (E-empty and E-digit
+   on CS: pathconf > 0 -> SENSITIVE -> the upper-case spelling accepted, the exact spelling still refused by the
+   historical list before the block; on CI: pathconf = 0 -> INSENSITIVE -> refused; unrelated: accepted in both).
+ Conclusion of v1: no finding is UNSOUND; nothing stops the phase under rule 16.
+
+D. Observations after v1 (appended; sections A-C unchanged). Sources: A/obs/observation_20261128T230520Z_observe.txt,
+   the kie_audit.py logs under A/logs, the kie_guard.py logs under A/guard_cs_r1/out and A/guard_ci_r1/out.
+ D1 A1-A3 CONFIRMED: with the parent's inventory, the transcript of the state ALL equals, byte for byte, the
+    concatenation in toString order of "record text + LF" over all 112 selected constants, the LF inside a name
+    included; the repaired inventory's transcript of the production sources is byte-identical to OLD's.
+ D2 A4 CONFIRMED, and found three same-display pairs (each pair's toString bytes identical, the names different):
+    Name.str P "review.twin<BB>" / Name.str (Name.str P "review") "twin<BB>" (raw component with U+00BB); and, with
+    escaping switched off by U+271D in the last component, "review.mark"."x<271D>" / "review"."mark"."x<271D>", and
+    "reviewHidden".7."y<271D>" / "reviewHidden"."7"."y<271D>" (a NUMERIC 7 and a STRING "7" printing alike).
+ D3 A6 CONFIRMED: the pinned Lean accepted a raw LF and a raw U+2028 between U+00AB and U+00BB in a private theorem's
+    name, and kept them as part of the component (observed components "review line\nfeed", "review line\u2028separator").
+ D4 Not foreseen in A: the generated auxiliaries of a private definition are named _proof_1 and _proof_2 (the
+    previous controls' wording "proof_1" was not observed here); importing Lean into Terminal (through the fixture
+    module) left the 96 production records unchanged.
+ D5 S-9 checked with Python 3.13.12 (unicodedata 15.1.0): the only non-ASCII code points whose NFD is ASCII-only are
+    U+037E -> ";", U+1FEF -> "`", U+212A -> "K"; none has an NFD in [a-z0-9_]+. (APFS's own normalization tables were
+    not inspected.)
+ D6 S-12 IMPROVABLE (pre-existing, both versions). In X-axiom the reason "Unproved project declaration: ..." appears
+    only inside the evidence transcript file: lean prints errors on standard output, which the stage redirects; the
+    verifier itself ends with exit 1 and an EMPTY standard error. Showing the reason would mean printing the transcript's
+    tail on failure; not done (narrow diff).
+ D7 The parent's consumer, given same-display identities, rejects a genuine inventory with "V4: name in two records"
+    (state ALL); and on production-only transcripts it ACCEPTS a cut, an extended, a reordered and a byte-edited
+    transcript (U1, U2, U4, U5 of X-evidence). The repaired consumer rejects all of them (V5).
+ D8 No observation contradicted a clause of K or E; no departure (D-n in departures.txt) was needed.
+ FROZEN at 2026-11-28 (after the step 5 and step 6 controls; this line is the last change of this file).
+ v2 (spec_check_v2.txt): identical to spec_check.txt except that the character U+2028 stored by the Edit tool in D3 is replaced by the six ASCII characters of its escape; the freeze applies to this file.

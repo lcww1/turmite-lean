@@ -1,0 +1,70 @@
+#!/bin/zsh
+# Orchestrator (kernel identities, empty-directory guard): read-only search for `#eval` and `#reduce`
+#  (a) in the subagent's control scripts (both forms), which hold every fixture as text;
+#  (b) in the two placed files and in the subagent's first and final versions of them;
+#  (c) in every file ending .lean under the subagent's scratch folder that is not a tracked source's copy at the same
+#      relative path with the same content (the isolated copies hold the tracked sources and the fixtures).
+# It also counts, in the given copies of the subagent's record (submitted tool inputs only), the subagent's own Bash
+# commands in which lean or lake is a command word. Reads only; writes nothing but a list of file names beside itself.
+# Usage: zsh no_eval_check.sh <label>=<copy of the record>=<ISO start> ...
+set -u
+SP=/private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites--claude-worktrees-lean-programme-handover-4d4bb8/d6dcfc3d-20e0-4b8e-9afd-fb819af5f2cb/scratchpad
+A=$SP/kie
+REPO=/Users/liamwelsh/Claude/turmite-lean
+echo "written $(date -u '+%Y-%m-%d %H:%M:%S GMT')"
+echo "== (a) control scripts: lines holding #eval or #reduce =="
+for f in kie_audit.py kie_audit_r2.py kie_guard.py kie_guard_r2.py kie_guard_summary.py kie_guard_summary_r2.py kie_records_concerned.py kie_records_concerned_r2.py compare_r1_r2.py extract_hdiutil_log.py after_run_checks.py; do
+  n=$(grep -c -E '#eval|#reduce' "$A/$f")
+  echo "$f: $n line(s)"
+  grep -n -E '#eval|#reduce' "$A/$f" | cut -c1-200 | sed 's/^/     /'
+done
+echo "== (b) the two placed files and the subagent's versions of them =="
+for f in "$REPO/scripts/verify_parity.sh" "$REPO/scripts/plateau_terminal_sliding/KernelAudit.lean" "$A/verify_parity_repaired_v1.sh" "$A/KernelAudit_repaired_v1.lean" "$A/verify_parity_repaired_v2.sh" "$A/KernelAudit_repaired_v2.lean"; do
+  n=$(grep -c -E '#eval|#reduce' "$f")
+  echo "${${f#$REPO/}#$SP/}: $n line(s)"
+  grep -n -E '#eval|#reduce' "$f" | cut -c1-120 | sed 's/^/     /'
+done
+echo "== (c) .lean files under the subagent's scratch folder =="
+total=0; closed=0; same=0; other=0; hits=0
+find "$A" -type f -name '*.lean' -not -path '*/.lake/*' | sort > "$SP/review_kie/tmp_lean_list.txt"
+while read -r f; do
+  total=$((total+1))
+  case "$f" in
+    */TurmiteLean/Parity/BlankReplayCandidates.lean|*/TurmiteLean/Parity/BlankReplayCorrespondence.lean|*/TurmiteLean/Parity/BlankReplayCoverage.lean|*/TurmiteLean/Parity/BlankReplayObservation.lean|*/TurmiteLean/Parity/BlankReplayState.lean|*/TurmiteLean/Parity/ReplayTraversal.lean)
+      closed=$((closed+1)); continue;;   # the six closed modules: neither read nor compared, in the copies or in the repository
+  esac
+  rel=${f#*/iso/}; [ "$rel" = "$f" ] && rel=${f#*/iso_pristine/}
+  if [ "$rel" != "$f" ] && [ -f "$REPO/$rel" ] && cmp -s "$f" "$REPO/$rel" && git -C "$REPO" cat-file -e "06fc1f001bd232dd2ffccab1822e9a680baa9cd0:$rel" 2>/dev/null && git -C "$REPO" diff --quiet 06fc1f001bd232dd2ffccab1822e9a680baa9cd0 -- "$rel"; then
+    same=$((same+1))
+  else
+    other=$((other+1))
+    n=$(grep -c -E '#eval|#reduce' "$f")
+    echo "   searched: ${f#$A/}: $n line(s)"
+    if [ "$n" != 0 ]; then hits=$((hits+1)); fi
+  fi
+done < "$SP/review_kie/tmp_lean_list.txt"
+echo ".lean files (outside .lake): $total | copies of the six closed modules (not read, not compared): $closed | identical copies of a tracked source unchanged since 06fc1f00 (compared byte for byte, not searched): $same | others, searched: $other | of them holding #eval or #reduce: $hits"
+echo "== the subagent's own Bash commands in which lean or lake is a command word (copies of its record; submitted inputs only) =="
+# audit_phase.py's count 'lake/lean runs' also matches a PATH that ends in /lean followed by a space (the subagent
+# read the pinned Lean's own sources under ~/.elan/toolchains/.../src/lean); this count separates the two.
+for spec in "$@"; do
+  python3 -I - "${spec%%=*}" "${${spec#*=}%%=*}" "${spec##*=}" <<'PY'
+import json, re, sys
+label, path, start = sys.argv[1:4]
+word = re.compile(r'(?:^|[;&|(]\s*|\bnice -n \d+ |\benv |\bexec |\$\()(?:\S*/bin/)?(lake|lean)(?=\s|$)')
+srcpath = re.compile(r'/src/lean(?=[\s"/]|$)')
+n = cmdword = paths = 0
+for line in open(path, encoding='utf-8'):
+    try: r = json.loads(line)
+    except Exception: continue
+    if r.get('timestamp', '') < start or r.get('type') != 'assistant': continue
+    for c in (r.get('message') or {}).get('content') or []:
+        if isinstance(c, dict) and c.get('type') == 'tool_use' and c.get('name') == 'Bash':
+            n += 1
+            cmd = (c.get('input') or {}).get('command', '')
+            if word.search(cmd):
+                cmdword += 1; print('   %s %s: %s' % (label, r['timestamp'][11:19], cmd.replace('\n', ' ')[:160]))
+            elif srcpath.search(cmd): paths += 1
+print('   %s: Bash commands %d | with lean or lake as a command word: %d | others naming the path .../src/lean (reads of the pinned Lean\'s sources): %d' % (label, n, cmdword, paths))
+PY
+done
