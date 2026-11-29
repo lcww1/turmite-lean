@@ -1,0 +1,65 @@
+written 2026-11-29 18:17:00 GMT
+== (a) control and helper scripts: lines holding #eval or #reduce ==
+iif_audit.py: 1 line(s)
+     56:#eval, no #reduce, no evaluation of any stage: the Lean that runs is the copy's own build and audit lines, the driver,
+iif_audit_r2.py: 1 line(s)
+     69:#eval, no #reduce, no evaluation of any stage: the Lean that runs is the copy's own build and audit lines, the driver,
+iif_guard.py: 0 line(s)
+iif_guard_r2.py: 0 line(s)
+iif_guard_summary.py: 0 line(s)
+iif_guard_summary_r2.py: 0 line(s)
+iif_records_concerned.py: 0 line(s)
+iif_records_concerned_r2.py: 0 line(s)
+iif_r_summary.py: 0 line(s)
+iif_r_summary_r2.py: 0 line(s)
+iif_rall_recheck.py: 0 line(s)
+iif_first_lines.py: 0 line(s)
+compare_r1_r2.py: 0 line(s)
+compare_r_w2_w3.py: 0 line(s)
+make_repaired_v1.py: 1 line(s)
+     194:check('driver: scan pattern 2 of line 465 (#eval, #reduce) finds nothing', not re.search(r'#eval|#reduce', dtext))
+make_repaired_v2.py: 3 line(s)
+     311:check(len(pats) == 3 and 'axiom' in pats[0] and pats[2] == '#eval|#reduce', 'the scan patterns read from the parent\'s '
+     312:      'lines 456-466 (words for every file but KernelAudit.lean, words for KernelAudit.lean, #eval/#reduce)', f'{pats}')
+     314:check(not re.search(pats[2], v2drv_text), 'driver: scan pattern 2 of the parent (#eval, #reduce) finds nothing')
+check_driver_text.py: 2 line(s)
+     17:    ('scan pattern 2: not re.search(r"#eval|#reduce")', not re.search(r'#eval|#reduce', text)),
+     21:hits = [m.group(0) for m in re.finditer(r'\b(sorry|admit|axiom|native_decide|unsafe|implemented_by)\b|#eval|#reduce', text)]
+after_run_checks.py: 0 line(s)
+after_run_checks_first.py: 0 line(s)
+== (b) the placed verifier, the placed driver, the audit script, and the subagent's versions of the first two ==
+scripts/verify_parity.sh: 5 line(s)
+     401:    assert not re.search(r'#eval|#reduce', text), path
+     423:    assert not re.search(r'#eval|#reduce', text), path
+     451:    assert not re.search(r'#eval|#reduce', text), path
+     478:    assert not re.search(r'#eval|#reduce', text), path
+     504:    assert not re.search(r'#eval|#reduce', text), path
+scripts/plateau_terminal_sliding/KernelReference.lean: 0 line(s)
+scripts/plateau_terminal_sliding/KernelAudit.lean: 0 line(s)
+iif/verify_parity_repaired_v1.sh: 5 line(s)
+     393:    assert not re.search(r'#eval|#reduce', text), path
+     415:    assert not re.search(r'#eval|#reduce', text), path
+     443:    assert not re.search(r'#eval|#reduce', text), path
+     470:    assert not re.search(r'#eval|#reduce', text), path
+     496:    assert not re.search(r'#eval|#reduce', text), path
+iif/KernelReference_v1.lean: 0 line(s)
+iif/verify_parity_repaired_v2.sh: 5 line(s)
+     401:    assert not re.search(r'#eval|#reduce', text), path
+     423:    assert not re.search(r'#eval|#reduce', text), path
+     451:    assert not re.search(r'#eval|#reduce', text), path
+     478:    assert not re.search(r'#eval|#reduce', text), path
+     504:    assert not re.search(r'#eval|#reduce', text), path
+iif/KernelReference_v2.lean: 0 line(s)
+== (c) .lean files under the subagent's scratch folder ==
+   searched: KernelReference_src.lean: 0 line(s)
+   searched: KernelReference_v1.lean: 0 line(s)
+   searched: KernelReference_v2.lean: 0 line(s)
+   searched: dev1_v2/KernelReference_v2.lean: 0 line(s)
+   searched: dev2/KernelReference_dev2.lean: 0 line(s)
+   searched: dev3/KernelReference_dev3.lean: 0 line(s)
+.lean files (outside .lake): 1434 | copies of the six closed modules (not read, not compared): 24 | identical copies of a tracked source unchanged since ccf81af0 (compared byte for byte, not searched): 1404 | others, searched: 6 | of them holding #eval or #reduce: 0
+== the subagent's own Bash commands in which lean or lake is a command word (copies of its record; submitted inputs only) ==
+   P1 15:58:58: ...ep6.txt"); other lines: $(grep -vc ': OK$' "$A/state_shasum_step6.txt")"; echo "processes (lake env/lean --/bin/lean/lake build/iif scripts/verify_parity):"; ps -axo pid,command | grep -E '[l]ake env|[l]ak...
+   P1: Bash commands 72 | with lean or lake as a command word: 1 | others naming the path .../src/lean (reads of the pinned Lean's sources): 8
+   P2: Bash commands 38 | with lean or lake as a command word: 0 | others naming the path .../src/lean (reads of the pinned Lean's sources): 0
+   P3: Bash commands 21 | with lean or lake as a command word: 0 | others naming the path .../src/lean (reads of the pinned Lean's sources): 0

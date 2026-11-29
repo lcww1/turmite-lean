@@ -1,0 +1,83 @@
+spec_check_v2.txt -- Phase 2, step 1: the five changes G1, G2, V1, D1, D2 of brief_iif_phase2.md read against the
+commission's sections 2 and 4 BEFORE implementing (written after the clock line of 16:46:46 UTC; nothing of v2 exists
+yet). Author: the Phase 2 subagent. Facts computed for it: A/spec_check_v2_facts.txt.
+
+=====================================================================================================================
+A. WHERE EACH CHANGE STANDS AGAINST THE COMMISSION
+=====================================================================================================================
+G1 -> section 4: "Distinguish a successful lookup, a definite missing entry and a lookup failure" (entry() stays as in
+     v1); "Carry that result through the guard. A fold-equivalent absent reservation must be refused with the
+     unknown-mode reason. An unrelated genuinely fresh destination must remain eligible." G1 keeps every OUTCOME of v1
+     (G-3), keeps entry() and docs_case_mode() as in v1 and the unknown-mode sentence byte for byte (checked in step 2);
+     it changes only the reason given when a lookup of docs/F or docs/N ITSELF failed, a case that section 4 does not
+     name (its lookups are those of the fallback). Where both lookups answer "absent" and the mode is unknown, G1 gives
+     exactly the unknown-mode reason. The unrelated fresh destination stays accepted (no fold-equal reserved name).
+G2 -> no clause of sections 2-4; section 5 ("Record ... diagnostics"): the comments say what the code does. No behaviour.
+V1, D2 -> section 2 ("Its inputs must be independent of the two files under test, the producer's collected records,
+     archived manifests and fixed production counts"): the two comments state that the independence is of inputs, not
+     of implementation (Phase 1's R-1 and R-10). No behaviour.
+D1 -> section 3 ("a diagnostic identifying the discrepancy"): the transcript's status sentence no longer presumes a
+     stream that was read and differed. No exit status changes.
+
+=====================================================================================================================
+B. FINDINGS                         (none UNSOUND under rule 16; G1-D2 stand as written)
+=====================================================================================================================
+G-1 OBSERVATION -- can G1's LOOKUP reason be untrue in a reachable case? I found none. It is emitted only in the branch
+    where entry() returned ('failed', errno) for docs/F (here) or docs/N (there), i.e. where os.lstat of exactly that
+    path raised an OSError whose errno is not ENOENT; such a lookup yields no device and inode, so "the file system did
+    not say whether the two name the same entry" holds. Details: (a) when both lookups failed, the reason names docs/F
+    alone -- true, not complete; (b) errno.errorcode.get(code, code) gives the symbolic name (EIO, EACCES, ...); a
+    number would appear only for an errno without a name, and "None" only for an OSError without an errno, which
+    os.lstat does not raise by my reading (it raises through the errno of the failed call) -- not tested; (c)
+    ENAMETOOLONG is FAILED, but no fold-equal F can reach it: the longest reserved name has 42 characters, and a
+    character whose NFD-then-casefold lies in [a-z0-9_] has at most 3 UTF-8 bytes per resulting character (74 code
+    points, the worst U+212A KELVIN SIGN -> 'k'), so a fold-equal F has at most 126 bytes (computed over every code
+    point with this host's python 3.13.12, unicodedata 15.1.0); (d) the culprit is printed raw (docs/{first}), as the
+    other two refusals already print docs/{first}.
+G-2 IMPROVABLE -- the unknown-mode sentence. Where it is emitted it does not change by a byte (step 2 compares the two
+    f-strings by script). But G1 emits it in FEWER cases than v1: no longer for a failed lookup of the pair. In one
+    reachable combination G1 gives the LOOKUP reason where section 4's sentence could be read as asking for the
+    unknown-mode one: the native query unavailable AND the fallback inconclusive AND docs/N definitely absent (ENOENT)
+    AND the lookup of docs/F failed. G1's pair branch comes first, so the mode is not computed and the refusal names
+    the failed lookup: the outcome is the commission's (refused), the reason given is true, the unknown-mode reason is
+    not given. I read section 4's sentence as covering a pair whose lookups both answered "absent"; with docs/F's lookup
+    failed, F is not known to be absent. Reachable here only by simulation (E1 always answers on APFS, F-7), elsewhere
+    on a platform without the native query with a device that fails one lookup and answers another. Not UNSOUND (no
+    destination's outcome changes). An option if you want both reasons: in the failed branch, when the other name is
+    ABSENT, also compute the mode and append the unknown-mode clause when it is unknown. NOT implemented: G1 as given.
+G-3 OBSERVATION -- G1 changes no outcome of v1 for any input. In each branch `same` is computed as in v1, and `reason`
+    is non-empty exactly where v1's `unknown` was True (the failed branch: always; the mode branch: exactly when the
+    mode is unknown; the found branch: never), so `if same and reason` is v1's `if same and unknown`, and the
+    following `if same` is unchanged. Consequence for step 3: v1 and v2 can differ only in the reason text, and only
+    where a lookup of docs/F or docs/N fails for a fold-equal pair: among Phase 1's cases exactly S6-upper and
+    S7-upper in each mode (your expectation), plus the new N6-upper and N7-upper.
+G-4 OBSERVATION -- your derivation, checked before the runs (upper-case spelling, parent -> v2):
+    S0: CS A -> A, CI KNOWN -> KNOWN. S1, S2: A -> UNKNOWN in both modes. S3, S5: UNKNOWN -> UNKNOWN.
+    S3b: CS A -> UNKNOWN, CI KNOWN -> UNKNOWN. S4: CS KNOWN -> UNKNOWN, CI A -> UNKNOWN.
+    S6, S7: CS A -> LOOKUP, CI KNOWN -> LOOKUP.
+    N6 (native query in place; EIO on docs/F): the parent reads the failure as an absent entry, both names absent, E1
+    answers -- CS sensitive: A; CI insensitive: KNOWN. v2: here failed, fold-equal -> LOOKUP naming
+    docs/M6_COLLISION_PAPER_SCRATCH_ARCHIVE (EIO). N7 (EIO on docs/N): the parent as in N6 (CS A, CI KNOWN); v2 LOOKUP
+    naming docs/m6_collision_paper_scratch_archive.
+    The unrelated sibling is accepted by both everywhere: in S6 and N6 its OWN lookup fails, and it is still accepted
+    (F-1's limit: the earlier predicates read the failure as "not there", and the loop refuses only fold-equal
+    spellings). The exact spelling: the archive refusal everywhere (it comes before the loop).
+    I derive the same as you in every cell.
+G-5 OBSERVATION (G2) -- the labels stand at v1 lines 73 "(F1)", 75 "(F3)", 82-83 "fallback\n# (F2):" (across the line
+    break), 231 "(F1)", 233 "(F3)", 240 "(E2, F2)". "F1_witness" at line 578 is a target name in the final block and is
+    not touched. Every changed comment line stays within 120 characters (checked in step 2).
+G-6 OBSERVATION (D1, D2) -- the status sentence is built once (`transcriptStatus`, v1 line 348) and used twice (the
+    unreadable-stream branch, line 352; the differing-stream branch, line 356): one replacement covers every use. The
+    "either" of line 147 ("bytes either side") is another use of the word, in a comment, and stays. D2 adds three
+    comment lines after line 7, so every later line moves by 3 and the V7 error position becomes ":310:0:" (v1
+    ":307:0:"); the controls match by content. D2's sentence avoids every scan word (no bare "axiom"; collectAxioms
+    passes).
+G-7 OBSERVATION (V1, G1) -- the verifier grows by 8 lines (header +1, usage +3, code comment +2, loop +2): 618 lines
+    expected (corrected before any implementation from my first count, 617, which had the loop at +1). The final block
+    moves; step 2 checks it by content against the parent's lines 335-576.
+
+=====================================================================================================================
+C. CONCLUSION
+=====================================================================================================================
+No finding is UNSOUND, and I found no conflict between this brief and the commission. I implement G1 exactly in your
+form, and G2, V1, D1 and D2 as written. G-2 is a finding for you, with an option that I do not implement.

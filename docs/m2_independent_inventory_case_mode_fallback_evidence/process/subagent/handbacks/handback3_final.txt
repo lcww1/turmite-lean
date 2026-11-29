@@ -1,0 +1,188 @@
+PHASE 3 COMPLETE: both files placed; one production run, PASS; fourteen outputs identical
+
+A = SP/iif. All times are UTC on 2026-11-29. Phase 3 keeps its own logs: A/clock_r3.txt, failures_r3.txt,
+conduct_r3.txt and steps_log_r3.txt.
+
+1. THE THREE REPOSITORY WRITES
+Each of the three commands was the only tool call of its message, and every path in it was absolute.
+- cp of A/verify_parity_repaired_v2.sh over scripts/verify_parity.sh: between the clock readings 17:58:26 and 17:58:38;
+  the file's mtime is 17:58:32.
+- cp -n of A/KernelReference_v2.lean to scripts/plateau_terminal_sliding/KernelReference.lean: between 17:58:38 and
+  17:58:53; mtime 17:58:44.
+- The production run, the brief's command line character for character with <A> written out: launched after the
+  reading of 17:59:29; its start file reads 17:59:38.
+The check after the two placements (17:58:53):
+- both sha256 equal the final files' (7fcce75f...b876, afeaa8f7...6e8b); both modes are 644;
+- KernelAudit.lean is unchanged (01647aad...e5a7);
+- numstat for scripts/verify_parity.sh: 77 38;
+- the status has 20 lines: step 0's 18, plus " M scripts/verify_parity.sh" and
+  "?? scripts/plateau_terminal_sliding/KernelReference.lean";
+- 0 files staged; EV still absent.
+
+2. THE PRODUCTION RUN
+- It started at 17:59:38 and ended at 18:03:18, with exit status 0. Last line: "verify_parity: PASS".
+- Its output has 1182 lines (98805 B, sha256 75c3cfea...d0c). It holds 258 "Compiled ..." lines and 0 lines holding
+  "warning" or "error".
+- The driver's line occurs exactly once (line 1166): "Independent kernel inventory: 96 plateau terminal-sliding
+  declarations; the delivered identity stream and transcript are the ones this environment requires."
+- Against OLD/verify_parity_output.txt (1181 lines), aligned line by line, there is exactly one differing stretch. OLD
+  line 1166, "Proof-source scan passed for 6 plateau terminal-sliding Lean files.", becomes this run's lines 1166-1167:
+  the driver's line and "Proof-source scan passed for 7 plateau terminal-sliding Lean files.". No other line differs.
+
+3. THE FOURTEEN OUTPUTS (after_run_checks.py, second version: 33 checks met, 0 not met)
+- EV holds exactly 14 regular files.
+- Each was compared with its namesake as committed at ccf81af0 (git show, read only) and with the working-tree file in
+  OLD. Every cmp exited 0, and all three sha256 agree for every file:
+  - toolchain ee4e77fb...
+  - kernel_axiom_audit 5233091b...
+  - theorem_statements 9386a68e...
+  - highways_kernel_axiom_audit 4fa02d75...
+  - highways_theorem_statements 134cdbf3...
+  - plateau_kernel_axiom_audit 00f7f87e...
+  - plateau_theorem_statements ed43eabc...
+  - plateau_separation_kernel_axiom_audit 9d54c5c4...
+  - plateau_separation_theorem_statements 6bdd7449...
+  - plateau_first_contact_kernel_axiom_audit 512b0281...
+  - plateau_first_contact_theorem_statements 9a01f004...
+  - plateau_terminal_sliding_kernel_axiom_audit d7bfa98f...
+  - plateau_terminal_sliding_theorem_statements 77287a71...
+  - plateau_terminal_sliding_kernel_identities 1a30309b...
+  The full hashes are in A/after_run_checks_output_2.txt.
+
+4. THE COUNTS
+- 36 signature blocks in plateau_terminal_sliding_theorem_statements.txt.
+- The 96 from the driver's own line: line 1166, 1 occurrence, quoted above.
+- The 96 from the stream, by the script's own decoder:
+  - N = 96 in the header, 96 records, 96 distinct identities (36 of four components, 60 of five);
+  - trailer "end 96 232 11663", the true totals;
+  - the 28 targets are present as four-component identities;
+  - dependencies: propext in 95 records, Quot.sound in 94, Classical.choice in 43, and no other;
+  - the transcript is exactly the records' texts, each followed by one LF.
+- The fixture count, 112, is quoted from A/w3/logs/20261129T170720Z_stageall.txt: "FIXTURE COUNT (reported separately):
+  112 declarations; the 96 production records among them: 96".
+- The stream is BYTE-IDENTICAL to the stage-level stream of Phase 2
+  (A/w3/stage/prodstage_20261129T170703Z_prodstage/, sha256 1a30309b...).
+
+5. THE REPOSITORY AFTER THE RUN
+- Tracked files: 7681 of 7682 equal their entries in B/tracked.sha256. The one that differs is scripts/verify_parity.sh,
+  the placed file.
+- Tracked files the run REWROTE, by modification time at or after 17:59:38: six, each with content equal to its
+  baseline entry:
+  - scripts/parity/TheoremStatements.lean (18:02:21)
+  - scripts/highways/TheoremStatements.lean (18:02:37)
+  - scripts/plateau/TheoremStatements.lean (18:02:44)
+  - scripts/plateau_separation/TheoremStatements.lean (18:02:51)
+  - scripts/plateau_first_contact/TheoremStatements.lean (18:02:59)
+  - scripts/plateau_terminal_sliding/TheoremStatements.lean (18:03:07)
+- State check at 18:06:33:
+  - HEAD is ccf81af0 on the branch.
+  - The status has 21 lines: step 0's 18, plus " M scripts/verify_parity.sh",
+    "?? docs/m2_independent_inventory_case_mode_fallback_evidence/" and
+    "?? scripts/plateau_terminal_sliding/KernelReference.lean".
+  - 0 files staged; no process named lean, lake, hdiutil or python3; nothing mounted under A; no image under A.
+
+6. THE DRAFTS (in scratch; nothing placed)
+- A/regression/README_regression.md: f57804aaf81b3341dea1d087070d89d8c8b838d67da865d16e1721cbe9dd2e13, 203 lines.
+  It is written for the EV layout and names every file as it will be placed. It covers:
+  - the ENTRY-POINT controls and the DIRECT ones;
+  - the SIMULATED groups;
+  - each script, what it needs, its times, how to rerun it with explicit arguments, and what a rerun leaves behind.
+- A/last_map_draft.tsv: 88b6b0f3c6fa50c09851cadd4659f90f88f9134660e135cfbee730317fcc1cbc, 263 rows. It is made by
+  A/make_last_map.py (79f248ff...).
+- A/last_map_pending.txt: e6dfe52a5600408d114fc92439c8d8ee433b4d367550e8d93b35dcf7b7542751, 10 items.
+- A/check_last_map.py (24f39f14...) gives 10 checks met, 0 not met (A/last_map_check_output.txt, 60755a75...):
+  - every source exists, is a regular file and lies outside the repository;
+  - no destination occurs twice or carries a forbidden suffix;
+  - every destination is in EV;
+  - the isolated copy is a source only for the fixture run's two labelled outputs;
+  - no image, shim or replica is a source, and from the derived folders only results.json files are.
+- The after-run checks:
+  - A/after_run_checks.py (second version, 1e1a0adf...), whose output is A/after_run_checks_output_2.txt (943b7e11...);
+  - the first version, A/after_run_checks_first.py (8fe119cd...), whose output is A/after_run_checks_output.txt
+    (10483989...); see F3-1.
+- The map: 263 files, 27306547 B, by folder:
+  - EV/ 5 files, 165710 B.
+  - regression/: 8 (the note and 7 scripts), 205183 B.
+  - regression/audit/:
+    - 4 summaries, 76444 B
+    - console 5, 272567 B
+    - driver_runs 74, 83445 B
+    - fixture_run 2, 65041 B
+    - full_runs 16, 789076 B
+    - logs 17, 344755 B
+    - results 4, 142512 B
+    - states 19, 681858 B
+  - regression/guard/:
+    - 2 files, 108102 B
+    - cs 3, 5350077 B
+    - ci 3, 5420516 B
+  - regression/first_version/:
+    - 6 scripts, 170214 B
+    - audit 3, 85362 B
+    - console 9, 159396 B
+    - logs 14, 315327 B
+    - results 4, 140699 B
+    - guard 1, 18642 B
+    - cs 3, 5119259 B
+    - ci 3, 5186939 B
+  - process/subagent/:
+    - 9 files, 89026 B
+    - handbacks 2, 51944 B
+    - logs 8, 27367 B
+    - scripts_and_checks 13, 144979 B
+    - state 16, 1859666 B
+    - versions 10, 232441 B
+  - The four guard folders, about 5.1-5.4 MB each, are mostly guard_results.json and guard_log.txt.
+- Pending:
+  - the report file and process/text_versions/ (next phase);
+  - my readings of your texts;
+  - failures_and_reruns.txt and its generator;
+  - the Phase 3 logs as snapshots;
+  - the Phase 3 step 5 and later state captures;
+  - Hand-back 3 and later;
+  - last_map_check_output.txt and the final map itself;
+  - LAST, the inventory.
+- What the plan asks and the map does differently, or leaves out:
+  - the "hdiutil log" is not a separate file: every hdiutil call is recorded inside each guard_log.txt;
+  - not mapped:
+    - the byte copies of the control script inside the logs folders (*_script_used.py): each log names their sha256,
+      equal to the placed script's;
+    - the non-driver process outputs in w2/w3 runs/ (stage builds, producer lines, block runs): their exits and last
+      lines are in the logs;
+    - the 74 empty driver .err files;
+    - KernelReference_src.lean (identical to v1);
+    - the development material (w1, dev1-dev3, dev1_v2, w3dev, dev_* outputs);
+    - the after-run console captures (subsets of its outputs).
+  Say if you want any of them placed. I found nothing in the plan that cannot be done.
+
+7. FAILURES, RERUNS, BREACHES, HARNESS DISPLAYS
+- F3-1, logged 18:04:27: the first version of after_run_checks.py (run at 18:03:50) met 32 checks and failed 1. The
+  failed check was my comparison of the output with OLD's: it required two separate differing stretches, but difflib
+  reports the two adjacent expected lines as ONE stretch. The lines themselves are exactly the expected ones (section
+  2). I kept that version and its output, corrected the check to compare the differing lines on each side whatever
+  their grouping, and reran the read-only checks at 18:05:06 (33 met, 0 not met). Apart from that check, the two
+  outputs are identical. The production run was NOT rerun.
+- Breaches: one, B3-1 (logged 18:08:58). After the first freeze of this text (18:08:30), one message held TWO tool
+  calls: two Edits of this hand-back file (wording only). No command ran in it, and nothing else changed. Every other
+  Phase 3 message held one tool call, by my count.
+- H-8: after the production run's launch, the "Session cwd remains /Users/liamwelsh/Claude/Turmites/..." text and the
+  harness's tasks/ path (never opened); then the task notification. I acted on neither. The result of my Phase 2
+  hand-back carried no display.
+Counts:
+- Messages with more than one tool call: one (B3-1, two Edits of this hand-back file).
+- Commands with a relative repository path: none. My script's `git show ccf81af0:<path>` uses an object name, as the
+  brief prescribes.
+- Commands with a second `cd`: none.
+- Bash commands between the launch and its notice: none. The launch was the command right after the reading of
+  17:59:29; from then until my next command at 18:03:40 I did only three Writes of my own scratch files:
+  after_run_checks.py, regression/README_regression.md and make_last_map.py.
+- No compaction occurred in Phase 3.
+
+8. WHAT I DID NOT DO
+- No staging and no commit. I placed nothing in EV (only the run wrote there) and nothing in the repository beyond the
+  two placements.
+- KernelAudit.lean is not changed.
+- The production run was not repeated.
+- The report is not drafted.
+- The map and the note are drafts, not placed.
+- I did not read IN3/my_failures.txt or IN3/session_checks.

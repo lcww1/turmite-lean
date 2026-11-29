@@ -1,0 +1,207 @@
+spec_check.txt -- Phase 1, step 2: the commission's sections 2, 3 and 4 against SPECIFICATION R and SPECIFICATION F,
+written BEFORE any implementation (started 14:46:58 UTC on 2026-11-29). Author of this text: the Phase 1 subagent.
+Sources read for it: the commission (43 lines), the brief, scripts/verify_parity.sh and KernelAudit.lean at ccf81af0
+(the OPEN copies, cmp-identical to the working tree and to the HEAD blobs), the previous report (all), the previous
+regression README and the two control scripts kie_audit_r2.py and kie_guard_r2.py (all). Lean facts marked [TO OBSERVE]
+are reasoned here and confirmed or corrected by observation in steps 3 and 4 (an addendum records the outcome).
+
+=====================================================================================================================
+A. SENTENCE BY SENTENCE (commission line number, sentence, the clause that answers it)
+=====================================================================================================================
+Section 2 (commission lines 11-17)
+ 2.1  "At ccf81af0, changing one byte ... passing with the genuine transcript untouched."  Context. Shown by step 4b (M1
+      through the parent's final block); repaired by R1 + R2 (V7 rejects M1, step 4c).
+ 2.2  "Removing a non-required record from both files can also leave their indices and totals internally consistent."
+      Context. Step 4b (M2); R1 + R2 (4c).
+ 2.3  "The reviewed production files themselves reproduced exactly."  Context. Step 4a (the producer's two files
+      byte-identical to OLD); Phase 2.
+ 2.4  "Add an independent inventory check to the normal scripts/verify_parity.sh path before PASS."  R3.
+ 2.5  "A small, verifier-only Lean driver can import the same built terminal-sliding modules, enumerate the current
+      environment afresh, select every constant by defining module under TurmiteLean.Highways.PlateauTerminalSliding,
+      and call collectAxioms for each."  R1.
+ 2.6  "Obtain the expected records directly from that traversal."  R1.
+ 2.7  "Its inputs must be independent of the two files under test, the producer's collected records, archived manifests
+      and fixed production counts."  R1 (last sentence) and R4. (R2 reads the two files only to compare, after the
+      required records exist.)
+ 2.8  "A fresh private temporary channel or an in-memory comparison is sufficient."  R2 (in-memory). See finding R-2.
+ 2.9  "Failure to obtain or compare the reference must fail verification."  R2 (non-zero exit for a difference, a
+      missing variable, an unreadable file) and R3 (set -e ends the run). See R-6 and R-8.
+ 2.10 "Compare the complete ordered records, including exact structural Lean.Name identities, each declaration's
+      dependency identities, and the exact human-readable text rendered for that declaration by the independent
+      traversal."  R1 (each required record = declaration identity, sorted dependency identities, text) and R2 (byte
+      comparison of the whole stream, which carries all three, in order, under an injective encoding: count prefix,
+      s:/n: tags, hex of UTF-8 for strings, decimal for numbers; byte equality of encodings <=> structural equality of
+      the names, since Lean.Name has only anonymous, str and num).
+ 2.11 "Check the delivered transcript bytes as well as the identity stream."  R2.
+ 2.12 "Retain the established ordering, including the tie-break for different names with the same display."  R1
+      (Name.toString, then Name.lt; Name.cmp is a total order with eq only for equal names, so the qsort result is
+      unique although qsort is not stable).
+ 2.13 "The expected count comes from the live environment."  R1 (header N = live count).
+ 2.14 "Use the existing format conventions for anonymous, string and numeric components, ordering and rendering."  R1.
+ 2.15 "A second pass over the submitted files, a checksum computed solely from those files, or a replay of the
+      producer's saved record list cannot establish the expected inventory."  R1 (nothing from those sources) and R4.
+ 2.16 "Preserve the 28 required targets, the exact foundation allowlist ..., defining-module coverage of private and
+      generated declarations, the rejection of target-module axioms, and the existing framing, duplicate and
+      corruption checks."  R, "What stays" (V1-V6, the 28 targets, the allowlist, the producer's abort); R1 (the
+      driver's own selection by defining module and its own abort).
+ 2.17 "Keep the other five audit stages intact."  R, "What stays"; R3 and "Keep the diff narrow".
+Section 3 (commission lines 21-29)
+ 3.1  "Use the production comparison in a disposable copy and keep its kernel environment fixed while presenting
+      labelled copies of genuine evidence."  Step 4 (the driver run as the verifier's new line runs it, on named pairs,
+      in the isolated copy, the state fixed per batch); 4c.
+ 3.2  "Demonstrate the parent's acceptance of the reviewed one-byte change and its acceptance of a coordinated omission."
+      Step 4b (the parent's final block, extracted byte for byte, on M1 and M2).
+ 3.3  "Require the repair to reject each of the following before PASS, with a diagnostic identifying the discrepancy."
+      R2 (V7 diagnostic of the first discrepancy); step 4c.
+ 3.4  bullet 1 (one byte of a non-required auxiliary identity)  M1.        3.5  bullet 2 (coordinated omission)  M2.
+ 3.6  bullet 3 (display name; allowlisted dependency substituted)  M3, M4.  3.7  bullet 4 (same-display exchange)  M5.
+ 3.8  bullet 5 (96 pair to the fixture environment, fixture pair to production; both genuine pairs pass against their
+      own environments)  M6, M7 and control a.
+ 3.9  "Use the existing isolated fixture and controls ... as read-only inputs."  Step 4 (A/iif_audit.py adapted from a
+      copy of kie_audit_r2.py; OLD only read).
+ 3.10 "Retain the multiline, U+2028 and raw-guillemet names, three pairs ..., and numeric versus string components."
+      Step 4 (the same fixtures, the same states).
+ 3.11 "Confirm rejection of a real forbidden dependency, a target-module axiom and a missing required target."  Step 4e
+      (X-forbidden: V3; X-axiom: the producer's abort; X-missing: V4).
+ 3.12 "Exercise the verifier entry point on the good fixture."  Step 4e (R-all).
+ 3.13 "Keep mutations in disposable copies and record which checks exercised the entry point and which exercised its
+      production comparison directly."  Step 4 (each control labelled ENTRY POINT or DIRECT).
+Section 4 (commission lines 33-35)
+ 4.1  "In scripts/verify_parity.sh, entry() currently collapses every lstat error to None."  Context (lines 229-234:
+      `except OSError: return None`).
+ 4.2  "When the Darwin capability query is unavailable, docs_case_mode() can interpret an I/O error on the swapped
+      spelling as evidence of case sensitivity."  Context (lines 251-252, two lines, not one as the brief's quotation
+      joins them: `entry(probe) == entry(name)` with entry(probe) None and entry(name) a tuple gives 'sensitive');
+      reproduced by step 5b.
+ 4.3  "Distinguish a successful lookup, a definite missing entry and a lookup failure."  F1.
+ 4.4  "With an established original entry, a same-entry lookup supports case-insensitive mode."  F2.
+ 4.5  "A definite absence of its swapped spelling, or a distinct existing entry, can support case-sensitive mode."  F2.
+ 4.6  "If listing fails, the original entry disappears during the comparison, or either lookup fails with EIO or
+      EACCES, return unknown."  F2 (listing; (i)/(iii) not FOUND or different; (ii) FAILED -- for every errno other
+      than ENOENT, which includes EIO and EACCES).
+ 4.7  "Carry that result through the guard."  F3 (an unknown mode reaches E3's unknown treatment as now; a failed lookup
+      of the pair itself gets the same treatment).
+ 4.8  "A fold-equivalent absent reservation must be refused with the unknown-mode reason."  F3 + E3 (unchanged text).
+ 4.9  "An unrelated genuinely fresh destination must remain eligible."  F3 + E3 (no refusal without NFD-casefold
+      agreement with a reserved name).
+ 4.10 "Exercise the actual guard entry point in a disposable replica."  Step 5 (sh scripts/verify_parity.sh in a replica
+      on a disposable image).
+ 4.11 "Make the native query unavailable and inject EIO and EACCES on the swapped lookup after a successful original
+      lookup."  Step 5b.
+ 4.12 "Reproduce the parent's EIO misclassification."  Step 5b (parent column).
+ 4.13 "For the repair, verify refusal of the ambiguous reservation and acceptance of the unrelated sibling under the same
+      fault."  Step 5b.
+ 4.14 "Cover failure on the original lookup, a genuine ENOENT on the swapped spelling, and a successful same-entry
+      lookup."  Step 5b.
+ 4.15 "Label injected results as simulated."  Step 5b.
+ 4.16 "Reuse the real case-sensitive and case-insensitive APFS controls for populated, empty and digit-only docs/
+      directories."  Step 5a.
+ 4.17 "Keep all 80 reservations, archive and alias checks, and first-run/child-refusal behaviour."  F, "Unchanged"; 5a.
+ 4.18 "The production guard must decide before mkdir, tools or evidence writes using read-only queries."  F, "Unchanged"
+      (only lstat/listdir/pathconf are added or kept; the program still ends before line 281's mkdir -p).
+ 4.19 "Verify exit 2, zero tool calls and an unchanged replica on refusal, and the intended destination and tool shim on
+      acceptance."  Step 5 (the previous observed() criteria, kept).
+No sentence of sections 2-4 is left without a clause. Sections 1 and 5 belong to the orchestrator's later phases.
+
+=====================================================================================================================
+B. FINDINGS ON SPECIFICATION R            (no finding is UNSOUND; R stands as written)
+=====================================================================================================================
+R-1 IMPROVABLE -- what R4 establishes. It gives independence of INPUTS: the required records come from a second
+    process's own traversal of the environment loaded from the built modules, and nothing is read from the two files
+    under test before the required stream and transcript are complete; so any delivered pair that differs from what this
+    environment requires, under the shared conventions, is rejected, whatever produced it (a faulty producer included).
+    It does NOT give independence of implementation: the three helpers are a copy (a fault in them is shared by
+    construction), and both processes use Lean's own Name.toString, collectAxioms, String.toUTF8 and Array.qsort on the
+    same toolchain and the same .olean files. Not detected: a fault common to both renderings or to Lean's library, a
+    build that does not reflect the sources (guarded elsewhere by lake build and the per-module compile lines), and a
+    producer that rewrites the build or the driver's file before the driver runs (an adversarial producer; outside the
+    commission). The encoding's correctness is pinned independently by the previous milestone's codec control (a
+    Python encoder/decoder over every fixture-run name). An independently written encoder in the driver (another hex
+    routine) would add implementation diversity; R4 asks for a copy, so I implement a copy (renamed with a `reference`
+    prefix so that diagnostics and readers cannot confuse the two files' definitions; bodies identical).
+R-2 IMPROVABLE (agreement) -- in-memory against a private temporary channel. In-memory is the better choice: no file is
+    written anywhere (line 119 stays true; the evidence folder keeps exactly its fourteen files, so Phase 2's
+    byte-for-byte comparison is unaffected); the reference never leaves the process that derived it, so nothing can
+    alter it between derivation and comparison and nothing is left behind by a crash; obtaining and comparing are one
+    exit status; there is no clean-up path to get wrong. A private temporary channel would need a location outside
+    turmite-lean (contradicting line 119) or a file created and removed inside the repository or the evidence folder,
+    and a second comparison in Python. The cost of in-memory: the comparison and its diagnostic are interpreted Lean;
+    the diagnostic reaches the console as a Lean error message, "<file>:<line>:<col>: error: V7: ..." [TO OBSERVE].
+R-3 OBSERVATION -- the scan (R3). The scan of lines 457-465 matches the forbidden words only as whole words (\b...\b,
+    case-sensitive), so `.axiomInfo`, `collectAxioms` and "axioms" pass but "axiom-level", "axiom," or "axiom." DO
+    match (a hyphen or a stop is a word boundary); the driver's text must avoid them, and also "unsafe", "sorry",
+    "admit", "native_decide", "implemented_by", "#eval", "#reduce". The driver can meet the scan as it is; no change of
+    the scan is proposed. Consequence to report: the scan counts the new file, so a run prints "Proof-source scan passed
+    for 7 plateau terminal-sliding Lean files." where the previous production run printed 6 (OLD verify_parity_output
+    line 1166). The console output of Phase 2 therefore differs from the previous one in that line and in the driver's
+    new line; the fourteen evidence files are not affected.
+R-4 IMPROVABLE -- the order of reporting at the entry point. With the driver right after line 333, a pair that the
+    environment does not require is reported by V7 before the final block is reached; V1-V6 stay on the path unchanged
+    and report first on every pair the driver accepts (X-forbidden: V3; X-missing: V4) and, at stage level, on every
+    pair (control 4d). The repaired final block is kept BYTE-IDENTICAL to the parent's: its consumer comment (466-481)
+    describes what V1-V6 check and stays true ("The inventory ... alone decides WHICH constants are audited": the
+    driver decides nothing that is audited; it compares). Only the usage comment (108-118) gains V7.
+R-5 IMPROVABLE -- the driver's own abort is unreachable at the entry point: an unproved declaration in a target module
+    aborts the producer at line 333 (set -e), before the driver. I add a DIRECT control: the driver in the X-axiom
+    environment on a pair of files must end non-zero with its own abort message.
+R-6 OBSERVATION -- Lean facts R relies on [TO OBSERVE]. (a) `lean` prints an information message bare with an LF
+    appended, a warning or error with "<file>:<line>:<col>: " in front, all on standard output, and exits 1 when an error
+    was logged (the previous X-axiom run: exit 1, its reason in the transcript, i.e. in standard output). (b) A panic
+    (for instance `arr[i]!` out of range) prints to standard error and continues with a default value, so the decision
+    must not depend on code that can panic: the decision is one comparison of byte arrays per file; after a difference
+    the diagnostic always ends in throwError, so the non-zero exit never depends on the diagnostic's robustness; the
+    diagnostic itself uses only total lookups (getD, ?) so that it reports on any delivered bytes.
+R-7 IMPROVABLE -- show X-producer better. Besides the repaired entry point (which must end non-zero at the driver), run
+    the PARENT entry point (ccf81af0) on the same labelled faulty-producer state: it must print "verify_parity: PASS",
+    which shows that the omission passes V1-V6 at a full run and that the repaired run's rejection is V7's alone. One
+    more full run (about 3.5 minutes). I propose to do it as part of 4e ("say if you can show it better").
+R-8 OBSERVATION -- an empty environment. If no constant were selected, the driver would require N = 0; a genuine
+    producer in that environment would deliver the same, V7 would pass and V1 (N >= 1) would reject; a delivered pair
+    from a populated environment would fail V7. "Failure to obtain" (the driver not starting, an import error, a missing
+    file) is a non-zero exit of `lake env lean`. Nothing to change.
+R-9 OBSERVATION -- the brief's fact list: line 31 (not 30) holds `run_cmd do` of the producer (30 is `open Lean Elab
+    Command in`); the parent's fallback "line" is lines 251-252. Neither matters to R or F.
+
+=====================================================================================================================
+C. FINDINGS ON SPECIFICATION F            (no finding is UNSOUND; F stands as written)
+=====================================================================================================================
+F-1 IMPROVABLE -- the limit the brief names, made concrete. The earlier predicates still read a failing lookup as "not
+    there": os.path.lexists (lines 203, 209) returns False, os.path.isdir (194, 198) returns False -- so an EIO on the
+    stat of an existing archive directory P between docs/ and the destination would skip R1-R3 for P --, and
+    os.path.realpath (132, 134, 182) treats the component as no link; os.path.samefile (200) raises instead, so the
+    guard would stop with a traceback and the shell's `|| exit 2` (line 279) exits 2 without the usual last line.
+    Not repaired (outside section 4); to report. In the SIMULATED controls the injected lstat fault also reaches
+    os.path.lexists (it calls os.lstat), which the controls will show.
+F-2 IMPROVABLE -- the double lookup of F2. (i), (ii), (iii) narrow the race of S-10 but cannot exclude an entry renamed
+    away and back between lookups, or a new entry reusing the device and inode; a concurrent actor in docs/ stays outside
+    the guard's model. Reading the parent closely: it ALREADY makes the lookups name, probe, name in this order (its
+    condition calls entry(name), then `entry(probe) == entry(name)`), and when the original disappears at the third
+    lookup it concludes 'insensitive' if the swapped spelling is absent (None == None) and 'sensitive' if the swapped
+    spelling finds the entry (a case-insensitive volume read as case-sensitive). F2 makes both unknown. Step 5b shows
+    both parent misreadings (SIMULATED).
+F-3 IMPROVABLE -- the same-entry test and hard links: a regular file with a hard link under its case-swapped spelling on
+    a case-sensitive volume reads as the same entry, hence case-insensitive (over-protection only; the parent does the
+    same; reached only when E1 does not establish the mode).
+F-4 OBSERVATION -- F2's "no second entry is tried" differs from the parent only when the first lettered entry's original
+    lookup fails or the entry vanishes: the parent then tries the next lettered entry, F2 answers unknown. With one
+    lettered entry (step 5b's state) parent and repair agree on a failed original lookup; I add a state with two
+    lettered entries (SIMULATED) to show the difference.
+F-5 OBSERVATION -- the reach of F3. The unknown treatment applies to a pair with a FAILED lookup even where E1 has
+    established the mode: on an established case-sensitive volume a fold-equal spelling with a failed lookup is
+    refused (over-protection), which is "Carry that result through the guard" read for the pair's own lookups; an
+    unrelated fresh destination is never fold-equal to a reserved name and stays accepted. docs/F is looked up once:
+    a failure there applies the unknown treatment against every reserved name (refusal iff fold-equal to one).
+F-6 OBSERVATION -- errno classes. ABSENT is exactly errno ENOENT (Python's FileNotFoundError); ENOTDIR, ENAMETOOLONG,
+    ELOOP, EIO, EACCES and every other errno are FAILED. For docs/<name>, ENOTDIR needs docs/ replaced by a non-directory
+    and ENAMETOOLONG a component over 255 bytes (FAILED, unknown treatment, no fold-equal reserved name: accepted, as
+    the parent accepts it; mkdir then fails).
+F-7 OBSERVATION -- on this host a real APFS volume always answers E1 (the previous milestone: 1 on its case-sensitive
+    image, 0 on the other), so F2 and F3's FAILED branch are reachable only by simulation (S-11 stands).
+
+=====================================================================================================================
+D. CONCLUSION
+=====================================================================================================================
+Neither specification is unsound under rule 16; no conflict between the brief and the commission was found. I implement
+R and F as written, with: R-1's renamed copies of the helpers; R-4's byte-identical final block; the added direct
+control of R-5; R-7's extra parent full run (proposed, done unless you object at hand-back -- it is in scratch only);
+F-4's two-entry SIMULATED state.

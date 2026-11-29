@@ -1,0 +1,73 @@
+#!/bin/zsh
+# Orchestrator (independent inventory, case-mode fallback): read-only search for `#eval` and `#reduce`
+#  (a) in the subagent's control and helper scripts (every form), which hold every fixture as text;
+#  (b) in the placed verifier, the placed driver and the audit script, and in the subagent's versions of the first two;
+#  (c) in every file ending .lean under the subagent's scratch folder that is not a tracked source's copy at the same
+#      relative path with the same content (the isolated copies hold the tracked sources and the fixtures).
+# It also counts, in the given copies of the subagent's record (submitted tool inputs only), the subagent's own Bash
+# commands in which lean or lake is a command word (the pattern does not tell shell code from quoted text: each match is
+# printed with its surroundings). Reads only; writes nothing but a list of file names beside itself.
+# Usage: zsh no_eval_check.sh <label>=<copy of the record>=<ISO start> ...
+set -u
+SP=/private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites--claude-worktrees-lean-programme-handover-4d4bb8/d6dcfc3d-20e0-4b8e-9afd-fb819af5f2cb/scratchpad
+A=$SP/iif
+REPO=/Users/liamwelsh/Claude/turmite-lean
+BASE=ccf81af043c113bb6f9881f75bd38122aead6e2c
+echo "written $(date -u '+%Y-%m-%d %H:%M:%S GMT')"
+echo "== (a) control and helper scripts: lines holding #eval or #reduce =="
+for f in iif_audit.py iif_audit_r2.py iif_guard.py iif_guard_r2.py iif_guard_summary.py iif_guard_summary_r2.py iif_records_concerned.py iif_records_concerned_r2.py iif_r_summary.py iif_r_summary_r2.py iif_rall_recheck.py iif_first_lines.py compare_r1_r2.py compare_r_w2_w3.py make_repaired_v1.py make_repaired_v2.py check_driver_text.py after_run_checks.py after_run_checks_first.py; do
+  if [ ! -f "$A/$f" ]; then echo "$f: NOT FOUND"; continue; fi
+  n=$(grep -c -E '#eval|#reduce' "$A/$f")
+  echo "$f: $n line(s)"
+  grep -n -E '#eval|#reduce' "$A/$f" | cut -c1-200 | sed 's/^/     /'
+done
+echo "== (b) the placed verifier, the placed driver, the audit script, and the subagent's versions of the first two =="
+for f in "$REPO/scripts/verify_parity.sh" "$REPO/scripts/plateau_terminal_sliding/KernelReference.lean" "$REPO/scripts/plateau_terminal_sliding/KernelAudit.lean" "$A/verify_parity_repaired_v1.sh" "$A/KernelReference_v1.lean" "$A/verify_parity_repaired_v2.sh" "$A/KernelReference_v2.lean"; do
+  n=$(grep -c -E '#eval|#reduce' "$f")
+  echo "${${f#$REPO/}#$SP/}: $n line(s)"
+  grep -n -E '#eval|#reduce' "$f" | cut -c1-120 | sed 's/^/     /'
+done
+echo "== (c) .lean files under the subagent's scratch folder =="
+total=0; closed=0; same=0; other=0; hits=0
+find "$A" -type f -name '*.lean' -not -path '*/.lake/*' | sort > "$SP/review_iif/tmp_lean_list.txt"
+while read -r f; do
+  total=$((total+1))
+  case "$f" in
+    */TurmiteLean/Parity/BlankReplayCandidates.lean|*/TurmiteLean/Parity/BlankReplayCorrespondence.lean|*/TurmiteLean/Parity/BlankReplayCoverage.lean|*/TurmiteLean/Parity/BlankReplayObservation.lean|*/TurmiteLean/Parity/BlankReplayState.lean|*/TurmiteLean/Parity/ReplayTraversal.lean)
+      closed=$((closed+1)); continue;;   # the six closed modules: neither read nor compared, in the copies or in the repository
+  esac
+  rel=${f#*/iso/}; [ "$rel" = "$f" ] && rel=${f#*/iso_pristine/}
+  if [ "$rel" != "$f" ] && [ -f "$REPO/$rel" ] && cmp -s "$f" "$REPO/$rel" && git -C "$REPO" cat-file -e "$BASE:$rel" 2>/dev/null && git -C "$REPO" diff --quiet "$BASE" -- "$rel"; then
+    same=$((same+1))
+  else
+    other=$((other+1))
+    n=$(grep -c -E '#eval|#reduce' "$f")
+    echo "   searched: ${f#$A/}: $n line(s)"
+    if [ "$n" != 0 ]; then hits=$((hits+1)); fi
+  fi
+done < "$SP/review_iif/tmp_lean_list.txt"
+echo ".lean files (outside .lake): $total | copies of the six closed modules (not read, not compared): $closed | identical copies of a tracked source unchanged since ${BASE[1,8]} (compared byte for byte, not searched): $same | others, searched: $other | of them holding #eval or #reduce: $hits"
+echo "== the subagent's own Bash commands in which lean or lake is a command word (copies of its record; submitted inputs only) =="
+for spec in "$@"; do
+  python3 -I - "${spec%%=*}" "${${spec#*=}%%=*}" "${spec##*=}" <<'PY'
+import json, re, sys
+label, path, start = sys.argv[1:4]
+word = re.compile(r'(?:^|[;&|(]\s*|\bnice -n \d+ |\benv |\bexec |\$\()(?:\S*/bin/)?(lake|lean)(?=\s|$)')
+srcpath = re.compile(r'/src/lean(?=[\s"/;]|$)')
+n = cmdword = paths = 0
+seen = set()
+for line in open(path, encoding='utf-8'):
+    try: r = json.loads(line)
+    except Exception: continue
+    if r.get('timestamp', '') < start or r.get('type') != 'assistant': continue
+    for c in (r.get('message') or {}).get('content') or []:
+        if isinstance(c, dict) and c.get('type') == 'tool_use' and c.get('name') == 'Bash' and c.get('id') not in seen:
+            seen.add(c.get('id')); n += 1
+            cmd = (c.get('input') or {}).get('command', '')
+            m = word.search(cmd)
+            if m:
+                cmdword += 1; print('   %s %s: ...%s...' % (label, r['timestamp'][11:19], cmd[max(0, m.start() - 90):m.end() + 110].replace('\n', ' ')))
+            elif srcpath.search(cmd): paths += 1
+print('   %s: Bash commands %d | with lean or lake as a command word: %d | others naming the path .../src/lean (reads of the pinned Lean\'s sources): %d' % (label, n, cmdword, paths))
+PY
+done

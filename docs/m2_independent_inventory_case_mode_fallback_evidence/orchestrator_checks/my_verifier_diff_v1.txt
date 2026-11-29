@@ -1,0 +1,149 @@
+--- parent/scripts/verify_parity.sh
++++ repaired/scripts/verify_parity.sh
+@@ -69,22 +69,30 @@
+ # directory is created, anything is built or regenerated, or any evidence is written; a refusal exits 2.
+ # A path at or beneath docs/F, F being the component of the resolved destination directly beneath docs/, is also
+ # refused when F differs in spelling from a reserved name docs/N but F and N would name the same entry of docs/ (name
+-# equivalence in the directory where the name is looked up). If docs/F or docs/N exists, the file system decides: the
+-# same entry exactly when both lookups, made without following a final link, succeed with the same device and inode.
+-# If neither exists, the case mode of docs/ decides, established by read-only queries alone (no entry is created):
++# equivalence in the directory where the name is looked up). A lookup of an entry of docs/ (lstat, no final link
++# followed) has three outcomes (F1): found, with its device and inode; absent, the error ENOENT and no other; failed,
++# any other error (EIO, EACCES, ...), which is never read as an absent entry. The lookups of docs/F and docs/N decide
++# (F3): both found, the same entry exactly when device and inode agree; one found and the other absent, different
++# entries; either failed, the file system gave no answer for the pair, which is treated as an unknown case mode is
++# treated (E3); both absent, the case mode of docs/ decides, established by read-only queries alone (no entry is
++# created):
+ # (E1) on Darwin, pathconf of the resolved docs/ with _PC_CASE_SENSITIVE (the key os.pathconf_names['PC_CASE_SENSITIVE']
+ # where the host Python has it, else 11, the value in the SDK's sys/unistd.h): a result > 0 means case-sensitive,
+ # exactly 0 case-insensitive, and an error, a negative or any other result does not establish the mode (another
+-# platform makes no such query: 11 means something else there); (E2) otherwise, the documented read-only fallback: the
+-# first entry of docs/ (sorted) whose name holds an ASCII letter is looked up with those letters in the other case, the
+-# same entry meaning case-insensitive and any other answer case-sensitive, while a docs/ that cannot be listed or holds
+-# no such entry leaves the mode unknown; (E3) case-sensitive: F and N are different names; case-insensitive: they are
+-# equivalent exactly when they agree after Unicode case folding applied after canonical decomposition; unknown: that
+-# same comparison decides, so an ambiguous spelling of a reserved name is refused, and the refusal says that the case
+-# mode of docs/ could not be established. So on a case-insensitive volume an equivalent spelling of a reserved name,
+-# and every path beneath it, is refused even where the reserved directory is absent; on a case-sensitive volume a
+-# fresh case-distinct sibling is a different name, protected in its own right once a run has written into it (R3; R2
+-# too if its name ends in _evidence in any case); an unrelated fresh destination is accepted in every mode.
++# platform makes no such query: 11 means something else there); (E2) otherwise, the documented read-only fallback
++# (F2): the first entry of docs/ (sorted) whose name holds an ASCII letter, and no later one, is looked up itself,
++# then with those letters in the other case, then itself again; the swapped spelling found as that same entry (the
++# same device and inode) means case-insensitive, absent or found as another entry case-sensitive, while a docs/ that
++# cannot be listed or holds no such entry, the entry not found at one of its two looks or changed between them, or a
++# failed swapped lookup leaves the mode unknown; (E3) case-sensitive: F and N are different names; case-insensitive:
++# they are equivalent exactly when they agree after Unicode case folding applied after canonical decomposition;
++# unknown, or a failed lookup of the pair: that same comparison decides, so an ambiguous spelling of a reserved name is
++# refused, and the refusal says that the case mode of docs/ could not be established. So on a case-insensitive volume
++# an equivalent spelling of a reserved name, and every path beneath it, is refused even where the reserved directory
++# is absent; on a case-sensitive volume a fresh case-distinct sibling is a different name, protected in its own right
++# once a run has written into it (R3; R2 too if its name ends in _evidence in any case); an unrelated fresh destination
++# is accepted in every mode, and a failed lookup refuses no spelling that does not agree with a reserved name after
++# decomposition and case folding.
+ #
+ # Verification: it builds the root library and the Parity sub-root, compiles each
+ # Parity module, writes the kernel dependency audit and the theorem signatures as evidence, scans the new
+@@ -116,6 +124,16 @@
+ # framed, the declarations distinct, every dependency one of propext, Classical.choice and Quot.sound, the 28 required
+ # targets present, the transcript byte for byte the records' texts, and each text's status the one that its dependency
+ # identities determine.
++# Before those checks, and before the signatures are written, an independent inventory compares both files with what
++# the current environment requires (V7): scripts/plateau_terminal_sliding/KernelReference.lean, a separate Lean
++# process that imports the same built modules but neither imports, reads nor runs the audit script (it has its own
++# copy of the encoding helpers), enumerates the environment afresh by defining module (private and generated
++# constants included; an unproved project declaration stops it), calls collectAxioms for each and derives, in memory,
++# in the established order and format, the identity stream and the transcript that this environment requires, its
++# count included; only then does it read the two delivered files, by the paths in TURMITE_LEAN_REFERENCE_STREAM and
++# TURMITE_LEAN_REFERENCE_TRANSCRIPT, and compare each with its required bytes. A difference, a variable not set or a
++# file that cannot be read ends the run with a diagnostic of the first discrepancy (V7); agreement prints one line
++# with the live count. It writes nothing.
+ # Nothing outside turmite-lean is read or written.
+ set -eu
+ cd "$(dirname "$0")/.."
+@@ -210,28 +228,34 @@
+     refuse(f'{dest!r} already exists (file, directory or symlink); choose a genuinely new destination')
+ # Name equivalence in docs/, the directory where F, the component of the resolved destination directly beneath docs/,
+ # is looked up: a reserved name docs/N spelled differently from F reserves docs/F and every path beneath it when F and
+-# N would name the same entry of docs/. If docs/F or docs/N exists (lstat: no final link followed), the file system
+-# answers: the same entry exactly when both lookups succeed with the same device and inode. If neither exists, the case
+-# mode of docs/ answers, established once and by read-only queries only: (E1) on Darwin, os.pathconf of the resolved
++# N would name the same entry of docs/. (F1) entry() looks docs/X up with lstat (no final link followed) and answers
++# ('found', device, inode), ('absent',) for the error ENOENT and no other, or ('failed', errno) for any other error
++# (EIO, EACCES, ...): a failed lookup is never read as an absent entry. (F3) For F and N: both found, the same entry
++# exactly when device and inode agree; one found and the other absent, different entries; either failed, the file
++# system gave no answer for the pair, which is treated as an unknown mode is treated (E3); both absent, the case mode
++# of docs/ answers, established once and by read-only queries only: (E1) on Darwin, os.pathconf of the resolved
+ # docs/ with _PC_CASE_SENSITIVE (os.pathconf_names['PC_CASE_SENSITIVE'] where the host Python has the key, otherwise
+ # 11, its value in the SDK's sys/unistd.h): > 0 is case-sensitive, exactly 0 case-insensitive; an OSError, a negative
+ # or any other result establishes nothing (no such query on any other platform, where 11 means something else).
+-# (E2) The documented read-only fallback: the first entry of docs/ (sorted) whose name holds an ASCII letter is looked
+-# up with the case of those letters swapped; the same entry means case-insensitive, any other answer case-sensitive; a
+-# docs/ that cannot be listed or holds no such entry leaves the mode unknown. (E3) Case-sensitive: F and N are
+-# different names. Case-insensitive: they are the same entry exactly when they agree after canonical decomposition
+-# (NFD) followed by Unicode case folding (casefold), a comparison that can only over-protect. Unknown: the same
+-# comparison protects -- F is refused exactly when it agrees with N after NFD and casefold, and the refusal says that
+-# the case mode of docs/ could not be established -- while unrelated fresh destinations stay accepted. Only lookups and
+-# queries are made (pathconf, lstat, listdir); no probe entry is created.
+-import unicodedata
++# (E2, F2) The documented read-only fallback: the first entry of docs/ (sorted) whose name holds an ASCII letter, and
++# no later one, is looked up (i) itself, (ii) with the case of those letters swapped, (iii) itself again. Unknown when
++# docs/ cannot be listed or holds no such entry, when (i) or (iii) is not found or the two differ in device or inode
++# (the entry disappeared or changed during the comparison), or when (ii) failed; otherwise (ii) found with the
++# entry's own device and inode is case-insensitive, and (ii) absent or found as another entry case-sensitive.
++# (E3) Case-sensitive: F and N are different names. Case-insensitive: they are the same entry exactly when they agree
++# after canonical decomposition (NFD) followed by Unicode case folding (casefold), a comparison that can only
++# over-protect. Unknown, or a failed lookup of the pair: the same comparison protects -- F is refused exactly when it
++# agrees with N after NFD and casefold, and the refusal says that the case mode of docs/ could not be established --
++# while unrelated fresh destinations stay accepted. Only lookups and queries are made (pathconf, lstat, listdir); no
++# probe entry is created.
++import errno, unicodedata
+ first = os.path.relpath(resolved, docs).split(os.sep)[0]
+ def entry(name):
+     try:
+         st = os.lstat(os.path.join(docs, name))
+-    except OSError:
+-        return None
+-    return (st.st_dev, st.st_ino)
++    except OSError as error:
++        return ('absent',) if error.errno == errno.ENOENT else ('failed', error.errno)
++    return ('found', st.st_dev, st.st_ino)
+ def docs_case_mode():
+     if sys.platform == 'darwin':
+         try:
+@@ -248,8 +272,11 @@
+         return 'unknown'
+     for name in listed:
+         probe = ''.join(c.lower() if 'A' <= c <= 'Z' else c.upper() if 'a' <= c <= 'z' else c for c in name)
+-        if probe != name and entry(name) is not None:
+-            return 'insensitive' if entry(probe) == entry(name) else 'sensitive'
++        if probe != name:
++            original, swapped, again = entry(name), entry(probe), entry(name)
++            if original[0] != 'found' or again != original or swapped[0] == 'failed':
++                return 'unknown'
++            return 'insensitive' if swapped == original else 'sensitive'
+     return 'unknown'
+ here, mode = entry(first), None
+ for name in historical:
+@@ -258,8 +285,11 @@
+         continue
+     there = entry(other)
+     unknown = False
+-    if here is not None or there is not None:
+-        same = here is not None and here == there
++    if here[0] == 'failed' or there[0] == 'failed':
++        unknown = True
++        same = (unicodedata.normalize('NFD', first).casefold() == unicodedata.normalize('NFD', other).casefold())
++    elif here[0] == 'found' or there[0] == 'found':
++        same = here == there
+     else:
+         mode = docs_case_mode() if mode is None else mode
+         unknown = mode == 'unknown'
+@@ -331,6 +361,7 @@
+ done
+ python3 scripts/plateau_terminal_sliding/generate_plateau_terminal_sliding_statement_checks.py
+ TURMITE_LEAN_KERNEL_IDENTITIES="$EVIDENCE/plateau_terminal_sliding_kernel_identities.txt" lake env lean scripts/plateau_terminal_sliding/KernelAudit.lean > "$EVIDENCE/plateau_terminal_sliding_kernel_axiom_audit.txt"
++TURMITE_LEAN_REFERENCE_STREAM="$EVIDENCE/plateau_terminal_sliding_kernel_identities.txt" TURMITE_LEAN_REFERENCE_TRANSCRIPT="$EVIDENCE/plateau_terminal_sliding_kernel_axiom_audit.txt" lake env lean scripts/plateau_terminal_sliding/KernelReference.lean
+ lake env lean scripts/plateau_terminal_sliding/TheoremStatements.lean > "$EVIDENCE/plateau_terminal_sliding_theorem_statements.txt"
+ EVIDENCE="$EVIDENCE" python3 - <<'PY'
+ from pathlib import Path

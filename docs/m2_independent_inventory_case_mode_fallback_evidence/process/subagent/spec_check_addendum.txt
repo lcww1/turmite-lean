@@ -1,0 +1,36 @@
+spec_check_addendum.txt -- observations that settle the [TO OBSERVE] items of spec_check.txt and new findings, written
+after the development runs (w1) and during the controls of record (w2). Author: the Phase 1 subagent. spec_check.txt
+itself is not edited.
+CLASSES (step 2 asks for UNSOUND or IMPROVABLE): no finding is UNSOUND. Every finding is IMPROVABLE in step 2's sense;
+those that spec_check.txt and this addendum label OBSERVATION (R-3, R-6, R-8, R-9, R-10, R-11, F-4 to F-7) propose no
+change of the specification.
+
+R-6 (a) OBSERVED. Each accepting driver run of record printed exactly its success line and one LF on standard output,
+    with an empty standard error (w2 prodstage, twice with 96; w2 stageall with 112: checked by byte equality; a
+    development run showed the 96 form as 157 bytes); every failing driver run printed
+    "scripts/plateau_terminal_sliding/KernelReference.lean:307:0: error: V7: ..." as its first standard-output line
+    in the record batches of v1 (line 307 holds the run_cmd of v1; the development draft dev3 printed 305) and ended
+    with exit 1; standard error was 0 B in each of the 24 failing driver runs of the record batches mutants prod and
+    mutants fixture (w2). The abort of the producer in the X-axiom state printed
+    "scripts/plateau_terminal_sliding/KernelAudit.lean:31:0: error: Unproved project declaration: ..." and ended with
+    exit 1 (w1 dev3 mutants axiom), the same form.
+R-6 (b) NOT OBSERVED (nothing panicked): each of the 72 direct driver runs of record (A/w2/runs/*driver*.err: prodstage
+    2, stageall 1, mutants 26, faultystage 1, evidence 42) left an empty standard error, so no panic message occurred.
+    The design point stands as reasoning: the decision is the two ByteArray comparisons (`instance : BEq ByteArray`
+    through `@[extern "lean_sarray_dec_eq"]` in Init/Data/ByteArray/Basic.lean of the pinned toolchain), and the
+    diagnostic uses `?`-lookups with getD only.
+R-10 NEW, OBSERVATION from Lean's own source (Lean/Util/CollectAxioms.lean of the pinned v4.34.1, lines 101-154):
+    collectAxioms looks up, for an imported constant, the axiom list that Lean computed and stored in that module's
+    .olean when the module was built (the persistent extension exportedAxiomsExt, filled by exportEntriesFnEx at
+    serialization), and walks a body only for a constant without such an entry. Wherever such an entry exists, the
+    driver and the producer therefore read a constant's dependency list from the same built module (I did not establish
+    which of the terminal-sliding constants have an entry: the source records entries for the declarations visible in
+    the exported view); the driver re-derives the selection, the order, the encoding and the texts in its own process.
+    This is the commission's own design ("import the same built terminal-sliding modules ... call collectAxioms for
+    each") and it strengthens R-1's limit: independence of the files under test, not of the build.
+R-11 NEW, OBSERVATION: `variable` is a Lean keyword and cannot name a parameter (development run 1 failed to compile on
+    it; failures.txt F-1). No consequence for the specification.
+F-4 CORRECTION of my own wording in spec_check.txt: the parent moves on to the next lettered entry only when the
+    entry's FIRST lookup (its condition `entry(name) is not None`) gives None -- a failed or an absent first look --, not
+    when the entry vanishes at the third look (then the parent returns at once, with the misreadings of F-2). The
+    two-entry SIMULATED state S3b injects the fault at the first look, as F-4 intends.

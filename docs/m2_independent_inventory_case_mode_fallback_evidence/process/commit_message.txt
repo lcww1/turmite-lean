@@ -1,0 +1,122 @@
+M2: independent kernel inventory; a failed lookup is not an absent entry
+
+Commissioned by the author on 2026-11-29; the commission is recorded in
+docs/m2_independent_inventory_case_mode_fallback_instruction_verbatim.md.
+Branch lean/m2-independent-inventory-case-mode-fallback-2026-11-29, from
+ccf81af0. One local commit of explicit paths; nothing is pushed or
+tagged.
+
+What changed. One tracked file of the baseline, the verifier
+scripts/verify_parity.sh (77 lines added, 38 removed), and one new file
+beside the audit script:
+scripts/plateau_terminal_sliding/KernelReference.lean (368 lines), a
+verifier-only driver. The audit script
+scripts/plateau_terminal_sliding/KernelAudit.lean is unchanged. No
+research Lean source, theorem statement, toolchain or dependency file
+changes, no earlier report or evidence folder changes, and no theorem is
+added. The other new files: the commission's record, this milestone's
+report (docs/m2_independent_inventory_case_mode_fallback_report.md) and
+the evidence folder
+docs/m2_independent_inventory_case_mode_fallback_evidence/.
+- Independent inventory. At ccf81af0 the terminal-sliding check had only
+  the two evidence files themselves to say what the kernel environment
+  requires: a pair in which one byte of a non-required declaration's
+  identity was changed, or from which a non-required record was removed
+  with the indices and totals corrected, passed. The verifier now runs,
+  after the audit script, a separate Lean driver that imports the same
+  built modules, enumerates the environment afresh by defining module,
+  calls collectAxioms for each constant and builds in memory, in the
+  established order and format, the identity stream and the transcript
+  that this environment requires; only then does it read the two
+  delivered files and compare each byte for byte. A difference, a
+  variable that is not set or a file that cannot be read ends the run
+  (V7) with a diagnostic of the first discrepancy; agreement prints one
+  line with the live count. Nothing is written. The checks V1 to V6, the
+  28 required targets, the allowlist, the audit script's abort and the
+  other five stages are unchanged. The inventory is independent in its
+  inputs, not in its implementation: it shares the toolchain, the built
+  modules and Lean's library functions with the audit script.
+- Case-mode fallback. At ccf81af0 the guard read every failed lstat as
+  an absent entry, so that, with no answer from pathconf, an I/O error
+  on the swapped spelling counted as evidence of a case-sensitive
+  directory. A lookup now has three outcomes: found, absent (ENOENT and
+  no other error) and failed. The fallback looks at one existing
+  lettered entry, at its swapped spelling and at the entry again, and
+  leaves the mode unknown when the listing fails, there is no lettered
+  entry, the entry is not found at one of its two looks or has changed
+  between them, or the swapped lookup fails. With an unknown mode a
+  spelling that equals a reserved name after case folding is refused, as
+  before; a failed lookup of the destination's component or of the
+  reserved name itself refuses such a spelling too, and the refusal
+  names the lookup that failed. Unrelated fresh destinations stay
+  accepted, and the guard still decides before anything is created.
+
+What was run in this milestone, by the subagent. The controls of the
+inventory in an isolated copy per round, on each version of the two
+files (the second faulty producer and one further variant on the final
+versions only). At stage level: the audit script's line, the driver's
+line and both final check blocks on genuine pairs and on labelled copies
+of them. The commission's kinds of change (one identity byte; a
+coordinated omission; a changed display name; a substituted allowlisted
+dependency; the identity fields of two declarations that print alike
+exchanged) are each accepted by the final check block of ccf81af0 and
+each rejected by the driver with a diagnostic; the genuine production
+pair and the genuine fixture pair each pass against their own
+environment (96 and 112 declarations) and fail against the other's; 42
+labelled damaged copies are each rejected. At the entry point: full runs
+on the good fixture (PASS), on a forbidden dependency, a target-module
+axiom and a missing target (each without PASS), and on two labelled
+faulty producers, which the entry point of ccf81af0 passes and the
+repaired one stops at V7. The guard controls on a new disposable APFS
+disk image per case mode and per version (four in all), with shims in
+place of lean and lake: in the round of the final version, 762 verifier
+runs of the script of ccf81af0 and of the final one in the
+case-sensitive mode and 758 in the other; the unavailable native query
+and the lookup faults (EIO, EACCES, a vanished entry, a failed listing)
+were SIMULATED by a replaced python3. On the final versions every
+expectation was met. Then the repaired verifier once on the production
+sources, into the new evidence folder: PASS; its fourteen outputs are
+byte-identical to those of
+docs/m2_kernel_identities_empty_directory_guard_evidence at ccf81af0 (36
+signature blocks; 96 declarations by the driver's own count from the
+live environment). The session compared the outputs and decoded the
+stream itself, read-only, checked the labelled copies with its own
+reader and ran three fault samples of the guard of its own (256 runs of
+the verifier's script in replicas, with shims in place of lean, lake and
+python3). No #eval and no #reduce was used (the session's search of the
+control scripts and of the versions; the verifier's own scans); no
+exporter and no nanoda ran.
+
+Not claimed. Every lookup fault was simulated; no real I/O error was
+observed and no other host or file system was tried. The guard's earlier
+tests (whether the destination exists, which of its parents are
+directories) still read a failed lookup as "not there": that lies
+outside the commission's section 4, and by the session's decision it is
+not repaired. Known limits of both repairs are in the report's section
+5.
+
+Who wrote what. The subagent (Claude Opus 5.5; a new one for this
+milestone) wrote the driver (its three helpers copied from the audit
+script), the changed lines of the verifier, the control scripts
+(adapting the previous milestone's) and their reproduction note; ran
+every control, every Lean and Lake command, every run of the verifier
+with the real tools and the after-run checks; placed the two files, one
+cp each, this milestone's report and the staged evidence files; read the
+session's texts adversarially; wrote this milestone's report; and made
+this commit (one git add of an explicit path list, one git commit) on
+the session's go-ahead. The orchestrating session (Claude Fable 5.2)
+wrote the header of the commission's record, the two repair
+specifications, the changes of the second versions and the briefs, the
+evidence README, the files of orchestrator_checks/ and its own files in
+process/, and this message; it created the branch, placed the
+commission's record, ran its own read-only checks and its fault samples
+on its own two disk images, and reviewed the work. The fourteen verifier
+outputs and the captured run output are tool output. The attribution
+line below is the formula that the earlier commits of this series carry,
+kept verbatim; where it and this paragraph differ, this paragraph says
+who wrote what.
+
+Attribution: Written by a Claude Opus 5.5 subagent at max effort under a brief from, and reviewed by, the orchestrating Claude Fable 5.2 session.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>

@@ -1,0 +1,85 @@
+"""check_last_map_p4.py -- Phase 4 step 2: the checks of A/last_map_p4.tsv (made by make_last_map_p4.py). The checks
+of check_last_map.py (Phase 3), unchanged, on the new map and its pending list, plus one: the report file is mapped
+exactly once. Writes A/last_map_p4_check_output.txt (mode 'x') and prints a summary. Places nothing. ASCII.
+Usage: python3 -I check_last_map_p4.py"""
+import os, sys
+
+SP = os.path.dirname(os.path.dirname(os.path.realpath(os.path.abspath(__file__))))
+A = os.path.join(SP, 'iif')
+REPO = '/Users/liamwelsh/Claude/turmite-lean'
+EV = 'docs/m2_independent_inventory_case_mode_fallback_evidence'
+REPORT = 'docs/m2_independent_inventory_case_mode_fallback_report.md'
+FORBIDDEN = ('.lean', '.olean', '.ilean', '.ndjson')
+OUT = open(os.path.join(A, 'last_map_p4_check_output.txt'), 'x', encoding='utf-8')
+RES = []
+
+
+def say(s=''):
+    OUT.write(s + chr(10))
+    print(s)
+
+
+def check(ok, what):
+    RES.append(ok)
+    say(('ok   ' if ok else 'FAIL ') + what)
+
+
+rows, bad_lines = [], []
+for n, line in enumerate(open(os.path.join(A, 'last_map_p4.tsv'), encoding='utf-8').read().split(chr(10)), 1):
+    if line == '':
+        continue
+    f = line.split(chr(9))
+    if len(f) != 2:
+        bad_lines.append(n)
+        continue
+    rows.append((f[0], f[1]))
+say(f'check_last_map_p4.py -- {len(rows)} rows in A/last_map_p4.tsv')
+check(not bad_lines, f'every line holds exactly two TAB-separated fields (bad lines: {bad_lines})')
+missing, links, inside_repo = [], [], []
+for d, s in rows:
+    p = os.path.join(SP, s)
+    rp = os.path.realpath(p)
+    if not os.path.lexists(p):
+        missing.append(s)
+    elif os.path.islink(p) or not os.path.isfile(p):
+        links.append(s)
+    if rp == REPO or rp.startswith(REPO + os.sep):
+        inside_repo.append(s)
+check(not missing, f'every source exists below SP ({len(missing)} missing: {missing[:5]})')
+check(not links, f'every source is a regular file, no symlink ({links[:5]})')
+check(not inside_repo, f'no source lies inside the repository ({inside_repo[:5]})')
+dests = [d for d, s in rows]
+twice = sorted({d for d in dests if dests.count(d) > 1})
+check(not twice, f'no destination occurs twice ({twice[:5]})')
+forb = [d for d in dests if d.endswith(FORBIDDEN)]
+check(not forb, f'no destination ends in a forbidden suffix {FORBIDDEN} ({forb[:5]})')
+outside = [d for d in dests if not (d.startswith(EV + '/') or d == REPORT)]
+check(not outside, f'every destination lies in {EV}/ or is the report file ({outside[:5]})')
+check(dests.count(REPORT) == 1, f'the report file is mapped exactly once ({[s for d, s in rows if d == REPORT]})')
+iso = [s for d, s in rows if '/iso/' in s]
+iso_ok = all(d.startswith(EV + '/regression/audit/fixture_run/LABELLED_fixture_run_') for d, s in rows if s in iso)
+check(len(iso) == 2 and iso_ok, f'the isolated copy is a source only for the fixture run\'s two labelled outputs ({iso})')
+excluded = [s for d, s in rows if s.endswith('.dmg') or '/mnt/' in s or '/shims/' in s or '/replica/' in s
+            or '/iso_pristine/' in s]
+check(not excluded, f'no disk image, mount, shim, replica or pristine copy is a source ({excluded[:5]})')
+derived = [s for d, s in rows if '/derived/' in s and not s.endswith('/results.json')]
+check(not derived, f'from the derived working folders only results.json files are sources ({derived[:5]})')
+named = [d for d in dests if 'report' in os.path.basename(d).lower()]
+say(f'  destinations whose name holds "report": {named}')
+total, by = 0, {}
+for d, s in rows:
+    size = os.path.getsize(os.path.join(SP, s)) if os.path.isfile(os.path.join(SP, s)) else 0
+    total += size
+    n, b = by.get(os.path.dirname(d), (0, 0))
+    by[os.path.dirname(d)] = (n + 1, b + size)
+say(f'  total: {len(rows)} files, {total} bytes')
+for folder in sorted(by):
+    n, b = by[folder]
+    say(f'  {folder}/: {n} files, {b} bytes')
+pending = [l for l in open(os.path.join(A, 'last_map_p4_pending.txt'), encoding='utf-8').read().split(chr(10))[1:] if l]
+say(f'  pending items: {len(pending)}')
+for p in pending:
+    say(f'    {p}')
+say(f'RESULT: {sum(RES)} checks met, {len(RES) - sum(RES)} not met')
+OUT.close()
+sys.exit(0 if all(RES) else 1)

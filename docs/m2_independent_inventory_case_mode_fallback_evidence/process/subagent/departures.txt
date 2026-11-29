@@ -1,0 +1,20 @@
+departures.txt -- departures from the brief's design details (rule 16: an observation shows a detail wrong while its
+intent is clear). Maintained by the Phase 1 subagent.
+
+None. Every detail of SPECIFICATION R (R1-R4) and SPECIFICATION F (F1-F3) was implementable as written, and was
+implemented as written. Implementation choices within the specifications, not departures:
+  - the driver's copies of the three helpers are renamed (referenceIdentityHex, referenceIdentityComponents,
+    referenceIdentity), bodies identical to KernelAudit.lean's up to the renaming (spec_check.txt R-1);
+  - the driver uses the brief's suggested names (scripts/plateau_terminal_sliding/KernelReference.lean,
+    TURMITE_LEAN_REFERENCE_STREAM, TURMITE_LEAN_REFERENCE_TRANSCRIPT) and its suggested success sentence verbatim;
+  - its own stop on an unproved declaration says "V7: the independent inventory stops: unproved project declaration:
+    <name>" (the producer's words, with the V7 label);
+  - the module of a constant is looked up with `moduleNames[idx.toNat]?` (a total lookup; the producer uses `!`): the
+    same selection, without a panic path;
+  - the usage-comment paragraph about V7 is inserted after line 118, i.e. at the end of the 108-118 paragraph that
+    describes the terminal-sliding stage, before line 119 ("Nothing outside turmite-lean is read or written.");
+  - the final block (lines 335-576 of the parent) is left byte-identical (spec_check.txt R-4).
+Facts of the brief corrected by observation (no design consequence; spec_check.txt R-9 and A 4.2): the producer's
+run_cmd begins at line 31 (line 30 is `open Lean Elab Command in`); the parent's fallback condition and its return are
+two lines (251-252). Not the brief's but my own assumption, corrected (failures.txt F-2): the parent verifier is UTF-8,
+not ASCII (byte 0xe2 at offset 1778, in the em dash of its line 20), while both of its Python here-documents are ASCII.

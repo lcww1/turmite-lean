@@ -1,0 +1,12 @@
+--- /private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites--claude-worktrees-lean-programme-handover-4d4bb8/d6dcfc3d-20e0-4b8e-9afd-fb819af5f2cb/scratchpad/iif/w3/iso_pristine/scripts/plateau_terminal_sliding/KernelAudit.lean	2026-11-29 00:41:01
++++ /private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites--claude-worktrees-lean-programme-handover-4d4bb8/d6dcfc3d-20e0-4b8e-9afd-fb819af5f2cb/scratchpad/iif/w3/iso/scripts/plateau_terminal_sliding/KernelAudit.lean	2026-11-29 17:30:03
+@@ -35,6 +35,9 @@
+     | some idx => (`TurmiteLean.Highways.PlateauTerminalSliding).isPrefixOf env.header.moduleNames[idx.toNat]!
+     | none => false
+   let names := env.constants.toList.map Prod.fst |>.filter inPlateauTerminalSliding
++  -- LABELLED FAULTY PRODUCER of the isolated copy (iif X-producer), never the real script: one non-required
++  -- record, slide_package._proof_1_3, is left out of both files consistently.
++  let names := names.filter (fun n => n != (`TurmiteLean.Highways.PlateauTerminalSliding.slide_package).str "_proof_1_3")
+   let names := names.toArray.qsort (fun a b => decide (a.toString < b.toString) || (a.toString == b.toString && Name.lt a b))
+   let mut records : Array String := #[]
+   let mut dependencyTotal := 0

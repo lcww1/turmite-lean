@@ -1,0 +1,21 @@
+--- v1/scripts/plateau_terminal_sliding/KernelReference.lean
++++ v2/scripts/plateau_terminal_sliding/KernelReference.lean
+@@ -5,6 +5,9 @@
+ -- scripts/verify_parity.sh runs after scripts/plateau_terminal_sliding/KernelAudit.lean has written its two files. It
+ -- does not import, read or run KernelAudit.lean, and it shares no state with it: it has its own copy of the three
+ -- encoding helpers and its own traversal, in its own process.
++-- It is independent in its inputs, not in its implementation: it runs on the same toolchain and the same built
++-- modules as KernelAudit.lean and calls the same library functions (Name.toString, Name.lt and collectAxioms, which
++-- for an imported constant returns the list that Lean stored in the built module where one is stored).
+ -- The traversal enumerates the current environment afresh: every constant whose defining module lies under
+ -- TurmiteLean.Highways.PlateauTerminalSliding, private and generated constants included (an unproved project
+ -- declaration among them stops the driver, as it stops KernelAudit.lean); collectAxioms for each, its result sorted by
+@@ -345,7 +348,7 @@
+     | .error why => "The delivered transcript cannot be compared: " ++ why ++ "."
+     | .ok bytes =>
+       if bytes == requiredTranscriptBytes then "The delivered transcript is the one this environment requires."
+-      else s!"The delivered transcript is not the required one either: its first difference is at byte offset {referenceFirstDifference bytes requiredTranscriptBytes}."
++      else s!"The delivered transcript is not the one this environment requires: its first difference is at byte offset {referenceFirstDifference bytes requiredTranscriptBytes}."
+   match streamRead with
+   | .error why =>
+     throwError (String.intercalate referenceLF

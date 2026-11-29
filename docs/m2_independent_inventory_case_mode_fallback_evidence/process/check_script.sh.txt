@@ -1,0 +1,82 @@
+#!/bin/zsh
+# Orchestrator state check for the independent-inventory and case-mode-fallback commission (iif).
+# Usage: zsh check.sh pre            (working tree against the baseline lists; nothing staged expected)
+#        zsh check.sh <commit>       (post-commit)
+# Reads: git metadata; the bytes of every baseline-listed file through shasum (displays none); file names and
+# modification times under ~/.elan/toolchains. The Turmites and vant-hunts trees are NOT accessed.
+# Runs no prover, checker, exporter, build tool or verifier.
+set -u
+setopt null_glob
+MODE=${1:?pre or commit}
+BASE=ccf81af043c113bb6f9881f75bd38122aead6e2c
+REPO=/Users/liamwelsh/Claude/turmite-lean
+SP=/private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites--claude-worktrees-lean-programme-handover-4d4bb8/d6dcfc3d-20e0-4b8e-9afd-fb819af5f2cb/scratchpad
+RP=$SP/review_iif
+BL=$SP/baseline_iif
+BR=lean/m2-independent-inventory-case-mode-fallback-2026-11-29
+REC=docs/m2_independent_inventory_case_mode_fallback_instruction_verbatim.md
+VER=scripts/verify_parity.sh
+KA=scripts/plateau_terminal_sliding/KernelAudit.lean
+COMM=$RP/commission_iif_source_copy.txt
+MARK=$RP/MARK_before_agent
+# authorised paths (regex over repository-relative paths): new files and the files that may be modified
+NEW_OK='^(docs/m2_independent_inventory_case_mode_fallback_instruction_verbatim\.md|docs/m2_independent_inventory_case_mode_fallback_report\.md|docs/m2_independent_inventory_case_mode_fallback_evidence/.*|scripts/plateau_terminal_sliding/[A-Za-z0-9_]+\.lean)$'
+MOD_OK='^(scripts/verify_parity\.sh|scripts/plateau_terminal_sliding/[A-Za-z0-9_]+\.(lean|py))$'
+AUTHOR='^?? backups/\|^?? docs/postrelease_'
+G() { git -C "$REPO" "$@"; }
+cd "$REPO" || exit 9
+[ "$(git -C "$REPO" rev-parse --show-toplevel)" = "$REPO" ] || { echo "WRONG REPO"; exit 9; }
+echo "== mode: $MODE   ($(date -u '+%Y-%m-%d %H:%M:%S GMT')) =="
+echo "== identity =="; G rev-parse HEAD; G branch --show-current
+if [ "$MODE" = pre ]; then
+  C=""
+  echo "HEAD is the expected baseline: $([ "$(G rev-parse HEAD)" = "$BASE" ] && echo yes || echo NO)"
+  echo "== porcelain, unfiltered: $(G --no-optional-locks status --porcelain | wc -l | tr -d ' ') entries; other than the author's 17: =="
+  G --no-optional-locks status --porcelain | grep -v "$AUTHOR"
+  echo "author's untracked entries (expect 17): $(G --no-optional-locks status --porcelain | grep -c "$AUTHOR")"
+  echo "staged entries (expect 0): $(G diff --cached --name-only | wc -l | tr -d ' ')"
+  CHANGED=$(G diff --name-only "$BASE")
+  NEWFILES=$(G ls-files --others --exclude-standard | grep -v '^backups/\|^docs/postrelease_')
+else
+  C=$MODE
+  echo "parent: $(G rev-parse "$C^") (the expected baseline: $([ "$(G rev-parse "$C^")" = "$BASE" ] && echo yes || echo NO))"; G log -1 --format='%H %cI %an %s' "$C"; echo "author date: $(G log -1 --format=%aI "$C")"
+  echo "commits since the baseline: $(G rev-list --count "$BASE".."$C")"; echo "HEAD is the commit: $([ "$(G rev-parse HEAD)" = "$(G rev-parse "$C")" ] && echo yes || echo NO)"; echo "reflog (newest first):"; G reflog show --date=iso "$BR" | head -4
+  echo "== porcelain (expect 17, all ??) =="; G --no-optional-locks status --porcelain | wc -l | tr -d ' '; G --no-optional-locks status --porcelain | grep -v "$AUTHOR" || echo "(only the author's 17 untracked entries)"
+  echo "status letters in the commit: $(G diff-tree --no-commit-id --name-status -r "$C" | cut -c1 | sort | uniq -c | tr '\n' ' ')"; echo "stat: $(G diff --stat "$BASE" "$C" | tail -1)"
+  echo "file modes of the commit's entries: $(G diff-tree --no-commit-id -r "$C" | awk '{print $2}' | sort | uniq -c | tr '\n' ' ')"
+  CHANGED=$(G diff --name-only --diff-filter=M "$BASE" "$C")
+  NEWFILES=$(G diff --name-only --diff-filter=A "$BASE" "$C")
+  echo "== deletions or renames in the commit (expect none) =="; G diff --name-status -M "$BASE" "$C" | grep -v '^[AM][[:space:]]' || echo "none"
+  echo "== working tree differs from the commit at (expect nothing) =="; G --no-optional-locks status --porcelain | grep -v "$AUTHOR" | wc -l | tr -d ' '
+fi
+echo "untracked-files=all count of the author's files (baseline 1514): $(G --no-optional-locks status --porcelain --untracked-files=all | grep -c "$AUTHOR")"
+echo "== modified baseline files: $(echo "$CHANGED" | grep -c .) =="; echo "$CHANGED" | sed 's/^/   /'
+echo "   of them outside the authorised modifications: $(echo "$CHANGED" | grep . | grep -v -E "$MOD_OK" | wc -l | tr -d ' ')"; echo "$CHANGED" | grep . | grep -v -E "$MOD_OK" | sed 's/^/   NOT AUTHORISED: /'
+echo "== new files: $(echo "$NEWFILES" | grep -c .); by top directory =="; echo "$NEWFILES" | grep . | awk -F/ '{print (NF>2 ? $1"/"$2 : $1)}' | sort | uniq -c
+echo "   of them outside the authorised set: $(echo "$NEWFILES" | grep . | grep -v -E "$NEW_OK" | wc -l | tr -d ' ')"; echo "$NEWFILES" | grep . | grep -v -E "$NEW_OK" | sed 's/^/   NOT AUTHORISED: /'
+NL=$(wc -l < "$COMM" | tr -d ' ')
+echo "== verbatim record =="; if [ -f "$REC" ]; then tail -n "$NL" "$REC" | cmp - "$COMM" && echo "OK: its last $NL lines are the recorded commission"; echo "record: $(wc -l < "$REC" | tr -d ' ') lines, $(wc -c < "$REC" | tr -d ' ') bytes, sha256 $(shasum -a 256 "$REC" | cut -c1-64) (placed: 50 / 11944 / 16156fc7a6a04b0a8d923ed457b4877ce9e0aee9bdba1bb03e954f4c407df649)"; else echo "MISSING"; fi
+echo "== files under scripts/plateau_terminal_sliding now: $(ls "$REPO/scripts/plateau_terminal_sliding" | tr '\n' ' ')=="
+for f in "$VER" "$KA"; do
+  echo "== $f: numstat (added, removed) $(G diff --numstat "$BASE" ${C:+"$C"} -- "$f" | awk '{print $1", "$2}') | lines now $(wc -l < "$REPO/$f" | tr -d ' ') | sha256 $(shasum -a 256 "$REPO/$f" | cut -c1-64) =="
+done
+echo "== all 7682 baseline tracked files: OK count, then every line that is not OK =="; shasum -a 256 -c "$BL/tracked.sha256" 2>/dev/null | grep -c ': OK$'; shasum -a 256 -c "$BL/tracked.sha256" 2>/dev/null | grep -v ': OK$' || echo "(none changed)"
+echo "== archives: 107 directories, 7001 tracked files: OK count, then every line that is not OK =="; shasum -a 256 -c "$BL/archives_tracked.sha256" 2>/dev/null | grep -c ': OK$'; shasum -a 256 -c "$BL/archives_tracked.sha256" 2>/dev/null | grep -v ': OK$' || echo "(none changed)"; echo "porcelain entries under the 107 archive directories: $(G --no-optional-locks status --porcelain -- $(cat "$BL/archives_all.txt") | wc -l | tr -d ' ')"
+echo "== the author's 1514 untracked files: OK count, then every line that is not OK; digest of the list now =="; shasum -a 256 -c "$BL/untracked.sha256" 2>/dev/null | grep -c ': OK$'; shasum -a 256 -c "$BL/untracked.sha256" 2>/dev/null | grep -v ': OK$' | head -5 || true
+echo "untracked list as hashed now, without this commission's own new files: sha256 $(G ls-files --others --exclude-standard -z | python3 -I -c "
+import sys
+names=[n for n in sys.stdin.buffer.read().split(b'\0') if n and (n.startswith(b'backups/') or n.startswith(b'docs/postrelease_'))]
+sys.stdout.buffer.write(b'\0'.join(names)+b'\0')" | xargs -0 shasum -a 256 | shasum -a 256 | cut -c1-64) (baseline e08e7b782520fbecbaf250b525ee335464e01ce64eaddb84c60a616ba02fd48c)"
+echo "== tracked count now (baseline 7682) =="; G ls-files | wc -l | tr -d ' '
+if [ "$MODE" != pre ]; then
+  echo "== commit message: title, ending =="; G log -1 --format=%B "$C" | head -3; echo "…"; G log -1 --format=%B "$C" | tail -6; echo "commit message lines: $(G log -1 --format=%B "$C" | wc -l | tr -d ' ') | max line chars: $(G log -1 --format=%B "$C" | python3 -I -c "import sys; print(max(len(l.rstrip(chr(10))) for l in sys.stdin))")"
+  echo "tags at commit: $(G tag --points-at "$C" | wc -l | tr -d ' ')"
+  echo "remote refs containing the commit (expect 0: nothing pushed): $(G branch -r --contains "$C" 2>/dev/null | wc -l | tr -d ' ')"
+fi
+echo "== upstream / tags / branches =="; G rev-parse --abbrev-ref '@{u}' 2>&1 | head -1; echo "tags total (expect 4): $(G tag --list | wc -l | tr -d ' ')"; echo "branches (expect 99): $(G branch --list | wc -l | tr -d ' ')"; echo "remote refs containing HEAD: $(G branch -r --contains HEAD 2>/dev/null | wc -l | tr -d ' ')"; echo "stash entries: $(G stash list | wc -l | tr -d ' ')"
+echo "toolchain file: $(cat "$REPO/lean-toolchain") | lake-manifest, lakefile and toolchain unchanged: $(G diff --quiet "$BASE" ${C:+"$C"} -- lake-manifest.json lakefile.toml lean-toolchain && echo yes || echo NO)"
+echo "existing Lean sources, scripts and build files that differ from the baseline (expect nothing, or only scripts/verify_parity.sh and files under scripts/plateau_terminal_sliding/ once they are edited; new files are not listed here):"
+G diff --name-only --diff-filter=MDRT "$BASE" ${C:+"$C"} -- TurmiteLean TurmiteLean.lean scripts lakefile.toml lake-manifest.json lean-toolchain | sed 's/^/   /'
+echo "== the Turmites and vant-hunts trees are not accessed by this script =="
+echo "== ~/.elan/toolchains entries newer than the marker made before the subagent's launch (expect 0) =="; find /Users/liamwelsh/.elan/toolchains -maxdepth 1 -newer "$MARK" 2>/dev/null | wc -l | tr -d ' '
+echo "== commission copy unchanged (expect 6dd5588e...2bf48) =="; shasum -a 256 "$COMM" | cut -c1-64

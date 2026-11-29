@@ -1,0 +1,35 @@
+#!/bin/zsh
+# Orchestrator (independent inventory, case-mode fallback): generate the files of iif_final/stage_inputs_2 (the folder
+# must not exist) and iif_final/final_2 (must not exist; the first build, without the suffix, was made before the
+# subagent's second reading and is superseded) that the staging tree takes: the messages to the subagent, a
+# snapshot of the clock, the script audits of every phase given (with the time lines), the session's decisions on
+# the subagent's readings (the files of iif_final/decisions, in name order), the count of the session's own commands, the copied-scripts check and the state check before the
+# final placement; and the final copies of the two texts. Read-only towards the repository.
+# Usage: zsh make_stage_inputs.sh <README version dir> <commit message version dir> <label>=<copy>=<ISO start>=- ...
+set -e
+SP=/private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites--claude-worktrees-lean-programme-handover-4d4bb8/d6dcfc3d-20e0-4b8e-9afd-fb819af5f2cb/scratchpad
+R=$SP/review_iif; O=$SP/iif_final/stage_inputs_2; F=$SP/iif_final/final_2
+J=/Users/liamwelsh/.claude/projects/-Users-liamwelsh-Claude-Turmites--claude-worktrees-lean-programme-handover-4d4bb8/d6dcfc3d-20e0-4b8e-9afd-fb819af5f2cb.jsonl
+START=2026-11-29T14:25:19
+readme_dir=$1; message_dir=$2; shift 2
+test ! -e $O; test ! -e $F
+mkdir $O $F
+cp $readme_dir/evidence_README.md $F/evidence_README.md
+cp $message_dir/commit_message.txt $F/commit_message.txt
+python3 -I $R/extract_sent.py $J $START $O/messages_to_subagent.txt
+cp $SP/iif_orchestrator_clock.txt $O/orchestrator_clock_snapshot.txt
+zsh $R/make_audits_all.sh $O/orchestrator_transcript_audits.txt "$@"
+{
+  echo
+  echo "===== time lines (bash_timeline.py: the subagent's submitted tool calls with their stamps, the background flag of its Bash commands, the harness's completion notices and compaction records) ====="
+  for spec in "$@"; do
+    label=${spec%%=*}; rest=${spec#*=}; copy=${rest%%=*}; rest=${rest#*=}; start=${rest%%=*}
+    echo "--- $label"
+    python3 -I $R/bash_timeline.py $copy $start 150
+  done
+} >> $O/orchestrator_transcript_audits.txt
+cat $SP/iif_final/decisions/*.txt > $O/session_decisions_on_readings.txt
+python3 -I $R/session_commands_check.py $J $START > $O/session_commands_check_output.txt
+python3 -I $R/copied_scripts_check.py > $O/copied_scripts_check_output.txt
+zsh $R/check.sh pre > $O/check_before_final_placement_output.txt 2>&1
+ls -la $O $F | awk '{print $5, $9}'

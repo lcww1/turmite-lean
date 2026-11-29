@@ -1,0 +1,33 @@
+--- /private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites--claude-worktrees-lean-programme-handover-4d4bb8/d6dcfc3d-20e0-4b8e-9afd-fb819af5f2cb/scratchpad/iif/iif_r_summary.py	2026-11-29 15:31:30
++++ /private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites--claude-worktrees-lean-programme-handover-4d4bb8/d6dcfc3d-20e0-4b8e-9afd-fb819af5f2cb/scratchpad/iif/iif_r_summary_r2.py	2026-11-29 17:03:27
+@@ -1,7 +1,9 @@
+-"""iif_r_summary.py -- one table of the controls of SPECIFICATION R of record (A/w2): per control, whether it exercised
+-the ENTRY POINT or the production comparison DIRECTLY, the exit statuses, and the first line of the driver's
+-diagnostic (from the results files and logs that iif_audit.py wrote). Read-only on A/w2; writes one file (mode 'x').
+-Usage: python3 -I iif_r_summary.py W OUTFILE"""
++"""iif_r_summary_r2.py -- Phase 2: one table of the controls of SPECIFICATION R of record (A/w3): per control, whether
++it exercised the ENTRY POINT or the production comparison DIRECTLY, the exit statuses, and the first line of the
++driver's diagnostic (from the results files and logs that iif_audit_r2.py wrote). A byte copy of Phase 1's
++iif_r_summary.py, changed only in this docstring and in reading both faultystage logs (X-producer and X-producer-b).
++Read-only on W; writes one file (mode 'x').
++Usage: python3 -I iif_r_summary_r2.py W OUTFILE"""
+ import glob, json, os, re, sys
+ 
+ W, OUTF = os.path.realpath(sys.argv[1]), sys.argv[2]
+@@ -23,14 +25,14 @@
+ 
+ 
+ say(f'r_controls_summary -- from {W}')
+-for sub in ('prodstage', 'stageall', 'faultystage'):
++for sub in ('prodstage', 'stageall', 'faultystage', 'faultystage_X-producer-b'):
+     logs = sorted(glob.glob(os.path.join(W, 'logs', f'*_{sub}.txt')))
+     for lg in logs:
+         text = open(lg, encoding='utf-8').read()
+         res = re.findall(r'RESULT: (.*)', text)
+         say(f'[{sub}] {os.path.basename(lg)}: {res[-1] if res else "?"}')
+         for l in text.splitlines():
+-            if 'DIRECT' in l or 'FIXTURE COUNT' in l or 'X-producer-d' in l:
++            if 'DIRECT' in l or 'FIXTURE COUNT' in l or 'X-producer-d' in l or 'X-producer-b-d' in l:
+                 say('    ' + l.strip()[:260])
+ for group in sorted(glob.glob(os.path.join(W, 'derived', 'mutants_*'))):
+     rows = json.load(open(os.path.join(group, 'results.json'), encoding='utf-8'))

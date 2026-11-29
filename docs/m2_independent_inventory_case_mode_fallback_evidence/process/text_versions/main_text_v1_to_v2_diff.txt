@@ -1,0 +1,73 @@
+--- /private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites--claude-worktrees-lean-programme-handover-4d4bb8/d6dcfc3d-20e0-4b8e-9afd-fb819af5f2cb/scratchpad/iif/main_text_v1.md	2026-11-29 18:23:03
++++ /private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites--claude-worktrees-lean-programme-handover-4d4bb8/d6dcfc3d-20e0-4b8e-9afd-fb819af5f2cb/scratchpad/iif/main_text_v2.md	2026-11-29 18:43:31
+@@ -8,8 +8,7 @@
+ - `RG` = `EV/regression/guard/`
+ 
+ "The parent" means `scripts/verify_parity.sh` and `scripts/plateau_terminal_sliding/KernelAudit.lean` as committed at
+-`ccf81af0`. "The session" is the orchestrating Claude Fable 5.2 session. "The subagent" is Claude Opus 5.5, which
+-wrote this report.
++`ccf81af0`. "The session" is the orchestrating Claude Fable 5.2 session. "The subagent" is Claude Opus 5.5.
+ 
+ ## Summary
+ 
+@@ -92,7 +91,7 @@
+ - X-missing: the driver passes (96), and V4 reports `terminal_sliding` missing.
+ - R-all, the good fixture: PASS. The driver's line shows 112, the scan covers 8 files and the audit 112.
+ 
+-The damaged copies (DIRECT): the previous milestone's 42 damaged copies were rebuilt from this milestone's own runs.
++The damaged copies (DIRECT): the previous milestone's 42, rebuilt from this milestone's own runs.
+ - The final block rejected all 42; the 41 that have a row in the previous results gave the same exit and reason.
+ - The driver rejected all 42 with V7 (`RA/logs/20261129T174114Z_evidence.txt`).
+ 
+@@ -184,7 +183,8 @@
+ - Against the previous milestone's captured output, exactly two lines differ: the driver's new line, and "Proof-source
+   scan passed for 7 ..." where the previous output reads 6.
+ 
+-The session's own check agrees (`OC/fourteen_outputs_check_output.txt`).
++The session's check (`OC/fourteen_outputs_check_output.txt`) agrees on the fourteen outputs, the decoded stream, the 36,
++the driver's line and the differing lines.
+ 
+ ## 4 Preservation
+ 
+@@ -196,14 +196,13 @@
+   - all the archive files and the untracked files are unchanged;
+   - the toolchain, the lakefile and the manifest are unchanged;
+   - no existing Lean source changed, and `KernelAudit.lean` is unchanged.
+-- The run wrote the fourteen outputs. It rewrote six `scripts/*/TheoremStatements.lean` files without changing them, and
+-  wrote nothing under `.lake` (`OC/production_run_writes_check_output.txt`).
++- By modification time the run wrote the fourteen outputs, rewrote six `scripts/*/TheoremStatements.lean` files without
++  changing them, and wrote nothing under `.lake` (`OC/production_run_writes_check_output.txt`).
+ 
+ The subagent's checks:
+ - `shasum -c` of the tracked list: 7,682 OK after Phase 1 and after Phase 2 (`PR/subagent/state/state_shasum_step6.txt`,
+   `PR/subagent/state/state_shasum_r2_step4.txt`).
+ - After the run: 7,681 of 7,682, and the six rewritten files equal in content (`EV/after_run_checks_output.txt`).
+-- The status captures of every phase are in `PR/subagent/state/`.
+ 
+ ## 5 Limits and unverified claims
+ 
+@@ -233,17 +232,18 @@
+   faulty producer.
+ - The session decided not to repair F-1 and not to take G-2's option.
+ - The subagent proposed the parent's run on the first faulty producer.
+-- The subagent wrote every line of both files, the control scripts and this report, and made every run, the production
+-  run included.
+-- The session's own checks are the session's (`OC/`).
++- The subagent wrote the verifier's changes, the driver (three helpers copied from `KernelAudit.lean`), the control
++  scripts (some adapted from the previous milestone's) and this report, and made the control runs and the production
++  run.
++- The session made its own checks and runs (`OC/`, `PR/orchestrator_transcript_audits.txt`).
+ 
+-**The subagent's failures**, from its logs (`PR/subagent/logs/`), with the times logged:
++**The subagent's failures**, with the times logged (`PR/subagent/logs/`):
+ - a development compile error (15:03:23);
+ - a script that decoded the UTF-8 verifier as ASCII (15:07:18);
+ - an unregistered subcommand (15:27:27);
+-- its own wrong expectation of the scan count (15:50:05; re-evaluated, not rerun);
++- a wrong expectation of the scan count (15:50:05; re-evaluated, not rerun);
+ - a development crash and an expected development failure (17:06:35, 17:07:02);
+-- a chain that did nothing because of a zsh word (17:08:22);
++- an unsplit zsh parameter that made a chain do nothing (17:08:22);
+ - the first after-run check's wrong form (18:04:27; rerun).
+ 
+ Its breaches of the one-call rule:

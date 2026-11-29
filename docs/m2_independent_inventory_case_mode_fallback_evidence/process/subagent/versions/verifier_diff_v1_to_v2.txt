@@ -1,0 +1,110 @@
+--- v1/scripts/verify_parity.sh
++++ v2/scripts/verify_parity.sh
+@@ -70,23 +70,24 @@
+ # A path at or beneath docs/F, F being the component of the resolved destination directly beneath docs/, is also
+ # refused when F differs in spelling from a reserved name docs/N but F and N would name the same entry of docs/ (name
+ # equivalence in the directory where the name is looked up). A lookup of an entry of docs/ (lstat, no final link
+-# followed) has three outcomes (F1): found, with its device and inode; absent, the error ENOENT and no other; failed,
++# followed) has three outcomes (L1): found, with its device and inode; absent, the error ENOENT and no other; failed,
+ # any other error (EIO, EACCES, ...), which is never read as an absent entry. The lookups of docs/F and docs/N decide
+-# (F3): both found, the same entry exactly when device and inode agree; one found and the other absent, different
+-# entries; either failed, the file system gave no answer for the pair, which is treated as an unknown case mode is
+-# treated (E3); both absent, the case mode of docs/ decides, established by read-only queries alone (no entry is
+-# created):
++# (L2): both found, the same entry exactly when device and inode agree; one found and the other absent, different
++# entries; either failed, the file system gave no answer for the pair, and F is refused exactly when it agrees with N
++# after canonical decomposition and case folding, the refusal naming the lookup that failed and its error (it does
++# not say that the case mode is unknown); both absent, the case mode of docs/ decides, established by read-only
++# queries alone (no entry is created):
+ # (E1) on Darwin, pathconf of the resolved docs/ with _PC_CASE_SENSITIVE (the key os.pathconf_names['PC_CASE_SENSITIVE']
+ # where the host Python has it, else 11, the value in the SDK's sys/unistd.h): a result > 0 means case-sensitive,
+ # exactly 0 case-insensitive, and an error, a negative or any other result does not establish the mode (another
+-# platform makes no such query: 11 means something else there); (E2) otherwise, the documented read-only fallback
+-# (F2): the first entry of docs/ (sorted) whose name holds an ASCII letter, and no later one, is looked up itself,
++# platform makes no such query: 11 means something else there); (E2) otherwise, the documented read-only fallback:
++# the first entry of docs/ (sorted) whose name holds an ASCII letter, and no later one, is looked up itself,
+ # then with those letters in the other case, then itself again; the swapped spelling found as that same entry (the
+ # same device and inode) means case-insensitive, absent or found as another entry case-sensitive, while a docs/ that
+ # cannot be listed or holds no such entry, the entry not found at one of its two looks or changed between them, or a
+ # failed swapped lookup leaves the mode unknown; (E3) case-sensitive: F and N are different names; case-insensitive:
+ # they are equivalent exactly when they agree after Unicode case folding applied after canonical decomposition;
+-# unknown, or a failed lookup of the pair: that same comparison decides, so an ambiguous spelling of a reserved name is
++# unknown: that same comparison decides, so an ambiguous spelling of a reserved name is
+ # refused, and the refusal says that the case mode of docs/ could not be established. So on a case-insensitive volume
+ # an equivalent spelling of a reserved name, and every path beneath it, is refused even where the reserved directory
+ # is absent; on a case-sensitive volume a fresh case-distinct sibling is a different name, protected in its own right
+@@ -133,7 +134,10 @@
+ # count included; only then does it read the two delivered files, by the paths in TURMITE_LEAN_REFERENCE_STREAM and
+ # TURMITE_LEAN_REFERENCE_TRANSCRIPT, and compare each with its required bytes. A difference, a variable not set or a
+ # file that cannot be read ends the run with a diagnostic of the first discrepancy (V7); agreement prints one line
+-# with the live count. It writes nothing.
++# with the live count. It writes nothing. It is independent in its inputs, not in its implementation: it runs on the
++# same toolchain and the same built modules as the audit script and calls the same library functions (Name.toString,
++# Name.lt and collectAxioms, which for an imported constant returns the list that Lean stored in the built module
++# where one is stored).
+ # Nothing outside turmite-lean is read or written.
+ set -eu
+ cd "$(dirname "$0")/.."
+@@ -228,23 +232,25 @@
+     refuse(f'{dest!r} already exists (file, directory or symlink); choose a genuinely new destination')
+ # Name equivalence in docs/, the directory where F, the component of the resolved destination directly beneath docs/,
+ # is looked up: a reserved name docs/N spelled differently from F reserves docs/F and every path beneath it when F and
+-# N would name the same entry of docs/. (F1) entry() looks docs/X up with lstat (no final link followed) and answers
++# N would name the same entry of docs/. (L1) entry() looks docs/X up with lstat (no final link followed) and answers
+ # ('found', device, inode), ('absent',) for the error ENOENT and no other, or ('failed', errno) for any other error
+-# (EIO, EACCES, ...): a failed lookup is never read as an absent entry. (F3) For F and N: both found, the same entry
++# (EIO, EACCES, ...): a failed lookup is never read as an absent entry. (L2) For F and N: both found, the same entry
+ # exactly when device and inode agree; one found and the other absent, different entries; either failed, the file
+-# system gave no answer for the pair, which is treated as an unknown mode is treated (E3); both absent, the case mode
++# system gave no answer for the pair, and F is refused exactly when it agrees with N after canonical decomposition
++# and case folding, the refusal naming the lookup that failed and its error (it does not say that the case mode is
++# unknown); both absent, the case mode
+ # of docs/ answers, established once and by read-only queries only: (E1) on Darwin, os.pathconf of the resolved
+ # docs/ with _PC_CASE_SENSITIVE (os.pathconf_names['PC_CASE_SENSITIVE'] where the host Python has the key, otherwise
+ # 11, its value in the SDK's sys/unistd.h): > 0 is case-sensitive, exactly 0 case-insensitive; an OSError, a negative
+ # or any other result establishes nothing (no such query on any other platform, where 11 means something else).
+-# (E2, F2) The documented read-only fallback: the first entry of docs/ (sorted) whose name holds an ASCII letter, and
++# (E2) The documented read-only fallback: the first entry of docs/ (sorted) whose name holds an ASCII letter, and
+ # no later one, is looked up (i) itself, (ii) with the case of those letters swapped, (iii) itself again. Unknown when
+ # docs/ cannot be listed or holds no such entry, when (i) or (iii) is not found or the two differ in device or inode
+ # (the entry disappeared or changed during the comparison), or when (ii) failed; otherwise (ii) found with the
+ # entry's own device and inode is case-insensitive, and (ii) absent or found as another entry case-sensitive.
+ # (E3) Case-sensitive: F and N are different names. Case-insensitive: they are the same entry exactly when they agree
+ # after canonical decomposition (NFD) followed by Unicode case folding (casefold), a comparison that can only
+-# over-protect. Unknown, or a failed lookup of the pair: the same comparison protects -- F is refused exactly when it
++# over-protect. Unknown: the same comparison protects -- F is refused exactly when it
+ # agrees with N after NFD and casefold, and the refusal says that the case mode of docs/ could not be established --
+ # while unrelated fresh destinations stay accepted. Only lookups and queries are made (pathconf, lstat, listdir); no
+ # probe entry is created.
+@@ -284,22 +290,24 @@
+     if other == first:
+         continue
+     there = entry(other)
+-    unknown = False
++    reason = None
+     if here[0] == 'failed' or there[0] == 'failed':
+-        unknown = True
++        culprit, code = (first, here[1]) if here[0] == 'failed' else (other, there[1])
++        reason = (f'the lookup of docs/{culprit} failed ({errno.errorcode.get(code, code)}), so the file system did '
++                  'not say whether the two name the same entry')
+         same = (unicodedata.normalize('NFD', first).casefold() == unicodedata.normalize('NFD', other).casefold())
+     elif here[0] == 'found' or there[0] == 'found':
+         same = here == there
+     else:
+         mode = docs_case_mode() if mode is None else mode
+-        unknown = mode == 'unknown'
++        if mode == 'unknown':
++            reason = 'the case mode of docs/ could not be established'
+         same = mode != 'sensitive' and (unicodedata.normalize('NFD', first).casefold()
+                                          == unicodedata.normalize('NFD', other).casefold())
+-    if same and unknown:
++    if same and reason:
+         refuse(f'{dest!r} resolves to {resolved}, at or beneath docs/{first}, which may name the same entry of docs/ as '
+-               f'the reserved archive name {name} (name equivalence in docs/: the case mode of docs/ could not be '
+-               'established, and the two spellings agree after case folding); these archives are preserved '
+-               'byte-for-byte')
++               f'the reserved archive name {name} (name equivalence in docs/: {reason}, and the two spellings agree '
++               'after case folding); these archives are preserved byte-for-byte')
+     if same:
+         refuse(f'{dest!r} resolves to {resolved}, at or beneath docs/{first}, which would name the same entry of docs/ '
+                f'as the reserved archive name {name} (name equivalence in docs/); these archives are preserved '

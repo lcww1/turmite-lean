@@ -1,0 +1,46 @@
+--- /private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites--claude-worktrees-lean-programme-handover-4d4bb8/d6dcfc3d-20e0-4b8e-9afd-fb819af5f2cb/scratchpad/iif/iif_records_concerned.py	2026-11-29 15:30:11
++++ /private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites--claude-worktrees-lean-programme-handover-4d4bb8/d6dcfc3d-20e0-4b8e-9afd-fb819af5f2cb/scratchpad/iif/iif_records_concerned_r2.py	2026-11-29 17:03:57
+@@ -1,5 +1,8 @@
+-"""iif_records_concerned.py -- the records concerned by each labelled derived copy of the record batches `mutants prod`
+-and `mutants fixture` (A/w2), decoded by THIS script's own decoder (independent of the driver and of the verifier):
++"""iif_records_concerned_r2.py -- Phase 2 (A/w3): a byte copy of Phase 1's iif_records_concerned.py, changed only in
++this docstring and in also reading the pairs that the two labelled faulty producers wrote at stage level (faultystage;
++compared with the genuine production pair of prodstage). As in Phase 1:
++the records concerned by each labelled derived copy of the record batches `mutants prod`
++and `mutants fixture` (W), decoded by THIS script's own decoder (independent of the driver and of the verifier):
+ for each copy, the stream's records compared with the genuine stream of its source (prodstage or stageall, as each
+ copy's DERIVED_NOTE.txt names it) -- by position (the first position whose record line differs) and as sets (records
+ whose line occurs in one stream and not the other), each record decoded into its components, dependencies and text;
+@@ -54,17 +57,25 @@
+ 
+ 
+ stage = os.path.join(W, 'stage')
++prodstage = sorted(os.path.join(stage, s) for s in os.listdir(stage) if s.startswith('prodstage_'))
++work = []
+ for group_prefix in ('mutants_prod_', 'mutants_fixture_'):
+-    groups = sorted(g for g in os.listdir(os.path.join(W, 'derived')) if g.startswith(group_prefix))
+-    for g in groups:
++    for g in sorted(g for g in os.listdir(os.path.join(W, 'derived')) if g.startswith(group_prefix)):
+         rows = json.load(open(os.path.join(W, 'derived', g, 'results.json'), encoding='utf-8'))
+-        say(f'=== {g} ({len(rows)} copies)')
+-        for row in rows:
+-            folder = row['folder']
++        work.append((g, [(row['id'], row['what'], row['folder'], None) for row in rows]))
++# Phase 2: the pairs that the labelled faulty producers wrote at stage level (faultystage), against prodstage's pair
++for g in sorted(g for g in os.listdir(os.path.join(W, 'derived')) if g.startswith('faultystage_')):
++    names = sorted(os.listdir(os.path.join(W, 'derived', g)))
++    work.append((g, [(n.split('_')[0], 'the pair written by the labelled faulty producer (' + n + ')',
++                      os.path.join(W, 'derived', g, n), prodstage[-1]) for n in names]))
++for g, items in work:
++    say(f'=== {g} ({len(items)} copies)')
++    if True:
++        for vid, what, folder, fixed_src in items:
+             note = open(os.path.join(folder, 'DERIVED_NOTE.txt'), encoding='utf-8').read()
+             m = re.search(r'(/\S+/stage/(?:prodstage|stageall)_\S+?)[ )]', note)
+-            src = m.group(1) if m else None
+-            say(f'--- {row["id"]}: {row["what"]}')
++            src = fixed_src or (m.group(1) if m else None)
++            say(f'--- {vid}: {what}')
+             say(f'    genuine source: {src}')
+             if not src or not os.path.isfile(os.path.join(folder, STREAM)):
+                 say('    (no stream file in the copy, or no genuine source named)')

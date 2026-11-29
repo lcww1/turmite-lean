@@ -1,0 +1,295 @@
+review_of_session_texts_pass1.txt -- the subagent's first adversarial reading of the session's two texts (Phase 5)
+
+Read: IN5/texts/evidence_README.md (to be EV/README.md; sha256 8e552133...ac36, 192 lines) and IN5/texts/commit_message.txt
+(sha256 4a1e6983...849d, 112 lines), as they will stand in the commit, against my logs, the files in A, the repository
+state (A/tree_state_r5.txt, A/status_r5_step0.txt), the commission (OPEN/commission_iif.txt), my final map
+(A/last_map.tsv, 313 rows, with A/last_map_pending_final.txt) and the session's staging list
+(IN5/session_tree_list.txt, 79 paths). Before agreeing with any claim about what was run or what the Lean inputs were,
+I read the placed verifier's stage lines (scripts/verify_parity.sh lines 321-373, the scans of lines 374-504 and
+602-612, and the closing `lake build` of line 617), my control scripts' subcommands (iif_audit_r2.py lines 30-60:
+build, prodstage, stageall, mutants prod/fixture/axiom, evidence, faultystage, full, parentfull) and the shim of
+iif_guard_r2.py (lines 14-15, 29-40). The mechanical part is A/review_of_session_texts_pass1_check.py with its output
+A/review_of_session_texts_pass1_check_output.txt (part references below: A, B, C, D).
+
+Classes: MATERIAL = a statement that is not true or not supported by any output; WORDING = imprecise, incomplete or
+open to a wrong reading. Each finding quotes the text, says what is wrong and with which output, and proposes a
+replacement.
+
+COUNTS. README: 22 findings (7 MATERIAL, 15 WORDING). Commit message: 11 findings (3 MATERIAL, 8 WORDING), one of them
+for the author (P1-33). Plus a list of statements that are not yet certain (section N) and the checks that found
+nothing (section K).
+
+== README ==
+
+P1-1 MATERIAL (lines 38-40). "wrote every line of the driver and every changed line of the verifier (two versions of
+  each) and every control script". The driver's three helpers are copies of those of KernelAudit.lean (the driver's
+  header, line 27: "The three helpers: copies of those of KernelAudit.lean (the bodies identical), renamed";
+  specification R asked for "the helpers as a copy", IN4/session_figures.txt E). The control scripts that ran the
+  controls of record are partly adapted from the previous milestone's (iif_audit_r2.py, line 10: "adapted from a COPY
+  of docs/m2_kernel_identities_empty_directory_guard_evidence/regression/kie_audit_r2.py"; iif_guard_summary_r2.py,
+  lines 2-3, likewise; the commission's section 3 asks for exactly this reuse), and partly new (compare_r1_r2.py,
+  compare_r_w2_w3.py). The report (section 6 since its second version) says it the other way, so the two would
+  disagree in the commit. Replace with: "wrote the driver (its three helpers copied from the audit script, as
+  specification R asks) and every changed line of the verifier (two versions of each), and the control scripts,
+  adapting the previous milestone's where they existed".
+
+P1-2 MATERIAL (lines 138-143). "`process/subagent/` (the subagent's): its checks of the specifications
+  (`spec_check….txt`), its record of departures from the briefs, and its maps of the placement; ...
+  `scripts_and_checks/` (the scripts that made the versions of the two files, with their outputs, and the changes of
+  the control scripts between the rounds)". In my map the scripts that made the versions and their outputs
+  (make_repaired_v1.py, make_repaired_v1_output.txt, make_repaired_v2.py, make_repaired_v2_output.txt) lie in
+  process/subagent/ itself, not in scripts_and_checks/ (A/last_map.tsv). scripts_and_checks/ holds the changes of the
+  control scripts between the rounds (six diffs) and kinds of file the README does not cover: the checks of the
+  driver's text and of the driver runs' first lines, the first form of the after-run checks with its output, the
+  scripts that made and checked my maps with their outputs, the post-compaction check of the report's first version
+  and the check of its third version. Replace the bullet's beginning and the scripts_and_checks/ item with:
+  "`process/subagent/` (the subagent's): its checks of the specifications (`spec_check….txt`), its record of
+  departures from the briefs, the two scripts that made the versions of the two files with their outputs
+  (`make_repaired_v1.py`, `make_repaired_v2.py`), and its maps of the placement; ... `scripts_and_checks/` (the
+  changes of the control scripts between the rounds, its checks of the driver's text and of the driver runs, the first
+  form of the after-run checks with its output, the scripts that made and checked its maps, and its checks of the
+  report's versions)".
+
+P1-3 MATERIAL (lines 139-140). "`handbacks/` (its reports to the session at the end of each phase); `logs/` (its
+  clock, conduct, failure and step logs, per phase)". The reports of the placement phase and of the commit phase are
+  written after the placement, so they cannot be in this folder; the logs of the placement phase can only be
+  snapshots taken at the placement (my pending list, A/last_map_pending_final.txt, items 1 and 3). Replace with:
+  "`handbacks/` (its reports to the session at the end of each phase before the placement); `logs/` (its clock,
+  conduct, failure and step logs, per phase, those of the placement phase as snapshots taken at the placement)". The
+  same holds for "after each phase" in line 94 (the session's state checks): the staging list has them after Phases 1
+  to 5 and before the final placement, which is what can exist; say "after each phase before the placement".
+
+P1-4 MATERIAL (lines 135-136). "(from the subagent's logs: its failures, reruns and breaches, and its records of
+  harness displays and of a context compaction)". My logs record two compactions: C-1, logged 16:05:30
+  (conduct.txt), and C-2, logged 18:28:45 (conduct_r4.txt); the session's own finding S-7 says "compacted twice".
+  Replace "of a context compaction" with "of its two context compactions".
+
+P1-5 MATERIAL (lines 15-16). "the fixtures and the two faulty producers are Lean text inside the control scripts, their
+  logs and their diffs". No log of record holds that Lean text: in each of the 16 logs of the inventory controls of
+  the final round, 0 lines match run_cmd, def, theorem, axiom, import Lean or addDecl (the evidence log: 2), checked
+  at 19:26:24. The applied text is in the state diffs of regression/audit/states/ (A, part of the check at 19:25:56:
+  Foreign.lean, ReviewKernelNames.lean, Inspect.lean and Terminal.lean in the fixture states; KernelAudit.lean in the
+  six faulty-producer states). Replace with: "the fixtures and the two faulty producers are Lean text inside the
+  control scripts and, as applied to the isolated copy, in the state diffs of `regression/audit/states/`".
+
+P1-6 MATERIAL (lines 79-80). "`driver_runs/` (the standard output of every driver run of record, i.e. the full V7
+  diagnostics)". Of the 74 files, 70 begin with a V7 diagnostic (48 stream, 14 transcript, 5 and 2 "cannot be
+  compared", 1 the driver's own stop) and 4 with the agreement line ("Independent kernel inventory: 96 ..." twice,
+  "... 112 ..." twice), checked at 19:25:56 and 19:26:24. And they are the stage-level runs only: the driver's lines
+  in the eight full runs are in full_runs/, that of the production run in verify_parity_output.txt. Replace with:
+  "`driver_runs/` (the standard output of each of the 74 stage-level driver runs of record: 70 V7 diagnostics in full
+  and 4 agreement lines; the driver's lines in the full runs are in `full_runs/`)".
+
+P1-7 MATERIAL (lines 132-133). "In `process/session_text_versions/`: the earlier versions of this README and of the
+  commit message, with the changes between the versions." The staging list holds two files there,
+  first_versions/evidence_README.md and first_versions/commit_message.txt, and no file of changes, none of them
+  marked "(not written yet)" (IN5/session_tree_list.txt lines 78-79). Either the list lacks the diffs, or the sentence
+  says more than the tree will hold. Replace "with the changes between the versions" by the files that will be there,
+  or add the diffs to the tree.
+
+P1-8 WORDING (lines 80-81). "`states/` (the states of the isolated copy as diffs: the fixture states, the
+  faulty-producer states and the pristine one)". There are 19 diffs, each of the copy against its pristine form at
+  one step (A, check at 19:25:56): 4 of the fixture state ALL, 5 of X-axiom, X-forbidden and X-missing, 6 with a
+  faulty producer (KernelAudit.lean changed; for the two runs of the parent's entry point nothing else), and 4 with
+  only the version under test in place (verify_parity.sh and KernelReference.lean). No diff is of "the pristine
+  one". Replace with: "`states/` (19 diffs of the isolated copy against its pristine form, one per state used: the
+  fixture states, the faulty-producer states and the states with only the version under test in place)".
+
+P1-9 WORDING (line 79). "`logs/` (one log per invocation)". One per invocation of record: the five invocations of
+  the chain that did nothing (my F2-3, 17:07:46 to 17:07:47) stopped at the usage assertion before opening a log.
+  Replace with "(one log per invocation of record)".
+
+P1-10 WORDING (lines 71-73). "its fault scenarios replace `python3` by a shim that raises the named error for the named
+  lookup (every such result is SIMULATED)". The shim also makes the native query unavailable (os.pathconf raises; not
+  in N6 and N7) and injects listing faults (iif_guard_r2.py lines 14-15: "a python3 shim first on PATH makes the
+  native query unavailable ... and injects an os.lstat or os.listdir fault for named spellings"). Replace with: "its
+  fault scenarios put first on PATH a `python3` shim that makes the native query unavailable (except in N6 and N7) and
+  injects the named lookup or listing fault (every such result is SIMULATED)".
+
+P1-11 WORDING, credit (lines 27-29). "Its own fault sample of the guard showed a flaw of its first specification (...);
+  it then specified the second versions (the changes G1, G2, V1, D1 and D2 of `process/briefs/brief_phase2.md`)". The
+  sentence reads as if all five changes followed from the session's sample. G1 did; G2 renamed the session's own
+  labels (its failure item 5); V1 and D2 put the subagent's findings R-1 and R-10 into comments, and D1 answered the
+  subagent's note on a word (brief_phase2.md, points 6-7 and the changes). Replace the parenthesis with: "(the changes
+  G1, G2, V1, D1 and D2 of `process/briefs/brief_phase2.md`: G1 after its sample, G2 its own relabelling, V1 and D2
+  from the subagent's findings R-1 and R-10, D1 from the subagent's note on a word)".
+
+P1-12 WORDING, credit (line 25). "the list of control cases". The Phase 1 brief listed the cases and asked the subagent
+  to add the driver's variants ("Add what your check of R suggests (a truncated stream, a transcript changed alone, a
+  missing variable, an unreadable file)", brief_iif.md lines 279-280); the list E1 to E15 is the subagent's, E16 the
+  session's (Phase 2). Replace with: "the list of control cases (the subagent added the driver's variants E1 to E15,
+  as the brief asked)".
+
+P1-13 WORDING (lines 7-8). "one file is new beside the audit script that it checks". The driver checks the audit
+  script's two output files, not the audit script. Replace with "beside the audit script whose two output files it
+  checks".
+
+P1-14 WORDING (lines 59-60). "(the first form, one of whose own checks was wrong, is kept with its output in
+  `process/subagent/`)". In process/subagent/scripts_and_checks/, as after_run_checks_first.py and
+  after_run_checks_output_first_run.txt (A/last_map.tsv). Name the subfolder and the two files.
+
+P1-15 WORDING (lines 57-58). "`verifier_diff.txt` — the verifier of `ccf81af0` against the placed one;
+  `kernelreference_new_file_diff.txt` — the placed driver as a diff against nothing (both the subagent's)". Both
+  diffs were made in Phase 2, before the placement, from the final versions in scratch (headers "parent/..." and
+  "repaired/...", and "/dev/null"); the placed files have the same bytes (sha256 7fcce75f...b876 and afeaa8f7...6e8b,
+  my placement check and the session's). Say "the verifier of `ccf81af0` against the final version, which the placed
+  file equals byte for byte; ... the final driver as a diff against nothing".
+
+P1-16 WORDING (lines 147-149). "Run in this milestone by the subagent, always inside its isolated copies, replicas and
+  disposable images, never in the repository except for the one production run". True of every Lean, Lake and verifier
+  run and of the controls' processes; but the subagent's read-only commands and scripts (git status, shasum -c, the
+  after-run checks, which read the evidence folder and the blobs through git show) ran with the repository as working
+  directory, as every command of it began with the brief's `cd`. Replace the opening with: "Every Lean, Lake and
+  verifier run of the subagent was inside its isolated copies, replicas and disposable images, except the one
+  production run (its read-only checks read the repository):".
+
+P1-17 WORDING (lines 161-165). "that search does not cover the fixture files and the generated statement-check files,
+  which the isolated copies no longer hold". The fixtures' text is inside the control scripts, which the search did
+  cover; and in the full run on the good fixture the verifier's own scan covered the fixture's module (the scan line
+  for 8 files: RA/logs/20261129T171157Z_full_R-all.txt). What neither covers is the statement-check files generated in
+  the fixture runs. Replace with: "the fixtures' text is covered through the control scripts that hold it, and the
+  verifier's own scan covered the fixture's module in the full run on the good fixture (8 files); the statement-check
+  files generated in the runs are not covered, and the isolated copies no longer hold them".
+
+P1-18 WORDING (lines 186-187). "no real EIO or EACCES occurred". No output can show that none occurred; none was
+  observed (every result matched its derivation: RG/guard_summary_r2.txt). Replace with "no real EIO or EACCES was
+  observed".
+
+P1-19 WORDING (lines 190-191). "neither party's record is here". The subagent's logs are here (process/subagent/logs/)
+  and the session's clock (process/orchestrator_clock.txt); what is not here is each party's transcript, the
+  harness's record of its tool calls. Replace with "neither party's transcript is here".
+
+P1-20 WORDING (lines 144-145). "`process/text_versions/` (the subagent's): the versions of the report with their word
+  and character counts and the counting scripts." It also holds the diffs between the versions and the record of the
+  changes made for the session's reading (changes_main_v2_to_v3.txt). Replace with: "the versions of the report with
+  their counts of record, the diffs between them, the record of the changes made for the session's reading, and the
+  two counting scripts".
+
+P1-21 WORDING (lines 33-37). "and the final check block of the verifier as committed at `ccf81af0` (Python that only
+  reads) ran inside its reader of the labelled copies". The session's own figures add "run with the repository as
+  working directory" (IN4/session_figures.txt D); the README leaves it out, in a passage that says where things ran.
+  Add "(with the repository as its working directory)".
+
+P1-22 WORDING (the commission's hand-back items). The commission asks to "Report the hash, parent, changed paths and any
+  unverified claim". The parent, the changed paths and the unverified claims are in both texts; the commit's hash
+  cannot be in the commit, and neither text nor the report says where it will be given (the report says so of the
+  tree diff only). Add to the README's first paragraph: "The commit's hash and its tree diff against `ccf81af0` are
+  reported in the final hand-back; they cannot be recorded in the commit itself."
+
+== commit message ==
+
+P1-23 MATERIAL (lines 92-94). "ran every control, every Lean, Lake and full verifier command of the milestone". The
+  session ran the verifier's script 256 times in its fault samples (80, 88 and 88 runs, with shims in place of lean and
+  lake: IN4/session_figures.txt D; IN5/brief_iif_phase5.md point 3), and its reader ran the parent's final block. The
+  README itself says so (lines 33-37). Replace with: "ran every control, every Lean and Lake command, and every run
+  of the verifier with the real tools".
+
+P1-24 MATERIAL, credit (lines 91-92). "wrote the driver, the changed lines of the verifier and the control scripts with
+  their reproduction note". As P1-1: the driver's three helpers are copies of KernelAudit.lean's, and the control
+  scripts adapt the previous milestone's; the report says so. Replace with: "wrote the driver (its three helpers copied
+  from the audit script), the changed lines of the verifier, the control scripts (adapting the previous milestone's)
+  and their reproduction note".
+
+P1-25 MATERIAL (lines 85-87). "that lies outside the commission and is not repaired". The session's decision placed it
+  outside the commission's section 4 (IN4/session_figures.txt E; the README, line 31: "outside the commission's
+  section 4"); the commission's section 5 lets the implementation change scripts/verify_parity.sh, where these tests
+  are. And the decision is the session's, which the sentence does not say. Replace with: "that lies outside the
+  commission's section 4, and by the session's decision it is not repaired".
+
+P1-26 WORDING (lines 44-46). "leaves the mode unknown when the listing fails, the entry is not found at one of its two
+  looks or has changed between them, or the swapped lookup fails". It leaves out the case with no lettered entry (the
+  report, section 2, E2: "no such entry exists"). Add "there is no lettered entry,".
+
+P1-27 WORDING (lines 71-73). "the lookup faults (EIO, EACCES, a vanished entry, a failed listing) were SIMULATED by a
+  replaced python3". The unavailable native query was SIMULATED by the same shim. Replace with "the unavailable native
+  query and the lookup faults (EIO, EACCES, a vanished entry, a failed listing) were SIMULATED by a replaced python3".
+
+P1-28 WORDING (lines 70-71). "on the final version 762 verifier runs in the case-sensitive mode and 758 in the other".
+  These are the runs of the round of the final version, of both scripts: the parent's and the final one (381 and 379
+  cases: RG/guard_summary_r2.txt; the report's section 2). Replace with "in the round of the final version, 762
+  verifier runs of the parent's script and the final one in the case-sensitive mode and 758 in the other".
+
+P1-29 WORDING (lines 53-54). "The controls of the inventory in an isolated copy, on each version of the two files." One
+  isolated copy per round (A/w2 for the first versions, A/w3 for the final ones). Replace with "in an isolated copy
+  per round, on each version of the two files".
+
+P1-30 WORDING (lines 80-81). "and ran a fault sample of the guard of its own". Three samples: on the first version, on
+  the second and on the placed verifier (IN4/session_figures.txt D). Replace with "and ran three fault samples of the
+  guard of its own".
+
+P1-31 WORDING (lines 80-81). "No #eval and no #reduce was used". The claim is supported (the session's search,
+  orchestrator_checks/no_eval_check_output.txt; the verifier's scans in every run; the subagent's rules), but the
+  message gives it without its basis, while the README states the search's limit. Replace with "No #eval and no
+  #reduce was used (the session's search; the verifier's scans)".
+
+P1-32 WORDING (lines 83-84). "no real I/O error occurred". As P1-18: "none was observed".
+
+P1-33 WORDING, for the author (lines 109-112, the attribution line and the two Co-Authored-By lines; kept verbatim, as
+  the brief says). The same three lines close the six newest commits of the branch (D: ccf81af, 06fc1f0, 6a1e91b,
+  e14d1e0, c2d8f0d, 6abe849). Whether they fit this commit: "Written by a Claude Opus 5.5 subagent ... under a brief
+  from, and reviewed by, the orchestrating Claude Fable 5.2 session" fits the repair, the controls and the report; it
+  does not fit the files that the session wrote in this commit (the commission record's header, this README, the
+  commit message, orchestrator_checks/ and the session's files in process/), and the commission's own text is the
+  author's. The message's paragraph "Who wrote what" says so ("where it and this paragraph differ, this paragraph says
+  who wrote what"). "at max effort": no output in the evidence folder records an effort level. The two
+  Co-Authored-By lines name both models that wrote files, which fits. No change is proposed to the session's text;
+  the author may wish to word the formula for commits in which the session writes files.
+
+== N. Not yet certain (both texts speak of these as done) ==
+- The placement and the commit: the README's "placed the report and the other files of this folder ..., and made the
+  one commit (one `git add` ..., one `git commit`) on the session's go-ahead" (lines 42-44), "Writes into the
+  repository, by party: ... placed the report and the other evidence files, and made the commit" (lines 170-175); the
+  message's "One local commit of explicit paths; nothing is pushed or tagged" (lines 6-7) and "placed ... this
+  milestone's report and the staged evidence files; ... and made this commit" (lines 94-97). They are the plan
+  (IN5/brief_iif_phase5.md, "The plan after this phase").
+- process/inventory.txt and failures_and_reruns.txt with its generator: mine, not yet written (my pending list). The
+  README's description of the inventory ("every file of this folder except itself, with its sha256 and size") is
+  what I will write.
+- The session's files marked "(not written yet)" in its list: the README's claim "By the session's count of its own
+  commands ... none has `lean` or `lake` as a command word and none starts the verifier directly" rests on
+  orchestrator_checks/session_commands_check_output.txt, and "some of the copies still name an earlier milestone in
+  their first lines" on copied_scripts_check_output.txt; also check_after_phase5_output.txt,
+  check_before_final_placement_output.txt, messages_to_subagent.txt, orchestrator_clock.txt,
+  orchestrator_transcript_audits.txt, session_decisions_on_readings.txt, brief_phase6.md, my_failures_to_phase6.txt,
+  and the final README and commit message. In the list, brief_phase5.md is marked "(not written yet)", but
+  IN5/brief_iif_phase5.md exists (sha256 266062a1...e764, my preflight at 18:57:08).
+
+== K. Checks that found nothing ==
+- Names (A): of the README's backticked names, 106 are file or folder names: 102 are found in the session's list, my
+  final map, my pending list, the fourteen files of EV or the repository; the 4 others are not files of the evidence
+  folder and are named correctly as what they are (the branch name, the suffixes `.sh.txt` and `.lean.txt`, and the
+  toolchain's `Lean/Util/CollectAxioms.lean`). 19 backticked tokens are not file names (commands, Lean names, the
+  hash, the suffixes of line 15).
+- Folders (B): all 32 folders of the two maps are named in backticks, except process/session_text_versions/first_versions/,
+  which the sentence on its parent folder covers (see P1-7).
+- Numbers (C): every number written in digits in both texts is supported: 77 and 38, 368 (A/tree_state_r5.txt); 96
+  (A/production_run_output.txt); 112 (the stageall log of record); 42 (the evidence log of record); 7,682, 7,001, 107
+  and 1,514 (IN4/session_figures.txt); 750, 746 (A/guard_summary_v1.txt), 762, 758 (A/guard_summary_r2.txt); 36 and
+  28 (A/after_run_checks_output_2.txt); 2026-11-29 (the branch name; the record's header "Issued 2026-11-29"); 5.5 and
+  5.2 (the models, as in the attribution lines of the six newest commits). The digits 4, 5 and 2 are section and
+  phase numbers and the 2 of G-2. Number words, checked by reading against the named outputs: "four images in all"
+  (one `hdiutil create` in each of the four guard logs of record); "six full runs ... eight on the final ones, two of
+  the eight and one of the six" (the logs of record: 5 full and 1 parentfull in the first round, 6 and 2 in the
+  final); "three times" and "twice" (IN4/session_figures.txt D); "the eight full runs" (full_runs/: 8 outputs and 8
+  error files); "three pairs", "two LABELLED FAULTY producers", "one inspection script" (Inspect.lean in the ALL
+  states), "one fixture metaprogram" (one addDecl in iif_audit_r2.py); "the fourteen" and "six tracked statement
+  files" (A/after_run_checks_output_2.txt); "one `cp` each" (my Phase 3 placements, 17:58:30 and 17:58:43 by the
+  session's audit); "One tracked file" (A/tree_state_r5.txt). The others are counts of two, of one, or the word "one"
+  as a pronoun.
+- Lean inputs (README lines 158-161): agreed after reading the verifier's stage lines and my subcommands: the stages
+  build and compile tracked sources and run the six audit scripts, the six statement-check files that the generators
+  write and the driver; the controls add the version of the driver under test and text from the control scripts (the
+  fixture files, the faulty KernelAudit.lean, Inspect.lean); the guard runs start no Lean (lake build is a shim that
+  exits 97).
+- Commission record: the last 43 of its 50 lines are byte-identical to OPEN/commission_iif.txt (checked at 19:18:23),
+  as the README says ("recorded verbatim, under a header by the session").
+- "Commissioned by the author on 2026-11-29": the record's header "Issued 2026-11-29 14:25:19 GMT".
+- M5a-c "each accepted by the final check block of ccf81af0" (message lines 57-61): A/r_controls_summary_v2.txt rows
+  M5a, M5b, M5c: parent block 0, repaired block 0, driver 1.
+- "No exporter and no nanoda ran" (README line 168; message line 81): none of my scripts names nanoda or an exporter
+  (searched at 19:32:45; my rules forbade both).
+- This file's own quotations, before this item and the one above it were added: of its 116 passages between double
+  quotes, 84 are quotations and occur verbatim (with
+  "..." as an elision) in a named source (the two texts, the driver, my control scripts, the session's figures and
+  reading, the commission, the Phase 1 brief, the report's third version, the staging list, the commission's record);
+  the other 32 are my proposed replacements and one heading of IN5/brief_iif_phase5.md (checked at 19:32:45).

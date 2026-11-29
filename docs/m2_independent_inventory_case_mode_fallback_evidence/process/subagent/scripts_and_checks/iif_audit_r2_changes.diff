@@ -1,0 +1,445 @@
+--- /private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites--claude-worktrees-lean-programme-handover-4d4bb8/d6dcfc3d-20e0-4b8e-9afd-fb819af5f2cb/scratchpad/iif/iif_audit.py	2026-11-29 15:27:18
++++ /private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites--claude-worktrees-lean-programme-handover-4d4bb8/d6dcfc3d-20e0-4b8e-9afd-fb819af5f2cb/scratchpad/iif/iif_audit_r2.py	2026-11-29 16:58:51
+@@ -1,22 +1,29 @@
+-"""iif_audit.py -- the controls of SPECIFICATION R (the independent reference inventory of the terminal-sliding evidence
+-of scripts/verify_parity.sh), M2 branch lean/m2-independent-inventory-case-mode-fallback-2026-11-29, Phase 1.
+-Adapted from a COPY of docs/m2_kernel_identities_empty_directory_guard_evidence/regression/kie_audit_r2.py (a read-only
+-input): its isolated copy, its process discipline, its fixtures (the names with a line feed, with U+2028 and with the raw
+-guillemet; the three pairs that print alike; reviewDigits with a numeric and a string 7; the ordinary private theorem;
+-the private def with its generated auxiliary; PaperReview.ordinaryName; the foreign declaration; the forbidden-dependency
+-and stage-axiom fixtures; the renamed target) and its states are reused unchanged; the controls of the new driver and the
+-labelled faulty producer (X-producer) are new. Nothing is written into the repository.
++"""iif_audit_r2.py -- Phase 2 (brief_iif_phase2.md): the controls of SPECIFICATION R (the independent reference inventory
++of the terminal-sliding evidence of scripts/verify_parity.sh) again, on the SECOND versions (v2), in a new isolated copy
++(A/w3), M2 branch lean/m2-independent-inventory-case-mode-fallback-2026-11-29. A byte copy of Phase 1's iif_audit.py
++(sha256 9ddbfbe6...), changed only as follows: the defaults (A/w3, the v2 files, the label v2); this docstring (Phase
++1's said "E1-E13" and did not list faultystage); the log line of load_repaired (it said "the producer is the parent's
++(unchanged)" even for states that install a labelled faulty producer: now every state line names the producer it
++installs); R-all's expectation of the stage's printed lines (the driver's line with 112, the scan line with 8 files and
++the audit line with 112, each exactly once); the new case E16; the second LABELLED FAULTY producer X-producer-b (at
++stage level and at both entry points); the check of D1 (no driver output holds the word "either").
++As in Phase 1: adapted from a COPY of docs/m2_kernel_identities_empty_directory_guard_evidence/regression/kie_audit_r2.py
++(a read-only input): its isolated copy, its process discipline, its fixtures (the names with a line feed, with U+2028
++and with the raw guillemet; the three pairs that print alike; reviewDigits with a numeric and a string 7; the ordinary
++private theorem; the private def with its generated auxiliary; PaperReview.ordinaryName; the foreign declaration; the
++forbidden-dependency and stage-axiom fixtures; the renamed target) and its states are reused unchanged. Nothing is
++written into the repository.
+ 
+-Usage: python3 -I iif_audit.py [OPTIONS] SUBCOMMAND [ARG]
+-  OPTIONS (defaults: this Phase 1 scratch layout)
+-    --workdir W        everything is written beneath W (default A/w1); W must not lie inside the repository
++Usage: python3 -I iif_audit_r2.py [OPTIONS] SUBCOMMAND [ARG]
++  OPTIONS (defaults: this Phase 2 scratch layout)
++    --workdir W        everything is written beneath W (default A/w3); W must not lie inside the repository
+     --repo R           the repository, read only (default /Users/liamwelsh/Claude/turmite-lean)
+     --parent-sh F      scripts/verify_parity.sh as committed at ccf81af0 (sha256 11a31169...c658c; checked)
+     --parent-ka F      scripts/plateau_terminal_sliding/KernelAudit.lean at ccf81af0 (sha256 01647aad...5a7; checked).
+                        It is also the REPAIRED pair's producer: the repair does not change it.
+-    --repaired-sh F    the repaired verifier under test (default A/verify_parity_repaired_v1.sh)
+-    --driver F         the new driver under test (default A/KernelReference_v1.lean)
+-    --label L          a short label of the repaired files in names of files (default v1)
++    --repaired-sh F    the repaired verifier under test (default A/verify_parity_repaired_v2.sh)
++    --driver F         the new driver under test (default A/KernelReference_v2.lean)
++    --label L          a short label of the repaired files in names of files (default v2)
+     --old-evidence D   the reference outputs (default REPO/docs/m2_kernel_identities_empty_directory_guard_evidence)
+     --tracked-hashes F a `sha256  path` list of the tracked files (default B/tracked.sha256): every copied file must
+                        equal its entry
+@@ -33,15 +40,21 @@
+     stageall           control a, fixture (DIRECT): the state ALL; the stream against the inspection script; the
+                        driver line on the fixture pair (its count reported separately).
+     mutants prod       controls b and c in the PRODUCTION environment (DIRECT): labelled derived copies M1, M2, M3, M4,
+-                       M7 and the extra variants E1-E13, each through the parent's final block, the repaired final
++                       M7 and the extra variants E1-E16, each through the parent's final block, the repaired final
+                        block and the driver line.
+     mutants fixture    controls c in the FIXTURE environment (state ALL; DIRECT): M5a-c, M6 and the genuine fixture pair.
+     mutants axiom      the driver's own abort (DIRECT): the state X-axiom, the driver line on the genuine production pair.
+     evidence           control d: the previous milestone's 42 labelled copies, rebuilt from this phase's genuine
+                        R-all / X-forbidden / prodstage outputs, through the repaired final block; compared with OLD's
+                        results (regression/audit/evidence_results.json and its log).
+-    full R-all|X-forbidden|X-axiom|X-missing|X-producer   control e: ONE full run of the REPAIRED entry point.
+-    parentfull X-producer   control e: ONE full run of the PARENT entry point on the faulty-producer state.
++    faultystage [X-producer|X-producer-b]   the state of a LABELLED FAULTY producer at STAGE LEVEL (DIRECT): the
++                       production sources, the repaired verifier, the driver and that producer; the producer's own
++                       line, then the parent's final block and the driver line on the pair it wrote (default
++                       X-producer: one non-required record left out of both files; X-producer-b: the identity of
++                       F1_witness._proof_1_1 written as that of the unused F1_witness._proof_1_9).
++    full R-all|X-forbidden|X-axiom|X-missing|X-producer|X-producer-b   control e: ONE full run of the REPAIRED entry
++                       point.
++    parentfull X-producer|X-producer-b   control e: ONE full run of the PARENT entry point on a faulty-producer state.
+ 
+ Writes ONLY beneath W:
+   W/iso/            the isolated copy. A FIXTURE, not a result: every switched file is restored from W/iso_pristine/ and
+@@ -63,13 +76,13 @@
+ SPAD = os.path.dirname(HERE)
+ OPEN = os.path.join(SPAD, 'iif_inputs_open')
+ _ap = argparse.ArgumentParser()
+-_ap.add_argument('--workdir', default=os.path.join(HERE, 'w1'))
++_ap.add_argument('--workdir', default=os.path.join(HERE, 'w3'))
+ _ap.add_argument('--repo', default='/Users/liamwelsh/Claude/turmite-lean')
+ _ap.add_argument('--parent-sh', default=os.path.join(OPEN, 'verify_parity_ccf81af0.sh'))
+ _ap.add_argument('--parent-ka', default=os.path.join(OPEN, 'KernelAudit_ccf81af0.lean'))
+-_ap.add_argument('--repaired-sh', default=os.path.join(HERE, 'verify_parity_repaired_v1.sh'))
+-_ap.add_argument('--driver', default=os.path.join(HERE, 'KernelReference_v1.lean'))
+-_ap.add_argument('--label', default='v1')
++_ap.add_argument('--repaired-sh', default=os.path.join(HERE, 'verify_parity_repaired_v2.sh'))
++_ap.add_argument('--driver', default=os.path.join(HERE, 'KernelReference_v2.lean'))
++_ap.add_argument('--label', default='v2')
+ _ap.add_argument('--old-evidence', default=None)
+ _ap.add_argument('--tracked-hashes', default=os.path.join(SPAD, 'baseline_iif', 'tracked.sha256'))
+ _ap.add_argument('subcommand')
+@@ -204,7 +217,7 @@
+     tag = time.strftime('%Y%m%dT%H%M%SZ', time.gmtime()) + '_' + sub
+     LOGF = open(os.path.join(LOGS, tag + '.txt'), 'x', encoding='utf-8')
+     shutil.copy2(os.path.abspath(__file__), os.path.join(LOGS, tag + '_script_used.py'))
+-    say(f'iif_audit.py {sub} -- {stamp()}')
++    say(f'{os.path.basename(__file__)} {sub} -- {stamp()}')
+     say(f'  this script as run: {os.path.join(LOGS, tag + "_script_used.py")} sha256 '
+         f'{sha256(os.path.join(LOGS, tag + "_script_used.py"))}')
+     say(f'  log: {os.path.join(LOGS, tag + ".txt")}')
+@@ -458,8 +471,56 @@
+     text = parent_ka.decode('utf-8')
+     assert text.count(FAULTY_OLD) == 1
+     return text.replace(FAULTY_OLD, FAULTY_NEW, 1).encode('utf-8')
++
++
++# The second LABELLED FAULTY PRODUCER, X-producer-b (Phase 2; the commission's FIRST bullet at the entry point): the
++# parent's KernelAudit.lean with ONE exact replacement that writes the identity of F1_witness._proof_1_1 as that of the
++# unused, well-formed F1_witness._proof_1_9 (one byte of the stream: M1's change); the count, the dependencies and every
++# text stay genuine, so the transcript is the genuine one.
++FAULTY_B_OLD = '    records := records.push (String.intercalate " " (["D", toString records.size, kernelIdentity name,\n'
++FAULTY_B_NEW = (
++    '    -- LABELLED FAULTY PRODUCER of the isolated copy (iif X-producer-b), never the real script: the identity of\n'
++    '    -- F1_witness._proof_1_1 is written as that of the unused F1_witness._proof_1_9 (one byte of the stream); the\n'
++    '    -- count, the dependencies and every text stay genuine.\n'
++    '    let written := if name == (`TurmiteLean.Highways.PlateauTerminalSliding.F1_witness).str "_proof_1_1" then '
++    '(`TurmiteLean.Highways.PlateauTerminalSliding.F1_witness).str "_proof_1_9" else name\n'
++    '    records := records.push (String.intercalate " " (["D", toString records.size, kernelIdentity written,\n')
++FAULTY_B_FROM = (('s', 'TurmiteLean'), ('s', 'Highways'), ('s', 'PlateauTerminalSliding'), ('s', 'F1_witness'),
++                 ('s', '_proof_1_1'))
++FAULTY_B_TO = FAULTY_B_FROM[:4] + (('s', '_proof_1_9'),)
+ 
+ 
++def faulty_producer_b():
++    parent_sh, parent_ka = parent_bytes()
++    text = parent_ka.decode('utf-8')
++    assert text.count(FAULTY_B_OLD) == 1
++    return text.replace(FAULTY_B_OLD, FAULTY_B_NEW, 1).encode('utf-8')
++
++
++def producer_name(kernel_audit):
++    """What a state installs as scripts/plateau_terminal_sliding/KernelAudit.lean (named in every state line)."""
++    if kernel_audit == parent_bytes()[1]:
++        return 'the parent\'s KernelAudit.lean (ccf81af0, unchanged)'
++    if kernel_audit == faulty_producer():
++        return 'the LABELLED FAULTY producer X-producer (slide_package._proof_1_3 left out of both files)'
++    if kernel_audit == faulty_producer_b():
++        return 'the LABELLED FAULTY producer X-producer-b (F1_witness._proof_1_1 written as F1_witness._proof_1_9)'
++    return 'AN UNLABELLED PRODUCER (sha256 ' + sha256b(kernel_audit) + ')'
++
++
++def b_pair_check(stream, transcript):
++    """X-producer-b's pair against OLD's: the stream differs in exactly one byte, its records are OLD's records with
++    record 2's identity F1_witness._proof_1_1 replaced by F1_witness._proof_1_9 (dependencies and texts unchanged), the
++    trailer true, and the transcript is OLD's byte for byte."""
++    os_, ot = open(os.path.join(OLD, STREAM), 'rb').read(), open(os.path.join(OLD, TRANSCRIPT), 'rb').read()
++    n, recs, tr = parse_stream(stream)
++    on, orecs, otr = parse_stream(os_)
++    want = [dict(r, name=FAULTY_B_TO) if r['name'] == FAULTY_B_FROM else r for r in orecs]
++    return (len(stream) == len(os_) and sum(1 for a, b in zip(stream, os_) if a != b) == 1 and n == on == 96
++            and [(r['name'], r['deps'], r['text']) for r in recs] == [(r['name'], r['deps'], r['text']) for r in want]
++            and recs[2]['name'] == FAULTY_B_TO and tr == otr and transcript == ot)
++
++
+ def restore_pristine():
+     for rel in SWITCHED:
+         shutil.copy2(os.path.join(PRISTINE, rel), os.path.join(ISO, rel))
+@@ -536,7 +597,8 @@
+                                capture_output=True)
+             assert r.returncode == 1, (rel, r.returncode, r.stderr)
+             f.write(r.stdout.decode('utf-8'))
+-    say(f'  state {name}: changed or created files {changed}; diff against the pristine copy: {diff_path}')
++    say(f'  state {name}: changed or created files {changed}; producer installed: {producer_name(kernel_audit)}; '
++        f'diff against the pristine copy: {diff_path}')
+     return changed, diff_path
+ 
+ 
+@@ -626,7 +688,8 @@
+ def load_repaired():
+     sh, drv = open(os.path.realpath(OPTS.repaired_sh), 'rb').read(), open(os.path.realpath(OPTS.driver), 'rb').read()
+     say(f'  repaired files ({OPTS.label}): {os.path.realpath(OPTS.repaired_sh)} sha256 {sha256b(sh)}; '
+-        f'{os.path.realpath(OPTS.driver)} sha256 {sha256b(drv)}; the producer is the parent\'s (unchanged)')
++        f'{os.path.realpath(OPTS.driver)} sha256 {sha256b(drv)}; the producer that each state installs is named in its '
++        'state line')
+     assert script_line(sh, 'TURMITE_LEAN_REFERENCE_STREAM=') == DRIVER_LINE, 'the repaired verifier lacks the driver line'
+     return sh, drv
+ 
+@@ -1047,10 +1110,20 @@
+             ('E15', 'the stream\'s header count alone changed (N = 97)',
+              folder('E15', 'header count changed', PT, PSB.replace(b'plateau_terminal_sliding 96\n', b'plateau_terminal_sliding 97\n', 1)),
+              line, False),
++            ('E16', f'TURMITE_LEAN_REFERENCE_STREAM not set AND the transcript changed alone (offset {p6}: s -> S); the '
++             'stream genuine (D1: the transcript sentence where no stream was read)',
++             folder('E16', 'stream variable missing and transcript changed', bytes(t6), PSB), no_stream_var, False),
+         ]
+         run_variants(group, V, rep_sh, parent_sh, results, 'production')
+         expect('b', 'control b: the PARENT\'s final block accepts M1 and M2 (exit 0)',
+                all(r['parent_block_exit'] == 0 for r in results if r['id'] in ('M1', 'M2')))
++        e16 = [l for l in next(r for r in results if r['id'] == 'E16')['driver_stdout'].split('\n') if l]
++        expect('E16', 'the driver names the unset stream variable, then gives D1\'s sentence on the transcript: "The '
++               f'delivered transcript is not the one this environment requires: its first difference is at byte offset '
++               f'{p6}."', len(e16) == 2 and e16[0].endswith(': error: V7: the identity stream cannot be compared: '
++               'TURMITE_LEAN_REFERENCE_STREAM is not set; the environment requires N = 96 records.')
++               and e16[1] == f'The delivered transcript is not the one this environment requires: its first difference '
++               f'is at byte offset {p6}.', f'{e16!r}')
+     elif which == 'fixture':
+         apply_state('ALL', rep_sh, parent_ka, driver=drv)
+         code, out, err, dt, stem = proc(['sh', '-c', cmds['build']], 'mut_fixture_stage_build', nice=True)
+@@ -1102,6 +1175,8 @@
+                code != 0 and first.endswith('error: V7: the independent inventory stops: unproved project declaration: '
+                                             'TurmiteLean.Highways.PlateauTerminalSliding.review_stage_axiom'), f'{first!r}')
+         results.append(dict(id='X-axiom-d', folder=d, driver_exit=code, driver_stdout=out.decode('utf-8', 'replace')))
++    expect('D1', 'no driver output of this batch holds the word "either"',
++           not any('either' in r.get('driver_stdout', '') for r in results), f'{len(results)} driver outputs')
+     with open(os.path.join(W, 'derived', group, 'results.json'), 'x', encoding='utf-8') as f:
+         json.dump(results, f, indent=1, ensure_ascii=True)
+     say(f'  results: {os.path.join(W, "derived", group, "results.json")}')
+@@ -1111,7 +1186,7 @@
+ 
+ # ------------------------------------------------------------------------------------------------ full runs (e)
+ FULL = {'R-all': 'ALL', 'X-forbidden': 'X-forbidden', 'X-axiom': 'X-axiom', 'X-missing': 'X-missing',
+-        'X-producer': 'PRISTINE'}
++        'X-producer': 'PRISTINE', 'X-producer-b': 'PRISTINE'}
+ 
+ 
+ def driver_lines(out):
+@@ -1125,16 +1200,16 @@
+ 
+ 
+ def cmd_full(argv):
+-    """full R-all|X-forbidden|X-axiom|X-missing|X-producer: ONE full run of the REPAIRED entry point in the copy (the
+-    repaired verifier, the driver and the producer -- the parent's, or for X-producer the LABELLED FAULTY producer --
+-    installed), then the checks of that control."""
++    """full R-all|X-forbidden|X-axiom|X-missing|X-producer|X-producer-b: ONE full run of the REPAIRED entry point in the
++    copy (the repaired verifier, the driver and the producer -- the parent's, or for X-producer and X-producer-b the
++    LABELLED FAULTY producer of that name -- installed), then the checks of that control."""
+     label = argv[0]
+     assert label in FULL, label
+     tag = open_log('full_' + label)
+     status_before = git_status()
+     rep_sh, drv = load_repaired()
+     parent_sh, parent_ka = parent_bytes()
+-    ka = faulty_producer() if label == 'X-producer' else parent_ka
++    ka = {'X-producer': faulty_producer(), 'X-producer-b': faulty_producer_b()}.get(label, parent_ka)
+     apply_state(FULL[label], verifier=rep_sh, kernel_audit=ka, driver=drv, probe=(label == 'R-all'))
+     ev = 'docs/iif_' + label.lower().replace('-', '_') + '_' + tag[:15].lower() + '_evidence'
+     E = os.path.join(ISO, ev)
+@@ -1161,9 +1236,11 @@
+         n, recs, tr, transcript, stream = check_stream_against_probe(label, E, probe)
+         expect(label, f'the driver printed exactly its one line, with the fixture count N = {n}, and no diagnostic',
+                ok == [ok_line(n)] and not diag)
+-        expect(label, f'the stage printed the scan line for 7 files (the driver among them) and the count line N = {n}',
+-               stage == ['Proof-source scan passed for 7 plateau terminal-sliding Lean files.',
+-                         f'Kernel dependency audit passed for {n} plateau terminal-sliding declarations.'], f'{stage!r}')
++        expect(label, f'the stage printed exactly three terminal-sliding lines, each once: the driver\'s line with N = '
++               f'{n}, the scan line for 8 files (the driver among them) and the audit line with N = {n}, and N = 112',
++               n == 112 and stage == [ok_line(n), 'Proof-source scan passed for 8 plateau terminal-sliding Lean files.',
++                                      f'Kernel dependency audit passed for {n} plateau terminal-sliding declarations.'],
++               f'{stage!r}')
+         blocks = statement_blocks(os.path.join(E, STATEMENTS))
+         old_blocks = statement_blocks(os.path.join(OLD, STATEMENTS))
+         extra = [b for b in blocks if b not in old_blocks]
+@@ -1210,6 +1287,20 @@
+             expect(label, f'the driver passed (its one line, N = {n}): the stream is the one this environment requires',
+                    ok == [ok_line(n)] and not diag)
+             expect(label, f'the failure is V4: {want!r}', last == want, f'{last[:300]!r}')
++        elif label == 'X-producer-b':
++            S = open(os.path.join(E, STREAM), 'rb').read()
++            T = open(os.path.join(E, TRANSCRIPT), 'rb').read()
++            expect(label, 'the faulty producer b wrote both files: the stream is OLD\'s with exactly one byte changed, '
++                   'record 2\'s identity F1_witness._proof_1_1 written as F1_witness._proof_1_9 (count, dependencies, '
++                   'texts and trailer genuine), and the transcript is OLD\'s byte for byte', b_pair_check(S, T))
++            expect(label, 'the run stopped AT THE DRIVER: no statements file, no "Kernel dependency audit passed" line, no '
++                   'driver success line, and the V7 diagnostic on standard output naming record 2',
++                   STATEMENTS not in present and not any('Kernel dependency audit passed' in l for l in stage)
++                   and not ok and bool(diag) and ': error: V7: the delivered identity stream is not the one this '
++                   'environment requires' in diag[0] and 'in record 2 of the required stream' in diag[0], f'{diag[:1]!r}')
++            expect(label, 'the diagnostic names the declaration identity as the part that differs',
++                   any(l.startswith('The part that differs there is the declaration identity: ') for l in diag))
++            expect(label, 'no line of the V7 diagnostic holds the word "either" (D1)', not any('either' in l for l in diag))
+         else:
+             n, recs, tr = parse_stream(open(os.path.join(E, STREAM), 'rb').read())
+             T = open(os.path.join(E, TRANSCRIPT), 'rb').read()
+@@ -1229,66 +1320,101 @@
+             expect(label, 'the diagnostic names the lacked record slide_package._proof_1_3 and the counts 95 and 96',
+                    any('lacks 1 record(s) of the environment' in l and 'slide_package._proof_1_3' in l for l in diag)
+                    and any('N = 95' in l and 'N = 96' in l for l in diag))
++            expect(label, 'no line of the V7 diagnostic holds the word "either"; its last line is D1\'s transcript sentence',
++                   not any('either' in l for l in diag) and diag[-1].startswith(
++                       'The delivered transcript is not the one this environment requires: its first difference is at '
++                       'byte offset '), f'{diag[-1:]!r}')
+     restore_pristine()
+     finish(status_before)
+ 
+ 
+ def cmd_faultystage(argv):
+-    """faultystage: the state of X-producer at STAGE LEVEL (DIRECT): the production sources, the repaired verifier, the
+-    driver and the LABELLED FAULTY producer; the producer's own line, then the parent's final block and the driver line
+-    on the pair it wrote (with OLD's twelve other outputs). A preview of the full run X-producer."""
+-    tag = open_log('faultystage')
++    """faultystage [X-producer|X-producer-b]: the state of a LABELLED FAULTY producer at STAGE LEVEL (DIRECT): the
++    production sources, the repaired verifier, the driver and that producer; the producer's own line, then the parent's
++    final block and the driver line on the pair it wrote (with OLD's twelve other outputs). X-producer (the default, as
++    in Phase 1): one non-required record left out of both files; X-producer-b: record 2's identity F1_witness._proof_1_1
++    written as that of the unused F1_witness._proof_1_9 (M1's one byte), the transcript genuine. A preview of the full
++    run of the same name."""
++    which = argv[0] if argv else 'X-producer'
++    assert which in ('X-producer', 'X-producer-b'), which
++    b = which == 'X-producer-b'
++    cid, pfx = which + '-d', ('faultyb' if b else 'faulty')
++    tag = open_log('faultystage' + ('_X-producer-b' if b else ''))
+     status_before = git_status()
+     rep_sh, drv = load_repaired()
+     parent_sh, parent_ka = parent_bytes()
+     cmds = stage_cmds(rep_sh)
+-    apply_state('PRISTINE', rep_sh, faulty_producer(), driver=drv)
+-    code, out, err, dt, stem = proc(['sh', '-c', cmds['build']], 'faulty_stage_build', nice=True)
+-    expect('X-producer-d', 'stage build exits 0', code == 0, f'{dt:.1f} s')
+-    sd = os.path.join(W, 'stage', f'faultystage_{tag}')
++    apply_state('PRISTINE', rep_sh, faulty_producer_b() if b else faulty_producer(), driver=drv)
++    code, out, err, dt, stem = proc(['sh', '-c', cmds['build']], pfx + '_stage_build', nice=True)
++    expect(cid, 'stage build exits 0', code == 0, f'{dt:.1f} s')
++    sd = os.path.join(W, 'stage', f'faultystage{"_b" if b else ""}_{tag}')
+     os.makedirs(sd)
+-    code, out, err, dt, stem = proc(['sh', '-c', cmds['audit']], 'faulty_producer', evidence=sd, nice=True)
+-    expect('X-producer-d', 'the faulty producer line exits 0 with empty standard error', code == 0 and err == b'',
++    code, out, err, dt, stem = proc(['sh', '-c', cmds['audit']], pfx + '_producer', evidence=sd, nice=True)
++    expect(cid, 'the faulty producer line exits 0 with empty standard error', code == 0 and err == b'',
+            f'{dt:.1f} s; stderr {err[:300]!r}')
+-    n, recs, tr = parse_stream(open(os.path.join(sd, STREAM), 'rb').read())
+-    on, orecs, otr = parse_stream(open(os.path.join(OLD, STREAM), 'rb').read())
+-    kept = [r for r in orecs if r['name'] != FAULTY_OMITTED]
+-    expect('X-producer-d', 'the pair is internally consistent and is OLD\'s pair without slide_package._proof_1_3 (N = 95)',
+-           n == 95 and [(r['enc'], r['deps_enc'], r['text_hex']) for r in recs] == [(r['enc'], r['deps_enc'], r['text_hex']) for r in kept]
+-           and open(os.path.join(sd, TRANSCRIPT), 'rb').read() == tx(kept) and tr[0] == 95)
+-    d = make_derived(f'faultystage_{tag}', 'XP_NOT_EDITED_faulty_producer_pair', OLD,
+-                     f'NOT edited: the pair written by the LABELLED FAULTY producer ({sd}) and OLD\'s twelve other outputs\n',
+-                     transcript=open(os.path.join(sd, TRANSCRIPT), 'rb').read(),
+-                     stream=open(os.path.join(sd, STREAM), 'rb').read())
+-    pb = block_file(parent_sh, 'parent_ccf81af0_final_block.sh')
+-    code, out, err, last, stem = run_block(pb, 'faulty_parent_block', d)
+-    expect('X-producer-d', 'the PARENT\'s final block accepts the pair (exit 0, 95 declarations)', code == 0 and
+-           'Kernel dependency audit passed for 95 plateau terminal-sliding declarations.' in out.decode().splitlines(),
++    S, T = open(os.path.join(sd, STREAM), 'rb').read(), open(os.path.join(sd, TRANSCRIPT), 'rb').read()
++    n, recs, tr = parse_stream(S)
++    if b:
++        expect(cid, 'the pair is internally consistent and is OLD\'s pair with record 2\'s identity F1_witness._proof_1_1 '
++               'written as F1_witness._proof_1_9 (one byte of the stream; count, dependencies, texts, trailer and the '
++               'transcript genuine)', b_pair_check(S, T))
++        m1 = sorted(os.path.join(W, 'derived', g, f) for g in os.listdir(os.path.join(W, 'derived'))
++                    if g.startswith('mutants_prod_') for f in os.listdir(os.path.join(W, 'derived', g))
++                    if f.startswith('M1_DERIVED_'))
++        expect(cid, 'the pair is byte-identical to the labelled copy M1 of mutants prod (the same one-byte change)',
++               len(m1) == 1 and open(os.path.join(m1[0], STREAM), 'rb').read() == S
++               and open(os.path.join(m1[0], TRANSCRIPT), 'rb').read() == T, f'{m1}')
++    else:
++        on, orecs, otr = parse_stream(open(os.path.join(OLD, STREAM), 'rb').read())
++        kept = [r for r in orecs if r['name'] != FAULTY_OMITTED]
++        expect(cid, 'the pair is internally consistent and is OLD\'s pair without slide_package._proof_1_3 (N = 95)',
++               n == 95 and [(r['enc'], r['deps_enc'], r['text_hex']) for r in recs] == [(r['enc'], r['deps_enc'], r['text_hex']) for r in kept]
++               and T == tx(kept) and tr[0] == 95)
++    d = make_derived(f'faultystage_{tag}', ('XPB_NOT_EDITED_faulty_producer_b_pair' if b else 'XP_NOT_EDITED_faulty_producer_pair'),
++                     OLD, f'NOT edited: the pair written by the LABELLED FAULTY producer {which} ({sd}) and OLD\'s twelve '
++                     'other outputs\n', transcript=T, stream=S)
++    pb = block_file(parent_sh, 'parent_ccf81af0_final_block.sh')
++    code, out, err, last, stem = run_block(pb, pfx + '_parent_block', d)
++    n_want = 96 if b else 95
++    expect(cid, f'the PARENT\'s final block accepts the pair (exit 0, {n_want} declarations)', code == 0 and
++           f'Kernel dependency audit passed for {n_want} plateau terminal-sliding declarations.' in out.decode().splitlines(),
+            f'exit {code}; {last!r}')
+-    code, out, err, first, dt, stem = run_driver(cmds['driver'], 'faulty_driver', d)
++    code, out, err, first, dt, stem = run_driver(cmds['driver'], pfx + '_driver', d)
+     for l in out.decode('utf-8', 'replace').split('\n')[:12]:
+         if l:
+             say('      | ' + (l if l.isascii() else ascii(l)[1:-1])[:700])
+-    expect('X-producer-d', 'the driver rejects it: non-zero, V7, the lacked slide_package._proof_1_3 named',
+-           code != 0 and ': error: V7: ' in first and b'lacks 1 record(s) of the environment' in out
+-           and b'slide_package._proof_1_3' in out, f'exit {code}')
++    if b:
++        expect(cid, 'the driver rejects it: non-zero, V7, naming record 2 and the declaration identity',
++               code != 0 and ': error: V7: the delivered identity stream is not the one this environment requires' in first
++               and 'in record 2 of the required stream' in first
++               and b'The part that differs there is the declaration identity: ' in out, f'exit {code}; {first!r}')
++    else:
++        expect(cid, 'the driver rejects it: non-zero, V7, the lacked slide_package._proof_1_3 named',
++               code != 0 and ': error: V7: ' in first and b'lacks 1 record(s) of the environment' in out
++               and b'slide_package._proof_1_3' in out, f'exit {code}')
++    expect(cid, 'the driver\'s output holds no word "either" (D1); its standard error is empty',
++           b'either' not in out and err == b'', f'stderr {len(err)} B')
+     restore_pristine()
+     finish(status_before)
+ 
+ 
+ def cmd_parentfull(argv):
+-    """parentfull X-producer: ONE full run of the PARENT entry point (ccf81af0; no driver file in the copy) on the
+-    state of X-producer (the production sources, the LABELLED FAULTY producer): the parent must PASS, which shows that
+-    the coordinated omission passes V1-V6 at a full run."""
++    """parentfull X-producer|X-producer-b: ONE full run of the PARENT entry point (ccf81af0; no driver file in the copy)
++    on the state of that LABELLED FAULTY producer (the production sources and the producer): the parent must PASS, which
++    shows that the coordinated omission (X-producer) or the one-byte identity change (X-producer-b) passes V1-V6 at a
++    full run."""
+     label = argv[0]
+-    assert label == 'X-producer', label
++    assert label in ('X-producer', 'X-producer-b'), label
++    b = label == 'X-producer-b'
++    ka = faulty_producer_b() if b else faulty_producer()
++    n_want = 96 if b else 95
+     tag = open_log('parentfull_' + label)
+     status_before = git_status()
+     parent_sh, parent_ka = parent_bytes()
+-    apply_state('PRISTINE', parent_sh, faulty_producer())
+-    expect(label, 'the copy holds the PARENT verifier, the faulty producer and no driver file',
++    apply_state('PRISTINE', parent_sh, ka)
++    expect(label, 'the copy holds the PARENT verifier, the faulty producer of this state and no driver file',
+            sha256(os.path.join(ISO, VERIFIER)) == PARENT_SH_SHA and not os.path.lexists(os.path.join(ISO, DRIVER_REL))
+-           and open(os.path.join(ISO, STAGE_KA), 'rb').read() == faulty_producer())
++           and open(os.path.join(ISO, STAGE_KA), 'rb').read() == ka)
+     ev = 'docs/iif_parentfull_' + label.lower().replace('-', '_') + '_' + tag[:15].lower() + '_evidence'
+     E = os.path.join(ISO, ev)
+     assert not os.path.lexists(E)
+@@ -1300,11 +1426,16 @@
+     stage = [l for l in out.decode('utf-8', 'replace').splitlines() if 'plateau terminal-sliding' in l]
+     say(f'  outputs present: {len(present)} of 14; terminal-sliding lines printed: {stage!r}')
+     n, recs, tr = parse_stream(open(os.path.join(E, STREAM), 'rb').read())
+-    expect(label, 'the PARENT entry point ACCEPTS the coordinated omission: exit 0, last line "verify_parity: PASS", '
+-           '"Kernel dependency audit passed for 95 plateau terminal-sliding declarations."',
+-           code == 0 and last_line(out) == 'verify_parity: PASS' and n == 95 and stage ==
++    expect(label, f'the PARENT entry point ACCEPTS the {"one-byte identity change" if b else "coordinated omission"}: '
++           f'exit 0, last line "verify_parity: PASS", "Kernel dependency audit passed for {n_want} plateau '
++           'terminal-sliding declarations."',
++           code == 0 and last_line(out) == 'verify_parity: PASS' and n == n_want and stage ==
+            ['Proof-source scan passed for 6 plateau terminal-sliding Lean files.',
+-            'Kernel dependency audit passed for 95 plateau terminal-sliding declarations.'], f'exit {code}; {stage!r}')
++            f'Kernel dependency audit passed for {n_want} plateau terminal-sliding declarations.'], f'exit {code}; {stage!r}')
++    if b:
++        expect(label, 'the pair that passed is the faulty producer b\'s: OLD\'s stream with exactly one byte changed '
++               '(record 2\'s identity), the transcript OLD\'s byte for byte',
++               b_pair_check(open(os.path.join(E, STREAM), 'rb').read(), open(os.path.join(E, TRANSCRIPT), 'rb').read()))
+     expect(label, 'all fourteen outputs were written', len(present) == 14)
+     restore_pristine()
+     finish(status_before)
+@@ -1570,6 +1701,8 @@
+                     r.update(driver_exit=code, driver_stdout=out.decode('utf-8', 'replace'))
+     n_drv = sum(1 for r in results if r.get('driver_exit', 0) != 0 and ': error: V7: ' in r.get('driver_stdout', ''))
+     expect('d-driver', f'the driver rejected all 42 copies with a V7 diagnostic ({n_drv})', n_drv == 42)
++    expect('D1', 'no driver output of the 42 holds the word "either"',
++           not any('either' in r.get('driver_stdout', '') for r in results), f'{len(results)} driver outputs')
+     with open(os.path.join(W, 'derived', group, 'results.json'), 'x', encoding='utf-8') as f:
+         json.dump(results, f, indent=1, ensure_ascii=True)
+     say(f'  results: {os.path.join(W, "derived", group, "results.json")}')
+@@ -1582,5 +1715,5 @@
+                'faultystage': cmd_faultystage}
+ 
+ if __name__ == '__main__':
+-    assert OPTS.subcommand in SUBCOMMANDS, f'usage: iif_audit.py [OPTIONS] {"|".join(SUBCOMMANDS)} [ARG]'
++    assert OPTS.subcommand in SUBCOMMANDS, f'usage: iif_audit_r2.py [OPTIONS] {"|".join(SUBCOMMANDS)} [ARG]'
+     SUBCOMMANDS[OPTS.subcommand]([OPTS.arg] if OPTS.arg else [])

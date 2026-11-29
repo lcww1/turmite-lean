@@ -1,0 +1,223 @@
+--- /private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites--claude-worktrees-lean-programme-handover-4d4bb8/d6dcfc3d-20e0-4b8e-9afd-fb819af5f2cb/scratchpad/iif/iif_guard.py	2026-11-29 15:23:44
++++ /private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites--claude-worktrees-lean-programme-handover-4d4bb8/d6dcfc3d-20e0-4b8e-9afd-fb819af5f2cb/scratchpad/iif/iif_guard_r2.py	2026-11-29 17:02:00
+@@ -1,20 +1,26 @@
+-"""iif_guard.py -- the destination-guard controls of SPECIFICATION F (three-valued lookups in the case-mode fallback of
+-scripts/verify_parity.sh), M2 branch lean/m2-independent-inventory-case-mode-fallback-2026-11-29, Phase 1, on ONE
+-disposable APFS disk image per invocation (mode CS: -fs "Case-sensitive APFS"; mode CI: -fs "APFS"): the PARENT
+-(verify_parity.sh as committed at ccf81af0) against the REPAIRED script. Adapted from a COPY of
++"""iif_guard_r2.py -- Phase 2 (brief_iif_phase2.md): the destination-guard controls of SPECIFICATION F again, on the
++SECOND version (v2: G1 gives a failed lookup of docs/F or docs/N a refusal reason of its own), M2 branch
++lean/m2-independent-inventory-case-mode-fallback-2026-11-29, on ONE NEW disposable APFS disk image per invocation (mode
++CS: -fs "Case-sensitive APFS"; mode CI: -fs "APFS"): the PARENT (verify_parity.sh as committed at ccf81af0) against the
++REPAIRED script (default A/verify_parity_repaired_v2.sh). A byte copy of Phase 1's iif_guard.py (sha256 35fe06b9...),
++changed only as follows: the defaults (run r2, v2); this docstring; the refusal CLASS of every refused run (archive,
++KNOWN, UNKNOWN, LOOKUP; other refusals by their kind), recorded and, where a case names one, checked; the F-faults
++expectations for v2 by class (the derivation of A/spec_check_v2.txt G-4); the new SIMULATED scenarios N6 and N7, with
++the native query LEFT IN PLACE (the shim's pathconf variant 'native' patches nothing; only the lstat fault is injected);
++a check that no LOOKUP refusal occurs outside the F-faults group. As in Phase 1: adapted from a COPY of
+ docs/m2_kernel_identities_empty_directory_guard_evidence/regression/kie_guard_r2.py (a read-only input): its replica of
+ stand-ins, its lean/lake shims, its snapshot discipline, its independent mode check and docs/ listing before every run,
+-and every group of its cases are reused. The parent is now ccf81af0, i.e. the previous milestone's repaired script, so
+-every reused case expects the previous REPAIRED column for BOTH versions and the same outcome and standard error in
+-both. New: the group F-faults (SIMULATED): a python3 shim first on PATH makes the native query unavailable (os.pathconf
+-raises) and injects an os.lstat or os.listdir fault for named spellings; the guard program itself is unchanged and read
+-from standard input as the verifier passes it; every lstat of a path under docs/ is traced in the SIMULATED log.
++and every group of its cases are reused, each expecting the same outcome and standard error in both versions. The group
++F-faults (SIMULATED): a python3 shim first on PATH makes the native query unavailable (os.pathconf raises; for N6 and N7
++it is left in place) and injects an os.lstat or os.listdir fault for named spellings; the guard program itself is
++unchanged and read from standard input as the verifier passes it; every lstat of a path under docs/ is traced in the
++SIMULATED log.
+ 
+-Usage: python3 -I iif_guard.py CS|CI [rN] [--base D] [--parent-sh F] [--repaired-sh F] [--repo R]
+-  rN             the run label (default r1); a rerun takes a new one, results are never overwritten
++Usage: python3 -I iif_guard_r2.py CS|CI [rN] [--base D] [--parent-sh F] [--repaired-sh F] [--repo R]
++  rN             the run label (default r2); a rerun takes a new one, results are never overwritten
+   --base D       the folder that receives guard_<cs|ci>_<rN>/ (default: the folder of this script)
+   --parent-sh F  verify_parity.sh as committed at ccf81af0 (sha256 11a31169...c658c; checked)
+-  --repaired-sh F  the repaired verifier under test (default A/verify_parity_repaired_v1.sh)   --repo R  read only
++  --repaired-sh F  the repaired verifier under test (default A/verify_parity_repaired_v2.sh)   --repo R  read only
+ 
+ Writes ONLY: D/guard_<cs|ci>_<rN>/ (created here, must not exist): image.dmg (the disposable image), mnt/ (its mount
+ point), out/ (logs and results, on the scratch volume); and on the attached image: work/replica (the replica: scripts/
+@@ -39,10 +45,10 @@
+ HERE = os.path.dirname(os.path.realpath(os.path.abspath(__file__)))
+ _ap = argparse.ArgumentParser()
+ _ap.add_argument('mode', choices=('CS', 'CI'))
+-_ap.add_argument('run', nargs='?', default='r1')
++_ap.add_argument('run', nargs='?', default='r2')
+ _ap.add_argument('--base', default=HERE)
+ _ap.add_argument('--parent-sh', default=os.path.join(os.path.dirname(HERE), 'iif_inputs_open', 'verify_parity_ccf81af0.sh'))
+-_ap.add_argument('--repaired-sh', default=os.path.join(HERE, 'verify_parity_repaired_v1.sh'))
++_ap.add_argument('--repaired-sh', default=os.path.join(HERE, 'verify_parity_repaired_v2.sh'))
+ _ap.add_argument('--repo', default='/Users/liamwelsh/Claude/turmite-lean')
+ OPTS = _ap.parse_args()
+ MODE, RUN = OPTS.mode, OPTS.run
+@@ -82,7 +88,7 @@
+ 
+ VERSIONS = {'parent': open(os.path.realpath(OPTS.parent_sh), 'rb').read(),
+             'repaired': open(os.path.realpath(OPTS.repaired_sh), 'rb').read()}
+-say(f'iif_guard.py {MODE} {RUN} -- {stamp()}; parent {os.path.realpath(OPTS.parent_sh)}; repaired '
++say(f'{os.path.basename(__file__)} {MODE} {RUN} -- {stamp()}; parent {os.path.realpath(OPTS.parent_sh)}; repaired '
+     f'{os.path.realpath(OPTS.repaired_sh)}')
+ assert hashlib.sha256(VERSIONS['parent']).hexdigest() == '11a31169c071babbbefc48ac6b5ac2e8b9ad7bfec20c3feb4f63759c566c658c', \
+     'the parent file is not verify_parity.sh of ccf81af0'
+@@ -144,7 +150,7 @@
+ RUNNER_TEXT = '''"""SIMULATED fault injection, written by iif_guard.py: NOT a production path. Started by a python3 shim instead of
+ `python3 - ROOT EVIDENCE`. It reads its spec (JSON) from the path in argv[1]; makes the case-sensitivity capability
+ unavailable as the spec says (oserror: os.pathconf raises OSError; minus1: it returns -1; linux: sys.platform reads
+-'linux'); replaces os.lstat with a tracer that logs every lstat of a path under ROOT/docs to $KIE_SIM_LOG and raises
++'linux'; native: nothing is patched, the capability stays as it is); replaces os.lstat with a tracer that logs every lstat of a path under ROOT/docs to $KIE_SIM_LOG and raises
+ OSError(errno) for the spec's named spellings at the named calls (`all` or a list of call numbers counted per path);
+ optionally makes os.listdir of ROOT/docs raise; then runs the guard program read from standard input UNCHANGED."""
+ import errno, json, os, sys
+@@ -164,6 +170,8 @@
+     os.pathconf = lambda path, name: -1
+ elif variant == 'linux':
+     sys.platform = 'linux'
++elif variant == 'native':
++    pass  # N6, N7: the native query LEFT IN PLACE; only the lstat fault below is injected
+ else:
+     raise SystemExit('SIMULATED shim: unknown pathconf variant ' + repr(variant))
+ faults = {os.path.join(root, f['rel']): f for f in spec.get('lstat', [])}
+@@ -434,7 +442,32 @@
+     res['rules'] = sorted(set(re.findall(r'\b(R[123]) \(', res['stderr1'])))
+     m = re.search(r'beneath the existing evidence archive (\S+) \(recognised by', res['stderr1'])
+     res['archive'] = m.group(1) if m else None
++    res['cls'] = refusal_class(res['stderr1']) if r.returncode == 2 else ''
+     return res
++
++
++def refusal_class(first_line):
++    """The class of a refusal by its first line: archive (the reserved name or a path beneath it), KNOWN (the
++    name-equivalence text), UNKNOWN (the unknown-mode text), LOOKUP (a failed lookup of docs/F or docs/N named), and the
++    kinds of the other refusals: exists, beneath (R1-R3), outside, unset."""
++    if 'a historical evidence archive' in first_line:
++        return 'archive'
++    if 'the case mode of docs/ could not be established' in first_line:
++        return 'UNKNOWN'
++    if re.search(r'the lookup of docs/[^ ]+ failed \([A-Z0-9]+\), so the file system did not say whether the two name '
++                 r'the same entry', first_line):
++        return 'LOOKUP'
++    if 'which would name the same entry of docs/ as the reserved archive name' in first_line:
++        return 'KNOWN'
++    if 'already exists (file, directory or symlink)' in first_line:
++        return 'exists'
++    if 'beneath the existing evidence archive' in first_line:
++        return 'beneath'
++    if 'outside the authorised docs/ directory' in first_line:
++        return 'outside'
++    if 'EVIDENCE is not set or empty' in first_line:
++        return 'unset'
++    return 'other'
+ 
+ 
+ def observed(res, lines):
+@@ -479,6 +512,10 @@
+         if name and (f' {name} ' not in res['stderr1'] or not res['stderr1'].endswith(ENDING)):
+             met = False
+             notes.append(f'the refusal does not name {name} or does not end "{ENDING}"')
++        want_cls = key('cls')
++        if want_cls and res['cls'] != want_cls:
++            met = False
++            notes.append(f'refusal class {res["cls"]} != expected {want_cls}')
+     if case.get('sim'):
+         sl = res['sim_lines'] or []
+         if not (sl and sl[0].startswith('SIMULATED ') and ' guard run ' in sl[0]):
+@@ -678,41 +715,51 @@
+                C('lettered-unrelated', 'lettered (real)', 'docs/kie_unrelated_fresh_run', 'A', 'A', state='lettered',
+                  same_stderr=True)])
+     say('')
+-    say('=== F-faults (SIMULATED, NEW): the native query made unavailable (os.pathconf raises) AND an lstat/listdir fault')
++    say('=== F-faults (SIMULATED): S0-S7 the native query made unavailable (os.pathconf raises) AND an lstat/listdir '
++        'fault; N6, N7 (new) the native query LEFT IN PLACE and an lstat fault')
+     fault_cases(CS)
+ 
+ 
+ def fault_cases(CS):
+     OP, OPU = 'docs/ordinary_parent', 'docs/ORDINARY_PARENT'
+-    A_, Rk, Ru = ('A', {}), ('R', dict(lacks=UNKNOWN_TEXT)), ('R', dict(contains=UNKNOWN_TEXT))
+-    # (scenario, state, lstat faults as a function of the destination's first component, listdir fault,
+-    #  expected for the upper-case spelling of the reserved m6 name: CS (parent, repaired), CI (parent, repaired))
++    A_ = ('A', {})
++    K = ('R', dict(cls='KNOWN', lacks=UNKNOWN_TEXT))
++    U = ('R', dict(cls='UNKNOWN', contains=UNKNOWN_TEXT))
++    LF_ = ('R', dict(cls='LOOKUP', contains='the lookup of docs/' + M6U[5:] + ' failed (EIO)', lacks=UNKNOWN_TEXT))
++    LN_ = ('R', dict(cls='LOOKUP', contains='the lookup of ' + M6 + ' failed (EIO)', lacks=UNKNOWN_TEXT))
++    # (scenario, state, lstat faults as a function of the destination's first component, listdir fault, the shim's
++    #  pathconf variant, expected for the upper-case spelling of the reserved m6 name: CS (parent, v2), CI (parent, v2),
++    #  by refusal class: the derivation of A/spec_check_v2.txt G-4)
+     scenarios = [
+         ('S0 no lookup fault (CS: genuine ENOENT on the swapped spelling; CI: a successful same-entry lookup)', 'lettered',
+-         lambda f: [], None, (A_, A_), (Rk, Rk)),
++         lambda f: [], None, 'oserror', (A_, A_), (K, K)),
+         ('S1 EIO on the swapped lookup after a successful original lookup', 'lettered',
+-         lambda f: [dict(rel=OPU, errno='EIO', calls='all')], None, (A_, Ru), (A_, Ru)),
++         lambda f: [dict(rel=OPU, errno='EIO', calls='all')], None, 'oserror', (A_, U), (A_, U)),
+         ('S2 EACCES on the swapped lookup after a successful original lookup', 'lettered',
+-         lambda f: [dict(rel=OPU, errno='EACCES', calls='all')], None, (A_, Ru), (A_, Ru)),
++         lambda f: [dict(rel=OPU, errno='EACCES', calls='all')], None, 'oserror', (A_, U), (A_, U)),
+         ('S3 EIO on the original lookup (one lettered entry)', 'lettered',
+-         lambda f: [dict(rel=OP, errno='EIO', calls='all')], None, (Ru, Ru), (Ru, Ru)),
++         lambda f: [dict(rel=OP, errno='EIO', calls='all')], None, 'oserror', (U, U), (U, U)),
+         ('S3b EIO on the original lookup (two lettered entries: the parent tries the second)', 'lettered2',
+-         lambda f: [dict(rel=OP, errno='EIO', calls='all')], None, (A_, Ru), (Rk, Ru)),
++         lambda f: [dict(rel=OP, errno='EIO', calls='all')], None, 'oserror', (A_, U), (K, U)),
+         ('S4 the original entry gone at its second look (ENOENT at the second lstat of it)', 'lettered',
+-         lambda f: [dict(rel=OP, errno='ENOENT', calls=[2])], None, (Rk, Ru), (A_, Ru)),
+-        ('S5 the listing of docs/ fails (EIO)', 'lettered', lambda f: [], 'EIO', (Ru, Ru), (Ru, Ru)),
++         lambda f: [dict(rel=OP, errno='ENOENT', calls=[2])], None, 'oserror', (K, U), (A_, U)),
++        ('S5 the listing of docs/ fails (EIO)', 'lettered', lambda f: [], 'EIO', 'oserror', (U, U), (U, U)),
+         ('S6 EIO on the lookup of docs/F itself', 'lettered',
+-         lambda f: [dict(rel='docs/' + f, errno='EIO', calls='all')], None, (A_, Ru), (Rk, Ru)),
++         lambda f: [dict(rel='docs/' + f, errno='EIO', calls='all')], None, 'oserror', (A_, LF_), (K, LF_)),
+         ('S7 EIO on the lookup of the fold-equal docs/N (m6_collision_paper_scratch_archive)', 'lettered',
+-         lambda f: [dict(rel=M6, errno='EIO', calls='all')], None, (A_, Ru), (Rk, Ru)),
++         lambda f: [dict(rel=M6, errno='EIO', calls='all')], None, 'oserror', (A_, LN_), (K, LN_)),
++        ('N6 the native query LEFT IN PLACE; EIO on the lookup of docs/F itself', 'lettered',
++         lambda f: [dict(rel='docs/' + f, errno='EIO', calls='all')], None, 'native', (A_, LF_), (K, LF_)),
++        ('N7 the native query LEFT IN PLACE; EIO on the lookup of the reserved docs/N (m6_collision_paper_scratch_archive)',
++         'lettered', lambda f: [dict(rel=M6, errno='EIO', calls='all')], None, 'native', (A_, LN_), (K, LN_)),
+     ]
+     cases = []
+-    for k, (what, state, faults, listdir, cs_exp, ci_exp) in enumerate(scenarios):
++    for k, (what, state, faults, listdir, pathconf, cs_exp, ci_exp) in enumerate(scenarios):
+         sid = what.split(' ')[0]
+         exp = cs_exp if CS else ci_exp
+         for dest, dkind in ((M6U, 'upper'), ('docs/kie_unrelated_fresh_run', 'unrelated'), (M6, 'exact')):
+             fl = faults(dest[5:])
+-            spec = dict(label=f'F-faults {sid} {dkind}', pathconf='oserror', lstat=fl, listdir=listdir)
++            spec = dict(label=f'F-faults {sid} {dkind}', pathconf=pathconf, lstat=fl, listdir=listdir)
+             inj = ['lstat ' + x['rel'] for x in fl] + (['listdir docs'] if listdir else [])
+             if dkind == 'upper':
+                 (pe, pkw), (re_, rkw) = exp
+@@ -726,7 +773,7 @@
+                                scenario=what, injected=inj or None))
+             else:
+                 cases.append(C(f'{sid}-exact', 'F-faults (SIMULATED)', dest, 'R', 'R', state=state, sim=spec,
+-                               scenario=what, contains='a historical evidence archive', same_stderr=True))
++                               scenario=what, contains='a historical evidence archive', cls='archive', same_stderr=True))
+     run_cases(cases)
+ 
+ 
+@@ -918,8 +965,20 @@
+     say(f'mode label {MODE}; the independent mode check before every one of the {len(RESULTS)} verifier runs gave {modes}')
+     say(f'verifier runs: {SEQ[0]}; case expectations met: {COUNT["met"]}, not met: {COUNT["not met"]}; '
+         f'{time.time() - T0:.0f} s')
++    lookup_outside = [f'{r["case"]} ({r["version"]})' for r in RESULTS if r.get('cls') == 'LOOKUP'
++                      and r['group'] != 'F-faults (SIMULATED)']
++    say(f'LOOKUP refusals outside the F-faults group: {len(lookup_outside)} {lookup_outside[:10]}')
++    classes = {}
++    for r in RESULTS:
++        if r.get('cls'):
++            t = classes.setdefault((r['group'], r['version']), {})
++            t[r['cls']] = t.get(r['cls'], 0) + 1
++    say('=== refusal classes per group and version (refused runs)')
++    for (g, v), t in sorted(classes.items()):
++        say(f'  {g:30s} {v:8s} ' + ', '.join(f'{c} {n}' for c, n in sorted(t.items())))
+     named = [os.path.join(dp, n) for top in (G,) for dp, dn, fn in os.walk(top) for n in dn + fn if 'report' in n.lower()]
+-    ok_all = COUNT['not met'] == 0 and status_after == STATUS_BEFORE and not named and modes == [MODE]
++    ok_all = (COUNT['not met'] == 0 and status_after == STATUS_BEFORE and not named and modes == [MODE]
++              and not lookup_outside)
+     say(f'names containing "report": {len(named)}')
+     say('RESULT: ' + ('ALL EXPECTATIONS MET' if ok_all else 'EXPECTATIONS NOT MET'))
+     with open(os.path.join(OUT, 'guard_results.json'), 'x') as f:

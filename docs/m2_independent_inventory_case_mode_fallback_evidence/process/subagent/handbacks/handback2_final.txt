@@ -1,0 +1,200 @@
+PHASE 2 COMPLETE: second versions in scratch; every control met; nothing placed
+
+A = SP/iif. All times are UTC on 2026-11-29, from A/clock_r2.txt or the record logs. Phase 2 keeps its own logs:
+A/clock_r2.txt, failures_r2.txt, conduct_r2.txt and steps_log_r2.txt. No Phase 1 file was edited; their mtimes are all
+16:21:19 or earlier. Where I say "as in Phase 1", the result is unchanged and is not repeated here.
+
+1. THE v2 FILES (frozen 16:52:14, steps_log_r2)
+- A/verify_parity_repaired_v2.sh: sha256 7fcce75fa452b27ca40a75256920201281fd8f68442de3727b5f91418fc5b876, 618 lines,
+  51945 B.
+- A/KernelReference_v2.lean: sha256 afeaa8f7084206b13f3f58f010df6e6f2ec2f9dda3e6ee875f96d55157dc6e8b, 368 lines,
+  22550 B.
+- Diff counts:
+  - v1 -> v2, verifier: 4 hunks, +29 -21 (A/verifier_diff_v1_to_v2.txt, 110 lines, 9755 B).
+  - v1 -> v2, driver: 2 hunks, +4 -1 (A/driver_diff_v1_to_v2.txt, 21 lines, 1793 B).
+  - parent -> v2, verifier: 6 hunks, +77 -38 (A/verifier_diff_v2.txt, 174 lines, 14666 B).
+  - the driver against /dev/null: 1 hunk, +368 (A/driver_newfile_diff_v2.txt, 371 lines, 23017 B).
+- How they were made: A/make_repaired_v2.py (sha256 b2529179630cef3319114d66207496ba25a1ab1bbafa15496b2b1c72604ddb94)
+  applied 10 exact replacements to the v1 files (8 to the verifier, 2 to the driver), each old text found exactly once.
+  The record run gave 65 PASS and 0 FAIL (A/make_repaired_v2_output.txt). A development run (A/dev1_v2/) came first and
+  produced the same bytes.
+- G1 is exactly your form; G2, V1, D1 and D2 are as written.
+The checks of step 2 (all PASS):
+- sh -n: exit 0, empty stderr.
+- Both here-documents compile (the guard has 164 lines, the final block 240) and are ASCII.
+- The final block (v2 lines 374-615) is byte-identical to the parent's lines 335-576 (sha256 333518800bfe...beb8).
+- The file is UTF-8 with exactly the parent's non-ASCII characters, and no comment line is longer than 120 characters.
+- The labels:
+  - none of "(F1)", "(F2)", "(F3)", "F2)", "(F2" or "F2:" is left;
+  - "(L1)" occurs twice and "(L2)" twice;
+  - neither "treated as an unknown" nor "[Uu]nknown, or a failed lookup" is left.
+- V1's sentence stands verbatim in the usage paragraph.
+- NEW check 1: outside the loop over the reserved names, the v1 -> v2 diff touches comment lines only (34 lines). The
+  16 changed lines inside the loop are exactly the G1 replacement. entry() and docs_case_mode() are unchanged from v1,
+  compared by their AST source segments.
+- NEW check 2: the parent's unknown-mode refusal f-string and v2's give the same bytes for the same dest, resolved,
+  first and name. I evaluated both on 3 samples, among them quotes, an LF, braces, a backslash, U+212A, U+2028 and
+  U+00BB.
+- The KNOWN refusal is the parent's, byte for byte. Both versions hold 6 refuse() calls.
+- The driver:
+  - it is ASCII, uses LF only, ends with one LF and holds no backslash or tab;
+  - the parent's two scan patterns (read from its lines 462 and 465) find nothing in it;
+  - it imports exactly the two modules;
+  - D1: "either" is gone, and the new sentence occurs once; D2's sentence is present;
+  - its v1 -> v2 changes are exactly D2 (3 comment lines after line 7) and D1 (1 line);
+  - run_cmd is on line 310 (it was 307).
+- The producer is unchanged (byte-identical to the repository's file).
+
+2. spec_check_v2.txt IN THREE LINES (written and frozen before any implementation; facts in spec_check_v2_facts.txt)
+- No finding is UNSOUND. G-3: G1 changes no outcome of v1, because `reason` is non-empty exactly where v1's `unknown`
+  was True. So only the reason text can change: in S6/S7-upper, plus the new N6/N7. G-4: my derivation equals yours in
+  every cell.
+- G-1: I found no reachable case in which the LOOKUP reason is untrue. With both lookups failed it names docs/F alone.
+  ENAMETOOLONG cannot reach a fold-equal F: over every code point, such an F has at most 126 bytes (42 characters at 3
+  bytes each, the worst being U+212A).
+- G-2 IMPROVABLE: the unknown-mode sentence is byte-identical wherever it is emitted, but it is emitted in fewer cases.
+  With the mode unknown, docs/N absent and the lookup of docs/F failed, v2 gives the LOOKUP reason. The refusal stands;
+  here this is reachable only by simulation. I offered an option and did not implement it.
+
+3. CONTROLS FOR R (workdir A/w3, v2, A/iif_audit_r2.py sha256 bc6c856f...; as in Phase 1 unless said otherwise)
+Each batch, expectations met / not met:
+- build 15/0; prodstage 10/0 (17:07:20); stageall 12/0 (17:07:37; FIXTURE COUNT 112, with the 96 production records
+  among them).
+- mutants prod 70/0 (17:08:22-17:10:23): Phase 1's 65, plus 3 for E16 in run_variants, E16's own check and D1's check.
+- mutants fixture 19/0 and mutants axiom 7/0: each adds D1's check.
+- faultystage X-producer 8/0 (adds D1's check); faultystage X-producer-b 9/0 (new).
+- evidence 135/0 (17:41:14-17:45:22; adds D1's check): 42 copies rejected, 41 of 41 as in OLD, the driver 42 of 42
+  with V7.
+E16 (new). Both final blocks reject the pair (exit 1/1). The driver exits 1 with 0 B on stderr, and its standard output
+is exactly:
+  "scripts/plateau_terminal_sliding/KernelReference.lean:310:0: error: V7: the identity stream cannot be compared:
+  TURMITE_LEAN_REFERENCE_STREAM is not set; the environment requires N = 96 records."
+  "The delivered transcript is not the one this environment requires: its first difference is at byte offset 4362."
+X-producer-b at stage level (DIRECT, 9/9):
+- The faulty producer's line exits 0 with an empty stderr.
+- Its pair is OLD's with exactly one byte changed (record 2's identity), and the transcript is OLD's. The pair is
+  byte-identical to M1's labelled copy.
+- The PARENT's final block accepts it (exit 0, 96 declarations).
+- The driver exits 1. Its first line:
+  "scripts/plateau_terminal_sliding/KernelReference.lean:310:0: error: V7: the delivered identity stream is not the one
+  this environment requires: 44441 bytes delivered, 44441 required; the first difference at byte offset 1074, in
+  record 2 of the required stream, "'TurmiteLean.Highways.PlateauTerminalSliding.F1_witness._proof_1_1' depends on
+  axioms: [propext, Quot.sound]"."
+  Then: "The part that differs there is the declaration identity: delivered
+  "TurmiteLean.Highways.PlateauTerminalSliding.F1_witness._proof_1_9" ...".
+X-producer-b at the entry point:
+- The v2 verifier exits 1, with no PASS and no statements file. Its whole V7 block is byte-identical to the stage-level
+  driver output, the first line included.
+- The parent exits 0 with "verify_parity: PASS" and "Kernel dependency audit passed for 96 plateau terminal-sliding
+  declarations." The pair that passed is producer b's.
+The eight full runs (one background chain, 17:11:57-17:40:33; every invocation met all its expectations):
+- R-all: exit 0, 219.4 s, last line "verify_parity: PASS". 15/15: the driver's line with 112, the scan line with 8
+  files and the audit line with 112, each printed exactly once.
+- X-forbidden: exit 1, 218.0 s. Last stdout line: the driver's 98 line. Last stderr line: "AssertionError: V3: record
+  0 depends on an identity outside propext, Classical.choice and Quot.sound: "'PaperReview.ordinaryName' depends on
+  axioms: [review_forbidden_dependency]"" (7/7).
+- X-axiom: exit 1, 210.5 s. Last stdout line: "Prepared signatures for 36 named plateau-terminal-sliding
+  declarations."; the producer aborted (4/4).
+- X-missing: exit 1, 216.1 s. Last stdout line: the driver's 96 line. Last stderr line: "AssertionError: V4: required
+  target missing from the audit: TurmiteLean.Highways.PlateauTerminalSliding.terminal_sliding" (6/6).
+- X-producer: exit 1, 215.7 s. Last line: "The delivered transcript is not the one this environment requires: its first
+  difference is at byte offset 6807." (7/7).
+- parent X-producer: exit 0, 203.9 s, "verify_parity: PASS", 95 declarations (5/5).
+- X-producer-b: exit 1, 213.9 s. Last line: "The delivered transcript is the one this environment requires." (7/7).
+- parent X-producer-b: exit 0, 210.8 s, "verify_parity: PASS", 96 declarations (6/6).
+What else differs from Phase 1 beyond the new cases:
+- R-all now meets 15/15 (Phase 1 met 14/15 because of my expectation, F-4).
+- Driver outputs (A/compare_r_w2_w3.txt): 144 are present in both phases.
+  - 76 are raw identical.
+  - 54 are identical up to the workdir and the error position (:310 against :307).
+  - 11 are identical up to those and D1's sentence: M2, M3, M4, M6, M7, E10, E11, the X-producer stage driver, and the
+    evidence copies S21, S23 and X-forbidden-b.
+  - 3 (E5, E6, S24) differ only in the invocation tag inside a derived folder's name (A/compare_r_w2_w3_note.txt).
+- The durations differ.
+
+4. CONTROLS FOR F (new images; A/iif_guard_r2.py; parent against v2)
+Per mode:
+- CS (A/guard_cs_r2, Case-sensitive APFS), 17:45:22-17:46:43: 762 runs (381 cases); 381 cases met and 0 not met; 762
+  runs met. The mode check gave CS before every run. The groups that must agree cover 696 runs, with 0 differing.
+  F-faults: 33 of 33. LOOKUP refusals outside F-faults: 0.
+- CI (A/guard_ci_r2, APFS), 17:46:43-17:47:51: 758 runs (379 cases); 379 met and 0 not met; 758 runs met. The mode
+  check gave CI before every run. 692 runs agree, with 0 differing. F-faults: 33 of 33. LOOKUP refusals outside
+  F-faults: 0.
+The F-faults table, upper-case spelling, by class per cell (parent -> v2; expected equals observed in every cell):
+  scenario   CS                        CI
+  S0         A -> A                    KNOWN -> KNOWN
+  S1, S2     A -> UNKNOWN              A -> UNKNOWN
+  S3, S5     UNKNOWN -> UNKNOWN        UNKNOWN -> UNKNOWN
+  S3b        A -> UNKNOWN              KNOWN -> UNKNOWN
+  S4         KNOWN -> UNKNOWN          A -> UNKNOWN
+  S6, S7     A -> LOOKUP               KNOWN -> LOOKUP
+  N6, N7     A -> LOOKUP               KNOWN -> LOOKUP
+Further results:
+- The unrelated sibling is accepted in every scenario, by both versions, in both modes. In S6 and N6 its own lookup is
+  the one that fails.
+- The exact spelling gets the archive refusal in every scenario.
+- The injected faults are as in Phase 1. N6 and N7 trace the same calls as S6 and S7.
+- Parent and v2 differ in 8 cases per mode: S1, S2, S3b, S4, S6, S7, N6 and N7 (upper).
+The five quoted refusals. Each is shown for CS; the CI text is identical except that the run folder is guard_ci_r2.
+P stands for <A>/guard_cs_r2/mnt/work/replica/docs. The second line is always "Nothing was built or written."
+- S1: "verify_parity: refused: 'docs/M6_COLLISION_PAPER_SCRATCH_ARCHIVE' resolves to
+  P/M6_COLLISION_PAPER_SCRATCH_ARCHIVE, at or beneath docs/M6_COLLISION_PAPER_SCRATCH_ARCHIVE, which may name the same
+  entry of docs/ as the reserved archive name docs/m6_collision_paper_scratch_archive (name equivalence in docs/: the
+  case mode of docs/ could not be established, and the two spellings agree after case folding); these archives are
+  preserved byte-for-byte"
+- S6 and N6 (two identical texts): as S1, with the parenthesis reading "(name equivalence in docs/: the lookup of
+  docs/M6_COLLISION_PAPER_SCRATCH_ARCHIVE failed (EIO), so the file system did not say whether the two name the same
+  entry, and the two spellings agree after case folding)".
+- S7 and N7 (two identical texts): as S6, with "the lookup of docs/m6_collision_paper_scratch_archive failed (EIO)".
+- The full texts are in A/guard_summary_r2.txt, section "the full standard error ...".
+What A/compare_r1_r2.txt lists, per mode:
+- v1 -> v2: exactly S6-upper and S7-upper differ (R in both; class UNKNOWN -> LOOKUP; stderr differs). There are 6
+  new cases (N6 and N7, each upper, unrelated and exact).
+- parent r1 -> parent r2: 0 differ; the same 6 new cases.
+
+5. FAILURES, RERUNS, BREACHES, HARNESS DISPLAYS (A/failures_r2.txt, A/conduct_r2.txt)
+Failures and reruns:
+- F2-1, logged 17:06:35: a development run (A/w3dev) of faultystage X-producer-b exited 1 at 17:06:08. The cause was a
+  FileNotFoundError in my script: a fresh workdir has no derived/ folder yet. I fixed it and reran.
+- F2-2, logged 17:07:02: that development rerun exited 1 at 17:06:47. Its one unmet expectation, the comparison with M1,
+  needs the mutants batch, which a development workdir does not run. Not rerun.
+- F2-3, logged 17:08:22: the first background chain (launched 17:07:46) did nothing. Its five invocations stopped at
+  the usage assertion (17:07:46-17:07:47) because my command passed "mutants prod" as one unquoted zsh parameter, and
+  zsh does not split words. No process started. I relaunched it at 17:08:22 with every invocation written out.
+- Development, not of record: A/dev1_v2/ and A/w3dev/.
+Breaches:
+- None. I counted every Phase 2 message: none held more than one tool call.
+Harness displays (acted on none of them):
+- H-5: the memory index re-displayed with the result of my Phase 1 hand-back.
+- H-6 and H-7: after each of the 4 background launches, the "Session cwd remains /Users/liamwelsh/Claude/Turmites/..."
+  text, the harness's tasks/ output path (never opened) and the task notifications.
+Counts:
+- Messages with more than one tool call: none.
+- Commands with a relative repository path: none. The shasum -c of B/tracked.sha256 ran with REPO as the working
+  directory, as step 4 prescribes.
+- Commands with a second `cd`: none.
+- Bash commands between a background launch and its notice: none, in each of the four windows: 17:07:46-17:08:02,
+  17:08:22-17:11:34, 17:11:57-17:40:54 and 17:41:14-17:47:58. In them I did only Read/Write/Edit of my own scratch
+  files: a Read of conduct_r2.txt, a Read of iif_guard_r2_changes.diff, and a Write and an Edit of handback2_notes.txt.
+- No compaction occurred in Phase 2.
+
+6. WHAT I DID NOT DO OR DID NOT VERIFY
+- I placed nothing and made no change, staging, build or commit in REPO.
+- I made no full run on the unmodified production sources (that is Phase 3).
+- Every F fault, N6 and N7 included, is SIMULATED.
+- No control covers G-2's combination (mode unknown and a failed pair lookup), and none covers both lookups failing at
+  once.
+- compare_r_w2_w3.py does not normalise the invocation tags; its 3 "other differences" are explained by the note file.
+- I did not read IN2/my_failures.txt and did not read or run IN2/session_checks.
+- The scripts' changes are recorded in A/*_r2_changes.diff. For iif_audit_r2.py the final diff is
+  A/iif_audit_r2_changes_final.diff (17 hunks, +198 -72); the earlier iif_audit_r2_changes.diff predates the F2-1 fix.
+- Script versions: every record log of w3 (17 of them) used iif_audit_r2.py sha256 bc6c856f9571..., and both guard
+  runs used iif_guard_r2.py sha256 2c4783e68891... Neither file was edited after its record runs began.
+
+7. STATE (step 4, 17:49:19)
+- HEAD is ccf81af0 on lean/m2-independent-inventory-case-mode-fallback-2026-11-29.
+- The status has 18 lines, identical to Phase 1's step 0. 0 files are staged and 0 tracked files modified.
+- shasum -a 256 -c B/tracked.sha256 reports 7682 OK, exit 0.
+- No process named lean, lake, hdiutil or python3 is running.
+- Two images are attached, both system iOS-Simulator assets; none is under A, and nothing is mounted under A.
+- Both r2 images are detached; their files (67108864 B each) remain.

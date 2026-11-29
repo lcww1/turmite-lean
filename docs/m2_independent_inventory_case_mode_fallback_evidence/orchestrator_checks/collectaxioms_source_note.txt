@@ -1,0 +1,20 @@
+The orchestrating session's note on Lean/Util/CollectAxioms.lean of the pinned toolchain (leanprover/lean4:v4.34.1).
+Read by the session on 2026-11-29 (after the subagent's finding R-10), read-only; the file lies outside the repository:
+  /Users/liamwelsh/.elan/toolchains/leanprover--lean4---v4.34.1/src/lean/Lean/Util/CollectAxioms.lean
+  156 lines, 6702 bytes, sha256 64f340d42f18c51ee83527f03fa69cc26415dd71dcf7fe71031b7760be90007d
+What the session read there, in its own words (line numbers of that file):
+- lines 149-154: collectAxioms takes the state of the extension exportedAxiomsExt and runs CollectAxioms.collectAndGet with that state's find? as its lookup.
+- lines 37-74: collect first asks that lookup for 'pre-computed axioms (imported declarations)' (lines 41-44); if it answers, the stored list is taken and the constant's body is not walked. A constant without such an entry, and not yet in the local cache, is walked (from line 50).
+- lines 102-110: the lookup (ExportedAxiomsState.find?) finds the constant's module index and searches that imported module's entries.
+- lines 120-146: the entries of a module are computed when its .olean is serialized (exportEntriesFnEx, from line 126), for the declarations of that module that are visible in the exported view (the comment at line 129).
+Consequence stated in the report's limits: for an imported constant with a stored entry, the audit script and the independent driver both receive the list that Lean stored in the built module. The session did not establish which of the terminal-sliding constants have a stored entry.
+The lines quoted in single quotes are the file's own comment words; the grep below shows them.
+30:Collect axioms reachable from constant `c`, using `extFind?` to look up pre-computed axioms
+41:  -- Check extension for pre-computed axioms (imported declarations)
+91:because `exportEntriesFnEx` needs to call `collect`, which needs the extension's `find?`, but
+92:`exportEntriesFnEx` is defined inside the `builtin_initialize` that creates the extension and
+101:/-- Look up pre-computed axioms for an imported declaration. -/
+107:      match s.importedModuleEntries[modIdx].binSearch (c, #[]) (fun a b => Name.quickLt a.1 b.1) with
+115:Entries are computed once by `beforeExportFn` when the olean is serialized, not during
+126:    exportEntriesFnEx := fun env s =>
+149:public def collectAxioms [Monad m] [MonadEnv m] (constName : Name) : m (Array Name) := do

@@ -1,0 +1,15 @@
+--- /private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites--claude-worktrees-lean-programme-handover-4d4bb8/d6dcfc3d-20e0-4b8e-9afd-fb819af5f2cb/scratchpad/iif/w3/iso_pristine/scripts/plateau_terminal_sliding/KernelAudit.lean	2026-11-29 00:41:01
++++ /private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites--claude-worktrees-lean-programme-handover-4d4bb8/d6dcfc3d-20e0-4b8e-9afd-fb819af5f2cb/scratchpad/iif/w3/iso/scripts/plateau_terminal_sliding/KernelAudit.lean	2026-11-29 17:37:02
+@@ -47,7 +47,11 @@
+     let text := if used.isEmpty then "'" ++ name.toString ++ "' does not depend on any axioms"
+       else "'" ++ name.toString ++ "' depends on axioms: [" ++ String.intercalate ", " (used.map Name.toString).toList ++ "]"
+     logInfo text
+-    records := records.push (String.intercalate " " (["D", toString records.size, kernelIdentity name,
++    -- LABELLED FAULTY PRODUCER of the isolated copy (iif X-producer-b), never the real script: the identity of
++    -- F1_witness._proof_1_1 is written as that of the unused F1_witness._proof_1_9 (one byte of the stream); the
++    -- count, the dependencies and every text stay genuine.
++    let written := if name == (`TurmiteLean.Highways.PlateauTerminalSliding.F1_witness).str "_proof_1_1" then (`TurmiteLean.Highways.PlateauTerminalSliding.F1_witness).str "_proof_1_9" else name
++    records := records.push (String.intercalate " " (["D", toString records.size, kernelIdentity written,
+       toString used.size] ++ (used.map kernelIdentity).toList ++ [kernelIdentityHex text]))
+     dependencyTotal := dependencyTotal + used.size
+     textTotal := textTotal + text.toUTF8.size
