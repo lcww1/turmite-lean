@@ -1,0 +1,40 @@
+--- /private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites--claude-worktrees-lean-programme-handover-4d4bb8/d6dcfc3d-20e0-4b8e-9afd-fb819af5f2cb/scratchpad/psf/phase2b_versions/check_outputs.py	2026-12-01 20:47:08
++++ /Users/liamwelsh/Claude/turmite-lean/scripts/plateau_slide_failure/check_outputs.py	2026-12-01 20:47:44
+@@ -7,10 +7,11 @@
+ 
+ scan --module FILE... --driver FILE...
+     Every file is named on the command line with its role (no role is guessed from a path) and read as UTF-8 text.
+-    A Lean MODULE must not match \\b(sorry|admit|axiom|native_decide|unsafe|implemented_by)\\b, #eval, #reduce,
+-    run_cmd or set_option anywhere in its text, comments included. In addition, three tests read its text OUTSIDE
+-    comments and string literals (/- ... -/ blocks, nested ones included, -- line comments and "..." literals are
+-    blanked out first, line breaks kept):
++    A Lean MODULE must not match \\b(sorry|admit|axiom|native_decide|unsafe|implemented_by)\\b, nor any of #eval,
++    #reduce, #compile, run_cmd, run_elab, run_meta, builtin_initialize and set_option (plain substrings), anywhere in
++    its text, comments included. In addition, three tests read its text OUTSIDE comments and string literals
++    (/- ... -/ blocks, nested ones included, -- line comments and "..." literals are blanked out first, line breaks
++    kept):
+     (i)   none of the declaration and command words instance, attribute, notation, macro, syntax, elab, opaque,
+           partial, initialize, export, def, abbrev, structure, inductive, class, macro_rules, elab_rules,
+           declare_syntax_cat, deriving, infix, infixl, infixr, prefix, postfix occurs ANYWHERE as a whole word, not
+@@ -23,7 +24,10 @@
+     (iii) the two characters @[ do not occur (no attribute).
+     So the two modules declare theorems only, and no public theorem other than the three targets. The stripper does
+     not recognise character literals: a double quote inside one would be read as the start of a string literal, and
+-    the text up to the next double quote would be blanked out (the two modules hold no character literal).
++    the text up to the next double quote would be blanked out (the two modules hold no character literal). The scan
++    is a lexical test against these lists, not a Lean parser: a command that is on none of them is not recognised by
++    it. A constant declared by such a command would still be audited by defining module and would have to fit W9's
++    shapes.
+     A DRIVER must not match \\b(sorry|admit|native_decide|unsafe|implemented_by)\\b nor #eval|#reduce, and only a
+     driver named KernelAudit.lean may hold the word axiom (it names that kind of declaration in order to reject it).
+     The first hit of each file is printed on standard error (file, line, token) and the exit status is 1. Without a
+@@ -102,7 +106,8 @@
+ TABLE = 'plateau_slide_failure_kernel_declarations.txt'
+ SIGNATURES = 'plateau_slide_failure_theorem_statements.txt'
+ 
+-MODULE_TOKENS = re.compile(r'\b(?:sorry|admit|axiom|native_decide|unsafe|implemented_by)\b|#eval|#reduce|run_cmd|set_option')
++MODULE_TOKENS = re.compile(r'\b(?:sorry|admit|axiom|native_decide|unsafe|implemented_by)\b'
++                           r'|#eval|#reduce|#compile|run_cmd|run_elab|run_meta|builtin_initialize|set_option')
+ DRIVER_TOKENS = re.compile(r'\b(?:sorry|admit|native_decide|unsafe|implemented_by)\b|#eval|#reduce')
+ KIND_WORD = re.compile(r'\baxiom\b')
+ DECLARATION_WORD = re.compile(

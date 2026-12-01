@@ -1,0 +1,11 @@
+# build_text_v2.py -- assemble A/final/main_text_v2.md from main_text_v2_template.md: build_text_v1c.py's code,
+# unchanged except for its template and output paths (the same five insertions by script). Starts no process.
+A = '/private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites--claude-worktrees-lean-programme-handover-4d4bb8/d6dcfc3d-20e0-4b8e-9afd-fb819af5f2cb/scratchpad/psf'
+code = open(A + '/final_work/build_text_v1c.py', encoding='utf-8').read()
+for old, new in (("TEMPLATE = A + '/final_work/main_text_v1_template_c.md'",
+                  "TEMPLATE = A + '/final_work/main_text_v2_template.md'"),
+                 ("OUT = A + '/final/main_text_v1.md'", "OUT = A + '/final/main_text_v2.md'")):
+    assert code.count(old) == 1, old
+    code = code.replace(old, new)
+exec(compile(code, A + '/final_work/build_text_v2.py (from build_text_v1c.py)', 'exec'),
+     {'__name__': '__main__', '__file__': A + '/final_work/build_text_v2.py'})

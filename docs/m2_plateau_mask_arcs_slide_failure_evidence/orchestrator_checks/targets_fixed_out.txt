@@ -1,0 +1,28 @@
+∀ (u v ρ k : Nat) (x : Cell) (s : Side),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      BlankReturnDataEq u v →
+        FirstSinglePass u v ρ →
+          k < ρ →
+            returnMask u v x →
+              OnCompanion (lapIter (u + k) blank) { cell := x, side := s } →
+                labelDifference u v { cell := x, side := s } = 0 ∧
+                  historyParity blank blank_blockAligned u { cell := x, side := s } = natParity k ∧
+                    ∀ (b : Side),
+                      b ≠ s →
+                        b ≠ (tiling (lapIter (u + k) blank) x).mate s →
+                          labelDifference u v { cell := x, side := b } = 1 : Prop
+∀ (u v ρ : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      BlankReturnDataEq u v →
+        FirstSinglePass u v ρ →
+          (¬BlankReturnDataEq (u + 2) (v + 2) ↔
+            ∃ x, returnMask u v x ∧ (Node7Domain blank u x ∨ Node11Domain blank u x)) : Prop
+∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        BlankReturnDataEq u v →
+          (¬BlankReturnDataEq (u + 2) (v + 2) ↔
+            ∃ x, returnMask u v x ∧ (Node7Domain blank u x ∨ Node11Domain blank u x)) : Prop

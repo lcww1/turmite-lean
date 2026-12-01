@@ -1,0 +1,32 @@
+#!/bin/zsh
+# Orchestrator (plateau mask arcs and slide failure): read-only search for `#eval` and `#reduce`
+#  (a) in every file whose name ends in .lean under the subagent's scratch folder, the session's review folder, the
+#      session's check folder and the input folders handed to the subagent, and in the two Lean drivers that the
+#      nanoda check ran (the nanoda snapshot, which holds copies of the tracked sources and of the two new modules,
+#      is not searched here: its own step 1 refuses such sources);
+#  (b) in the four new Lean files of the repository (two modules, two driver files);
+#  (c) in every script (.py, .sh) of those scratch folders and in the driver's checker: each matching line is printed,
+#      so that a script that WRITES such a command into a Lean file can be told from one that only names the token.
+# Reads only; writes nothing.
+# Usage: zsh no_eval_check.sh
+set -u
+SP=/private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites--claude-worktrees-lean-programme-handover-4d4bb8/d6dcfc3d-20e0-4b8e-9afd-fb819af5f2cb/scratchpad
+REPO=/Users/liamwelsh/Claude/turmite-lean
+echo "written $(date -u '+%Y-%m-%d %H:%M:%S GMT')"
+echo "== (a) scratch files ending in .lean: files searched, files with a matching line =="
+for d in psf review_psf psf_orch_checks psf_inputs_open psf_inputs_phase2 psf_inputs_phase2b psf_inputs_phase2c psf_inputs_phase3 psf_inputs_phase4 psf_nanoda/coverage; do
+  n=$(find "$SP/$d" -type f -name '*.lean' | wc -l | tr -d ' ')
+  m=$(find "$SP/$d" -type f -name '*.lean' -exec grep -l -E '#eval|#reduce' {} + 2>/dev/null | wc -l | tr -d ' ')
+  echo "$d: $n file(s) ending in .lean, $m with a line holding #eval or #reduce"
+  find "$SP/$d" -type f -name '*.lean' -exec grep -H -n -E '#eval|#reduce' {} + 2>/dev/null | sed "s|$SP/||" | cut -c1-220 | sed 's/^/     /'
+done
+echo "== (b) the four new Lean files of the repository =="
+for f in TurmiteLean/Highways/PlateauSlideFailure/MaskArcs.lean TurmiteLean/Highways/PlateauSlideFailure/SlideFailure.lean scripts/plateau_slide_failure/KernelAudit.lean scripts/plateau_slide_failure/TheoremStatements.lean; do
+  echo "$f: $(grep -c -E '#eval|#reduce' "$REPO/$f") line(s)"
+done
+echo "== (c) scripts: every line holding #eval or #reduce =="
+for d in psf review_psf psf_orch_checks psf_inputs_phase2b; do
+  find "$SP/$d" -type f \( -name '*.py' -o -name '*.sh' \) -exec grep -H -n -E '#eval|#reduce' {} + 2>/dev/null | sed "s|$SP/||" | cut -c1-230
+done
+grep -H -n -E '#eval|#reduce' "$REPO/scripts/plateau_slide_failure/check_outputs.py" "$REPO/scripts/plateau_slide_failure/verify_plateau_slide_failure.sh" | sed "s|$REPO/||" | cut -c1-230
+echo "== end =="

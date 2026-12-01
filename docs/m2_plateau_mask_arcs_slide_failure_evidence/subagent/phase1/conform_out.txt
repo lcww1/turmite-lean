@@ -1,0 +1,38 @@
+returnMask_arcs_before_firstSinglePass : ∀ (u v ρ k : Nat) (x : Cell) (s : Side),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      BlankReturnDataEq u v →
+        FirstSinglePass u v ρ →
+          k < ρ →
+            returnMask u v x →
+              OnCompanion (lapIter (u + k) Parity.blank) { cell := x, side := s } →
+                labelDifference u v { cell := x, side := s } = 0 ∧
+                  historyParity Parity.blank blank_blockAligned u { cell := x, side := s } = natParity k ∧
+                    ∀ (b : Side),
+                      b ≠ s →
+                        b ≠ (tiling (lapIter (u + k) Parity.blank) x).mate s →
+                          labelDifference u v { cell := x, side := b } = 1
+'TurmiteLean.Highways.PlateauSlideFailure.returnMask_arcs_before_firstSinglePass' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+two_step_slide_fails_iff : ∀ (u v ρ : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      BlankReturnDataEq u v →
+        FirstSinglePass u v ρ →
+          (¬BlankReturnDataEq (u + 2) (v + 2) ↔
+            ∃ x, returnMask u v x ∧ (Node7Domain Parity.blank u x ∨ Node11Domain Parity.blank u x))
+'TurmiteLean.Highways.PlateauSlideFailure.two_step_slide_fails_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+two_step_slide_fails_iff_of_lt : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        BlankReturnDataEq u v →
+          (¬BlankReturnDataEq (u + 2) (v + 2) ↔
+            ∃ x, returnMask u v x ∧ (Node7Domain Parity.blank u x ∨ Node11Domain Parity.blank u x))
+'TurmiteLean.Highways.PlateauSlideFailure.two_step_slide_fails_iff_of_lt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+exit=0 Tue Dec  1 19:54:03 UTC 2026

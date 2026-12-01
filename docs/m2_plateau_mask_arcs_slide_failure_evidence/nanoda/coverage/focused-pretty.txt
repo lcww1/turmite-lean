@@ -1,0 +1,48 @@
+theorem TurmiteLean.Highways.PlateauSlideFailure.returnMask_arcs_before_firstSinglePass (u v ρ k : Nat)
+  (x : TurmiteLean.Cell) (s : TurmiteLean.Side) (hu : Eq (HMod.hMod u (OfNat.ofNat 2)) (OfNat.ofNat 1))
+  (hv : Eq (HMod.hMod v (OfNat.ofNat 2)) (OfNat.ofNat 1)) (h : TurmiteLean.Parity.BlankReturnDataEq u v)
+  (hρ : TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ) (hk : LT.lt k ρ)
+  (hx : TurmiteLean.Highways.PlateauSeparation.returnMask u v x)
+  (hs :
+    TurmiteLean.Parity.OnCompanion (TurmiteLean.Parity.lapIter (HAdd.hAdd u k) TurmiteLean.Parity.blank)
+      (TurmiteLean.HalfEdge.mk x s)) :
+  And (Eq (TurmiteLean.Highways.PlateauSeparation.labelDifference u v (TurmiteLean.HalfEdge.mk x s)) (OfNat.ofNat 0))
+    (And
+      (Eq (TurmiteLean.Parity.historyParity TurmiteLean.Parity.blank _ u (TurmiteLean.HalfEdge.mk x s))
+        (TurmiteLean.Parity.natParity k))
+      (forall (b : TurmiteLean.Side),
+      Ne b s → Ne b
+          (TurmiteLean.Tile.mate
+            (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter (HAdd.hAdd u k) TurmiteLean.Parity.blank) x) s) →
+      Eq (TurmiteLean.Highways.PlateauSeparation.labelDifference u v (TurmiteLean.HalfEdge.mk x b)) (OfNat.ofNat 1))) :=
+  _
+
+theorem TurmiteLean.Highways.PlateauSlideFailure.two_step_slide_fails_iff (u v ρ : Nat)
+  (hu : Eq (HMod.hMod u (OfNat.ofNat 2)) (OfNat.ofNat 1)) (hv : Eq (HMod.hMod v (OfNat.ofNat 2)) (OfNat.ofNat 1))
+  (h : TurmiteLean.Parity.BlankReturnDataEq u v)
+  (hρ : TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ) :
+  Iff (Not (TurmiteLean.Parity.BlankReturnDataEq (HAdd.hAdd u (OfNat.ofNat 2)) (HAdd.hAdd v (OfNat.ofNat 2))))
+    (Exists
+      (fun (x : TurmiteLean.Cell) =>
+      And (TurmiteLean.Highways.PlateauSeparation.returnMask u v x)
+        (Or (TurmiteLean.Parity.Node7Domain TurmiteLean.Parity.blank u x)
+          (TurmiteLean.Parity.Node11Domain TurmiteLean.Parity.blank u x)))) :=
+  _
+
+theorem TurmiteLean.Highways.PlateauSlideFailure.two_step_slide_fails_iff_of_lt (u v : Nat)
+  (hu : Eq (HMod.hMod u (OfNat.ofNat 2)) (OfNat.ofNat 1)) (hv : Eq (HMod.hMod v (OfNat.ofNat 2)) (OfNat.ofNat 1))
+  (huv : LT.lt u v) (h : TurmiteLean.Parity.BlankReturnDataEq u v) :
+  Iff (Not (TurmiteLean.Parity.BlankReturnDataEq (HAdd.hAdd u (OfNat.ofNat 2)) (HAdd.hAdd v (OfNat.ofNat 2))))
+    (Exists
+      (fun (x : TurmiteLean.Cell) =>
+      And (TurmiteLean.Highways.PlateauSeparation.returnMask u v x)
+        (Or (TurmiteLean.Parity.Node7Domain TurmiteLean.Parity.blank u x)
+          (TurmiteLean.Parity.Node11Domain TurmiteLean.Parity.blank u x)))) :=
+  _
+
+axiom propext {a b : Prop} : Iff a b → Eq a b
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+

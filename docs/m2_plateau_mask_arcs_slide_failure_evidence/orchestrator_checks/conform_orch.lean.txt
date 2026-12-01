@@ -1,0 +1,55 @@
+import TurmiteLean.Highways.PlateauSlideFailure.MaskArcs
+import TurmiteLean.Highways.PlateauSlideFailure.SlideFailure
+
+/-! Orchestrator conformance check (plateau mask arcs and slide failure): each fixed proposition of
+`targets_fixed.lean`, verbatim, is closed by the subagent's theorem of the agreed name. Nothing here is evaluated;
+no stage, return time or tour is computed. -/
+namespace TurmiteLean.Highways.PlateauSlideFailure
+open TurmiteLean.Parity PlateauSeparation PlateauFirstContact
+
+example : ∀ (u v ρ k : Nat) (x : Cell) (s : Side),
+    u % 2 = 1 → v % 2 = 1 → BlankReturnDataEq u v →
+    FirstSinglePass u v ρ → k < ρ → returnMask u v x →
+    OnCompanion (lapIter (u + k) Parity.blank) ⟨x, s⟩ →
+      labelDifference u v ⟨x, s⟩ = 0 ∧
+      historyParity Parity.blank blank_blockAligned u ⟨x, s⟩ = natParity k ∧
+      (∀ b : Side, b ≠ s →
+        b ≠ (tiling (lapIter (u + k) Parity.blank) x).mate s →
+        labelDifference u v ⟨x, b⟩ = 1) := @returnMask_arcs_before_firstSinglePass
+example : ∀ (u v ρ : Nat), u % 2 = 1 → v % 2 = 1 → BlankReturnDataEq u v → FirstSinglePass u v ρ →
+    ((¬ BlankReturnDataEq (u + 2) (v + 2)) ↔
+      ∃ x : Cell, returnMask u v x ∧
+        (Node7Domain Parity.blank u x ∨ Node11Domain Parity.blank u x)) := @two_step_slide_fails_iff
+example : ∀ (u v : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v →
+    ((¬ BlankReturnDataEq (u + 2) (v + 2)) ↔
+      ∃ x : Cell, returnMask u v x ∧
+        (Node7Domain Parity.blank u x ∨ Node11Domain Parity.blank u x)) := @two_step_slide_fails_iff_of_lt
+
+-- ##### target, then theorem: returnMask_arcs_before_firstSinglePass
+#check (∀ (u v ρ k : Nat) (x : Cell) (s : Side),
+    u % 2 = 1 → v % 2 = 1 → BlankReturnDataEq u v →
+    FirstSinglePass u v ρ → k < ρ → returnMask u v x →
+    OnCompanion (lapIter (u + k) Parity.blank) ⟨x, s⟩ →
+      labelDifference u v ⟨x, s⟩ = 0 ∧
+      historyParity Parity.blank blank_blockAligned u ⟨x, s⟩ = natParity k ∧
+      (∀ b : Side, b ≠ s →
+        b ≠ (tiling (lapIter (u + k) Parity.blank) x).mate s →
+        labelDifference u v ⟨x, b⟩ = 1) : Prop)
+#check @returnMask_arcs_before_firstSinglePass
+#print axioms returnMask_arcs_before_firstSinglePass
+-- ##### target, then theorem: two_step_slide_fails_iff
+#check (∀ (u v ρ : Nat), u % 2 = 1 → v % 2 = 1 → BlankReturnDataEq u v → FirstSinglePass u v ρ →
+    ((¬ BlankReturnDataEq (u + 2) (v + 2)) ↔
+      ∃ x : Cell, returnMask u v x ∧
+        (Node7Domain Parity.blank u x ∨ Node11Domain Parity.blank u x)) : Prop)
+#check @two_step_slide_fails_iff
+#print axioms two_step_slide_fails_iff
+-- ##### target, then theorem: two_step_slide_fails_iff_of_lt
+#check (∀ (u v : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v →
+    ((¬ BlankReturnDataEq (u + 2) (v + 2)) ↔
+      ∃ x : Cell, returnMask u v x ∧
+        (Node7Domain Parity.blank u x ∨ Node11Domain Parity.blank u x)) : Prop)
+#check @two_step_slide_fails_iff_of_lt
+#print axioms two_step_slide_fails_iff_of_lt
+
+end TurmiteLean.Highways.PlateauSlideFailure

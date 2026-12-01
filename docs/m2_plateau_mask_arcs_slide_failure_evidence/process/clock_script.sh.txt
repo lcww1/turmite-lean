@@ -1,0 +1,14 @@
+#!/bin/zsh
+# Append one line to the orchestrator clock of the F2/F3 commission: mask arcs and the failure of the two-step slide (psf), stamped with `date -u` at the time of writing.
+# Usage: zsh clock.sh <<'EOF'
+#        text (newlines are joined by spaces)
+#        EOF
+set -e
+f=/private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites--claude-worktrees-lean-programme-handover-4d4bb8/d6dcfc3d-20e0-4b8e-9afd-fb819af5f2cb/scratchpad/psf_orchestrator_clock.txt
+if [ ! -e "$f" ]; then
+  printf '%s\n' "# Orchestrator clock, F2 and F3 for odd blank returns (lean/m2-plateau-mask-arcs-slide-failure-2026-12-01); GMT from date -u; scratch prefix psf" > "$f"
+fi
+text=$(cat | tr '\n' ' ' | sed 's/  */ /g; s/ *$//')
+printf '%s  %s\n' "$(date -u '+%Y-%m-%d %H:%M:%S GMT')" "$text" >> "$f"
+echo "clock lines: $(wc -l < "$f" | tr -d ' ')"
+tail -n 1 "$f" | cut -c1-150

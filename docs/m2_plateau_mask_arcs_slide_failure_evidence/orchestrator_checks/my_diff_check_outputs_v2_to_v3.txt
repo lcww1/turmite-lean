@@ -1,0 +1,23 @@
+10,13c10,14
+<     A Lean MODULE must not match \\b(sorry|admit|axiom|native_decide|unsafe|implemented_by)\\b, #eval, #reduce,
+<     run_cmd or set_option anywhere in its text, comments included. In addition, three tests read its text OUTSIDE
+<     comments and string literals (/- ... -/ blocks, nested ones included, -- line comments and "..." literals are
+<     blanked out first, line breaks kept):
+---
+>     A Lean MODULE must not match \\b(sorry|admit|axiom|native_decide|unsafe|implemented_by)\\b, nor any of #eval,
+>     #reduce, #compile, run_cmd, run_elab, run_meta, builtin_initialize and set_option (plain substrings), anywhere in
+>     its text, comments included. In addition, three tests read its text OUTSIDE comments and string literals
+>     (/- ... -/ blocks, nested ones included, -- line comments and "..." literals are blanked out first, line breaks
+>     kept):
+26c27,30
+<     the text up to the next double quote would be blanked out (the two modules hold no character literal).
+---
+>     the text up to the next double quote would be blanked out (the two modules hold no character literal). The scan
+>     is a lexical test against these lists, not a Lean parser: a command that is on none of them is not recognised by
+>     it. A constant declared by such a command would still be audited by defining module and would have to fit W9's
+>     shapes.
+105c109,110
+< MODULE_TOKENS = re.compile(r'\b(?:sorry|admit|axiom|native_decide|unsafe|implemented_by)\b|#eval|#reduce|run_cmd|set_option')
+---
+> MODULE_TOKENS = re.compile(r'\b(?:sorry|admit|axiom|native_decide|unsafe|implemented_by)\b'
+>                            r'|#eval|#reduce|#compile|run_cmd|run_elab|run_meta|builtin_initialize|set_option')

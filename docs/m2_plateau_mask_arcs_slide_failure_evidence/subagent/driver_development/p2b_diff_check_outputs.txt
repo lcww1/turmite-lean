@@ -1,0 +1,246 @@
+--- /private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites--claude-worktrees-lean-programme-handover-4d4bb8/d6dcfc3d-20e0-4b8e-9afd-fb819af5f2cb/scratchpad/psf/phase2_versions/check_outputs.py	2026-12-01 20:33:04
++++ /Users/liamwelsh/Claude/turmite-lean/scripts/plateau_slide_failure/check_outputs.py	2026-12-01 20:38:27
+@@ -8,13 +8,22 @@
+ scan --module FILE... --driver FILE...
+     Every file is named on the command line with its role (no role is guessed from a path) and read as UTF-8 text.
+     A Lean MODULE must not match \\b(sorry|admit|axiom|native_decide|unsafe|implemented_by)\\b, #eval, #reduce,
+-    run_cmd or set_option anywhere in its text, comments included. In addition, no line of its text OUTSIDE comments
+-    (/- ... -/ blocks, nested ones included, and -- line comments; string literals are skipped, so that a comment
+-    marker inside a string opens no comment) may start, after optional white space and optional modifiers (private,
+-    noncomputable, protected, local, scoped, nonrec, an @[...] attribute), with a declaration or command word:
+-    instance, attribute, notation, macro, syntax, elab, opaque, partial, initialize, export, def, abbrev, structure,
+-    inductive, class, and (stricter than the brief) macro_rules, elab_rules, declare_syntax_cat, deriving, infix,
+-    infixl, infixr, prefix, postfix. The two modules declare theorems only; a definition would widen the surface.
++    run_cmd or set_option anywhere in its text, comments included. In addition, three tests read its text OUTSIDE
++    comments and string literals (/- ... -/ blocks, nested ones included, -- line comments and "..." literals are
++    blanked out first, line breaks kept):
++    (i)   none of the declaration and command words instance, attribute, notation, macro, syntax, elab, opaque,
++          partial, initialize, export, def, abbrev, structure, inductive, class, macro_rules, elab_rules,
++          declare_syntax_cat, deriving, infix, infixl, infixr, prefix, postfix occurs ANYWHERE as a whole word, not
++          only at the start of a line (Lean needs no line break between two commands);
++    (ii)  every occurrence of the whole word theorem stands at the start of a line, after optional white space and
++          at most the one modifier private, and is followed on that line by white space and a name; the name runs up
++          to white space, (, {, [, : or the end of the line (so a dotted name is one name and fails); with private it
++          must match [A-Za-z][A-Za-z0-9_']*, without it it must be one of the three target short names; a line holds
++          at most one theorem;
++    (iii) the two characters @[ do not occur (no attribute).
++    So the two modules declare theorems only, and no public theorem other than the three targets. The stripper does
++    not recognise character literals: a double quote inside one would be read as the start of a string literal, and
++    the text up to the next double quote would be blanked out (the two modules hold no character literal).
+     A DRIVER must not match \\b(sorry|admit|native_decide|unsafe|implemented_by)\\b nor #eval|#reduce, and only a
+     driver named KernelAudit.lean may hold the word axiom (it names that kind of declaration in order to reject it).
+     The first hit of each file is printed on standard error (file, line, token) and the exit status is 1. Without a
+@@ -23,8 +32,9 @@
+ check DIR MODULE_SOURCE_DIR
+     Reads DIR/plateau_slide_failure_kernel_identities.txt (the stream), DIR/plateau_slide_failure_kernel_axiom_audit.txt
+     (the transcript), DIR/plateau_slide_failure_kernel_declarations.txt (the table) and
+-    DIR/plateau_slide_failure_theorem_statements.txt (the signatures) as bytes, and the file NAMES *.lean of
+-    MODULE_SOURCE_DIR. In the stream a name is k followed by its k components, root first, each /s: and the lower-case
++    DIR/plateau_slide_failure_theorem_statements.txt (the signatures) as bytes, the file NAMES *.lean of
++    MODULE_SOURCE_DIR, and expected_theorem_statements.txt beside this script as bytes (W11). In the stream a name is
++    k followed by its k components, root first, each /s: and the lower-case
+     hex of the UTF-8 bytes of a string or /n: and the decimal of a number; an identity is the decoded tuple of typed
+     components. No name is ever read out of display text.
+     W1 The stream is well formed and complete: printable ASCII and LF only, LF-terminated, no empty line; the header
+@@ -39,7 +49,11 @@
+        of returnMask_arcs_before_firstSinglePass, two_step_slide_fails_iff, two_step_slide_fails_iff_of_lt, is a
+        record's identity.
+     W5 The transcript's bytes are exactly the records' texts in stream order, each followed by one LF.
+-    W6 Each text begins with a quote and ends with the status that its dependency fields determine.
++    W6 Each record's text is EXACTLY a quote, the rendering of the record's identity, and the status that its
++       dependency fields determine (`' does not depend on any axioms` or `' depends on axioms: [...]`). The rendering
++       joins the identity's components with `.`, a numeric component in decimal, a string component as it is; every
++       string component must match [A-Za-z_][A-Za-z0-9_']* (a name that would need escaping is not expected among
++       these declarations and is not accepted silently).
+     W7 The table is well formed with the strictness of W1 (printable ASCII and LF only, LF-terminated, no empty line;
+        the header `turmite-lean-kernel-declarations 1 plateau_slide_failure N` with the stream's N; N rows `I i KIND
+        MODULE NAME`, exactly five fields, i in order, KIND one of thm, def, opaque, quot, inductive, ctor, rec, MODULE
+@@ -48,20 +62,27 @@
+        and every *.lean file name there is the module of at least one row.
+     W9 The surface: every record is exactly one of (a) a required target, with kind thm; (b) a private declaration of
+        the namespace: _private, the components of its defining module, the numeric component 0, then TurmiteLean,
+-       Highways, PlateauSlideFailure and one string short name; (c) a generated auxiliary: an identity that extends
+-       the identity of an (a) or (b) record by one or more components. Kinds thm or def only; a def is reported.
++       Highways, PlateauSlideFailure and one string short name, with kind thm or def (a def is reported); (c) a
++       generated auxiliary: an identity that extends the identity of an (a) or (b) record by EXACTLY ONE component, a
++       string matching _proof_[0-9]+_[0-9]+, with kind thm. Anything else fails. W9 tests the SHAPE of the names
++       only: that a constant of shape (c) was generated by Lean and not written by hand follows from the module scan
++       (rule (ii): every hand-written theorem has an undotted name that begins with a letter; rule (i): nothing but
++       theorems is declared), not from W9.
+     W10 The signatures file is UTF-8, LF-terminated, without empty lines, and holds exactly three signature blocks,
+        one per required target in the order of TheoremStatements.lean. A block starts at a line that does not begin
+        with white space (Lean indents every continuation line of a #check message); such a line must begin with the
+        target's full name, with or without a leading @, followed by ` :` and then a space or the end of the line, and
+        the first line of the file must be the start of the first block.
++    W11 The signatures file equals, byte for byte, the file expected_theorem_statements.txt that lies beside this
++       script (found through the script's own path, not through the working directory); a missing expected file
++       fails W11.
+     Each failure prints a labelled diagnostic on standard error and exits with status 1. Success prints:
+       Kernel dependency audit passed for N plateau slide-failure declarations: 3 public theorems, P private
+       declarations, A generated auxiliaries.   (one line; a line `Definitions among them: ...` follows it only when a
+       record has kind def)
+       Declarations by defining module: MaskArcs n1, SlideFailure n2.
+       Only standard Lean foundations occur; no project-specific or proof-placeholder axioms.
+-      Signatures captured for 3 public theorems.
++      Signatures captured for 3 public theorems; they equal the expected statements byte for byte.
+ 
+ A usage error exits with status 2.
+ """
+@@ -84,10 +105,16 @@
+ MODULE_TOKENS = re.compile(r'\b(?:sorry|admit|axiom|native_decide|unsafe|implemented_by)\b|#eval|#reduce|run_cmd|set_option')
+ DRIVER_TOKENS = re.compile(r'\b(?:sorry|admit|native_decide|unsafe|implemented_by)\b|#eval|#reduce')
+ KIND_WORD = re.compile(r'\baxiom\b')
+-DECLARATION_START = re.compile(
+-    r'[ \t]*(?:(?:@\[[^\]\n]*\]|private|noncomputable|protected|local|scoped|nonrec)[ \t]+)*'
+-    r'(instance|attribute|notation|macro_rules|macro|syntax|elab_rules|elab|opaque|partial|initialize|export|def'
++DECLARATION_WORD = re.compile(
++    r'\b(instance|attribute|notation|macro_rules|macro|syntax|elab_rules|elab|opaque|partial|initialize|export|def'
+     r'|abbrev|structure|inductive|class|declare_syntax_cat|deriving|infixl|infixr|infix|prefix|postfix)\b')
++THEOREM_WORD = re.compile(r'\btheorem\b')
++THEOREM_HEAD = re.compile(r'[ \t]*(private[ \t]+)?theorem[ \t]+')
++THEOREM_NAME = re.compile(r'[^ \t({\[:]*')
++PRIVATE_NAME = re.compile(r"[A-Za-z][A-Za-z0-9_']*")
++NAME_COMPONENT = re.compile(r"[A-Za-z_][A-Za-z0-9_']*")
++AUXILIARY_COMPONENT = re.compile(r'_proof_[0-9]+_[0-9]+')
++EXPECTED = 'expected_theorem_statements.txt'
+ 
+ 
+ class CheckFailure(Exception):
+@@ -101,8 +128,9 @@
+ # ---------------------------------------------------------------------------------------------------------------
+ # scan
+ 
+-def strip_comments(text):
+-    """The text with every comment character replaced by a space; newlines and string literals are kept."""
++def strip_comments_and_strings(text):
++    """The text with every character of a comment or of a string literal replaced by a space, line breaks kept.
++    Character literals are not recognised (see the module docstring)."""
+     out = []
+     i, n, depth = 0, len(text), 0
+     while i < n:
+@@ -132,7 +160,7 @@
+             while j < n and text[j] != '"':
+                 j += 2 if text[j] == '\\' else 1
+             j = min(j + 1, n)
+-            out.append(text[i:j])
++            out.append(''.join('\n' if c == '\n' else ' ' for c in text[i:j]))
+             i = j
+         else:
+             out.append(text[i])
+@@ -147,16 +175,30 @@
+     except (OSError, UnicodeDecodeError) as error:
+         return 0, 'unreadable file (' + str(error) + ')'
+     raw_lines = text.split('\n')
+-    code_lines = strip_comments(text).split('\n') if role == 'module' else None
++    code_lines = strip_comments_and_strings(text).split('\n') if role == 'module' else None
+     may_name_kind = role == 'driver' and os.path.basename(path) == 'KernelAudit.lean'
+     for number, line in enumerate(raw_lines, 1):
+         if role == 'module':
+             match = MODULE_TOKENS.search(line)
+             if match:
+                 return number, match.group(0)
+-            match = DECLARATION_START.match(code_lines[number - 1])
++            code = code_lines[number - 1]
++            match = DECLARATION_WORD.search(code)  # rule (i)
+             if match:
+                 return number, match.group(1)
++            if '@[' in code:  # rule (iii)
++                return number, '@['
++            occurrences = THEOREM_WORD.findall(code)  # rule (ii)
++            if occurrences:
++                head = THEOREM_HEAD.match(code)
++                if len(occurrences) != 1 or not head:
++                    return number, 'theorem (not at the start of a line after at most private, or twice on a line)'
++                name = THEOREM_NAME.match(code, head.end()).group(0)
++                if head.group(1):
++                    if not PRIVATE_NAME.fullmatch(name):
++                        return number, 'private theorem ' + name
++                elif name not in TARGET_NAMES:
++                    return number, 'theorem ' + name
+         else:
+             match = DRIVER_TOKENS.search(line)
+             if match:
+@@ -234,6 +276,16 @@
+     return '.'.join(component for _, component in ident)
+ 
+ 
++def rendering(ident, label, what):
++    """The display form of an identity: the components joined by `.`, a number in decimal, a string as it is; a
++    string component that is not a plain identifier fails."""
++    for kind, component in ident:
++        if kind == 's' and not NAME_COMPONENT.fullmatch(component):
++            fail(f'{label}: {what} holds a string component that is not a plain identifier '
++                 f"([A-Za-z_][A-Za-z0-9_']*): {component!r}")
++    return dotted(ident)
++
++
+ def read_bytes(path, label, what):
+     if not os.path.isfile(path):
+         fail(f'{label}: {what} {path} was not written')
+@@ -315,12 +367,15 @@
+         fail(f"W5: the transcript is not, byte for byte, the records' texts each followed by one LF: "
+              f'{len(transcript)} bytes against {len(rendered)}, first difference at byte {offset}')
+ 
+-    # W6: each text ends with the status that its dependency fields determine.
+-    for i, (_, used, text) in enumerate(records):
++    # W6: each text is exactly a quote, the rendering of the record's identity and the status that its dependency
++    # fields determine.
++    for i, (declared, used, text) in enumerate(records):
+         status = ("' does not depend on any axioms" if not used
+                   else "' depends on axioms: [" + ', '.join(FOUNDATION[u] for u in used) + ']')
+-        if not (text.startswith("'") and text.endswith(status) and len(text) >= len(status) + 2):
+-            fail(f'W6: the text of record {i} does not end with the status that its dependency fields determine: {text!r}')
++        expected = "'" + rendering(declared, 'W6', f'the identity of record {i}') + status
++        if text != expected:
++            fail(f'W6: the text of record {i} is not the quoted rendering of its identity followed by the status that '
++                 f'its dependency fields determine: {text!r}, expected {expected!r}')
+ 
+     # W7: the declarations table.
+     table_lines = ascii_lines(read_bytes(os.path.join(directory, TABLE), 'W7', 'the declarations table'), 'W7',
+@@ -385,13 +440,16 @@
+     definitions = []
+     for i, ((declared, _, text), (kind, _)) in enumerate(zip(records, rows)):
+         if classes[i] is None:
+-            if any(len(declared) > len(p) and declared[:len(p)] == p for p in primary):
++            if (len(declared) >= 2 and declared[:-1] in primary and declared[-1][0] == 's'
++                    and AUXILIARY_COMPONENT.fullmatch(declared[-1][1])):
+                 classes[i] = 'auxiliary'
+             else:
+                 fail(f'W9: record {i} is neither a required target, a private declaration of the namespace nor a '
+-                     f'generated auxiliary of one: {text!r}')
++                     f'generated auxiliary (one further component _proof_<i>_<j>) of one: {text!r}')
+         if classes[i] == 'public' and kind != 'thm':
+             fail(f'W9: record {i}, a required target, has kind {kind}, not thm: {text!r}')
++        if classes[i] == 'auxiliary' and kind != 'thm':
++            fail(f'W9: record {i}, a generated auxiliary, has kind {kind}, not thm: {text!r}')
+         if kind not in ('thm', 'def'):
+             fail(f'W9: record {i} has kind {kind}; only thm and def are admitted: {text!r}')
+         if kind == 'def':
+@@ -418,6 +476,18 @@
+         if not re.match(r'@?' + re.escape(dotted(target)) + r' :(?: |$)', line):
+             fail(f'W10: signature block {position + 1} (line {k + 1}) does not begin with {dotted(target)}: {line[:120]!r}')
+ 
++    # W11: the signatures equal the expected statements kept beside this script.
++    expected_path = os.path.join(os.path.dirname(os.path.realpath(__file__)), EXPECTED)
++    if not os.path.isfile(expected_path):
++        fail(f'W11: the expected statements file {expected_path} is missing')
++    with open(expected_path, 'rb') as handle:
++        expected_signatures = handle.read()
++    if raw != expected_signatures:
++        offset = next((k for k, (x, y) in enumerate(zip(raw, expected_signatures)) if x != y),
++                      min(len(raw), len(expected_signatures)))
++        fail(f'W11: the signatures file is not, byte for byte, the expected statements {expected_path}: '
++             f'{len(raw)} bytes against {len(expected_signatures)}, first difference at byte {offset}')
++
+     public = classes.count('public')
+     print(f'Kernel dependency audit passed for {n} plateau slide-failure declarations: {public} public theorems, '
+           f"{classes.count('private')} private declarations, {classes.count('auxiliary')} generated auxiliaries.")
+@@ -426,7 +496,7 @@
+               + ', '.join(dotted(records[i][0]) for i in definitions) + ').')
+     print('Declarations by defining module: ' + ', '.join(f'{m} {per_module[m]}' for m in sorted(per_module)) + '.')
+     print('Only standard Lean foundations occur; no project-specific or proof-placeholder axioms.')
+-    print(f'Signatures captured for {len(starts)} public theorems.')
++    print(f'Signatures captured for {len(starts)} public theorems; they equal the expected statements byte for byte.')
+     return 0
+ 
+ 

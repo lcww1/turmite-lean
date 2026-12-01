@@ -1,0 +1,48 @@
+#!/bin/zsh
+# Orchestrator (plateau mask arcs and slide failure): generate the files of psf_final/stage_inputs_<n> and
+# psf_final/final_<n> (neither folder may exist) that the staging tree takes: the messages to the subagent, a snapshot
+# of the clock, the script audits of every phase given (with the time lines), the session's decisions on the
+# subagent's readings (the files of psf_final/decisions, in name order), the count of the session's own commands, the
+# search for #eval and #reduce, a rerun of the commission's extraction with its digests, the session's failure list
+# the mechanical check of the report's final text and the state check before the final placement; and the final
+# copies of the session's two texts.
+# Read-only towards the repository.
+# Usage: zsh make_stage_inputs.sh <n> <README version dir> <commit message version dir> <the report's final text> <label>=<copy>=<ISO start>=- ...
+set -e
+SP=/private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites--claude-worktrees-lean-programme-handover-4d4bb8/d6dcfc3d-20e0-4b8e-9afd-fb819af5f2cb/scratchpad
+n=$1; readme_dir=$2; message_dir=$3; main_text=$4; shift 4
+R=$SP/review_psf; O=$SP/psf_final/stage_inputs_$n; F=$SP/psf_final/final_$n
+J=/Users/liamwelsh/.claude/projects/-Users-liamwelsh-Claude-Turmites--claude-worktrees-lean-programme-handover-4d4bb8/d6dcfc3d-20e0-4b8e-9afd-fb819af5f2cb.jsonl
+START=2026-12-01T19:24:22
+test ! -e $O; test ! -e $F
+mkdir $O $F
+cp $readme_dir/evidence_README.md $F/evidence_README.md
+cp $message_dir/commit_message.txt $F/commit_message.txt
+python3 -I $R/extract_sent.py $J $START $O/messages_to_subagent.txt
+cp $SP/psf_orchestrator_clock.txt $O/orchestrator_clock_snapshot.txt
+zsh $R/make_audits_all.sh $O/orchestrator_transcript_audits.txt "$@"
+{
+  echo
+  echo "===== time lines (bash_timeline.py: the subagent's submitted tool calls with their stamps, the background flag of its Bash commands, the harness's completion notices and compaction records) ====="
+  for spec in "$@"; do
+    label=${spec%%=*}; rest=${spec#*=}; copy=${rest%%=*}; rest=${rest#*=}; start=${rest%%=*}
+    echo "--- $label"
+    python3 -I $R/bash_timeline.py $copy $start 150
+  done
+} >> $O/orchestrator_transcript_audits.txt
+if ls $SP/psf_final/decisions/*.txt > /dev/null 2>&1; then cat $SP/psf_final/decisions/*.txt > $O/session_decisions_on_readings.txt; else echo "No decision file was written." > $O/session_decisions_on_readings.txt; fi
+python3 -I $R/session_commands_check.py $J $START > $O/session_commands_check_output.txt
+zsh $R/no_eval_check.sh > $O/no_eval_check_output.txt 2>&1
+X=$O/extraction_rerun_tmp; mkdir $X
+{
+  echo "Rerun of extract_commission.py on the session's own record, $(date -u '+%Y-%m-%d %H:%M:%S GMT'); each output compared with the copy from which the verbatim record was composed."
+  python3 -I $R/extract_commission.py $J 2026-12-01T19:24:22.648 $X/commission.txt
+  cmp $X/commission.txt $R/commission_psf_source_copy.txt && echo "the commission: identical to the copy used for the record"
+  python3 -I $R/extract_commission.py $J 2026-12-01T19:27:57.773 $X/author_supply_message.txt
+  cmp $X/author_supply_message.txt $R/author_supply_message_source_copy.txt && echo "the author's supply message: identical to the copy used for the record"
+  tail -n 48 /Users/liamwelsh/Claude/turmite-lean/docs/m2_plateau_mask_arcs_slide_failure_instruction_verbatim.md | cmp - $X/commission.txt && echo "the placed record's last 48 lines: identical to the commission as extracted now"
+} > $O/extract_commission_rerun_output.txt 2>&1
+cp $R/my_failures_psf.txt $O/my_failures.txt
+{ echo "text checked: $main_text (sha256 $(shasum -a 256 $main_text | cut -c1-64))"; python3 -I $R/main_text_check.py $main_text $SP/psf/verify_parity_run.txt; } > $O/main_text_check_output.txt 2>&1
+zsh $R/check.sh pre > $O/check_before_final_placement_output.txt 2>&1
+ls -la $O $F | awk '{print $5, $9}'

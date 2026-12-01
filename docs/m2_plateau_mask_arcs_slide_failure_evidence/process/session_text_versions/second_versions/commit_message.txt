@@ -1,0 +1,57 @@
+M2: kernel-check F2 and F3 for odd blank returns (mask arcs; failed two-step slide)
+
+Formalises F2 and F3 of section B9 of docs/m2_verifier_repair_terminal_contact_report.md
+in Lean 4.34.1, on top of the accepted repair commit efe781ad (branch
+lean/m2-plateau-mask-arcs-slide-failure-2026-12-01). Additions only: no existing file is
+changed.
+
+New modules (TurmiteLean/Highways/PlateauSlideFailure/), three public theorems, each for
+odd u, v (u % 2 = 1, v % 2 = 1) with BlankReturnDataEq u v:
+- MaskArcs.lean: returnMask_arcs_before_firstSinglePass (F2). With FirstSinglePass u v ρ,
+  k < ρ, returnMask u v x and the half-edge (x, s) on a companion of the lap at u + k:
+  labelDifference u v is 0 at (x, s), the history label at u there is natParity k, and
+  labelDifference u v is 1 at every side b other than s and its mate in the tiling at
+  u + k. No order between u and v and no failed slide is assumed. B9's F1 is the private
+  helper companion_history_label.
+- SlideFailure.lean: two_step_slide_fails_iff (F3, order-free: takes
+  FirstSinglePass u v ρ, no comparison of u and v) and two_step_slide_fails_iff_of_lt
+  (F3, ordered: takes u < v; no ρ and no FirstSinglePass in its statement). The data of
+  (u + 2, v + 2) differ exactly when some cell of returnMask u v lies in
+  Node7Domain Parity.blank u or Node11Domain Parity.blank u.
+These are conditional local results. Whether a collision exists, odd blank-return
+injectivity and determination stay open; the component K obstruction and the
+shared-anchor-E audit are left for a later commission.
+
+New focused driver (scripts/plateau_slide_failure/, five files), separate from the
+accepted verifier, which is unchanged: builds the two modules, scans their sources,
+audits every constant they define by defining module with exact kernel identities and
+axiom dependencies, captures the three signatures and compares them byte for byte with an
+expected file.
+
+Verification recorded in docs/m2_plateau_mask_arcs_slide_failure_evidence/ and
+docs/m2_plateau_mask_arcs_slide_failure_report.md:
+- builds: the two modules and the repository build with the pinned Lean 4.34.1, exit 0;
+- focused run of record: PASS; 18 constants defined by the two modules (3 public
+  theorems, 3 private helpers, 12 generated auxiliaries), axiom dependencies within
+  propext, Classical.choice, Quot.sound;
+- the session's exporter and nanoda check on a fresh build of a source snapshot:
+  "Checked 3521 declarations with no errors"; roots = inventory = the driver's audit;
+- one run of the accepted verifier into the new evidence folder: PASS; its fourteen
+  outputs are byte-identical to the reviewed repair evidence at efe781ad;
+- the session's baseline lists (8,136 tracked files, 7,452 archive files, the author's
+  1,514 untracked files) were unchanged at every state check before this commit; the
+  comparison of this commit's tree with its parent's, path by path, follows the commit
+  and is reported to the author.
+
+Who made what: the two modules, the driver, the report and the files under subagent/ in
+the evidence folder are the subagent's; the verbatim record, the evidence README, the
+files under orchestrator_checks/, nanoda/ and process/ (its inventory excepted) and this
+message are the orchestrating session's.
+
+Paths, all added: the verbatim record, the report, the two modules, the five driver
+files and the evidence folder.
+
+Attribution: Written by a Claude Opus 5.5 subagent at max effort under a brief from, and reviewed by, the orchestrating Claude Fable 5.2 session.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>

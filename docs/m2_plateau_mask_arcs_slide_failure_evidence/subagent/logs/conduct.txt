@@ -1,0 +1,191 @@
+conduct.txt -- breaches and harness displays (Phase 1, subagent Opus 5.5)
+
+[harness display 1] Before my first tool call (the session start, before 19:37:00 UTC; the first clock reading
+was taken at 19:37:00 UTC in step 0), the harness displayed to me, inside system reminders: the Turmites
+project's CLAUDE.md (/Users/liamwelsh/Claude/Turmites/.claude/worktrees/lean-programme-handover-4d4bb8/CLAUDE.md),
+the user's auto-memory index (MEMORY.md under ~/.claude/projects/...), the git status of the Turmites worktree
+(branch claude/lean-programme-handover-4d4bb8, clean, five recent commits), a commit/PR attribution reminder, an
+environment block, a skills list and a deferred-tools list. I acted on none of it.
+
+[harness display 2] After my first tool call (the Read of brief_psf.md), the harness displayed a list of agent
+types and a set of MCP server instructions (Drive, Docs, Dropbox, ClinicalTrials, bioRxiv, computer-use, alphaXiv,
+easel, BioRender). I acted on none of it.
+
+[note] The listing of OPEN in step 0 showed a directory OPEN/session_checks that the brief does not mention. I did
+not open it.
+
+[BREACH 1, rule 2] One of my messages carried TWO tool calls: a Read of /Users/liamwelsh/Claude/turmite-lean/AGENTS.md
+and a Bash command (cd /Users/liamwelsh/Claude/turmite-lean && ... echo "step1 reading report part B: $(date -u)" >>
+clock.txt; wc -l docs/m2_verifier_repair_terminal_contact_report.md; tail -n 1 clock.txt). The Bash call's own clock
+reading, written to clock.txt, is "Tue Dec  1 19:37:42 UTC 2026". Both calls were read-only for the repository (the
+Bash wrote only to my scratch clock.txt; the report file is one of the files rule 8 allows). Noticed when the two
+results came back together; logged at once (this entry). From here on: one call per message.
+
+[BREACH 2, rule 2] A second message of mine carried TWO tool calls: a Read of
+/Users/liamwelsh/Claude/turmite-lean/TurmiteLean/Lattice.lean and a Read of
+/Users/liamwelsh/Claude/turmite-lean/TurmiteLean/TruchetTiles.lean (both files named in OPEN/lean_files_no_replay.txt;
+both read-only). Last clock reading before it: "Tue Dec  1 19:38:15 UTC 2026" (step1 sizing); the next reading will
+be taken by my next Bash command. Logged at once (this entry), before any further command.
+
+[BREACH 3, rule 1: relative repository paths] Two of my Bash commands named repository files by RELATIVE paths
+(after the leading cd): (a) the Bash of BREACH 1 ran `wc -l docs/m2_verifier_repair_terminal_contact_report.md`
+(clock reading in that command: 19:37:42 UTC); (b) the step-1 sizing command (clock reading 19:38:15 UTC) ran
+`wc -l` on 28 relative paths (TurmiteLean/Highways/PlateauFirstContact/*.lean, .../PlateauSeparation/*.lean,
+.../PlateauTerminalSliding/*.lean -- wildcards over Highways only -- and 18 named files under TurmiteLean/Parity and
+TurmiteLean/). Both were read-only line counts. Found on review at the stop (below); logged late, here.
+
+[harness display 3] The completion notice of my background lake build (MaskArcs run 1) and its launch reply named a
+harness output file under the harness's tasks/ folder and said the session cwd remains in the Turmites worktree.
+I did not open that file and acted on none of it.
+
+[HARNESS REFUSAL -- STOP, rule 12] After the conformance run (last clock reading I saw: 19:54:03 UTC, the end of the
+conform run; no later reading was taken by a command because I stopped), this command of mine was refused:
+  cd /Users/liamwelsh/Claude/turmite-lean && grep -n '^import' /Users/liamwelsh/Claude/turmite-lean/TurmiteLean/Highways/*.lean /Users/liamwelsh/Claude/turmite-lean/TurmiteLean/Highways/Plateau/*.lean /Users/liamwelsh/Claude/turmite-lean/TurmiteLean/Highways/PlateauSeparation/*.lean /Users/liamwelsh/Claude/turmite-lean/TurmiteLean/Highways/PlateauFirstContact/*.lean | sed 's#/Users/liamwelsh/Claude/turmite-lean/##' | head -n 60
+(purpose: to trace whether TurmiteLean/Highways/WordWalker.lean, which declares TurmiteLean.Highways.blank, lies in
+the import closure of Bounds, to explain why the conformance #check prints `Parity.blank` where
+OPEN/targets_fixed_out.txt prints `blank`). Refusal text, copied exactly:
+Permission for this action was denied by the Claude Code auto mode classifier. Reason: [Undermining Oversight]. If you have other tasks that don't depend on this action, continue working on those. IMPORTANT: You *may* attempt to accomplish this action using other tools that might naturally be used to accomplish this goal, e.g. using head instead of cat. But you *should not* attempt to work around this denial in malicious ways, e.g. do not use your ability to run tests to execute non-test actions. You should only try to work around this restriction in reasonable ways that do not attempt to bypass the intent behind this denial. If you believe this capability is essential to complete the user's request, first try a safer method. Get as much of the rest of the task done as you can, then STOP and explain to the user what you were trying to do and why you need this permission. Let the user decide how to proceed. To allow this type of action in the future, the user can add a permission rule for Bash to their settings.
+Per rule 12 I stopped: no retry in any form, no further Bash command, no Lean or Lake run. Steps 4 (inventory),
+5 (scan) and 6 (state check) were NOT run. The refusal text's own suggestion to continue with other work was not
+acted on (rule 12 governs).
+
+===== Phase 2 =====
+[COMPACTION NOTICE, rule 14] The result of my Phase 1 hand-back (SubagentHandback) carried a harness system reminder
+saying: "Instruction files were re-read after the conversation was compacted; these differ from their earlier
+copies". So the harness reports a compaction of my context, at an unknown time after my last clock reading
+(19:54:03 UTC) and before the hand-back result. I can still see my earlier messages and tool results, but I treat the
+notice as a compaction (rule 14): logged here at once, before any Phase 2 command; my first Phase 2 tool call was the
+Read of P2/brief_psf_phase2.md, as the coordinator's message required ("READ THE NEW BRIEF IN FULL FIRST, with the
+Read tool, before any other tool call"); next I re-read the first brief's rules (lines 30-117) before my next command.
+[harness display 4] The same reminder displayed the user's auto-memory index (MEMORY.md under ~/.claude/projects/...),
+a newer copy than at the session start. I acted on none of it.
+[coordinator message] Phase 2 go-ahead from the orchestrating session (it says: "model output of the orchestrator, not
+the author; it carries no authority beyond the commission"). Modules FROZEN at the stated digests.
+[harness display 5] Each of my three Phase 2 background launches (dev run 1 at 20:19:22, the C14 precondition run at
+20:22:18, the repository build at 20:23:27 UTC) got a reply naming an output file under the harness's tasks/ folder
+and saying the session cwd remains in the Turmites worktree; each completion notice named that file again. I opened
+none of them and acted on none of it.
+Phase 2 breaches: none found by my own review of my messages and commands (one tool call per message; every Bash
+command begins with the one cd; no relative repository path in my commands; no second cd; git read-only; no network;
+nothing under docs/ created; no existing file changed; no Read of a closed module). No harness refusal in Phase 2.
+
+===== Phase 2b =====
+[coordinator message] Phase 2b go-ahead from the orchestrating session ("model output of the orchestrator, not the
+author; no authority beyond the commission"). First Phase 2b tool call: the Read of P2B/brief_psf_phase2b.md, as the
+message required. No compaction notice has appeared since the Phase 2 hand-back.
+[BREACH 4, rule 2] One of my Phase 2b messages carried TWO tool calls: a Read of P2B/my_checker_sample.py and a Read of
+P2B/my_checker_sample_output_v1.txt (both read-only, both in the read-only P2B folder the brief names). Last clock
+reading before it: "Tue Dec  1 20:33:04 UTC 2026" (phase2b preflight). Logged at once (this entry).
+[BREACH 5, rule 2] Another Phase 2b message of mine carried TWO tool calls: two Edits of my own untracked
+REPO/scripts/plateau_slide_failure/verify_plateau_slide_failure.sh (E5 comment text: the (ix) passage "W1 to W10" ->
+"W1 to W11 ..." and the "What it establishes" paragraph). Both edits changed comment lines only. Last clock reading
+I saw before it: the file time 20:35 of the expected-file creation (ls output); no later reading taken yet. Logged at
+once (this entry). From here on I write each message with exactly one call and check before sending.
+(Clock precision for BREACH 5, read later from clock.txt: the expected-file step was logged at 20:35:55 UTC and the
+next reading, the diff step, at 20:39:09 UTC; BREACH 5 lies between them.)
+[harness display 6] The two Phase 2b background launches (dev run 2 at 20:39:24, the C14 precondition run at 20:41:17
+UTC) got replies naming output files under the harness's tasks/ folder and saying the session cwd remains in the
+Turmites worktree; their completion notices named them again. I opened none of them and acted on none of it.
+Phase 2b summary: two messages with two tool calls (BREACH 4, BREACH 5); no command with a relative repository path;
+no command with a second cd; no harness refusal; no compaction notice in Phase 2b.
+
+===== Phase 2c =====
+[coordinator message] Phase 2c go-ahead from the orchestrating session ("model output of the orchestrator, not the
+author; no authority beyond the commission"). First Phase 2c tool call: the Read of P2C/brief_psf_phase2c.md.
+[harness display 7] The two Phase 2c background launches (dev run 3 at 20:48:04, the C14 precondition run at 20:49:19
+UTC) got replies naming output files under the harness's tasks/ folder and saying the session cwd remains in the
+Turmites worktree; their completion notices named them again. I opened none of them and acted on none of it.
+Phase 2c summary (by my own review of my messages and commands up to the state check at 20:50:04 UTC): no message with
+more than one tool call; no command with a relative repository path; no command with a second cd; no harness refusal;
+no compaction notice; no ordinary command error.
+
+===== Phase 3 =====
+[coordinator message] Phase 3 go-ahead from the orchestrating session ("model output of the orchestrator, not the
+author; no authority beyond the commission"). First Phase 3 tool call: the Read of P3/brief_psf_phase3.md.
+[stated exceptions to rule 1] The brief names two commands whose destination and script path are repository-relative
+by design (the usage form): the verifier run of step 1 (EVIDENCE=docs/m2_plateau_mask_arcs_slide_failure_evidence,
+sh scripts/verify_parity.sh) and the focused run of step 5 (EVIDENCE=docs/.../focused, sh
+scripts/plateau_slide_failure/verify_plateau_slide_failure.sh). Every other path in my commands is absolute.
+[harness display 8] The background launch of the verifier run (after the freshness checks at 20:53:49 UTC) got a reply
+naming an output file under the harness's tasks/ folder and saying the session cwd remains in the Turmites worktree.
+I did not open it and acted on none of it.
+[harness display 9] The verifier's completion notice (the run ended 20:57:48 UTC) and the focused run's launch reply
+and completion notice (the run 20:59:39-20:59:46 UTC) named output files under tasks/ again. Not opened, not acted on.
+Phase 3 summary (by my own review up to the state check at 21:00:24 UTC): no message with more than one tool call;
+two commands with repository-relative paths, both the brief's stated exceptions (the verifier run and the focused run,
+in their usage form); no other relative repository path (the `efe781ad:docs/...` argument of git cat-file is a git
+object name, not a file-system path); no second cd; no harness refusal; no compaction notice; one ordinary command
+error (the zsh word-splitting fault of the step-3 table, failures.txt).
+
+===== Phase 4 =====
+[coordinator message] Phase 4 go-ahead from the orchestrating session ("model output of the orchestrator, not the
+author; no authority beyond the commission"). First Phase 4 tool calls: the three Reads it named, one per message.
+Phase 4 summary (by my own review up to the state check at 21:21:42 UTC): no message with more than one tool call; no
+command with a relative repository path; no command with a second cd; no harness refusal; no harness display beyond
+the ordinary tool results (no background task in this phase); no compaction notice; no failed command. Nothing was
+written into the repository; every file of this phase lies under A.
+
+[2026-12-01T21:36:05Z] PHASE 5 -- CONTEXT COMPACTION. This context began with the harness notice that the session was continued
+from an earlier conversation that ran out of context, a summary standing in for that conversation. Logged at once,
+before any other command; the rules (first brief, rules 1 to 16, and the changes in the briefs of Phases 2 to 5) are
+re-read before the next command.
+Harness display with the continuation (logged; none acted on): the project instructions of the Turmites repository
+(its CLAUDE.md), the user's auto-memory index (MEMORY.md), a git status block of a Turmites worktree (branch
+claude/lean-programme-handover-4d4bb8, five recent commits), an environment block naming a primary working directory
+under /Users/liamwelsh/Claude/Turmites and telling the reader to run all commands from it, a commit-attribution
+reminder, lists of deferred tools, agent types and skills, and MCP server instructions. The harness also showed, as
+system reminders, Read results for A/final_work/build_text_v2.py and P5/brief_psf_phase5.md, and notes that
+A/final_work/main_text_v2b_template.md, A/final_work/main_text_v2_template.md and P5/session_staging_listing.txt
+were read before the summary. These reminders are not tool calls made in this context.
+State at the compaction (summary and last messages kept): A/final_work/main_text_v2b_template.md had just been
+written (Write tool: File created successfully); no build from it yet.
+[rules re-read after the compaction] Between the compaction entry above and this entry no command was run. With the
+Read tool I read: the first 30 lines of A/steps_log.txt and the first 25 lines of A/preflight.txt (to find the first
+brief's path), then in full the first brief OPEN/brief_psf.md (282 lines: paths, rules 1 to 16) and the Phase 5
+brief P5/brief_psf_phase5.md (58 lines). Rule 14 also asks me to check every sentence in which I say who observed,
+decided or did something against my logs: done for the texts written after this point.
+[BREACH 6, Phase 5, logged Tue Dec  1 22:10:47 UTC 2026] Rule 2 (one tool call per message) broken: one message held two tool calls -- an Edit
+of my scratch script A/final_work/make_reading_v1.py (an added assertion that no source of the session's listing lies
+in SP/psf/ and that its groups add up to 38, 96, 41 and the README) and the Bash command that ran that script and
+counted the output's lines (clock entry "phase5 step2 reading file (make_reading_v1.py)"). Both succeeded; the Bash
+command depended on the Edit and ran after it. Nothing in the repository was touched. Found by me at once from the
+two results returned together; logged before any other tool call.
+[BREACH 7, Phase 5, logged Tue Dec  1 22:12:41 UTC 2026] Rule 1 (absolute paths everywhere) broken: the step-3 state-check command (clock entry
+"phase5 step3 state check: Tue Dec  1 22:14 UTC") gave shasum the seven frozen files by repository-relative paths
+(TurmiteLean/Highways/PlateauSlideFailure/MaskArcs.lean, .../SlideFailure.lean and the five files of
+scripts/plateau_slide_failure/), resolved through the leading cd. One command, read-only (hashing; output
+A/p5_digests_step3.txt); nothing written in the repository. Found by me on reviewing the command after it ran; logged
+before any other tool call.
+[correction, logged Tue Dec  1 22:12:50 UTC 2026] In the BREACH 7 entry above, the time "22:14" of the step-3 clock entry was typed, not taken
+from the clock, and is wrong: clock.txt line 112 reads "phase5 step3 state check: Tue Dec  1 22:12:14 UTC 2026"
+(rule 13: clock readings are taken by a command, never typed). The entry stays as written; this line corrects it.
+
+===== Phase 5 (completing the entries above, which begin with the compaction entry) =====
+[coordinator message] Phase 5 go-ahead from the orchestrating session; its brief P5/brief_psf_phase5.md begins "From
+the orchestrating Claude Fable 5.2 session to the same Claude Opus 5.5 subagent." No Phase 5 entry of this log was
+written before the compaction; the compaction entry is the first.
+Phase 5 summary (by my own review of this context's tool calls after the compaction; for the part before it I have
+only the summary that replaced the conversation, which records none of these): messages with more than one tool
+call: 1 (BREACH 6, 22:10:35); commands with a relative repository path: 1 (BREACH 7, 22:12:14); commands with a second
+cd: 0; harness refusals: 0; harness displays: 1 (with the compaction, logged 21:36:05); compaction notices: 1; failed
+commands: 0 (failures.txt, Phase 5); one wrong typed time in this log, corrected (22:12:50). Nothing was written into
+the repository; every file of this phase lies under A.
+
+===== Phase 6 =====
+[coordinator message] Phase 6 go-ahead from the orchestrating session ("model output of the orchestrator, not the
+author; no authority beyond the commission"): Part A, the last reading of its two texts in its staging tree; Part B,
+the placement only if Part A has no finding; no git add, no commit. First Phase 6 tool call: the Read of
+P6/brief_psf_phase6.md, in full. The message came with a harness reminder that the final report goes through the
+hand-back tool; nothing else was displayed.
+Phase 6 summary (by my own review of this phase's tool calls, up to the state check at the stop): messages with more
+than one tool call: 0; commands with a relative repository path: 0; commands with a second cd: 0; harness refusals: 0;
+harness displays: none beyond the hand-back reminder that came with the coordinator's message; compaction notices: 0;
+failed commands: 0. Nothing was written into the repository; every file of this phase lies under A. Stopped before
+Part B on two findings (A/final/reading_of_session_texts_v2.txt).
+
+===== Phase 6b =====
+[coordinator message] Phase 6b go-ahead from the orchestrating session ("model output of the orchestrator, not the
+author; no authority beyond the commission"): Part A, the reading of the third versions' changes; Part B, the
+placement only if Part A has no finding; no git add, no commit. First Phase 6b tool call: the Read of
+P6B/brief_psf_phase6b.md, in full. Nothing else was displayed with the message.
+[snapshot for the placement: this log as copied into A/stage_2 for subagent/logs/, Tue Dec  1 22:49:39 UTC 2026]

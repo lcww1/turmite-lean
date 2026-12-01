@@ -1,0 +1,35 @@
+Failures and faults of the orchestrating session (Claude Fable 5.2) in this milestone, in order; kept as they occur.
+(Times are GMT on 2026-12-01 and come from my clock log or from a command's output.)
+
+0. Before the gate: I read section B9 of docs/m2_verifier_repair_terminal_contact_report.md (the statements) before the
+   author had supplied the accepted hash and the review; sections B0 to B4 after the gate. Nothing was edited, built or
+   branched before the gate. The verbatim record's header says so.
+1. First brief, steps 2 and 3: I wrote `lake env lean` commands with repository-relative paths, against my own rule 1
+   (absolute paths everywhere). Reported by the subagent, which used absolute paths. No effect on a result.
+2. First brief: the folder OPEN held a directory session_checks (my baseline output) that the brief did not mention.
+   Reported by the subagent, which did not open it.
+3. My script pp_compare.py stopped on its own assertion at its first run (20:01:22): it expected Lean to print
+   `@name : type`; Lean prints no `@` before a name whose binders are all explicit. I repaired the one line and reran
+   it on the unchanged output file. The Lean run itself (conform_orch.lean) was not repeated.
+4. Phase 2 brief, before it was sent, on my own re-reading: "character for character" (my comparison joins lines and
+   collapses white space), "nothing else found" (a blanket sentence about the subagent's conduct; replaced by the
+   audit's counts), the scan's file roles left to a path test, the stream and table file names missing from step vii,
+   and a self-contradictory parenthesis in control C13. All corrected before sending.
+5. My specification D4 of the focused driver's checker (Phase 2 brief) was too loose in three places, found by my own
+   sample (my_checker_sample.py, 16 cases, after the subagent had implemented D4 as written and all 31 of its control
+   invocations had behaved as D4 required): W9 (c) admitted every extension of a primary name as a "generated
+   auxiliary" (an extra public record <target>.extra_user passed: S2); nothing tied the name displayed in a record's
+   text to the record's identity (S3; the subagent had reported this limitation); and the source scan could not
+   carry the claim that the modules declare exactly the three public theorems (T1, T2, T4, T5). Corrected by a
+   further phase (2b: E1 to E5). In the same sample my case T6 (a declaration by the word `lemma`) asked for a rule
+   that is not needed: `lemma` is not a command of this library's Lean, so such a file does not build.
+6. Phase 2b brief, before it was sent, on my own re-reading: the order of its steps (the shell controls need a
+   successful run first; the development run now precedes the controls) and the wording of how my script compared
+   the captured signatures with the targets. Corrected before sending.
+7. My first script audit of the Phase 2b record used a window that I typed (from 20:32:50) instead of my send stamp
+   (20:32:30.603Z, from find_send_stamp.py): it missed the subagent's first call, its Read of the brief at 20:32:48
+   (41 tool calls counted instead of 42). Noticed when I compared the window with the send stamp; the audit was
+   redone from the send stamp and the first output kept under a name that says it is superseded.
+8. My specification of the module scan (D4 and E3) forbade `run_cmd`, `#eval` and `#reduce` but not the sibling
+   commands `#compile`, `run_elab`, `run_meta` and `builtin_initialize`; found on my reading of the Phase 2b result.
+   Corrected by a further short phase (2c: E6).

@@ -1,0 +1,43 @@
+import TurmiteLean.Highways.PlateauTerminalSliding.Terminal
+import TurmiteLean.Parity.DecisionDomains
+
+/-!
+Orchestrator scratch file (F2 and F3 for odd blank returns): the TARGET PROPOSITIONS, fixed before the brief.
+Nothing is proved here and nothing is defined. Each `#check (P : Prop)` line only asks Lean to elaborate the
+proposition against the accepted commit efe781ad (whose Lean sources are those of e14d1e05). No concrete stage is
+constructed or evaluated.
+
+The three propositions are the commission's statement shapes, written out with the existing definitions and with
+explicit binders. Hypothesis order: the commission's order for F2; for F3 the library's order (the indices, the two
+oddness hypotheses, `u < v` in the ordered form, `BlankReturnDataEq u v`, `FirstSinglePass u v ρ` in the order-free
+form).
+-/
+
+namespace TurmiteLean.Highways.PlateauSlideFailure
+open TurmiteLean.Parity PlateauSeparation PlateauFirstContact
+
+-- ===== F2: the two arcs at a mask cell before the first single pass (commission section 1) =====
+-- F2 returnMask_arcs_before_firstSinglePass
+#check (∀ (u v ρ k : Nat) (x : Cell) (s : Side),
+    u % 2 = 1 → v % 2 = 1 → BlankReturnDataEq u v →
+    FirstSinglePass u v ρ → k < ρ → returnMask u v x →
+    OnCompanion (lapIter (u + k) Parity.blank) ⟨x, s⟩ →
+      labelDifference u v ⟨x, s⟩ = 0 ∧
+      historyParity Parity.blank blank_blockAligned u ⟨x, s⟩ = natParity k ∧
+      (∀ b : Side, b ≠ s →
+        b ≠ (tiling (lapIter (u + k) Parity.blank) x).mate s →
+        labelDifference u v ⟨x, b⟩ = 1) : Prop)
+
+-- ===== F3: failure of the immediate two-step slide (commission section 2) =====
+-- F3a two_step_slide_fails_iff (order-free: takes the least single-pass offset, no comparison of u and v)
+#check (∀ (u v ρ : Nat), u % 2 = 1 → v % 2 = 1 → BlankReturnDataEq u v → FirstSinglePass u v ρ →
+    ((¬ BlankReturnDataEq (u + 2) (v + 2)) ↔
+      ∃ x : Cell, returnMask u v x ∧
+        (Node7Domain Parity.blank u x ∨ Node11Domain Parity.blank u x)) : Prop)
+-- F3b two_step_slide_fails_iff_of_lt (ordered: takes u < v; no ρ and no FirstSinglePass in the statement)
+#check (∀ (u v : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v →
+    ((¬ BlankReturnDataEq (u + 2) (v + 2)) ↔
+      ∃ x : Cell, returnMask u v x ∧
+        (Node7Domain Parity.blank u x ∨ Node11Domain Parity.blank u x)) : Prop)
+
+end TurmiteLean.Highways.PlateauSlideFailure
