@@ -1,0 +1,1251 @@
+"""gka_guard_controls.py -- the controls C2 of brief_gka.md (Phase 1) for the focused driver's destination guard: the
+BASE driver (scripts/plateau_slide_failure/verify_plateau_slide_failure.sh as committed at b6363a65, read from its OPEN
+copy, sha256 ff120199...) against a CANDIDATE repair, every case on ONE NEW disposable APFS disk image per invocation
+(mode CS: -fs "Case-sensitive APFS"; mode CI: -fs "APFS"), each case in a replica of stand-ins rebuilt from scratch.
+
+Adapted from a COPY of OPEN/earlier_control_iif_guard_r2.py (the harness of the earlier guard repair, from
+docs/m2_independent_inventory_case_mode_fallback_evidence/regression/). Reused from it: the image lifecycle (hdiutil
+create -size 64m, attach -nobrowse at a mount point under the output folder, detach at the end, also on failure,
+retried, -force last), the lean/lake shims that log every call, the replica of stand-ins deleted and rebuilt before every
+case with a pristine snapshot per fixture checked at every rebuild, the independent case-mode check before every run (an
+entry outside the replica looked up under its own and its case-swapped spelling), the SIMULATED python3 shim that execs
+this same interpreter on a runner which injects labelled faults and traces lookups, the log/results/summary layout, the
+git status before and after. Changed: the entry point (the focused driver, started as
+`sh scripts/plateau_slide_failure/verify_plateau_slide_failure.sh` with the replica as working directory), the replica
+(lakefile.toml, lean-toolchain, the five files of scripts/plateau_slide_failure, docs/ and other stand-ins per fixture),
+the lake shim (a version line for `lake env lean --version`, exit 97 on `lake build`, EVIDENCE logged beside the calls),
+the snapshot (also modes; lookup errors recorded), the runner (faults on lstat, stat, realpath, pathconf, listdir by
+exact path and call number, every such call traced, the program's sha256 logged), fake python3 shims that exit before
+any guard, an environment without python3, the cases (K1-K16 of the brief and cases marked "mine"), git status written
+to A/private only (counts in the log).
+
+Usage: python3 -I gka_guard_controls.py CS|CI rN --candidate FILE [--label vN]
+Writes ONLY: A/controls/guard_<cs|ci>_<rN>/ (created here; must not exist): image.dmg, mnt/ (its mount point), out/
+(guard_log.txt, results.jsonl, summary.txt, diskutil_info.txt, diskutil_info_scratch.txt, script_used.py); on the
+attached image: work/ (shims, shimlogs, home, tmp, modecheck, simshims, simlogs, nopython, and case/ = replica/ and
+outside/, deleted and rebuilt for every case -- a disposable fixture); A/private/gka_status_<mode>_<rN>_{before,after}.txt
+(git status, private). The image is detached at the end, also on failure.
+Processes: hdiutil (create, attach, detach), diskutil info, sh (the entry point), python3 (the guard as the script passes
+it; SIMULATED: a shim that execs this interpreter on the runner, or a fake that exits), git -C REPO --no-optional-locks
+status --porcelain (before and after). Modes are changed with os.chmod (no process), only inside a replica, and restored
+before anything else happens. No Lean, no Lake: lake and lean resolve to the shims, asserted before every run.
+ACCEPTED = exit 97, nothing on either stream, the shim log exactly the two calls, the created entries exactly the
+destination directory (at the expected place) and its toolchain.txt, nothing else changed, the EVIDENCE seen by lake the
+created directory (identity). REFUSED = exit 2, empty standard output, an EMPTY shim log, the whole tree under case/
+(names, types, modes, sizes, link targets, file hashes) identical before and after; the candidate's guard refusals are
+exactly the two lines of G7 with the expected class; the base's (and the two unchanged first checks') are their texts.
+"""
+import argparse, errno, hashlib, json, os, re, shutil, stat, subprocess, sys, time
+
+SP = ('/private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites--claude-worktrees-lean-programme-handover-4d4bb8/'
+      'd6dcfc3d-20e0-4b8e-9afd-fb819af5f2cb/scratchpad')
+A_REAL = os.path.realpath(SP + '/gka')
+O = SP + '/gka_inputs_open'
+REPO = '/Users/liamwelsh/Claude/turmite-lean'
+REPO_REAL = os.path.realpath(REPO)
+BASE_SH = O + '/base_driver/verify_plateau_slide_failure.sh'
+BASE_SHA = 'ff12019903c3978b43c563b3f50eafd6a8d60083483ddc4ecebdb6ca74563784'
+OTHER_FILES = ['KernelAudit.lean', 'TheoremStatements.lean', 'check_outputs.py', 'expected_theorem_statements.txt']
+
+_ap = argparse.ArgumentParser()
+_ap.add_argument('mode', choices=('CS', 'CI'))
+_ap.add_argument('run')
+_ap.add_argument('--candidate', required=True)
+_ap.add_argument('--label', default='v1')
+OPTS = _ap.parse_args()
+MODE, RUN = OPTS.mode, OPTS.run
+assert re.fullmatch(r'r[0-9]+', RUN), 'the run label must be rN'
+G = os.path.join(A_REAL, 'controls', f'guard_{MODE.lower()}_{RUN}')
+assert G.startswith(A_REAL + os.sep) and G != REPO_REAL and not G.startswith(REPO_REAL + os.sep)
+assert not os.path.lexists(G), f'{G} exists already (a rerun needs a new run label)'
+IMG, MNT, OUT = G + '/image.dmg', G + '/mnt', G + '/out'
+for _d in (G, MNT, OUT):
+    os.makedirs(_d)
+shutil.copy2(os.path.abspath(__file__), OUT + '/script_used.py')
+LOGF = open(OUT + '/guard_log.txt', 'x', encoding='utf-8', errors='backslashreplace')
+RESF = open(OUT + '/results.jsonl', 'x', encoding='utf-8')
+T0 = time.time()
+
+
+def stamp():
+    return time.strftime('%Y-%m-%d %H:%M:%S UTC', time.gmtime())
+
+
+def say(line='', console=False):
+    LOGF.write(line + '\n')
+    LOGF.flush()
+    if console:
+        print(line, flush=True)
+
+
+def sha256b(b):
+    return hashlib.sha256(b).hexdigest()
+
+
+def historical_of(text):
+    block = re.search(r"historical = \[(.*?)\]", text, re.S).group(1)
+    return re.findall(r"'([^']+)'", block)
+
+
+BASE_BYTES = open(BASE_SH, 'rb').read()
+assert sha256b(BASE_BYTES) == BASE_SHA, 'the base file is not the driver of b6363a65'
+CAND_PATH = os.path.realpath(OPTS.candidate)
+CAND_BYTES = open(CAND_PATH, 'rb').read()
+VERSIONS = {'base': BASE_BYTES, 'cand': CAND_BYTES}
+OTHERS = {n: open(O + '/base_driver/' + n, 'rb').read() for n in OTHER_FILES}
+_m = re.search(rb'if \[ "\$toolchain" != "([^"]+)" \]; then', BASE_BYTES)
+TOOLCHAIN_LINE = _m.group(1).decode('ascii')
+_ct = CAND_BYTES.decode('utf-8')
+_s = _ct.index("<<'GUARD'\n") + len("<<'GUARD'\n")
+_e = _ct.index('\nGUARD\n', _s)
+PROGRAM_SHA = sha256b(_ct[_s:_e + 1].encode('utf-8'))
+H = historical_of(_ct)
+assert len(H) == 80 and len(set(H)) == 80 and H == historical_of(open(O + '/verify_parity_b6363a65.sh').read())
+say(f'gka_guard_controls.py {MODE} {RUN} -- {stamp()}', console=True)
+say(f'  this script as run: {OUT}/script_used.py sha256 {sha256b(open(OUT + "/script_used.py", "rb").read())}')
+say(f'  base:      {BASE_SH} sha256 {BASE_SHA}')
+say(f'  candidate ({OPTS.label}): {CAND_PATH} sha256 {sha256b(CAND_BYTES)}', console=True)
+say(f'  replica lean-toolchain line (from the base script\'s own comparison, line 64): {TOOLCHAIN_LINE!r}')
+say(f'  the candidate\'s guard program (between the here-document markers): sha256 {PROGRAM_SHA}')
+say(f'  reserved list: 80 names, equal to the reference copy\'s historical list')
+
+
+def git_status():
+    return subprocess.run(['git', '-C', REPO, '--no-optional-locks', 'status', '--porcelain'],
+                          capture_output=True, check=True).stdout
+
+
+STATUS_BEFORE = git_status()
+with open(f'{A_REAL}/private/gka_status_{MODE.lower()}_{RUN}_before.txt', 'xb') as _f:
+    _f.write(STATUS_BEFORE)
+say(f'  repository status before: {len(STATUS_BEFORE.splitlines())} entries (the list: A/private only)', console=True)
+
+
+def tool(argv):
+    t = time.time()
+    r = subprocess.run(argv, capture_output=True, text=True)
+    say(f'  $ {" ".join(argv)}\n    exit {r.returncode} ({time.time() - t:.1f} s) [{stamp()}]\n'
+        f'    stdout: {r.stdout[:600]!r}\n    stderr: {r.stderr[:600]!r}')
+    return r
+
+
+def mount_point_of(path):
+    path = os.path.realpath(path)
+    dev = os.stat(path).st_dev
+    while path != '/':
+        up = os.path.dirname(path)
+        if os.stat(up).st_dev != dev:
+            return path
+        path = up
+    return '/'
+
+
+def personality(text):
+    return '; '.join(l.strip() for l in text.splitlines() if 'Personality' in l or 'Type (Bundle)' in l
+                     or 'File System Personality' in l or 'Mount Point' in l)
+
+
+FS = 'Case-sensitive APFS' if MODE == 'CS' else 'APFS'
+r = tool(['hdiutil', 'create', '-size', '64m', '-fs', FS, '-volname', 'GKA_' + MODE, IMG])
+if r.returncode != 0 or not os.path.isfile(IMG):
+    say('STOP: hdiutil create failed; nothing else is tried', console=True)
+    LOGF.close()
+    sys.exit(3)
+r = tool(['hdiutil', 'attach', IMG, '-mountpoint', MNT, '-nobrowse'])
+if r.returncode != 0 or not os.path.ismount(MNT):
+    say(f'STOP: hdiutil attach failed (mount point: {os.path.ismount(MNT)}); nothing else is tried', console=True)
+    if os.path.ismount(MNT):
+        tool(['hdiutil', 'detach', MNT])
+    LOGF.close()
+    sys.exit(3)
+MNT = os.path.realpath(MNT)
+say(f'  attached: {MNT} is a mount point; device {os.stat(MNT).st_dev} (the scratch folder: {os.stat(G).st_dev})',
+    console=True)
+
+W = MNT + '/work'
+SHIMS, SHIMLOGS, HOME, TMP = W + '/shims', W + '/shimlogs', W + '/home', W + '/tmp'
+MODECHECK, SIMSHIMS, SIMLOGS, NOPY = W + '/modecheck', W + '/simshims', W + '/simlogs', W + '/nopython'
+CASE = W + '/case'
+REP, OUTS = CASE + '/replica', CASE + '/outside'
+SEQ, SIMSEQ = [0], [0]
+PRISTINE = {}
+RECORDS, CASES_DONE = [], []
+GUARD_RE = re.compile(r'^verify_plateau_slide_failure: refused \(([a-z-]+)\): (.+)$')
+TEXTS = {
+    'unset': ('exact', 'verify_plateau_slide_failure: EVIDENCE must name a destination that does not exist yet'),
+    'root': ('exact', 'verify_plateau_slide_failure: run it from the repository root (lakefile.toml and lean-toolchain '
+                      'are not here)'),
+    'parent': ('prefix', 'verify_plateau_slide_failure: the parent of the destination is not an existing directory: '),
+    'mkdir': ('prefix', 'verify_plateau_slide_failure: the destination exists already or cannot be created (a rerun '
+                        'needs a new destination): '),
+}
+EXPECTED_SHIM = ['lake env lean --version',
+                 'lake build TurmiteLean.Highways.PlateauSlideFailure.MaskArcs '
+                 'TurmiteLean.Highways.PlateauSlideFailure.SlideFailure']
+SHIM_VERSION_LINE = 'Lean (version 4.34.1, SHIM-STUB: no real toolchain was started)'
+ARCH = 'docs/m2_plateau_mask_arcs_slide_failure_evidence'
+M6E = 'docs/m6_evidence'
+M6C = 'docs/m6_collision_paper_scratch_archive'
+UP = 'docs/M6_COLLISION_PAPER_SCRATCH_ARCHIVE'
+HYPHENS = ['-p', '--', '--help', '-n']
+
+
+def put(path, data):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    if isinstance(data, bytes):
+        with open(path, 'xb') as f:
+            f.write(data)
+    else:
+        with open(path, 'x', encoding='utf-8') as f:
+            f.write(data)
+
+
+def entry(path):
+    try:
+        st = os.lstat(path)
+    except FileNotFoundError:
+        return None
+    return (st.st_dev, st.st_ino)
+
+
+def mode_check():
+    lo = entry(MODECHECK + '/ModeCheck_Entry')
+    hi = entry(MODECHECK + '/mODEcHECK_eNTRY')
+    assert lo is not None
+    return 'CI' if hi == lo else 'CS'
+
+
+RUNNER_TEXT = r'''"""SIMULATED fault injection, written by gka_guard_controls.py: NOT a production path. A python3 shim starts it
+instead of `python3 -I - EVIDENCE`. It reads its spec (JSON) from argv[1]; replaces os.lstat, os.stat, os.listdir and
+os.path.realpath with tracers that log every call (operation, exact path, call number per operation and path, result) to
+$GKA_SIM_LOG and raise OSError(errno) for the spec's faults (operation, exact path, `all` or a list of call numbers);
+os.pathconf raises (spec pathconf: oserror) or is traced and left in place (native); then it runs the guard program
+read from standard input UNCHANGED, after logging its sha256."""
+import errno, hashlib, json, os, sys
+spec_path, args = sys.argv[1], sys.argv[2:]
+assert len(args) == 3 and args[0] == '-I' and args[1] == '-', ('SIMULATED runner: expected -I - EVIDENCE', args)
+spec = json.load(open(spec_path, encoding='utf-8'))
+log = open(os.environ['GKA_SIM_LOG'], 'a', buffering=1, encoding='utf-8', errors='backslashreplace')
+program = sys.stdin.read()
+digest = hashlib.sha256(program.encode('utf-8', 'surrogateescape')).hexdigest()
+log.write('SIMULATED ' + spec['label'] + ' guard run; program sha256 ' + digest + '; EVIDENCE ' + repr(args[2]) + '\n')
+faults = {(f['op'], f['path']): f for f in spec.get('faults', [])}
+counts = {}
+
+
+def traced(op, real):
+    def wrapper(path, *rest, **kw):
+        p = os.fsdecode(os.fspath(path))
+        key = (op, p)
+        n = counts[key] = counts.get(key, 0) + 1
+        f = faults.get(key)
+        if f is not None and (f['calls'] == 'all' or n in f['calls']):
+            code = getattr(errno, f['errno'])
+            log.write('SIMULATED ' + op + ' ' + repr(p) + ' call ' + str(n) + ': INJECTED ' + f['errno'] + '\n')
+            raise OSError(code, os.strerror(code), p)
+        try:
+            result = real(path, *rest, **kw)
+        except OSError as error:
+            log.write('SIMULATED ' + op + ' ' + repr(p) + ' call ' + str(n) + ': real error '
+                      + errno.errorcode.get(error.errno, str(error.errno)) + '\n')
+            raise
+        log.write('SIMULATED ' + op + ' ' + repr(p) + ' call ' + str(n) + ': real ok\n')
+        return result
+    return wrapper
+
+
+real_pathconf = os.pathconf
+os.lstat = traced('lstat', os.lstat)
+os.stat = traced('stat', os.stat)
+os.listdir = traced('listdir', os.listdir)
+os.path.realpath = traced('realpath', os.path.realpath)
+if spec.get('pathconf') == 'oserror':
+    def pathconf(path, name):
+        log.write('SIMULATED pathconf ' + repr(os.fsdecode(os.fspath(path))) + ' name ' + str(name)
+                  + ': INJECTED unavailable (OSError EINVAL)\n')
+        raise OSError(errno.EINVAL, 'SIMULATED: pathconf unavailable')
+else:
+    assert spec.get('pathconf') == 'native', spec.get('pathconf')
+
+    def pathconf(path, name):
+        p = os.fsdecode(os.fspath(path))
+        try:
+            value = real_pathconf(path, name)
+        except OSError as error:
+            log.write('SIMULATED pathconf ' + repr(p) + ' name ' + str(name) + ': real error '
+                      + errno.errorcode.get(error.errno, str(error.errno)) + '\n')
+            raise
+        log.write('SIMULATED pathconf ' + repr(p) + ' name ' + str(name) + ': real ' + repr(value) + '\n')
+        return value
+os.pathconf = pathconf
+sys.argv = ['-', args[2]]
+exec(compile(program, '<stdin>', 'exec'), {'__name__': '__main__', '__builtins__': __builtins__})
+'''
+
+FAKE_BODIES = {'exit1': 'exit 1', 'exit2': 'exit 2', 'garbage': "printf '%s' 'Arelative/path'\nexit 0",
+               'empty': 'exit 0'}
+
+
+def subst(s):
+    if s is None:
+        return None
+    return s.replace('@CASE@', CASE).replace('@REP@', REP)
+
+
+def setup():
+    global PATH, PATH_NOPY, RUNNER
+    for d in (W, SHIMS, SHIMLOGS, HOME, TMP, MODECHECK, SIMSHIMS, SIMLOGS, NOPY):
+        os.makedirs(d)
+    di = subprocess.run(['diskutil', 'info', MNT], capture_output=True, text=True)
+    with open(OUT + '/diskutil_info.txt', 'x') as f:
+        f.write(f'$ diskutil info {MNT}\nexit {di.returncode}\n' + di.stdout + di.stderr)
+    say(f'  diskutil info of the image ({MNT}): exit {di.returncode}; {personality(di.stdout)}', console=True)
+    mp = mount_point_of(G)
+    tried = [mp, '/System/Volumes/Data']
+    with open(OUT + '/diskutil_info_scratch.txt', 'x') as f:
+        for target in tried:
+            ds = subprocess.run(['diskutil', 'info', target], capture_output=True, text=True)
+            f.write(f'$ diskutil info {target}\nexit {ds.returncode}\n' + ds.stdout + ds.stderr + '\n')
+            say(f'  diskutil info of the scratch volume ({target}; the scratch folder\'s device {os.stat(G).st_dev}, '
+                f'this target\'s {os.stat(target).st_dev}): exit {ds.returncode}; {personality(ds.stdout)}', console=True)
+    try:
+        native = os.pathconf(G, os.pathconf_names.get('PC_CASE_SENSITIVE', 11))
+    except OSError as error:
+        native = f'OSError {error}'
+    say(f'  native case query (_PC_CASE_SENSITIVE) on the scratch folder: {native!r}', console=True)
+    put(MODECHECK + '/ModeCheck_Entry', 'the mode-check fixture of gka_guard_controls.py (outside every replica)\n')
+    shim = ('#!/bin/sh\n# {tool} shim written by gka_guard_controls.py: records every invocation; never starts a real '
+            'toolchain.\nif [ -z "${{GKA_SHIM_LOG:-}}" ]; then echo "SHIM {tool}: GKA_SHIM_LOG unset" >&2; exit 95; fi\n'
+            'printf \'%s\\n\' "{tool} $*" >> "$GKA_SHIM_LOG"\nprintf \'%s\\n\' "${{EVIDENCE-<unset>}}" >> '
+            '"$GKA_SHIM_LOG.evidence"\n{extra}echo "SHIM {tool}: unexpected invocation: $*" >&2\nexit 96\n')
+    lake_extra = ('if [ "$*" = "env lean --version" ]; then echo "' + SHIM_VERSION_LINE + '"; exit 0; fi\n'
+                  'if [ "${1:-}" = build ]; then exit 97; fi\n')
+    for t, extra in (('lean', ''), ('lake', lake_extra)):
+        p = SHIMS + '/' + t
+        put(p, shim.format(tool=t, extra=extra))
+        os.chmod(p, 0o755)
+    pydir = os.path.dirname(sys.executable)
+    rest = os.pathsep.join([pydir, '/usr/bin', '/bin'])
+    PATH = SHIMS + os.pathsep + rest
+    for t in ('dirname', 'grep'):
+        os.symlink('/usr/bin/' + t, NOPY + '/' + t)
+    PATH_NOPY = os.pathsep.join([SHIMS, NOPY, '/bin'])
+    assert shutil.which('lean', path=rest) is None and shutil.which('lake', path=rest) is None, 'lean/lake reachable'
+    assert shutil.which('lake', path=PATH) == SHIMS + '/lake' and shutil.which('lean', path=PATH) == SHIMS + '/lean'
+    assert shutil.which('python3', path=PATH) == pydir + '/python3', shutil.which('python3', path=PATH)
+    assert shutil.which('sh', path=PATH) == '/bin/sh' and shutil.which('sh', path=PATH_NOPY) == '/bin/sh'
+    assert shutil.which('python3', path=PATH_NOPY) is None, 'python3 reachable in the no-python PATH'
+    for t in ('dirname', 'grep', 'mkdir', 'cat'):
+        assert shutil.which(t, path=PATH_NOPY), t
+    say(f'  PATH of every run: {PATH}', console=True)
+    say(f'  PATH without python3 (K16.S11a): {PATH_NOPY}', console=True)
+    RUNNER = SIMSHIMS + '/sim_runner_gka.py'
+    put(RUNNER, RUNNER_TEXT)
+    # every directory above the case folder: none may hold toolchain.txt, or the expectations would change
+    d = CASE
+    while True:
+        d = os.path.dirname(d)
+        assert entry(d + ('/toolchain.txt' if d != '/' else 'toolchain.txt')) is None, f'{d} holds toolchain.txt'
+        if d == '/':
+            break
+    say('  no directory above the case folder holds toolchain.txt (checked up to /)', console=True)
+    first = mode_check()
+    say(f'  independent mode check (outside every replica): {first}' + ('' if first == MODE else
+        f'  <-- DIFFERS from the label {MODE}'), console=True)
+    assert first == MODE, 'the image mode differs from its label'
+
+
+# ------------------------------------------------------------------------------------------------------ fixtures
+def fx_outside_parts():
+    s = REP + '/scratch'
+    os.makedirs(s + '/sub')
+    put(s + '/plain/toolchain.txt', 'stand-in toolchain record (a marker-only directory outside docs/)\n')
+    put(s + '/plain2/toolchain.txt', 'stand-in toolchain record (a marker directory with a subdirectory)\n')
+    os.makedirs(s + '/plain2/sub')
+    os.makedirs(s + '/marker_dir/toolchain.txt')
+    os.makedirs(s + '/marker_link')
+    os.symlink('../plain/toolchain.txt', s + '/marker_link/toolchain.txt')
+    os.makedirs(s + '/marker_dangling')
+    os.symlink('nowhere', s + '/marker_dangling/toolchain.txt')
+    put(s + '/file.txt', 'an ordinary file\n')
+    os.makedirs(s + '/existing_dir')
+    put(s + '/existing_file', 'an existing file\n')
+    os.symlink('existing_dir', s + '/link_dir')
+    os.symlink('existing_file', s + '/link_file')
+    os.symlink('nowhere', s + '/dangling')
+    put(s + '/completed_run/toolchain.txt', 'toolchain record left by a completed run\n')
+    os.symlink('loop', s + '/loop')
+    os.symlink('nowhere_dir', s + '/dangle_parent')
+    os.makedirs(s + '/locked/inner')
+    os.makedirs(s + '/noexec')
+    e = REP + '/elsewhere'
+    os.makedirs(e)
+    os.symlink('../docs/m6_evidence', e + '/to_m6')
+    os.symlink('../docs/m6_evidence/l1', e + '/to_m6_sub')
+    os.symlink('../scratch/completed_run', e + '/to_run')
+    os.symlink('link2', e + '/link1')
+    os.symlink('../docs/m6_evidence', e + '/link2')
+    os.symlink('../' + ARCH, e + '/to_arch')
+    os.makedirs(REP + '/x')
+    os.makedirs(OUTS + '/plain_out')
+    os.makedirs(OUTS + '/scratch_out')
+    os.symlink('../replica', OUTS + '/to_replica')
+    os.symlink('../replica/docs', OUTS + '/to_docs')
+
+
+def fx_docs_std(arch='both'):
+    D = REP + '/docs'
+    os.makedirs(D)
+    m6 = REP + '/' + M6E
+    put(m6 + '/toolchain.txt', 'stand-in toolchain record of a frozen-M6-shaped archive\n')
+    put(m6 + '/kernel_axiom_audit.txt', 'stand-in\n')
+    put(m6 + '/theorem_statements.txt', 'stand-in\n')
+    put(m6 + '/l1/l2/standin.txt', 'two levels deep, no marker of its own\n')
+    put(m6 + '/p1/p2/p3/p4/p5/standin.txt', 'five levels deep, no marker of its own\n')
+    a = REP + '/' + ARCH
+    put(a + '/standin.txt', 'stand-in file of the F2/F3 archive\n')
+    if arch == 'both':
+        put(a + '/toolchain.txt', 'stand-in toolchain record of the F2/F3 archive\n')
+    if arch in ('both', 'focused'):
+        put(a + '/focused/toolchain.txt', 'stand-in toolchain record of the focused run\n')
+    put(a + '/focused/plateau_slide_failure_theorem_statements.txt', 'stand-in\n')
+    put(a + '/nanoda/x/standin.txt', 'stand-in\n')
+    put(D + '/plain/toolchain.txt', 'stand-in toolchain record (a marker-only directory under docs/)\n')
+    put(D + '/plain2/toolchain.txt', 'stand-in toolchain record (with a subdirectory)\n')
+    os.makedirs(D + '/plain2/sub')
+    os.makedirs(D + '/marker_dir/toolchain.txt')
+    os.makedirs(D + '/marker_link')
+    os.symlink('../plain/toolchain.txt', D + '/marker_link/toolchain.txt')
+    os.makedirs(D + '/marker_dangling')
+    os.symlink('nowhere', D + '/marker_dangling/toolchain.txt')
+    put(D + '/ordinary/unrelated.txt', 'an unrelated file in an ordinary directory\n')
+    os.symlink('../scratch', D + '/to_scratch')
+    os.symlink(OUTS + '/plain_out', D + '/to_outside')
+
+
+def fx_populated80():
+    fx_docs_std('both')
+    fx_outside_parts()
+    for i, name in enumerate(H):
+        put(REP + '/' + name + '/standin.txt', f'stand-in for {name} (reserved entry {i + 1} of 80), no marker\n')
+    os.makedirs(REP + '/' + M6C + '/deep')
+
+
+def fx_hyphen():
+    fx_docs_std('both')
+    fx_outside_parts()
+    for leaf in HYPHENS:
+        os.makedirs(REP + '/' + leaf)
+        os.makedirs(REP + '/scratch/' + leaf)
+
+
+def fx_k8sibling():
+    fx_docs_std('both')
+    fx_outside_parts()
+    p = REP + '/docs/M6_EVIDENCE'
+    assert entry(p) is None, 'docs/M6_EVIDENCE already names an entry: not a case-sensitive volume'
+    put(p + '/standin.txt', 'a genuinely distinct case-sensitive sibling of docs/m6_evidence, no marker\n')
+
+
+def fx_digit():
+    os.makedirs(REP + '/docs/20261201')
+    fx_outside_parts()
+
+
+def fx_emptydocs():
+    os.makedirs(REP + '/docs')
+    fx_outside_parts()
+
+
+def fx_lettered():
+    put(REP + '/docs/ordinary_parent/unrelated.txt', 'an unrelated file in an ordinary parent\n')
+    fx_outside_parts()
+
+
+def fx_reservedlink_in():
+    fx_docs_std('both')
+    fx_outside_parts()
+    put(REP + '/docs/plain_target/standin.txt', 'the target of a reserved name that is a link, no marker\n')
+    os.symlink('plain_target', REP + '/' + M6C)
+
+
+def fx_reservedlink_out():
+    fx_docs_std('both')
+    fx_outside_parts()
+    put(REP + '/scratch/target/standin.txt', 'the target outside docs/ of a reserved name that is a link\n')
+    os.symlink('../scratch/target', REP + '/' + M6C)
+
+
+def fx_docslink():
+    R = REP + '/real_docs'
+    put(R + '/m6_evidence/toolchain.txt', 'stand-in toolchain record (docs/ reached through a link)\n')
+    put(R + '/ordinary/unrelated.txt', 'an unrelated file\n')
+    put(R + '/foo_evidence/standin.txt', 'an _evidence directory without a marker\n')
+    os.symlink('real_docs', REP + '/docs')
+    fx_outside_parts()
+
+
+FIXTURES = {
+    'std': lambda: (fx_docs_std('both'), fx_outside_parts()),
+    'arch_nomarker': lambda: (fx_docs_std('none'), fx_outside_parts()),
+    'arch_focusedonly': lambda: (fx_docs_std('focused'), fx_outside_parts()),
+    'populated80': fx_populated80, 'hyphen': fx_hyphen, 'k8sibling': fx_k8sibling, 'digit': fx_digit,
+    'emptydocs': fx_emptydocs, 'lettered': fx_lettered, 'reservedlink_in': fx_reservedlink_in,
+    'reservedlink_out': fx_reservedlink_out, 'docslink': fx_docslink,
+}
+
+
+def build(version, fixture):
+    assert CASE.startswith(W + os.sep) and os.path.realpath(W).startswith(MNT + os.sep)
+    if os.path.lexists(CASE):
+        shutil.rmtree(CASE)
+    os.makedirs(REP)
+    os.makedirs(OUTS)
+    put(REP + '/lakefile.toml', '# stand-in lakefile.toml of a control replica (the driver only tests that it exists)\n')
+    put(REP + '/lean-toolchain', TOOLCHAIN_LINE + '\n')
+    d = REP + '/scripts/plateau_slide_failure'
+    for n, b in OTHERS.items():
+        put(d + '/' + n, b)
+    put(d + '/verify_plateau_slide_failure.sh', VERSIONS[version])
+    FIXTURES[fixture]()
+    snap = snapshot(CASE)
+    key = (version, fixture)
+    PRISTINE.setdefault(key, snap)
+    assert snap == PRISTINE[key], f'a rebuilt replica differs from the pristine snapshot of {key}'
+
+
+def snapshot(top):
+    out = {}
+
+    def code(e):
+        return errno.errorcode.get(e.errno, str(e.errno))
+
+    def walk(d):
+        try:
+            names = sorted(os.listdir(d))
+        except OSError as e:
+            out[os.path.relpath(d, top) + '/<listing>'] = ('E', code(e))
+            return
+        for n in names:
+            p = d + '/' + n
+            rel = os.path.relpath(p, top)
+            try:
+                st = os.lstat(p)
+            except OSError as e:
+                out[rel] = ('E', code(e))
+                continue
+            mode = stat.S_IMODE(st.st_mode)
+            if stat.S_ISLNK(st.st_mode):
+                out[rel] = ('L', mode, os.readlink(p))
+            elif stat.S_ISDIR(st.st_mode):
+                out[rel] = ('D', mode)
+                walk(p)
+            elif stat.S_ISREG(st.st_mode):
+                try:
+                    with open(p, 'rb') as f:
+                        h = sha256b(f.read())
+                except OSError as e:
+                    h = 'E:' + code(e)
+                out[rel] = ('F', mode, st.st_size, h)
+            else:
+                out[rel] = ('?', mode)
+    walk(top)
+    return out
+
+
+# ------------------------------------------------------------------------------------------------------ one run
+def sim_shim(sim):
+    SIMSEQ[0] += 1
+    d = f'{SIMSHIMS}/{SIMSEQ[0]:04d}_' + re.sub(r'[^A-Za-z0-9._-]+', '_', sim['label'])[:60]
+    os.makedirs(d)
+    p = d + '/python3'
+    head = f'#!/bin/sh\n# SIMULATED ({sim["label"]}) python3 shim written by gka_guard_controls.py: NOT a production path.\n'
+    if sim.get('fake'):
+        put(p, head + f'printf \'%s\\n\' "SIMULATED {sim["label"]}: a fake python3 ({sim["fake"]}); no guard runs" '
+                      f'>> "$GKA_SIM_LOG"\n{FAKE_BODIES[sim["fake"]]}\n')
+    else:
+        spec = dict(label=sim['label'], pathconf=sim.get('pathconf', 'native'),
+                    faults=[dict(f, path=subst(f['path'])) for f in sim.get('faults', [])])
+        spec_path = d + '/spec.json'
+        with open(spec_path, 'x', encoding='utf-8') as f:
+            json.dump(spec, f, indent=1, sort_keys=True)
+        put(p, head + f'exec "{sys.executable}" -I "{RUNNER}" "{spec_path}" "$@"\n')
+    os.chmod(p, 0o755)
+    assert shutil.which('python3', path=d + os.pathsep + PATH) == p
+    return d
+
+
+def read_evidence_log(path):
+    if not os.path.lexists(path):
+        return None
+    content = open(path, 'rb').read().decode('utf-8', 'surrogateescape')
+    half = len(content) // 2
+    if len(content) % 2 == 0 and content[:half] == content[half:] and content[:half].endswith('\n'):
+        return content[:half - 1]
+    return content
+
+
+def run(case, version, label):
+    SEQ[0] += 1
+    tag = re.sub(r'[^A-Za-z0-9._-]+', '_', label)[:80]
+    shim_log = f'{SHIMLOGS}/{SEQ[0]:04d}_{tag}_{version}.txt'
+    open(shim_log, 'x').close()
+    env_path = PATH_NOPY if case.get('path') == 'nopython' else PATH
+    env = {'PATH': env_path, 'HOME': HOME, 'TMPDIR': TMP, 'GKA_SHIM_LOG': shim_log}
+    sim, sim_log = case.get('sim'), None
+    if sim:
+        env['PATH'] = sim_shim(sim) + os.pathsep + env_path
+        sim_log = f'{SIMLOGS}/{SEQ[0]:04d}_{tag}_{version}_SIMULATED.txt'
+        open(sim_log, 'x').close()
+        env['GKA_SIM_LOG'] = sim_log
+    ev = subst(case['evidence'])
+    if ev is not None:
+        env['EVIDENCE'] = ev
+    cwd_abs = CASE + '/' + case.get('cwd', 'replica')
+    script = subst(case.get('script', 'scripts/plateau_slide_failure/verify_plateau_slide_failure.sh'))
+    real_cwd = os.path.realpath(cwd_abs)
+    assert real_cwd != REPO_REAL and not real_cwd.startswith(REPO_REAL + os.sep), 'the working directory is in REPO'
+    assert real_cwd.startswith(A_REAL + os.sep) and real_cwd.startswith(MNT + os.sep), 'not on the image under A'
+    assert shutil.which('lake', path=env['PATH']) == SHIMS + '/lake', 'lake does not resolve to the shim'
+    assert shutil.which('lean', path=env['PATH']) == SHIMS + '/lean', 'lean does not resolve to the shim'
+    assert os.listdir(TMP) == [], 'TMPDIR not empty before the run'
+    mode_now = mode_check()
+    s0 = snapshot(CASE)
+    applied = []
+    try:
+        for rel, m in case.get('chmods', ()):
+            p = CASE + '/' + rel
+            assert p.startswith(REP + '/'), 'chmod outside the replica'
+            applied.append((p, stat.S_IMODE(os.lstat(p).st_mode)))
+            os.chmod(p, m)
+        s1 = snapshot(CASE) if applied else s0
+        t = time.time()
+        r = subprocess.run(['sh', script], cwd=cwd_abs, env=env, capture_output=True, timeout=120)
+        dt = time.time() - t
+        s2 = snapshot(CASE) if applied else None
+    finally:
+        for p, m in reversed(applied):
+            os.chmod(p, m)
+    s3 = snapshot(CASE)
+    if not applied:
+        s1, s2 = s0, s3
+    tmp_after = sorted(os.listdir(TMP))
+    for n in tmp_after:
+        p = TMP + '/' + n
+        (shutil.rmtree if os.path.isdir(p) and not os.path.islink(p) else os.remove)(p)
+    shim_lines = open(shim_log, encoding='utf-8', errors='backslashreplace').read().splitlines()
+    ev_seen = read_evidence_log(shim_log + '.evidence')
+    sim_lines = open(sim_log, encoding='utf-8', errors='backslashreplace').read().splitlines() if sim_log else None
+    created = {k: s3[k] for k in s3 if k not in s0}
+    vanished = sorted(k for k in s0 if k not in s3)
+    changed = sorted(k for k in s0 if k in s3 and s0[k] != s3[k])
+    out = r.stdout.decode('utf-8', 'backslashreplace')
+    err = r.stderr.decode('utf-8', 'backslashreplace')
+    res = dict(seq=SEQ[0], label=label, version=version, mode=MODE, evidence=ev, cwd=case.get('cwd', 'replica'),
+               code=r.returncode, stdout=out, stderr=err, stderr_lines=err.splitlines(), shim=shim_lines,
+               evidence_seen=ev_seen, sim_lines=sim_lines, mode_before=mode_now, same=(s0 == s3 and s1 == s2),
+               created=sorted(created), vanished=vanished, changed=changed, tmp_after=tmp_after, seconds=round(dt, 3),
+               chmods=[(os.path.relpath(p, CASE), oct(m)) for p, m in applied])
+    res['created_dir'], res['identity_ok'], res['toolchain_ok'] = None, False, False
+    dirs = [k for k, v in created.items() if v[0] == 'D']
+    files = [k for k, v in created.items() if v[0] == 'F']
+    if len(dirs) == 1 and files == [dirs[0] + '/toolchain.txt'] and len(created) == 2:
+        res['created_dir'] = dirs[0]
+        tc = CASE + '/' + dirs[0] + '/toolchain.txt'
+        res['toolchain_ok'] = open(tc, 'rb').read() == (SHIM_VERSION_LINE + '\n').encode()
+        if ev_seen:
+            seen = ev_seen if ev_seen.startswith('/') else cwd_abs + '/' + ev_seen
+            try:
+                res['identity_ok'] = entry(seen) is not None and entry(seen) == entry(CASE + '/' + dirs[0])
+            except OSError:
+                res['identity_ok'] = False
+    res['evidence_seen_absolute'] = bool(ev_seen) and ev_seen.startswith('/')
+    return res
+
+
+def classify(res):
+    err = res['stderr_lines']
+    if (res['code'] == 2 and res['stdout'] == '' and res['shim'] == [] and res['evidence_seen'] is None
+            and res['same'] and not res['created'] and not res['vanished'] and not res['changed']):
+        if len(err) == 2 and GUARD_RE.match(err[0]) and err[1] == 'Nothing was created, built or written.':
+            return 'R', GUARD_RE.match(err[0]).group(1)
+        if err:
+            for key, (kind, text) in TEXTS.items():
+                if (kind == 'exact' and err[-1] == text) or (kind == 'prefix' and err[-1].startswith(text)):
+                    if key in ('unset', 'root') and len(err) != 1:
+                        break
+                    return 'R', 'text:' + key
+        return '?', 'status 2 with an unrecognised standard error'
+    if (res['code'] == 97 and res['stdout'] == '' and err == [] and res['shim'] == EXPECTED_SHIM
+            and res['created_dir'] is not None and res['toolchain_ok'] and not res['vanished'] and not res['changed']):
+        return 'A', res['created_dir']
+    return '?', f'status {res["code"]}'
+
+
+def expectation(case, version):
+    e = case['exp'][version]
+    return e[MODE] if isinstance(e, dict) else e
+
+
+def evaluate(case, version, res):
+    exp = expectation(case, version)
+    obs, detail = classify(res)
+    notes = []
+    if res['tmp_after']:
+        notes.append(f'TMPDIR left {res["tmp_after"]}')
+    if exp is None:
+        return obs, detail, None, notes
+    kind, _, what = exp.partition(':')
+    met = obs == kind and detail == what
+    if kind == 'A' and obs == 'A':
+        if detail != what:
+            notes.append(f'created {detail!r}, expected {what!r}')
+        if not res['identity_ok']:
+            met = False
+            notes.append('the EVIDENCE seen by the lake shim is not the created directory')
+        if version == 'cand' and not res['evidence_seen_absolute']:
+            met = False
+            notes.append('the candidate passed a non-absolute EVIDENCE to lake')
+    if kind == 'R' and met and not what.startswith('text:'):
+        line, given = res['stderr_lines'][0], res['evidence']
+        if not (repr(given) in line or f"EVIDENCE '{given}'" in line):
+            met = False
+            notes.append('the refusal does not name the destination as given')
+        if what in ('marker', 'archive', 'reserved', 'unknown-mode') and "(resolved '" not in line:
+            met = False
+            notes.append('the refusal does not name the resolved destination')
+        if what == 'exists' and 'resolves to ' not in line:
+            met = False
+            notes.append('the refusal does not name the resolved destination')
+        for s in case.get('names', ()):
+            if subst(s) not in line:
+                met = False
+                notes.append(f'the refusal lacks {subst(s)!r}')
+    if kind == 'R' and obs == 'R' and detail != what:
+        notes.append(f'class {detail}, expected {what}')
+    if res['tmp_after']:
+        met = False
+    if res['mode_before'] != MODE:
+        met = False
+        notes.append(f'the mode check before the run gave {res["mode_before"]}')
+    sim = case.get('sim')
+    if sim and version == 'cand':
+        sl = res['sim_lines'] or []
+        if sim.get('fake'):
+            if not (sl and sl[0].startswith(f'SIMULATED {sim["label"]}: a fake python3')):
+                met = False
+                notes.append('the SIMULATED log lacks the fake python3 line')
+        else:
+            head = f'SIMULATED {sim["label"]} guard run; program sha256 {PROGRAM_SHA}'
+            if not (sl and sl[0].startswith(head)):
+                met = False
+                notes.append('the SIMULATED log does not begin with the guard-run line naming the candidate program')
+            for f in sim.get('faults', []):
+                want = f'SIMULATED {f["op"]} {subst(f["path"])!r} call '
+                if case.get('fault_not_reached'):
+                    # r2 (failures.txt F2): this case shows that the guard never makes the faulted lookup at all
+                    if any(l.startswith(want) for l in sl):
+                        met = False
+                        notes.append(f'the guard looked up {f["op"]} {subst(f["path"])!r}, which this case says it '
+                                     'never needs')
+                elif not any(l.startswith(want) and l.endswith('INJECTED ' + f['errno']) for l in sl):
+                    met = False
+                    notes.append(f'no injected fault on {f["op"]} {subst(f["path"])!r}')
+            if sim.get('pathconf') == 'oserror' and case.get('expect_pathconf', True):
+                if not any(l.startswith('SIMULATED pathconf ') and 'INJECTED unavailable' in l for l in sl):
+                    met = False
+                    notes.append('the native query was never reached under the SIMULATED unavailability')
+    if sim and version == 'base' and res['sim_lines']:
+        notes.append(f'the base started python3 ({len(res["sim_lines"])} SIMULATED log lines)')
+    return obs, detail, met, notes
+
+
+def kind_of(case):
+    return 'SIMULATED' if case.get('sim') else 'ACTUAL'
+
+
+def log_run(case, version, res, obs, detail, met, notes):
+    exp = expectation(case, version)
+    s = (f'#{res["seq"]:04d} [{res["label"]}] {version:4s} {kind_of(case)} EVIDENCE={res["evidence"]!r} cwd={res["cwd"]} '
+         f'exit={res["code"]} observed={obs}:{detail} expected={exp} '
+         f'{"met" if met else ("RECORDED" if met is None else "NOT MET")} shim={len(res["shim"])} calls '
+         f'snapshot={"equal" if res["same"] else "CHANGED"} mode-before={res["mode_before"]} {res["seconds"]} s')
+    for i, l in enumerate(res['stderr_lines'][:3]):
+        s += f'\n        stderr[{i}]: {l}'
+    if res['created']:
+        s += f'\n        created: {res["created"]}; EVIDENCE seen by lake: {res["evidence_seen"]!r}'
+    if res['vanished'] or res['changed']:
+        s += f'\n        VANISHED: {res["vanished"]} CHANGED: {res["changed"]}'
+    if res['chmods']:
+        s += f'\n        modes during the run (restored after): {res["chmods"]}'
+    if res['sim_lines']:
+        keep = [l for l in res['sim_lines'] if 'INJECTED' in l or 'guard run' in l or 'fake python3' in l]
+        s += '\n        SIMULATED: ' + ' || '.join(keep[:6]) + f' ({len(res["sim_lines"])} trace lines)'
+    if notes:
+        s += f'\n        notes: {"; ".join(notes)}'
+    say(s)
+    rec = {k: v for k, v in res.items() if k not in ('stderr_lines',)}
+    rec.update(id=case['id'], group=case['group'], kind=kind_of(case), expected=exp, outcome=obs, outcome_detail=detail,
+               met=met, notes=notes, mine=bool(case.get('mine')), fixture=case['fixture'])
+    RESF.write(json.dumps(rec, sort_keys=True) + '\n')
+    RESF.flush()
+    RECORDS.append(rec)
+
+
+def run_case(case):
+    per = {}
+    for version in ('base', 'cand'):
+        build(version, case['fixture'])
+        res = run(case, version, case['id'])
+        obs, detail, met, notes = evaluate(case, version, res)
+        log_run(case, version, res, obs, detail, met, notes)
+        per[version] = (obs, detail, met)
+    CASES_DONE.append(dict(id=case['id'], group=case['group'], kind=kind_of(case), mine=bool(case.get('mine')), per=per))
+
+
+def run_lifecycle(seq):
+    per_step = {}
+    for version in ('base', 'cand'):
+        build(version, seq['fixture'])
+        for k, step in enumerate(seq['steps'], 1):
+            case = dict(step, id=f'{seq["id"]}.{k}', group=seq['group'], fixture=seq['fixture'],
+                        mine=step.get('mine', seq.get('mine', False)))
+            res = run(case, version, case['id'])
+            obs, detail, met, notes = evaluate(case, version, res)
+            log_run(case, version, res, obs, detail, met, notes)
+            per_step.setdefault(k, (case, {}))[1][version] = (obs, detail, met)
+    for k, (case, per) in sorted(per_step.items()):
+        CASES_DONE.append(dict(id=case['id'], group=case['group'], kind=kind_of(case), mine=bool(case['mine']), per=per))
+
+
+# ------------------------------------------------------------------------------------------------------ the cases
+def Ac(rel):
+    return 'A:' + rel
+
+
+def Rc(cls):
+    return 'R:' + cls
+
+
+def T(key):
+    return 'R:text:' + key
+
+
+def per_mode(cs, ci):
+    return {'CS': cs, 'CI': ci}
+
+
+def C(cid, group, fixture, evidence, base, cand, **kw):
+    d = dict(id=cid, group=group, fixture=fixture, evidence=evidence, exp={'base': base, 'cand': cand})
+    d.update(kw)
+    return d
+
+
+def fault(op, path, err='EIO', calls='all'):
+    return dict(op=op, path=path, errno=err, calls=calls)
+
+
+def sim(label, faults=(), pathconf='native', fake=None):
+    d = dict(label=label, faults=list(faults), pathconf=pathconf)
+    if fake:
+        d['fake'] = fake
+    return d
+
+
+def all_cases():
+    cs = []
+    R = lambda rel: 'replica/' + rel
+    # K1 the reviewed defect
+    cs += [C('K1.fresh-child-of-F2F3-archive', 'K1', 'std', ARCH + '/focused_rerun', Ac(R(ARCH + '/focused_rerun')),
+             Rc('marker')),
+           C('K1.child-of-its-focused', 'K1', 'std', ARCH + '/focused/rerun', Ac(R(ARCH + '/focused/rerun')),
+             Rc('marker'), mine=True)]
+    # K2 a frozen-M6-shaped archive
+    for sub in ['', '/l1', '/l1/l2', '/p1', '/p1/p2', '/p1/p2/p3', '/p1/p2/p3/p4', '/p1/p2/p3/p4/p5']:
+        cs.append(C(f'K2.m6_evidence{sub or "/(direct)"}', 'K2', 'std', M6E + sub + '/new', Ac(R(M6E + sub + '/new')),
+                    Rc('marker')))
+    # K3 the previous F2/F3 archive, three marker variants
+    for fx, tag, cls in (('std', 'markers', ('marker', 'marker', 'marker')),
+                         ('arch_nomarker', 'no-marker', ('archive', 'archive', 'archive')),
+                         ('arch_focusedonly', 'focused-marker-only', ('archive', 'marker', 'archive'))):
+        for sub, c in zip(['/new', '/focused/new', '/nanoda/x/new'], cls):
+            cs.append(C(f'K3.{tag}{sub}', 'K3', fx, ARCH + sub, Ac(R(ARCH + sub)), Rc(c)))
+    # K4 marker-only directories, inside and outside docs/; the marker as a directory, a link, a dangling link
+    for where in ('docs', 'scratch'):
+        mine = where == 'scratch'
+        cs += [C(f'K4.{where}/plain/new', 'K4', 'std', f'{where}/plain/new', Ac(R(f'{where}/plain/new')), Rc('marker')),
+               C(f'K4.{where}/plain2/sub/new', 'K4', 'std', f'{where}/plain2/sub/new', Ac(R(f'{where}/plain2/sub/new')),
+                 Rc('marker'))]
+        for kind in ('marker_dir', 'marker_link', 'marker_dangling'):
+            cs.append(C(f'K4.{where}/{kind}/new', 'K4', 'std', f'{where}/{kind}/new', Ac(R(f'{where}/{kind}/new')),
+                        Rc('marker'), mine=mine))
+    # K5 the 80 reserved names
+    for name in H:
+        cs.append(C(f'K5.absent-at:{name[5:]}', 'K5', 'std', name, Ac(R(name)), Rc('reserved')))
+    for name in H:
+        cs.append(C(f'K5.present-child:{name[5:]}', 'K5', 'populated80', name + '/child', Ac(R(name + '/child')),
+                    Rc('archive')))
+    cs += [C('K5.m6c.present-deeper-child', 'K5', 'populated80', M6C + '/deep/child', Ac(R(M6C + '/deep/child')),
+             Rc('archive')),
+           C('K5.m6c.absent-deeper-child', 'K5', 'std', M6C + '/deep/child', T('parent'), Rc('parent')),
+           C('K5.m6c.absent-upper', 'K5', 'std', UP, Ac(R(UP)), per_mode(Ac(R(UP)), Rc('reserved'))),
+           C('K5.m6c.absent-mixed-case', 'K5', 'std', 'docs/M6_Collision_Paper_Scratch_Archive',
+             Ac(R('docs/M6_Collision_Paper_Scratch_Archive')),
+             per_mode(Ac(R('docs/M6_Collision_Paper_Scratch_Archive')), Rc('reserved'))),
+           C('K5.m6c.absent-upper-child', 'K5', 'std', UP + '/child', T('parent'), Rc('parent')),
+           C('K5.m6c.present-upper-child', 'K5', 'populated80', UP + '/child',
+             per_mode(T('parent'), Ac(R(M6C + '/child'))), per_mode(Rc('parent'), Rc('archive')), mine=True),
+           C('K5.parity.absent-upper', 'K5', 'std', 'docs/PARITY_CERTIFICATE_EVIDENCE',
+             Ac(R('docs/PARITY_CERTIFICATE_EVIDENCE')),
+             per_mode(Ac(R('docs/PARITY_CERTIFICATE_EVIDENCE')), Rc('reserved')), mine=True)]
+    # K6 symlinked parents
+    cs += [C('K6.link-outside-docs-to-archive', 'K6', 'std', 'elsewhere/to_m6/new', Ac(R(M6E + '/new')), Rc('marker')),
+           C('K6.link-outside-docs-to-archive-subdir', 'K6', 'std', 'elsewhere/to_m6_sub/new', Ac(R(M6E + '/l1/new')),
+             Rc('marker')),
+           C('K6.link-outside-docs-to-completed-run', 'K6', 'std', 'elsewhere/to_run/new',
+             Ac(R('scratch/completed_run/new')), Rc('marker')),
+           C('K6.two-links-in-a-chain', 'K6', 'std', 'elsewhere/link1/new', Ac(R(M6E + '/new')), Rc('marker')),
+           C('K6.link-to-F2F3-archive', 'K6', 'std', 'elsewhere/to_arch/new', Ac(R(ARCH + '/new')), Rc('marker'),
+             mine=True),
+           C('K6.link-to-F2F3-archive-no-marker', 'K6', 'arch_nomarker', 'elsewhere/to_arch/new', Ac(R(ARCH + '/new')),
+             Rc('archive'), mine=True),
+           C('K6.link-in-docs-to-scratch', 'K6', 'std', 'docs/to_scratch/new', Ac(R('scratch/new')),
+             Ac(R('scratch/new'))),
+           C('K6.link-in-docs-to-outside-replica', 'K6', 'std', 'docs/to_outside/new', Ac('outside/plain_out/new'),
+             Ac('outside/plain_out/new')),
+           C('K6.docs-via-link-to-replica', 'K6', 'std', '@CASE@/outside/to_replica/docs/m6_evidence/new',
+             Ac(R(M6E + '/new')), Rc('marker')),
+           C('K6.docs-via-link-to-docs', 'K6', 'std', '@CASE@/outside/to_docs/m6_evidence/new', Ac(R(M6E + '/new')),
+             Rc('marker')),
+           C('K6.docs-via-link-reserved-name', 'K6', 'std', '@CASE@/outside/to_docs/m6_collision_paper_scratch_archive',
+             Ac(R(M6C)), Rc('reserved'), mine=True),
+           C('K6.docs-via-link-fresh-name', 'K6', 'std', '@CASE@/outside/to_docs/gka_fresh_via_link',
+             Ac(R('docs/gka_fresh_via_link')), Ac(R('docs/gka_fresh_via_link')), mine=True),
+           C('K6.relative-via-link-to-replica', 'K6', 'std', '../outside/to_replica/docs/m6_evidence/new',
+             Ac(R(M6E + '/new')), Rc('marker'), mine=True)]
+    # K7 dot segments, relative and absolute
+    for pre, tag in (('', 'rel'), ('@CASE@/replica/', 'abs')):
+        cs += [C(f'K7.{tag}.x-dotdot', 'K7', 'std', pre + 'x/../docs/m6_evidence/new', Ac(R(M6E + '/new')),
+                 Rc('marker')),
+               C(f'K7.{tag}.sub-dotdot', 'K7', 'std', pre + 'docs/m6_evidence/l1/../new', Ac(R(M6E + '/new')),
+                 Rc('marker')),
+               C(f'K7.{tag}.up-two-to-docs', 'K7', 'std', pre + 'docs/m6_evidence/l1/../../fresh', Ac(R('docs/fresh')),
+                 Ac(R('docs/fresh'))),
+               C(f'K7.{tag}.dot-segments', 'K7', 'std', pre + './scratch/./out', Ac(R('scratch/out')),
+                 Ac(R('scratch/out')))]
+    cs += [C('K7.dotdot-to-reserved', 'K7', 'std', 'scratch/../docs/m6_collision_paper_scratch_archive', Ac(R(M6C)),
+             Rc('reserved'), mine=True),
+           C('K7.trailing-slash-archive-child', 'K7', 'std', 'docs/m6_evidence/new/', Ac(R(M6E + '/new')),
+             Rc('marker'), mine=True)]
+    # K8 case-folded spellings and a genuinely distinct case-sensitive sibling
+    cs += [C('K8.docs/M6_EVIDENCE/new', 'K8', 'std', 'docs/M6_EVIDENCE/new', per_mode(T('parent'), Ac(R(M6E + '/new'))),
+             per_mode(Rc('parent'), Rc('marker'))),
+           C('K8.DOCS/m6_evidence/new', 'K8', 'std', 'DOCS/m6_evidence/new', per_mode(T('parent'), Ac(R(M6E + '/new'))),
+             per_mode(Rc('parent'), Rc('marker'))),
+           C('K8.DOCS/M6_Evidence/l1/new', 'K8', 'std', 'DOCS/M6_Evidence/l1/new',
+             per_mode(T('parent'), Ac(R(M6E + '/l1/new'))), per_mode(Rc('parent'), Rc('marker'))),
+           C('K8.distinct-sibling-child', 'K8', 'k8sibling', 'docs/M6_EVIDENCE/new', Ac(R('docs/M6_EVIDENCE/new')),
+             Rc('archive'), modes=('CS',)),
+           C('K8.fresh-sibling-leaf', 'K8', 'std', 'docs/M6_EVIDENCE', per_mode(Ac(R('docs/M6_EVIDENCE')), T('mkdir')),
+             per_mode(Ac(R('docs/M6_EVIDENCE')), Rc('exists')), mine=True)]
+    # K9 fresh ordinary destinations
+    for cid, ev, rel, mine in (('relative', 'scratch/out1', R('scratch/out1'), False),
+                               ('absolute-inside-replica', '@CASE@/replica/scratch/out_abs', R('scratch/out_abs'), False),
+                               ('absolute-outside-replica', '@CASE@/outside/scratch_out/new', 'outside/scratch_out/new',
+                                False),
+                               ('bare-name', 'gka_bare_fresh', R('gka_bare_fresh'), False),
+                               ('plain-name-under-docs', 'docs/gka_fresh_plain', R('docs/gka_fresh_plain'), False),
+                               ('trailing-slash', 'scratch/out2/', R('scratch/out2'), False),
+                               ('two-trailing-slashes', 'scratch/out3//', R('scratch/out3'), True),
+                               ('child-of-ordinary-docs-dir', 'docs/ordinary/new_run', R('docs/ordinary/new_run'), True),
+                               ('fresh-leaf-ending-_evidence', 'docs/gka_new_evidence', R('docs/gka_new_evidence'), True),
+                               ('nested-scratch', 'scratch/sub/new', R('scratch/sub/new'), True)):
+        cs.append(C(f'K9.{cid}', 'K9', 'std', ev, Ac(rel), Ac(rel), mine=mine))
+    # K10 an existing leaf of every kind
+    for cid, ev, mine in (('file', 'scratch/existing_file', False), ('directory', 'scratch/existing_dir', False),
+                          ('link-to-directory', 'scratch/link_dir', False), ('link-to-file', 'scratch/link_file', False),
+                          ('dangling-link', 'scratch/dangling', False), ('docs-directory', 'docs/ordinary', True),
+                          ('docs-itself', 'docs', True), ('docs-itself-slash', 'docs/', True)):
+        cs.append(C(f'K10.{cid}', 'K10', 'std', ev, T('mkdir'), Rc('exists'), mine=mine))
+    # K13 hyphen leaves
+    for leaf in HYPHENS:
+        cs += [C(f'K13.cwd-fresh:{leaf}', 'K13', 'std', leaf, T('mkdir'), Ac(R(leaf))),
+               C(f'K13.scratch-fresh:{leaf}', 'K13', 'std', 'scratch/' + leaf, Ac(R('scratch/' + leaf)),
+                 Ac(R('scratch/' + leaf))),
+               C(f'K13.cwd-existing:{leaf}', 'K13', 'hyphen', leaf, T('mkdir'), Rc('exists')),
+               C(f'K13.scratch-existing:{leaf}', 'K13', 'hyphen', 'scratch/' + leaf, T('mkdir'), Rc('exists'))]
+    # K14 shapes (no expectation for the base, as the brief says)
+    for cid, ev, cls, mine in (('unset', None, T('unset'), False), ('empty', '', T('unset'), False),
+                               ('dot', '.', Rc('leaf'), False), ('dotdot', '..', Rc('leaf'), False),
+                               ('root', '/', Rc('leaf'), False), ('missing-parent', 'scratch/missing/new', Rc('parent'), False),
+                               ('parent-is-a-file', 'scratch/file.txt/new', Rc('parent'), False),
+                               ('newline-in-name', 'scratch/new\nline', Rc('leaf'), False),
+                               ('docs-dot', 'docs/.', Rc('leaf'), True), ('docs-dotdot', 'docs/..', Rc('leaf'), True),
+                               ('tab-in-name', 'scratch/new\tx', Rc('leaf'), True),
+                               ('del-in-name', 'scratch/new\x7fx', Rc('leaf'), True),
+                               ('two-slashes', '//', Rc('leaf'), True),
+                               ('dangling-link-parent', 'scratch/dangle_parent/new', Rc('parent'), True),
+                               ('file-then-dotdot', 'scratch/file.txt/../fresh', Rc('parent'), True)):
+        cs.append(C(f'K14.{cid}', 'K14', 'std', ev, None, cls, mine=mine))
+    cs.append(C('K14.outside-repository-root', 'K14', 'std', 'scratch_out/x', None, T('root'), cwd='outside',
+                script='@REP@/scripts/plateau_slide_failure/verify_plateau_slide_failure.sh'))
+    # K15 ACTUAL permission faults (and an ACTUAL symlink loop)
+    cs += [C('K15.parents-parent-without-search', 'K15', 'std', 'scratch/locked/inner/new', T('parent'), Rc('lookup'),
+             chmods=[('replica/scratch/locked', 0o600)], names=['EACCES']),
+           C('K15.parent-readable-without-search', 'K15', 'std', 'scratch/noexec/new', T('mkdir'), Rc('lookup'),
+             chmods=[('replica/scratch/noexec', 0o644)], names=['EACCES']),
+           C('K15.parent-readable-without-search-absolute', 'K15', 'std', '@CASE@/replica/scratch/noexec/new',
+             T('mkdir'), Rc('lookup'), chmods=[('replica/scratch/noexec', 0o644)], names=['EACCES'], mine=True),
+           C('K15.symlink-loop-parent', 'K15', 'std', 'scratch/loop/new', T('parent'), Rc('lookup'), names=['ELOOP'],
+             mine=True)]
+    # K16 SIMULATED faults (S11a: a real PATH without python3, ACTUAL)
+    A_sim = Ac(R('scratch/sim_new'))
+    cs += [C('K16.S1.parent-resolution', 'K16', 'std', 'scratch/sim_new', A_sim, Rc('lookup'),
+             sim=sim('S1 realpath of the parent', [fault('realpath', 'scratch')]), names=['EIO']),
+           C('K16.S2.leaf-lstat', 'K16', 'std', 'scratch/sim_new', A_sim, Rc('lookup'),
+             sim=sim('S2 lstat of the destination', [fault('lstat', '@REP@/scratch/sim_new')]), names=['EIO']),
+           C('K16.S3.ancestor-stat', 'K16', 'std', 'scratch/sim_new', A_sim, Rc('lookup'),
+             sim=sim('S3 stat of an ancestor (the replica root)', [fault('stat', '@REP@')]), names=['EIO']),
+           C('K16.S3b.resolved-parent-stat', 'K16', 'std', 'scratch/sim_new', A_sim, Rc('lookup'),
+             sim=sim('S3b stat of the resolved parent', [fault('stat', '@REP@/scratch')]), names=['EIO'], mine=True),
+           C('K16.S4.marker-in-parent', 'K16', 'std', 'scratch/sim_new', A_sim, Rc('lookup'),
+             sim=sim('S4 lstat of toolchain.txt in the parent', [fault('lstat', '@REP@/scratch/toolchain.txt')]),
+             names=['EIO']),
+           C('K16.S5.marker-higher-inside-replica', 'K16', 'std', 'scratch/sub/sim_new', Ac(R('scratch/sub/sim_new')),
+             Rc('lookup'), sim=sim('S5 lstat of toolchain.txt in the replica root', [fault('lstat', '@REP@/toolchain.txt')]),
+             names=['EIO']),
+           C('K16.S6.marker-above-replica', 'K16', 'std', 'scratch/sim_new', A_sim, Rc('lookup'),
+             sim=sim('S6 lstat of toolchain.txt above the replica', [fault('lstat', '@CASE@/toolchain.txt')]),
+             names=['EIO']),
+           C('K16.S7.docs-stat-destination-outside', 'K16', 'std', 'scratch/sim_new', A_sim, Rc('lookup'),
+             sim=sim('S7 stat of docs', [fault('stat', '@REP@/docs')]), names=['EIO']),
+           C('K16.S7b.docs-stat-destination-beneath', 'K16', 'std', 'docs/ordinary/sim_new',
+             Ac(R('docs/ordinary/sim_new')), Rc('lookup'), sim=sim('S7b stat of docs', [fault('stat', '@REP@/docs')]),
+             names=['EIO']),
+           C('K16.S8.reserved-lstat-folding-leaf', 'K16', 'std', UP, Ac(R(UP)), Rc('lookup'),
+             sim=sim('S8 lstat of a reserved name', [fault('lstat', '@REP@/' + M6C)]),
+             names=['EIO', 'm6_collision_paper_scratch_archive']),
+           C('K16.S8u.reserved-lstat-unrelated-leaf', 'K16', 'std', 'docs/gka_unrelated_fresh',
+             Ac(R('docs/gka_unrelated_fresh')), Ac(R('docs/gka_unrelated_fresh')),
+             sim=sim('S8u lstat of a reserved name', [fault('lstat', '@REP@/' + M6C)])),
+           C('K16.S9a.native-off-probe-inconclusive-digit-docs', 'K16', 'digit', UP, Ac(R(UP)), Rc('unknown-mode'),
+             sim=sim('S9a native query unavailable, digit-only docs', pathconf='oserror')),
+           C('K16.S9b.native-off-probe-inconclusive-unrelated', 'K16', 'digit', 'docs/gka_unrelated_fresh',
+             Ac(R('docs/gka_unrelated_fresh')), Ac(R('docs/gka_unrelated_fresh')),
+             sim=sim('S9b native query unavailable, digit-only docs', pathconf='oserror')),
+           C('K16.S9c.native-off-listing-fails', 'K16', 'lettered', UP, Ac(R(UP)), Rc('unknown-mode'),
+             sim=sim('S9c native query unavailable, listing of docs fails', [fault('listdir', '@REP@/docs')],
+                     pathconf='oserror')),
+           C('K16.S9d.native-off-listing-fails-unrelated', 'K16', 'lettered', 'docs/gka_unrelated_fresh',
+             Ac(R('docs/gka_unrelated_fresh')), Ac(R('docs/gka_unrelated_fresh')),
+             sim=sim('S9d native query unavailable, listing of docs fails', [fault('listdir', '@REP@/docs')],
+                     pathconf='oserror')),
+           C('K16.S9e.native-off-empty-docs', 'K16', 'emptydocs', UP, Ac(R(UP)), Rc('unknown-mode'),
+             sim=sim('S9e native query unavailable, empty docs', pathconf='oserror'), mine=True),
+           C('K16.S9f.native-off-empty-docs-unrelated', 'K16', 'emptydocs', 'docs/gka_unrelated_fresh',
+             Ac(R('docs/gka_unrelated_fresh')), Ac(R('docs/gka_unrelated_fresh')),
+             sim=sim('S9f native query unavailable, empty docs', pathconf='oserror'), mine=True),
+           C('K16.S10a.native-off-probe-conclusive', 'K16', 'lettered', UP, Ac(R(UP)),
+             per_mode(Ac(R(UP)), Rc('reserved')), sim=sim('S10a native query unavailable, lettered docs',
+                                                          pathconf='oserror')),
+           C('K16.S10b.native-off-probe-conclusive-unrelated', 'K16', 'lettered', 'docs/gka_unrelated_fresh',
+             Ac(R('docs/gka_unrelated_fresh')), Ac(R('docs/gka_unrelated_fresh')),
+             sim=sim('S10b native query unavailable, lettered docs', pathconf='oserror')),
+           C('K16.S11a.python3-not-on-PATH', 'K16', 'std', 'scratch/sim_new', A_sim, Rc('internal'), path='nopython'),
+           C('K16.S11b.python3-exits-1-before-guard', 'K16', 'std', 'scratch/sim_new', A_sim, Rc('internal'),
+             sim=sim('S11b fake python3 exits 1', fake='exit1')),
+           C('K16.S11c.python3-exits-2-before-guard', 'K16', 'std', 'scratch/sim_new', A_sim, Rc('internal'),
+             sim=sim('S11c fake python3 exits 2', fake='exit2')),
+           C('K16.S11d.python3-non-absolute-answer', 'K16', 'std', 'scratch/sim_new', A_sim, Rc('internal'),
+             sim=sim('S11d fake python3 prints a relative answer', fake='garbage')),
+           C('K16.S11e.python3-empty-answer', 'K16', 'std', 'scratch/sim_new', A_sim, Rc('internal'),
+             sim=sim('S11e fake python3 prints nothing', fake='empty')),
+           C('K16.S12a.reserved-stat-fails-nested-destination', 'K16', 'std', 'docs/ordinary/sim_new',
+             Ac(R('docs/ordinary/sim_new')), Rc('lookup'),
+             sim=sim('S12a stat of a reserved name for the archive rule', [fault('stat', '@REP@/' + M6C)]),
+             names=['EIO'], mine=True),
+           C('K16.S12b.reserved-stat-fails-direct-child', 'K16', 'std', 'docs/gka_sim_direct',
+             Ac(R('docs/gka_sim_direct')), Ac(R('docs/gka_sim_direct')),
+             sim=sim('S12b stat of a reserved name for the archive rule', [fault('stat', '@REP@/' + M6C)]), mine=True,
+             fault_not_reached=True),
+           C('K16.S13.first-component-lstat-fails-native-in-place', 'K16', 'std', UP, Ac(R(UP)), Rc('lookup'),
+             sim=sim('S13 lstat of docs/F at its second call', [fault('lstat', '@REP@/' + UP, calls=[2])]),
+             names=['EIO', 'M6_COLLISION_PAPER_SCRATCH_ARCHIVE'], mine=True)]
+    # X (mine): reserved names that are links, docs/ itself a link
+    cs += [C('X1.reserved-link-to-docs-dir:target-child', 'X', 'reservedlink_in', 'docs/plain_target/new',
+             Ac(R('docs/plain_target/new')), Rc('archive'), mine=True),
+           C('X1.reserved-link-to-docs-dir:through-the-name', 'X', 'reservedlink_in', M6C + '/new',
+             Ac(R('docs/plain_target/new')), Rc('archive'), mine=True),
+           C('X2.reserved-link-outside-docs:through-the-name (limit)', 'X', 'reservedlink_out', M6C + '/new',
+             Ac(R('scratch/target/new')), Ac(R('scratch/target/new')), mine=True),
+           C('X2.reserved-link-outside-docs:target-child (limit)', 'X', 'reservedlink_out', 'scratch/target/new',
+             Ac(R('scratch/target/new')), Ac(R('scratch/target/new')), mine=True),
+           C('X3.docs-is-a-link:archive-child', 'X', 'docslink', 'real_docs/m6_evidence/new',
+             Ac(R('real_docs/m6_evidence/new')), Rc('marker'), mine=True),
+           C('X3.docs-is-a-link:fresh', 'X', 'docslink', 'real_docs/gka_fresh', Ac(R('real_docs/gka_fresh')),
+             Ac(R('real_docs/gka_fresh')), mine=True),
+           C('X3.docs-is-a-link:reserved-via-target', 'X', 'docslink', 'real_docs/m6_collision_paper_scratch_archive',
+             Ac(R('real_docs/m6_collision_paper_scratch_archive')), Rc('reserved'), mine=True),
+           C('X3.docs-is-a-link:reserved-via-docs', 'X', 'docslink', M6C, Ac(R('real_docs/m6_collision_paper_scratch_archive')),
+             Rc('reserved'), mine=True),
+           C('X3.docs-is-a-link:evidence-dir-via-target', 'X', 'docslink', 'real_docs/foo_evidence/new',
+             Ac(R('real_docs/foo_evidence/new')), Rc('archive'), mine=True),
+           C('X3.docs-is-a-link:evidence-dir-via-docs', 'X', 'docslink', 'docs/foo_evidence/new',
+             Ac(R('real_docs/foo_evidence/new')), Rc('archive'), mine=True)]
+    lifecycles = [
+        dict(id='K11/K12.life-scratch', group='K11/K12', fixture='std', steps=[
+            dict(evidence='scratch/run1', exp={'base': Ac(R('scratch/run1')), 'cand': Ac(R('scratch/run1'))}),
+            dict(evidence='scratch/run1', exp={'base': T('mkdir'), 'cand': Rc('exists')}),
+            dict(evidence='scratch/run1/child', exp={'base': Ac(R('scratch/run1/child')), 'cand': Rc('marker')}),
+            dict(evidence='@CASE@/replica/scratch/run1/deeper', exp={'base': Ac(R('scratch/run1/deeper')),
+                                                                     'cand': Rc('marker')}, mine=True),
+            dict(evidence='scratch/run1/child', exp={'base': T('mkdir'), 'cand': Rc('marker')}, mine=True)]),
+        dict(id='K11/K12.life-docs', group='K11/K12', fixture='std', mine=True, steps=[
+            dict(evidence='docs/gka_life', exp={'base': Ac(R('docs/gka_life')), 'cand': Ac(R('docs/gka_life'))}),
+            dict(evidence='docs/gka_life/child', exp={'base': Ac(R('docs/gka_life/child')), 'cand': Rc('marker')}),
+            dict(evidence='docs/gka_life', exp={'base': T('mkdir'), 'cand': Rc('exists')})])]
+    ids = [c['id'] for c in cs]
+    assert len(ids) == len(set(ids)), 'duplicate case ids'
+    return cs, lifecycles
+
+
+# ------------------------------------------------------------------------------------------------------ summary
+def summarise():
+    lines = []
+    groups = {}
+    for c in CASES_DONE:
+        g = groups.setdefault(c['group'], dict(cases=0, met=0, not_met=0, recorded=0))
+        g['cases'] += 1
+        mets = [v[2] for v in c['per'].values() if v[2] is not None]
+        if not mets:
+            g['recorded'] += 1
+        elif all(mets):
+            g['met'] += 1
+        else:
+            g['not_met'] += 1
+    runs = {}
+    for r in RECORDS:
+        k = (r['group'], r['kind'])
+        g = runs.setdefault(k, dict(runs=0, met=0, not_met=0, recorded=0))
+        g['runs'] += 1
+        g['recorded' if r['met'] is None else ('met' if r['met'] else 'not_met')] += 1
+    lines.append(f'=== {MODE} {RUN}: cases per group (a case is met when every run of it with an expectation is met)')
+    order = ['K1', 'K2', 'K3', 'K4', 'K5', 'K6', 'K7', 'K8', 'K9', 'K10', 'K11/K12', 'K13', 'K14', 'K15', 'K16', 'X']
+    for gname in order:
+        if gname in groups:
+            g = groups[gname]
+            lines.append(f'  {gname:8s} cases {g["cases"]:4d}  met {g["met"]:4d}  not met {g["not_met"]:4d}  '
+                         f'recorded only {g["recorded"]:3d}')
+    lines.append(f'=== {MODE} {RUN}: runs per group and kind')
+    for gname in order:
+        for kind in ('ACTUAL', 'SIMULATED'):
+            if (gname, kind) in runs:
+                g = runs[(gname, kind)]
+                lines.append(f'  {gname:8s} {kind:9s} runs {g["runs"]:4d}  met {g["met"]:4d}  not met {g["not_met"]:4d}  '
+                             f'recorded {g["recorded"]:3d}')
+    tot = dict(runs=len(RECORDS), met=sum(1 for r in RECORDS if r['met']),
+               not_met=sum(1 for r in RECORDS if r['met'] is False), recorded=sum(1 for r in RECORDS if r['met'] is None))
+    for kind in ('ACTUAL', 'SIMULATED'):
+        rr = [r for r in RECORDS if r['kind'] == kind]
+        lines.append(f'  total {kind:9s} runs {len(rr)}  met {sum(1 for r in rr if r["met"])}  not met '
+                     f'{sum(1 for r in rr if r["met"] is False)}  recorded {sum(1 for r in rr if r["met"] is None)}')
+    lines.append(f'  total runs {tot["runs"]}  met {tot["met"]}  not met {tot["not_met"]}  recorded {tot["recorded"]}; '
+                 f'cases {len(CASES_DONE)}')
+    cmp = {}
+    for c in CASES_DONE:
+        b, t = c['per'].get('base'), c['per'].get('cand')
+        if not b or not t:
+            continue
+        key = f'base {b[0]} / candidate {t[0]}'
+        if b[0] == 'R' and t[0] == 'R':
+            key += ' (same text)' if b[1] == t[1] else ''
+        cmp.setdefault(key, {}).setdefault(c['group'], 0)
+        cmp[key][c['group']] += 1
+    lines.append(f'=== {MODE} {RUN}: base against candidate, by outcome, cases per group')
+    for key in sorted(cmp):
+        lines.append(f'  {key}: ' + ', '.join(f'{g} {n}' for g, n in sorted(cmp[key].items(),
+                                                                         key=lambda x: order.index(x[0]))))
+    classes = {}
+    for r in RECORDS:
+        if r['outcome'] == 'R':
+            classes.setdefault(r['version'], {}).setdefault(r['outcome_detail'], 0)
+            classes[r['version']][r['outcome_detail']] += 1
+    lines.append(f'=== {MODE} {RUN}: refusal classes observed (runs)')
+    for v in ('base', 'cand'):
+        lines.append(f'  {v}: ' + ', '.join(f'{k} {n}' for k, n in sorted(classes.get(v, {}).items())))
+    accepted = {v: sum(1 for r in RECORDS if r['version'] == v and r['outcome'] == 'A') for v in ('base', 'cand')}
+    unknown = {v: sum(1 for r in RECORDS if r['version'] == v and r['outcome'] == '?') for v in ('base', 'cand')}
+    lines.append(f'  accepted runs: base {accepted["base"]}, candidate {accepted["cand"]}; unclassified: base '
+                 f'{unknown["base"]}, candidate {unknown["cand"]}')
+    bad = [r for r in RECORDS if r['met'] is False]
+    lines.append(f'=== {MODE} {RUN}: runs whose expectation was NOT met ({len(bad)})')
+    for r in bad:
+        lines.append(f'  #{r["seq"]:04d} {r["id"]} {r["version"]} expected {r["expected"]} observed '
+                     f'{r["outcome"]}:{r["outcome_detail"]} exit {r["code"]} notes {r["notes"]}')
+    rec_only = [r for r in RECORDS if r['met'] is None]
+    lines.append(f'=== {MODE} {RUN}: runs recorded without an expectation ({len(rec_only)})')
+    for r in rec_only:
+        lines.append(f'  #{r["seq"]:04d} {r["id"]} {r["version"]} observed {r["outcome"]}:{r["outcome_detail"]} exit '
+                     f'{r["code"]}; stderr[-1] {r["stderr"].splitlines()[-1] if r["stderr"] else ""!r}; created '
+                     f'{r["created"]}')
+    return lines, tot
+
+
+# ------------------------------------------------------------------------------------------------------ main
+code = 1
+try:
+    setup()
+    cases, lifecycles = all_cases()
+    say(f'  cases: {len(cases)} single cases and {sum(len(l["steps"]) for l in lifecycles)} lifecycle steps '
+        f'(modes tied to one volume are skipped on the other)', console=True)
+    for case in cases:
+        if MODE in case.get('modes', ('CS', 'CI')):
+            run_case(case)
+    for seq in lifecycles:
+        run_lifecycle(seq)
+    if os.path.lexists(CASE):
+        shutil.rmtree(CASE)
+    status_after = git_status()
+    with open(f'{A_REAL}/private/gka_status_{MODE.lower()}_{RUN}_after.txt', 'xb') as f:
+        f.write(status_after)
+    lines, tot = summarise()
+    lines.append(f'repository status after: {len(status_after.splitlines())} entries; identical to before: '
+                 f'{"yes" if status_after == STATUS_BEFORE else "NO"}')
+    named = [os.path.join(dp, n) for dp, dn, fn in os.walk(G) for n in dn + fn if 'report' in n.lower()]
+    modes = sorted({r['mode_before'] for r in RECORDS})
+    lines.append(f'mode label {MODE}; the independent mode check before each of the {len(RECORDS)} runs gave {modes}; '
+                 f'file names containing "report": {len(named)}; {time.time() - T0:.0f} s')
+    ok = tot['not_met'] == 0 and status_after == STATUS_BEFORE and not named and modes == [MODE]
+    lines.append('RESULT: ' + ('ALL EXPECTATIONS MET' if ok else 'EXPECTATIONS NOT MET'))
+    with open(OUT + '/summary.txt', 'x', encoding='utf-8') as f:
+        f.write('\n'.join(lines) + '\n')
+    for l in lines:
+        say(l)
+    for l in lines[:60]:
+        print(l, flush=True)
+    if len(lines) > 60:
+        print(f'... ({len(lines) - 60} more lines in {OUT}/summary.txt)', flush=True)
+    code = 0 if ok else 1
+finally:
+    if os.path.lexists(CASE):
+        try:
+            for dp, dn, fn in os.walk(CASE):
+                for n in dn:
+                    p = os.path.join(dp, n)
+                    if not os.path.islink(p):
+                        os.chmod(p, 0o755)
+            shutil.rmtree(CASE)
+        except OSError as error:
+            say(f'  could not remove the case folder: {error}', console=True)
+    RESF.close()
+    r = tool(['hdiutil', 'detach', MNT])
+    if r.returncode != 0:
+        r = tool(['hdiutil', 'detach', MNT])
+    if r.returncode != 0:
+        r = tool(['hdiutil', 'detach', '-force', MNT])
+    detached = not os.path.ismount(MNT)
+    say(f'after detach: {MNT} is a mount point: {not detached}; it holds {os.listdir(MNT)}; image {IMG} '
+        f'{"present" if os.path.isfile(IMG) else "ABSENT"} ({os.path.getsize(IMG) if os.path.isfile(IMG) else 0} bytes)',
+        console=True)
+    LOGF.close()
+sys.exit(code if detached else 4)

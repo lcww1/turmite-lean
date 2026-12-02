@@ -1,0 +1,285 @@
+=== 1 23:33:42 bg=False
+cd REPO && A=SP/gka && mkdir "${A}" && mkdir "${A}/private" "${A}/guard" "${A}/controls" && { printf 'step 0 preflight start (A created): '; date -u; } >> "${A}/clock.txt" && cat "${A}/clock.txt" && ls -la "${A}"
+=== 2 23:34:18 bg=False
+cd REPO && A=SP/gka && { printf 'step 0 git preflight: '; date -u; } >> "${A}/clock.txt" && printf 'failures.txt — every failed or rerun command, at once, with the reason\n' > "${A}/failures.txt" && echo "HEAD: $(git -C REPO rev-parse HEAD)" && echo "parent: $(git -C REPO rev-parse 'HEAD^')" && echo "branch: $(git -C REPO rev-parse --abbrev-ref HEAD)" && git -C REPO --no-optional-locks status --porcelain > "${A}/private/status_step0.txt" && echo "status entries: $(wc -l < "${A}/private/status_step0.txt")" && echo "untracked (??) entries: $(grep -c '^?? ' "${A}/private/status_step0.txt")" && echo "other entries: $(grep -vc '^?? ' "${A}/private/status_step0.txt")" && echo "record line present: $(grep -cxF '?? docs/m2_focused_archive_guard_component_k_anchor_e_instruction_verbatim.md' "${A}/private/status_step0.txt")" && echo "staged paths: $(git -C REPO --no-optional-locks diff --cached --name-only | wc -l)" && echo "unstaged tracked changes: $(git -C REPO --no-optional-locks diff --name-only | wc -l)"
+=== 3 23:34:28 bg=False
+cd REPO && A=SP/gka && cat > "${A}/steps_log.txt" <<'EOF'
+steps_log.txt — Phase 1 (guard repair candidate + controls), subagent Claude Opus 5.5
+
+Step 0 (preflight, read-only). Outputs seen at the time (clock: see clock.txt, "step 0 git preflight"):
+  HEAD   b6363a65edbba1b33ecfabc65a33be55ebb675a9
+  parent efe781adb7b75779cb82aa434c9eac8e3acf7dcb
+  branch lean/m2-focused-archive-guard-component-k-anchor-e-2026-12-01
+  status --porcelain (--no-optional-locks) -> A/private/status_step0.txt: 18 entries, all 18 untracked (??),
+    0 other; the record line "?? docs/m2_focused_archive_guard_component_k_anchor_e_instruction_verbatim.md"
+    present once (so 17 further untracked entries = the author's, names not copied here)
+  staged paths (diff --cached --name-only): 0; unstaged tracked changes (diff --name-only): 0
+  A created with plain mkdir (it did not exist), plus A/private, A/guard, A/controls.
+  Toolchain line not read in step 0 (rule 8 lists only AGENTS.md and the record as REPO reads in this phase).
+EOF
+{ printf 'step 1 reading start: '; date -u; } >> "${A}/clock.txt" && tail -n 1 "${A}/clock.txt"
+=== READ 23:34:31 REPO/AGENTS.md offset=None limit=None
+=== READ 23:34:38 REPO/docs/m2_focused_archive_guard_component_k_anchor_e_instruction_verbatim.md offset=None limit=None
+=== 4 23:35:17 bg=False
+cd REPO && A=SP/gka && O=SP/gka_inputs_open && { printf 'step 1 input integrity: '; date -u; } >> "${A}/clock.txt" && ls -la "${O}" "${O}/base_driver" "${O}/base_focused" && git -C REPO ls-files -s -- scripts/plateau_slide_failure scripts/verify_parity.sh > "${A}/inputs_lsfiles.txt" && python3 -I - <<'EOF'
+import hashlib, os
+O = 'SP/gka_inputs_open'
+A = 'SP/gka'
+ls = {}
+for line in open(A + '/inputs_lsfiles.txt', encoding='utf-8'):
+    meta, p = line.rstrip('\n').split('\t', 1)
+    mode, oid, stage = meta.split()
+    ls[p] = (mode, oid)
+def blob(b):
+    return hashlib.sha1(b'blob %d\0' % len(b) + b).hexdigest()
+pairs = [(O + '/base_driver/' + n, 'scripts/plateau_slide_failure/' + n) for n in sorted(os.listdir(O + '/base_driver'))]
+pairs.append((O + '/verify_parity_b6363a65.sh', 'scripts/verify_parity.sh'))
+for src, p in pairs:
+    b = open(src, 'rb').read()
+    m = ls.get(p)
+    print(p, '| mode', m[0] if m else None, '| blob-equal-to-HEAD-index', (m is not None and blob(b) == m[1]), '| lines', b.count(b'\n'), '| bytes', len(b), '| sha256', hashlib.sha256(b).hexdigest())
+print('tracked entries under scripts/plateau_slide_failure:', len([k for k in ls if k.startswith('scripts/plateau_slide_failure/')]), 'copies in OPEN/base_driver:', len(os.listdir(O + '/base_driver')))
+for n in ['brief_gka.md', 'commission_gka.txt', 'earlier_control_iif_guard_r2.py', 'earlier_control_README_regression.md', 'base_focused_verify_output.txt']:
+    b = open(O + '/' + n, 'rb').read()
+    print(n, '| lines', b.count(b'\n'), '| bytes', len(b), '| sha256', hashlib.sha256(b).hexdigest())
+rec = open('REPO/docs/m2_focused_archive_guard_component_k_anchor_e_instruction_verbatim.md', 'rb').read()
+com = open(O + '/commission_gka.txt', 'rb').read()
+rl = rec.split(b'\n')
+print('record lines (newline count):', rec.count(b'\n'))
+block = b'\n'.join(rl[9:54]) + b'\n'
+print('record lines 10..54 == commission_gka.txt:', block == com, '| block sha256', hashlib.sha256(block).hexdigest())
+EOF
+=== READ 23:35:28 SP/gka_inputs_open/base_driver/verify_plateau_slide_failure.sh offset=None limit=None
+=== READ 23:35:52 SP/gka_inputs_open/verify_parity_b6363a65.sh offset=120 limit=215
+=== READ 23:36:15 SP/gka_inputs_open/earlier_control_README_regression.md offset=None limit=None
+=== READ 23:36:20 SP/gka_inputs_open/earlier_control_iif_guard_r2.py offset=None limit=500
+=== READ 23:36:25 SP/gka_inputs_open/earlier_control_iif_guard_r2.py offset=500 limit=503
+=== 5 23:46:17 bg=False
+cd REPO && A=SP/gka && { printf 'step 1 environment facts: '; date -u; } >> "${A}/clock.txt" && echo "python3 on PATH: $(command -v python3)" && python3 -I -c 'import sys, os, platform; print("version", sys.version.split()[0], "| executable", sys.executable, "| realpath", os.path.realpath(sys.executable), "| fsencoding", sys.getfilesystemencoding(), "| platform", sys.platform, platform.mac_ver()[0]); import inspect; print("realpath signature", inspect.signature(os.path.realpath)); print("PC_CASE_SENSITIVE key", os.pathconf_names.get("PC_CASE_SENSITIVE"))' && ls -l /bin/sh /private/var/select/sh && /bin/sh -c 'echo "sh BASH_VERSION=${BASH_VERSION:-unset} ZSH_VERSION=${ZSH_VERSION:-unset}"' && echo "hdiutil: $(command -v hdiutil) diskutil: $(command -v diskutil)" && echo "PATH dirs with python3:" && for d in /usr/bin /opt/homebrew/bin /usr/local/bin; do [ -x "${d}/python3" ] && echo "  ${d}/python3"; done; true
+=== 6 23:56:16 bg=False
+cd REPO && A=SP/gka && cat >> "${A}/steps_log.txt" <<'EOF'
+
+Step 1 (reading). Read in full: commission_gka.txt (45 lines), brief_gka.md (336 lines), REPO/AGENTS.md (99 lines),
+  the record docs/m2_focused_archive_guard_component_k_anchor_e_instruction_verbatim.md (54 lines; rule 8 permits it),
+  OPEN/base_driver/verify_plateau_slide_failure.sh (96 lines), verify_parity_b6363a65.sh lines 120-334 (the guard is
+  142-320), earlier_control_README_regression.md (203 lines) and earlier_control_iif_guard_r2.py (1002 lines, all).
+  Not opened: KernelAudit.lean, TheoremStatements.lean, check_outputs.py, expected_theorem_statements.txt (copied into
+  replicas later, never displayed), base_focused/*, base_focused_verify_output.txt, any Lean module, anything in docs/
+  other than the record.
+  Input integrity (command output, step 1 input integrity): the five OPEN/base_driver files and the verifier copy are
+  blob-equal to HEAD's index entries (all mode 100644); sha256 of brief, commission, base driver script and verifier copy
+  equal the brief's statements; record lines 10..54 == commission_gka.txt (sha256 2e59488b...0f2).
+  Notes: AGENTS.md permits reading the two reference trees; commission + brief forbid it; I follow the stricter rule.
+  The orchestrator's summary of the reference guard (brief section "What the orchestrating session established")
+  matched my reading of lines 142-320 statement by statement (the 80-name count is checked by script in C1).
+  Environment (command output, step 1 environment facts): python3 on PATH = /Users/liamwelsh/.pyenv/shims/python3 ->
+  3.13.12 (/Users/liamwelsh/.pyenv/versions/3.13.12/bin/python3), realpath signature (filename, *, strict=False),
+  os.pathconf_names has no PC_CASE_SENSITIVE (the reference then uses 11), /bin/sh = bash 3.2.57 (via
+  /private/var/select/sh -> /bin/bash), hdiutil /usr/bin/hdiutil, diskutil /usr/sbin/diskutil; /usr/bin/python3 and
+  /opt/homebrew/bin/python3 also exist (not used).
+  Design consequences recorded for C3: (a) the guard checks python >= 3.10 explicitly (internal refusal otherwise);
+  (b) to keep bash 3.2 away from a here-document inside $(...), the here-document sits in a shell function that the
+  command substitution calls (still `python3 -I -` reading the program on standard input).
+EOF
+{ printf 'step 2 candidate writing start: '; date -u; } >> "${A}/clock.txt" && tail -n 1 "${A}/clock.txt"
+=== 7 23:57:59 bg=False
+cd REPO && A=SP/gka && { printf 'step 2 generate candidate v1: '; date -u; } >> "${A}/clock.txt" && python3 -I "${A}/guard/make_candidate_v1.py" 2>&1 | tee "${A}/guard/make_candidate_v1_output.txt"
+=== 8 23:58:52 bg=False
+cd REPO && A=SP/gka && O=SP/gka_inputs_open && C="${A}/guard/verify_plateau_slide_failure_candidate_v1.sh" && { printf 'step 2 C1 on v1: '; date -u; } >> "${A}/clock.txt" && { diff -u "${O}/base_driver/verify_plateau_slide_failure.sh" "${C}" > "${A}/guard/c1_diff_v1.txt"; echo "diff exit $? (1 = differences); diff file lines: $(wc -l < "${A}/guard/c1_diff_v1.txt"), hunks: $(grep -c '^@@' "${A}/guard/c1_diff_v1.txt"), added lines: $(tail -n +3 "${A}/guard/c1_diff_v1.txt" | grep -c '^+'), removed lines: $(tail -n +3 "${A}/guard/c1_diff_v1.txt" | grep -c '^-')"; grep '^@@' "${A}/guard/c1_diff_v1.txt"; } && { sh -n "${C}"; echo "sh -n exit $?"; } && python3 -I "${A}/guard/c1_static.py" "${C}" | tee "${A}/guard/c1_static_v1.txt"
+=== 9 23:59:17 bg=False
+cd REPO && A=SP/gka && { printf 'step 2 C1 failure logged: '; date -u; } >> "${A}/clock.txt" && cat >> "${A}/failures.txt" <<EOF
+[F1] $(date -u) -- C1 on candidate v1: c1_static.py printed "C1.2 diff against the base: FAIL" with the problem
+  "an insertion at base position 56 outside the guard". Reason: a defect of MY check, not of the candidate. difflib
+  aligned base line 56 ("  exit 2") and base line 57 ("fi") with identical lines inside the new guard (candidate 401 and
+  405), so the replaced block base 53-58 appears as replace 53-55, insert at position 56, replace 58; my script allowed
+  insertions only at 0-based positions 52, 57, 58 instead of anywhere inside 52..58. Every removed base line lies in the
+  allowed ranges (8-11, 14-15, 53-55, 58), head (1-7) and tail (59-96) identical. The first script and its output stay
+  as they are (guard/c1_static.py, guard/c1_static_v1.txt); the corrected copy is guard/c1_static_r2.py, its output
+  guard/c1_static_v1_r2.txt.
+EOF
+cp -n "${A}/guard/c1_static.py" "${A}/guard/c1_static_r2.py" && ls -l "${A}/guard"
+=== 10 23:59:27 bg=False
+cd REPO && A=SP/gka && C="${A}/guard/verify_plateau_slide_failure_candidate_v1.sh" && { printf 'step 2 C1 rerun r2 on v1: '; date -u; } >> "${A}/clock.txt" && diff "${A}/guard/c1_static.py" "${A}/guard/c1_static_r2.py"; python3 -I "${A}/guard/c1_static_r2.py" "${C}" | tee "${A}/guard/c1_static_v1_r2.txt"
+=== 11 23:59:38 bg=False
+cd REPO && A=SP/gka && { printf 'step 2 breach B1 logged: '; date -u; } >> "${A}/clock.txt" && cat >> "${A}/conduct.txt" <<EOF
+
+[B1] BREACH of rule 2 (one tool call per message), logged $(date -u). One assistant message carried TWO tool calls:
+  (1) Edit of A/guard/c1_static_r2.py (the F1 correction of my C1 check: insertions allowed anywhere inside the
+      replaced block base 53-58, plus a check that every non-insert change after line 15 lies inside 53-58), and
+  (2) Bash: the rerun of the corrected check on candidate v1 (output A/guard/c1_static_v1_r2.txt, ALL PASS).
+  Effect: none beyond the two intended actions; the Bash output shows the diff of c1_static.py against
+  c1_static_r2.py, so the Edit had landed before the rerun ran. Nothing outside A was touched. Count of messages with
+  more than one tool call so far: 1 (this one). From here on: one call per message, counted before sending.
+EOF
+tail -n 9 "${A}/conduct.txt"
+=== READ 23:59:49 SP/gka/guard/verify_plateau_slide_failure_candidate_v1.sh offset=52 limit=58
+=== READ 23:59:55 SP/gka/guard/verify_plateau_slide_failure_candidate_v1.sh offset=384 limit=40
+=== 12 00:12:00 bg=False
+cd REPO && A=SP/gka && cat >> "${A}/conduct.txt" <<EOF
+
+[H2] Harness displays logged $(date -u): (a) after my append of B1, a note that A/conduct.txt "changed on disk since
+  you last read it" (my own append; nothing done about it); (b) a notice that the date changed to 2026-12-02. Acted on
+  neither.
+EOF
+cat >> "${A}/steps_log.txt" <<'EOF'
+
+Step 2 (candidate v1 + C1). guard/candidate_v1_parts.txt (Write) + guard/make_candidate_v1.py (Write) produced
+  guard/verify_plateau_slide_failure_candidate_v1.sh: 451 lines, 29,587 bytes, sha256
+  31719df16464898a0e09f848b407a33f2e117854695b442d43d1d7ac4d7d3a24 (output in guard/make_candidate_v1_output.txt):
+  header_a 52 lines (replaces base 8-11), header_b 3 lines (replaces base 13-15), guard block 312 lines (candidate
+  101-412, replaces base 53-57), mkdir line candidate 413, Python program candidate 105-391 (287 lines incl. the
+  40-line list spliced from the reference lines 163-202); candidate after the mkdir line == base 59-96.
+  C1 (outputs guard/c1_diff_v1.txt, guard/c1_static_v1.txt, guard/c1_static_v1_r2.txt): diff -u exit 1, 2 hunks
+  (@@ -5,14 +5,62 @@ and @@ -50,12 +98,319 @@), 365 added and 10 removed lines; sh -n exit 0; C1.1 PASS (80 = 80,
+  same order); C1.2 FAIL in the first run because of my check (failures.txt F1), PASS in the corrected rerun r2;
+  C1.4 PASS (no lexists/exists/isdir/samefile; 2 realpath calls, both strict=True; the program compiles).
+  Breach B1 (two tool calls in one message) logged in conduct.txt.
+Step 3 (harness). controls/gka_guard_controls.py written (adapted from a copy of the earlier control; see its
+  docstring for what was reused and what changed); one robustness edit before the first run (identity check wrapped).
+EOF
+{ printf 'step 3 harness run CS r1 start: '; date -u; } >> "${A}/clock.txt" && python3 -I "${A}/controls/gka_guard_controls.py" CS r1 --candidate "${A}/guard/verify_plateau_slide_failure_candidate_v1.sh" --label v1 > "${A}/controls/console_cs_r1.txt" 2>&1; echo "harness exit $?"; { printf 'step 3 harness run CS r1 end: '; date -u; } >> "${A}/clock.txt"; tail -n 1 "${A}/clock.txt"; head -c 12000 "${A}/controls/console_cs_r1.txt"
+=== 13 00:13:22 bg=False
+cd REPO && A=SP/gka && { printf 'step 3 inspect CS r1: '; date -u; } >> "${A}/clock.txt" && tail -n 12 "${A}/controls/guard_cs_r1/out/summary.txt" | cut -c1-300 && python3 -I - <<'EOF'
+import json
+A = 'SP/gka'
+recs = [json.loads(l) for l in open(A + '/controls/guard_cs_r1/out/results.jsonl', encoding='utf-8')]
+seen = {}
+for r in recs:
+    if r['version'] == 'cand' and r['outcome'] == 'R':
+        seen.setdefault(r['outcome_detail'], r)
+for cls, r in sorted(seen.items()):
+    line = r['stderr'].splitlines()[0]
+    line = line.replace('SP/gka/controls/guard_cs_r1/mnt/work/case', '<CASE>')
+    print(f'[{cls}] {r["id"]}: {line[:420]}')
+print('stderr line counts of candidate guard-form refusals:', sorted({len(r['stderr'].splitlines()) for r in recs if r['version'] == 'cand' and r['outcome'] == 'R' and not r['outcome_detail'].startswith('text:')}))
+print('max seconds per run:', max(r['seconds'] for r in recs), '| TMPDIR leftovers:', sum(1 for r in recs if r['tmp_after']))
+EOF
+=== 14 00:13:59 bg=False
+cd REPO && A=SP/gka && cat >> "${A}/failures.txt" <<EOF
+[F2] $(date -u) -- harness run CS r1 (controls/guard_cs_r1, harness exit 1): 645 of 646 runs as expected (629 met,
+  16 recorded without expectation), 1 not met: #0608 K16.S12b.reserved-stat-fails-direct-child (candidate). Its
+  outcome WAS the expected one (ACCEPTED, A:replica/docs/gka_sim_direct); the harness also required every listed fault
+  to appear as INJECTED in the SIMULATED trace, but S12b (a case of mine) exists to show that the reserved names'
+  stat for rule R1 is NOT made for a direct child of docs/ (nothing lies strictly between docs/ and the destination),
+  so the fault cannot be reached by design. The defect is my check, not the candidate. Correction: a per-case flag
+  fault_not_reached (S12b only) makes the harness require that the trace shows NO lookup of that path at all. The r1
+  results stay as they are (superseded); the corrected harness runs under the new label r2 on both modes.
+EOF
+{ printf 'step 3 F2 logged: '; date -u; } >> "${A}/clock.txt" && tail -n 1 "${A}/clock.txt"
+=== 15 00:14:21 bg=False
+cd REPO && A=SP/gka && { printf 'step 3 harness run CS r2 start: '; date -u; } >> "${A}/clock.txt" && python3 -I "${A}/controls/gka_guard_controls.py" CS r2 --candidate "${A}/guard/verify_plateau_slide_failure_candidate_v1.sh" --label v1 > "${A}/controls/console_cs_r2.txt" 2>&1; echo "harness exit $?"; { printf 'step 3 harness run CS r2 end: '; date -u; } >> "${A}/clock.txt"; tail -n 1 "${A}/clock.txt"; grep -n -E 'diskutil info of the image|native case query|independent mode check|cases:' "${A}/controls/console_cs_r2.txt" | cut -c1-200; sed -n '/=== CS r2: cases per group/,/=== CS r2: runs recorded without/p' "${A}/controls/console_cs_r2.txt"; tail -n 4 "${A}/controls/guard_cs_r2/out/summary.txt" | cut -c1-250; tail -n 1 "${A}/controls/console_cs_r2.txt" | cut -c1-120
+=== 16 00:15:08 bg=False
+cd REPO && A=SP/gka && { printf 'step 3 harness run CI r2 start: '; date -u; } >> "${A}/clock.txt" && python3 -I "${A}/controls/gka_guard_controls.py" CI r2 --candidate "${A}/guard/verify_plateau_slide_failure_candidate_v1.sh" --label v1 > "${A}/controls/console_ci_r2.txt" 2>&1; echo "harness exit $?"; { printf 'step 3 harness run CI r2 end: '; date -u; } >> "${A}/clock.txt"; tail -n 1 "${A}/clock.txt"; grep -n -E 'diskutil info of the image|independent mode check|cases:' "${A}/controls/console_ci_r2.txt" | sed -E 's#/private/tmp/[^ ]*/guard_ci_r2/mnt#<MNT>#g' | cut -c1-200; sed -n '/=== CI r2: cases per group/,/=== CI r2: runs recorded without/p' "${A}/controls/console_ci_r2.txt"; tail -n 4 "${A}/controls/guard_ci_r2/out/summary.txt" | cut -c1-250; tail -n 1 "${A}/controls/console_ci_r2.txt" | sed -E 's#/private/tmp/[^ ]*/guard_ci_r2/#<G>/#g' | cut -c1-160
+=== 17 00:18:52 bg=False
+cd REPO && A=SP/gka && { printf 'step 3 breach B2 logged: '; date -u; } >> "${A}/clock.txt" && cat >> "${A}/conduct.txt" <<EOF
+
+[B2] BREACH of rule 2 (one tool call per message), logged $(date -u). One assistant message carried TWO Edit calls on
+  my own harness A/controls/gka_guard_controls.py: (1) the sim_shim block (the r3 "race" fake python3 and the version
+  field of the SIMULATED spec) and (2) the signature of the helper sim() (a version parameter). Both edits applied;
+  nothing outside A was touched; no harness run happened between or because of them. Count of messages with more than
+  one tool call so far: 2 (B1 and this one). Countermeasure from here: before sending, I check that the message holds
+  exactly one tool call.
+EOF
+tail -n 1 "${A}/clock.txt"
+=== 18 00:19:54 bg=False
+cd REPO && A=SP/gka && cat >> "${A}/steps_log.txt" <<'EOF'
+  Run CS r1 (harness exit 1): 646 runs, 629 met, 1 not met (K16.S12b, my check: failures.txt F2), 16 recorded.
+  Runs CS r2 and CI r2 (harness corrected for F2; exit 0 both): CS 646 runs / 630 met / 0 not met / 16 recorded;
+  CI 644 runs / 628 met / 0 not met / 16 recorded (K8.distinct-sibling-child is CS-only); RESULT ALL EXPECTATIONS MET
+  on both; repository status 18 entries before and after, identical; images detached.
+  r3 additions (mine), to cover gaps seen while preparing C3: X4 (G5: an _evidence-named parent and a reserved-name
+  leaf outside docs/), X5-X7 (G4: no docs, docs a regular file, docs a symlink loop), K5.m6c.present-at (exists), and
+  SIMULATED K16.S14 (G8: an entry created by a fake python3 after the real guard accepted, before the driver's mkdir),
+  K16.S15 (G1: a RuntimeError inside a lookup), K16.S16 (G1: the interpreter reports 3.9.6). One harness edit before
+  the cases: an _evidence directory scratch/foo_evidence in the shared outside part of every fixture.
+EOF
+{ printf 'step 3 harness run CS r3 start: '; date -u; } >> "${A}/clock.txt" && python3 -I -c 'import ast, sys; ast.parse(open(sys.argv[1]).read()); print("harness parses")' "${A}/controls/gka_guard_controls.py" && python3 -I "${A}/controls/gka_guard_controls.py" CS r3 --candidate "${A}/guard/verify_plateau_slide_failure_candidate_v1.sh" --label v1 > "${A}/controls/console_cs_r3.txt" 2>&1; echo "harness exit $?"; { printf 'step 3 harness run CS r3 end: '; date -u; } >> "${A}/clock.txt"; tail -n 1 "${A}/clock.txt"; grep -n -E 'independent mode check|cases:' "${A}/controls/console_cs_r3.txt" | cut -c1-160; sed -n '/=== CS r3: cases per group/,/=== CS r3: runs recorded without/p' "${A}/controls/console_cs_r3.txt"; tail -n 4 "${A}/controls/guard_cs_r3/out/summary.txt" | cut -c1-200; tail -n 1 "${A}/controls/console_cs_r3.txt" | sed -E 's#/private/tmp/[^ ]*/guard_cs_r3/#<G>/#g' | cut -c1-160
+=== 19 00:21:11 bg=False
+cd REPO && A=SP/gka && { printf 'step 3 breach B3 and failure F3 logged: '; date -u; } >> "${A}/clock.txt" && cat >> "${A}/conduct.txt" <<EOF
+
+[B3] BREACH of rule 13 (no scratch file name may contain the letters "report"), logged $(date -u). In harness run
+  CS r3 my harness named its SIMULATED shim directories after the case label, and my label for K16.S16 was
+  "S16 interpreter reports 3.9.6"; so two directories whose names contain "report" (one per version, under
+  work/simshims/ on the disposable image) were created by my harness script (not by a Write call). The harness's own
+  check counted them ("file names containing \"report\": 2") and returned EXPECTATIONS NOT MET. The image was detached
+  at the end of the run; the two names exist only inside the image file A/controls/guard_cs_r3/image.dmg. I have not
+  deleted that image (rule 11 lets only the harness delete its fixtures). Correction: the label becomes
+  "S16 interpreter version 3.9.6"; the next runs take the new label r4.
+EOF
+cat >> "${A}/failures.txt" <<EOF
+[F3] $(date -u) -- harness run CS r3 (controls/guard_cs_r3), harness exit 1: all 668 runs as expected (652 met, 0 not
+  met, 16 recorded), RESULT "EXPECTATIONS NOT MET" only because the harness's file-name check found 2 names containing
+  "report" (breach B3 in conduct.txt; cause: my label for K16.S16). Rerun after the label change under the label r4 on
+  both modes; the r3 results stay as they are.
+EOF
+tail -n 1 "${A}/clock.txt"
+=== 20 00:21:28 bg=False
+cd REPO && A=SP/gka && { printf 'step 3 harness run CS r4 start: '; date -u; } >> "${A}/clock.txt" && echo "occurrences of 'report' in the harness:" && grep -n -i 'report' "${A}/controls/gka_guard_controls.py" | cut -c1-150; python3 -I -c 'import ast, sys; ast.parse(open(sys.argv[1]).read()); print("harness parses")' "${A}/controls/gka_guard_controls.py" && python3 -I "${A}/controls/gka_guard_controls.py" CS r4 --candidate "${A}/guard/verify_plateau_slide_failure_candidate_v1.sh" --label v1 > "${A}/controls/console_cs_r4.txt" 2>&1; echo "harness exit $?"; { printf 'step 3 harness run CS r4 end: '; date -u; } >> "${A}/clock.txt"; tail -n 1 "${A}/clock.txt"; sed -n '/=== CS r4: runs per group and kind/,/=== CS r4: runs recorded without/p' "${A}/controls/console_cs_r4.txt"; tail -n 4 "${A}/controls/guard_cs_r4/out/summary.txt" | cut -c1-200; tail -n 1 "${A}/controls/console_cs_r4.txt" | sed -E 's#/private/tmp/[^ ]*/guard_cs_r4/#<G>/#g' | cut -c1-160
+=== 21 00:22:16 bg=False
+cd REPO && A=SP/gka && { printf 'step 3 harness run CI r4 start: '; date -u; } >> "${A}/clock.txt" && python3 -I "${A}/controls/gka_guard_controls.py" CI r4 --candidate "${A}/guard/verify_plateau_slide_failure_candidate_v1.sh" --label v1 > "${A}/controls/console_ci_r4.txt" 2>&1; echo "harness exit $?"; { printf 'step 3 harness run CI r4 end: '; date -u; } >> "${A}/clock.txt"; tail -n 1 "${A}/clock.txt"; grep -n -E 'diskutil info of the image|independent mode check|cases:' "${A}/controls/console_ci_r4.txt" | sed -E 's#/private/tmp/[^ ]*/guard_ci_r4/mnt#<MNT>#g' | cut -c1-170; sed -n '/=== CI r4: cases per group/,/=== CI r4: runs recorded without/p' "${A}/controls/console_ci_r4.txt"; tail -n 4 "${A}/controls/guard_ci_r4/out/summary.txt" | cut -c1-200; tail -n 1 "${A}/controls/console_ci_r4.txt" | sed -E 's#/private/tmp/[^ ]*/guard_ci_r4/#<G>/#g' | cut -c1-160
+=== 22 00:23:56 bg=False
+cd REPO && A=SP/gka && { printf 'step 3 hdiutil info + derive: '; date -u; } >> "${A}/clock.txt" && hdiutil info > "${A}/private/hdiutil_info_after_r4.txt" 2>&1; echo "hdiutil info exit $?; image-path lines: $(grep -c 'image-path' "${A}/private/hdiutil_info_after_r4.txt"); image-path lines under A: $(grep 'image-path' "${A}/private/hdiutil_info_after_r4.txt" | grep -c "${A}"); lines naming a guard_ mount under A: $(grep -c "${A}/controls/guard_" "${A}/private/hdiutil_info_after_r4.txt")" && ls -d "${A}"/controls/guard_* && python3 -I "${A}/controls/derive_r4.py" | cut -c1-260
+=== 23 00:24:20 bg=False
+cd REPO && A=SP/gka && { printf 'step 4 C3 anchors: '; date -u; } >> "${A}/clock.txt" && python3 -I - "${A}/guard/verify_plateau_slide_failure_candidate_v1.sh" <<'EOF'
+import sys
+lines = open(sys.argv[1], encoding='utf-8').read().splitlines()
+anchors = ['# The destination: EVIDENCE is an ordinary pathname', '#   leaf ', '#   internal ', '# Walking up the chain', 'destination evidence never', '# destination, never a child of the old one.', '# What it does, in this order', 'set -eu', 'if [ -z "${EVIDENCE:-}" ]', 'if [ ! -f lakefile.toml ]', '# The destination guard (see the header)', 'destination_guard() {', "  python3 -I - \"$1\" <<'GUARD'", "historical = ['docs/parity_certificate_evidence'", "'docs/m2_plateau_first_single_pass_evidence']", 'class Refusal', 'def look(', 'def fold(', 'def decide(', "if any(c < ' '", "head, leaf = os.path.split(given.rstrip('/'))", "if leaf == '':", "if leaf in ('.', '..'):", 'parent = os.path.realpath(asked, strict=True)', 'parent_item = look(os.stat, parent)', "destination = parent.rstrip('/') + '/' + leaf", 'item = look(os.lstat, destination)', 'root = os.getcwd()', 'resolved_docs = os.path.realpath(asked_docs, strict=True)', 'docs, docs_identity = resolved_docs', 'chain = [parent]', 'items = [parent_item]', 'at = None', '    if at:', 'for index, (directory, item) in enumerate(zip(chain, items)):', "marker = directory.rstrip('/') + '/toolchain.txt'", "refuse('marker'", 'if at is not None and index < at:', "if os.path.basename(directory).casefold().endswith('_evidence'):", 'if reserved_failed:', 'if at is None:', "first = leaf if at == 0 else", "if 'docs/' + first in historical:", 'def entry(name):', 'def docs_case_mode():', "answer = os.pathconf(docs", 'listed = sorted(os.listdir(docs))', 'here, mode = entry(first), None', 'same = fold(first) == fold(other)', 'same = here == there', "same = mode != 'sensitive'", 'if same and reason:', '        if same:', '    return destination', 'try:', 'if sys.version_info < (3, 10):', 'except Refusal as refusal:', "sys.stderr.write(f'{PROGRAM}: refused ({cls})", 'except Exception as error:', "sys.stdout.buffer.write(b'A' + os.fsencode(answer))", 'GUARD', 'guard_internal() {', 'if ! command -v python3', 'guard_answer=$(destination_guard', 'case "${guard_status}:${guard_answer}" in', '  2:R) exit 2 ;;', '  0:A/*) EVIDENCE=${guard_answer#A} ;;', 'if ! mkdir -- "$EVIDENCE"; then', 'toolchain=$(cat lean-toolchain)', 'echo "verify_plateau_slide_failure: PASS"']
+for a in anchors:
+    hits = [i + 1 for i, l in enumerate(lines) if a in l]
+    print(f'{hits[:4]!s:18s} {a}')
+print('total lines', len(lines))
+EOF
+=== 24 00:27:47 bg=False
+cd REPO && A=SP/gka && { printf 'step 4 C3 line verification: '; date -u; } >> "${A}/clock.txt" && python3 -I - "${A}/guard/verify_plateau_slide_failure_candidate_v1.sh" <<'EOF'
+import sys
+L = open(sys.argv[1], encoding='utf-8').read().splitlines()
+cited = [8, 59, 60, 61, 63, 101, 103, 105, 166, 176, 177, 187, 188, 189, 190, 191, 192, 193, 194, 195, 199, 202, 203, 204, 205, 212, 213, 214, 215, 221, 222, 223, 234, 244, 245, 246, 249, 250, 255, 256, 258, 265, 266, 267, 268, 270, 271, 272, 275, 277, 278, 280, 281, 284, 287, 289, 290, 294, 295, 296, 299, 303, 304, 305, 310, 312, 333, 335, 340, 343, 345, 363, 366, 367, 369, 376, 382, 383, 389, 390, 391, 392, 393, 394, 402, 403, 405, 406, 407, 412, 413, 414, 416, 417, 451]
+for n in cited:
+    print(f'{n:4d}| {L[n - 1][:96]}')
+EOF
+=== 25 00:28:30 bg=False
+cd REPO && A=SP/gka && B=SP/baseline_gka && { printf 'step 5 state check start: '; date -u; } >> "${A}/clock.txt" && echo "HEAD: $(git -C REPO rev-parse HEAD); branch: $(git -C REPO rev-parse --abbrev-ref HEAD)" && git -C REPO --no-optional-locks status --porcelain > "${A}/private/status_step5.txt" && echo "status entries: $(wc -l < "${A}/private/status_step5.txt"); untracked: $(grep -c '^?? ' "${A}/private/status_step5.txt"); identical to step 0: $(cmp -s "${A}/private/status_step0.txt" "${A}/private/status_step5.txt" && echo yes || echo NO)" && echo "diff --stat lines: $(git -C REPO --no-optional-locks diff --stat | wc -l); staged paths: $(git -C REPO --no-optional-locks diff --cached --name-only | wc -l)" && echo "baseline tracked list lines: $(wc -l < "${B}/tracked.sha256")" && { shasum -a 256 -c "${B}/tracked.sha256" > "${A}/private/shasum_tracked_step5.txt" 2>&1; echo "shasum exit $?"; } && echo "shasum output lines: $(wc -l < "${A}/private/shasum_tracked_step5.txt"); lines ending ': OK': $(grep -c ': OK$' "${A}/private/shasum_tracked_step5.txt"); other lines: $(grep -vc ': OK$' "${A}/private/shasum_tracked_step5.txt")"; { printf 'step 5 state check end: '; date -u; } >> "${A}/clock.txt"; tail -n 1 "${A}/clock.txt"
+=== 26 00:29:54 bg=False
+cd REPO && A=SP/gka && { printf 'step 5 final logs: '; date -u; } >> "${A}/clock.txt" && cat >> "${A}/conduct.txt" <<EOF
+
+[B4] BREACH of rule 1 (absolute paths inside commands), found in my own audit and logged $(date -u). My step-1 command
+  "input integrity" ran git -C REPO ls-files -s -- scripts/plateau_slide_failure
+  scripts/verify_parity.sh, i.e. two RELATIVE pathspecs (git resolved them against the repository root, read-only; the
+  output went to A/inputs_lsfiles.txt). Count of my commands with a relative repository path: 1 (this one). The
+  step-5 shasum -c reads the relative paths inside B/tracked.sha256 with the repository as working directory, as the
+  brief's step 5 prescribes; the command itself names B by its absolute path.
+[B5] BREACH of rule 3 (scripts of mine start no process other than those C0 names), found in my own audit and logged
+  $(date -u). The r3/r4 SIMULATED race shim (K16.S14, a python3 shim of mine) runs the same interpreter and then the
+  external /bin/mkdir to create the accepted destination before the driver's own mkdir. C0 names no mkdir for my
+  shims (the same effect was possible inside python3 with os.mkdir). It ran once per image per run that held S14
+  (CS r3, CS r4, CI r4), each time inside the disposable replica on the attached image only.
+Count check (my own records): messages with more than one tool call: 2 (B1, B2); commands with a relative repository
+  path: 1 (B4); commands with a second cd: 0 (every Bash command began with the one cd to the repository and held no
+  other cd; no script or shim of mine contains a cd).
+EOF
+python3 -I - <<'PYEOF'
+import json
+A = 'SP/gka'
+for mode in ('cs', 'ci'):
+    recs = [json.loads(l) for l in open(f'{A}/controls/guard_{mode}_r4/out/results.jsonl', encoding='utf-8')]
+    bs = [r for r in recs if r['version'] == 'base' and r['kind'] == 'SIMULATED']
+    print(mode.upper(), 'r4: base SIMULATED runs', len(bs), '| with any SIMULATED trace line:', sum(1 for r in bs if r['sim_lines']),
+          '| candidate SIMULATED runs', sum(1 for r in recs if r['version'] == 'cand' and r['kind'] == 'SIMULATED'),
+          '| candidate accepted resolved destinations all absolute:', all((r['evidence_seen'] or '').startswith('/') for r in recs if r['version'] == 'cand' and r['outcome'] == 'A'),
+          '| shim calls on any refusal:', sum(1 for r in recs if r['outcome'] == 'R' and r['shim']))
+PYEOF
+cat >> "${A}/steps_log.txt" <<'EOF'
+  Run CS r3 (exit 1: the report-name check, breach B3 / failure F3; all 668 runs as expected). Runs of record CS r4
+  and CI r4 (label changed; exit 0 both): CS 668 runs, 334 cases (610 ACTUAL: 594 met, 16 recorded; 58 SIMULATED: 58
+  met); CI 666 runs, 333 cases (608 ACTUAL: 592 met, 16 recorded; 58 SIMULATED: 58 met); 0 not met; status 18 entries
+  before and after, identical; images detached; hdiutil info: 2 images attached, none under A.
+  Derived: controls/results_cs_r4.tsv, controls/results_ci_r4.tsv, controls/cross_mode_r4.txt (derive_r4.py).
+Step 4 (C3). guard/spec_check.txt: G0-G9 with candidate lines (taken by script; every cited boundary line printed and
+  checked, one citation corrected), cases, departures from the reference (a)-(f), limits L1-L10, two observations.
+Step 5 (state check, read-only). HEAD b6363a65edbba1b33ecfabc65a33be55ebb675a9, branch unchanged; status 18 entries,
+  all untracked, identical to step 0 (cmp); diff --stat 0 lines; staged 0; shasum -a 256 -c B/tracked.sha256 with the
+  repository as working directory: exit 0, 8540 lines, 8540 OK, 0 other (output A/private/shasum_tracked_step5.txt).
+EOF
+{ printf 'phase 1 end: '; date -u; } >> "${A}/clock.txt"; cat "${A}/clock.txt" | tail -n 6; ls -la "${A}" "${A}/guard" "${A}/controls" | grep -v '^total' | cut -c1-140
+=== 27 00:30:13 bg=False
+cd REPO && A=SP/gka && grep -h '^\[' "${A}/failures.txt" "${A}/conduct.txt" | cut -c1-120 && echo '--- clock.txt' && cat "${A}/clock.txt"

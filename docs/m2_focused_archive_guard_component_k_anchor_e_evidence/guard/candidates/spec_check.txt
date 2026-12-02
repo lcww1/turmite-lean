@@ -1,0 +1,203 @@
+spec_check.txt -- C3 of brief_gka.md: candidate v1 against the design decisions G0-G9.
+Candidate: A/guard/verify_plateau_slide_failure_candidate_v1.sh (451 lines, 29,587 bytes, sha256
+31719df16464898a0e09f848b407a33f2e117854695b442d43d1d7ac4d7d3a24). Line numbers are the candidate's, taken by script
+(clock: "step 4 C3 anchors"). Case ids are those of A/controls/gka_guard_controls.py; the runs of record are CS r4 and
+CI r4 (A/controls/guard_cs_r4/out/, A/controls/guard_ci_r4/out/; derived: A/controls/results_cs_r4.tsv,
+A/controls/results_ci_r4.tsv, A/controls/cross_mode_r4.txt). "SIMULATED" marks a run under an injected fault or a fake
+python3; every other run is ACTUAL on the attached image (CS: Case-sensitive APFS; CI: APFS, from diskutil info).
+
+G0 One file.
+  Lines: the guard is the Python program at 105-391, which the shell function destination_guard (103-393) passes to
+  `python3 -I -` on standard input as a quoted here-document (104 <<'GUARD' ... 392 GUARD). No helper file. The
+  reserved list 110-149 is the reference's lines 163-202, spliced byte for byte by guard/make_candidate_v1.py.
+  Controls: C1.1 (80 names = 80 names, same order, both extracted by the same regular expression); C1.2 (the diff
+  touches only the header comment, the guard block and the mkdir line). Every harness run uses the candidate file
+  unchanged (its sha256 is logged in each guard_log.txt). The runner-based SIMULATED runs log the sha256 of the program
+  as the shell fed it to python3, and the harness requires it to equal the program between the markers (met in every
+  such run: S1-S10, S12, S13, S15, S16).
+  Departure from the reference: the here-document sits in a shell function instead of directly inside $(...) (the
+  reference: RESOLVED=$(python3 - ... <<'PY' ... PY)). Reason: /bin/sh here is bash 3.2.57; inside a function the
+  here-document is read when the function is defined, and the command substitution only calls the function. The program
+  still reaches `python3 -I -` on standard input.
+
+G1 Where and when.
+  Lines: 93-96 and 97-100 (the two first checks) are base lines 45-52, unchanged (C1.2: base 16-52 identical); the
+  guard follows at 101; nothing is created before 413. 403-405: python3 not on PATH -> refusal (internal) through
+  guard_internal (394-402). 406-412: `2:R` = a refusal that the guard printed (exit 2 and the marker R); `0:A/*` =
+  acceptance with an absolute path; anything else (any other status, a missing marker, an empty or non-absolute
+  answer) -> guard_internal, status 2. Inside the program: 369 (an interpreter older than 3.10) and 383 (any exception
+  other than a refusal) give a refusal of class internal. Every outcome except acceptance ends with status 2.
+  Cases: K14.unset, K14.empty (the unchanged text), K14.outside-repository-root (the unchanged text); K16.S11a (python3
+  not on PATH: a real PATH, ACTUAL), S11b (exits 1), S11c (exits 2 without the marker), S11d (non-absolute answer),
+  S11e (empty answer), S15 (a RuntimeError inside a lookup), S16 (the interpreter reports 3.9.6) -- all class internal,
+  status 2, empty shim log, unchanged fixture (S11b-S16 SIMULATED).
+  Departure from the reference: the reference maps every failure of its guard to `|| exit 2` without a message of its
+  own; the candidate prints the two lines of G7 (class internal), and the guard writes a one-letter marker on its
+  standard output (A before an accepted path, R after a printed refusal), so that a status 2 of python3 itself (a usage
+  error, a fake) is not taken for the guard's refusal (K16.S11c).
+  Addition (mine): the explicit version check at 369, because os.path.realpath(strict=True) needs Python 3.10.
+
+G2 The destination.
+  Lines: 187-188 a control character (U+0000-U+001F, U+007F) -> leaf; 189 trailing slashes dropped, the pathname split
+  into parent part and leaf; 190-191 an empty leaf -> leaf; 192-193 `.` or `..` -> leaf; 195-202 the parent ('.' for a
+  bare name) resolved with os.path.realpath(asked, strict=True) (197): ENOENT or ENOTDIR -> parent ("the parent of the
+  destination is not an existing directory"), any other error -> lookup naming the error; 203-212 the stat of the
+  resolved parent (ENOENT or ENOTDIR -> parent, another error -> lookup, not a directory -> parent); 214 the destination
+  = the resolved parent, '/', the leaf as given; 215-221 its lstat: found -> exists, ENOENT -> continue, another error
+  -> lookup. EVIDENCE reaches python3 as an argument after `-` (104), never as an option; mkdir receives `--` and an
+  absolute path (413), and the later commands receive "$EVIDENCE/..." absolute.
+  Cases: K14 dot, dotdot, root, two-slashes, docs-dot, docs-dotdot, newline/tab/DEL in the name (leaf); K14
+  missing-parent, parent-is-a-file, dangling-link-parent, file-then-dotdot (parent); K15 parents-parent-without-search
+  (lookup, EACCES on the resolution), K15 symlink-loop-parent (lookup, ELOOP), K15 parent-readable-without-search and
+  its absolute form (lookup, EACCES on the leaf's lstat); SIMULATED K16.S1 (realpath EIO), S3b (stat EIO of the
+  resolved parent), S2 (lstat EIO of the destination); K10 all eight (exists: file, directory, link to a directory,
+  link to a file, dangling link, docs/ordinary, docs, docs/); K9 trailing-slash and two-trailing-slashes; K13 all 16
+  (hyphen leaves created under exactly their names; existing ones refused, exists).
+  Note: realpath(strict=True) raises ENOTDIR for a file followed by `..` from Python 3.13.4/3.12.11 on (3.13.12 here,
+  K14.file-then-dotdot); earlier versions dissolved `file/..` lexically. Because the candidate creates the RESOLVED
+  path and never the given spelling, an older interpreter would only accept a spelling that the kernel rejects; it
+  would not place the destination anywhere the guard did not examine.
+
+G3 Protected ancestry, everywhere.
+  Lines: 246-249 the chain from the resolved parent up to /, one stat per directory (the parent's is the one from 203);
+  267-280 walking up: a failed or missing stat -> lookup (268-270), not a directory -> lookup (271-272), the lstat of
+  <directory>/toolchain.txt: found, of any type -> marker (275-277), failed -> lookup (278-280), ENOENT -> continue.
+  Nothing restricts the walk to docs/.
+  Cases: K1, K2 (every depth), K3 (marker variants), K4 (under docs/ and under scratch/, child and grandchild, the marker
+  as a directory, a link to a file, a dangling link), K6 link to a completed run, K11/K12 (the destination of an
+  accepted run is refused as exists; its child, outside docs/, as marker, while the base accepts it), K7, K8 (CI), X3
+  archive child; SIMULATED K16.S3 (stat of an ancestor), S4 (marker lookup in the parent), S5 (in the replica root),
+  S6 (above the replica): lookup.
+  Not ACTUAL: "an ancestor above the parent whose toolchain.txt lookup is denied" (K15, third item) cannot be built with
+  real permissions: the guard's lookups use absolute paths, and the stat of the parent (203) already needed search
+  permission on every directory above it, which is all that the lstat of <ancestor>/toolchain.txt needs; a path that is
+  too long fails at the destination's own lookup first. It is covered by SIMULATED S5 and S6 only.
+
+G4 Under the repository's docs/, found by identity.
+  Lines: 223-244 docs = realpath(<working directory>/docs, strict=True) (232): ENOENT -> G4 does not apply, another
+  error -> lookup; its stat: failed -> lookup, found and a directory -> its device and inode (244); 250-255 `at` = the
+  lowest directory of the chain with that identity; 256-265 the reserved directories (stat, links followed, as the
+  reference's samefile), looked up only when a directory lies strictly between docs/ and the destination; 281-294 for
+  each chain directory strictly beneath docs/: the same device and inode as an existing reserved directory -> archive
+  (R1), a name that ends in _evidence after casefold -> archive (R2), a failed stat of a reserved name -> lookup;
+  295-296 not beneath docs/ -> accepted; 299-303 the first component (the leaf when the parent is docs/ itself): a
+  reserved name -> reserved; 305-363 the reference's name equivalence with its logic unchanged: entry() = the
+  three-valued lstat (305-310), docs_case_mode() = pathconf with os.pathconf_names.get('PC_CASE_SENSITIVE', 11) on
+  darwin, else the sorted-listing fallback probe (312-333), the pair rule (335-363): a failed lookup -> refused only
+  when the two spellings agree after NFD and casefold (class lookup, naming the failed lookup), both found -> identity,
+  one found -> different, both absent -> the case mode; unknown -> refused only when the spellings agree (unknown-mode).
+  Cases: K5 (80 absent names, destination at the name: reserved; 80 present names, a child: archive; the M6 scratch name
+  present with a deeper child: archive, absent with a deeper child: parent; absent upper-case and mixed-case variants: CI
+  reserved, CS accepted; absent upper-case variant with a child: parent; present upper-case variant with a child: CI
+  archive, CS parent; PARITY_CERTIFICATE_EVIDENCE: CI reserved, CS accepted; present name as the destination: exists),
+  K3 without markers (archive by _evidence), K8 (CI: DOCS/... and M6_EVIDENCE/... are the same directories, refused;
+  CS: they name nothing, parent; CS distinct sibling child: archive; CS fresh sibling leaf: accepted), K6 (links into
+  docs/: marker; a reserved name through a link to docs/: reserved), K7 dotdot-to-reserved, X1 (a reserved name that is a
+  link to a docs/ directory: archive by identity, also through the name), X3 (docs itself a link: archive child marker,
+  fresh accepted, reserved through real_docs and through docs, _evidence directory through both), X5 (no docs/: G4 does
+  not apply), X6 (docs a regular file), X7 (docs a symlink loop: lookup ELOOP); SIMULATED K16.S7 and S7b (stat of docs:
+  lookup), S8 and S8u (a failed lstat of a reserved name: lookup for a leaf that agrees after folding, accepted for an
+  unrelated leaf), S9a-S9f (native query unavailable and the probe inconclusive -- digit-only docs, a failed listing,
+  an empty docs: unknown-mode for a variant, accepted for an unrelated name), S10a and S10b (probe conclusive: CI
+  reserved, CS accepted; unrelated accepted), S12a and S12b (a failed stat of a reserved name: lookup for a nested
+  destination; a direct child accepted and the lookup never made), S13 (a failed lstat of docs/F at its second call,
+  the native query in place: lookup).
+  Departures from the reference's logic, with the reason for each:
+   (a) "Beneath docs/" is decided by the identity of a chain directory, not by the string prefix root + '/docs/' (brief
+       G4). The reference compares realpath strings with root + '/docs', so a case variant such as DOCS/... on a
+       case-insensitive volume, or a repository whose docs is itself a link, counts there as "outside the authorised
+       docs/ directory" and is refused outright; the candidate keeps such destinations under the archive rules (K8 CI,
+       X3).
+   (b) A destination outside docs/ is accepted, subject to G2 and G3, where the reference refuses every destination
+       outside docs/ (the commission: "Keep ordinary authorised scratch destinations available outside docs/"; G5).
+   (c) Every lookup is three-valued (the reference's isdir, samefile and lexists read errors as absence; G6): a failed
+       stat of docs, of a chain directory, or of a reserved name that R1 needs refuses (lookup) where the reference
+       continued.
+   (d) R3 (toolchain.txt) applies to the whole chain up to /, not only between docs/ and the destination (G3).
+   (e) The reserved-name test is "the first component IS a reserved name" on the resolved chain; the reference tests the
+       resolved destination against realpath(root/<name>) as a string prefix. For a reserved name that is a link into
+       docs/, both protect the target (the candidate by R1 identity, X1). For a link out of docs/, the reference refuses
+       every destination there anyway (outside docs/), while the candidate accepts it (limit L2; X2).
+   (f) docs is resolved once, strictly, and used for every docs lookup; the reference spells root/docs and passes its
+       non-strict realpath to pathconf. Same directory; three-valued.
+
+G5 Outside docs/.
+  Lines: 295-296 (`if at is None: return destination`, after the complete G3 walk).
+  Cases: K9 (relative; absolute inside and outside the replica on the same volume; a bare name; under ordinary
+  directories), K6 (a link in docs/ to scratch/ and to a directory outside the replica: accepted where it resolves),
+  K13 hyphen leaves, X2 (a reserved name that is a link out of docs/: accepted where it resolves), X4 (an
+  _evidence-named parent and a reserved name as a leaf, outside docs/: accepted), X5 (no docs/: accepted, an
+  _evidence-named parent accepted).
+  G5's parenthesis: I agree. A script that creates one directory cannot create a destination beneath an absent reserved
+  name, and `parent` is the true reason (K5.m6c.absent-deeper-child, K5.m6c.absent-upper-child, X5.no-docs:reserved).
+
+G6 Lookups are three-valued everywhere.
+  Lines: look() (defined at 166: found / absent for ENOENT only / failed) for every stat and lstat that a decision needs;
+  realpath only with strict=True (197, 232); entry() 305-310 as the reference's L1. ENOTDIR counts as "not there" only
+  for the parent (199, 205); for docs only ENOENT counts as absent (234). The kept exception: a failed lookup in the
+  name equivalence (340-345) and an inconclusive probe refuse only when the spellings agree after NFD and casefold.
+  Controls: C1.4 (no os.path.lexists, os.path.exists, os.path.isdir, os.path.samefile; 2 realpath calls, both
+  strict=True). Cases: every lookup refusal listed under G2 to G4 (ACTUAL: K15 x4, X7; SIMULATED: S1-S8, S12a, S13),
+  and the eligible unrelated names S8u, S9b, S9d, S9f, S10b, S12b.
+  Where an OS error does not refuse: os.listdir of docs in the fallback probe (323) and os.pathconf (315) -- the
+  reference's own "inconclusive probe" exception; an inconclusive probe refuses only a spelling that agrees with a
+  reserved name.
+
+G7 Refusal form.
+  Lines: 376-382 and 383-389 write `verify_plateau_slide_failure: refused (<class>): <reason>` and `Nothing was
+  created, built or written.` to standard error and exit 2; the script's standard output stays empty (the guard's
+  marker goes into the command substitution only); 394-402 print the same two lines from the shell for a failure before
+  or around the guard. Every path in a reason is written with repr() (one line even for names with control
+  characters); the shell shows a destination with a non-printable character as "(not shown: ...)".
+  Order: leaf (187-193), parent and lookup of the parent (195-212), exists (215-221), the docs lookup (223-244), the
+  walk (267-294: per directory its own lookup, then marker, then archive R1 and R2, then a failed reserved lookup),
+  then reserved, unknown-mode and the equivalence's lookup (299-363).
+  Cases: in both r4 runs every candidate refusal of a guard class met its expectation; the harness classifies such a
+  refusal only when standard error has exactly two lines, the first of the form above and the second exact, and it
+  requires the destination as given in the first line, the resolved destination for marker/archive/reserved/
+  unknown-mode/exists, and the errno name where a case lists it.
+  Departure from G7's list: the docs lookup (G4: "any other error -> refused") is not in G7's order; it comes after
+  exists and before the walk, because the walk's archive checks need docs's identity. Its class is lookup.
+  The two unchanged first checks keep the base's one-line texts (G1), so they are not in the two-line form; nor is the
+  mkdir failure after acceptance (G8: "the present text").
+
+G8 After acceptance.
+  Lines: 410 EVIDENCE becomes the resolved destination; 413 `mkdir -- "$EVIDENCE"` without -p; 414-451 are base lines
+  59-96 byte for byte (C1.2 tail check). Nothing is printed on success (the harness requires empty standard output and
+  standard error for an acceptance).
+  Cases: every candidate acceptance (CS r4: 46 runs, CI r4: 41 runs) shows the lake shim receiving the absolute
+  resolved destination whose device and inode are those of the created directory; K16.S14 (SIMULATED race): an entry
+  that appears after the guard accepted stops the script at the mkdir with status 2 and the present text, the shim log
+  empty and only the race's own empty directory present.
+
+G9 The header comment.
+  Lines: 8-59 (the destination, every class, the order, the reference, the departures, the limits), 61-63 (step (i)
+  now names the guard). C1.2: the changes are the header comment (base 8-11 and 14-15), the guard block (inside base
+  53-58) and the mkdir line (base 58).
+
+Limits, all of those I see:
+ L1 Between the guard's lookups and the mkdir only the exclusive mkdir protects (K16.S14 shows it catches an entry at
+    the destination); a change elsewhere on the chain in that interval (a directory renamed into an archive) is not
+    caught.
+ L2 A reserved name that is a link to a directory outside docs/ protects nothing there (X2): a destination is judged
+    where it resolves. In the repository the reserved names are directories or absent; such a link would have to be
+    introduced first.
+ L3 Outside docs/ an archive is protected only by its toolchain.txt marker; the _evidence rule is docs-only (G4, G5;
+    X4).
+ L4 A future archive under docs/ that is not reserved, holds no toolchain.txt and does not end in _evidence is not
+    recognised (as in the reference).
+ L5 A toolchain.txt on any directory of the chain up to / refuses (by design); a directory that a run created but left
+    without toolchain.txt (it stopped before writing it) is not protected.
+ L6 docs is <working directory>/docs: run from another directory that holds lakefile.toml and lean-toolchain, the
+    archive rules protect that directory's docs/, not the repository's (the base also requires the repository root).
+ L7 The guard needs python3 3.10 or later on PATH; otherwise every destination is refused (internal), nothing created.
+ L8 Destinations outside docs/ are examined only by G2 and G3 (a directory inside .git would be accepted); the
+    commission protects archives, not every unsuitable place.
+ L9 The shell's here-document is a temporary file that bash creates in TMPDIR and unlinks (as for the reference); the
+    harness set TMPDIR to an empty folder and found it empty after every run.
+ L10 Before Python 3.13.4/3.12.11, realpath(strict=True) dissolves `file/..` lexically (see G2): an accepted spelling,
+    never a different place.
+
+Design objections to G0-G9: none that blocks the candidate. Two observations: (i) G7 does not place the docs lookup in
+its order (placed after exists; see G7); (ii) G5's "Only G2 and G3 apply" leaves L2 open; closing it (R1 identity on
+the whole chain) would extend the guard beyond G5's text, so I did not do it.

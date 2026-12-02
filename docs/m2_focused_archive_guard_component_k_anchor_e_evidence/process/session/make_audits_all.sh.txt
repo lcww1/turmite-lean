@@ -1,0 +1,28 @@
+#!/bin/zsh
+# Orchestrator: the complete audits file = make_audits_file.sh for the given phases, then for each phase the counts
+# of relative repository paths (relative_paths.py) and the messages with more than one tool call
+# (multi_call_messages.py). Usage: zsh make_audits_all.sh <out (must not exist)> <label>=<copy>=<ISO start>=<ISO end or -> ...
+set -e
+R=${0:A:h}
+out=$1; shift
+test ! -e "$out"
+specs=()
+for spec in "$@"; do specs+=("${spec%=*}"); done
+zsh "$R/make_audits_file.sh" "$out" "${specs[@]}" > /dev/null
+{
+  echo
+  echo "===== relative repository paths (relative_paths.py; rule 1 of the first brief asks for absolute paths everywhere) ====="
+  for spec in "$@"; do
+    label=${spec%%=*}; rest=${spec#*=}; copy=${rest%%=*}; rest=${rest#*=}; start=${rest%%=*}; end=${rest#*=}
+    echo "--- $label"
+    if [ "$end" = "-" ]; then python3 -I "$R/relative_paths.py" "$copy" "$start" | cut -c1-240; else python3 -I "$R/relative_paths.py" "$copy" "$start" "$end" | cut -c1-240; fi
+  done
+  echo
+  echo "===== assistant messages with more than one tool call (multi_call_messages.py; rule 2: one tool call per message) ====="
+  for spec in "$@"; do
+    label=${spec%%=*}; rest=${spec#*=}; copy=${rest%%=*}; rest=${rest#*=}; start=${rest%%=*}
+    echo "--- $label"
+    python3 -I "$R/multi_call_messages.py" "$copy" "$start" | cut -c1-240
+  done
+} >> "$out"
+echo "written: $(wc -l < "$out" | tr -d ' ') lines, $(wc -c < "$out" | tr -d ' ') bytes"

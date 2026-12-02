@@ -1,0 +1,149 @@
+54a55,58
+> # Phase 1b (brief_gka_phase1b.md): run only the named groups (comma-separated) and/or record outcomes without checking
+> # any expectation (used to run v1 on K17 for comparison).
+> _ap.add_argument('--groups', default='')
+> _ap.add_argument('--record-only', action='store_true')
+55a60
+> GROUPS = set(g for g in OPTS.groups.split(',') if g)
+510a516,540
+> def fx_k17():
+>     """Phase 1b, group K17: archives of docs/ that are links, and archive identities off the docs/ chain."""
+>     fx_docs_std('both')
+>     fx_outside_parts()
+>     D, S, E = REP + '/docs', REP + '/scratch', REP + '/elsewhere'
+>     put(S + '/rtarget/standin.txt', 'the target of a reserved name that is a link out of docs/ (K17), no marker\n')
+>     os.makedirs(S + '/rtarget/deep')
+>     os.symlink('../scratch/rtarget', REP + '/' + M6C)
+>     put(S + '/etarget/standin.txt', 'the target of an _evidence link in docs/ (K17), no marker\n')
+>     os.makedirs(S + '/etarget/deep')
+>     os.symlink('../scratch/etarget', D + '/k17_link_evidence')
+>     put(S + '/utarget/standin.txt', 'the target of an _EVIDENCE link in docs/ (K17), no marker\n')
+>     os.makedirs(S + '/utarget/deep')
+>     os.symlink('../scratch/utarget', D + '/k17_upper_EVIDENCE')
+>     os.symlink('../docs/m6_collision_paper_scratch_archive', E + '/to_reserved_link')
+>     os.symlink('../docs/k17_link_evidence', E + '/to_evidence_link')
+>     os.symlink('../docs/k17_upper_EVIDENCE', E + '/to_upper_link')
+>     put(D + '/k17_archive_evidence/standin.txt', 'an archive inside docs/ without a marker (K17)\n')
+>     os.symlink('k17_archive_evidence', D + '/parity_certificate_evidence')
+>     os.symlink('nowhere_k17', D + '/one_lap_realisation_evidence')
+>     os.symlink('nowhere_k17_2', D + '/k17_dangling_evidence')
+>     put(D + '/k17_file_evidence', 'a regular file whose name ends in _evidence (K17)\n')
+>     put(S + '/rtarget_sibling/standin.txt', 'an ordinary directory beside an archive target (K17)\n')
+> 
+> 
+511a542
+>     'k17': fx_k17,
+717a749,750
+>     if OPTS.record_only:
+>         return None
+799a833,836
+>             if case.get('expect_no_pathconf') and any(l.startswith('SIMULATED pathconf ') for l in sl):
+>                 # Phase 1b: the refusal (G3b's listing) must come before the name equivalence, so no case query at all
+>                 met = False
+>                 notes.append('the native case query was reached although the case expects the refusal before it')
+1079,1080c1116,1117
+<              sim=sim('S9c native query unavailable, listing of docs fails', [fault('listdir', '@REP@/docs')],
+<                      pathconf='oserror')),
+---
+>              sim=sim('S9c native query unavailable, the probe listing (call 2) fails',
+>                      [fault('listdir', '@REP@/docs', calls=[2])], pathconf='oserror')),
+1083,1084c1120,1121
+<              sim=sim('S9d native query unavailable, listing of docs fails', [fault('listdir', '@REP@/docs')],
+<                      pathconf='oserror')),
+---
+>              sim=sim('S9d native query unavailable, the probe listing (call 2) fails',
+>                      [fault('listdir', '@REP@/docs', calls=[2])], pathconf='oserror')),
+1110c1147
+<              Ac(R('docs/gka_sim_direct')), Ac(R('docs/gka_sim_direct')),
+---
+>              Ac(R('docs/gka_sim_direct')), Rc('lookup'),
+1112c1149
+<              fault_not_reached=True),
+---
+>              names=['EIO']),
+1122c1159
+<              Ac(R('scratch/target/new')), Ac(R('scratch/target/new')), mine=True),
+---
+>              Ac(R('scratch/target/new')), Rc('archive'), mine=True),
+1124c1161
+<              Ac(R('scratch/target/new')), Ac(R('scratch/target/new')), mine=True),
+---
+>              Ac(R('scratch/target/new')), Rc('archive'), mine=True),
+1161a1199,1255
+>     # Phase 1b, group K17 (brief_gka_phase1b.md section 3): archives of docs/ that are links, and archive identities
+>     # off the docs/ chain; every case on both modes. The base accepts every fresh destination whose parent exists.
+>     K = 'K17'
+>     for tag, name, target, second in (('R', M6C, 'scratch/rtarget', 'elsewhere/to_reserved_link'),
+>                                       ('E', 'docs/k17_link_evidence', 'scratch/etarget', 'elsewhere/to_evidence_link'),
+>                                       ('U', 'docs/k17_upper_EVIDENCE', 'scratch/utarget', 'elsewhere/to_upper_link')):
+>         cs += [C(f'K17.{tag}1.beneath-the-link', K, 'k17', name + '/new', Ac(R(target + '/new')), Rc('archive')),
+>                C(f'K17.{tag}2.deeper-beneath-the-link', K, 'k17', name + '/deep/new', Ac(R(target + '/deep/new')),
+>                  Rc('archive')),
+>                C(f'K17.{tag}3.beneath-the-target-relative', K, 'k17', target + '/new', Ac(R(target + '/new')),
+>                  Rc('archive')),
+>                C(f'K17.{tag}4.beneath-the-target-absolute', K, 'k17', '@CASE@/replica/' + target + '/new',
+>                  Ac(R(target + '/new')), Rc('archive')),
+>                C(f'K17.{tag}5.through-a-second-link', K, 'k17', second + '/new', Ac(R(target + '/new')),
+>                  Rc('archive'))]
+>     cs += [C('K17.A1.reserved-link-to-an-archive-in-docs', K, 'k17', 'docs/parity_certificate_evidence/new',
+>              Ac(R('docs/k17_archive_evidence/new')), Rc('archive')),
+>            C('K17.A2.that-archive-directly', K, 'k17', 'docs/k17_archive_evidence/new',
+>              Ac(R('docs/k17_archive_evidence/new')), Rc('archive'), mine=True),
+>            C('K17.D1.dangling-links:scratch-destination', K, 'k17', 'scratch/k17_fresh', Ac(R('scratch/k17_fresh')),
+>              Ac(R('scratch/k17_fresh'))),
+>            C('K17.D2.dangling-links:fresh-docs-destination', K, 'k17', 'docs/k17_fresh_docs',
+>              Ac(R('docs/k17_fresh_docs')), Ac(R('docs/k17_fresh_docs'))),
+>            C('K17.D3.at-the-dangling-reserved-link', K, 'k17', 'docs/one_lap_realisation_evidence', T('mkdir'),
+>              Rc('exists')),
+>            C('K17.D4.at-the-dangling-suffix-link', K, 'k17', 'docs/k17_dangling_evidence', T('mkdir'), Rc('exists')),
+>            C('K17.D5.beneath-the-dangling-reserved-link', K, 'k17', 'docs/one_lap_realisation_evidence/new',
+>              T('parent'), Rc('parent'), mine=True),
+>            C('K17.F1.at-the-file-named-_evidence', K, 'k17', 'docs/k17_file_evidence', T('mkdir'), Rc('exists')),
+>            C('K17.F2.beneath-the-file-named-_evidence', K, 'k17', 'docs/k17_file_evidence/new', T('parent'),
+>              Rc('parent'), mine=True),
+>            C('K17.O1.ordinary-directory-beside-a-target', K, 'k17', 'scratch/rtarget_sibling/new',
+>              Ac(R('scratch/rtarget_sibling/new')), Ac(R('scratch/rtarget_sibling/new'))),
+>            C('K17.O2.fresh-name-beside-a-target', K, 'k17', 'scratch/rtarget_fresh', Ac(R('scratch/rtarget_fresh')),
+>              Ac(R('scratch/rtarget_fresh')), mine=True)]
+>     for code_name in ('EACCES', 'EIO', 'ELOOP'):
+>         for dkind, ev in (('scratch', 'scratch/k17_sim'), ('docs', 'docs/k17_sim_docs')):
+>             cs.append(C(f'K17.S-reserved-stat-{code_name}-{dkind}', K, 'std', ev, Ac(R(ev)), Rc('lookup'),
+>                         sim=sim(f'K17 stat of a reserved name fails {code_name} {dkind}',
+>                                 [fault('stat', '@REP@/' + M6C, code_name)]),
+>                         names=[code_name, 'm6_collision_paper_scratch_archive']))
+>     for dkind, ev in (('scratch', 'scratch/k17_sim'), ('docs', 'docs/k17_sim_docs')):
+>         cs.append(C(f'K17.S-suffix-stat-EIO-{dkind}', K, 'std', ev, Ac(R(ev)), Rc('lookup'),
+>                     sim=sim(f'K17 stat of an _evidence entry fails {dkind}', [fault('stat', '@REP@/docs/m6_evidence')]),
+>                     names=['EIO', 'm6_evidence']))
+>     for dkind, ev in (('variant', UP), ('unrelated', 'docs/gka_unrelated_fresh'), ('scratch', 'scratch/k17_sim')):
+>         cs.append(C(f'K17.S-g3b-listing-fails-{dkind}', K, 'lettered', ev, Ac(R(ev)), Rc('lookup'),
+>                     sim=sim(f'K17 the G3b listing (call 1) fails {dkind}', [fault('listdir', '@REP@/docs', calls=[1])],
+>                             pathconf='oserror'),
+>                     names=['EIO'], expect_pathconf=False, expect_no_pathconf=True, mine=(dkind == 'scratch')))
+>     cs += [C('K17.S-probe-listing-fails-variant', K, 'lettered', UP, Ac(R(UP)), Rc('unknown-mode'),
+>              sim=sim('K17 the probe listing (call 2) fails variant', [fault('listdir', '@REP@/docs', calls=[2])],
+>                      pathconf='oserror')),
+>            C('K17.S-probe-listing-fails-unrelated', K, 'lettered', 'docs/gka_unrelated_fresh',
+>              Ac(R('docs/gka_unrelated_fresh')), Ac(R('docs/gka_unrelated_fresh')),
+>              sim=sim('K17 the probe listing (call 2) fails unrelated', [fault('listdir', '@REP@/docs', calls=[2])],
+>                      pathconf='oserror'))]
+1200c1294,1295
+<     order = ['K1', 'K2', 'K3', 'K4', 'K5', 'K6', 'K7', 'K8', 'K9', 'K10', 'K11/K12', 'K13', 'K14', 'K15', 'K16', 'X']
+---
+>     order = ['K1', 'K2', 'K3', 'K4', 'K5', 'K6', 'K7', 'K8', 'K9', 'K10', 'K11/K12', 'K13', 'K14', 'K15', 'K16', 'K17',
+>              'X']
+1269c1364
+<         if MODE in case.get('modes', ('CS', 'CI')):
+---
+>         if MODE in case.get('modes', ('CS', 'CI')) and (not GROUPS or case['group'] in GROUPS):
+1272c1367,1368
+<         run_lifecycle(seq)
+---
+>         if not GROUPS or seq['group'] in GROUPS:
+>             run_lifecycle(seq)
+1286c1382,1384
+<     lines.append('RESULT: ' + ('ALL EXPECTATIONS MET' if ok else 'EXPECTATIONS NOT MET'))
+---
+>     lines.append('RESULT: ' + ('RECORDED ONLY (no expectation checked)' if OPTS.record_only and ok else
+>                                'ALL EXPECTATIONS MET' if ok else 'EXPECTATIONS NOT MET')
+>                  + (f'; groups run: {sorted(GROUPS)}' if GROUPS else ''))

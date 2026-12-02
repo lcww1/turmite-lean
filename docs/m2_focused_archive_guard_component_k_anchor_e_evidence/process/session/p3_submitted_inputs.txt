@@ -1,0 +1,171 @@
+=== 1 02:55:03 bg=False
+cd REPO && A=SP/gka && Q=SP/gka_inputs_p3 && { printf 'phase P3 start (coordinator message received; brief to be read): '; date -u; } >> "${A}/clock.txt" && printf 'P3 step: start %s\n' "$(date -u +%H:%M:%SZ)" >> "${A}/steps_log.txt" && shasum -a 256 "${Q}/brief_gka_p3.md" && wc -l < "${Q}/brief_gka_p3.md" && ls -la "${Q}" "${Q}/texts" 2>&1 | head -n 30
+=== READ 02:55:08 SP/gka_inputs_p3/brief_gka_p3.md offset=None limit=None
+=== READ 02:55:17 SP/gka_inputs_p3/session_review_of_main_text_v1.txt offset=None limit=None
+=== 2 02:55:53 bg=False
+cd REPO && A=SP/gka && Q=SP/gka_inputs_p3 && { printf 'phase P3 read session cmp record, failures, audits: '; date -u; } >> "${A}/clock.txt" && for f in session_cmp_of_five_outputs.txt my_failures.txt; do printf '===== %s\n' "${f}"; cat "${Q}/${f}" | cut -c1-230; done && for f in audits_phase1.txt audits_phase1b.txt audits_phaseP1.txt audits_phaseP2.txt; do printf '===== %s\n' "${f}"; grep -E 'tool calls since|more than one tool call|error-flagged|without the leading cd|naming a repository path|with more than one' "${Q}/${f}" | cut -c1-200; done
+=== 3 02:56:12 bg=False
+cd REPO && A=SP/gka && R=REPO && { printf 'phase P3 re-read terminal contact report 129-139 and audit report 86-96 (R-1): '; date -u; } >> "${A}/clock.txt" && awk 'NR>=129 && NR<=139 {printf "B%d\t%s\n", NR, $0}' "${R}/docs/m2_verifier_repair_terminal_contact_report.md" && awk 'NR>=86 && NR<=96 {printf "AU%d\t%s\n", NR, $0}' "${R}/docs/m2_audit_names_guard_identity_anchor_e_report.md" && grep -n -E 'Nothing was created|refused \(' "${A}/guard/verify_plateau_slide_failure_candidate_v2.sh" | head -n 6 | cut -c1-200
+=== 4 02:56:25 bg=False
+cd REPO && A=SP/gka && Q=SP/gka_inputs_p3 && { printf 'phase P3 read the session README and commit message (Step 2 inputs): '; date -u; } >> "${A}/clock.txt" && awk '{printf "R%d\t%s\n", NR, $0}' "${Q}/texts/evidence_README_v1.md" && printf '=====\n' && awk '{printf "M%d\t%s\n", NR, $0}' "${Q}/texts/commit_message_v1.txt"
+=== 5 02:57:14 bg=False
+cd REPO && A=SP/gka && C=${A}/controls && Q=SP/gka_inputs_p3 && { printf 'phase P3 check acceptance and status counts r7; audit relative-path notes: '; date -u; } >> "${A}/clock.txt" && grep -h 'accepted runs' "${C}/console_cs_r7.txt" "${C}/console_ci_r7.txt" | cut -c1-120 && awk -F'\t' 'FNR==1{next} $4=="cand" {n[FILENAME" "$9]++; if ($9=="R" && $10!="2") bad[FILENAME]++; if ($9=="A" && $10!="97") badA[FILENAME]++} END {for (k in n) print k, n[k]; for (k in bad) print "R not 2:", k, bad[k]; for (k in badA) print "A not 97:", k, badA[k]}' "${C}/results_cs_r7.tsv" "${C}/results_ci_r7.tsv" | sed "s#${C}/##" && grep -n -i -E 'relative|names:' "${Q}/audits_phase1.txt" "${Q}/audits_phase2.txt" "${Q}/audits_phaseP1.txt" | sed "s#${Q}/##" | cut -c1-170 | head -n 14
+=== 6 02:58:43 bg=False
+cd REPO && A=SP/gka && { printf 'phase P3 build main_text_v2.md from a copy of v1 (R-1 to R-20): '; date -u; } >> "${A}/clock.txt" && python3 -I - "${A}/text/main_text_v1.md" "${A}/text/main_text_v2.md" <<'PY'
+import re, shutil, sys
+src, dst = sys.argv[1], sys.argv[2]
+shutil.copyfile(src, dst)
+t = open(dst, encoding='utf-8').read()
+def rep(tag, old, new):
+    global t
+    pat = r'\s+'.join(re.escape(w) for w in old.split())
+    n = len(re.findall(pat, t))
+    assert n == 1, (tag, n)
+    t = re.sub(pat, lambda m: new, t, count=1)
+    print('applied', tag)
+rep('R-12', "the session's independent sample agreed.",
+    "the session's independent sample (54 cases on the accepted version) found no departure from the specification.")
+rep('R-4/R-1 summary', "The paper audit excludes no terminal pair and is inconclusive. New: under the hypotheses K persists as a curve up to offset ρ; for ρ ≥ 4 no anchor of the library (B1–B3, C, D, E) applies to K at either base return, and at ρ = 3 E applies in at most one history; every terminal pair needs an anchor-free curve at one odd blank return. First unsupported implication: the hypotheses ⟹ h_u⟨x, b⟩ = h_v⟨x, b⟩.",
+    "The paper audit is source reading only; its new results are paper deductions, not kernel-checked. It excludes no\nterminal pair and is inconclusive. Under the hypotheses: K persists as a curve up to offset ρ; for ρ ≥ 4 no anchor of\nthe library (B1–B3, C, D, E) has K as its curve at either base return — it is not shown that the base data cannot\nforce one, and showing that they do would be the exclusion; at ρ = 3 an anchor E on K can exist in at most one\nhistory; every terminal pair needs an anchor-free curve at one odd blank return. First unsupported implication: the\nhypotheses ⟹ h_u⟨x, b⟩ = h_v⟨x, b⟩.")
+rep('trim A2', "It decides before anything is created.", "")
+rep('R-7', "- **Refusal form.** Status 2 and one diagnostic, \"verify_plateau_slide_failure: refused (class): …\". The classes are leaf, parent, exists, lookup, marker, archive, reserved, unknown-mode and internal. Nothing is created, and neither Lean nor Lake runs.",
+    "- **Refusal form.** Status 2; two lines on standard error, \"verify_plateau_slide_failure: refused (<class>):\n  <reason>\" and \"Nothing was created, built or written.\"; nothing on standard output (the placed script, lines 402\n  and 423–424). The classes are leaf, parent, exists, lookup, marker, archive, reserved, unknown-mode and internal.\n  Neither Lean nor Lake runs.")
+rep('R-8', "- **Refusal classes of the repaired script per mode.** Archive 113: 112 by identity and 1 by the _evidence name (K17.N1). Lookup 32. Reserved 84/88. Marker 43/46.",
+    "- **Outcomes of the repaired script (CS/CI).** Refusals: archive 113/113 (112 by identity, 1 by the _evidence name,\n  K17.N1), reserved 84/88, marker 43/46, lookup 32/32, exists 22/23, parent 13/9, leaf 9/9, internal 7/7,\n  unknown-mode 4/4; the base's own first checks, unchanged, 3/3 (unset 2, root 1); the mkdir race 1/1, refused by the\n  exclusive mkdir (L1), not by the guard. In all 331/335 refusals, each with status 2, and 50/45 acceptances, each\n  ending with the shim's status 97.")
+rep('R-9a', "- **The five files.** Each equals the base commit's blob (sha256, and cmp in step 2.4):",
+    "- **The five files.** Each equals the base commit's blob (by sha256 and by cmp, in step 4 of Phase 2):")
+rep('R-9b', "- **The session's comparison.** The session compared the same files by cmp, against the base blobs and against the earlier archive's focused/ files. Its record was not among this version's inputs and is not restated here.",
+    "- **The session's comparison** (focused_run/session_cmp_of_five_outputs.txt). For each of the five files, cmp\n  against the base commit's blob (read with git cat-file) and against the working-tree file of the earlier archive\n  exits 0; rerun and recorded at 02:50:39 GMT, first made at 01:08:44 GMT without a saved record.")
+rep('R-10', "(3 public theorems, 3 private, 12 generated; MaskArcs 11, SlideFailure 7).",
+    "(3 public theorems, 3 private, 12 generated; by defining module, MaskArcs 11 and SlideFailure 7, as the captured\n  output states in focused_run/focused_run_output.txt).")
+rep('R-11', "- L8 destinations outside docs/ face only the leaf, parent, exists, marker and identity rules;",
+    "- L8 destinations outside docs/ face only the leaf, parent, exists, marker and identity rules: nothing else of the\n  repository is policed (a fresh destination under scripts/ or TurmiteLean/ is accepted, as by the base script; the\n  commission asked for the protection of archives);")
+rep('R-18', "**B0 Status words and hypotheses.**",
+    "**B0 Status words and hypotheses.**\n- **Method.** Source reading and symbolic reasoning only; nothing was evaluated, enumerated or simulated\n  (`The paper phase is source reading and symbolic reasoning only.`[C:45]).")
+rep('R-2', "every contact cell is one, but not conversely (NP, both).",
+    "every contact cell is one, and a witness need not be a contact cell, since the node-11 domain asks no pass at\n  u + 4 (NP, both).")
+rep('R-3', "This happens only for node 11 at ρ = 3 (NP, both).",
+    "This is possible only for a node-11 cell at ρ = 3, and there only in the history whose label on K is 1; whether it\n    occurs is not established (B10) (NP, both).")
+rep('R-13', "which equal those of u + 3 only when ρ ≥ 4.",
+    "which equal those of u + 3 for ρ ≥ 4; at ρ = 3 they differ through the sites at the contact cells (B6).")
+rep('R-20', "- This is not base-tiling equality. With it,",
+    "- This is not base-tiling equality: it uses zero_below and the mask, that is the collision, and it holds for the\n    curves of supp δ, not for arbitrary curves. With it,")
+rep('R-14', "and no companion attached at one offset in both histories.",
+    "and no companion attached at one offset m ≤ ρ + 1 in both histories.")
+rep('R-15', "node-11 cells whose arc on K is a fossil arc. A node-11 E instance on K exists in w exactly when K passes such a cell on both arcs (NP, session, checked).",
+    "node-11 cells whose arc on K is a fossil arc (NP, session, checked). A node-11 E instance on K exists in w exactly\n    when K passes such a cell on both arcs (NP; this sharpening is the subagent's, from its review).")
+rep('R-5 rho3', "- **ρ = 3: no exclusion.**",
+    "- **ρ = 3: no exclusion.**\n  - Chain: (H) (B0, B1) → x a contact cell, F2 at k = 2 (B2, B3) → K, δ = 1 (B2) → B1–B3 and C off K by the zero\n    fields, D by the axis-zero theorem, node-7 E by the endpoint, node-11 E at most one-sided (B4, B6) → it stops at\n    (E_K); in full, paper/blind_pass.md, section 4.")
+rep('R-1 and R-5 rho4', "- No anchor of the library — B1, B2, B3, C, D or E — applies to K at u or at v (NP, both; D: subagent). - The anchor route at the base returns is therefore closed, stronger than `and it does not show that route closed`[M2:docs/m2_verifier_repair_terminal_contact_report.md:139]. Closing the route is not an exclusion.",
+    "- Chain: (H) → a node-11 witness x, F2 at k = 3 (B2, B3) → K, δ = 1 → B1–B3, C and D off K (B4), node-7 E by the\n    endpoint, node-11 E by companion agreement (B6) → it stops at (E_K); in full, paper/blind_pass.md, section 4.\n  - Under (H), for every decision cell and in both histories, no anchor E has K as its curve; with B1–B3, C and D, no\n    anchor of the library decides K at u or at v (NP, both; D: subagent). Its logical form: (H) ⟹ no base-return\n    anchor on K. An argument that the base data force such an anchor on K would be the exclusion itself; it is not\n    shown that the data cannot force one. This is more than the corrected B7 derived, which said of E only that\n    `it does not show that route closed`[M2:docs/m2_verifier_repair_terminal_contact_report.md:139]; it is not an\n    exclusion.")
+rep('R-5 rho5', "- **ρ ≥ 5: no exclusion.** As for ρ = 4. For odd ρ the witness is not a contact cell; for even ρ ≥ 6 this is OPEN.",
+    "- **ρ ≥ 5: no exclusion.** The chain and the anchor statement are those of ρ = 4 (F2 at k = 3 < ρ). For odd ρ the\n  witness is not a contact cell; for even ρ ≥ 6 this is OPEN.")
+rep('R-6', "A family of terminal pairs excludes every collision ending in it.",
+    "Excluding a family of terminal pairs excludes every ordered odd collision whose terminal pair — the pair that\n  terminal_sliding reaches — lies in that family.")
+rep('R-19', "- The reflection symmetry of δ.",
+    "- The reflection symmetry of δ.\n- Whether an anchor-free curve exists at any odd blank return (the one-history condition): not examined; the\n  commission forbids enumeration.")
+rep('R-17', "  - its note and its citation check of the pass.",
+    "  - its note and its citation check of the pass;\n  - its read-only checks: the state checks with the three hash lists, and the cmp of the five outputs;\n  - by its own-commands check (02:25 GMT; process/session/session_commands_check_output.txt), 0 commands with lean\n    or lake as a command word, 0 starting the verifier, 0 starting the focused driver, 6 starting its sample in\n    replicas.")
+rep('R-16 displays', "  - a note at 02:32:30 on a variable named cd_dummy (no cd).",
+    "  - a note at 02:32:30 on a variable named cd_dummy (no cd);\n  - HD3 (Phase P2): a reminder on the hand-back tool; logged late in P2, the P1 notice that blind_claims.txt had\n    changed on disk after its own edit (02:10:50).")
+rep('R-16 audits', "- **The session's audit:** for Phase P1, 52 tool calls, one per message, and no relative repository path.",
+    "- **The session's script audits** (process/session/), per phase — tool calls; messages with two calls;\n  error-flagged results; commands matched by its relative-path pattern: Phase 1: 58, 2 (B1, B2), 0, 2; Phase 1b: 38,\n  0, 0, 0; Phase 2: 11, 0, 0, 2; P1: 52, 0, 1 (F5), 4; P2: 41, 1 (B6), 1 (F6), 0. The session read every submitted\n  command of the P1 and P2 windows and found none with a relative repository path; the subagent's logs record one\n  such command (B4, Phase 1).")
+rep('R-16 items', "- items 3 and 4: two errors in its note, found by itself and withdrawn.",
+    "- items 3 and 4: two errors in its note, found by itself and withdrawn;\n- item 5: four of five output-file names typed from memory into its commit-verification script, corrected from a\n  listing before use;\n- item 6: the loose phrase on the anchor route in section 7 of its note, which R-1 corrects in this text; the note\n  stays frozen.")
+rep('R-9c', "- The session's own byte comparison of the five outputs is not restated.", "")
+t = re.sub(r'\n{3,}', '\n\n', t)
+open(dst, 'w', encoding='utf-8').write(t)
+print('v2 written')
+PY
+python3 -I "${A}/text/check_tags.py" words "${A}/text/wordcount_main_v2_out.txt" "${A}/text/main_text_v2.md"
+=== 7 02:59:15 bg=False
+cd REPO && A=SP/gka && O=SP/gka_inputs_open && { printf 'phase P3 shorten the v2 Summary to the 230-word limit; recount; tag check: '; date -u; } >> "${A}/clock.txt" && python3 -I - "${A}/text/main_text_v2.md" <<'PY'
+import re, sys
+p = sys.argv[1]
+t = open(p, encoding='utf-8').read()
+i, j = t.index('## Summary\n'), t.index('## Part A')
+new = """## Summary
+
+The focused driver's guard accepted a new child of an existing archive; this was reproduced on the base script in a
+replica (control K1). The repaired guard refuses, before creating anything or running Lean or Lake, every destination
+at or beneath a protected archive — by reserved name, archive identity anywhere on the resolved chain, _evidence name
+or toolchain.txt marker — with status 2 and a reason, keeping exclusive leaf creation. Controls in disposable replicas
+on case-sensitive and case-insensitive images met every expectation (381 and 380 cases); the session's independent
+sample (54 cases on the accepted version) found no departure from the specification. The one production run passed;
+its five outputs equal the base commit's byte for byte.
+
+The paper audit, source reading only, excludes no terminal pair and is inconclusive; its new results are paper
+deductions, not kernel-checked. Under the hypotheses: K persists as a curve up to offset ρ; for ρ ≥ 4 no anchor of the
+library (B1–B3, C, D, E) has K as its curve at either base return — it is not shown that the base data cannot force
+one, and showing that they do would be the exclusion; at ρ = 3 an anchor E on K can exist in at most one history;
+every terminal pair needs an anchor-free curve at one odd blank return. First unsupported implication: the hypotheses
+⟹ h_u⟨x, b⟩ = h_v⟨x, b⟩.
+
+"""
+t = t[:i] + new + t[j:]
+open(p, 'w', encoding='utf-8').write(t)
+print('summary replaced')
+PY
+python3 -I "${A}/text/check_tags.py" words "${A}/text/wordcount_main_v2_out.txt" "${A}/text/main_text_v2.md" && python3 -I "${A}/text/check_tags.py" tags "${A}/text/cite_check_main_v2_out.txt" "${O}/commission_gka.txt" REPO "${A}/text/main_text_v2.md"
+=== 8 02:59:36 bg=False
+cd REPO && A=SP/gka && O=SP/gka_inputs_open && { printf 'phase P3 second Summary trim; recount; tag check: '; date -u; } >> "${A}/clock.txt" && python3 -I - "${A}/text/main_text_v2.md" <<'PY'
+import re, sys
+p = sys.argv[1]
+t = open(p, encoding='utf-8').read()
+def rep(old, new):
+    global t
+    pat = r'\s+'.join(re.escape(w) for w in old.split())
+    assert len(re.findall(pat, t)) == 1, old[:40]
+    t = re.sub(pat, lambda m: new, t, count=1)
+rep("accepted a new child of an existing archive; this was reproduced on the base script in a replica (control K1).",
+    "accepted a new child of an existing archive (reproduced by control K1 on the base\nscript).")
+rep("met every expectation (381 and 380 cases);", "met every expectation (381/380 cases);")
+open(p, 'w', encoding='utf-8').write(t)
+print('trimmed')
+PY
+python3 -I "${A}/text/check_tags.py" words "${A}/text/wordcount_main_v2_out.txt" "${A}/text/main_text_v2.md" && python3 -I "${A}/text/check_tags.py" tags "${A}/text/cite_check_main_v2_out.txt" "${O}/commission_gka.txt" REPO "${A}/text/main_text_v2.md" && grep -n -c 'closed' "${A}/text/main_text_v2.md" && grep -n 'closed' "${A}/text/main_text_v2.md" | cut -c1-160
+=== READ 02:59:45 SP/gka/text/main_text_v2.md offset=326 limit=40
+=== READ 02:59:53 SP/gka/text/main_text_v2.md offset=396 limit=80
+=== 9 03:00:10 bg=False
+cd REPO && A=SP/gka && O=SP/gka_inputs_open && { printf 'phase P3 fix two list indentations in v2; recount; tag check: '; date -u; } >> "${A}/clock.txt" && python3 -I - "${A}/text/main_text_v2.md" <<'PY'
+import sys
+p = sys.argv[1]
+t = open(p, encoding='utf-8').read()
+for a, b in [("\n    - its note and its citation check of the pass;", "\n  - its note and its citation check of the pass;"),
+             ("\n    - a note at 02:32:30 on a variable named cd_dummy (no cd);", "\n  - a note at 02:32:30 on a variable named cd_dummy (no cd);")]:
+    assert t.count(a) == 1, a
+    t = t.replace(a, b)
+open(p, 'w', encoding='utf-8').write(t)
+print('indentation fixed')
+PY
+grep -n -A1 'here-document)' "${A}/text/main_text_v2.md" | cut -c1-140 && python3 -I "${A}/text/check_tags.py" words "${A}/text/wordcount_main_v2_out.txt" "${A}/text/main_text_v2.md" && python3 -I "${A}/text/check_tags.py" tags "${A}/text/cite_check_main_v2_out.txt" "${O}/commission_gka.txt" REPO "${A}/text/main_text_v2.md"
+=== 10 03:01:41 bg=False
+cd REPO && A=SP/gka && C=${A}/controls && { printf 'phase P3 inspect harness stdout handling and run folders for staging: '; date -u; } >> "${A}/clock.txt" && grep -n -i -E 'stdout' "${C}/gka_guard_controls_v2.py" | head -n 12 | cut -c1-170 && for r in guard_cs_r1 guard_cs_r2 guard_cs_r3 guard_cs_r4 guard_cs_r5 guard_cs_r6 guard_cs_r7 guard_cs_r8 guard_ci_r2 guard_ci_r4 guard_ci_r5 guard_ci_r6 guard_ci_r7 guard_ci_r8; do printf '%s: ' "${r}"; ls -A "${C}/${r}" | tr '\n' ' '; printf '| out: %s files, %s bytes\n' "$(find "${C}/${r}/out" -type f 2>/dev/null | wc -l | tr -d ' ')" "$(find "${C}/${r}/out" -type f -exec stat -f %z {} + 2>/dev/null | awk '{s+=$1} END {print s+0}')"; done
+=== 11 03:03:18 bg=False
+cd REPO && A=SP/gka && C=${A}/controls && { printf 'phase P3 read harness header and console heads for the controls README: '; date -u; } >> "${A}/clock.txt" && awk 'NR<=45 {printf "H%d\t%s\n", NR, $0}' "${C}/gka_guard_controls_v2.py" | cut -c1-180 && for r in cs_r5 cs_r6 cs_r7 cs_r8; do printf '=== console_%s\n' "${r}"; head -n 4 "${C}/console_${r}.txt" | cut -c1-200; done && ls "${C}/guard_cs_r7/out" && grep -n -E 'r5|r6|r7|r8' "${A}/steps_log.txt" | head -n 12 | cut -c1-200
+=== 12 03:03:32 bg=False
+cd REPO && A=SP/gka && { printf 'phase P3 find the r7 command lines in my logs: '; date -u; } >> "${A}/clock.txt" && grep -n -E 'gka_guard_controls(_v2)?\.py (CS|CI)|python3 -I .*gka_guard_controls' "${A}/steps_log.txt" "${A}/controls/console_cs_r7.txt" "${A}/controls/console_ci_r7.txt" "${A}/controls/guard_cs_r7/out/guard_log.txt" 2>/dev/null | sed "s#${A}/##" | cut -c1-260 | head -n 10 && grep -n -E 'r1 |r2 |r3 |r4 ' "${A}/steps_log.txt" | head -n 10 | cut -c1-200
+=== 13 03:03:44 bg=False
+cd REPO && A=SP/gka && C=${A}/controls && { printf 'phase P3 look for recorded argv in the r7 run logs: '; date -u; } >> "${A}/clock.txt" && head -n 6 "${C}/guard_cs_r7/out/guard_log.txt" | cut -c1-240 && grep -n -m 5 -E 'argv|--candidate|--label|sys\.argv' "${C}/guard_cs_r7/out/guard_log.txt" "${C}/gka_guard_controls_v2.py" | sed "s#${C}/##" | cut -c1-200 && grep -n -m 3 -i 'label' "${C}/gka_guard_controls_v2.py" | cut -c1-200
+=== 14 03:05:49 bg=False
+cd REPO && A=SP/gka && B=SP/baseline_gka && { printf 'phase P3 trial stage build, privacy check, manifest pipeline test: '; date -u; } >> "${A}/clock.txt" && python3 -I "${A}/stage/build_stage.py" "${A}" trial no && python3 -I "${A}/stage/privacy_check.py" "${B}/untracked.sha256" "${A}/stage/trial_map.tsv" && python3 -I - "${A}/stage/trial/docs/m2_focused_archive_guard_component_k_anchor_e_evidence" "${A}/stage/trial_manifest_abs.sha256" <<'PY'
+import hashlib, os, sys
+root, out = sys.argv[1], sys.argv[2]
+rows = []
+for dp, dn, fn in os.walk(root):
+    for n in fn:
+        p = os.path.join(dp, n)
+        rows.append((os.path.relpath(p, root), hashlib.sha256(open(p, 'rb').read()).hexdigest(), os.path.getsize(p), p))
+rows.sort()
+with open(out, 'w') as fh:
+    for rel, h, s, p in rows:
+        fh.write('%s %d %s\n' % (h, s, p))
+print('manifest lines: %d; paths with a space: %d' % (len(rows), sum(1 for r in rows if ' ' in r[0])))
+PY
+awk '{print $1 "  " $3}' "${A}/stage/trial_manifest_abs.sha256" | shasum -a 256 -c | awk '{print $NF}' | sort | uniq -c
+=== 15 03:07:18 bg=False
+cd REPO && A=SP/gka && B=SP/baseline_gka && F=SP/gka_run/focused_out && { printf 'phase P3 final stage build (snapshot of logs, place tree, privacy, sizes): '; date -u; } >> "${A}/clock.txt" && printf 'P3 step: final staging %s\n' "$(date -u +%H:%M:%SZ)" >> "${A}/steps_log.txt" && T=$(date -u +%Y-%m-%dT%H:%M:%SZ) && printf 'Snapshot of the subagent'"'"'s four logs taken in Phase P3 at %s; the logs go on after this snapshot.\nclock.txt: date -u readings at every step; steps_log.txt: the steps; failures.txt: failed or rerun commands; conduct.txt: breaches, harness displays and the count checks.\ninputs_lsfiles.txt: the listing of the input copies made in Phase 1. text/: the report'"'"'s first version, the change list v1 to v2, the checker check_tags.py and its outputs for v1 and v2, and the reading of the session'"'"'s two texts.\n' "${T}" > "${A}/text/process_subagent_README.txt" && mkdir "${A}/text/log_snapshot_p3" && cp "${A}/clock.txt" "${A}/conduct.txt" "${A}/failures.txt" "${A}/steps_log.txt" "${A}/text/log_snapshot_p3/" && python3 -I "${A}/stage/build_stage.py" "${A}" place yes && python3 -I "${A}/stage/privacy_check.py" "${B}/untracked.sha256" "${A}/stage/place_map.tsv" && cp "${A}/stage/place_map.tsv" "${A}/stage/last_map.tsv" && E=${A}/stage/place/docs/m2_focused_archive_guard_component_k_anchor_e_evidence && for n in plateau_slide_failure_kernel_axiom_audit.txt plateau_slide_failure_kernel_declarations.txt plateau_slide_failure_kernel_identities.txt plateau_slide_failure_theorem_statements.txt toolchain.txt; do [ "$(shasum -a 256 < "${E}/focused/${n}")" = "$(shasum -a 256 < "${F}/${n}")" ] && printf 'focused %s equal to the production destination\n' "${n}" || printf 'focused %s DIFFERS\n' "${n}"; done && printf 'files in the production destination: %s; in E/focused: %s\n' "$(ls -A "${F}" | wc -l | tr -d ' ')" "$(ls -A "${E}/focused" | wc -l | tr -d ' ')" && printf 'total: %s files, %s bytes\n' "$(find "${E}" -type f | wc -l | tr -d ' ')" "$(find "${E}" -type f -exec stat -f %z {} + | awk '{s+=$1} END {print s}')" && for d in guard focused focused_run paper process; do printf '  %s: %s files, %s bytes\n' "${d}" "$(find "${E}/${d}" -type f | wc -l | tr -d ' ')" "$(find "${E}/${d}" -type f -exec stat -f %z {} + | awk '{s+=$1} END {print s}')"; done && printf 'ten largest:\n' && find "${E}" -type f -exec stat -f '%z %N' {} + | sort -rn | head -n 10 | sed "s#${E}/##" && printf 'files not 644: %s; dirs not 755: %s; links: %s\n' "$(find "${E}" -type f ! -perm 644 | wc -l | tr -d ' ')" "$(find "${A}/stage/place" -type d ! -perm 755 | wc -l | tr -d ' ')" "$(find "${A}/stage/place" -type l | wc -l | tr -d ' ')" && python3 -I "${A}/text/check_tags.py" words "${A}/text/wordcount_controls_README_out.txt" "${A}/text/controls_README.md" | head -n 1 && shasum -a 256 "${A}/stage/last_map.tsv" && wc -l < "${A}/stage/last_map.tsv"
+=== 16 03:08:56 bg=False
+cd REPO && A=SP/gka && B=SP/baseline_gka && E=${A}/stage/place/docs/m2_focused_archive_guard_component_k_anchor_e_evidence && { printf 'phase P3 controls README trimmed (554 words over the 450 limit); restaged; privacy recheck; size proposal: '; date -u; } >> "${A}/clock.txt" && printf 'F8 %s (P3): the controls README I first staged had 554 words against the limit of 450 (measured after the final staging); rewritten (same source path), the staged copy replaced by the new source, the privacy check rerun.\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "${A}/failures.txt" && python3 -I "${A}/text/check_tags.py" words "${A}/text/wordcount_controls_README_out.txt" "${A}/text/controls_README.md" | head -n 1 && cp "${A}/text/controls_README.md" "${E}/guard/controls/README.md" && chmod 644 "${E}/guard/controls/README.md" && python3 -I "${A}/stage/privacy_check.py" "${B}/untracked.sha256" "${A}/stage/place_map.tsv" | tail -n 4 && cmp -s "${A}/stage/place_map.tsv" "${A}/stage/last_map.tsv" && printf 'last_map.tsv equals place_map.tsv\n' && printf 'total now: %s files, %s bytes\n' "$(find "${E}" -type f | wc -l | tr -d ' ')" "$(find "${E}" -type f -exec stat -f %z {} + | awk '{s+=$1} END {print s}')" && printf 'earlier_runs by file name (files, bytes):\n' && find "${E}/guard/controls/earlier_runs" -mindepth 2 -type f -exec stat -f '%z %N' {} + | awk '{n=split($2,a,"/"); f=a[n]; s[f]+=$1; c[f]++} END {for (f in s) print "  " f, c[f], s[f]}' | sort && printf 'r7 run folders: %s bytes\n' "$(find "${E}/guard/controls/run_cs_r7" "${E}/guard/controls/run_ci_r7" -type f -exec stat -f %z {} + | awk '{s+=$1} END {print s}')"
+=== 17 03:09:24 bg=False
+cd REPO && A=SP/gka && { printf 'phase P3 frozen (main_text_v2.md, changes, reading, stage tree): '; date -u; } >> "${A}/clock.txt" && printf 'P3 END %s: breaches in P3: none logged. Messages with more than one tool call in P3: 0; commands with a relative repository path: 0; commands with a second cd: 0. Failures in P3: F8 (the controls README over its word limit, rewritten and restaged). Harness displays in P3: none beyond the coordinator message itself. Writes in P3: A/text/ (main_text_v2.md, changes_v1_to_v2.txt, reading_of_session_texts_v1.txt, controls_README.md, process_subagent_README.txt, log_snapshot_p3/, word-count and tag-check outputs), A/stage/ (build_stage.py, privacy_check.py, trial/ and its map and test manifest, place/, place_map.tsv, last_map.tsv) and the log files. Repository: read only; nothing placed.\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "${A}/conduct.txt" && printf 'P3 step: frozen %s\n' "$(date -u +%H:%M:%SZ)" >> "${A}/steps_log.txt" && wc -l -w "${A}/text/main_text_v2.md" "${A}/text/changes_v1_to_v2.txt" "${A}/text/reading_of_session_texts_v1.txt" | head -n 3 && shasum -a 256 "${A}/text/main_text_v2.md" "${A}/text/changes_v1_to_v2.txt" "${A}/text/reading_of_session_texts_v1.txt" "${A}/text/cite_check_main_v2_out.txt" "${A}/text/wordcount_main_v2_out.txt" "${A}/stage/last_map.tsv" "${A}/stage/privacy_check.py" "${A}/stage/build_stage.py" | sed "s#${A}/##" && git -C REPO diff --cached --stat | wc -l && tail -n 1 "${A}/clock.txt"

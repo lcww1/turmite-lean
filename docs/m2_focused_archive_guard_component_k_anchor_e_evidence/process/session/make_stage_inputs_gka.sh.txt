@@ -1,0 +1,61 @@
+#!/bin/zsh
+# Orchestrator (focused archive guard; component K and anchor E): generate the files of gka_final/stage_inputs_<n>
+# and gka_final/final_<n> (neither folder may exist) that the staging tree takes: the messages to the subagent, a
+# snapshot of the clock, the script audits of every phase given (with the time lines), the session's decisions on
+# the subagent's readings (the files of gka_final/decisions, in name order), the count of the session's own
+# commands, the search for #eval and #reduce, a rerun of the commission's extraction with its digests, the
+# session's failure list, the digest of the list of the author's untracked files (the list itself stays in
+# scratch), the state check before the final placement; and the final copies of the session's two texts.
+# Read-only towards the repository.
+# Usage: zsh make_stage_inputs_gka.sh <n> <README version dir> <commit message version dir> <the report's final text> <label>=<copy>=<ISO start>=<ISO end or -> ...
+set -e
+SP=/private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites--claude-worktrees-lean-programme-handover-4d4bb8/d6dcfc3d-20e0-4b8e-9afd-fb819af5f2cb/scratchpad
+REPO=/Users/liamwelsh/Claude/turmite-lean
+n=$1; readme_dir=$2; message_dir=$3; main_text=$4; shift 4
+R=$SP/review_gka; RP=$SP/review_psf; O=$SP/gka_final/stage_inputs_$n; F=$SP/gka_final/final_$n
+J=/Users/liamwelsh/.claude/projects/-Users-liamwelsh-Claude-Turmites--claude-worktrees-lean-programme-handover-4d4bb8/d6dcfc3d-20e0-4b8e-9afd-fb819af5f2cb.jsonl
+START=2026-12-01T23:15:46
+test "$PWD" = "$REPO"   # the caller's working directory must be the repository (the untracked list has relative paths)
+test ! -e $O; test ! -e $F
+mkdir -p $SP/gka_final
+mkdir $O $F
+cp $readme_dir/evidence_README.md $F/evidence_README.md
+cp $message_dir/commit_message.txt $F/commit_message.txt
+python3 -I $RP/extract_sent.py $J $START $O/messages_to_subagent.txt
+cp $SP/gka_orchestrator_clock.txt $O/orchestrator_clock_snapshot.txt
+zsh $RP/make_audits_all.sh $O/orchestrator_transcript_audits.txt "$@"
+{
+  echo
+  echo "(The line \"outside its scratch SP/psf/\" in the audit_phase.py blocks above is a leftover constant of the previous milestone's script: read it as \"Write/Edit paths\"; the subagent's scratch folder in this milestone is SP/gka/.)"
+  echo
+  echo "===== time lines (bash_timeline.py: the subagent's submitted tool calls with their stamps, the background flag of its Bash commands, the harness's completion notices and compaction records) ====="
+  for spec in "$@"; do
+    label=${spec%%=*}; rest=${spec#*=}; copy=${rest%%=*}; rest=${rest#*=}; start=${rest%%=*}
+    echo "--- $label"
+    python3 -I $RP/bash_timeline.py $copy $start 150
+  done
+} >> $O/orchestrator_transcript_audits.txt
+if ls $SP/gka_final/decisions/*.txt > /dev/null 2>&1; then cat $SP/gka_final/decisions/*.txt > $O/session_decisions_on_readings.txt; else echo "No decision file was written." > $O/session_decisions_on_readings.txt; fi
+python3 -I $R/session_commands_check_gka.py $J $START > $O/session_commands_check_output.txt
+zsh $R/no_eval_check_gka.sh > $O/no_eval_check_output.txt 2>&1
+X=$O/extraction_rerun_tmp; mkdir $X
+{
+  echo "Rerun of the commission's extraction from the session's own record, $(date -u '+%Y-%m-%d %H:%M:%S GMT'); the output compared with the copy from which the verbatim record was composed and with the placed record."
+  python3 -I $SP/review_iif/extract_commission.py $J "Protect focused verification archives, then audit component K" $X/raw_block.txt $X/commission.txt 2>&1 | grep -v -i 'pasted_content id' | cut -c1-260
+  cmp $X/commission.txt $R/commission_gka_source_copy.txt && echo "the commission as extracted now: identical to the copy used for the record"
+  echo "its sha256: $(shasum -a 256 $X/commission.txt | cut -c1-64)"
+  tail -n 45 $REPO/docs/m2_focused_archive_guard_component_k_anchor_e_instruction_verbatim.md | cmp - $X/commission.txt && echo "the placed record's last 45 lines: identical to the commission as extracted now"
+  echo "the placed record: $(wc -l < $REPO/docs/m2_focused_archive_guard_component_k_anchor_e_instruction_verbatim.md | tr -d ' ') lines, sha256 $(shasum -a 256 $REPO/docs/m2_focused_archive_guard_component_k_anchor_e_instruction_verbatim.md | cut -c1-64)"
+} > $O/extract_commission_rerun_output.txt 2>&1
+rm $X/raw_block.txt $X/commission.txt; rmdir $X
+cp $R/my_failures.txt $O/my_failures.txt
+{ echo "text checked: $main_text (sha256 $(shasum -a 256 $main_text | cut -c1-64)), $(date -u '+%Y-%m-%d %H:%M:%S GMT')"; python3 -I $R/cite_check_gka.py $main_text; } > $O/cite_check_main_text_final.txt 2>&1
+{
+  echo "The author's untracked files at the start of this milestone: $(wc -l < $SP/baseline_gka/untracked.sha256 | tr -d ' ') files; sha256 of the list (one line per file: sha256, two spaces, path) $(shasum -a 256 $SP/baseline_gka/untracked.sha256 | cut -c1-64)."
+  echo "The list itself stays in the session's scratch folder and is not placed in the repository (the commission: \"Keep the path list private.\")."
+  echo "Recheck now, $(date -u '+%Y-%m-%d %H:%M:%S GMT'): files of the list that verify with shasum -c in the working tree: $(shasum -a 256 -c $SP/baseline_gka/untracked.sha256 2>/dev/null | grep -c ': OK$')."
+} > $O/untracked_list_digest.txt
+zsh $R/check.sh pre > $O/check_before_final_placement_output.txt 2>&1
+{ echo "Names check ($(date -u '+%Y-%m-%d %H:%M:%S GMT')) of the subagent's final staged tree (SP/gka/stage_final/place), the report's final text and the session's two final texts; the session's own staged tree is checked after it is built, and the subagent checks every placed path again before the commit."; python3 -I $R/names_check_tree.py $SP/gka/stage_final/place $main_text $F; } > $O/names_check_of_staged_trees_output.txt 2>&1
+echo "files holding a pasted-content tag id (expect none): $(grep -l -i 'pasted_content id' $O/* $F/* 2>/dev/null | wc -l | tr -d ' ')"
+ls -la $O $F | awk '{print $5, $9}'

@@ -1,0 +1,3 @@
+Snapshot of the subagent's four logs taken at the end of Phase P5, at 2026-12-02T03:28:17Z, before any placement; the logs go on after this snapshot.
+clock.txt: date -u readings at every step; steps_log.txt: the steps; failures.txt: failed or rerun commands; conduct.txt: breaches, harness displays and the count checks.
+inputs_lsfiles.txt: the listing of the input copies made in Phase 1. text/: the report's versions v1, v2 and v3 (v4 is the report), the change lists v1 to v2, v2 to v3 and v3 to v4, the two readings of the session's texts, the checker check_tags.py and its word-count and tag-check outputs (v1 to v4, the controls README).

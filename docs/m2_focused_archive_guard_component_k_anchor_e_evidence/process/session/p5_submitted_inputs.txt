@@ -1,0 +1,76 @@
+=== 1 03:26:29 bg=False
+cd REPO && A=SP/gka && Q=SP/gka_inputs_p5 && { printf 'phase P5 start (coordinator message received; brief to be read): '; date -u; } >> "${A}/clock.txt" && printf 'P5 step: start %s\n' "$(date -u +%H:%M:%SZ)" >> "${A}/steps_log.txt" && shasum -a 256 "${Q}/brief_gka_p5.md" && wc -l < "${Q}/brief_gka_p5.md" && ls -la "${Q}"
+=== READ 03:26:35 SP/gka_inputs_p5/brief_gka_p5.md offset=None limit=None
+=== 2 03:26:44 bg=False
+cd REPO && A=SP/gka && Q=SP/gka_inputs_p5 && { printf 'phase P5 read item 7, decisions after P4, audits, and my F9-F11 readings: '; date -u; } >> "${A}/clock.txt" && sed -n '/^7\./,$p' "${Q}/my_failures.txt" | cut -c1-230 && printf '=====\n' && cat "${Q}/02_after_p4.txt" | cut -c1-230 && printf '=====\n' && grep -E 'tool calls since|more than one tool call|error-flagged|naming a repository path' "${Q}/audits_phase1_corrected_window.txt" "${Q}/audits_phaseP4.txt" | sed "s#${Q}/##" | cut -c1-200 && printf '=====\n' && grep -h -E '^F(9|10|11) ' "${A}/failures.txt" | cut -c1-60
+=== 3 03:27:28 bg=False
+cd REPO && A=SP/gka && O=SP/gka_inputs_open && { printf 'phase P5 build main_text_v4.md from a copy of v3 (W-1 to W-3): '; date -u; } >> "${A}/clock.txt" && python3 -I - "${A}/text/main_text_v3.md" "${A}/text/main_text_v4.md" <<'PY'
+import re, shutil, sys
+src, dst = sys.argv[1], sys.argv[2]
+shutil.copyfile(src, dst)
+t = open(dst, encoding='utf-8').read()
+def rep(tag, old, new):
+    global t
+    pat = r'\s+'.join(re.escape(w) for w in old.split())
+    n = len(re.findall(pat, t))
+    assert n == 1, (tag, n)
+    t = re.sub(pat, lambda m: new, t, count=1)
+    print('applied', tag)
+rep('W-1', "error-flagged results: Phase 1: 58, 2 (B1, B2), 0; Phase 1b: 38, 0, 0; Phase 2: 11, 0, 0; P1: 52, 0, 1 (F5); P2: 41, 1 (B6), 1 (F6); P3: 28, 0, 0. The commands its relative-path pattern matched, looked at one by one: Phase 1, one true relative path (B4) and one status line inside a grep pattern; Phase 2, two status lines inside grep patterns; P1, four list-file patterns; P2 and P3, none.",
+    "error-flagged results: Phase 1: 60, 2 (B1, B2), 0; Phase 1b: 38, 0, 0; Phase 2: 11, 0, 0; P1: 52, 0, 1 (F5);\n  P2: 41, 1 (B6), 1 (F6); P3: 28, 0, 0; P4: 21, 0, 2 (F10, F11). The Phase 1 figure was corrected from 58 after\n  the session found that its audit window had begun after the subagent's first two Read calls (its item 7). The\n  commands its relative-path pattern matched, looked at one by one: Phase 1, one true relative path (B4) and one\n  status line inside a grep pattern; Phase 2, two status lines inside grep patterns; P1, four list-file patterns;\n  P2, P3 and P4, none.")
+rep('W-2', "- F8, 03:08:57 (Phase P3): its controls README over the 450-word limit; rewritten and restaged.",
+    "- F8, 03:08:57 (Phase P3): its controls README over the 450-word limit; rewritten and restaged.\n  - F9, 03:19:03 (Phase P4): its display of two diffs printed nothing (not in unified form); rerun as a raw display.\n  - F10, 03:21:34 (Phase P4): its final staging stopped at its own word-count check (controls README, 467 words\n    against 450); shortened and rerun.\n  - F11, 03:22:03 (Phase P4): the rerun stopped at the same check (455 words); one sentence shortened; rerun.")
+rep('W-3a', "(items 0 to 6; later items, if any, are in process/session/my_failures.txt):*",
+    "(items 0 to 7; later items, if any, are in process/session/my_failures.txt):*")
+rep('W-3b', "- item 6: the loose phrase on the anchor route in section 7 of its note, which R-1 corrects in this text; the note stays frozen.",
+    "- item 6: the loose phrase on the anchor route in section 7 of its note, which R-1 corrects in this text; the note\n  stays frozen;\n- item 7: its script audit of Phase 1 began its window 23 seconds after its launch stamp and missed the subagent's\n  first two tool calls (the Read calls of the brief and of the commission's copy): Phase 1 has 60 tool calls, not 58.")
+t = t.replace("\n    - F9, 03:19:03", "\n  - F9, 03:19:03")
+open(dst, 'w', encoding='utf-8').write(t)
+print('v4 written')
+PY
+grep -n -E '^ *- F(8|9|10|11),|^- item (6|7)|^  P2, P3 and P4' "${A}/text/main_text_v4.md" | cut -c1-80 && python3 -I "${A}/text/check_tags.py" words "${A}/text/wordcount_main_v4_out.txt" "${A}/text/main_text_v4.md" && python3 -I "${A}/text/check_tags.py" tags "${A}/text/cite_check_main_v4_out.txt" "${O}/commission_gka.txt" REPO "${A}/text/main_text_v4.md"
+=== 4 03:28:16 bg=False
+cd REPO && A=SP/gka && B=SP/baseline_gka && { printf 'phase P5 log B7, P5 END entry, log snapshot at the end of the phase, in-place refresh of stage_final, privacy check: '; date -u; } >> "${A}/clock.txt" && printf '[B7] P5 %s: BREACH of rule 15 (a time goes into a text only from an output seen at that moment), found by me in P5. My P4 hand-back gave the times of F9, F10 and F11 as "about 03:16", "about 03:19" and "about 03:20", typed without displaying my failures file; the logged readings are 03:19:03, 03:21:34 and 03:22:03. My P3 hand-back likewise wrote "about 03:08" for F8, whose logged reading is 03:08:57. The report (v4, Part C) carries the logged readings.\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "${A}/conduct.txt" && printf 'P5 END %s: breach in P5: B7 (rule 15, in my P3 and P4 hand-backs; found and logged in P5). Messages with more than one tool call in P5: 0; commands with a relative repository path: 0; commands with a second cd: 0. Failures in P5: none. Harness displays in P5: none beyond the coordinator message. Writes in P5: A/text/ (main_text_v4.md, changes_v3_to_v4.txt, the v4 word-count and tag-check outputs, process_subagent_README_p5.txt, log_snapshot_p5/), the in-place refresh of A/stage_final/ (four added files, five replaced, the two map files) and the log files. Repository: read only; nothing placed.\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "${A}/conduct.txt" && printf 'P5 step: snapshot and in-place refresh %s\n' "$(date -u +%H:%M:%SZ)" >> "${A}/steps_log.txt" && T=$(date -u +%Y-%m-%dT%H:%M:%SZ) && printf 'Snapshot of the subagent'"'"'s four logs taken at the end of Phase P5, at %s, before any placement; the logs go on after this snapshot.\nclock.txt: date -u readings at every step; steps_log.txt: the steps; failures.txt: failed or rerun commands; conduct.txt: breaches, harness displays and the count checks.\ninputs_lsfiles.txt: the listing of the input copies made in Phase 1. text/: the report'"'"'s versions v1, v2 and v3 (v4 is the report), the change lists v1 to v2, v2 to v3 and v3 to v4, the two readings of the session'"'"'s texts, the checker check_tags.py and its word-count and tag-check outputs (v1 to v4, the controls README).\n' "${T}" > "${A}/text/process_subagent_README_p5.txt" && mkdir "${A}/text/log_snapshot_p5" && cp "${A}/clock.txt" "${A}/conduct.txt" "${A}/failures.txt" "${A}/steps_log.txt" "${A}/text/log_snapshot_p5/" && python3 -I - "${A}" <<'PY'
+import hashlib, os, shutil, sys
+A = sys.argv[1]
+SF = os.path.join(A, 'stage_final')
+EREL = 'docs/m2_focused_archive_guard_component_k_anchor_e_evidence'
+E = os.path.join(SF, 'place', EREL)
+def h(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
+pre = {os.path.relpath(os.path.join(d, n), E): h(os.path.join(d, n)) for d, _, fs in os.walk(E) for n in fs}
+added = {'process/subagent/text/main_text_v3.md': 'text/main_text_v3.md',
+         'process/subagent/text/changes_v3_to_v4.txt': 'text/changes_v3_to_v4.txt',
+         'process/subagent/text/wordcount_main_v4_out.txt': 'text/wordcount_main_v4_out.txt',
+         'process/subagent/text/cite_check_main_v4_out.txt': 'text/cite_check_main_v4_out.txt'}
+replaced = {'process/subagent/README.txt': 'text/process_subagent_README_p5.txt'}
+for n in ['clock.txt', 'conduct.txt', 'failures.txt', 'steps_log.txt']:
+    replaced['process/subagent/' + n] = 'text/log_snapshot_p5/' + n
+for rel in added:
+    assert rel not in pre, rel
+for rel in replaced:
+    assert rel in pre, rel
+for rel, src in list(added.items()) + list(replaced.items()):
+    dst = os.path.join(E, rel)
+    shutil.copyfile(os.path.join(A, src), dst)
+    os.chmod(dst, 0o644)
+rows = [l.rstrip('\n').split('\t') for l in open(os.path.join(SF, 'last_map.tsv'), encoding='utf-8') if l.strip()]
+m = dict(rows)
+for rel, src in list(added.items()) + list(replaced.items()):
+    m[EREL + '/' + rel] = os.path.join(A, src)
+m['docs/m2_focused_archive_guard_component_k_anchor_e_report.md'] = os.path.join(A, 'text', 'main_text_v4.md')
+for name in ('last_map.tsv', 'place_map.tsv'):
+    with open(os.path.join(SF, name), 'w', encoding='utf-8') as fh:
+        for r in sorted(m):
+            fh.write(r + '\t' + m[r] + '\n')
+post = {os.path.relpath(os.path.join(d, n), E): h(os.path.join(d, n)) for d, _, fs in os.walk(E) for n in fs}
+same = [r for r in pre if r not in replaced and post.get(r) == pre[r]]
+diff = [r for r in pre if r not in replaced and post.get(r) != pre[r]]
+print('before: %d files; after: %d files; added %d; replaced %d; unchanged byte for byte %d; other changed %d %s'
+      % (len(pre), len(post), len(added), len(replaced), len(same), len(diff), diff))
+for r in replaced:
+    print('  replaced %s: %s' % (r, 'content changed' if post[r] != pre[r] else 'content identical'))
+print('map lines: %d' % len(m))
+PY
+python3 -I "${A}/stage/privacy_check.py" "${B}/untracked.sha256" "${A}/stage_final/place_map.tsv" && cmp -s "${A}/stage_final/place_map.tsv" "${A}/stage_final/last_map.tsv" && printf 'last_map.tsv equals place_map.tsv\n' && E=${A}/stage_final/place/docs/m2_focused_archive_guard_component_k_anchor_e_evidence && printf 'total: %s files, %s bytes; files not 644: %s; links: %s; empty: %s\n' "$(find "${E}" -type f | wc -l | tr -d ' ')" "$(find "${E}" -type f -exec stat -f %z {} + | awk '{s+=$1} END {print s}')" "$(find "${E}" -type f ! -perm 644 | wc -l | tr -d ' ')" "$(find "${A}/stage_final/place" -type l | wc -l | tr -d ' ')" "$(find "${E}" -type f -size 0 | wc -l | tr -d ' ')" && grep -c -E '^docs/m2_focused_archive_guard_component_k_anchor_e_report.md	.*main_text_v4.md$' "${A}/stage_final/last_map.tsv" && shasum -a 256 "${A}/stage_final/last_map.tsv" "${A}/text/main_text_v4.md" "${A}/text/changes_v3_to_v4.txt" "${A}/text/cite_check_main_v4_out.txt" | sed "s#${A}/##" && wc -l < "${A}/stage_final/last_map.tsv" && wc -l -w "${A}/text/main_text_v4.md" | sed "s#${A}/##"
+=== 5 03:28:26 bg=False
+cd REPO && A=SP/gka && { printf 'phase P5 frozen (v4, changes_v3_to_v4, refreshed stage_final): '; date -u; } >> "${A}/clock.txt" && printf 'P5 step: frozen %s\n' "$(date -u +%H:%M:%SZ)" >> "${A}/steps_log.txt" && git -C REPO diff --cached --stat | wc -l && tail -n 1 "${A}/clock.txt"

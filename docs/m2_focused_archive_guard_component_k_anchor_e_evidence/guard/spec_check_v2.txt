@@ -1,0 +1,123 @@
+spec_check_v2.txt -- C3 of brief_gka_phase1b.md: candidate v2 against G3b and G0-G9 as amended.
+Candidate: A/guard/verify_plateau_slide_failure_candidate_v2.sh (475 lines, 31,527 bytes, sha256
+f593776f6af0877053b3d47bfbd3232c676047216df55d0ba6bf9d6d95deb39c), built from v1 by guard/make_candidate_v2.py and
+guard/candidate_v2_parts.txt. Line numbers are v2's, taken by script (clock: "phase 1b C3 anchors for v2"; every cited
+line is printed by the verification command that follows this file's writing). Runs of record: CS r7 and CI r7 (base
+against v2, every case; A/controls/guard_{cs,ci}_r7/out/), and, for comparison only, r8 (v1 on K17, recorded without
+expectations) and r4 (v1, Phase 1). Derived: A/controls/results_{cs,ci}_r7.tsv, cross_mode_r7.txt,
+compare_v1_r4_v2_r7.txt, k17_table_r7.txt. SIMULATED marks a run under an injected fault or a fake python3; every other
+run is ACTUAL on the attached image (CS: Case-sensitive APFS, CI: APFS, from diskutil info).
+
+What changed from v1 (diff v1 -> v2: 5 hunks, 67 lines added, 43 removed; only the header comment and the guard from the
+end of the docs lookup to the end of the walk): v1 lines N in 60-244 are v2 lines N+8; v1 lines 245-255 are v2 282-292;
+v1 lines 267-280 are v2 295-308; v1 lines 281 and 286-289 are v2 314-318; v1 lines N >= 295 are v2 lines N+24. So every
+citation of spec_check.txt for an unchanged part holds for v2 with those offsets; the G2 and G1 lines are not repeated
+here except where G3b touches them.
+
+G3b, line by line.
+  When docs exists (258: `if docs is not None:`; docs and its identity come from 231-252, unchanged), after the docs
+  lookup and before the walk (G3b's block is 253-281, the chain and its stats follow at 282-292):
+   259-266  each of the 80 reserved names (the list at 118-157): `look(os.stat, path)` (261) -- stat, so through a
+            link. Failed (any error other than ENOENT, ENOTDIR and ELOOP included) -> refusal `lookup` naming the path
+            and the error (262-264), for every destination; found and a directory -> its device and inode kept with the
+            reserved name (265-266); absent (ENOENT: no such name, or a dangling link) or not a directory -> no identity.
+   267-271  ONE listing of docs/ (`sorted(os.listdir(docs))`, 268): an OSError -> refusal `lookup` naming docs and the
+            error (269-271), for every destination.
+   272-281  every listed name whose casefold ends in _evidence (273): stat (276); failed -> refusal `lookup` naming the
+            path and the error (277-279); found and a directory -> identity kept with 'docs/<name>' (280-281); absent or
+            not a directory -> no identity. `setdefault` keeps the first name for an identity (the reserved name first,
+            then the listing in sorted order).
+  During the walk up (295-318), per directory of the chain from the resolved parent up to /: its own lookup (296-300),
+  the marker (301-308), then the archive identity -- `archives.get(identity(item[1]))` (309) -> refusal `archive` whose
+  reason names the archive's name in docs/ (310-313), whether or not the chain passes through docs/ -- then, strictly
+  beneath docs/ only, the _evidence name (314-318). v1's R1 lookups (v1 256-265) and its `reserved_failed` refusal
+  (v1 290-294) are gone; v1's "same directory as an existing reserved one" is subsumed by the identity check, which now
+  runs for every directory of the chain and also covers the _evidence entries of docs/.
+  The name equivalence of the first component (323-387) is unchanged byte for byte (v1 299-363): its own lstat lookups
+  (entry(), 329), the reference's exception for a failed lookup there, and the fallback probe's own listing (347) --
+  a second listing, made only when the probe runs; G3b's listing is made first, for every destination.
+  The check order (G7, now complete): leaf 195-201; parent and the lookup of the parent 203-220; exists 222-229; the
+  lookups of docs (231-252) and of the archive identities (253-281), class lookup; the walk 295-318 (own lookup,
+  marker, archive identity, _evidence name strictly beneath docs/); then reserved / unknown-mode / the equivalence's
+  lookup (323-387).
+  Cases (r7, both modes, all met):
+   reserved names by identity: K5 present-child x80, K5.m6c present-deeper-child and present-upper-child (CI), X1 x2
+     (a reserved link to a docs/ directory), X2 x2 (a reserved link out of docs/: v1 accepted, v2 archive), K17.R1-R5
+     (a reserved link out of docs/: beneath the link, deeper, the target relative and absolute, a second link), K17.A1
+     (a reserved link to an unmarked archive in docs/);
+   _evidence entries by identity: K17.E1-E5 and U1-U5 (links out of docs/, lower- and upper-case suffix), K17.A2, K3
+     without markers, K8 distinct sibling (CS), X3 _evidence directory through real_docs and docs, K17.UP1 (an
+     _evidence link leading up to the replica root: every destination in the replica refused) and K17.UP2 (a
+     destination outside the replica stays accepted);
+   no identity: K17.D1-D2 (dangling reserved and _evidence links: scratch and fresh docs/ destinations accepted),
+     K17.D3-D4 (a destination AT a dangling link: exists), K17.D5 (beneath it: parent), K17.F1-F2 (a FILE named
+     *_evidence: exists at it, parent beneath it; D1-D2 show it has no effect elsewhere), K17.O1-O2 (an ordinary
+     directory and a fresh name beside a target: accepted);
+   G3b lookup failures, every destination refused (lookup): SIMULATED K17.S-reserved-stat-{EACCES,EIO,ELOOP}-{scratch,
+     docs} x6, K16.S12a (nested) and K16.S12b (direct child: v1 accepted, v2 lookup), K17.S-suffix-stat-EIO-{scratch,docs}
+     x2, K17.S-g3b-listing-fails-{variant,unrelated,scratch} x3 (no case query reached); ACTUAL K17.L1-L2 (a reserved
+     name that is a symlink loop: ELOOP) and K17.T1 (an _evidence link through a file: ENOTDIR);
+   the fallback probe still reachable (G3b's listing succeeds): K16.S9a-S9f (S9c/S9d now fault only the probe's listing,
+     call 2), S10a-S10b, K17.S-probe-listing-fails-{variant,unrelated} (variant unknown-mode, unrelated accepted);
+   a fault on the lstat of a reserved name alone: unchanged (K16.S8 lookup only when the spellings agree, S8u accepted,
+     S13 lookup);
+   the _evidence name rule below docs/'s own entries: K17.N1 (the only archive refusal by name in r7: 112 of the 113
+     v2 archive refusals per mode come from the identity, 1 from the name);
+   the stated limit: K17.N2 (a deeper _evidence link out of docs/: accepted) and K17.N3 (its target holds the marker:
+     marker).
+
+Every other decision of G0-G9 is unchanged from v1 (spec_check.txt, with the offsets above): G0 (one file; the guard is
+the program at 113-415 inside destination_guard 111-417, the here-document at 112/416; the list 118-157 equals the
+reference's, C1.1), G1 (the first checks at 101-108 are base 45-52 unchanged; python3 not on PATH 427; the A/R marker
+protocol 430-436; the version check 393; exceptions 407), G2 (195-229), G3 (the marker in the walk 301-308), G4's docs
+lookup (231-252) and first-component rules (323-387), G5 as amended by G3b (319-320 accept only after the whole walk),
+G6 (look() at 174, realpath only strict at 205 and 240; C1.4), G7 (the refusal form 400-413; the order above), G8 (434
+EVIDENCE becomes the resolved destination; 437 `mkdir --`; 438-475 are base 59-96, C1.2), G9 (the header 8-67 and
+69-71; it now states G3b, the order, the limits).
+
+Departures from the reference's logic, with reasons (v1's (a)-(f) as amended, and two new):
+ (a) "Beneath docs/" by the identity of a chain directory, not by the prefix root + '/docs/' (brief G4).
+ (b) A destination outside docs/ is accepted unless leaf, parent, exists, marker or archive identity refuses it; the
+     reference refuses every destination outside docs/ (the commission keeps scratch destinations available).
+ (c) Every lookup three-valued (the reference's isdir, samefile, lexists read errors as absence; G6).
+ (d) R3 (toolchain.txt) on the whole chain up to / (G3).
+ (e) amended by G3b: R1 (the identity of an existing archive) on the whole chain, wherever the archive's directory
+     lies, and for the _evidence entries of docs/ as well as the 80 reserved names, each through a link; the reference
+     applies R1 to reserved names only and only between docs/ and the destination.
+ (f) docs resolved once, strictly.
+ (g) new: the lookups of G3b (80 stats, one listing, one stat per _evidence entry) are made for EVERY destination
+     while docs exists, and any failure other than ENOENT refuses every destination; the reference makes no lookup of
+     archives for a destination outside docs/ (it refuses them all) and reads failed isdir/samefile as absence.
+ (h) new: two listings of docs/ (G3b's, then the fallback probe's own when it runs), so that the reference's probe
+     stays unchanged; a fault on the first refuses (lookup), a fault on the second leaves the probe inconclusive.
+ Also, as in v1: the here-document inside a shell function (bash 3.2); the A/R marker and the internal two-line form
+ instead of `|| exit 2`; the explicit Python 3.10 check; the docs lookup (and now the archive lookups) after exists and
+ before the walk.
+
+Limits, as they stand for v2:
+ L1 Between the guard's lookups and the mkdir only the exclusive mkdir protects (K16.S14).
+ L2 (replaces v1's L2) An archive name deeper than docs/'s own entries that is a link out of docs/ is recognised only by
+    the marker in its target (K17.N2 accepted, K17.N3 marker). A reserved name or an _evidence entry of docs/ itself
+    that is a link out of docs/ is now protected wherever its target lies (K17.R*, E*, U*, X2).
+ L3 Outside docs/, an archive is recognised by its marker, or by its identity when an archive name of docs/ leads to
+    it; an _evidence-named directory outside docs/ that no name of docs/ leads to is ordinary (X4).
+ L4 An unmarked, unreserved archive whose name does not end in _evidence is not recognised (as in the reference).
+ L5 A toolchain.txt on any directory of the chain up to / refuses; a run directory left without toolchain.txt is not
+    protected.
+ L6 docs is <working directory>/docs.
+ L7 python3 3.10 or later on PATH is needed; otherwise every destination is refused (internal).
+ L8 Destinations outside docs/ are examined only by the leaf, parent, exists, marker and archive-identity rules.
+ L9 The here-document's temporary file in TMPDIR (bash creates and unlinks it; TMPDIR found empty after every run).
+ L10 Before Python 3.13.4/3.12.11 realpath(strict=True) dissolves `file/..` lexically: an accepted spelling, never a
+    different place.
+ Consequences of G3b to state alongside the limits (none is a defect): an archive name of docs/ that leads to a
+ directory high up refuses every destination beneath that directory (K17.UP1; UP2 shows the scope); a failing stat of
+ any of the 80 reserved names or of any _evidence entry of docs/, or a failing listing of docs/, refuses EVERY
+ destination, also in scratch (K17.L1, L2, T1 ACTUAL; the SIMULATED cases above) -- fail-closed, as the commission's
+ I/O clause asks; ENOTDIR from such a stat counts as a failure (G6; K17.T1); a refusal by a G3b lookup or by an archive
+ identity names the entry of docs/ in its first line -- for an untracked entry of the author that name would be private,
+ so the output of a refused production run belongs in private.
+
+Objection to G3b: none. It follows the commission ("however deep", "existing archive identities", the I/O clause) and
+over-refuses no legitimate destination in the cases above; the consequences just listed arise only from the content of
+docs/ itself.

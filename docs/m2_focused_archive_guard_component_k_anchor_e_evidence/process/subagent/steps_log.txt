@@ -1,0 +1,143 @@
+steps_log.txt — Phase 1 (guard repair candidate + controls), subagent Claude Opus 5.5
+
+Step 0 (preflight, read-only). Outputs seen at the time (clock: see clock.txt, "step 0 git preflight"):
+  HEAD   b6363a65edbba1b33ecfabc65a33be55ebb675a9
+  parent efe781adb7b75779cb82aa434c9eac8e3acf7dcb
+  branch lean/m2-focused-archive-guard-component-k-anchor-e-2026-12-01
+  status --porcelain (--no-optional-locks) -> A/private/status_step0.txt: 18 entries, all 18 untracked (??),
+    0 other; the record line "?? docs/m2_focused_archive_guard_component_k_anchor_e_instruction_verbatim.md"
+    present once (so 17 further untracked entries = the author's, names not copied here)
+  staged paths (diff --cached --name-only): 0; unstaged tracked changes (diff --name-only): 0
+  A created with plain mkdir (it did not exist), plus A/private, A/guard, A/controls.
+  Toolchain line not read in step 0 (rule 8 lists only AGENTS.md and the record as REPO reads in this phase).
+
+Step 1 (reading). Read in full: commission_gka.txt (45 lines), brief_gka.md (336 lines), REPO/AGENTS.md (99 lines),
+  the record docs/m2_focused_archive_guard_component_k_anchor_e_instruction_verbatim.md (54 lines; rule 8 permits it),
+  OPEN/base_driver/verify_plateau_slide_failure.sh (96 lines), verify_parity_b6363a65.sh lines 120-334 (the guard is
+  142-320), earlier_control_README_regression.md (203 lines) and earlier_control_iif_guard_r2.py (1002 lines, all).
+  Not opened: KernelAudit.lean, TheoremStatements.lean, check_outputs.py, expected_theorem_statements.txt (copied into
+  replicas later, never displayed), base_focused/*, base_focused_verify_output.txt, any Lean module, anything in docs/
+  other than the record.
+  Input integrity (command output, step 1 input integrity): the five OPEN/base_driver files and the verifier copy are
+  blob-equal to HEAD's index entries (all mode 100644); sha256 of brief, commission, base driver script and verifier copy
+  equal the brief's statements; record lines 10..54 == commission_gka.txt (sha256 2e59488b...0f2).
+  Notes: AGENTS.md permits reading the two reference trees; commission + brief forbid it; I follow the stricter rule.
+  The orchestrator's summary of the reference guard (brief section "What the orchestrating session established")
+  matched my reading of lines 142-320 statement by statement (the 80-name count is checked by script in C1).
+  Environment (command output, step 1 environment facts): python3 on PATH = /Users/liamwelsh/.pyenv/shims/python3 ->
+  3.13.12 (/Users/liamwelsh/.pyenv/versions/3.13.12/bin/python3), realpath signature (filename, *, strict=False),
+  os.pathconf_names has no PC_CASE_SENSITIVE (the reference then uses 11), /bin/sh = bash 3.2.57 (via
+  /private/var/select/sh -> /bin/bash), hdiutil /usr/bin/hdiutil, diskutil /usr/sbin/diskutil; /usr/bin/python3 and
+  /opt/homebrew/bin/python3 also exist (not used).
+  Design consequences recorded for C3: (a) the guard checks python >= 3.10 explicitly (internal refusal otherwise);
+  (b) to keep bash 3.2 away from a here-document inside $(...), the here-document sits in a shell function that the
+  command substitution calls (still `python3 -I -` reading the program on standard input).
+
+Step 2 (candidate v1 + C1). guard/candidate_v1_parts.txt (Write) + guard/make_candidate_v1.py (Write) produced
+  guard/verify_plateau_slide_failure_candidate_v1.sh: 451 lines, 29,587 bytes, sha256
+  31719df16464898a0e09f848b407a33f2e117854695b442d43d1d7ac4d7d3a24 (output in guard/make_candidate_v1_output.txt):
+  header_a 52 lines (replaces base 8-11), header_b 3 lines (replaces base 13-15), guard block 312 lines (candidate
+  101-412, replaces base 53-57), mkdir line candidate 413, Python program candidate 105-391 (287 lines incl. the
+  40-line list spliced from the reference lines 163-202); candidate after the mkdir line == base 59-96.
+  C1 (outputs guard/c1_diff_v1.txt, guard/c1_static_v1.txt, guard/c1_static_v1_r2.txt): diff -u exit 1, 2 hunks
+  (@@ -5,14 +5,62 @@ and @@ -50,12 +98,319 @@), 365 added and 10 removed lines; sh -n exit 0; C1.1 PASS (80 = 80,
+  same order); C1.2 FAIL in the first run because of my check (failures.txt F1), PASS in the corrected rerun r2;
+  C1.4 PASS (no lexists/exists/isdir/samefile; 2 realpath calls, both strict=True; the program compiles).
+  Breach B1 (two tool calls in one message) logged in conduct.txt.
+Step 3 (harness). controls/gka_guard_controls.py written (adapted from a copy of the earlier control; see its
+  docstring for what was reused and what changed); one robustness edit before the first run (identity check wrapped).
+  Run CS r1 (harness exit 1): 646 runs, 629 met, 1 not met (K16.S12b, my check: failures.txt F2), 16 recorded.
+  Runs CS r2 and CI r2 (harness corrected for F2; exit 0 both): CS 646 runs / 630 met / 0 not met / 16 recorded;
+  CI 644 runs / 628 met / 0 not met / 16 recorded (K8.distinct-sibling-child is CS-only); RESULT ALL EXPECTATIONS MET
+  on both; repository status 18 entries before and after, identical; images detached.
+  r3 additions (mine), to cover gaps seen while preparing C3: X4 (G5: an _evidence-named parent and a reserved-name
+  leaf outside docs/), X5-X7 (G4: no docs, docs a regular file, docs a symlink loop), K5.m6c.present-at (exists), and
+  SIMULATED K16.S14 (G8: an entry created by a fake python3 after the real guard accepted, before the driver's mkdir),
+  K16.S15 (G1: a RuntimeError inside a lookup), K16.S16 (G1: the interpreter reports 3.9.6). One harness edit before
+  the cases: an _evidence directory scratch/foo_evidence in the shared outside part of every fixture.
+  Run CS r3 (exit 1: the report-name check, breach B3 / failure F3; all 668 runs as expected). Runs of record CS r4
+  and CI r4 (label changed; exit 0 both): CS 668 runs, 334 cases (610 ACTUAL: 594 met, 16 recorded; 58 SIMULATED: 58
+  met); CI 666 runs, 333 cases (608 ACTUAL: 592 met, 16 recorded; 58 SIMULATED: 58 met); 0 not met; status 18 entries
+  before and after, identical; images detached; hdiutil info: 2 images attached, none under A.
+  Derived: controls/results_cs_r4.tsv, controls/results_ci_r4.tsv, controls/cross_mode_r4.txt (derive_r4.py).
+Step 4 (C3). guard/spec_check.txt: G0-G9 with candidate lines (taken by script; every cited boundary line printed and
+  checked, one citation corrected), cases, departures from the reference (a)-(f), limits L1-L10, two observations.
+Step 5 (state check, read-only). HEAD b6363a65edbba1b33ecfabc65a33be55ebb675a9, branch unchanged; status 18 entries,
+  all untracked, identical to step 0 (cmp); diff --stat 0 lines; staged 0; shasum -a 256 -c B/tracked.sha256 with the
+  repository as working directory: exit 0, 8540 lines, 8540 OK, 0 other (output A/private/shasum_tracked_step5.txt).
+
+=== Phase 1b (brief SP/gka_inputs_phase1b/brief_gka_phase1b.md; the first brief's rules 1-16 stay in force) ===
+Step 1b.0: brief read in full (Read). Rule-16 review of G3b BEFORE building (my judgement, recorded here): no conflict
+  with the commission ("however deep", "existing archive identities", the I/O clause); no over-refusal of a legitimate
+  destination in the repository's expected layout. Consequences to state in the header and C3: an archive name of
+  docs/ that leads high up (/, the repository root) refuses every destination beneath it; a failing stat of any
+  archive name of docs/ or of the listing refuses every destination (fail-closed); ENOTDIR from such a stat counts as
+  a failure (G6); a refusal by a G3b lookup names the entry of docs/ (for an untracked entry of the author that name
+  would be private: keep such output in private). The r4 cases whose expectation changes for v2 (derived from G3b):
+  K16.S12b (accepted -> lookup), X2 x2 (accepted -> archive); K16.S9c/S9d keep their expectations, their listing fault
+  now targets only call 2 (the probe's listing) so that G3b's listing succeeds; K16.S12a stays lookup (from G3b now).
+Step 1b.1: candidate v2 (make_candidate_v2.py from v1 + candidate_v2_parts.txt): 475 lines, 31,527 bytes, sha256
+  f593776f6af0877053b3d47bfbd3232c676047216df55d0ba6bf9d6d95deb39c; Python program v2 lines 113-415 (303 lines).
+  C1 on v2 (guard/c1_static_v2.txt): C1.1 PASS, C1.2 PASS, C1.4 PASS; sh -n exit 0. diff base->v2: 2 hunks
+  (@@ -5,14 +5,70 @@, @@ -50,12 +106,335 @@), 389 added, 10 removed. diff v1->v2 (guard/diff_v1_v2.txt): 5 hunks,
+  67 added, 43 removed: the header (archive and lookup class texts, order/limits paragraph) and the guard from the
+  end of the docs lookup to the end of the walk only.
+Step 1b.2: the harness copied to controls/gka_guard_controls_v2.py (the r4 harness file kept unchanged) for the edits.
+Step 1b.3: harness v2 edits (options --groups/--record-only; K17 fixture and 39 cases; S9c/S9d listing fault on call 2;
+  S12b expectation lookup; X2 expectations archive; expect_no_pathconf; K17 in the summary order).
+  Run CS r5 and CI r5 (v2, every case): CS 746 runs (730 met, 0 not met, 16 recorded), CI 744 (728 met, 0, 16);
+  K17 39/39 met on both. Runs CS r6 and CI r6 (mine: v1 on K17, recorded only): v1 accepted 31 (CS) / 30 (CI) of 39.
+  derive_r5.py: v1 (r4) against v2 (r5), every r4 case: outcome or class differs in exactly 3 cases per mode
+  (K16.S12b A -> lookup; X2 x2 A -> archive); the base identical between r4 and r5.
+  Coverage gap found by me in r5: all 111 v2 archive refusals came from the archive identity, none from the _evidence
+  name rule (every _evidence directory of the fixtures sits directly in docs/). Added (mine): K17.N1-N3 (a deeper
+  _evidence directory; a deeper _evidence link out of docs/, unmarked and marked), K17.UP1-UP2 (an archive name of
+  docs/ leading up to the replica root), K17.L1-L2 (an ACTUAL symlink loop at a reserved name), K17.T1 (an ACTUAL
+  ENOTDIR at an _evidence link). The full v2 run is repeated as r7 (runs of record); v1 on K17 as r8.
+Step 1b.4: runs of record CS r7 and CI r7 (v2, every case, K17 at 47 cases): CS 762 runs (746 met, 0 not met, 16
+  recorded), CI 760 (744 met, 0, 16); runs CS r8 and CI r8 (mine: v1 on K17, recorded only). derive_r7.py: v1 (r4)
+  against v2 (r7): outcome or class differs in exactly 3 cases per mode (K16.S12b, X2 x2); refusal texts of the same
+  class identical once the run folder is removed in 195 (CS) / 199 (CI) cases, different in 93 (archive 92 by identity,
+  lookup 1: K16.S12a); 113 v2 archive refusals per mode: 112 by identity, 1 by the name rule (K17.N1).
+Step 1b.5 (C3): guard/spec_check_v2.txt; every cited line printed and checked (all 80 matched).
+Step 1b.6 (step 5 of the first brief): see clock "phase 1b step 5"; outputs in A/private.
+
+=== Phase 2 (brief SP/gka_inputs_phase2/brief_gka_phase2.md: 97 lines, sha256 77cd5194...938e, verified) ===
+Step 2.1 preflight (clock "phase 2 start, step 1 preflight"): HEAD b6363a65edbba1b33ecfabc65a33be55ebb675a9, branch
+  lean/m2-focused-archive-guard-component-k-anchor-e-2026-12-01; status 18 entries, identical to step 0; staged 0;
+  accepted version sha256 f593776f6af0877053b3d47bfbd3232c676047216df55d0ba6bf9d6d95deb39c, 31527 bytes, 475 lines,
+  mode -r--r--r--; repository script before placement sha256 ff12019903c3978b43c563b3f50eafd6a8d60083483ddc4ecebdb6ca74563784
+  mode -rw-r--r--; SP/gka_run exists, 0 entries; SP/gka_run/focused_out absent; lean-toolchain leanprover/lean4:v4.34.1;
+  python3 -> /Users/liamwelsh/.pyenv/shims/python3, `python3 -I --version` = Python 3.13.12 (run from the repository
+  root); lake -> /opt/homebrew/bin/lake (not executed); A/run created.
+Step 2.2 placement (one python3 -I command): the accepted version's sha256 checked; the repository script before:
+  sha256 ff120199...3784, 6286 bytes, mode 0644; after: sha256 f593776f...b39c, 31527 bytes, mode 0644, same inode;
+  read back equal. git diff --stat: 1 file, 389 insertions, 10 deletions; numstat 389 10; status 19 entries (the 18
+  identical to step 0 + " M scripts/plateau_slide_failure/verify_plateau_slide_failure.sh"); staged 0;
+  A/run/guard_change.diff 421 lines, sha256 2b63ce032fa709f13bc33164e28131439039e446ac8b918b184b008af1ad39fc.
+Step 2.3 the one run (background, nice -n 19, launched once; no Bash command until the completion notice):
+  start 01:04:37 UTC, end "exit 0 Wed Dec 2 01:04:52 UTC 2026"; output 308 lines, 29287 bytes, last line
+  "verify_plateau_slide_failure: PASS".
+Step 2.4: destination = exactly 5 files, each byte-identical (cmp, sha256) to OPEN/base_focused; 3 signatures; 18
+  declaration rows. Captured output against OPEN/base_focused_verify_output.txt: 4 change blocks, all in the lake build
+  replay log (StoppedShadow's 22-line block printed later; job counters 164->178, 172->171, 177->176, 178->177); the
+  same multiset of lines once the counters are blanked. My positional check was ill-posed (failures.txt F4); the
+  aligned check is True.
+Step 2.5: A/run/packaged/ (8 plain copies: the 5 outputs, the captured output, start.txt, end.txt), each identical.
+Step 2.6: status 19 (as in 2.2), diff --stat the one file, staged 0; tracked 8539 OK + 1 FAILED (the replaced
+  script); archives 7847/7847 OK; untracked 1514/1514 OK (outputs in A/private).
+P1 step: post-compaction re-read and index displays 01:26:01Z
+P1 step: displays complete; writing blind_pass.md 02:03:01Z
+P1 step: blind pass frozen 02:12:01Z; blind_pass.md 653 lines 10319 words sha256 d49a335056112ee74a7af5d0757d644354257ec24fe815d3e614c6baaeb46734; blind_claims.txt 31 lines 1156 words sha256 9c4001a0df1bef6ff30f735601af0d9a956126772957df5d4ac4ab6ae634c056; 210 tags (169 Lean, 24 docs, 17 commission), 0 failed
+P2 step: start 02:22:59Z
+P2 step: review_of_session_note.txt written 02:37:44Z
+P2 step: main_text_v1.md drafted 02:43:02Z
+P2 step: frozen 02:46:31Z; main_text_v1.md 5211 words (Summary 193, A 1728, B 2705, C 555), 47 tags, 0 failed; review 23 tags, 0 failed
+P3 step: start 02:55:03Z
+P3 step: final staging 03:07:18Z
+P3 step: frozen 03:09:24Z
+P4 step: start 03:15:28Z
+P4 step: final staging 03:20:55Z (v3, changes_v2_to_v3, reading v2 and controls README written before it)
+P4 step: frozen 03:22:16Z
+P5 step: start 03:26:29Z
+P5 step: snapshot and in-place refresh 03:28:17Z

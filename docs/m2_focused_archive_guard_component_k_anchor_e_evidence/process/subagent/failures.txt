@@ -1,0 +1,34 @@
+failures.txt — every failed or rerun command, at once, with the reason
+[F1] Tue Dec  1 23:59:17 UTC 2026 -- C1 on candidate v1: c1_static.py printed "C1.2 diff against the base: FAIL" with the problem
+  "an insertion at base position 56 outside the guard". Reason: a defect of MY check, not of the candidate. difflib
+  aligned base line 56 ("  exit 2") and base line 57 ("fi") with identical lines inside the new guard (candidate 401 and
+  405), so the replaced block base 53-58 appears as replace 53-55, insert at position 56, replace 58; my script allowed
+  insertions only at 0-based positions 52, 57, 58 instead of anywhere inside 52..58. Every removed base line lies in the
+  allowed ranges (8-11, 14-15, 53-55, 58), head (1-7) and tail (59-96) identical. The first script and its output stay
+  as they are (guard/c1_static.py, guard/c1_static_v1.txt); the corrected copy is guard/c1_static_r2.py, its output
+  guard/c1_static_v1_r2.txt.
+[F2] Wed Dec  2 00:13:59 UTC 2026 -- harness run CS r1 (controls/guard_cs_r1, harness exit 1): 645 of 646 runs as expected (629 met,
+  16 recorded without expectation), 1 not met: #0608 K16.S12b.reserved-stat-fails-direct-child (candidate). Its
+  outcome WAS the expected one (ACCEPTED, A:replica/docs/gka_sim_direct); the harness also required every listed fault
+  to appear as INJECTED in the SIMULATED trace, but S12b (a case of mine) exists to show that the reserved names'
+  stat for rule R1 is NOT made for a direct child of docs/ (nothing lies strictly between docs/ and the destination),
+  so the fault cannot be reached by design. The defect is my check, not the candidate. Correction: a per-case flag
+  fault_not_reached (S12b only) makes the harness require that the trace shows NO lookup of that path at all. The r1
+  results stay as they are (superseded); the corrected harness runs under the new label r2 on both modes.
+[F3] Wed Dec  2 00:21:11 UTC 2026 -- harness run CS r3 (controls/guard_cs_r3), harness exit 1: all 668 runs as expected (652 met, 0 not
+  met, 16 recorded), RESULT "EXPECTATIONS NOT MET" only because the harness's file-name check found 2 names containing
+  "report" (breach B3 in conduct.txt; cause: my label for K16.S16). Rerun after the label change under the label r4 on
+  both modes; the r3 results stay as they are.
+[F4] Wed Dec  2 01:07:02 UTC 2026 -- phase 2 step 5: my positional check of the captured output ("every differing position is a lake
+  build replay line, a StoppedShadow axiom-info line or its continuation") printed False. Reason: a defect of MY check.
+  It compared lines position by position; the moved 22-line StoppedShadow replay block shifts the replay lines of
+  VisitedBridge, Geometry and TourStarts (lines 73-109 of this run), which the pattern did not cover. The aligned diff
+  (A/run/output_vs_record.diff, displayed in full) and the multiset check (True) stand; the check is repeated aligned
+  (difflib, as diff aligns) in the step-6 command.
+F5 2026-12-02T02:08:12Z (P1): renumber script exited 1 on its own assertion: the sentence to remove spans a line break in blind_pass.md, so the exact-string match found 0; the assertion precedes the write, so the file was not changed. Rerun with a whitespace-tolerant match.
+F6 2026-12-02T02:43:57Z (P2): the second Edit of that message failed, "String to replace not found": the sentence I targeted spans a line break in main_text_v1.md. It will be redone alone after displaying the lines.
+F7 2026-12-02T02:46:01Z (P2): my display of the B6/F6 timestamps was truncated by my own cut -c1-120 (it kept only the path prefix); rerun at once with grep -h; that rerun carried no clock reading of its own.
+F8 2026-12-02T03:08:57Z (P3): the controls README I first staged had 554 words against the limit of 450 (measured after the final staging); rewritten (same source path), the staged copy replaced by the new source, the privacy check rerun.
+F9 2026-12-02T03:19:03Z (P4): my display of the two diffs printed nothing, because they are not in unified form; rerun as a raw display.
+F10 2026-12-02T03:21:34Z (P4): the final-staging command stopped at its own word-count check: the controls README had 467 words against 450; shortened, and the command rerun (nothing had been snapshotted or built).
+F11 2026-12-02T03:22:03Z (P4): the rerun stopped again at the same check (455 words against 450); one sentence shortened by Edit; the command rerun (still nothing snapshotted or built).

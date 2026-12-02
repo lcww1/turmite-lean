@@ -1,0 +1,195 @@
+review_of_session_note.txt — Phase P2, Step 1: the subagent's adversarial reading of the session's closed note
+
+Read: IN2/session_note_closed.md (159 lines, 2,604 words by wc, sha256 353c9454f8acd8ad22d48fb3f89dcc711ab9bbef2f98b5f51cd0d5a2e926f72b),
+in full, against the sources at b6363a65 (statements displayed by me in P1 and P2) and against my frozen blind pass
+(paper/blind_pass.md, sha256 d49a3350…6734; claims NP1–NP31). Status words as in the pass (KT / EP / NP / OPEN).
+Finding words: MATERIAL (the step is wrong or unsupported; it does not enter the text), WORDING (no effect on any
+conclusion). Tagged quotations are verified by my checker (A/text/cite_check_main_v1_out.txt covers this file too).
+
+=====================================================================================================================
+1. Findings
+=====================================================================================================================
+N-1 MATERIAL — found by the session (its failures, item 3). Note §6, fourth bullet: a decision cell with one arc on K
+    "has its role arc on the other arc and is therefore a mask cell". For a node-11 cell at ρ = 3 this is not
+    established (lap u + 3 is the contact lap; the fossil arc may be the arc on K, or the other arc may lie on another
+    curve of supp δ). Does not enter. The statement that enters is the pass's Q2.7 (three cases at ρ = 3; for ρ ≥ 4
+    every decision cell on K is a mask cell met on its non-role arc, NP14–NP15, which the note's bullet does hold for).
+N-2 MATERIAL — found by the session (item 4). Note §7, last bullet: a freely labelled configuration "satisfies every
+    constraint examined here". No configuration was exhibited and no list of constraints checked. Withdrawn by the
+    session; does not enter. The pass's §5 ("No freely labelled configuration is presented") stands.
+N-3 WORDING. §0 "Symbols.lean:37: a function of the rotors and the cell colour only": the line shows the dependence on
+    the rotors (`def tiling (σ : SymbolField) : Configuration := rotorConfiguration (fun c => rotorOf (σ c))`[M2:TurmiteLean/Parity/Symbols.lean:37]);
+    a colour dependence is not visible at that line (rotorConfiguration not read by me). T_v = T_u is unaffected.
+N-4 WORDING. §0 ":217" and ":229" follow a StoppedShadow.lean citation but are lines of ComponentToggle.lean
+    (onGamma_toggleOn, visitCount_toggleOn). The declarations are right.
+N-5 WORDING. §0 "AdmissibleChange.lean:78: the cells whose two arcs carry different δ": the definition compares the two
+    ENTRY sides; reading it as "two arcs" uses one entry side per arc (KT `theorem entryPair_different_arcs (odd : Bool) (t : Tile) :`[M2:TurmiteLean/Parity/Symbols.lean:113],
+    `theorem arcEntry_pair (odd : Bool) (t : Tile) (s u : Side) (hu : u ≠ s) (hm : u ≠ t.mate s) :`[M2:TurmiteLean/Parity/Symbols.lean:119])
+    and arc constancy. Correct in substance (see S1).
+N-6 WORDING. §3 "Fields available at u: N, the rotors, the ten record fields": N is one of the ten fields
+    (`N := fun x => V x.val`[M2:TurmiteLean/Parity/StageRecord.lean:44]); the separate datum is the visited set.
+N-7 WORDING. §5 "In the label-1 history w: the contact cell x is exchanged by lap w+3 (node7_exchange_history)": for
+    w = v the theorem needs x ∈ Node7Domain blank v, which the note states only at u (§1). It holds (EP, B2 of the
+    earlier report; the pass's NP30).
+N-8 WORDING. §5 parenthetical "K is itself the lap-(w+3) fossil through x's other arc": the step from tiles agreeing on
+    the cells of K to K being a curve of T_{w+3} is uncited in the note; a declaration exists (S1 below).
+N-9 WORDING. §7 "K is free of every recognised anchor — (B1)–(B3), (C), (E)": the list omits anchor D; the claim also
+    holds for D (the pass's NP13).
+Counts: 9 findings — MATERIAL 2 (both found by the session itself: items 3 and 4), WORDING 7. I found no MATERIAL
+error beyond the session's own two.
+
+The note's KT citations, checked one by one (declaration at that line, statement as used, hypotheses as used): all
+hold — ReturnDataBridge.lean:57; Contact.lean:57, 168; Terminal.lean:63, 187; Symbols.lean:37 (N-3);
+DecisionDomains.lean:225, 269, 296; Shadow.lean:51, 55, 59, 66 (`theorem field_eq_toggle (i j : Nat) (hi : i % 2 = 1) (hj : j % 2 = 1) (h : BlankReturnDataEq i j) :`[M2:TurmiteLean/Highways/PlateauSeparation/Shadow.lean:66]), 109;
+AdmissibleChange.lean:69–75, 78 (N-5), 146; StoppedShadow.lean:70, 97, 240; Bounds.lean:69, 93;
+ComponentToggle.lean:105, 217, 229, 266 (N-4); ShiftedData.lean:256; Witnesses.lean:88; MaskArcs.lean:81 (private),
+135; Transport.lean:140; DecisionAnchor.lean:67, 84, 95, 102, 174, 229, 243, 287; SlideFailure.lean:64;
+Anchors.lean:1–29 (the docstring). The brief's added lines also hold: Transport.lean:24 and 109, Returns.lean:44 and
+46, Shadow.lean:47, MaskArcs.lean:140, DecisionAnchor.lean:255.
+
+Further statements of the note checked and CONFIRMED, beyond (S1)–(S5) (they enter as "session, checked by the
+subagent in Phase P2"):
+ - §2, ρ = 3: a node-11 F3 witness has count 0 at u + 3 (Node11Domain excludes Γ_{u+3}; count 0 iff no Γ cell), so it
+   is NEVER a contact cell. This is sharper than the pass's Q1.2 ("nothing here identifies such a cell with a contact
+   cell").
+ - §5 (P11, ρ = 3): "The joint exclusion USES δ(K) = 1: it is the contradiction itself read backwards, not independent
+   information." Agrees with the pass's §5 (every exclusion is conditional on (H)).
+
+=====================================================================================================================
+2. Point 7 of the brief (the names Parity.blank and blank) — CONFIRMED WITH A CHANGE
+=====================================================================================================================
+Change: "blank is defined once" does not hold for the permitted files: three definitions are named blank —
+`def blank : Configuration := rotorConfiguration (fun _ => Rotor.left)`[M2:TurmiteLean/GeometricExamples.lean:5]
+(namespace TurmiteLean.GeometricExamples, line 3), `def blank : State := ⟨(0,0), .north, fun _ => 0⟩`[M2:TurmiteLean/Highways/WordWalker.lean:38]
+(namespace TurmiteLean.Highways, line 10), and `def blank : SymbolField := fun _ => 0`[M2:TurmiteLean/Parity/Returns.lean:44]
+(namespace TurmiteLean.Parity, line 28). Only the last is a SymbolField. The six closed modules were not searched.
+Every Highways module I cite opens TurmiteLean.Parity (MaskArcs 67–68, SlideFailure 57–58, Shadow 46–47,
+StoppedShadow 63–64, Bounds 50–51, Contact 47–48, Terminal 55–56, Slide 49–50, Witnesses 60–61, ShiftedData 65–66).
+The kernel-checked statement `historyParity Parity.blank blank_blockAligned u ⟨x, s⟩ = natParity k ∧`[M2:TurmiteLean/Highways/PlateauSlideFailure/MaskArcs.lean:140]
+type-checks only if blank_blockAligned has type BlockAligned Parity.blank, and
+`theorem blank_blockAligned : BlockAligned blank :=`[M2:TurmiteLean/Parity/Returns.lean:46] names the SymbolField.
+Established: Parity.blank in the Highways statements is definitionally the field fun _ => 0 of Returns.lean:44, so
+those statements and the Parity-namespace statements about blank (blank_axis_zero, the blank theorems of
+DecisionDomains) concern definitionally equal fields — enough for every use in the pass; its §7 item 7 is closed.
+Not established: which name resolution the elaborator performed (immaterial), and anything about the closed modules.
+
+=====================================================================================================================
+3. (S1)–(S5)
+=====================================================================================================================
+(S1) Persistence of K itself, from the collision hypotheses — CONFIRMED WITH A CHANGE.
+ First half: every cell c with a side on K has count 0 at u + m for every m < ρ. Checked. If the count at u + m were
+ ≥ 1, c would have a side on Γ_{u+m} (`Untouched σ x ↔ ∀ s, ¬ OnGamma σ ⟨x, s⟩ := visitCount_zero_iff σ x`[M2:TurmiteLean/Parity/Transport.lean:25],
+ `def Untouched (σ : SymbolField) (x : Cell) : Prop := visitCount σ x = 0`[M2:TurmiteLean/Parity/Transport.lean:22]), where δ = 0
+ (labelDifference_zero_on_gamma, k = m ≤ ρ); its K side carries δ = 1; by arc constancy the two sides are on different
+ T_u arcs, and then KT arcEntry_pair (Symbols.lean:119) with `arcEntry odd t s = s ∨ arcEntry odd t s = t.mate s := by`[M2:TurmiteLean/Parity/Symbols.lean:104]
+ puts the two entry sides on those two arcs, with different δ: c ∈ M. zero_below (m < ρ) contradicts the count. The
+ change: the "converse" link (two arcs differ ⟹ mask), which the session took from my §2.7 as NP, rests on KT
+ arcEntry_pair and arcEntry_mem; the deduction is NP from KT.
+ Second half: the curve-locality link the session did not find IS a declaration (in a file it did not search):
+ `theorem connected_iff_of_untouchedDuring : ∀ (k : Nat) (σ : SymbolField) (p : LatticeHalfEdge),`[M2:TurmiteLean/Parity/RequestPersistence.lean:123]
+ `(∀ q, (tiling σ).CurveConnected p q → UntouchedDuring σ k q.cell) →`[M2:TurmiteLean/Parity/RequestPersistence.lean:124]
+ `∀ q, (tiling (lapIter k σ)).CurveConnected p q ↔ (tiling σ).CurveConnected p q`[M2:TurmiteLean/Parity/RequestPersistence.lean:125]
+ (both directions; also the general form `theorem connected_iff_of_agree (T T' : Configuration) (p : LatticeHalfEdge)`[M2:TurmiteLean/Parity/ContactPersistence.lean:47]).
+ With σ = σ_u, p = ⟨x, b⟩, k = m ≤ ρ (the first half gives UntouchedDuring σ_u m at every cell of K, with
+ `theorem lapIter_add (n m : Nat) (σ : SymbolField) : lapIter (n + m) σ = lapIter m (lapIter n σ) := by`[M2:TurmiteLean/Parity/DecisionDomains.lean:32]):
+ K is the T_{u+m} curve through ⟨x, b⟩ for every m ≤ ρ, and the T_{v+m} curve as well (T_{v+m} = T_{u+m}, m ≤ ρ). The
+ iter_tile step of the session's chain is inside that lemma. NP from KT; no uncited link remains.
+ What changes against my pass: NP5's "K need not be a curve of T_{u+k}" is superseded for 1 ≤ k ≤ ρ (it remains open
+ at k = ρ + 1, where contact cells of K may change their tiles); NP29 becomes NP13 for m ≤ ρ (the T_{u+m} curve
+ through K IS K); NP19 (label persistence) becomes a statement about one curve of T_{u+m}. This is persistence derived
+ from (H) (zero_below, labelDifference_zero_on_gamma, the mask), not from base-tiling equality.
+
+(S2) ρ = 3, the label-1 history w — CONFIRMED (given S1), clause by clause.
+ - w is the history whose lap w + 3 exchanges x (node7_exchange_history at w; the pass's NP25 at ρ = 3).
+ - K is the lap-(w + 3) companion attached at x: AttachedAt σ_{w+3} x b (count 1; exchanged in w; ⟨x, b⟩ off Γ_{w+3},
+   δ = 1 there) and K is the T_{w+3} curve through ⟨x, b⟩ (S1, m = 3), so every half-edge of K is OnCompanion σ_{w+3}.
+ - Its cells on Γ_{w+3} are contact cells: such a cell is in M (as in S1) with count ≥ 1 at u + 3; count 2 would put
+   both arcs on Γ_{u+3} (`gammaIndicator σ ⟨x, (entryPair (oddColour x)).1⟩ + gammaIndicator σ ⟨x, (entryPair (oddColour x)).2⟩`[M2:TurmiteLean/Parity/Lap.lean:71],
+   with `t.mate (entryPair odd).1 ≠ (entryPair odd).2 := by`[M2:TurmiteLean/Parity/Symbols.lean:114]), where δ = 0, against its
+   K side; so the count is 1: SinglePass u v 3.
+ - Each cell z of K off Γ_{w+3} is in Node11Domain blank w: on the companion (AttachedCells at w + 3); off Γ_{w+2}
+   (count 0 at u + 2 by S1; at v + 2 the counts agree); off Γ_{w+3} by the case; off K2_w (counts 0 at w and w + 1;
+   not a lap-(w + 1) companion cell, by companion_zero at u, the lap-(v + 1) companions being those of u + 1 since
+   1 < ρ). Its arc on K is a fossil arc (AttachedArcs at w + 3).
+ - A node-11 E instance in a valid context there needs K to pass z on both arcs (the start lies off the role arc;
+   E connects it to the role side in T_w). Sharpening: in history w, a node-11 E instance with its start on K exists
+   exactly when K passes some cell off Γ_{w+3} on both arcs (both arcs are then fossil arcs of K).
+
+(S3) A necessary condition in one history — CONFIRMED WITH A CHANGE (the quantifier).
+ Checked: under (H), K is anchor-free at u and at v for ρ ≥ 4 (the pass's NP31: B1–B3 and C by the zero fields, D by
+ NP13, node-7 E by NP20, node-11 E by NP22), and at ρ = 3 anchor-free at the return w′ whose label on K is 0 (B1–C, D,
+ node-7 E as before; a node-11 E instance in w′ would put a lap-(w′ + 3) companion half-edge on K, which NP24 forbids,
+ its value being 1 ≠ 0). Change: the claim holds for EVERY curve of supp δ, each at the return where its label is 0,
+ and for ρ ≥ 4 at both returns — not only for the selected K; at ρ = 3 the selected K is anchor-free also at w exactly
+ when it passes no cell off Γ_{w+3} on both arcs (S2).
+ Circular? No: it uses δ = 1 on the curve (a consequence of (H)), the soundness of each anchor and one history's actual
+ label; it never assumes (E_K), injectivity, determination, or equal successor records.
+ A "strictly weaker necessary condition" in the commission's sense: yes — every terminal pair needs an odd blank return
+ (u or v) carrying an anchor-free curve (off its origin curve) of supp δ, a statement about ONE history.
+ A proof of anchor completeness at odd blank returns (every curve off Γ_w carries one of B1, B2, B3, C, D, E at w)
+ would exclude every terminal pair, of every ρ, and through terminal_sliding every ordered odd collision: it would
+ settle odd blank-return data injectivity. Completeness restricted to curves that also satisfy the other derived
+ conditions would suffice. It is not established in any file read (`These are sufficiency results: a curve without a recognised anchor is simply not decided`[M2:TurmiteLean/Parity/Anchors.lean:28]).
+
+(S4) Recognition at the selected x — CONFIRMED.
+ Under the premises of E_recognised at x (a valid context with start ⟨x, b⟩, hR, ho), the normalised start is the entry
+ of b's arc (`rw [normalise_eq_arcEntry hR hb o ho ctx.start] at hne`[M2:TurmiteLean/Parity/DecisionAnchor.lean:302]),
+ and an entry half-edge at x other than it is the entry of the role arc (`have hs := entry_other_arc (oddColour ctx.cell) (tiling (lapIter i σ₀) ctx.cell) ctx.other r s hab ham he hne'`[M2:TurmiteLean/Parity/DecisionAnchor.lean:313]),
+ connected to the role side (arcEntry_connected, line 260). So hconn would put the role arc on K, where δ = 1, against
+ δ = 0 on the role arc (Γ_{w+3} at ρ = 3; a lap-(w + 3) companion at ρ ≥ 4): hconn fails at x, in either history. This is
+ the recognition-level form of the pass's Q2.6.
+
+(S5) G2 against CL2 — CONFIRMED: G2 is the smaller formulation. Its CurveConnected hypothesis is redundant (δ is
+ constant along T_u curves, so δ p = 1 already); without it G2 says: a half-edge with δ = 1 is on neither Γ_{u+3} nor
+ Γ_{v+3} (every ρ ≥ 3), and for ρ ≥ 4 on no lap-(u + 3) or lap-(v + 3) companion — the contrapositives of
+ labelDifference_zero_on_gamma at k = 3 and of G1 at k = 3, with the v-transfers. It needs no E premise, domain or
+ context; my CL2 is its corollary for E instances (constancy along the base curve applied to the role side). The
+ report states G2 (without the redundant hypothesis) as the lemma, CL2 as a corollary.
+
+=====================================================================================================================
+4. The deductions that enter the report, with attribution
+=====================================================================================================================
+"both" = in my blind pass and in the session's note, independently; "subagent" = my pass only; "subagent; statements
+read by the session" = point 5 of the brief; "session, checked" = the session's note, checked by me in Phase P2.
+ Setting
+  T_v = T_u; what the stopped shadow carries (NP1, NP2) ........................................ both
+  terminality = the record inequality at + 2 (NP3) ............................................ subagent
+  u ↔ v symmetry, FirstSinglePass v u ρ (NP4) .................................................. subagent
+ Witness and K
+  K, δ = 1 on K, K as the T_v curve; K versus M versus supp δ (NP5, NP6, NP7) .................. both
+  K is the T_{u+m} and T_{v+m} curve for m ≤ ρ (S1) ........................................... session, checked (link: KT connected_iff_of_untouchedDuring)
+  s and the role arc are one arc at ρ = 3 (NP9) ................................................ subagent
+  node-7 witnesses = contact cells; ρ ≥ 4 witnesses = mask cells on lap-(u+3) companions (NP8, NP10)  both
+  a node-11 witness at ρ = 3 is never a contact cell (count 0 at u + 3) ........................ session, checked
+  odd ρ ≥ 5: no witness is a contact cell; even ρ ≥ 6 OPEN (NP11) .............................. both (different routes)
+ Anchors
+  B1–B3 and C off K at u and at v (NP12) ....................................................... both
+  D: K and every curve of supp δ miss the mirror line (NP13); T_{u+m} curves (NP29) ............. subagent; statements read by the session
+  decision cells on K for ρ ≥ 4; both arcs on K; base data force nothing (NP14–NP17) ............ both (the session's §6 fourth bullet withdrawn, N-1)
+  ρ = 3: the three cases for a node-11 cell on K (pass Q2.7) ................................... subagent
+  observation at u + 2; fields available and denied (EP B5 retained) .......................... both
+ E premises, transfer
+  the exact E premises, the decision bit, recognition one history at a time (NP18) ............. both (shared traversal premises: subagent)
+  recognition at x fails (S4) .................................................................. session, checked
+  label persistence for every m ≤ ρ + 1 (NP19) ................................................. subagent (the note has m = 3)
+  node-7 E off K for every ρ (NP20) ............................................................ both
+  F2's first conjunct without the mask hypothesis (NP21 = G1) .................................. both
+  node-11 E off K for ρ ≥ 4 (NP22) ............................................................. both
+  sites of the two contact laps (NP23) ......................................................... subagent; statements read by the session
+  companion anchor at every m ≤ ρ + 1 (NP24) ................................................... subagent (the note has the offset-3 case)
+  contact cells' one-sided anchors (NP25) ...................................................... both at ρ = 3; subagent for ρ ≥ 4
+  ρ = 3: node-11 E on K in at most one history, value 1; its sites (NP26) ...................... both (sites: subagent)
+  no common fossil side on K (NP27); no pair of E instances forces (E_K) (NP28) ................ both; "uses δ(K) = 1": session, checked
+  ρ = 3: K is the lap-(w+3) fossil; its non-Γ cells are node-11 cells of w (S2) ................ session, checked
+  domain transfer (NP30) ....................................................................... subagent; statements read by the session
+ Verdict
+  no library anchor on K at u or v for ρ ≥ 4, D included (NP31) ................................ both (D: subagent)
+  one-history necessary condition; completeness would exclude every terminal pair (S3) ......... session, checked (quantifier extended)
+  first unsupported implication at ⟨x, b⟩; no terminal pair excluded; inconclusive ............. both
+ Lemmas
+  CL1, CL3, CL4, CL5, CL6 ...................................................................... subagent
+  G1 (= NP21); G3 (= NP28, ρ = 3) .............................................................. both
+  G2 (the smaller form of CL2) ................................................................. session, checked
+ Names
+  Parity.blank and blank definitionally equal (point 7) ........................................ session's reading, checked with a change
+Not taken over: N-1 and N-2 (withdrawn by the session); nothing else of the note is left out.
