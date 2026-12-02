@@ -1,0 +1,74 @@
+#!/bin/zsh
+# Baseline lists (script first written for the plateau terminal-sliding commission; used unchanged since). Read-only on the repository: it hashes files
+# and writes only into the output directory given as $1 (which must not exist). $2 = the previous round's lists.
+set -e
+set -o pipefail
+REPO=/Users/liamwelsh/Claude/turmite-lean
+OUT=$1
+PREV=$2
+test -n "$OUT" && test ! -e "$OUT"
+test -d "$PREV"
+mkdir -p "$OUT"
+cd "$REPO"
+
+echo "start $(date -u '+%Y-%m-%d %H:%M:%S GMT')"
+echo "HEAD $(git -C "$REPO" rev-parse HEAD) on $(git -C "$REPO" branch --show-current)"
+
+# 1. every tracked file
+git -C "$REPO" ls-files -z | xargs -0 shasum -a 256 > "$OUT/tracked.sha256"
+# 2. the archive directories: every tracked second-level directory under docs, and every file on disk under them
+git -C "$REPO" ls-files docs | awk -F/ 'NF>=3 {print $1"/"$2}' | LC_ALL=C sort -u > "$OUT/archives_all.txt"
+: > "$OUT/archives_all.files"
+while IFS= read -r d; do
+  find "$d" -type f >> "$OUT/archives_all.files"
+done < "$OUT/archives_all.txt"
+LC_ALL=C sort -o "$OUT/archives_all.files" "$OUT/archives_all.files"
+tr '\n' '\0' < "$OUT/archives_all.files" | xargs -0 shasum -a 256 > "$OUT/archives_all.sha256"
+# the same directories as git sees them (tracked files only), for the on-disk = tracked check
+while IFS= read -r d; do
+  git -C "$REPO" ls-files "$d"
+done < "$OUT/archives_all.txt" | LC_ALL=C sort > "$OUT/archives_all.tracked_files"
+# 3. the author's untracked files
+git -C "$REPO" ls-files --others --exclude-standard -z | xargs -0 shasum -a 256 > "$OUT/untracked.sha256"
+
+echo "tracked files:            $(wc -l < "$OUT/tracked.sha256" | tr -d ' ')   list sha256 $(shasum -a 256 "$OUT/tracked.sha256" | cut -c1-64)"
+echo "archive directories:      $(wc -l < "$OUT/archives_all.txt" | tr -d ' ')"
+echo "archive files on disk:    $(wc -l < "$OUT/archives_all.sha256" | tr -d ' ')   list sha256 $(shasum -a 256 "$OUT/archives_all.sha256" | cut -c1-64)"
+echo "archive files tracked:    $(wc -l < "$OUT/archives_all.tracked_files" | tr -d ' ')"
+if cmp -s "$OUT/archives_all.files" "$OUT/archives_all.tracked_files"; then
+  echo "archive files on disk = archive files tracked: yes"
+else
+  echo "archive files on disk = archive files tracked: NO"
+fi
+echo "untracked files:          $(wc -l < "$OUT/untracked.sha256" | tr -d ' ')   list sha256 $(shasum -a 256 "$OUT/untracked.sha256" | cut -c1-64)"
+
+echo "--- against the previous round's lists ($PREV)"
+echo "previous tracked:   $(wc -l < "$PREV/tracked.sha256" | tr -d ' ')"
+echo "previous archives:  $(wc -l < "$PREV/archives_all.sha256" | tr -d ' ') files in $(wc -l < "$PREV/archives_all.txt" | tr -d ' ') directories"
+echo "previous untracked: $(wc -l < "$PREV/untracked.sha256" | tr -d ' ')"
+if cmp -s "$PREV/untracked.sha256" "$OUT/untracked.sha256"; then
+  echo "untracked list identical to the previous one: yes"
+else
+  echo "untracked list identical to the previous one: NO"
+fi
+echo "previous archive lines missing now: $(LC_ALL=C comm -23 <(LC_ALL=C sort "$PREV/archives_all.sha256") <(LC_ALL=C sort "$OUT/archives_all.sha256") | wc -l | tr -d ' ')"
+echo "archive lines new now:              $(LC_ALL=C comm -13 <(LC_ALL=C sort "$PREV/archives_all.sha256") <(LC_ALL=C sort "$OUT/archives_all.sha256") | wc -l | tr -d ' ')"
+echo "new archive lines by directory:"
+LC_ALL=C comm -13 <(LC_ALL=C sort "$PREV/archives_all.sha256") <(LC_ALL=C sort "$OUT/archives_all.sha256") | cut -c67- | awk -F/ '{print $1"/"$2}' | sort | uniq -c
+echo "tracked lines of the previous list missing now (changed or removed): $(LC_ALL=C comm -23 <(LC_ALL=C sort "$PREV/tracked.sha256") <(LC_ALL=C sort "$OUT/tracked.sha256") | wc -l | tr -d ' ')"
+LC_ALL=C comm -23 <(LC_ALL=C sort "$PREV/tracked.sha256") <(LC_ALL=C sort "$OUT/tracked.sha256") | cut -c67-
+echo "tracked lines new now (changed or added): $(LC_ALL=C comm -13 <(LC_ALL=C sort "$PREV/tracked.sha256") <(LC_ALL=C sort "$OUT/tracked.sha256") | wc -l | tr -d ' ')"
+# the tracked-only archive list (THE list to check: untracked Finder files inside archive directories stay outside it)
+tr '\n' '\0' < "$OUT/archives_all.tracked_files" | xargs -0 shasum -a 256 > "$OUT/archives_tracked.sha256"
+echo "archives_tracked.sha256:  $(wc -l < "$OUT/archives_tracked.sha256" | tr -d ' ') lines   list sha256 $(shasum -a 256 "$OUT/archives_tracked.sha256" | cut -c1-64)"
+echo "on-disk archive files that are not tracked:"
+LC_ALL=C comm -23 "$OUT/archives_all.files" "$OUT/archives_all.tracked_files" | sed 's/^/   /'
+if [ -e "$PREV/archives_tracked.sha256" ]; then
+  echo "previous tracked-archive lines missing now: $(LC_ALL=C comm -23 <(LC_ALL=C sort "$PREV/archives_tracked.sha256") <(LC_ALL=C sort "$OUT/archives_tracked.sha256") | wc -l | tr -d ' ')"
+  echo "tracked-archive lines new now, by directory:"
+  LC_ALL=C comm -13 <(LC_ALL=C sort "$PREV/archives_tracked.sha256") <(LC_ALL=C sort "$OUT/archives_tracked.sha256") | cut -c67- | awk -F/ '{print $1"/"$2}' | sort | uniq -c
+fi
+echo "tracked lines new now, by top-level directory:"
+LC_ALL=C comm -13 <(LC_ALL=C sort "$PREV/tracked.sha256") <(LC_ALL=C sort "$OUT/tracked.sha256") | cut -c67- | awk -F/ '{print (NF>2 ? $1"/"$2 : $1)}' | sort | uniq -c
+chmod a-w "$OUT"/*
+echo "end $(date -u '+%Y-%m-%d %H:%M:%S GMT')"

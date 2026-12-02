@@ -1,0 +1,657 @@
+harness_patch_parts.txt -- the changes that make_harness_nsc.py applies to controls/gka_guard_controls_v2_copy.py (a
+byte copy of OPEN/prior_controls/gka_guard_controls_v2.py) to make controls/nsc_guard_controls.py. Each patch replaces
+one OLD text (whole lines, found exactly once) by its NEW text. Everything above the first @@@@ line is ignored.
+@@@@ PATCH P01 docstring: a new head; the copy's docstring follows unchanged
+@@@@ OLD
+"""gka_guard_controls.py -- the controls C2 of brief_gka.md (Phase 1) for the focused driver's destination guard: the
+@@@@ NEW
+"""nsc_guard_controls.py -- the controls C2 of brief_nsc.md (Phase 1 of the commission's part 1) for the focused
+driver's destination guard. BASE = the placed script of c03ea00f, scripts/plateau_slide_failure/
+verify_plateau_slide_failure.sh (the previous milestone's candidate v2), read from its OPEN copy (sha256 f593776f...);
+CANDIDATE = the repair of the nested-archive gap (v3 or later). Every case runs on both, on ONE NEW disposable APFS
+image per invocation, each case in a replica of stand-ins rebuilt from scratch.
+
+Made from a byte copy of OPEN/prior_controls/gka_guard_controls_v2.py (controls/gka_guard_controls_v2_copy.py); every
+change is in controls/harness_v2_to_nsc.diff. In short:
+- paths and constants: A = SP/nsc, O = SP/nsc_inputs_open, the base's sha256, the accepted verifier's copy of
+  c03ea00f for the reserved list, the image's volume name NSC_<mode>, the private status files nsc_status_*;
+- expectations: the base is now the placed script (v2), so every r7 case expects for the BASE exactly what r7
+  expected for the previous candidate, and so for the CANDIDATE, except K17.N2 (now R:archive) and the text required
+  of K17.N1's refusal (the candidate refuses it by the archive identity, whose text names the archive);
+- the checks that r7 applied to the candidate only (the guard-run line with the program's sha256, the injected fault
+  reached, the fake python3 line, the SIMULATED race, an absolute EVIDENCE seen by lake) apply to both versions, each
+  with its own program; names, absent names, faults that must not be reached and lookups that must not occur can be
+  given per version;
+- group K18 (nested archive names) and its fixtures; a TRACED kind: the runner with NO fault injected, every lookup
+  traced, the listings checked against the physical directories under docs/ (the candidate: each listed exactly
+  once; the base: docs/ alone) and counted;
+- every run has a time limit (RUN_TIMEOUT seconds; at the limit the run's own process group is killed and the run is
+  not met) and its time recorded;
+- out/invocation.txt: sys.argv, the interpreter's path and version, the start and the end time.
+
+The docstring of the copy follows, unchanged (its paths and run labels are the previous milestone's):
+gka_guard_controls.py -- the controls C2 of brief_gka.md (Phase 1) for the focused driver's destination guard: the
+@@@@ END
+@@@@ PATCH P02 imports
+@@@@ OLD
+import argparse, errno, hashlib, json, os, re, shutil, stat, subprocess, sys, time
+@@@@ NEW
+import argparse, ast, collections, errno, hashlib, json, os, re, shutil, signal, stat, subprocess, sys, time
+@@@@ END
+@@@@ PATCH P03 paths and constants
+@@@@ OLD
+A_REAL = os.path.realpath(SP + '/gka')
+O = SP + '/gka_inputs_open'
+REPO = '/Users/liamwelsh/Claude/turmite-lean'
+REPO_REAL = os.path.realpath(REPO)
+BASE_SH = O + '/base_driver/verify_plateau_slide_failure.sh'
+BASE_SHA = 'ff12019903c3978b43c563b3f50eafd6a8d60083483ddc4ecebdb6ca74563784'
+@@@@ NEW
+A_REAL = os.path.realpath(SP + '/nsc')
+O = SP + '/nsc_inputs_open'
+REPO = '/Users/liamwelsh/Claude/turmite-lean'
+REPO_REAL = os.path.realpath(REPO)
+BASE_SH = O + '/base_driver/verify_plateau_slide_failure.sh'
+BASE_SHA = 'f593776f6af0877053b3d47bfbd3232c676047216df55d0ba6bf9d6d95deb39c'
+RUN_TIMEOUT = 60
+@@@@ END
+@@@@ PATCH P04 the invocation record (start)
+@@@@ OLD
+T0 = time.time()
+@@@@ NEW
+T0 = time.time()
+with open(OUT + '/invocation.txt', 'x', encoding='utf-8') as _f:
+    _f.write(f'sys.argv: {sys.argv!r}\ninterpreter: {sys.executable} (realpath {os.path.realpath(sys.executable)})\n'
+             f'version: {sys.version}\nstart: {time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime(T0))}\n')
+@@@@ END
+@@@@ PATCH P05 the base's identity
+@@@@ OLD
+assert sha256b(BASE_BYTES) == BASE_SHA, 'the base file is not the driver of b6363a65'
+@@@@ NEW
+assert sha256b(BASE_BYTES) == BASE_SHA, 'the base file is not the placed driver of c03ea00f'
+@@@@ END
+@@@@ PATCH P06 a program sha256 per version; the reserved list against the verifier of c03ea00f and the base
+@@@@ OLD
+_ct = CAND_BYTES.decode('utf-8')
+_s = _ct.index("<<'GUARD'\n") + len("<<'GUARD'\n")
+_e = _ct.index('\nGUARD\n', _s)
+PROGRAM_SHA = sha256b(_ct[_s:_e + 1].encode('utf-8'))
+H = historical_of(_ct)
+assert len(H) == 80 and len(set(H)) == 80 and H == historical_of(open(O + '/verify_parity_b6363a65.sh').read())
+@@@@ NEW
+_ct = CAND_BYTES.decode('utf-8')
+
+
+def program_sha(text):
+    """The sha256 of the guard program as the script passes it (the here-document's lines, final newline included)."""
+    s = text.index("<<'GUARD'\n") + len("<<'GUARD'\n")
+    e = text.index('\nGUARD\n', s)
+    return sha256b(text[s:e + 1].encode('utf-8'))
+
+
+PROGRAM_SHAS = {'base': program_sha(BASE_BYTES.decode('utf-8')), 'cand': program_sha(_ct)}
+PROGRAM_SHA = PROGRAM_SHAS['cand']
+H = historical_of(_ct)
+assert len(H) == 80 and len(set(H)) == 80 and H == historical_of(open(O + '/verify_parity_c03ea00f.sh').read())
+assert H == historical_of(BASE_BYTES.decode('utf-8')), 'the reserved lists of the base and the candidate differ'
+@@@@ END
+@@@@ PATCH P07 the log's first line
+@@@@ OLD
+say(f'gka_guard_controls.py {MODE} {RUN} -- {stamp()}', console=True)
+@@@@ NEW
+say(f'nsc_guard_controls.py {MODE} {RUN} -- {stamp()}', console=True)
+@@@@ END
+@@@@ PATCH P08 the log's lines on the toolchain line and the programs
+@@@@ OLD
+say(f'  replica lean-toolchain line (from the base script\'s own comparison, line 64): {TOOLCHAIN_LINE!r}')
+say(f'  the candidate\'s guard program (between the here-document markers): sha256 {PROGRAM_SHA}')
+@@@@ NEW
+say(f'  replica lean-toolchain line (from the base script\'s own comparison): {TOOLCHAIN_LINE!r}')
+say(f'  the guard programs (between the here-document markers): base sha256 {PROGRAM_SHAS["base"]}, candidate '
+    f'sha256 {PROGRAM_SHAS["cand"]}')
+@@@@ END
+@@@@ PATCH P09 the private status file (before)
+@@@@ OLD
+with open(f'{A_REAL}/private/gka_status_{MODE.lower()}_{RUN}_before.txt', 'xb') as _f:
+@@@@ NEW
+with open(f'{A_REAL}/private/nsc_status_{MODE.lower()}_{RUN}_before.txt', 'xb') as _f:
+@@@@ END
+@@@@ PATCH P10 the image's volume name
+@@@@ OLD
+r = tool(['hdiutil', 'create', '-size', '64m', '-fs', FS, '-volname', 'GKA_' + MODE, IMG])
+@@@@ NEW
+r = tool(['hdiutil', 'create', '-size', '64m', '-fs', FS, '-volname', 'NSC_' + MODE, IMG])
+@@@@ END
+@@@@ PATCH P11 the fixtures and the cases of group K18
+@@@@ OLD
+FIXTURES = {
+    'k17': fx_k17, 'k17up': fx_k17up, 'k17loop': fx_k17loop, 'k17notdir': fx_k17notdir,
+@@@@ NEW
+# ------------------------------------------------------------------------------------------------------ K18 (nsc)
+def fx_k18_nested():
+    """brief_nsc.md C2, group K18: a link docs/ordinary/deep_link_evidence to an unmarked directory outside docs/
+    (K17.N2's shape) whose target holds sub/ (an existing deeper parent); two further aliases of that target (a link
+    elsewhere, and a link in docs/ that is not an archive name); an external sibling of the target; an archive name
+    inside an archive (docs/top_evidence/inner_link_evidence, a link out of docs/); and (mine) a nested _evidence link
+    to a plain directory of docs/, a dangling nested _evidence link and a nested _evidence file."""
+    D, S, E = REP + '/docs', REP + '/scratch', REP + '/elsewhere'
+    put(S + '/dtarget/standin.txt', 'the unmarked target of the nested link docs/ordinary/deep_link_evidence (K18)\n')
+    os.makedirs(S + '/dtarget/sub')
+    os.symlink('../../scratch/dtarget', D + '/ordinary/deep_link_evidence')
+    os.symlink('../scratch/dtarget', E + '/to_dtarget')
+    os.symlink('../../scratch/dtarget', D + '/ordinary/dtarget_alias')
+    os.makedirs(S + '/dsibling')
+    put(D + '/top_evidence/standin.txt', 'an archive in docs/ without a marker, holding an archive link (K18)\n')
+    put(S + '/itarget/standin.txt', 'the unmarked target of docs/top_evidence/inner_link_evidence (K18)\n')
+    os.symlink('../../scratch/itarget', D + '/top_evidence/inner_link_evidence')
+    put(D + '/plainarch/standin.txt', 'a plain directory of docs/, the target of a nested _evidence link (K18)\n')
+    os.symlink('../plainarch', D + '/ordinary/in_link_evidence')
+    os.symlink('nowhere_k18', D + '/ordinary/dang_evidence')
+    put(D + '/ordinary/file_evidence', 'a regular file whose name ends in _evidence, nested (K18)\n')
+
+
+def fx_k18():
+    fx_docs_std('both')
+    fx_outside_parts()
+    fx_k18_nested()
+
+
+def fx_k18cycles():
+    """K18: directory links in docs/ that are not archive names, beside the nested archive link: one to an ancestor
+    (docs/ordinary itself), a ring of two links, one to the replica root."""
+    fx_k18()
+    D = REP + '/docs'
+    os.symlink('../ordinary', D + '/ordinary/loop')
+    os.symlink('lb', D + '/ordinary/la')
+    os.symlink('la', D + '/ordinary/lb')
+    os.symlink('../..', D + '/ordinary/up')
+
+
+def fx_k18mixed():
+    """K18: mixed-case suffixes: docs/ordinary/Deep_Link_EVIDENCE, a link out of docs/, and docs/ordinary/Real_Evidence,
+    a real directory."""
+    fx_docs_std('both')
+    fx_outside_parts()
+    put(REP + '/scratch/mtarget/standin.txt', 'the unmarked target of docs/ordinary/Deep_Link_EVIDENCE (K18)\n')
+    os.symlink('../../scratch/mtarget', REP + '/docs/ordinary/Deep_Link_EVIDENCE')
+    put(REP + '/docs/ordinary/Real_Evidence/standin.txt', 'a real nested directory with a mixed-case suffix (K18)\n')
+
+
+def fx_k18deep_real():
+    """K18: an archive name four levels down, a real directory (with an inner directory)."""
+    fx_docs_std('both')
+    fx_outside_parts()
+    put(REP + '/docs/a/b/c/d_evidence/standin.txt', 'an archive four levels down, a real directory (K18)\n')
+    os.makedirs(REP + '/docs/a/b/c/d_evidence/inner')
+
+
+def fx_k18deep_link():
+    """K18: the same name four levels down as a link to an unmarked directory outside docs/."""
+    fx_docs_std('both')
+    fx_outside_parts()
+    put(REP + '/scratch/d4target/standin.txt', 'the unmarked target of docs/a/b/c/d_evidence (K18)\n')
+    os.makedirs(REP + '/docs/a/b/c')
+    os.symlink('../../../../scratch/d4target', REP + '/docs/a/b/c/d_evidence')
+
+
+def fx_k18twins():
+    """K18 (CS only): two real directories whose names differ only in case."""
+    fx_docs_std('both')
+    fx_outside_parts()
+    put(REP + '/docs/ordinary/Twin_evidence/standin.txt', 'one of two case-distinct twins (K18)\n')
+    assert entry(REP + '/docs/ordinary/twin_evidence') is None, 'docs/ordinary/twin_evidence exists: not case-sensitive'
+    put(REP + '/docs/ordinary/twin_evidence/standin.txt', 'the other of two case-distinct twins (K18)\n')
+
+
+def fx_k18twin_ci():
+    """K18 (CI only): the one directory that both spellings name."""
+    fx_docs_std('both')
+    fx_outside_parts()
+    put(REP + '/docs/ordinary/Twin_evidence/standin.txt', 'the one twin of a case-insensitive volume (K18)\n')
+
+
+def fx_k18ring():
+    """K18: a nested link named ring_evidence that points at itself (its stat gives ELOOP)."""
+    fx_docs_std('both')
+    fx_outside_parts()
+    os.symlink('ring_evidence', REP + '/docs/ordinary/ring_evidence')
+
+
+def fx_k18cyc():
+    """K18: a nested link cyc_evidence that points at its own parent directory, docs/ordinary."""
+    fx_docs_std('both')
+    fx_outside_parts()
+    os.makedirs(REP + '/docs/ordinary/k18sub')
+    os.symlink('.', REP + '/docs/ordinary/cyc_evidence')
+
+
+def fx_k18locked():
+    """K18: a subdirectory of docs/ that a run cannot list (the case sets its mode to 000 for the run only)."""
+    fx_docs_std('both')
+    fx_outside_parts()
+    put(REP + '/docs/ordinary/locked_sub/standin.txt', 'inside a directory made unlistable for the run (K18)\n')
+
+
+def fx_k18notdir():
+    """(mine) a nested _evidence link through a regular file: an ACTUAL ENOTDIR from its stat."""
+    fx_docs_std('both')
+    fx_outside_parts()
+    os.symlink('unrelated.txt/x', REP + '/docs/ordinary/nd_evidence')
+
+
+def fx_k18limit():
+    """K18, the limit H5: docs/plain_link and docs/plain_link2 lead out of docs/ to directories that hold x_evidence
+    (unmarked, and marked)."""
+    fx_docs_std('both')
+    fx_outside_parts()
+    put(REP + '/scratch/plout/x_evidence/standin.txt', 'an _evidence directory reached only through a link (K18)\n')
+    os.symlink('../scratch/plout', REP + '/docs/plain_link')
+    put(REP + '/scratch/plout2/x_evidence/toolchain.txt', 'the marker of an _evidence directory reached only through '
+                                                           'a link (K18)\n')
+    os.symlink('../scratch/plout2', REP + '/docs/plain_link2')
+
+
+def fx_k18linkarch():
+    """(mine) an _evidence link of docs/ whose target holds a further _evidence link out of that target."""
+    fx_docs_std('both')
+    fx_outside_parts()
+    put(REP + '/scratch/ttarget/standin.txt', 'the unmarked target of docs/top_link_evidence (K18)\n')
+    os.symlink('../scratch/ttarget', REP + '/docs/top_link_evidence')
+    put(REP + '/scratch/itarget2/standin.txt', 'the unmarked target of an _evidence link inside that target (K18)\n')
+    os.symlink('../itarget2', REP + '/scratch/ttarget/inner_evidence')
+
+
+def k18_cases():
+    """brief_nsc.md C2, group K18 (nested archive names); every case on both modes unless `modes` says otherwise. The
+    base is the placed script (v2), the candidate the repair. ACTUAL unless it carries `sim` (SIMULATED: a labelled
+    fault injected into named lookups) or `trace` (TRACED: the runner without any fault)."""
+    K = 'K18'
+    R = lambda rel: 'replica/' + rel
+    arc = lambda label: ["the directory of the archive '" + label + "'"]
+    N2L = 'docs/ordinary/deep_link_evidence'
+    cs = []
+    for cid, ev, place, mine in (
+            ('N2.1.through-the-nested-link', N2L + '/new', 'scratch/dtarget/new', False),
+            ('N2.2.target-directly-relative', 'scratch/dtarget/new', 'scratch/dtarget/new', False),
+            ('N2.3.target-directly-absolute', '@CASE@/replica/scratch/dtarget/new', 'scratch/dtarget/new', False),
+            ('N2.4.second-alias-elsewhere', 'elsewhere/to_dtarget/new', 'scratch/dtarget/new', False),
+            ('N2.5.second-alias-in-docs-not-an-archive-name', 'docs/ordinary/dtarget_alias/new', 'scratch/dtarget/new',
+             False),
+            ('N2.6.nested-link-through-an-alias-of-docs', '@CASE@/outside/to_docs/ordinary/deep_link_evidence/new',
+             'scratch/dtarget/new', True),
+            ('D1.deeper-parent-through-the-nested-link', N2L + '/sub/new', 'scratch/dtarget/sub/new', False),
+            ('D2.deeper-parent-in-the-target', 'scratch/dtarget/sub/new', 'scratch/dtarget/sub/new', False),
+            ('D3.deeper-parent-in-the-target-absolute', '@CASE@/replica/scratch/dtarget/sub/new',
+             'scratch/dtarget/sub/new', True),
+            ('D4.deeper-parent-through-the-second-alias', 'elsewhere/to_dtarget/sub/new', 'scratch/dtarget/sub/new',
+             True)):
+        cs.append(C(f'K18.{cid}', K, 'k18', ev, Ac(R(place)), Rc('archive'), names={'cand': arc(N2L)}, mine=mine))
+    cs += [C('K18.I1.archive-in-an-archive:target-directly', K, 'k18', 'scratch/itarget/new',
+             Ac(R('scratch/itarget/new')), Rc('archive'), names={'cand': arc('docs/top_evidence/inner_link_evidence')}),
+           C('K18.I2.archive-in-an-archive:through-the-inner-link', K, 'k18', 'docs/top_evidence/inner_link_evidence/new',
+             Ac(R('scratch/itarget/new')), Rc('archive'), names={'cand': arc('docs/top_evidence/inner_link_evidence')},
+             mine=True),
+           C('K18.I3.archive-in-an-archive:the-outer-archive', K, 'k18', 'docs/top_evidence/new', Rc('archive'),
+             Rc('archive'), names=arc('docs/top_evidence'), mine=True),
+           C('K18.O1.external-sibling-of-the-target:relative', K, 'k18', 'scratch/dsibling/new',
+             Ac(R('scratch/dsibling/new')), Ac(R('scratch/dsibling/new'))),
+           C('K18.O2.external-sibling-of-the-target:absolute', K, 'k18', '@CASE@/replica/scratch/dsibling/new',
+             Ac(R('scratch/dsibling/new')), Ac(R('scratch/dsibling/new'))),
+           C('K18.O3.fresh-plain-directory-under-docs-ordinary', K, 'k18', 'docs/ordinary/k18_fresh',
+             Ac(R('docs/ordinary/k18_fresh')), Ac(R('docs/ordinary/k18_fresh'))),
+           C('K18.O4.fresh-name-beside-the-target', K, 'k18', 'scratch/k18_beside', Ac(R('scratch/k18_beside')),
+             Ac(R('scratch/k18_beside')), mine=True),
+           C('K18.P1.nested-link-to-a-directory-of-docs:that-directory', K, 'k18', 'docs/plainarch/new',
+             Ac(R('docs/plainarch/new')), Rc('archive'), names={'cand': arc('docs/ordinary/in_link_evidence')},
+             mine=True),
+           C('K18.P2.nested-link-to-a-directory-of-docs:through-the-link', K, 'k18', 'docs/ordinary/in_link_evidence/new',
+             Ac(R('docs/plainarch/new')), Rc('archive'), names={'cand': arc('docs/ordinary/in_link_evidence')},
+             mine=True),
+           C('K18.G1.at-a-dangling-nested-_evidence-link', K, 'k18', 'docs/ordinary/dang_evidence', Rc('exists'),
+             Rc('exists'), mine=True),
+           C('K18.G2.beneath-a-dangling-nested-_evidence-link', K, 'k18', 'docs/ordinary/dang_evidence/new',
+             Rc('parent'), Rc('parent'), mine=True),
+           C('K18.G3.beneath-a-nested-_evidence-file', K, 'k18', 'docs/ordinary/file_evidence/new', Rc('parent'),
+             Rc('parent'), mine=True)]
+    cs += [C('K18.M1.mixed-case-link-suffix:through-the-link', K, 'k18mixed', 'docs/ordinary/Deep_Link_EVIDENCE/new',
+             Ac(R('scratch/mtarget/new')), Rc('archive'), names={'cand': arc('docs/ordinary/Deep_Link_EVIDENCE')}),
+           C('K18.M2.mixed-case-link-suffix:target-directly', K, 'k18mixed', 'scratch/mtarget/new',
+             Ac(R('scratch/mtarget/new')), Rc('archive'), names={'cand': arc('docs/ordinary/Deep_Link_EVIDENCE')},
+             mine=True),
+           C('K18.M3.mixed-case-real-suffix:child', K, 'k18mixed', 'docs/ordinary/Real_Evidence/new', Rc('archive'),
+             Rc('archive'), names={'base': ['whose name ends in _evidence'], 'cand': arc('docs/ordinary/Real_Evidence')}),
+           C('K18.M4.mixed-case-real-suffix:lower-case-spelling', K, 'k18mixed', 'docs/ordinary/real_evidence/new',
+             per_mode(Rc('parent'), Rc('archive')), per_mode(Rc('parent'), Rc('archive')), mine=True)]
+    cs += [C('K18.L1.four-levels-down-real:child', K, 'k18deep_real', 'docs/a/b/c/d_evidence/new', Rc('archive'),
+             Rc('archive'), names={'base': ['whose name ends in _evidence'], 'cand': arc('docs/a/b/c/d_evidence')}),
+           C('K18.L2.four-levels-down-real:deeper-parent', K, 'k18deep_real', 'docs/a/b/c/d_evidence/inner/new',
+             Rc('archive'), Rc('archive'), names={'cand': arc('docs/a/b/c/d_evidence')}, mine=True),
+           C('K18.L3.four-levels-down-link:through-the-link', K, 'k18deep_link', 'docs/a/b/c/d_evidence/new',
+             Ac(R('scratch/d4target/new')), Rc('archive'), names={'cand': arc('docs/a/b/c/d_evidence')}),
+           C('K18.L4.four-levels-down-link:target-directly', K, 'k18deep_link', 'scratch/d4target/new',
+             Ac(R('scratch/d4target/new')), Rc('archive'), names={'cand': arc('docs/a/b/c/d_evidence')})]
+    cs += [C('K18.H1.case-distinct-twins:child-of-Twin_evidence', K, 'k18twins', 'docs/ordinary/Twin_evidence/new',
+             Rc('archive'), Rc('archive'), modes=('CS',), names_absent=['ordinary/twin_evidence'],
+             names={'base': ["/docs/ordinary/Twin_evidence'"], 'cand': arc('docs/ordinary/Twin_evidence')}),
+           C('K18.H2.case-distinct-twins:child-of-twin_evidence', K, 'k18twins', 'docs/ordinary/twin_evidence/new',
+             Rc('archive'), Rc('archive'), modes=('CS',), names_absent=['ordinary/Twin_evidence'],
+             names={'base': ["/docs/ordinary/twin_evidence'"], 'cand': arc('docs/ordinary/twin_evidence')}),
+           C('K18.H3.case-distinct-twins:fresh-third-spelling-as-leaf', K, 'k18twins', 'docs/ordinary/TWIN_EVIDENCE',
+             Ac(R('docs/ordinary/TWIN_EVIDENCE')), Ac(R('docs/ordinary/TWIN_EVIDENCE')), modes=('CS',)),
+           C('K18.H4.one-twin:variant-spelling-as-leaf', K, 'k18twin_ci', 'docs/ordinary/TWIN_EVIDENCE', Rc('exists'),
+             Rc('exists'), modes=('CI',)),
+           C('K18.H5.one-twin:child-through-the-variant-spelling', K, 'k18twin_ci', 'docs/ordinary/twin_evidence/new',
+             Rc('archive'), Rc('archive'), modes=('CI',), names={'cand': arc('docs/ordinary/Twin_evidence')},
+             mine=True)]
+    cs += [C('K18.C1.links-in-docs:scratch-destination', K, 'k18cycles', 'scratch/k18_cyc_new',
+             Ac(R('scratch/k18_cyc_new')), Ac(R('scratch/k18_cyc_new'))),
+           C('K18.C2.links-in-docs:fresh-docs-destination', K, 'k18cycles', 'docs/ordinary/k18_cyc_fresh',
+             Ac(R('docs/ordinary/k18_cyc_fresh')), Ac(R('docs/ordinary/k18_cyc_fresh'))),
+           C('K18.C3.links-in-docs:the-N2-destination', K, 'k18cycles', N2L + '/new', Ac(R('scratch/dtarget/new')),
+             Rc('archive'), names={'cand': arc(N2L)}),
+           C('K18.C4.links-in-docs:through-the-ancestor-link', K, 'k18cycles', 'docs/ordinary/loop/loop/k18_via_loop',
+             Ac(R('docs/ordinary/k18_via_loop')), Ac(R('docs/ordinary/k18_via_loop')), mine=True),
+           C('K18.C5.links-in-docs:through-the-root-link', K, 'k18cycles', 'docs/ordinary/up/scratch/k18_via_up',
+             Ac(R('scratch/k18_via_up')), Ac(R('scratch/k18_via_up')), mine=True),
+           C('K18.C6.links-in-docs:the-target-through-the-root-link', K, 'k18cycles',
+             'docs/ordinary/up/scratch/dtarget/new', Ac(R('scratch/dtarget/new')), Rc('archive'),
+             names={'cand': arc(N2L)}, mine=True)]
+    for cid, fx in (('W1.trace:links-in-docs', 'k18cycles'), ('W2.trace:the-80-reserved-archives', 'populated80'),
+                    ('W3.trace:nested-archives', 'k18')):
+        cs.append(C(f'K18.{cid}', K, fx, 'scratch/k18_trace_new', Ac(R('scratch/k18_trace_new')),
+                    Ac(R('scratch/k18_trace_new')), sim=sim(f'K18 {cid} (TRACED: no fault injected)'), trace=True,
+                    mine=True))
+    cs += [C('K18.R1.self-link-ring_evidence:scratch', K, 'k18ring', 'scratch/k18_ring_new',
+             Ac(R('scratch/k18_ring_new')), Rc('lookup'), names={'cand': ['ELOOP', 'ring_evidence']}),
+           C('K18.R2.self-link-ring_evidence:fresh-docs', K, 'k18ring', 'docs/k18_ring_docs',
+             Ac(R('docs/k18_ring_docs')), Rc('lookup'), names={'cand': ['ELOOP', 'ring_evidence']}),
+           C('K18.Y1.cyc_evidence-to-its-parent:fresh-child', K, 'k18cyc', 'docs/ordinary/k18_cyc_child',
+             Ac(R('docs/ordinary/k18_cyc_child')), Rc('archive'), names={'cand': arc('docs/ordinary/cyc_evidence')}),
+           C('K18.Y2.cyc_evidence-to-its-parent:through-the-link', K, 'k18cyc', 'docs/ordinary/cyc_evidence/new',
+             Ac(R('docs/ordinary/new')), Rc('archive'), names={'cand': arc('docs/ordinary/cyc_evidence')}),
+           C('K18.Y3.cyc_evidence-to-its-parent:deeper', K, 'k18cyc', 'docs/ordinary/k18sub/new',
+             Ac(R('docs/ordinary/k18sub/new')), Rc('archive'), names={'cand': arc('docs/ordinary/cyc_evidence')},
+             mine=True),
+           C('K18.Y4.cyc_evidence-to-its-parent:scratch', K, 'k18cyc', 'scratch/k18_cyc_scratch',
+             Ac(R('scratch/k18_cyc_scratch')), Ac(R('scratch/k18_cyc_scratch'))),
+           C('K18.Y5.cyc_evidence-to-its-parent:fresh-docs-elsewhere', K, 'k18cyc', 'docs/k18_cyc_other',
+             Ac(R('docs/k18_cyc_other')), Ac(R('docs/k18_cyc_other')), mine=True),
+           C('K18.U1.unlistable-subdirectory:scratch', K, 'k18locked', 'scratch/k18_locked_new',
+             Ac(R('scratch/k18_locked_new')), Rc('lookup'), chmods=[('replica/docs/ordinary/locked_sub', 0o000)],
+             names={'cand': ['EACCES', 'locked_sub']}),
+           C('K18.U2.unlistable-subdirectory:fresh-docs', K, 'k18locked', 'docs/k18_locked_docs',
+             Ac(R('docs/k18_locked_docs')), Rc('lookup'), chmods=[('replica/docs/ordinary/locked_sub', 0o000)],
+             names={'cand': ['EACCES', 'locked_sub']}),
+           C('K18.T1.nested-_evidence-link-through-a-file:scratch', K, 'k18notdir', 'scratch/k18_notdir_new',
+             Ac(R('scratch/k18_notdir_new')), Rc('lookup'), names={'cand': ['ENOTDIR', 'nd_evidence']}, mine=True)]
+    NL = '@REP@/' + N2L
+    for dkind, ev in (('scratch', 'scratch/k18_sim'), ('docs', 'docs/k18_sim_docs')):
+        cs.append(C(f'K18.S-nested-listing-EIO-{dkind}', K, 'k18', ev, Ac(R(ev)), Rc('lookup'),
+                    sim=sim(f'K18 EIO on the listing of docs/ordinary ({dkind})',
+                            [fault('listdir', '@REP@/docs/ordinary', 'EIO')]),
+                    names={'cand': ['EIO', 'docs/ordinary']}, fault_not_reached={'base': True}))
+        for code_name in ('EACCES', 'EIO'):
+            cs.append(C(f'K18.S-nested-lstat-{code_name}-{dkind}', K, 'k18', ev, Ac(R(ev)), Rc('lookup'),
+                        sim=sim(f'K18 {code_name} on the lstat of {N2L} ({dkind})', [fault('lstat', NL, code_name)]),
+                        names={'cand': [code_name, 'deep_link_evidence']}, fault_not_reached={'base': True}))
+        cs.append(C(f'K18.S-nested-lstat-ENOENT-{dkind}', K, 'k18', ev, Ac(R(ev)), Ac(R(ev)),
+                    sim=sim(f'K18 ENOENT (vanished) on the lstat of {N2L} ({dkind})', [fault('lstat', NL, 'ENOENT')]),
+                    fault_not_reached={'base': True}, forbid={'cand': [('stat', NL)]}))
+        for code_name in ('EACCES', 'EIO', 'ELOOP'):
+            cs.append(C(f'K18.S-nested-stat-{code_name}-{dkind}', K, 'k18', ev, Ac(R(ev)), Rc('lookup'),
+                        sim=sim(f'K18 {code_name} on the stat through {N2L} ({dkind})', [fault('stat', NL, code_name)]),
+                        names={'cand': [code_name, 'deep_link_evidence']}, fault_not_reached={'base': True}))
+    cs += [C('K18.LIM1.limit:archive-name-reached-only-through-a-plain-link', K, 'k18limit',
+             'docs/plain_link/x_evidence/new', Ac(R('scratch/plout/x_evidence/new')),
+             Ac(R('scratch/plout/x_evidence/new'))),
+           C('K18.LIM2.limit:the-same-with-a-marker-in-the-target', K, 'k18limit', 'docs/plain_link2/x_evidence/new',
+             Rc('marker'), Rc('marker')),
+           C('K18.LIM3.limit:the-same-directory-spelled-physically', K, 'k18limit', 'scratch/plout/x_evidence/new',
+             Ac(R('scratch/plout/x_evidence/new')), Ac(R('scratch/plout/x_evidence/new')), mine=True),
+           C('K18.Z1.archive-link-holding-an-archive-link:beneath-the-outer-link', K, 'k18linkarch',
+             'docs/top_link_evidence/new', Rc('archive'), Rc('archive'), names=arc('docs/top_link_evidence'),
+             mine=True),
+           C('K18.Z2.archive-link-holding-an-archive-link:through-both-links (limit)', K, 'k18linkarch',
+             'docs/top_link_evidence/inner_evidence/new', Ac(R('scratch/itarget2/new')),
+             Ac(R('scratch/itarget2/new')), mine=True),
+           C('K18.Z3.archive-link-holding-an-archive-link:the-inner-target (limit)', K, 'k18linkarch',
+             'scratch/itarget2/new', Ac(R('scratch/itarget2/new')), Ac(R('scratch/itarget2/new')), mine=True)]
+    return cs
+
+
+FIXTURES = {
+    'k18': fx_k18, 'k18cycles': fx_k18cycles, 'k18mixed': fx_k18mixed, 'k18deep_real': fx_k18deep_real,
+    'k18deep_link': fx_k18deep_link, 'k18twins': fx_k18twins, 'k18twin_ci': fx_k18twin_ci, 'k18ring': fx_k18ring,
+    'k18cyc': fx_k18cyc, 'k18locked': fx_k18locked, 'k18notdir': fx_k18notdir, 'k18limit': fx_k18limit,
+    'k18linkarch': fx_k18linkarch,
+    'k17': fx_k17, 'k17up': fx_k17up, 'k17loop': fx_k17loop, 'k17notdir': fx_k17notdir,
+@@@@ END
+@@@@ PATCH P12 a time limit per run, the run's own process group killed at the limit
+@@@@ OLD
+        t = time.time()
+        r = subprocess.run(['sh', script], cwd=cwd_abs, env=env, capture_output=True, timeout=120)
+        dt = time.time() - t
+@@@@ NEW
+        t = time.time()
+        proc = subprocess.Popen(['sh', script], cwd=cwd_abs, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                start_new_session=True)
+        try:
+            r_out, r_err = proc.communicate(timeout=RUN_TIMEOUT)
+            timed_out = False
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            r_out, r_err = proc.communicate()
+            timed_out = True
+        r = subprocess.CompletedProcess(['sh', script], proc.returncode, r_out, r_err)
+        dt = time.time() - t
+@@@@ END
+@@@@ PATCH P13 the run's record: time limit, trace counts, the physical directories under docs/ (TRACED)
+@@@@ OLD
+    res['evidence_seen_absolute'] = bool(ev_seen) and ev_seen.startswith('/')
+    return res
+@@@@ NEW
+    res['evidence_seen_absolute'] = bool(ev_seen) and ev_seen.startswith('/')
+    res['timed_out'] = timed_out
+    res['trace'] = trace_counts(sim_lines) if sim_lines is not None else None
+    if case.get('trace'):
+        res['docs_dirs'] = sorted(CASE + '/' + k for k, v in s0.items()
+                                  if (k == 'replica/docs' or k.startswith('replica/docs/')) and v[0] == 'D')
+    return res
+@@@@ END
+@@@@ PATCH P14 helpers (per-version attributes, the runner's trace) and a timed-out run in classify
+@@@@ OLD
+def classify(res):
+    err = res['stderr_lines']
+@@@@ NEW
+def per_version(value, version):
+    """A case attribute given per version ({'base': ..., 'cand': ...}) or for both versions alike."""
+    return value.get(version, ()) if isinstance(value, dict) else value
+
+
+TRACE_RE = re.compile(r'^SIMULATED (lstat|stat|listdir|realpath) (.+) call ([0-9]+): (.*)$')
+
+
+def trace_of(lines):
+    """The traced lookups of a runner log: [(operation, path, call number, result)]."""
+    out = []
+    for l in lines or ():
+        m = TRACE_RE.match(l)
+        if m:
+            out.append((m.group(1), ast.literal_eval(m.group(2)), int(m.group(3)), m.group(4)))
+    return out
+
+
+def trace_counts(lines):
+    """Counts of a runner log: the listings (and any path listed twice) and the lookups of entries under docs/."""
+    t = trace_of(lines)
+    docs = REP + '/docs/'
+    listed = collections.Counter(p for o, p, n, x in t if o == 'listdir')
+    return dict(listings=sum(listed.values()), listed_paths=len(listed),
+                listed_twice=sorted(p for p, k in listed.items() if k > 1),
+                lstat_under_docs=sum(1 for o, p, n, x in t if o == 'lstat' and p.startswith(docs)),
+                stat_under_docs=sum(1 for o, p, n, x in t if o == 'stat' and p.startswith(docs)),
+                calls=dict(sorted(collections.Counter(o for o, p, n, x in t).items())))
+
+
+def classify(res):
+    if res.get('timed_out'):
+        return '?', 'timeout'
+    err = res['stderr_lines']
+@@@@ END
+@@@@ PATCH P15 the SIMULATED race judged for both versions
+@@@@ OLD
+    if case.get('race') and version == 'cand':
+@@@@ NEW
+    if case.get('race'):
+@@@@ END
+@@@@ PATCH P16 an absolute EVIDENCE seen by lake required of both versions
+@@@@ OLD
+        if version == 'cand' and not res['evidence_seen_absolute']:
+            met = False
+            notes.append('the candidate passed a non-absolute EVIDENCE to lake')
+@@@@ NEW
+        if not res['evidence_seen_absolute']:
+            met = False
+            notes.append(f'the {version} passed a non-absolute EVIDENCE to lake')
+@@@@ END
+@@@@ PATCH P17 names per version, and names that must be absent
+@@@@ OLD
+        for s in case.get('names', ()):
+            if subst(s) not in line:
+                met = False
+                notes.append(f'the refusal lacks {subst(s)!r}')
+@@@@ NEW
+        for s in per_version(case.get('names', ()), version):
+            if subst(s) not in line:
+                met = False
+                notes.append(f'the refusal lacks {subst(s)!r}')
+        for s in per_version(case.get('names_absent', ()), version):
+            if subst(s) in line:
+                met = False
+                notes.append(f'the refusal names {subst(s)!r}, which this case says it must not')
+@@@@ END
+@@@@ PATCH P18 the SIMULATED checks for both versions
+@@@@ OLD
+    sim = case.get('sim')
+    if sim and version == 'cand':
+@@@@ NEW
+    sim = case.get('sim')
+    if sim:
+@@@@ END
+@@@@ PATCH P19 each version's own program
+@@@@ OLD
+            head = f'SIMULATED {sim["label"]} guard run; program sha256 {PROGRAM_SHA}'
+@@@@ NEW
+            head = f'SIMULATED {sim["label"]} guard run; program sha256 {PROGRAM_SHAS[version]}'
+@@@@ END
+@@@@ PATCH P20 faults that a version must not reach
+@@@@ OLD
+                if case.get('fault_not_reached'):
+@@@@ NEW
+                if per_version(case.get('fault_not_reached', False), version):
+@@@@ END
+@@@@ PATCH P21 lookups that must not occur; the TRACED listings; the time limit
+@@@@ OLD
+    if sim and version == 'base' and res['sim_lines']:
+        notes.append(f'the base started python3 ({len(res["sim_lines"])} SIMULATED log lines)')
+    return obs, detail, met, notes
+@@@@ NEW
+    if sim and not sim.get('fake'):
+        trace = trace_of(res['sim_lines'])
+        for op, path in per_version(case.get('forbid', ()), version):
+            if any(o == op and p == subst(path) for o, p, n, x in trace):
+                met = False
+                notes.append(f'the guard made the lookup {op} {subst(path)!r}, which this case says it must not')
+        if case.get('trace'):
+            listed = collections.Counter(p for o, p, n, x in trace if o == 'listdir')
+            want = collections.Counter([REP + '/docs'] if version == 'base' else res['docs_dirs'])
+            if listed != want:
+                met = False
+                notes.append(f'the listings {sorted(listed.items())} differ from the expected {sorted(want.items())}')
+            notes.append(f'TRACED: {res["trace"]}')
+    if res.get('timed_out'):
+        met = False
+        notes.append(f'TIMED OUT after {RUN_TIMEOUT} s (its process group was killed)')
+    return obs, detail, met, notes
+@@@@ END
+@@@@ PATCH P22 the kind TRACED
+@@@@ OLD
+def kind_of(case):
+    return 'SIMULATED' if case.get('sim') else 'ACTUAL'
+@@@@ NEW
+def kind_of(case):
+    return 'TRACED' if case.get('trace') else 'SIMULATED' if case.get('sim') else 'ACTUAL'
+@@@@ END
+@@@@ PATCH P23 the r7 expectations re-based on the placed script; K17.N2 and K17.N1 for the candidate; group K18
+@@@@ OLD
+    ids = [c['id'] for c in cs]
+    assert len(ids) == len(set(ids)), 'duplicate case ids'
+    return cs, lifecycles
+@@@@ NEW
+    # brief_nsc.md C2: the base is now the placed script (v2), so every r7 case expects for the BASE exactly what r7
+    # expected for the previous candidate (v2), and so does the CANDIDATE, with one exception, K17.N2, now refused
+    # (archive). K17.N1 keeps its outcome and class; the text required of the candidate's refusal is the archive
+    # identity's (the discovery puts docs/ordinary/deep_evidence into the identity set, and the unchanged walk up
+    # tests the identity before the _evidence name), the base's stays r7's.
+    for c in cs:
+        c['exp'] = {'base': c['exp']['cand'], 'cand': c['exp']['cand']}
+        c['r7'] = True
+    for seq in lifecycles:
+        seq['r7'] = True
+        for step in seq['steps']:
+            step['exp'] = {'base': step['exp']['cand'], 'cand': step['exp']['cand']}
+    n2 = [c for c in cs if c['id'].startswith('K17.N2.')]
+    n1 = [c for c in cs if c['id'].startswith('K17.N1.')]
+    assert len(n2) == 1 and len(n1) == 1
+    n2[0]['exp']['cand'] = Rc('archive')
+    n2[0]['names'] = {'cand': ["the directory of the archive 'docs/ordinary/deep_link_evidence'"]}
+    n1[0]['names'] = {'base': list(n1[0]['names']),
+                      'cand': ["the directory of the archive 'docs/ordinary/deep_evidence'"]}
+    cs += k18_cases()
+    ids = [c['id'] for c in cs]
+    assert len(ids) == len(set(ids)), 'duplicate case ids'
+    return cs, lifecycles
+@@@@ END
+@@@@ PATCH P24 the group order of the summary
+@@@@ OLD
+    order = ['K1', 'K2', 'K3', 'K4', 'K5', 'K6', 'K7', 'K8', 'K9', 'K10', 'K11/K12', 'K13', 'K14', 'K15', 'K16', 'K17',
+             'X']
+@@@@ NEW
+    order = ['K1', 'K2', 'K3', 'K4', 'K5', 'K6', 'K7', 'K8', 'K9', 'K10', 'K11/K12', 'K13', 'K14', 'K15', 'K16', 'K17',
+             'K18', 'X']
+@@@@ END
+@@@@ PATCH P25 the kinds per group
+@@@@ OLD
+        for kind in ('ACTUAL', 'SIMULATED'):
+            if (gname, kind) in runs:
+@@@@ NEW
+        for kind in ('ACTUAL', 'SIMULATED', 'TRACED'):
+            if (gname, kind) in runs:
+@@@@ END
+@@@@ PATCH P26 the kinds in total
+@@@@ OLD
+    for kind in ('ACTUAL', 'SIMULATED'):
+        rr = [r for r in RECORDS if r['kind'] == kind]
+@@@@ NEW
+    for kind in ('ACTUAL', 'SIMULATED', 'TRACED'):
+        rr = [r for r in RECORDS if r['kind'] == kind]
+@@@@ END
+@@@@ PATCH P27 the private status file (after)
+@@@@ OLD
+    with open(f'{A_REAL}/private/gka_status_{MODE.lower()}_{RUN}_after.txt', 'xb') as f:
+@@@@ NEW
+    with open(f'{A_REAL}/private/nsc_status_{MODE.lower()}_{RUN}_after.txt', 'xb') as f:
+@@@@ END
+@@@@ PATCH P28 the invocation record (end)
+@@@@ OLD
+    LOGF.close()
+sys.exit(code if detached else 4)
+@@@@ NEW
+    LOGF.close()
+    with open(OUT + '/invocation.txt', 'a', encoding='utf-8') as _f:
+        _f.write(f'end: {stamp()} (exit {code if detached else 4}; the image detached: {detached})\n')
+sys.exit(code if detached else 4)
+@@@@ END

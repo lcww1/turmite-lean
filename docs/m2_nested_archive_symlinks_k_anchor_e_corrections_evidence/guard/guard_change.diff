@@ -1,0 +1,157 @@
+diff --git a/scripts/plateau_slide_failure/verify_plateau_slide_failure.sh b/scripts/plateau_slide_failure/verify_plateau_slide_failure.sh
+index 6d086d9..ceb127c 100644
+--- a/scripts/plateau_slide_failure/verify_plateau_slide_failure.sh
++++ b/scripts/plateau_slide_failure/verify_plateau_slide_failure.sh
+@@ -23,13 +23,14 @@
+ #   marker        a directory on the chain from the resolved parent up to / directly holds an entry toolchain.txt (of
+ #                 any kind): it is the output of an earlier run (a completed focused run, an evidence folder), and no
+ #                 run nests in one, however deep the new child, inside docs/ or outside it;
+-#   archive       a directory on the chain from the resolved parent up to / is the directory of an archive present
+-#                 directly in the repository's docs/ (<working directory>/docs resolved): one of the 80 reserved names
+-#                 or an entry whose name ends in _evidence, ignoring case, each looked up with stat (through a link)
+-#                 and compared by device and inode, wherever that directory lies; or the destination lies beneath
+-#                 docs/ (a directory of the chain has docs/'s device and inode, never decided by spelling, so a case
+-#                 variant, a link or another name of docs/ is docs/) and a directory of the chain strictly between
+-#                 docs/ and the destination has a name that ends in _evidence, ignoring case;
++#   archive       a directory on the chain from the resolved parent up to / is the directory of an archive of the
++#                 repository's docs/ (<working directory>/docs resolved): one of the 80 reserved names, or an entry
++#                 whose name ends in _evidence, ignoring case, at any depth of the tree that physically lies under
++#                 docs/ (the discovery below), each looked up with stat (through a link) and compared by device and
++#                 inode, wherever that directory lies; or the destination lies beneath docs/ (a directory of the chain
++#                 has docs/'s device and inode, never decided by spelling, so a case variant, a link or another name of
++#                 docs/ is docs/) and a directory of the chain strictly between docs/ and the destination has a name
++#                 that ends in _evidence, ignoring case;
+ #   reserved      the first component beneath docs/ is one of the 80 reserved archive names (reserved also where it
+ #                 does not exist; docs/m6_collision_paper_scratch_archive is one) or names the same entry of docs/ as
+ #                 one: by device and inode where the file system finds both, by canonical decomposition and case
+@@ -38,31 +39,49 @@
+ #   unknown-mode  both are absent, the case mode of docs/ is not established, and the two spellings agree after
+ #                 canonical decomposition and case folding (an unrelated fresh name stays eligible);
+ #   lookup        a lookup or resolution that one of these decisions needs failed with an error other than ENOENT
+-#                 (EACCES, EIO, ELOOP, ...): the parent's resolution, the destination, docs, a reserved name or an
+-#                 _evidence entry of docs/ or the one listing of docs/ (each of these refuses every destination,
+-#                 inside docs/ or outside it), a directory of the chain, a toolchain.txt; such an error is never read
+-#                 as "not there", except that, as in the reference, a failed lookup of the first component or of a
+-#                 reserved name in the name equivalence (its own lstat) refuses only when the two spellings agree
+-#                 after case folding;
++#                 (EACCES, EIO, ELOOP, ...): the parent's resolution, the destination, docs, a reserved name, in the
++#                 discovery the lstat of an entry or the stat of an _evidence entry at any depth under docs/, a
++#                 directory of the chain, a toolchain.txt; or a listing of the discovery failed with any error, ENOENT
++#                 included. A failure of docs, of a reserved name or of the discovery refuses every destination, inside
++#                 docs/ or outside it. Such an error is never read as "not there", except that, as in the reference, a
++#                 failed lookup of the first component or of a reserved name in the name equivalence (its own lstat)
++#                 refuses only when the two spellings agree after case folding;
+ #   internal      the guard itself failed: python3 not on PATH or older than 3.10, an exception or a non-zero exit of
+ #                 the guard, an answer that is not an absolute path.
+-# The order of the checks: leaf; parent; the lookup of the parent; exists; the lookups of docs and of the archives in
++# The discovery of the archives of docs/, bounded: after the stat of each of the 80 reserved names, the guard walks the
++# directories that physically belong to docs/. It starts at docs/ (resolved), lists each directory it visits once and
++# handles the entries in sorted order, taking an lstat of each. An entry whose name ends in _evidence, ignoring case
++# (the discovery folds the case of that one name only, never comparing two names), also gets a stat through links: a
++# directory found so, the entry itself or the target of a link wherever it lies, is an archive, kept by its device and
++# inode with the entry's path from the working directory (docs/...); the first path found for an identity stays (the
++# reserved names first, then the walk, breadth first). The walk descends only into entries that are directories by
++# lstat, never through a symbolic link, and never twice into a directory whose device and inode it has visited: it
++# covers exactly the tree that physically lies under docs/, the inside of archives included (an archive name can occur
++# at any depth), and a directory link, wherever it points (an ancestor, itself, another link, a place outside docs/),
++# can neither extend it nor make it loop. On a case-sensitive volume two directories whose names differ only in case
++# are two entries with two identities, each protected for itself. An entry that vanished between the listing and its
++# lstat (ENOENT) is skipped; a dangling _evidence link (ENOENT from its stat) or an _evidence file gives no identity.
++# The order of the checks: leaf; parent; the lookup of the parent; exists; the lookups of docs and of the archives of
+ # docs/ (class lookup); then, walking up the chain from the resolved parent, each directory's own lookup, toolchain.txt,
+ # the archive identities and, strictly beneath docs/, the _evidence name; then the reserved and unknown-mode checks of
+ # the first component beneath docs/. Archive recognition follows the accepted verifier, scripts/verify_parity.sh: its
+ # reserved list `historical` (copied below in its order), its rules R1 to R3 (R1, the identity of an existing archive,
+-# here for the reserved names and the _evidence entries of docs/, and R3, the toolchain.txt marker, both on the whole
++# here for the reserved names and every _evidence entry under docs/, and R3, the toolchain.txt marker, both on the whole
+ # chain) and its name equivalence in docs/. Unlike it, every lookup that a decision needs is three-valued (found;
+ # absent for ENOENT only; failed), and a destination outside docs/ stays available unless the leaf, parent, exists,
+ # marker or archive rules refuse it. Accepted, EVIDENCE becomes the resolved destination (absolute) and the script
+ # creates it with `mkdir --` WITHOUT -p, so an entry of any kind at that path stops it with status 2 before anything is
+ # written, also one that appeared after the guard's lookups. Limits: nothing but that exclusive mkdir protects against
+ # a change of the file system between the guard's lookups and the mkdir; the script creates one directory, never a
+-# chain, so a destination beneath a reserved name that does not exist is refused as `parent`; an archive name deeper
+-# than docs/'s own entries that is a link out of docs/ is recognised only by the marker in its target; an unmarked,
+-# unreserved archive whose name does not end in _evidence is not recognised, as in the reference; an archive name of
+-# docs/ that leads to a directory high up (/, the repository root) refuses every destination beneath that directory;
+-# a directory that a run created but left without toolchain.txt (it stopped before writing it) is an ordinary
++# chain, so a destination beneath a reserved name that does not exist is refused as `parent`; the discovery follows
++# no link, which is what bounds it, so an archive name that can be reached only through a directory link does not
++# physically belong to docs/ and is recognised only by the marker in its target (docs/plain_link/x_evidence, where
++# plain_link leads out of docs/; likewise an _evidence link inside the target of an _evidence link: that target is
++# protected, with everything beneath it, but not the place the inner link leads to); an unmarked, unreserved archive
++# whose name does not end in _evidence is not recognised, as in the reference; an archive name of docs/, at any depth,
++# that leads to a directory high up (/, the repository root) refuses every destination beneath that directory, and a
++# failed lookup of the discovery anywhere under docs/ (an unlistable directory, say) refuses every destination; a
++# directory that a run created but left without toolchain.txt (it stopped before writing it) is an ordinary
+ # directory. A destination created by a run that later fails stays as it is; a rerun needs a new destination, never a
+ # child of the old one.
+ #
+@@ -250,10 +269,12 @@ def decide(given):
+                              f'established whether {where} lies beneath docs/')
+         if item[0] == 'found' and stat.S_ISDIR(item[1].st_mode):
+             docs, docs_identity = resolved_docs, identity(item[1])
+-    # The archives present directly in docs/ (their identities count anywhere on the chain): the 80 reserved names, and
+-    # every entry of docs/ whose name ends in _evidence, ignoring case (one listing of docs/); each looked up with stat,
+-    # that is through a link, and kept by its device and inode when it is a directory. ENOENT (absent, or a dangling
+-    # link) gives no identity; any other error of a lookup or of the listing refuses every destination.
++    # The archives of docs/ (their identities count anywhere on the chain): the 80 reserved names, and every entry
++    # whose name ends in _evidence, ignoring case, at any depth of the tree that physically lies under docs/ (the
++    # discovery of the header: breadth first, entries in sorted order, never through a link, never a directory twice);
++    # each looked up with stat, that is through a link, and kept by its device and inode when it is a directory. ENOENT
++    # (absent, or a dangling link) gives no identity, and an entry that vanished before its lstat is skipped; any other
++    # error of a lookup, and any error of a listing, refuses every destination.
+     archives = {}
+     if docs is not None:
+         for name in historical:
+@@ -264,21 +285,35 @@ def decide(given):
+                                  f'so it cannot be established whether {where} lies beneath that archive')
+             if item[0] == 'found' and stat.S_ISDIR(item[1].st_mode):
+                 archives.setdefault(identity(item[1]), name)
+-        try:
+-            listed = sorted(os.listdir(docs))
+-        except OSError as error:
+-            refuse('lookup', f'the listing of docs, {docs!r}, failed ({error_name(error)}), so it cannot be established '
+-                             f'whether {where} lies beneath an archive of docs/ whose name ends in _evidence')
+-        for found_name in listed:
+-            if not found_name.casefold().endswith('_evidence'):
+-                continue
+-            path = docs.rstrip('/') + '/' + found_name
+-            item = look(os.stat, path)
+-            if item[0] == 'failed':
+-                refuse('lookup', f'the lookup of the archive {path!r} failed ({error_name(item[1])}), so it cannot be '
+-                                 f'established whether {where} lies beneath that archive')
+-            if item[0] == 'found' and stat.S_ISDIR(item[1].st_mode):
+-                archives.setdefault(identity(item[1]), 'docs/' + found_name)
++        queue, visited, position = [('docs', docs)], {docs_identity}, 0
++        while position < len(queue):
++            label, directory = queue[position]
++            position += 1
++            try:
++                listed = sorted(os.listdir(directory))
++            except OSError as error:
++                refuse('lookup', f'the listing of {label!r}, {directory!r}, failed ({error_name(error)}), so it cannot '
++                                 f'be established whether {where} lies beneath an archive of docs/ whose name ends in '
++                                 '_evidence')
++            for found_name in listed:
++                path = directory.rstrip('/') + '/' + found_name
++                found = look(os.lstat, path)
++                if found[0] == 'absent':
++                    continue
++                if found[0] == 'failed':
++                    refuse('lookup', f'the lookup (lstat) of {path!r}, an entry of {label!r}, failed '
++                                     f'({error_name(found[1])}), so it cannot be established whether {where} lies '
++                                     'beneath an archive of docs/')
++                if found_name.casefold().endswith('_evidence'):
++                    item = look(os.stat, path)
++                    if item[0] == 'failed':
++                        refuse('lookup', f'the lookup of the archive {path!r} failed ({error_name(item[1])}), so it '
++                                         f'cannot be established whether {where} lies beneath that archive')
++                    if item[0] == 'found' and stat.S_ISDIR(item[1].st_mode):
++                        archives.setdefault(identity(item[1]), label + '/' + found_name)
++                if stat.S_ISDIR(found[1].st_mode) and identity(found[1]) not in visited:
++                    visited.add(identity(found[1]))
++                    queue.append((label + '/' + found_name, path))
+     # The chain from the resolved parent up to /, each directory with its own lookup (its device and inode).
+     chain = [parent]
+     while chain[-1] != '/':

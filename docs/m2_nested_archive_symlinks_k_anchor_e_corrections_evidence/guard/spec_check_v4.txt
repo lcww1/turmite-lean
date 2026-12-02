@@ -1,0 +1,140 @@
+spec_check_v4.txt -- C3 of brief_nsc.md: the candidate against H0 to H6 (the brief names this file spec_check_v3.txt;
+the candidate of record is v4, so the file carries its number).
+
+Candidate: A/guard/verify_plateau_slide_failure_candidate_v4.sh (510 lines, 34,919 bytes, sha256
+8fc29649bba6bc778f36d3669d2d09c6a7c0866bc202957c2fdd82b5730edb9f), built from the base by guard/make_candidate_v4.py
+and guard/candidate_v4_parts.txt. v4 = v3 (510 lines, 34,911 bytes, sha256 cb6eca97..., made by make_candidate_v3.py
+from candidate_v3_parts.txt) with two corrections of COMMENT lines (guard/diff_v3_v4.txt: v3 line 54 and lines
+77-83), made before any run of record: v3's limits said that an archive name "that lies beyond a directory link does
+not physically belong to docs/", which is false for a link that leads INTO docs/ (K18.IN1 shows such an archive found
+and refused); v4 says "can be reached only through a directory link", H5's own words; and v3's "(two names are never
+compared with each other)" is scoped to the discovery in v4. The guard program (the here-document) is the same in v3
+and v4, sha256 4beebc1a0cd688c6fa53984e822f9c1b5a76aa71b168f02e0b4b09297bd5fa0e (C1.4). Line numbers below are v4's
+(guard/c3_anchors_v4.txt; the discovery block 288-316 from the parts file). Base: the placed script of c03ea00f,
+sha256 f593776f... (= the previous milestone's candidate v2, r7's candidate).
+Runs of record: r10, base against v4, every case of r7 and group K18, on CS (diskutil: "Case-sensitive APFS") and CI
+(diskutil: "APFS"): controls/guard_cs_r10/out/ and guard_ci_r10/out/; derived: controls/results_{cs,ci}_r10.tsv,
+summary_r10.txt, cross_mode_r10.txt, compare_r7cand_r10.txt, k18_table_r10.txt, k18_compact_r10.txt. CS: 460 cases,
+920 runs, all met; CI: 458 cases, 916 runs, all met. The smoke run r9 (CS, group K18 only, the first harness
+nsc_guard_controls.py, candidate v3, 72 cases met) is recorded, not of record. ACTUAL = on the attached image with no
+injected fault; SIMULATED = a labelled fault injected into named lookups of the guard (or a fake python3);
+TRACED = the same runner with NO fault, every lookup traced (three K18 cases of mine).
+
+H0 One file; everything not named stays byte for byte.
+  diff -u base v4: 4 hunks, 74 lines added, 39 removed (guard/diff_base_v4.txt); line by line (difflib) 7 changed
+  regions, every changed line a comment line or in the discovery block 288-316 (C1.2 PASS); the non-comment lines
+  outside the discovery block equal in order, 345 = 345 (C1.5 PASS); the 80 reserved names equal in order (C1.1
+  PASS; 137-176); sh -n exit 0. Kept byte for byte, with their v4 lines (base line + 19 before 253, + 35 after 281):
+  look() 193-198 (three-valued); the leaf, parent and exists checks 213-248; docs resolved strictly 250-271; the stat
+  of the 80 reserved names 278-287; the walk up 317-353 (own lookup 331-335, marker 336-343, identity 344-348, the _evidence
+  name 349-353); the reserved check and the name equivalence with the case-mode query and its fallback probe 354-422
+  (docs_case_mode 371); the refusal form 435-448; the A/R protocol 465-471; `mkdir --` 472; everything after it,
+  472-510 = base 437-475. Cases: every r7 case reruns with the r7 expectation of the previous candidate (r10: on each
+  mode the base, the placed script, differs from r7's candidate in 0 cases; v4 in exactly 1, K17.N2).
+
+H1 The discovery at any depth (288-316, described in the header 51-63 and the guard comment 272-277).
+  288-291  the walk starts at docs/ (label 'docs', its identity marked visited) and keeps a queue: breadth first.
+  292-297  one listing per visited directory, sorted (sorted order of the entries); ANY error of a listing refuses
+           every destination (lookup), naming the directory's label, its path and the error (ENOENT included: H1's
+           "any other error -- of a listing" read literally).
+  298-306  an lstat of every entry: ENOENT (vanished between the listing and the lstat) is skipped (301-302); any
+           other error refuses every destination (lookup), naming the path and the error (303-306).
+  307-313  an entry whose own name ends in _evidence after case folding gets a stat through links: a failure other
+           than ENOENT refuses every destination (309-311); a directory found so -- the entry or a link's target,
+           wherever it lies -- enters the archive set with the label docs/<path of the entry> (312-313); a file or a
+           dangling link (ENOENT) gives none; setdefault keeps the first label for an identity (reserved names first).
+  314-316  descent only into an entry that is a directory by lstat (never through a link) and whose identity has not
+           been visited.
+  The walk up is unchanged (317-353): a directory anywhere on the chain whose identity is in the set is refused.
+  Cases (all met on both modes unless noted): K17.N2 (A in r7 -> archive); K18.N2.1-N2.6 (through the nested link,
+  the target relative and absolute, a second alias elsewhere and one in docs/ that is no archive name, through an
+  alias of docs/), D1-D4 (an existing deeper parent), I1-I3 (an archive name inside an archive), P1-P2 (a nested
+  link to a plain directory of docs/), M1-M2 (Deep_Link_EVIDENCE), L3-L4 (a link four levels down), C3, C6, Y1-Y3
+  (cyc_evidence -> its parent), UP1 -- base A, v4 archive; real nested _evidence directories now by identity (the base
+  by its name rule): K17.N1, K18.M3, M4 (CI), L1-L2, H1-H2 (CS), H5 (CI), IN1-IN2; the bound: W1-W3 (TRACED: the
+  listings equal the physical directories under docs/ taken from the harness's own snapshot, none listed twice:
+  23, 102 and 23 listings; W1's fixture has four directory links more than W3's -- an ancestor link, a two-link ring,
+  a link to the replica root -- and the same 23 listings, 51 lstats against 47) and C1-C6 (every run with those links
+  in place ended, the longest in 0.041 s; time limit 60 s per run, none reached); the three-valued lookups: ACTUAL
+  R1-R2 (ELOOP, a self-link named ring_evidence), T1 (ENOTDIR, an _evidence link through a file), U1-U2 (EACCES on a
+  listing, mode 000), U3-U4 (EACCES on an lstat, mode 0o444), U5 (EACCES on a stat, the target's parent mode 0o600)
+  -- base A, v4 lookup; SIMULATED S-nested-listing-EIO, S-nested-lstat-{EACCES,EIO}, S-nested-stat-{EACCES,EIO,ELOOP}
+  (each for a scratch and a fresh docs/ destination: base A with the fault never reached, v4 lookup) and
+  S-nested-lstat-ENOENT (base A, v4 A, the fault reached and NO stat of that entry made). Determinism: the label of
+  an identity is the first found; K18.N2.5 (the target through docs/ordinary/dtarget_alias) is refused naming
+  'docs/ordinary/deep_link_evidence'.
+
+H2 What stays beside it.
+  The stat of the 80 reserved names 278-287; the name rule strictly beneath docs/ 349-353 (kept: in r10 it decided
+  none of v4's 147 archive refusals on either mode -- all 147 by the identity -- against 8 of the base's 122; it can
+  still decide for a directory created under docs/ after the discovery, the race of L1); the marker 336-343 (K4,
+  K18.LIM2); the reserved and unknown-mode checks 354-422 (K5, K16.S9a/S9c/S9e, K17.S-probe-listing-fails-variant:
+  unknown-mode 4 per mode, unchanged).
+
+H3 Identity, not folded names.
+  The discovery folds one name only, for its suffix (307: found_name.casefold().endswith('_evidence')); identities are
+  (st_dev, st_ino) (identity() 201-202); nothing in 288-316 compares two names. Cases: K18.H1 and H2 (CS, two real
+  directories docs/ordinary/Twin_evidence and twin_evidence: the child of each refused (archive) naming its own label,
+  the other spelling absent from the diagnostic -- both checked), H3 (CS: the third spelling TWIN_EVIDENCE as the leaf
+  accepted, base and v4), H4 (CI, one directory: the variant spelling as the leaf refused, exists), H5 (mine, CI:
+  a child through the variant spelling refused, archive, labelled 'docs/ordinary/Twin_evidence'), K8.distinct-sibling-
+  child (CS) and K8.fresh-sibling-leaf (CS accepted, CI exists), unchanged.
+
+H4 Eligibility kept.
+  v4 accepts, on both modes: K18.O1 and O2 (an external sibling of the target, relative and ABSOLUTE), O3 (a fresh
+  plain directory under docs/ordinary/), O4 (a fresh name beside the target), C1, C2, C4, C5 (with the directory
+  links in docs/), Y4, Y5, UP2, LIM1 (the limit), LIM3, Z2, Z3 (the limit), the TRACED W1-W3 and the SIMULATED
+  ENOENT case; and every r7 acceptance of the previous candidate except K17.N2 (compare_r7cand_r10.txt).
+
+H5 The limit that remains (the header's limits 76-84).
+  K18.LIM1: docs/plain_link/x_evidence/new, plain_link -> outside, target unmarked: v4 ACCEPTED (base too); LIM2: the
+  same with toolchain.txt in the target: marker (both); LIM3 (mine): the same directory spelled physically: accepted.
+  Extension (mine): H5 names a directory link "which is not itself an archive name"; the discovery follows NO link,
+  so the same holds beyond a link that IS an archive name: docs/top_link_evidence -> scratch/ttarget, whose
+  inner_evidence -> scratch/itarget2: Z1 (beneath the outer link) archive, both; Z2 (through both links) and Z3 (the
+  inner target directly) ACCEPTED by v4 and the base. v4's header states this case as well. A link INTO docs/ is not a
+  limit: K18.IN1 (docs/into_link/x_evidence/new, into_link -> docs/a2) and IN2 are refused, archive, by v4 (by the
+  identity found physically as docs/a2/x_evidence) and by the base (by its name rule).
+  H5's second sentence: an _evidence name leading high up refuses every destination beneath its target -- names of
+  docs/: K17.UP1 (archive) and UP2 (outside the replica: accepted), unchanged; at depth (mine): K18.UP1
+  (docs/ordinary/up_evidence -> the replica root: a scratch destination refused, archive) and UP2 (outside the replica
+  accepted); also Y1-Y3 (cyc_evidence -> docs/ordinary: everything beneath docs/ordinary refused).
+
+H6 The header comment.
+  The class archive 26-33, the class lookup 41-48, the discovery and its bound 51-63, "the archives of docs/" in the
+  order 64, R1 "every _evidence entry under docs/" 69, the limits 76-84 (the previous L2 replaced); the guard's comment
+  over the identities 272-277. C1.2 and C1.5: nothing else differs from the base.
+
+Limits as they now stand (spec_check_v2.txt's L1 to L10; what changed):
+ L1 unchanged: between the guard's lookups and the mkdir only the exclusive mkdir protects (K16.S14).
+ L2 REPLACED. Was: an archive name deeper than docs/'s own entries that is a link out of docs/ is recognised only by
+    the marker in its target (K17.N2 accepted). Now: every _evidence name of the tree that physically lies under
+    docs/, at any depth, is recognised by its identity, a link's target wherever it lies (K17.N2 archive; K18). New L2
+    (H5, extended): an archive name that can be reached only through a directory link -- an archive name or not --
+    does not physically belong to docs/ and is recognised only by the marker in its target (K18.LIM1 accepted, LIM2
+    marker, Z2 and Z3 accepted).
+ L3 amended: outside docs/, an archive is recognised by its marker, or by its identity when an archive name at any
+    depth of the tree under docs/ leads to it; an _evidence-named directory outside docs/ that no such name leads to
+    is ordinary (X4, unchanged; K18.LIM3).
+ L4 to L7, L9, L10 unchanged (the interpreter of these runs is Python 3.13.12, so L10 does not apply to them).
+ L8 unchanged in wording; the discovery's lookups, like v2's lookups of docs/'s own entries, refuse every destination
+    when they fail.
+ Consequences (as for v2, now at any depth): an archive name that leads high up refuses every destination beneath
+ that directory (K17.UP1, K18.UP1, Y1-Y3); a failing lookup ANYWHERE in the tree under docs/ -- an unlistable or
+ unsearchable directory, a self-link or a link through a file named *_evidence -- refuses every destination until it
+ is repaired (fail-closed, the commission's I/O clause; R1-R2, T1, U1-U5); a refusal by identity or by a discovery
+ lookup names a path under docs/, now at any depth, so a refused production run's output belongs in private (an
+ untracked name of the author could appear in it).
+
+The cost of the walk (after the 80 stats; per run): one listing per directory that physically lies under docs/
+(docs/ included), one lstat per entry of those directories, one stat per entry named *_evidence. Measured in
+replicas (TRACED, a scratch destination, the same on both modes): the k18 fixture 23 listings, 47 lstats under docs/,
+88 stats under docs/ (the 80 reserved names and 8 _evidence entries); k18cycles 23, 51, 88; populated80 102, 198,
+161. The base in the same runs: 1 listing (docs/), no lstat under docs/, 83, 83 and 161 stats. The ACTUAL K18 runs
+took at most 0.041 s each for the cycle cases (the whole entry point, python included); TRACED runs about 0.25 s
+(the runner's tracing). In the real docs/ (not walked; only from the numbers given: 110 archive directories holding
+8,107 tracked files): at least 111 listings (docs/ and the 110 archive directories, plus every subdirectory, which
+these numbers do not give) and at least 8,217 lstats (the 8,107 files and the 110 directories, plus the entries
+directly in docs/ outside the archives, the subdirectories and any untracked entries, which these numbers do not
+give), and one stat per entry whose name ends in _evidence, besides the 80 stats; the base made one listing of
+docs/ and one stat per _evidence entry directly in docs/.

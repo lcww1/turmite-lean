@@ -1,0 +1,93 @@
+--- /private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites--claude-worktrees-lean-programme-handover-4d4bb8/d6dcfc3d-20e0-4b8e-9afd-fb819af5f2cb/scratchpad/nsc/controls/nsc_guard_controls.py	2026-12-02 18:56:39
++++ /private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites--claude-worktrees-lean-programme-handover-4d4bb8/d6dcfc3d-20e0-4b8e-9afd-fb819af5f2cb/scratchpad/nsc/controls/nsc_guard_controls_b.py	2026-12-02 19:00:55
+@@ -20,7 +20,10 @@
+   once; the base: docs/ alone) and counted;
+ - every run has a time limit (RUN_TIMEOUT seconds; at the limit the run's own process group is killed and the run is
+   not met) and its time recorded;
+-- out/invocation.txt: sys.argv, the interpreter's path and version, the start and the end time.
++- out/invocation.txt: sys.argv, the interpreter's path and version, the start and the end time;
++- (made by harness_patch_parts_b.txt) seven more K18 cases of the subagent: a plain link INTO docs/ with an archive
++  name beyond it, a nested _evidence link leading up to the replica root, ACTUAL EACCES on an lstat and on a stat of
++  the discovery.
+ 
+ The docstring of the copy follows, unchanged (its paths and run labels are the previous milestone's):
+ gka_guard_controls.py -- the controls C2 of brief_gka.md (Phase 1) for the focused driver's destination guard: the
+@@ -738,8 +741,40 @@
+     os.symlink('../scratch/ttarget', REP + '/docs/top_link_evidence')
+     put(REP + '/scratch/itarget2/standin.txt', 'the unmarked target of an _evidence link inside that target (K18)\n')
+     os.symlink('../itarget2', REP + '/scratch/ttarget/inner_evidence')
++
++
++def fx_k18into():
++    """(mine) a plain link INTO docs/ (not an archive name) with an archive name beyond it: docs/into_link -> docs/a2,
++    which holds x_evidence/ (unmarked); physically docs/a2/x_evidence, so the discovery finds it."""
++    fx_docs_std('both')
++    fx_outside_parts()
++    put(REP + '/docs/a2/x_evidence/standin.txt', 'an archive that a link into docs/ also reaches (K18)\n')
++    os.symlink('a2', REP + '/docs/into_link')
++
++
++def fx_k18up():
++    """(mine) a nested _evidence link that leads up to the replica root."""
++    fx_docs_std('both')
++    fx_outside_parts()
++    os.symlink('../..', REP + '/docs/ordinary/up_evidence')
+ 
+ 
++def fx_k18noexec():
++    """(mine) a subdirectory of docs/ that a run can list but not search (the case sets its mode to 0o444 for the run
++    only): an ACTUAL EACCES on the lstat of its entry."""
++    fx_docs_std('both')
++    fx_outside_parts()
++    put(REP + '/docs/ordinary/noexec_sub/standin.txt', 'inside a directory made unsearchable for the run (K18)\n')
++
++
++def fx_k18statfail():
++    """(mine) a nested _evidence link into a directory that a run cannot search (scratch/locked, mode 0o600 for the
++    run only): an ACTUAL EACCES on the stat of the discovery."""
++    fx_docs_std('both')
++    fx_outside_parts()
++    os.symlink('../../scratch/locked/inner', REP + '/docs/ordinary/locked_link_evidence')
++
++
+ def k18_cases():
+     """brief_nsc.md C2, group K18 (nested archive names); every case on both modes unless `modes` says otherwise. The
+     base is the placed script (v2), the candidate the repair. ACTUAL unless it carries `sim` (SIMULATED: a labelled
+@@ -895,6 +930,27 @@
+              Ac(R('scratch/itarget2/new')), mine=True),
+            C('K18.Z3.archive-link-holding-an-archive-link:the-inner-target (limit)', K, 'k18linkarch',
+              'scratch/itarget2/new', Ac(R('scratch/itarget2/new')), Ac(R('scratch/itarget2/new')), mine=True)]
++    cs += [C('K18.IN1.link-into-docs-then-an-archive-name:through-the-link', K, 'k18into',
++             'docs/into_link/x_evidence/new', Rc('archive'), Rc('archive'), mine=True,
++             names={'base': ['whose name ends in _evidence'], 'cand': arc('docs/a2/x_evidence')}),
++           C('K18.IN2.link-into-docs-then-an-archive-name:physically', K, 'k18into', 'docs/a2/x_evidence/new',
++             Rc('archive'), Rc('archive'), mine=True,
++             names={'base': ['whose name ends in _evidence'], 'cand': arc('docs/a2/x_evidence')}),
++           C('K18.UP1.nested-_evidence-link-to-the-replica-root:scratch', K, 'k18up', 'scratch/k18up_new',
++             Ac(R('scratch/k18up_new')), Rc('archive'), names={'cand': arc('docs/ordinary/up_evidence')}, mine=True),
++           C('K18.UP2.nested-_evidence-link-to-the-replica-root:outside-the-replica', K, 'k18up',
++             '@CASE@/outside/scratch_out/k18up_new', Ac('outside/scratch_out/k18up_new'),
++             Ac('outside/scratch_out/k18up_new'), mine=True),
++           C('K18.U3.unsearchable-subdirectory:scratch', K, 'k18noexec', 'scratch/k18_noexec_new',
++             Ac(R('scratch/k18_noexec_new')), Rc('lookup'), chmods=[('replica/docs/ordinary/noexec_sub', 0o444)],
++             names={'cand': ['EACCES', 'noexec_sub', '(lstat)']}, mine=True),
++           C('K18.U4.unsearchable-subdirectory:fresh-docs', K, 'k18noexec', 'docs/k18_noexec_docs',
++             Ac(R('docs/k18_noexec_docs')), Rc('lookup'), chmods=[('replica/docs/ordinary/noexec_sub', 0o444)],
++             names={'cand': ['EACCES', 'noexec_sub', '(lstat)']}, mine=True),
++           C('K18.U5.nested-_evidence-link-into-an-unsearchable-directory:scratch', K, 'k18statfail',
++             'scratch/k18_statfail_new', Ac(R('scratch/k18_statfail_new')), Rc('lookup'),
++             chmods=[('replica/scratch/locked', 0o600)], names={'cand': ['EACCES', 'locked_link_evidence']},
++             mine=True)]
+     return cs
+ 
+ 
+@@ -902,7 +958,8 @@
+     'k18': fx_k18, 'k18cycles': fx_k18cycles, 'k18mixed': fx_k18mixed, 'k18deep_real': fx_k18deep_real,
+     'k18deep_link': fx_k18deep_link, 'k18twins': fx_k18twins, 'k18twin_ci': fx_k18twin_ci, 'k18ring': fx_k18ring,
+     'k18cyc': fx_k18cyc, 'k18locked': fx_k18locked, 'k18notdir': fx_k18notdir, 'k18limit': fx_k18limit,
+-    'k18linkarch': fx_k18linkarch,
++    'k18linkarch': fx_k18linkarch, 'k18into': fx_k18into, 'k18up': fx_k18up, 'k18noexec': fx_k18noexec,
++    'k18statfail': fx_k18statfail,
+     'k17': fx_k17, 'k17up': fx_k17up, 'k17loop': fx_k17loop, 'k17notdir': fx_k17notdir,
+     'nodocs': fx_nodocs, 'docsfile': fx_docsfile, 'docsloop': fx_docsloop,
+     'std': lambda: (fx_docs_std('both'), fx_outside_parts()),

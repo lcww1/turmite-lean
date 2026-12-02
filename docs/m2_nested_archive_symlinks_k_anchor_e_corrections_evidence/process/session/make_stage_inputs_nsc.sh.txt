@@ -1,0 +1,75 @@
+#!/bin/zsh
+# Orchestrator (nested archive symlinks; corrections to the K and anchor E paper): generate the files of nsc_final/stage_inputs_<n>
+# and nsc_final/final_<n> (neither folder may exist) that the staging tree takes: the messages to the subagent, a
+# snapshot of the clock, the script audits of every phase given (with the time lines), the session's decisions on
+# the subagent's readings (the files of nsc_final/decisions, in name order), the count of the session's own
+# commands, the count of the subagent's tool starts over its whole record, the search for #eval and #reduce, the
+# word search over both parties' scratch scripts, a rerun of the commission's extraction with its digests, the
+# session's failure list, the digest of the list of the author's untracked files (the list itself stays in
+# scratch), the state check before the final placement, the earlier versions of the session's two texts; and the
+# final copy of the evidence README. The commit message is NOT staged: it is completed after the placement.
+# Read-only towards the repository.
+# Usage: zsh make_stage_inputs_nsc.sh <n> <final README version dir> <the report's final text> <the subagent's stage folder, e.g. stage_p4> <label>=<copy>=<ISO start>=<ISO end or -> ...
+#        (the LAST spec's copy is taken as the newest copy of the subagent's record)
+set -e
+SP=/private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites--claude-worktrees-lean-programme-handover-4d4bb8/d6dcfc3d-20e0-4b8e-9afd-fb819af5f2cb/scratchpad
+REPO=/Users/liamwelsh/Claude/turmite-lean
+n=$1; readme_dir=${2%/}; main_text=$3; stage=$4; shift 4
+R=$SP/review_nsc; RP=$SP/review_psf; O=$SP/nsc_final/stage_inputs_$n; F=$SP/nsc_final/final_$n
+SUB=$SP/nsc/$stage/place
+J=/Users/liamwelsh/.claude/projects/-Users-liamwelsh-Claude-Turmites--claude-worktrees-lean-programme-handover-4d4bb8/d6dcfc3d-20e0-4b8e-9afd-fb819af5f2cb.jsonl
+START=2026-12-02T18:24:00
+test "$PWD" = "$REPO"   # the caller's working directory must be the repository (the untracked list has relative paths)
+test ! -e $O; test ! -e $F
+test -d $SUB; test -f $main_text; test -f $readme_dir/evidence_README.md
+mkdir -p $SP/nsc_final
+mkdir $O $F
+cp $readme_dir/evidence_README.md $F/evidence_README.md
+# the earlier versions of the session's two texts: every README version other than the final one, every version of the commit message
+mkdir $O/session_text_versions
+for d in $SP/nsc_final/v[0-9]*; do
+  v=${d:t}
+  if [ "$d" != "$readme_dir" ]; then cp $d/evidence_README.md $O/session_text_versions/evidence_README_$v.md; fi
+  if [ -f $d/commit_message.txt ]; then cp $d/commit_message.txt $O/session_text_versions/commit_message_$v.txt; fi
+done
+python3 -I $RP/extract_sent.py $J $START $O/messages_to_subagent.txt
+cp $SP/nsc_orchestrator_clock.txt $O/orchestrator_clock_snapshot.txt
+zsh $RP/make_audits_all.sh $O/orchestrator_transcript_audits.txt "$@"
+{
+  echo
+  echo "(The line \"outside its scratch SP/psf/\" in the audit_phase.py blocks above is a leftover constant of the previous milestone's script: read it as \"Write/Edit paths\"; the subagent's scratch folder in this milestone is SP/nsc/. The line \"Bash commands naming a protected location\" comes from a pattern that also matches the strings .jsonl and .claude: each match was looked at by the session, see its failure list, item 8.)"
+  echo
+  echo "===== time lines (bash_timeline.py: the subagent's submitted tool calls with their stamps, the background flag of its Bash commands, the harness's completion notices and compaction records) ====="
+  for spec in "$@"; do
+    label=${spec%%=*}; rest=${spec#*=}; copy=${rest%%=*}; rest=${rest#*=}; start=${rest%%=*}
+    echo "--- $label"
+    python3 -I $RP/bash_timeline.py $copy $start 150
+  done
+} >> $O/orchestrator_transcript_audits.txt
+last=${@[-1]}; rest=${last#*=}; newest=${rest%%=*}
+if ls $SP/nsc_final/decisions/*.txt > /dev/null 2>&1; then cat $SP/nsc_final/decisions/*.txt > $O/session_decisions_on_readings.txt; else echo "No decision file was written." > $O/session_decisions_on_readings.txt; fi
+python3 -I $R/session_commands_check_nsc.py $J $START > $O/session_commands_check_output.txt
+{ echo "record copy: ${newest:t} ($(wc -c < $newest | tr -d ' ') bytes), $(date -u '+%Y-%m-%d %H:%M:%S GMT')"; python3 -I $R/subagent_tool_starts_nsc.py $newest 2026-12-02T18:20:00; } > $O/subagent_tool_starts_output.txt 2>&1
+zsh $R/no_eval_check_nsc.sh > $O/no_eval_check_output.txt 2>&1
+{ echo "$(date -u '+%Y-%m-%d %H:%M:%S GMT')"; python3 -I $R/sim_words_check_nsc.py $SP; } > $O/sim_words_check_output.txt 2>&1
+X=$O/extraction_rerun_tmp; mkdir $X
+{
+  echo "Rerun of the commission's extraction from the session's own record, $(date -u '+%Y-%m-%d %H:%M:%S GMT'); the output compared with the copy from which the verbatim record was composed and with the placed record."
+  python3 -I $SP/review_iif/extract_commission.py $J "Nested archive symlinks and corrections to the K and anchor E paper" $X/raw_block.txt $X/commission.txt 2>&1 | grep -v -i 'pasted_content id' | cut -c1-260
+  cmp $X/commission.txt $R/commission_nsc_source_copy.txt && echo "the commission as extracted now: identical to the copy used for the record"
+  echo "its sha256: $(shasum -a 256 $X/commission.txt | cut -c1-64)"
+  tail -n 39 $REPO/docs/m2_nested_archive_symlinks_k_anchor_e_corrections_instruction_verbatim.md | cmp - $X/commission.txt && echo "the placed record's last 39 lines: identical to the commission as extracted now"
+  echo "the placed record: $(wc -l < $REPO/docs/m2_nested_archive_symlinks_k_anchor_e_corrections_instruction_verbatim.md | tr -d ' ') lines, sha256 $(shasum -a 256 $REPO/docs/m2_nested_archive_symlinks_k_anchor_e_corrections_instruction_verbatim.md | cut -c1-64)"
+} > $O/extract_commission_rerun_output.txt 2>&1
+rm $X/raw_block.txt $X/commission.txt; rmdir $X
+cp $R/my_failures.txt $O/my_failures.txt
+{ echo "text checked: $main_text (sha256 $(shasum -a 256 $main_text | cut -c1-64)), $(date -u '+%Y-%m-%d %H:%M:%S GMT')"; python3 -I $R/cite_check_nsc_v2.py $main_text EROOT:$SUB/docs/m2_nested_archive_symlinks_k_anchor_e_corrections_evidence; } > $O/cite_check_main_text_final.txt 2>&1
+{
+  echo "The author's untracked files at the start of this milestone: $(wc -l < $SP/baseline_nsc/untracked.sha256 | tr -d ' ') files; sha256 of the list (one line per file: sha256, two spaces, path) $(shasum -a 256 $SP/baseline_nsc/untracked.sha256 | cut -c1-64)."
+  echo "The list itself stays in the session's scratch folder and is not placed in the repository (the commission: \"Keep names and the list private.\")."
+  echo "Recheck now, $(date -u '+%Y-%m-%d %H:%M:%S GMT'): files of the list that verify with shasum -c in the working tree: $(shasum -a 256 -c $SP/baseline_nsc/untracked.sha256 2>/dev/null | grep -c ': OK$')."
+} > $O/untracked_list_digest.txt
+zsh $R/check.sh pre > $O/check_before_final_placement_output.txt 2>&1
+{ echo "Names check ($(date -u '+%Y-%m-%d %H:%M:%S GMT')) of the subagent's last staged tree (SP/nsc/$stage/place), the report's final text and the session's final README; the session's own staged tree is checked after it is built, and the subagent checks every placed path again before the commit."; python3 -I $R/names_check_tree.py $SUB $main_text $F; } > $O/names_check_of_staged_trees_output.txt 2>&1
+echo "files holding a pasted-content tag id (expect none): $(grep -r -l -i 'pasted_content id' $O $F 2>/dev/null | wc -l | tr -d ' ')"
+ls -la $O $O/session_text_versions $F | awk '{print $5, $9}'

@@ -1,0 +1,94 @@
+candidate_v3_parts.txt -- the parts of candidate v3 of the focused driver's destination guard (Phase 1 of
+brief_nsc.md, the commission's part 1). make_candidate_v3.py reads the BASE (OPEN/base_driver/
+verify_plateau_slide_failure.sh, the placed script of c03ea00f, sha256 f593776f...) and replaces each base line range
+named below by the lines that follow its @@@@ line, after checking the sha256 of the replaced base lines (the lines
+joined by newlines, plus a final newline). Everything above the first @@@@ line is this preamble and is ignored.
+The ranges: 26-32 the header's class `archive`; 40-46 the header's class `lookup`; 49 the first line of the header's
+order paragraph, preceded by the new paragraph on the discovery (H1, H6); 54 R1 "for the reserved names and the
+_evidence entries"; 61-67 the header's limits (H5 replaces the previous L2); 253-256 the guard's comment over the
+archive identities; 267-281 the one listing of docs/ and its _evidence stats, replaced by the discovery (H1).
+@@@@ REPLACE 26-32 70b20f4943f455fa6a05a77ea005149e7366fb810f4ec234bfdb5e0d8579db53
+#   archive       a directory on the chain from the resolved parent up to / is the directory of an archive of the
+#                 repository's docs/ (<working directory>/docs resolved): one of the 80 reserved names, or an entry
+#                 whose name ends in _evidence, ignoring case, at any depth of the tree that physically lies under
+#                 docs/ (the discovery below), each looked up with stat (through a link) and compared by device and
+#                 inode, wherever that directory lies; or the destination lies beneath docs/ (a directory of the chain
+#                 has docs/'s device and inode, never decided by spelling, so a case variant, a link or another name of
+#                 docs/ is docs/) and a directory of the chain strictly between docs/ and the destination has a name
+#                 that ends in _evidence, ignoring case;
+@@@@ REPLACE 40-46 81e654be26eed8370afb649533e1b70a778d7246833b773bf495302ef74a3f11
+#   lookup        a lookup or resolution that one of these decisions needs failed with an error other than ENOENT
+#                 (EACCES, EIO, ELOOP, ...): the parent's resolution, the destination, docs, a reserved name, in the
+#                 discovery the lstat of an entry or the stat of an _evidence entry at any depth under docs/, a
+#                 directory of the chain, a toolchain.txt; or a listing of the discovery failed with any error, ENOENT
+#                 included. A failure of docs, of a reserved name or of the discovery refuses every destination, inside
+#                 docs/ or outside it. Such an error is never read as "not there", except that, as in the reference, a
+#                 failed lookup of the first component or of a reserved name in the name equivalence (its own lstat)
+#                 refuses only when the two spellings agree after case folding;
+@@@@ REPLACE 49-49 7a878872a0b74e1c4eda2934e4c460d492377138ecfabeea3eaa485c1b352513
+# The discovery of the archives of docs/, bounded: after the stat of each of the 80 reserved names, the guard walks the
+# directories that physically belong to docs/. It starts at docs/ (resolved), lists each directory it visits once and
+# handles the entries in sorted order, taking an lstat of each. An entry whose name ends in _evidence, ignoring case
+# (case folding of that one name; two names are never compared with each other), also gets a stat through links: a
+# directory found so, the entry itself or the target of a link wherever it lies, is an archive, kept by its device and
+# inode with the entry's path from the working directory (docs/...); the first path found for an identity stays (the
+# reserved names first, then the walk, breadth first). The walk descends only into entries that are directories by
+# lstat, never through a symbolic link, and never twice into a directory whose device and inode it has visited: it
+# covers exactly the tree that physically lies under docs/, the inside of archives included (an archive name can occur
+# at any depth), and a directory link, wherever it points (an ancestor, itself, another link, a place outside docs/),
+# can neither extend it nor make it loop. On a case-sensitive volume two directories whose names differ only in case
+# are two entries with two identities, each protected for itself. An entry that vanished between the listing and its
+# lstat (ENOENT) is skipped; a dangling _evidence link (ENOENT from its stat) or an _evidence file gives no identity.
+# The order of the checks: leaf; parent; the lookup of the parent; exists; the lookups of docs and of the archives of
+@@@@ REPLACE 54-54 151e27536dc09a020c3cd7339e0fb274e527ca492a984447d0919dc2b1621be4
+# here for the reserved names and every _evidence entry under docs/, and R3, the toolchain.txt marker, both on the whole
+@@@@ REPLACE 61-67 c4acf7d58d5dc03e3e826782599cae64eabf99e9e1cd7708bc37d5209fb729e5
+# chain, so a destination beneath a reserved name that does not exist is refused as `parent`; the discovery follows
+# no link, which is what bounds it, so an archive name that lies beyond a directory link does not physically belong
+# to docs/ and is recognised only by the marker in its target (docs/plain_link/x_evidence, where plain_link leads out
+# of docs/; likewise an _evidence link inside the target of an _evidence link: that target is protected, with
+# everything beneath it, but not the place the inner link leads to); an unmarked, unreserved archive whose name does
+# not end in _evidence is not recognised, as in the reference; an archive name of docs/, at any depth, that leads to
+# a directory high up (/, the repository root) refuses every destination beneath that directory, and a failed lookup
+# of the discovery anywhere under docs/ (a directory that cannot be listed, say) refuses every destination; a
+# directory that a run created but left without toolchain.txt (it stopped before writing it) is an ordinary
+# directory. A destination created by a run that later fails stays as it is; a rerun needs a new destination, never a
+# child of the old one.
+@@@@ REPLACE 253-256 1e0cd4259ad4a429487d763e68083d76fc336b64f08d1bbd8cfe2f80a85de414
+    # The archives of docs/ (their identities count anywhere on the chain): the 80 reserved names, and every entry
+    # whose name ends in _evidence, ignoring case, at any depth of the tree that physically lies under docs/ (the
+    # discovery of the header: breadth first, entries in sorted order, never through a link, never a directory twice);
+    # each looked up with stat, that is through a link, and kept by its device and inode when it is a directory. ENOENT
+    # (absent, or a dangling link) gives no identity, and an entry that vanished before its lstat is skipped; any other
+    # error of a lookup, and any error of a listing, refuses every destination.
+@@@@ REPLACE 267-281 cbc885d55375f690f65ec136f331ac7be559846179904aabe6a1ec073d50dd99
+        queue, visited, position = [('docs', docs)], {docs_identity}, 0
+        while position < len(queue):
+            label, directory = queue[position]
+            position += 1
+            try:
+                listed = sorted(os.listdir(directory))
+            except OSError as error:
+                refuse('lookup', f'the listing of {label!r}, {directory!r}, failed ({error_name(error)}), so it cannot '
+                                 f'be established whether {where} lies beneath an archive of docs/ whose name ends in '
+                                 '_evidence')
+            for found_name in listed:
+                path = directory.rstrip('/') + '/' + found_name
+                found = look(os.lstat, path)
+                if found[0] == 'absent':
+                    continue
+                if found[0] == 'failed':
+                    refuse('lookup', f'the lookup (lstat) of {path!r}, an entry of {label!r}, failed '
+                                     f'({error_name(found[1])}), so it cannot be established whether {where} lies '
+                                     'beneath an archive of docs/')
+                if found_name.casefold().endswith('_evidence'):
+                    item = look(os.stat, path)
+                    if item[0] == 'failed':
+                        refuse('lookup', f'the lookup of the archive {path!r} failed ({error_name(item[1])}), so it '
+                                         f'cannot be established whether {where} lies beneath that archive')
+                    if item[0] == 'found' and stat.S_ISDIR(item[1].st_mode):
+                        archives.setdefault(identity(item[1]), label + '/' + found_name)
+                if stat.S_ISDIR(found[1].st_mode) and identity(found[1]) not in visited:
+                    visited.add(identity(found[1]))
+                    queue.append((label + '/' + found_name, path))
+@@@@ END

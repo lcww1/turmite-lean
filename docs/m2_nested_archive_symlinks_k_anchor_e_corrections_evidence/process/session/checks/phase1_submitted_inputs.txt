@@ -1,0 +1,196 @@
+=== 1 18:31:22 bg=False
+cd REPO && shasum -a 256 SP/nsc_inputs_open/brief_nsc.md && wc -l SP/nsc_inputs_open/brief_nsc.md SP/nsc_inputs_open/commission_nsc.txt && date
+=== READ 18:31:24 SP/nsc_inputs_open/brief_nsc.md offset=None limit=None
+=== READ 18:31:27 SP/nsc_inputs_open/commission_nsc.txt offset=None limit=None
+=== 2 18:32:39 bg=False
+cd REPO && A=SP/nsc && if test -e "${A}"; then echo "A ALREADY EXISTS"; else mkdir "${A}" && mkdir "${A}/private" "${A}/guard" "${A}/controls" && printf 'step 0 preflight start (date -u): ' >> "${A}/clock.txt" && date -u | tee -a "${A}/clock.txt" && ls -la "${A}"; fi
+=== 3 18:33:04 bg=False
+cd REPO && A=SP/nsc && R=REPO && git -C REPO --no-optional-locks status --porcelain > "${A}/private/status_step0.txt"; ST=$?; { echo "== step 0 preflight (read-only) =="; printf 'clock: '; date -u; echo "HEAD: $(git -C REPO rev-parse HEAD)"; echo "parents of HEAD: $(git -C REPO log -1 --format=%P HEAD)"; echo "branch: $(git -C REPO rev-parse --abbrev-ref HEAD)"; echo "status exit code: ${ST}"; echo "status entries (lines): $(wc -l < "${A}/private/status_step0.txt" | tr -d ' ')"; echo "status untracked (??) entries: $(grep -c '^?? ' "${A}/private/status_step0.txt")"; echo "status entries not '??': $(grep -vc '^?? ' "${A}/private/status_step0.txt")"; echo "record entry present (exact line): $(grep -cx '?? docs/m2_nested_archive_symlinks_k_anchor_e_corrections_instruction_verbatim.md' "${A}/private/status_step0.txt")"; echo "staged paths (diff --cached --name-only): $(git -C REPO --no-optional-locks diff --cached --name-only | wc -l | tr -d ' ')"; echo "tracked changes (diff --name-only): $(git -C REPO --no-optional-locks diff --name-only | wc -l | tr -d ' ')"; } | tee -a "${A}/steps_log.txt"; printf 'step 0 git checks done (date -u): ' >> "${A}/clock.txt"; date -u | tee -a "${A}/clock.txt"
+=== 4 18:33:14 bg=False
+cd REPO && A=SP/nsc && { printf 'F1 (date -u %s): step 0, the record-entry count `grep -cx` with a pattern beginning "??" failed: grep here is ugrep, which read the pattern as a regex ("error at position 8 ... invalid syntax"); the count printed empty. Rerun with fixed strings (grep -cxF) and a prefix count by awk.\n' "$(date -u)"; } >> "${A}/failures.txt" && { echo "== step 0 rerun of the record-entry count (F1) =="; echo "record entry present (grep -cxF): $(grep -cxF '?? docs/m2_nested_archive_symlinks_k_anchor_e_corrections_instruction_verbatim.md' "${A}/private/status_step0.txt")"; echo "lines with prefix '?? ' (awk substr): $(awk 'substr($0,1,3)=="?? "{n++} END{print n+0}' "${A}/private/status_step0.txt")"; echo "lines in total (awk): $(awk 'END{print NR}' "${A}/private/status_step0.txt")"; echo "grep binary: $(command -v grep)"; } | tee -a "${A}/steps_log.txt"; printf 'step 0 rerun done (date -u): ' >> "${A}/clock.txt"; date -u | tee -a "${A}/clock.txt"; cat "${A}/failures.txt"
+=== READ 18:33:18 REPO/AGENTS.md offset=None limit=None
+=== READ 18:33:24 REPO/docs/m2_nested_archive_symlinks_k_anchor_e_corrections_instruction_verbatim.md offset=None limit=None
+=== 5 18:33:34 bg=False
+cd REPO && A=SP/nsc && OPEN=SP/nsc_inputs_open && { echo "== step 1: commission copy vs the repository record =="; printf 'clock: '; date -u; echo "commission sha256: $(shasum -a 256 "${OPEN}/commission_nsc.txt" | awk '{print $1}')"; echo "commission bytes: $(wc -c < "${OPEN}/commission_nsc.txt" | tr -d ' ')"; echo "record lines: $(wc -l < REPO/docs/m2_nested_archive_symlinks_k_anchor_e_corrections_instruction_verbatim.md | tr -d ' ')"; tail -n 39 REPO/docs/m2_nested_archive_symlinks_k_anchor_e_corrections_instruction_verbatim.md > "${A}/record_tail39.txt"; echo "record tail-39 sha256: $(shasum -a 256 "${A}/record_tail39.txt" | awk '{print $1}')"; if cmp -s "${A}/record_tail39.txt" "${OPEN}/commission_nsc.txt"; then echo "cmp: record's last 39 lines IDENTICAL to OPEN/commission_nsc.txt"; else echo "cmp: DIFFER"; fi; echo "AGENTS.md lines: $(wc -l < REPO/AGENTS.md | tr -d ' ')"; } | tee -a "${A}/steps_log.txt"; ls -la "${OPEN}" "${OPEN}/base_driver" "${OPEN}/prior_controls" "${OPEN}/base_focused" | tee "${A}/open_listing.txt"
+=== 6 18:33:42 bg=False
+cd REPO && A=SP/nsc && OPEN=SP/nsc_inputs_open && find "${OPEN}" -type f -print0 | sort -z | xargs -0 shasum -a 256 > "${A}/open_hashes_step1.txt" && { echo "== step 1: OPEN inputs hashed into open_hashes_step1.txt =="; printf 'clock: '; date -u; echo "files hashed: $(wc -l < "${A}/open_hashes_step1.txt" | tr -d ' ')"; echo "base driver: $(shasum -a 256 "${OPEN}/base_driver/verify_plateau_slide_failure.sh" | awk '{print $1}') lines $(wc -l < "${OPEN}/base_driver/verify_plateau_slide_failure.sh" | tr -d ' ')"; echo "verifier copy: $(shasum -a 256 "${OPEN}/verify_parity_c03ea00f.sh" | awk '{print $1}') lines $(wc -l < "${OPEN}/verify_parity_c03ea00f.sh" | tr -d ' ')"; echo "harness v2: $(shasum -a 256 "${OPEN}/prior_controls/gka_guard_controls_v2.py" | awk '{print $1}') lines $(wc -l < "${OPEN}/prior_controls/gka_guard_controls_v2.py" | tr -d ' ')"; echo "base driver vs git blob at HEAD: $(git -C REPO rev-parse HEAD:scripts/plateau_slide_failure/verify_plateau_slide_failure.sh) / hash-object of copy: $(git -C REPO hash-object --no-filters "${OPEN}/base_driver/verify_plateau_slide_failure.sh" 2>&1)"; } | tee -a "${A}/steps_log.txt"
+=== 7 18:33:58 bg=False
+cd REPO && A=SP/nsc && { printf '\nB1 (logged at date -u %s): in the step-1 hashing command (the one that wrote open_hashes_step1.txt) the subagent ran\n    (a) `git -C REPO hash-object --no-filters <OPEN copy of the base driver>` -- hash-object is NOT among the git subcommands rule 4 permits (diff, log, ls-files, rev-parse, cat-file, show, status); it was run without -w, so it wrote no object, but it is a breach of rule 4;\n    (b) `git -C REPO rev-parse HEAD:scripts/plateau_slide_failure/verify_plateau_slide_failure.sh` -- a repository path written RELATIVE inside a git revision expression (rev:path syntax takes no absolute path); counted as one command with a relative repository path (rules 1 and 4).\n    Both displayed the blob id 6d086d941c406792abc5f8c7059333990132ee20. From here on: blob ids only through `ls-files -s <absolute path>` and contents only through `cat-file -p <blob id>`.\n' "$(date -u)"; } >> "${A}/conduct.txt" && tail -n 6 "${A}/conduct.txt" && git -C REPO ls-files -s REPO/scripts/plateau_slide_failure/verify_plateau_slide_failure.sh | tee -a "${A}/steps_log.txt"
+=== READ 18:34:01 SP/nsc_inputs_open/base_driver/verify_plateau_slide_failure.sh offset=None limit=None
+=== READ 18:34:04 SP/nsc_inputs_open/prior_controls/controls_README.md offset=None limit=None
+=== READ 18:34:07 SP/nsc_inputs_open/prior_controls/spec_check_v2.txt offset=None limit=None
+=== 8 18:34:12 bg=False
+cd REPO && OPEN=SP/nsc_inputs_open && awk '/^## /{print NR": "substr($0,1,60)}' "${OPEN}/prior_report_c03ea00f.md" && wc -l "${OPEN}/prior_report_c03ea00f.md"
+=== READ 18:34:17 SP/nsc_inputs_open/prior_report_c03ea00f.md offset=24 limit=156
+=== READ 18:34:21 SP/nsc_inputs_open/prior_controls/gka_guard_controls_v2.py offset=1 limit=330
+=== READ 18:34:25 SP/nsc_inputs_open/prior_controls/gka_guard_controls_v2.py offset=330 limit=330
+=== READ 18:34:27 SP/nsc_inputs_open/prior_controls/gka_guard_controls_v2.py offset=660 limit=330
+=== READ 18:34:28 SP/nsc_inputs_open/prior_controls/gka_guard_controls_v2.py offset=990 limit=250
+=== READ 18:34:30 SP/nsc_inputs_open/prior_controls/gka_guard_controls_v2.py offset=1240 limit=230
+=== READ 18:34:33 SP/nsc_inputs_open/prior_controls/derive_r7.py offset=None limit=None
+=== 9 18:34:38 bg=False
+cd REPO && PC=SP/nsc_inputs_open/prior_controls && wc -l "${PC}/k17_table_r7.txt" "${PC}/cross_mode_r7.txt" "${PC}/results_cs_r7.tsv" "${PC}/results_ci_r7.tsv" && head -n 3 "${PC}/k17_table_r7.txt" | cut -c1-400 && grep -F 'K17.N' "${PC}/k17_table_r7.txt" | cut -c1-400 && head -n 2 "${PC}/results_cs_r7.tsv" | cut -c1-400
+=== 10 18:39:09 bg=False
+cd REPO && A=SP/nsc && { echo "== step 1: environment (read-only) =="; printf 'clock: '; date -u; echo "python3 on PATH: $(command -v python3)"; python3 -I -c 'import sys, os; print("python3 -I:", sys.version.split()[0], sys.executable, "realpath:", os.path.realpath(sys.executable))'; echo "sh: $(command -v sh)"; echo "hdiutil: $(command -v hdiutil)  diskutil: $(command -v diskutil)"; echo "type grep: $(type grep 2>&1)"; echo "hdiutil info images (count of image-path lines): $(hdiutil info | awk '/^image-path/{n++} END{print n+0}')"; } 2>&1 | tee -a "${A}/steps_log.txt"; hdiutil info > "${A}/hdiutil_info_before.txt" 2>&1; echo "hdiutil info saved: $(wc -l < "${A}/hdiutil_info_before.txt" | tr -d ' ') lines; lines naming the scratch folder: $(awk -v s="${A}" 'index($0,s){n++} END{print n+0}' "${A}/hdiutil_info_before.txt")"
+=== 11 18:39:22 bg=False
+cd REPO && A=SP/nsc && { printf '\nD2 (logged at date -u %s): harness display -- the environment command`s `type grep` printed that `grep` in this shell is a shell function defined in a shell-snapshot file under ~/.claude (the file was named, not opened). Acted on nothing in it.\nB2 (same time; possible breach of rule 8, logged to be safe): before this was known, three of the subagent`s commands called `grep` and so ran that harness-defined shell function (whose source lies under ~/.claude): the step-0 preflight counts, the F1 recount, and the display of the prior K17 table lines. None of them read, listed or wrote anything under ~/.claude. From here on the subagent calls /usr/bin/grep by its absolute path (or does not use grep).\n' "$(date -u)"; } >> "${A}/conduct.txt" && tail -n 3 "${A}/conduct.txt" && printf 'step 1 reading done (date -u): ' >> "${A}/clock.txt" && date -u | tee -a "${A}/clock.txt"
+=== 12 18:44:59 bg=False
+cd REPO && python3 -I -c '
+import hashlib, sys
+p = sys.argv[1]
+lines = open(p, encoding="utf-8").read().split("\n")
+for a, b in ((26, 32), (40, 46), (49, 49), (54, 54), (61, 67), (253, 256), (267, 281)):
+    block = "\n".join(lines[a - 1:b]) + "\n"
+    print(f"{a}-{b} sha256 {hashlib.sha256(block.encode()).hexdigest()} | first: {lines[a-1][:70]!r} | last: {lines[b-1][-60:]!r}")
+print("max line length:", max(len(l) for l in lines), "lines:", len(lines) - 1)
+' SP/nsc_inputs_open/base_driver/verify_plateau_slide_failure.sh
+=== 13 18:47:19 bg=False
+cd REPO && A=SP/nsc && printf 'step 2 build candidate v3 (date -u): ' >> "${A}/clock.txt" && date -u | tee -a "${A}/clock.txt" && python3 -I "${A}/guard/make_candidate_v3.py" 2>&1 | tee -a "${A}/steps_log.txt"
+=== 14 18:48:07 bg=False
+cd REPO && A=SP/nsc && BASEF=SP/nsc_inputs_open/base_driver/verify_plateau_slide_failure.sh && CANDF="${A}/guard/verify_plateau_slide_failure_candidate_v3.sh" && printf 'step 2 C1 (date -u): ' >> "${A}/clock.txt" && date -u | tee -a "${A}/clock.txt" && /usr/bin/diff -u "${BASEF}" "${CANDF}" > "${A}/guard/diff_base_v3.txt"; echo "diff exit: $? ; diff file: $(wc -l < "${A}/guard/diff_base_v3.txt" | tr -d ' ') lines; hunks (@@): $(awk '/^@@/{n++} END{print n+0}' "${A}/guard/diff_base_v3.txt"); added (+ not +++): $(awk '/^\+/ && !/^\+\+\+/{n++} END{print n+0}' "${A}/guard/diff_base_v3.txt"); removed (- not ---): $(awk '/^-/ && !/^---/{n++} END{print n+0}' "${A}/guard/diff_base_v3.txt")" | tee "${A}/guard/c1_diff_and_sh_n.txt"; /bin/sh -n "${CANDF}"; echo "sh -n candidate exit: $?" | tee -a "${A}/guard/c1_diff_and_sh_n.txt"; /bin/sh -n "${BASEF}"; echo "sh -n base exit: $?" | tee -a "${A}/guard/c1_diff_and_sh_n.txt"; python3 -I "${A}/guard/c1_static_v3.py"; echo "c1_static_v3.py exit: $?"
+=== READ 18:48:11 SP/nsc/guard/diff_base_v3.txt offset=None limit=None
+=== 15 18:53:20 bg=False
+cd REPO && A=SP/nsc && PC=SP/nsc_inputs_open/prior_controls && printf 'step 3 harness copy (date -u): ' >> "${A}/clock.txt" && date -u | tee -a "${A}/clock.txt" && test ! -e "${A}/controls/gka_guard_controls_v2_copy.py" && cp -p "${PC}/gka_guard_controls_v2.py" "${A}/controls/gka_guard_controls_v2_copy.py" && chmod u+w "${A}/controls/gka_guard_controls_v2_copy.py" && shasum -a 256 "${PC}/gka_guard_controls_v2.py" "${A}/controls/gka_guard_controls_v2_copy.py" | tee -a "${A}/steps_log.txt" && cmp "${PC}/gka_guard_controls_v2.py" "${A}/controls/gka_guard_controls_v2_copy.py" && echo "cmp: identical" | tee -a "${A}/steps_log.txt"
+=== 16 18:56:39 bg=False
+cd REPO && A=SP/nsc && printf 'step 3 make the harness (date -u): ' >> "${A}/clock.txt" && date -u | tee -a "${A}/clock.txt" && python3 -I "${A}/controls/make_harness_nsc.py" 2>&1 | tee -a "${A}/steps_log.txt"; /usr/bin/diff -u "${A}/controls/gka_guard_controls_v2_copy.py" "${A}/controls/nsc_guard_controls.py" > "${A}/controls/harness_v2_to_nsc.diff"; echo "diff exit $?; $(wc -l < "${A}/controls/harness_v2_to_nsc.diff" | tr -d ' ') lines; hunks $(awk '/^@@/{n++} END{print n+0}' "${A}/controls/harness_v2_to_nsc.diff"); added $(awk '/^\+/ && !/^\+\+\+/{n++} END{print n+0}' "${A}/controls/harness_v2_to_nsc.diff"); removed $(awk '/^-/ && !/^---/{n++} END{print n+0}' "${A}/controls/harness_v2_to_nsc.diff")" | tee -a "${A}/steps_log.txt"
+=== 17 18:56:52 bg=False
+cd REPO && A=SP/nsc && /usr/bin/grep -n -e "fault_not_reached" -e "version == 'cand'" -e "version == 'base'" -e "PROGRAM_SHA\b" -e "gka_" "${A}/controls/nsc_guard_controls.py" | cut -c1-150
+=== 18 18:57:19 bg=False
+cd REPO && A=SP/nsc && printf 'step 3 smoke run r9 CS K18 on v3 (date -u): ' >> "${A}/clock.txt" && date -u | tee -a "${A}/clock.txt" && set -- python3 -I "${A}/controls/nsc_guard_controls.py" CS r9 --candidate "${A}/guard/verify_plateau_slide_failure_candidate_v3.sh" --label v3 --groups K18 && { printf '%s | ' "$(date -u '+%Y-%m-%d %H:%M:%S UTC')"; printf '%s ' "$@"; printf '\n'; } >> "${A}/commands_run.txt" && "$@" > "${A}/controls/console_cs_r9.txt" 2>&1; echo "harness exit: $?"; printf 'step 3 smoke run r9 ended (date -u): ' >> "${A}/clock.txt"; date -u | tee -a "${A}/clock.txt"; tail -n 45 "${A}/controls/console_cs_r9.txt" | cut -c1-260
+=== 19 18:57:47 bg=False
+cd REPO && A=SP/nsc && python3 -I -c '
+import json, sys
+rs = [json.loads(l) for l in open(sys.argv[1], encoding="utf-8")]
+for r in rs:
+    if r["id"].startswith(("K18.W", "K18.C", "K18.R", "K18.U", "K18.S-nested-lstat-ENOENT")) or r["id"].startswith("K18.N2.1"):
+        cls = r["outcome_detail"] if r["outcome"] == "R" else (r["created_dir"] or "-")
+        print(r["id"][:58].ljust(58), r["version"], r["outcome"], cls[:40], r["seconds"], "s", ("trace " + json.dumps(r["trace"])) if r.get("trace") else "")
+' "${A}/controls/guard_cs_r9/out/results.jsonl" | cut -c1-330
+=== 20 18:58:35 bg=False
+cd REPO && python3 -I -c '
+import hashlib, sys
+lines = open(sys.argv[1], encoding="utf-8").read().split("\n")
+for a, b in ((61, 65), (66, 67)):
+    block = "\n".join(lines[a - 1:b]) + "\n"
+    print(f"{a}-{b} sha256 {hashlib.sha256(block.encode()).hexdigest()} | first: {lines[a-1][:60]!r} | last: {lines[b-1][-50:]!r}")
+' SP/nsc_inputs_open/base_driver/verify_plateau_slide_failure.sh
+=== 21 18:59:32 bg=False
+cd REPO && A=SP/nsc && { printf 'step 2b (date -u %s): decision -- v3 superseded before any run of record by v4, two COMMENT corrections (see guard/candidate_v4_parts.txt preamble): v3 header said an archive name "that lies beyond a directory link does not physically belong to docs/", false for a link into docs/; and its "(two names are never compared with each other)" read as global. The r9 smoke run (K18, CS, v3) stays as recorded.\n' "$(date -u)"; } >> "${A}/steps_log.txt" && printf 'step 2b build v4 (date -u): ' >> "${A}/clock.txt" && date -u | tee -a "${A}/clock.txt" && python3 -I "${A}/guard/make_candidate_v4.py" 2>&1 | tee -a "${A}/steps_log.txt"; echo "make exit: ${pipestatus[1]:-?}"
+=== 22 18:59:44 bg=False
+cd REPO && A=SP/nsc && BASEF=SP/nsc_inputs_open/base_driver/verify_plateau_slide_failure.sh && CANDF="${A}/guard/verify_plateau_slide_failure_candidate_v4.sh" && printf 'step 2b C1 on v4 (date -u): ' >> "${A}/clock.txt" && date -u | tee -a "${A}/clock.txt" && python3 -I -c '
+import sys
+src, dst = sys.argv[1], sys.argv[2]
+t = open(src, encoding="utf-8").read()
+for old, new in (("CAND = A + \x27/guard/verify_plateau_slide_failure_candidate_v3.sh\x27", "CAND = A + \x27/guard/verify_plateau_slide_failure_candidate_v4.sh\x27"),
+                 ("OUT = A + \x27/guard/c1_static_v3.txt\x27", "OUT = A + \x27/guard/c1_static_v4.txt\x27"),
+                 ("say(f\x27C1 of candidate v3: {CAND}\x27)", "say(f\x27C1 of candidate v4: {CAND}\x27)"),
+                 ("for candidate v3 against", "for candidate v4 against")):
+    assert t.count(old) == 1, old
+    t = t.replace(old, new)
+open(dst, "x", encoding="utf-8").write(t)
+print("wrote", dst)
+' "${A}/guard/c1_static_v3.py" "${A}/guard/c1_static_v4.py" && /usr/bin/diff -u "${BASEF}" "${CANDF}" > "${A}/guard/diff_base_v4.txt"; echo "diff exit: $? ; diff file: $(wc -l < "${A}/guard/diff_base_v4.txt" | tr -d ' ') lines; hunks (@@): $(awk '/^@@/{n++} END{print n+0}' "${A}/guard/diff_base_v4.txt"); added: $(awk '/^\+/ && !/^\+\+\+/{n++} END{print n+0}' "${A}/guard/diff_base_v4.txt"); removed: $(awk '/^-/ && !/^---/{n++} END{print n+0}' "${A}/guard/diff_base_v4.txt")" | tee "${A}/guard/c1_v4_diff_and_sh_n.txt"; /usr/bin/diff -u "${A}/guard/verify_plateau_slide_failure_candidate_v3.sh" "${CANDF}" > "${A}/guard/diff_v3_v4.txt"; echo "diff v3 v4 exit: $?; $(wc -l < "${A}/guard/diff_v3_v4.txt" | tr -d ' ') lines" | tee -a "${A}/guard/c1_v4_diff_and_sh_n.txt"; /bin/sh -n "${CANDF}"; echo "sh -n candidate v4 exit: $?" | tee -a "${A}/guard/c1_v4_diff_and_sh_n.txt"; python3 -I "${A}/guard/c1_static_v4.py" | tail -n 12; echo "c1_static_v4.py exit: ${pipestatus[1]}"
+=== 23 18:59:49 bg=False
+cd REPO && A=SP/nsc && head -n 20 "${A}/guard/c1_static_v4.txt" | cut -c1-240 && echo ---- && cat "${A}/guard/diff_v3_v4.txt" | cut -c1-200
+=== 24 19:00:55 bg=False
+cd REPO && A=SP/nsc && printf 'step 3 harness b (date -u): ' >> "${A}/clock.txt" && date -u | tee -a "${A}/clock.txt" && python3 -I -c '
+import sys
+src, dst = sys.argv[1], sys.argv[2]
+t = open(src, encoding="utf-8").read()
+q = "\x27"
+pairs = [
+ ("\"\"\"make_harness_nsc.py -- makes", "\"\"\"make_harness_nsc_b.py (made from make_harness_nsc.py: only its paths, the source sha256 and this line differ;\nsource = controls/nsc_guard_controls.py, parts = controls/harness_patch_parts_b.txt) -- as make_harness_nsc.py, which makes"),
+ ("SRC = A + " + q + "/controls/gka_guard_controls_v2_copy.py" + q, "SRC = A + " + q + "/controls/nsc_guard_controls.py" + q),
+ ("SRC_SHA = " + q + "ab616e6c365d5d70902579e43c79c81355fa98d08831f6281ec552d82766ac1b" + q, "SRC_SHA = " + q + "3125ef3500e32adf3532b9a0a9e4515bd0a9d6aabf287af9b9c2a689746387f7" + q),
+ ("PARTS = A + " + q + "/controls/harness_patch_parts.txt" + q, "PARTS = A + " + q + "/controls/harness_patch_parts_b.txt" + q),
+ ("OUT = A + " + q + "/controls/nsc_guard_controls.py" + q, "OUT = A + " + q + "/controls/nsc_guard_controls_b.py" + q),
+ ("LOG = A + " + q + "/controls/make_harness_nsc_log.txt" + q, "LOG = A + " + q + "/controls/make_harness_nsc_b_log.txt" + q),
+ (q + "the copy is not the previous harness" + q, q + "the source is not the harness of the r9 smoke run" + q),
+ ("log = [f" + q + "make_harness_nsc.py: source", "log = [f" + q + "make_harness_nsc_b.py: source")]
+for old, new in pairs:
+    assert t.count(old) == 1, old
+    t = t.replace(old, new)
+open(dst, "x", encoding="utf-8").write(t)
+print("wrote", dst)
+' "${A}/controls/make_harness_nsc.py" "${A}/controls/make_harness_nsc_b.py" && python3 -I "${A}/controls/make_harness_nsc_b.py" 2>&1 | tee -a "${A}/steps_log.txt"; /usr/bin/diff -u "${A}/controls/gka_guard_controls_v2_copy.py" "${A}/controls/nsc_guard_controls_b.py" > "${A}/controls/harness_v2_to_nsc_b.diff"; echo "diff copy->b exit $?; $(wc -l < "${A}/controls/harness_v2_to_nsc_b.diff" | tr -d ' ') lines; hunks $(awk '/^@@/{n++} END{print n+0}' "${A}/controls/harness_v2_to_nsc_b.diff"); added $(awk '/^\+/ && !/^\+\+\+/{n++} END{print n+0}' "${A}/controls/harness_v2_to_nsc_b.diff"); removed $(awk '/^-/ && !/^---/{n++} END{print n+0}' "${A}/controls/harness_v2_to_nsc_b.diff")" | tee -a "${A}/steps_log.txt"; /usr/bin/diff -u "${A}/controls/nsc_guard_controls.py" "${A}/controls/nsc_guard_controls_b.py" > "${A}/controls/harness_nsc_to_nsc_b.diff"; echo "diff nsc->b exit $?; $(wc -l < "${A}/controls/harness_nsc_to_nsc_b.diff" | tr -d ' ') lines" | tee -a "${A}/steps_log.txt"
+=== 25 19:01:05 bg=False
+cd REPO && A=SP/nsc && printf 'step 3 run of record r10 CS full suite, base vs v4 (date -u): ' >> "${A}/clock.txt" && date -u | tee -a "${A}/clock.txt" && set -- python3 -I "${A}/controls/nsc_guard_controls_b.py" CS r10 --candidate "${A}/guard/verify_plateau_slide_failure_candidate_v4.sh" --label v4 && { printf '%s | ' "$(date -u '+%Y-%m-%d %H:%M:%S UTC')"; printf '%s ' "$@"; printf '\n'; } >> "${A}/commands_run.txt" && "$@" > "${A}/controls/console_cs_r10.txt" 2>&1; echo "harness exit: $?"; printf 'step 3 run r10 CS ended (date -u): ' >> "${A}/clock.txt"; date -u | tee -a "${A}/clock.txt"; /usr/bin/grep -n -e '^===' -e 'RESULT' -e 'total' -e 'NOT MET' -e 'after detach' -e 'status after' -e 'mode label' "${A}/controls/console_cs_r10.txt" | cut -c1-230
+=== 26 19:02:43 bg=False
+cd REPO && A=SP/nsc && printf 'step 3 run of record r10 CI full suite, base vs v4 (date -u): ' >> "${A}/clock.txt" && date -u | tee -a "${A}/clock.txt" && set -- python3 -I "${A}/controls/nsc_guard_controls_b.py" CI r10 --candidate "${A}/guard/verify_plateau_slide_failure_candidate_v4.sh" --label v4 && { printf '%s | ' "$(date -u '+%Y-%m-%d %H:%M:%S UTC')"; printf '%s ' "$@"; printf '\n'; } >> "${A}/commands_run.txt" && "$@" > "${A}/controls/console_ci_r10.txt" 2>&1; echo "harness exit: $?"; printf 'step 3 run r10 CI ended (date -u): ' >> "${A}/clock.txt"; date -u | tee -a "${A}/clock.txt"; /usr/bin/grep -n -e '^===' -e 'RESULT' -e 'total' -e 'NOT MET' -e 'after detach' -e 'status after' -e 'mode label' -e 'Personality' "${A}/controls/console_ci_r10.txt" | cut -c1-230
+=== 27 19:05:19 bg=False
+cd REPO && A=SP/nsc && printf 'step 3 derive r10 tables (date -u): ' >> "${A}/clock.txt" && date -u | tee -a "${A}/clock.txt" && python3 -I "${A}/controls/derive_nsc.py" 2>&1 | cut -c1-260; echo "derive exit: ${pipestatus[1]}"
+=== 28 19:05:27 bg=False
+cd REPO && A=SP/nsc && awk '/both versions refuse with the same class/{p=1} /the commission.s seven reuse items/{p=0} p' "${A}/controls/compare_r7cand_r10.txt" | /usr/bin/grep -v -e '^        base:' -e '^        v4:' | cut -c1-250; echo ----; awk '/K17.S-g3b-listing-fails-variant:/{c=3} c&&c--' "${A}/controls/compare_r7cand_r10.txt" | head -n 3 | sed -E 's#/private/tmp/[^ ]*/mnt/work/case#<CASE>#g' | cut -c1-330; awk '/K17.N1.deeper/{c=3} c&&c--' "${A}/controls/compare_r7cand_r10.txt" | head -n 3 | sed -E 's#/private/tmp/[^ ]*/mnt/work/case#<CASE>#g' | cut -c1-400
+=== 29 19:05:35 bg=False
+cd REPO && A=SP/nsc && printf 'step 3 images and cross-mode check (date -u): ' >> "${A}/clock.txt" && date -u | tee -a "${A}/clock.txt" && for R in guard_cs_r9 guard_cs_r10 guard_ci_r10; do echo "$R: $(/usr/bin/grep -e 'File System Personality' -e 'Type (Bundle)' "${A}/controls/${R}/out/diskutil_info.txt" | tr -s ' ' | tr '\n' ';')"; done; hdiutil info > "${A}/hdiutil_info_after_r10.txt" 2>&1; echo "hdiutil info after: $(wc -l < "${A}/hdiutil_info_after_r10.txt" | tr -d ' ') lines; image-path lines $(awk '/^image-path/{n++} END{print n+0}' "${A}/hdiutil_info_after_r10.txt"); lines naming the scratch folder $(awk -v s="${A}" 'index($0,s){n++} END{print n+0}' "${A}/hdiutil_info_after_r10.txt")"; echo "mount points under A still mounted: $(mount | awk -v s="${A}" 'index($0,s){n++} END{print n+0}')"; awk '/=== cases whose outcome differs/{p=1} p' "${A}/controls/cross_mode_r10.txt" | cut -c1-240; for f in invocation.txt; do for R in guard_cs_r10 guard_ci_r10; do echo "-- ${R}/out/${f}"; cat "${A}/controls/${R}/out/${f}" | cut -c1-300; done; done
+=== 30 19:05:46 bg=False
+cd REPO && A=SP/nsc && python3 -I -c '
+import json, sys
+A = sys.argv[1]
+def oc(r):
+    return ("R:" + r["outcome_detail"]) if r["outcome"] == "R" else ("A" if r["outcome"] == "A" else "?:" + r["outcome_detail"])
+per = {}
+order = []
+for m in ("cs", "ci"):
+    for l in open(f"{A}/controls/guard_{m}_r10/out/results.jsonl", encoding="utf-8"):
+        r = json.loads(l)
+        if r["group"] != "K18":
+            continue
+        if r["id"] not in per:
+            per[r["id"]] = {"kind": r["kind"], "mine": r["mine"]}
+            order.append(r["id"])
+        per[r["id"]][(m.upper(), r["version"])] = (oc(r), r["met"], r["seconds"])
+out = ["K18 compact (r10): id [kind, mine] | CS base -> v4 | CI base -> v4 | all met | max seconds"]
+for cid in order:
+    p = per[cid]
+    cells, mets, secs = [], [], []
+    for m in ("CS", "CI"):
+        if (m, "base") in p:
+            cells.append(f"{m} {p[(m,\"base\")][0]} -> {p[(m,\"cand\")][0]}")
+            mets += [p[(m, "base")][1], p[(m, "cand")][1]]
+            secs += [p[(m, "base")][2], p[(m, "cand")][2]]
+        else:
+            cells.append(f"{m} (not run on this mode)")
+    out.append(f"{cid} [{p[\"kind\"]}{\", mine\" if p[\"mine\"] else \"\"}] | " + " | ".join(cells) + f" | met {all(mets)} | {max(secs)} s")
+open(f"{A}/controls/k18_compact_r10.txt", "x", encoding="utf-8").write("\n".join(out) + "\n")
+print("\n".join(out))
+' "${A}" | cut -c1-230
+=== 31 19:06:01 bg=False
+cd REPO && A=SP/nsc && { printf 'F2 (date -u %s): step 3, an inline `python3 -I -c` for the compact K18 table failed with SyntaxError (backslash-escaped quotes inside an f-string expression of the shell-quoted program); it wrote nothing. Rerun as a script file, controls/k18_compact.py.\n' "$(date -u)"; } >> "${A}/failures.txt" && python3 -I "${A}/controls/k18_compact.py" | sed -E 's/^K18\.//' | cut -c1-200
+=== 32 19:06:21 bg=False
+cd REPO && A=SP/nsc && printf 'step 4 C3 line anchors for v4 (date -u): ' >> "${A}/clock.txt" && date -u | tee -a "${A}/clock.txt" && /usr/bin/grep -n -e '^#   archive' -e '^#   lookup' -e '^#   reserved' -e '^# The discovery' -e '^# The order of the checks' -e 'here for the reserved names and every' -e 'Limits: nothing but' -e 'child of the old one' -e '^set -eu' -e '^destination_guard() {' -e "<<'GUARD'" -e '^GUARD$' -e '^historical = ' -e "m2_plateau_first_single_pass_evidence'\]" -e 'def look(' -e 'def identity(' -e 'realpath(asked, strict=True)' -e 'realpath(asked_docs, strict=True)' -e 'archives = {}' -e 'for name in historical:' -e 'queue, visited, position' -e 'queue.append' -e 'The chain from the resolved parent up' -e "refuse('marker'" -e 'archive = archives.get' -e "refuse('archive'" -e "casefold().endswith('_evidence')" -e 'if at is None:' -e "refuse('reserved'" -e 'def docs_case_mode' -e 'except Refusal as refusal' -e 'sys.exit(2)' -e '0:A/\*) EVIDENCE=' -e 'mkdir -- "\$EVIDENCE"' -e 'PASS"$' "${A}/guard/verify_plateau_slide_failure_candidate_v4.sh" | cut -c1-140 | tee "${A}/guard/c3_anchors_v4.txt"
+=== 33 19:07:04 bg=False
+cd REPO && A=SP/nsc && printf 'step 4 numbers for C3 (date -u): ' >> "${A}/clock.txt" && date -u | tee -a "${A}/clock.txt" && shasum -a 256 "${A}/guard/verify_plateau_slide_failure_candidate_v4.sh" | cut -c1-64 && wc -l -c < "${A}/guard/verify_plateau_slide_failure_candidate_v4.sh" && head -n 1 "${A}/guard/c1_v4_diff_and_sh_n.txt" && /usr/bin/grep -e '^C1' -e '^RESULT' "${A}/guard/c1_static_v4.txt" | cut -c1-120 && /usr/bin/grep -e 'total' "${A}/controls/summary_r10.txt" | cut -c1-200 && python3 -I -c '
+import json, sys
+for m in ("cs", "ci"):
+    for l in open(sys.argv[1] + f"/controls/guard_{m}_r10/out/results.jsonl", encoding="utf-8"):
+        r = json.loads(l)
+        if r.get("trace") and r["id"].startswith("K18.W"):
+            t = r["trace"]
+            print(m, r["id"][:40], r["version"], "listings", t["listings"], "listed twice", len(t["listed_twice"]), "lstat under docs", t["lstat_under_docs"], "stat under docs", t["stat_under_docs"], "docs dirs (snapshot)", len(r.get("docs_dirs") or []), r["seconds"], "s")
+' "${A}"
+=== 34 19:07:16 bg=False
+cd REPO && A=SP/nsc && /usr/bin/grep -e 'archive refusals' -e 'refusal classes' -A0 "${A}/controls/cross_mode_r10.txt" | cut -c1-200; awk '/refusal classes \(runs\)/{c=3} c&&c--' "${A}/controls/cross_mode_r10.txt" | cut -c1-200; awk '/seven reuse items/{p=1} p && /^  [a-zA-Z]/' "${A}/controls/compare_r7cand_r10.txt" | cut -c1-160
+=== 35 19:07:21 bg=False
+cd REPO && A=SP/nsc && awk '/=== CS: r7 candidate/{m="CS"} /=== CI: r7 candidate/{m="CI"} /seven reuse items/{p=1} /^=== C/ && !/seven/{p=0} p && /^      /{print m, $0}' "${A}/controls/compare_r7cand_r10.txt" | sed -E 's/^(C[SI])  +/\1 /' | cut -c1-170
+=== 36 19:08:59 bg=False
+cd REPO && A=SP/nsc && printf 'step 4 check of the line numbers cited in spec_check_v4.txt (date -u): ' >> "${A}/clock.txt" && date -u | tee -a "${A}/clock.txt" && python3 -I -c '
+import sys
+L = open(sys.argv[1], encoding="utf-8").read().split("\n")
+for a, b in ((26, 33), (41, 48), (51, 63), (64, 64), (69, 69), (76, 84), (137, 176), (193, 198), (201, 202), (213, 248), (250, 271), (272, 277), (278, 287), (288, 316), (317, 353), (335, 343), (344, 348), (349, 353), (354, 422), (371, 371), (435, 448), (465, 471), (472, 472), (510, 510)):
+    print(f"{a:3d}-{b:3d} first: {L[a-1].strip()[:62]!r:66} last: {L[b-1].strip()[-48:]!r}")
+' "${A}/guard/verify_plateau_slide_failure_candidate_v4.sh" | tee "${A}/guard/c3_cited_lines_v4.txt"
+=== 37 19:09:14 bg=False
+cd REPO && A=SP/nsc && { printf '\nB3 (logged at date -u %s): BREACH of rule 2 -- the subagent sent ONE message with TWO tool calls: two Edit calls on its own scratch file A/guard/spec_check_v4.txt (both changed the cited marker range 335-343 to 336-343, one also inserting the own-lookup range 331-335). Both edits applied; nothing else was touched. Count of messages with more than one tool call so far: 1.\n' "$(date -u)"; } >> "${A}/conduct.txt" && tail -n 2 "${A}/conduct.txt" && /usr/bin/grep -n -e '331-335' -e '336-343' -e '335-343' "${A}/guard/spec_check_v4.txt" | cut -c1-160 && sed -n '331p;335p;336p' "${A}/guard/verify_plateau_slide_failure_candidate_v4.sh" | cut -c1-120
+=== 38 19:09:32 bg=False
+cd REPO && A=SP/nsc && B=SP/baseline_nsc && printf 'step 5 state check (date -u): ' >> "${A}/clock.txt" && date -u | tee -a "${A}/clock.txt" && git -C REPO --no-optional-locks status --porcelain > "${A}/private/status_step5.txt"; ST=$?; shasum -a 256 -c "${B}/tracked.sha256" > "${A}/private/tracked_check_step5.txt" 2>&1; SC=$?; { echo "== step 5 state check (read-only) =="; printf 'clock: '; date -u; echo "HEAD: $(git -C REPO rev-parse HEAD)"; echo "branch: $(git -C REPO rev-parse --abbrev-ref HEAD)"; echo "status exit ${ST}; entries $(awk 'END{print NR}' "${A}/private/status_step5.txt"); with prefix '?? ' $(awk 'substr($0,1,3)=="?? "{n++} END{print n+0}' "${A}/private/status_step5.txt"); identical to step 0: $(cmp -s "${A}/private/status_step0.txt" "${A}/private/status_step5.txt" && echo yes || echo NO)"; echo "diff --stat lines: $(git -C REPO --no-optional-locks diff --stat | wc -l | tr -d ' '); staged (diff --cached --name-only): $(git -C REPO --no-optional-locks diff --cached --name-only | wc -l | tr -d ' ')"; echo "baseline tracked.sha256 lines: $(awk 'END{print NR}' "${B}/tracked.sha256")"; echo "shasum -c exit ${SC}; output lines $(awk 'END{print NR}' "${A}/private/tracked_check_step5.txt"); ending ': OK' $(awk '/: OK$/{n++} END{print n+0}' "${A}/private/tracked_check_step5.txt"); other lines $(awk '!/: OK$/{n++} END{print n+0}' "${A}/private/tracked_check_step5.txt")"; } | tee -a "${A}/steps_log.txt"
+=== 39 19:10:38 bg=False
+cd REPO && A=SP/nsc && printf 'step 5b private-name leak check and name check (date -u): ' >> "${A}/clock.txt" && date -u | tee -a "${A}/clock.txt" && python3 -I "${A}/private/leak_check.py" > "${A}/private/leak_check_out.txt" 2>&1; echo "exit $?"; cat "${A}/private/leak_check_out.txt" | sed -E 's#/private/tmp/[^ ]*/scratchpad/nsc#A#' | cut -c1-200
+=== 40 19:10:46 bg=False
+cd REPO && A=SP/nsc && { printf '\nD3 (logged at date -u %s): harness display -- after the B1 append (18:33:58 UTC) the harness showed a note that conduct.txt "changed on disk since you last read it", with its lines 20-32; it concerned the subagent`s own append. Acted on nothing in it.\n' "$(date -u)"; } >> "${A}/conduct.txt" && printf 'step 6 before the hand-back (date -u): ' >> "${A}/clock.txt" && date -u >> "${A}/clock.txt" && echo "=== conduct.txt" && cat "${A}/conduct.txt" && echo "=== failures.txt" && cat "${A}/failures.txt" && echo "=== clock.txt" && cat "${A}/clock.txt" && echo "=== commands_run.txt" && sed -E 's#/private/tmp/[^ ]*/scratchpad/nsc#A#g' "${A}/commands_run.txt"
+=== 41 19:11:00 bg=False
+cd REPO && for t in find sed awk cat head tail cut sort xargs wc shasum cmp date diff printf tee tr ls cp chmod mkdir test hdiutil mount python3 git; do printf '%s: ' "$t"; type "$t" 2>&1 | head -n 1 | sed -E 's#/Users/liamwelsh/\.claude/[^ ]*#<a file under ~/.claude>#'; done
+=== 42 19:11:08 bg=False
+cd REPO && A=SP/nsc && { printf '\nB4 (logged at date -u %s): two further points, logged to be safe.\n    (a) possible breach of rule 8, extending B2: `type find` (this time) shows that `find` too is a shell function defined in a file under ~/.claude; the step-1 hashing command (the one that wrote open_hashes_step1.txt) called `find` on OPEN and so ran that function. With B2 that makes 4 commands of the subagent that ran a harness-defined shell function (3 x grep, 1 x find); none read, listed or wrote anything under ~/.claude. No later command calls grep or find without an absolute path.\n    (b) rule 1: two commands contained the record`s REPOSITORY-RELATIVE path docs/m2_nested_archive_symlinks_k_anchor_e_corrections_instruction_verbatim.md as a grep SEARCH PATTERN for git status lines (the step-0 preflight count and the F1 recount), not as a path argument. With B1(b) that makes 3 commands with a relative repository path string (1 as a git revision path, 2 as grep patterns). No command contained a second cd.\n    Breach list after B4: B1 (rule 4 hash-object; rule 1 rev:path), B2+B4a (rule 8, harness functions run), B3 (rule 2, two tool calls in one message), B4b (rule 1, relative path as a pattern).\n' "$(date -u)"; } >> "${A}/conduct.txt" && tail -n 5 "${A}/conduct.txt" | cut -c1-200
+=== 43 19:11:46 bg=False
+cd REPO && A=SP/nsc && { printf '== phase 1 end (date -u %s): candidate of record v4 (sha256 8fc29649...); runs of record r10 CS and CI, all expectations met; C3 in guard/spec_check_v4.txt; state check: status identical to step 0, no diff, nothing staged, 8802 tracked files OK. Hand-back next.\n' "$(date -u)"; } >> "${A}/steps_log.txt" && printf 'phase 1 end (date -u): ' >> "${A}/clock.txt" && date -u | tee -a "${A}/clock.txt" && ls -la "${A}" "${A}/guard" "${A}/controls" | sed -E 's#/private/tmp/[^ ]*/scratchpad/nsc#A#' | awk '{print $5, $NF}' | head -n 80

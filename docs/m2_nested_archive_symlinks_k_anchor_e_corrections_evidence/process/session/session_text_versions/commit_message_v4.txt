@@ -1,0 +1,126 @@
+M2: nested archive symlink guard; K and anchor E paper corrections
+
+Commission (verbatim record): docs/m2_nested_archive_symlinks_k_anchor_e_corrections_instruction_verbatim.md
+Report (its Part B is the correction note): docs/m2_nested_archive_symlinks_k_anchor_e_corrections_report.md
+Evidence: docs/m2_nested_archive_symlinks_k_anchor_e_corrections_evidence/ (README.md, MANIFEST.sha256)
+Parent: c03ea00f83c2d42f44735a39f07b6981ace8e0c4, whose sole parent is b6363a65edbba1b33ecfabc65a33be55ebb675a9
+
+1. The guard. One existing tracked file changes (everything else in this commit is added: the report, the
+commission's record, the evidence folder): scripts/plateau_slide_failure/verify_plateau_slide_failure.sh (475 to 510
+lines; 74 added, 39 removed). The previous version collected archive identities only from the names directly in
+docs/, so an archive name deeper down that is a symbolic link to an unmarked directory outside docs/ was not
+recognised (the inherited control K17.N2: accepted on both APFS case modes). The guard now discovers archive names
+at any depth. After the 80 reserved names it walks the directories that physically lie under docs/, lists each once,
+takes an lstat of every entry and, for every entry whose name ends in _evidence in any letter case, a stat through
+links. A directory found that way, the entry itself or the target of a link wherever it lies, is protected by its
+device and inode: a destination at or below it is refused through the archive name, directly through the target or
+through any other alias, as an immediate child and below an existing deeper parent, with status 2 and a reason,
+before anything is created or Lean or Lake starts. The walk never descends through a symbolic link and never lists a
+directory twice, so directory-link cycles cannot extend it. A failed listing, or a failed lstat or stat other than
+ENOENT, refuses every destination; an entry that has vanished and a dangling link give no identity. Kept as they
+were: the 80 reservations, the marker rule, the case-mode query with its fallback and the unknown-mode treatment,
+the existing-parent requirement and the exclusive creation of the leaf. Ordinary scratch destinations, an absolute
+external sibling of a protected target included, stay eligible. No identity is derived from a folded name.
+
+2. Acceptance evidence. The subagent's controls (run r10) ran the actual entry point in disposable replicas with
+lean and lake shims on a case-sensitive and on a case-insensitive APFS image: 460 and 458 cases, each on the
+previous script and on the repaired one, every expectation met. The whole previous suite was rerun; against it
+exactly one outcome changes, K17.N2, now refused. A new group covers the nested name, its unmarked target, a second
+alias, an existing deeper parent, a mixed-case suffix, the unrelated external sibling, directory-link cycles (every
+run ended) and lookup errors, the simulated ones labelled. The commands actually run are recorded with the results.
+The orchestrating session's own sample of 75 cases: all met on the scratch volume; on a case-sensitive image 73, the
+other two being inherited cases whose own note gives the opposite outcome there. The repaired driver then ran once
+on the final source into a new ordinary scratch directory: PASS, and its five outputs are byte-identical to the Git
+blobs at c03ea00f under docs/m2_focused_archive_guard_component_k_anchor_e_evidence/focused/ (3 public signatures,
+18 audited declarations). The five files are placed in the new evidence folder.
+
+3. The correction note (source reading and symbolic reasoning only; its new statements are paper results, not
+kernel-checked). Five corrections to Part B of the previous report. (1) One stored record and one oracle pair serve
+both base returns (commonPackage_of_blankReturnDataEq), which discharges two premises of E_recognised. (2) A valid
+decision context at the selected witness x exists in both histories, node 7 for rho = 3 and node 11 for rho >= 4.
+Recognition there still fails: an entry at x other than the normalised start is the entry of the role arc, which has
+label difference 0, so the premise that connects it to the start on K (label difference 1) fails; the normalised
+start itself fails the premise that the entry differ from it. (3) Reflection invariance of the label difference and
+its vanishing on curves that meet the mirror line are conjuncts of blank_returns_classification, so CL3 is an
+immediate corollary and reflection symmetry is not open. (4) At rho = 4 every contact cell is a node-11 mask
+witness; the converse is unproved, and no non-contact witness is supplied. (5) A history swap gives the equality
+only if the derivation applies in both orientations to the same K and forces the same value there. Corrected
+verdict: the missing implication is (H) => h_u<x,b> = h_v<x,b>, which would contradict the label difference 1 at
+<x,b>; no terminal pair is excluded. The earlier conditional paper deductions are retained as such. Whether
+reachability forces an anchor on a support curve is left for the later review decision; anchor completeness and the
+even rho >= 6 contact-witness question stay open.
+
+4. Unchanged, and what did not run. Unchanged: every Lean source and theorem statement, the toolchain, the
+dependencies, scripts/verify_parity.sh, the frozen M6 files, and every earlier report and evidence directory, the
+previous milestone's among them (no path is added inside one); paragraph 5 gives the check. Lean and Lake ran only
+inside the one production run of the driver; the controls and the session's sample put logging shims in their place.
+By the session's scripts: its own Bash commands since the commission hold no lean or lake command word and no direct
+start of the verifier or of the driver (its sample started copies of the driver in replicas, with shims); the
+subagent's submitted commands, in every phase before the placement, hold no command that starts lean or lake (the
+script's two matches are greps whose search pattern holds the word; each was looked at) and one command that starts
+the driver in the repository, the production run; no tracked Lean file differs from the parent, and no untracked
+Lean file lies under TurmiteLean/ or scripts/ (paragraph 5: no new path is a Lean file); no Lean file of either
+party's scratch folders holds #eval or #reduce; and no script there, the search script apart, names lapIter, a
+trajectory, Golly or a solver. The SIMULATED control cases simulate faults around the guard (a failing file-system
+lookup, a too old interpreter, a fake python3), not the turmite. On these counts, and on the subagent's own logs and
+hand-backs, the session rests its statement that this milestone evaluated no stage, enumerated no trajectory and ran
+no simulation of the turmite and no solver search; it has not read every line of every script.
+
+5. Between the placement and this commit. [A FORM: THE SESSION COMPLETES THIS PARAGRAPH AFTER THE PLACEMENT, FROM
+THE DISPLAYED OUTPUTS OF ITS CHECKS, AND REMOVES THIS NOTE. EVERY VALUE IN <...> IS NOT YET KNOWN; WHERE A VALUE IS
+GIVEN AFTER "expected" IT IS THE EXPECTED OUTCOME, AND A CHECK THAT GIVES ANOTHER MEANS THE SENTENCE IS REWRITTEN.]
+The session placed the evidence and the report by script at <time>. It then compared the placed working tree with
+the parent by Git path, mode and blob (git hash-object for every inherited and every new path, no object written;
+git ls-tree for the parent): <expected 1> inherited path differs, the driver (mode 100644 on both sides, blob
+6d086d941c406792abc5f8c7059333990132ee20 to ceb127cfe17b08f06be7ea08f3981569c935b7fc); <n> paths are new, all of
+mode 100644, none a Lean file: the report, the commission's record and <n - 2> files of the evidence folder;
+<expected no> tracked path is deleted or renamed; <expected no> new path lies inside one of the 110 earlier archive
+directories, whose <expected 8,107> tracked files are unchanged, as are the other tracked files, the frozen M6
+files, the earlier verifier evidence, the Lean sources, the toolchain file and the dependency files among them
+(<expected 8,801> of the 8,802 baseline files; the driver is the one that differs). The author's untracked files,
+recomputed by the preceding milestone's method: <expected 1,514>, list sha256 <digest>, <expected equal> to the
+baseline's; names and list stay private. The subagent then checked the placed tree on its own, staged exactly the
+paths of the session's list (the driver and the new paths) and compared the index with the parent by path, mode and
+blob; the commit is made only if its results agree with this paragraph. The comparison of the finished commit with
+its parent is in the session's hand-back.
+
+6. Not verified, or not decided. (a) The full verifier and the independent kernel check were not rerun (the
+commission: the prior records are sufficient for this driver-only change); that nothing they cover changed rests on
+the byte comparison of paragraph 5. (b) The correction note's steps beyond the cited Lean statements are paper
+deductions: no chain was checked by Lean, and Parity.blank and blank are taken as one field, as the previous report
+reads them. (c) The guard ran only on APFS: on two disposable images (the controls; the session's sample on the
+case-sensitive one) and on the machine's data volume, which holds the session's scratch folder (its sample) and the
+repository (the one production run, against the real docs/). No other file system was tried. (d) The session
+recomputed the control tables from the result files and ran its own sample; it did not rerun the subagent's
+controls. (e) Why the harness refused the subagent's search command is not known. (f) Two questions are put to the
+author and are not decided: the reading of "archives belonging to docs/" (next paragraph), and whether the paper
+phase should have waited for the author after the refusal. (g) The comparison of the finished commit with its parent
+and the session's audit of the commit phase postdate this message; they, and its audit of the phase before, are in
+the session's hand-back.
+
+A limit the author is asked to rule on. The walk descends through no link; that is what bounds it. An archive name
+that can be reached only through a directory link (a plain link out of docs/, or an _evidence link inside the target
+of another _evidence link) is therefore recognised only by its marker, unless the directory it leads to lies at or
+beneath one that is already protected. The controls record these cases as limits. The other limits are in the
+report, section A6.
+
+A harness refusal. In the paper phase the harness refused one search command of the subagent. The search was dropped
+and retried by neither party; the phase went on by reading the named source files. The report's Part C and the
+evidence record it.
+
+Who made what. The orchestrating session (Claude Fable 5.2) wrote the commission's verbatim record, the guard's
+specification, the briefs, its own source notes on the five corrections, its sample of the guard, which it also ran,
+this message and the evidence README; it re-checked the subagent's claims that it relays and placed, by script, the
+evidence files from two trees staged in scratch and the report from the report line of the subagent's map. The
+subagent (Claude Opus 5.5, max effort) wrote the guard's implementation and the changes to the control harness, ran
+the control runs r9 and r10 and the one production run, placed the accepted candidate v4 in the repository before
+that run, wrote the correction note, its review of the session's notes, the report and the controls' README, read
+the second and third versions of this message and of the evidence README adversarially (the corrections from its
+second reading and paragraph 5 were written after that reading; it checked this message against its own results
+before the commit), checked the placed tree and made this commit. The Attribution line below is the programme's
+fixed wording for a commit made this way; this paragraph is the account of who wrote what.
+
+Attribution: Written by a Claude Opus 5.5 subagent at max effort under a brief from, and reviewed by, the orchestrating Claude Fable 5.2 session.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>

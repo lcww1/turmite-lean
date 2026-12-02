@@ -1,0 +1,40 @@
+26:#   archive       a directory on the chain from the resolved parent up to / is the directory of an archive of the
+34:#   reserved      the first component beneath docs/ is one of the 80 reserved archive names (reserved also where it
+41:#   lookup        a lookup or resolution that one of these decisions needs failed with an error other than ENOENT
+51:# The discovery of the archives of docs/, bounded: after the stat of each of the 80 reserved names, the guard walks the
+64:# The order of the checks: leaf; parent; the lookup of the parent; exists; the lookups of docs and of the archives of
+69:# here for the reserved names and every _evidence entry under docs/, and R3, the toolchain.txt marker, both on the whole
+74:# written, also one that appeared after the guard's lookups. Limits: nothing but that exclusive mkdir protects against
+86:# child of the old one.
+118:set -eu
+130:destination_guard() {
+131:  python3 -I - "$1" <<'GUARD'
+137:historical = ['docs/parity_certificate_evidence', 'docs/one_lap_realisation_evidence',
+176:              'docs/m2_plateau_first_contact_evidence', 'docs/m2_plateau_first_single_pass_evidence']
+193:def look(function, path):
+201:def identity(result):
+224:        parent = os.path.realpath(asked, strict=True)
+259:        resolved_docs = os.path.realpath(asked_docs, strict=True)
+278:    archives = {}
+280:        for name in historical:
+288:        queue, visited, position = [('docs', docs)], {docs_identity}, 0
+307:                if found_name.casefold().endswith('_evidence'):
+316:                    queue.append((label + '/' + found_name, path))
+317:    # The chain from the resolved parent up to /, each directory with its own lookup (its device and inode).
+339:            refuse('marker', f'{where} lies beneath {directory!r}, which directly holds toolchain.txt: the output of an '
+344:        archive = archives.get(identity(item[1]))
+346:            refuse('archive', f'{where} lies beneath {directory!r}, the directory of the archive {archive!r} of docs/ '
+350:            if os.path.basename(directory).casefold().endswith('_evidence'):
+351:                refuse('archive', f'{where} lies beneath {directory!r}, an existing directory under docs/ whose name '
+354:    if at is None:
+361:        refuse('reserved', f'{where} lies at or beneath {spelled}, a reserved archive name (reserved also where it does '
+371:    def docs_case_mode():
+395:    for name in historical:
+419:            refuse('reserved', f'{where} lies at or beneath {spelled}, which would name the same entry of docs/ as the '
+435:except Refusal as refusal:
+441:    sys.exit(2)
+448:    sys.exit(2)
+451:GUARD
+469:  0:A/*) EVIDENCE=${guard_answer#A} ;;
+472:if ! mkdir -- "$EVIDENCE"; then
+510:echo "verify_plateau_slide_failure: PASS"

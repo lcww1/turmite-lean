@@ -1,0 +1,267 @@
+The subagent's reading of the session's two texts (Phase P3, Step 2): the evidence README, IN3/evidence_README_v2.md
+(79 lines), and the commit message, IN3/commit_message_v2.txt (78 lines), both written by the orchestrating session.
+Read sentence by sentence against the evidence the subagent holds, the report main_text_v2.md and the commission.
+IN3 = SP/nsc_inputs_p3, IN2 = SP/nsc_inputs_p2, OPEN = SP/nsc_inputs_open, A = SP/nsc (the subagent's scratch).
+Every quotation below is written "quoted text" [file:line] or [file:first-last]; review_checks_3.py checks each one
+against its file (output review_checks_3_<label>.txt, with the sha256 of the two texts as read). The paths the two
+texts name were checked by review_checks_2.py against a trial build of the final tree, A/stage_final/trial_f1/place
+(output review_checks_2_r4.txt; r2 was the same check against the P2 tree, with the same results).
+FACT = wrong, or not supported by any file the subagent can name; WORDING = right in substance, but imprecise or
+incomplete in a way a reader would act on.
+
+== Findings on the evidence README ==
+
+T-1 FACT. README line 8: "Paths below are relative to this folder." [IN3/evidence_README_v2.md:8]
+  Three of the paths below are repository paths, not paths of this folder:
+  "`scripts/plateau_slide_failure/verify_plateau_slide_failure.sh`" [IN3/evidence_README_v2.md:20],
+  "`docs/m2_focused_archive_guard_component_k_anchor_e_evidence/guard/controls/k17_table_r7.txt`"
+  [IN3/evidence_README_v2.md:35] and "`docs/m2_focused_archive_guard_component_k_anchor_e_evidence/focused/`"
+  [IN3/evidence_README_v2.md:43]; review_checks_2 classifies them as a repository file outside docs/ and as the
+  previous milestone's evidence (A/text/review_checks_2_r4.txt lines 7, 16, 19). The names in nested bullets resolve
+  against their parent bullet's folder (guard_change.diff is guard/guard_change.diff; r4 lines 8 to 15 and 26).
+  Does not touch a claim of the report. Suggested: "Paths in the list below are relative to this folder; paths that
+  begin with scripts/ or docs/ are repository paths."
+
+T-2 WORDING. README line 31: "`controls/earlier_runs/` holds the smoke run r9." [IN3/evidence_README_v2.md:31]
+  It holds r9's console, summary and invocation only:
+  "add('guard/controls/earlier_runs/console_cs_r9.txt', C + '/console_cs_r9.txt')"
+  [A/stage_final/stage_final_tree.py:140] and the next two lines; the report says
+  "the per-case logs of the smoke run r9 (its console, summary and invocation are placed)" [A/text/main_text_v2.md:305].
+
+T-3 WORDING. README lines 45-46: "the run's captured output, its start and end, the record of the placement of the
+  script" [IN3/evidence_README_v2.md:45] -- focused_run/ also holds the script that made the placement, place_v4.py:
+  "'output_vs_record.diff', 'placement.txt', 'place_v4.py']" [A/stage_final/stage_final_tree.py:145].
+
+T-4 WORDING. README line 52: "nothing in this folder is kernel-checked." [IN3/evidence_README_v2.md:52]
+  "This folder" is the evidence folder at line 8 ("Paths below are relative to this folder." [IN3/evidence_README_v2.md:8]),
+  and that folder's focused/ holds the kernel outputs of the production run, whose captured output says
+  "Kernel dependency audit passed for 18 plateau slide-failure declarations" [A/run/focused_run_output.txt:304].
+  Suggested: "nothing in paper/ is kernel-checked".
+
+T-5 WORDING. README lines 55-56: "a snapshot of the subagent's logs — its `README.txt` gives the time, and the logs go
+  on — and `text/`, the versions of the report with their checks" [IN3/evidence_README_v2.md:55-56]
+  process/subagent/ also holds the two hdiutil records:
+  "for n in ['hdiutil_info_before.txt', 'hdiutil_info_after_r10.txt']:" [A/stage_final/stage_final_tree.py:150];
+  text/ also holds the change file changes_v1_v2.txt, the line diffs, and this reading with its check scripts and
+  their outputs (every file of A/text is staged: stage_final_tree.py lines 208-217).
+
+T-6 WORDING. README lines 71-72: "a refusal of the repaired guard is exactly its two lines"
+  [IN3/evidence_README_v2.md:71-72]
+  True of the guard program's refusals; not of every refusal of v4 in the control results, which line 70 describes:
+  "CS: v4 refusals 390; exactly the two lines: 386; other: 4" [A/text/review_checks_2_r4.txt:48] and
+  "CI: v4 refusals 394; exactly the two lines: 390; other: 4" [A/text/review_checks_2_r4.txt:141]. The four others
+  on each volume are K14.unset, K14.empty and K14.outside-repository-root (one line each, the driver's own checks)
+  and the SIMULATED race K16.S14, after the guard: mkdir's error and the driver's line, without the second line
+  (r4 lines 49-57 and 142-150). Suggested: give the counts, or say "the guard program's refusal".
+
+T-7 WORDING. README lines 74-75: "`SIMULATED` cases inject a labelled fault into one lookup of the guard, or put a
+  fake `python3` first on PATH" [IN3/evidence_README_v2.md:74-75]
+  K16.S16 injects an interpreter version, neither a lookup nor a fake python3:
+  "K16.S16.python3-older-than-3.10: SIMULATED S16 interpreter version 3.9.6 guard run"
+  [A/text/review_checks_2_r4.txt:88]; K16.S9c and S9d inject two faults each:
+  "SIMULATED S9c native query unavailable, the probe listing (call 2) fails guard run"
+  [A/text/review_checks_2_r4.txt:73] (S9d at line 74). The controls README says
+  "SIMULATED: a labelled fault injected into one lookup or the interpreter version (K16.S16) of the guard, or a fake
+  python3." [A/stage_final/src/controls_README.md:30-31]
+
+T-8 WORDING. README lines 77-78: "an archive name that can be reached only through a directory link is recognised
+  only by its marker" [IN3/evidence_README_v2.md:77-78]
+  Broader than the limit. A real *_evidence directory inside the target of a discovered _evidence link is protected
+  through that target, because on the destination's chain
+  "a directory ANYWHERE on the chain whose identity is in the set is refused" [OPEN/brief_nsc.md:161-162]
+  (as recorded for targets that lie high up: "an archive name that leads high up refuses every destination beneath
+  that directory (K17.UP1, K18.UP1, Y1-Y3)" [A/guard/spec_check_v4.txt:122-123]). The limit is the two forms the
+  commit message names, "(a plain link out of docs/, or an _evidence link inside the target of another _evidence
+  link)" [IN3/commit_message_v2.txt:59-60], recorded as
+  "K18.LIM1.limit:archive-name-reached-only-through-a-plain-link [ACTUAL] | CS A -> A | CI A -> A"
+  [A/controls/k18_compact_r10.txt:68] and Z2, Z3 (lines 72-73). The subagent's own L2 had the same breadth:
+  "an archive name that can be reached only through a directory link -- an archive name or not -- does not
+  physically belong to docs/ and is recognised only by the marker in its target" [A/guard/spec_check_v4.txt:113-114],
+  and A6 of main_text_v1.md; the report's L2 is amended in v2 (changes_v1_v2.txt, entry 21); spec_check_v4.txt is a
+  result and stays as it is.
+
+== Findings on the commit message ==
+
+T-9 FACT; touches a claim of the report (A2 "What refuses"; A6 "Fail-closed"). Message lines 18-19:
+  "Any failed lookup of the walk refuses every destination." [IN3/commit_message_v2.txt:18-19]
+  ENOENT does not refuse: "lstat (ENOENT) is skipped; a dangling _evidence link (ENOENT from its stat) or an
+  _evidence file gives no identity." [A/guard/verify_plateau_slide_failure_candidate_v4.sh:63]; the controls:
+  "K18.S-nested-lstat-ENOENT-scratch cand SIMULATED: A" [A/text/review_checks_2_r4.txt:120] (docs: line 134), and
+  "K18.G1.at-a-dangling-nested-_evidence-link cand ACTUAL: R (exists)" [A/text/review_checks_2_r4.txt:104] (G2:
+  parent, line 106). The report says
+  "Any failed listing under docs/, and any failed lstat or stat there other than ENOENT, refuses every destination
+  until it is repaired." [A/text/main_text_v2.md:117] Suggested: "Any failed listing, and any failed lstat or stat
+  other than ENOENT, refuses every destination."
+
+T-10 WORDING. Message lines 40-41: "recognition there fails at its connectivity premise, because the role arc has
+  label difference 0 and the start on K has 1." [IN3/commit_message_v2.txt:40-41]
+  The session's own P3-2 asked the report to say "is not exact. Say which premise fails and for which entry"
+  [IN3/brief_nsc_p3.md:39-40]: an entry at x other than the normalised start fails hconn, the normalised start
+  itself fails hne; the report: "So he, hcell, hne and hconn cannot hold together for any e; hR, ho and hv do
+  hold." [A/text/main_text_v2.md:183]
+
+T-11 FACT (not supported by any file the subagent holds); does not touch a claim of the report. Message lines 53-55:
+  "The session's script audits of both parties' commands found no stage evaluation, trajectory enumeration or
+  simulation of the turmite, and no lean or lake command of either party" [IN3/commit_message_v2.txt:53-55]
+  The five audits the subagent holds are of the subagent's record only, "Script audits of the subagent's record by
+  the orchestrating session" [IN3/audits_p2.txt:1], and each counts
+  "lean or lake as a command word (a path that merely ends in /lean is not counted): 0 | network: 0 | git mutations:
+  0 | rm: 0 | python without -I: 0" [IN3/audits_p2.txt:10] (the same line 10 in IN2/audits_phase1.txt,
+  audits_phase2.txt, audits_p1_stopped.txt and audits_p1_resumed.txt). None counts stage evaluation, trajectory
+  enumeration or simulation, and none audits the session's own commands. Name the audit that does, or narrow the
+  sentence to what the audits count.
+
+T-12 FACT; touches what the report's SIMULATED counts are (A3: 112 SIMULATED runs per volume). Message lines 55-56:
+  "(the SIMULATED control cases are labelled faults injected into the guard's file-system lookups)"
+  [IN3/commit_message_v2.txt:55-56]
+  Six of the 56 SIMULATED cases on each volume inject no fault into a file-system lookup: a fake python3,
+  "K16.S11b.python3-exits-1-before-guard: SIMULATED S11b fake python3 exits 1: a fake python3 (exit1); no guard runs"
+  [A/text/review_checks_2_r4.txt:79] (S11c to S11e: lines 80-82) and
+  "K16.S14.race-entry-appears-before-mkdir: SIMULATED S14 race fake python3: a fake python3 (race); the real guard
+  runs first" [A/text/review_checks_2_r4.txt:86-86]; an interpreter version, K16.S16 (line 88). The controls README
+  (T-7) gives all three kinds.
+
+T-13 WORDING. Message line 58: "The walk follows no link; that is what bounds it." [IN3/commit_message_v2.txt:58]
+  The walk takes a stat through every *_evidence link, as the message says at lines 13-14, "for every entry whose
+  name ends in _evidence in any letter case, a stat through links." [IN3/commit_message_v2.txt:13-14], and descends
+  through none, "The walk never descends through a symbolic link" [IN3/commit_message_v2.txt:17]. Suggested:
+  "The walk descends through no link".
+
+T-14 WORDING. Message lines 67-68: "The orchestrating session (Claude Fable 5.2) wrote the guard's specification, the
+  briefs, its own source notes on the five corrections, its sample of the guard, this message and the evidence
+  README" [IN3/commit_message_v2.txt:67-68]
+  It omits the commission's record, which the session wrote and placed: "(48 lines; its last 39 are the commission)
+  placed by me" [OPEN/brief_nsc.md:117-118]; the report: "The session: the commission's record, the briefs"
+  [A/text/main_text_v2.md:303].
+
+T-15 FACT; touches a claim of the report (A4; A6 "Who decided what"; Part C "Who did what"). Message line 71:
+  "ran every control and the one production run" [IN3/commit_message_v2.txt:71]
+  The session ran its own sample of the guard, as the message itself says at lines 29-31 ("The orchestrating
+  session's own sample of 75 cases" [IN3/commit_message_v2.txt:29-30]); the report: "The session's own harness ran
+  75 cases (E/guard/session_sample/)" [A/text/main_text_v2.md:83] and "The design H0 to H6 and the independent
+  sample: the session" [A/text/main_text_v2.md:119]. Suggested: "ran the control runs r9 and r10 and the one
+  production run".
+
+T-16 WORDING. Message lines 69-73, and README lines 8-9: neither text says who placed v4 in the repository. The
+  message names only the session's placement of the evidence and the report, "placed, by script, the evidence files
+  from two trees staged in scratch and the report" [IN3/commit_message_v2.txt:69-70]; the report (required by P3-7,
+  "Say who placed v4 and on whose acceptance: the subagent, by one Python command" [IN3/brief_nsc_p3.md:64]):
+  "The subagent placed v4 by one Python command, after the session had accepted v4" [A/text/main_text_v2.md:89].
+
+T-17 WORDING. Message line 75: "Attribution: Written by a Claude Opus 5.5 subagent at max effort under a brief from,
+  and reviewed by, the orchestrating Claude Fable 5.2 session." [IN3/commit_message_v2.txt:75]
+  Lines 67-68 say the session wrote "this message and the evidence README" [IN3/commit_message_v2.txt:68]. Say what
+  "Written" covers (the committed work) or name both parties.
+
+== Coverage of the commission's hand-back requirements by the commit message ==
+
+The commission's section 3 [OPEN/commission_nsc.txt:37] asks, besides fresh paths with a reproducible manifest
+(message lines 3-5), the frozen inherited evidence and the sole inherited change (lines 7-8 and 51-53):
+"Compare the finished commit directly to its parent by Git path, mode and blob." [OPEN/commission_nsc.txt:37],
+"Recompute the private untracked count and digest." [OPEN/commission_nsc.txt:37] and "Report the full commit and
+parent, changed paths, control outcomes on each volume, five-file comparison, paper corrections and any unverified
+item." [OPEN/commission_nsc.txt:37]
+NOT covered by the message as written:
+  C-a the comparison with the parent by path, mode and blob (no result is given);
+  C-b the recomputed untracked count and digest (neither appears);
+  C-c the full parent hash (the message gives none; "c03ea00f" appears only shortened, line 33; the README gives the
+      full base commit, line 4); the commit's own hash cannot be in its message and belongs to the hand-back;
+  C-d an unverified-items list (none; line 34-35 says only that the earlier records were not rerun);
+  C-e changed paths: the one changed file is named; the added paths only as three items (report, record, folder).
+Covered: control outcomes on each volume (lines 24-29), the five-file comparison (31-34), the paper corrections
+(37-49), the frozen inherited evidence and the verified files (51-53, as statements).
+C-a, C-b and C-d can be written before the commit, from the index against HEAD, since the commission rules out an
+amend: "Leave push, tag and amend outside this commission." [OPEN/commission_nsc.txt:37]
+This touches the report: its Part C, as P3-5 required, says that the session records these results "in the commit
+message and its hand-back" ("the session records them in the commit message and its hand-back."
+[A/text/main_text_v2.md:301]); the README says the same, "what happened afterwards (the placement, the subagent's
+check of the placed tree, the commit) is in the commit message and in the session's hand-back to the author."
+[IN3/evidence_README_v2.md:9-11]. If the message does not gain C-a to C-d, both sentences hold only for the
+session's hand-back.
+
+== Sentences not checkable now (acts that have not happened yet) ==
+
+README:
+  N-1 lines 8-9: "The files were placed by the session, by script, from two trees staged in scratch (the subagent's
+      and its own)." [IN3/evidence_README_v2.md:8-9]
+  N-2 lines 9-11: "The process files are snapshots taken before the placement; what happened afterwards (the
+      placement, the subagent's check of the placed tree, the commit) is in the commit message and in the session's
+      hand-back to the author." [IN3/evidence_README_v2.md:9-11] (and see Coverage).
+  N-3 lines 16-18, MANIFEST.sha256 and its check command (built at the placement). Of the parenthesis "no path in
+      this folder contains a space" [IN3/evidence_README_v2.md:17-18], the subagent's part holds: the staging script
+      refuses a staged name with a space (stage_final_tree.py, rules()).
+  N-4 lines 40-42: "copied here after the run and after the comparison." [IN3/evidence_README_v2.md:41-42] The
+      staged copies equal the run's outputs byte for byte (stage output); the copying into the folder is the
+      placement.
+  N-5 lines 60-61: "Only the count and the digest of the list are placed" [IN3/evidence_README_v2.md:60-61], in the
+      session's file; the subagent's part is its privacy check of its tree (Step 3).
+  N-6 lines 63-64: "No theorem statement, Lean source, toolchain file or dependency changed in this milestone."
+      [IN3/evidence_README_v2.md:63-64] Right up to the session's last state check (20:33:44 GMT, by its figures in
+      the report's Part C); the milestone ends with the commit.
+Commit message:
+  N-7 line 5: "(README.md, MANIFEST.sha256)" [IN3/commit_message_v2.txt:5], the session's files, made at the
+      placement.
+  N-8 lines 7-8: "everything else in this commit is added: the report, the commission's record, the evidence folder"
+      [IN3/commit_message_v2.txt:7-8]. Its figures are right: "(475 to 510 lines; 74 added, 39 removed)"
+      [IN3/commit_message_v2.txt:8-9] against the line counts of the base and of the placed file (475, 510) and the
+      74 + and 39 - lines of E/guard/guard_change.diff.
+  N-9 line 34: "The five files are placed in the new evidence folder." [IN3/commit_message_v2.txt:34]
+  N-10 lines 51-53: "Unchanged: every Lean source and theorem statement, the toolchain, the dependencies,
+      scripts/verify_parity.sh, the frozen M6 files, and every earlier report and evidence directory, the previous
+      milestone's among them (no path is added inside one)." [IN3/commit_message_v2.txt:51-53] As N-6.
+  N-11 lines 69-70: "placed, by script, the evidence files from two trees staged in scratch and the report from the
+      report line of the subagent's map." [IN3/commit_message_v2.txt:69-70]
+  N-12 lines 72-73: "checked the placed tree and made this commit." [IN3/commit_message_v2.txt:73]
+
+== Paths ==
+
+review_checks_2_r4.txt part 1: the two texts name 34 paths (26 in the README, 8 in the message), each on the line
+given. The README's 26: 16 are the subagent's and present in the trial tree; 5 are the session's (E/MANIFEST.sha256,
+E/guard/session_sample/, E/focused_run/session_cmp_of_five_outputs.txt, E/process/session/,
+E/process/session/untracked_list_digest.txt) and absent from it; the report (the map's report line); the
+commission's record (a repository path, not opened, rule 8); one repository file outside docs/, which exists; two
+paths of the previous milestone's evidence under docs/ (not opened; their scratch copies in OPEN exist). The
+message's 8: the record, the report, E/ (present), E/README.md and E/MANIFEST.sha256 (the session's, absent), the
+driver (exists), the previous milestone's focused/ (scratch copy exists), scripts/verify_parity.sh (its copy in
+OPEN exists). The trial tree holds none of the session's paths of the P3 brief's list and no file ending in .sh.
+
+== Counts ==
+
+Findings: 17 -- FACT 5 (T-1, T-9, T-11, T-12, T-15), WORDING 12 (T-2 to T-8, T-10, T-13, T-14, T-16, T-17).
+README 8 (T-1 to T-8), commit message 9 (T-9 to T-17). Touching a claim of the report: T-9, T-12, T-15, and the
+coverage gap C-a to C-d (the report's Part C sentence of P3-5).
+Not checkable now: 12 (N-1 to N-12). Coverage: 5 items not covered or covered in part (C-a to C-e).
+
+Sentences checked and found right, by paragraph (a numbered or bold head word such as "1. The guard." is not
+counted; a list item of "What is not here" counts as one sentence):
+README
+  lines 3-12 (opening paragraph): 7 sentences; right 4; finding 1 (T-1); not checkable 2 (N-1, N-2)
+  lines 16-18 (MANIFEST.sha256): 2; right 0; not checkable 2 (N-3)
+  lines 19-39 (guard/ and its items): 9; right 8; finding 1 (T-2)
+  lines 40-44 (focused/): 3; right 2; not checkable 1 (N-4)
+  lines 45-48 (focused_run/): 1; right 0; finding 1 (T-3)
+  lines 49-52 (paper/): 3; right 2; finding 1 (T-4)
+  lines 53-56 (process/): 1; right 0; finding 1 (T-5)
+  lines 60-66 (What is not here): 9; right 7; not checkable 2 (N-5, N-6)
+  lines 70-79 (Reading the guard evidence): 4; right 1; findings 3 (T-6, T-7, T-8)
+  README in all: 39 sentences; right 24; with a finding 8; not checkable 7.
+Commit message
+  lines 1-5 (title and paths): 4; right 3; not checkable 1 (N-7)
+  lines 7-22 (1. The guard): 10; right 8; finding 1 (T-9); not checkable 1 (N-8)
+  lines 24-35 (2. Acceptance evidence): 8; right 7; not checkable 1 (N-9)
+  lines 37-49 (3. The correction note): 10; right 9; finding 1 (T-10)
+  lines 51-56 (4. Unchanged): 2; right 0; findings 2 in one sentence (T-11, T-12); not checkable 1 (N-10)
+  lines 58-61 (the limit): 5; right 4; finding 1 (T-13)
+  lines 63-65 (the harness refusal): 3; right 3
+  lines 67-73 (Who made what): 2; right 0; findings 3 in two sentences (T-14; T-15, T-16), with the not-checkable
+    clauses N-11 and N-12
+  line 75 (Attribution): 1; right 0; finding 1 (T-17)
+  lines 77-78 (the two Co-Authored-By lines): 2; right 2
+  Commit message in all: 47 sentences; right 36; with a finding 7 (9 findings); not checkable 4.
+What "right" rests on, for the numbers: 460 / 458 cases and every expectation met, A3's table (summary_r10.txt);
+exactly one changed outcome, K17.N2, compare_r7cand_r10.txt lines 2-3 and 106-107 (381 r7 cases on CS, all in
+r10); 19:19:00 to 19:19:15 UTC, A/run/start.txt and end.txt; PASS, focused_run_output.txt line 308; 3 public
+signatures, the statements file (heads at lines 1, 22, 32); 18 audited declarations, the 18 lines of the axiom audit
+and focused_run_output.txt line 304; two comment passages of eight lines, diff_v3_v4.txt (r4 part 4: 8 removed,
+8 added, all comment lines); the session's sample (75; 66 and nine; 75 and 73), the report's A4, taken in P2 from
+IN2/session_sample/; [C:21], [C:7], [C:33] as verified for the report by check_text_v2.py.

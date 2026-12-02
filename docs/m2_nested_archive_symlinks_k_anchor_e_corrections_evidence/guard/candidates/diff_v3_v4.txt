@@ -1,0 +1,32 @@
+--- /private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites--claude-worktrees-lean-programme-handover-4d4bb8/d6dcfc3d-20e0-4b8e-9afd-fb819af5f2cb/scratchpad/nsc/guard/verify_plateau_slide_failure_candidate_v3.sh	2026-12-02 18:47:20
++++ /private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites--claude-worktrees-lean-programme-handover-4d4bb8/d6dcfc3d-20e0-4b8e-9afd-fb819af5f2cb/scratchpad/nsc/guard/verify_plateau_slide_failure_candidate_v4.sh	2026-12-02 18:59:32
+@@ -51,7 +51,7 @@
+ # The discovery of the archives of docs/, bounded: after the stat of each of the 80 reserved names, the guard walks the
+ # directories that physically belong to docs/. It starts at docs/ (resolved), lists each directory it visits once and
+ # handles the entries in sorted order, taking an lstat of each. An entry whose name ends in _evidence, ignoring case
+-# (case folding of that one name; two names are never compared with each other), also gets a stat through links: a
++# (the discovery folds the case of that one name only, never comparing two names), also gets a stat through links: a
+ # directory found so, the entry itself or the target of a link wherever it lies, is an archive, kept by its device and
+ # inode with the entry's path from the working directory (docs/...); the first path found for an identity stays (the
+ # reserved names first, then the walk, breadth first). The walk descends only into entries that are directories by
+@@ -74,13 +74,13 @@
+ # written, also one that appeared after the guard's lookups. Limits: nothing but that exclusive mkdir protects against
+ # a change of the file system between the guard's lookups and the mkdir; the script creates one directory, never a
+ # chain, so a destination beneath a reserved name that does not exist is refused as `parent`; the discovery follows
+-# no link, which is what bounds it, so an archive name that lies beyond a directory link does not physically belong
+-# to docs/ and is recognised only by the marker in its target (docs/plain_link/x_evidence, where plain_link leads out
+-# of docs/; likewise an _evidence link inside the target of an _evidence link: that target is protected, with
+-# everything beneath it, but not the place the inner link leads to); an unmarked, unreserved archive whose name does
+-# not end in _evidence is not recognised, as in the reference; an archive name of docs/, at any depth, that leads to
+-# a directory high up (/, the repository root) refuses every destination beneath that directory, and a failed lookup
+-# of the discovery anywhere under docs/ (a directory that cannot be listed, say) refuses every destination; a
++# no link, which is what bounds it, so an archive name that can be reached only through a directory link does not
++# physically belong to docs/ and is recognised only by the marker in its target (docs/plain_link/x_evidence, where
++# plain_link leads out of docs/; likewise an _evidence link inside the target of an _evidence link: that target is
++# protected, with everything beneath it, but not the place the inner link leads to); an unmarked, unreserved archive
++# whose name does not end in _evidence is not recognised, as in the reference; an archive name of docs/, at any depth,
++# that leads to a directory high up (/, the repository root) refuses every destination beneath that directory, and a
++# failed lookup of the discovery anywhere under docs/ (an unlistable directory, say) refuses every destination; a
+ # directory that a run created but left without toolchain.txt (it stopped before writing it) is an ordinary
+ # directory. A destination created by a run that later fails stays as it is; a rerun needs a new destination, never a
+ # child of the old one.

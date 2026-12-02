@@ -1,0 +1,38 @@
+#!/bin/zsh
+# Orchestrator (nested archive symlinks; corrections to the K and anchor E paper): read-only search for `#eval` and `#reduce`
+#  (a) in every file whose name ends in .lean under the subagent's scratch folder, the session's review folder, the
+#      run folder and the input folders handed to the subagent (the copies of the base commit's two driver files
+#      among the inputs are tracked files of the repository, handed over as read-only references);
+#  (b) the repository: the names of the tracked files that differ from the base commit (names only; expect the one
+#      shell script and no file ending in .lean), and the untracked files ending in .lean that this milestone could
+#      have added under TurmiteLean/ or scripts/ (expect none);
+#  (c) in every script (.py, .sh) of those scratch folders and in the repaired driver script: each matching line is
+#      printed, so that a script that WRITES such a command into a Lean file can be told from one that only names
+#      the token.
+# Reads only; writes nothing.
+# Usage: zsh no_eval_check_nsc.sh
+set -u
+SP=/private/tmp/claude-501/-Users-liamwelsh-Claude-Turmites--claude-worktrees-lean-programme-handover-4d4bb8/d6dcfc3d-20e0-4b8e-9afd-fb819af5f2cb/scratchpad
+REPO=/Users/liamwelsh/Claude/turmite-lean
+FOLDERS=(nsc review_nsc nsc_run nsc_inputs_open nsc_inputs_phase2 nsc_inputs_paper nsc_inputs_p2 nsc_inputs_p3 nsc_inputs_p4 nsc_inputs_commit nsc_final)
+echo "written $(date -u '+%Y-%m-%d %H:%M:%S GMT')"
+echo "== (a) scratch files ending in .lean: files searched, files with a matching line =="
+for d in $FOLDERS; do
+  if [ ! -d "$SP/$d" ]; then echo "$d: no such folder"; continue; fi
+  n=$(find "$SP/$d" -type f -name '*.lean' 2>/dev/null | wc -l | tr -d ' ')
+  m=$(find "$SP/$d" -type f -name '*.lean' -exec grep -l -E '#eval|#reduce' {} + 2>/dev/null | wc -l | tr -d ' ')
+  echo "$d: $n file(s) ending in .lean, $m with a line holding #eval or #reduce"
+  find "$SP/$d" -type f -name '*.lean' -exec grep -H -n -E '#eval|#reduce' {} + 2>/dev/null | sed "s|$SP/||" | cut -c1-220 | sed 's/^/     /'
+done
+echo "== (b) the repository against the base commit c03ea00f =="
+echo "tracked files that differ from the base commit (names):"
+git -C "$REPO" --no-optional-locks diff --name-only c03ea00f83c2d42f44735a39f07b6981ace8e0c4 | sed 's/^/     /'
+echo "of them ending in .lean: $(git -C "$REPO" --no-optional-locks diff --name-only c03ea00f83c2d42f44735a39f07b6981ace8e0c4 | grep -c '\.lean$')"
+echo "untracked files ending in .lean under TurmiteLean/ or scripts/: $(git -C "$REPO" --no-optional-locks status --porcelain --untracked-files=all -- TurmiteLean scripts | grep -c '\.lean$')"
+echo "== (c) scripts: every line holding #eval or #reduce =="
+for d in $FOLDERS; do
+  [ -d "$SP/$d" ] || continue
+  find "$SP/$d" -type f \( -name '*.py' -o -name '*.sh' \) -exec grep -H -n -E '#eval|#reduce' {} + 2>/dev/null | sed "s|$SP/||" | cut -c1-230
+done
+grep -H -n -E '#eval|#reduce' "$REPO/scripts/plateau_slide_failure/verify_plateau_slide_failure.sh" | sed "s|$REPO/||" | cut -c1-230
+echo "== end =="

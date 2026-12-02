@@ -1,0 +1,129 @@
+--- main_text_v1.md
++++ main_text_v2.md
+@@ -37 +37 @@
+-1. **Replicas, the actual entry point, tool shims, both volumes:** each run starts sh scripts/plateau_slide_failure/verify_plateau_slide_failure.sh in a replica rebuilt per case, lake and lean being logging shims, on a new 64 MB image (Case-sensitive APFS, CS; APFS, CI).
++1. **Replicas, the actual entry point, tool shims, both volumes:** each run starts sh scripts/plateau_slide_failure/verify_plateau_slide_failure.sh in a replica rebuilt per run (the steps of a lifecycle sequence share one per version), lake and lean being logging shims, on a new 64 MB image (Case-sensitive APFS, CS; APFS, CI).
+@@ -83 +83 @@
+-The session's own harness ran 75 cases: 54 inherited from the previous milestone's sample, 21 new for nested names.
++The session's own harness ran 75 cases (E/guard/session_sample/): 54 inherited from the previous milestone's sample, 21 new for nested names.
+@@ -89 +89 @@
+-**Placement.** One Python command placed v4: sha256 f593776f… before, 8fc29649… after; mode 644 and inode kept.
++**Placement.** The subagent placed v4 by one Python command, after the session had accepted v4 (its own sample: A4): sha256 f593776f… before, 8fc29649… after; mode 644 and inode kept.
+@@ -97 +97 @@
+-**The five files** (E/focused/) equal the Git blobs at c03ea00f under docs/m2_focused_archive_guard_component_k_anchor_e_evidence/focused/: by cmp and sha256 against the session's copies of the blobs (the subagent; E/process/subagent/steps_log.txt), and by cmp against git cat-file (the session, 19:22:39 GMT, its own record).
++**The five files** (E/focused/) equal the Git blobs at c03ea00f under docs/m2_focused_archive_guard_component_k_anchor_e_evidence/focused/: by cmp and sha256 against the session's copies of the blobs (the subagent; E/process/subagent/steps_log.txt), and by cmp against git cat-file (the session, 19:22:39 GMT; E/focused_run/session_cmp_of_five_outputs.txt).
+@@ -115,5 +115,5 @@
+-**The reading question for the author.** The commission asks to recognise an archive name `at any depth under the repository’s docs/`[C:13] and to `Keep discovery bounded to identifying archives belonging to docs/`[C:13]. The session read this as bounding the walk to what physically lies under docs/; so an archive name reachable only through a directory link (docs/plain_link/x_evidence with plain_link leading out of docs/; an _evidence link inside an _evidence link's target) is recognised only by its marker: K18.LIM1 accepted, LIM2 marker, Z2 and Z3 accepted; the session's U6 and U7. Following link targets would unbound the walk. Is this the reading the author intends?
+-
+-**Fail-closed.** A failed lookup anywhere under docs/ refuses every destination until it is repaired. The session counted the real docs/ read-only, without names, before the production run: 569 directories, 10,487 entries, no symbolic link, 118 directories named *_evidence, no lookup error. Refusal texts can name deep entries of docs/, so a refused production run's output belongs in private.
+-
+-**Who decided what.** The design H0 to H6 and the independent sample: the session; the implementation, the harness changes and every run: the subagent.
++**The reading question for the author.** The commission asks to recognise an archive name `at any depth under the repository’s docs/`[C:13] and to `Keep discovery bounded to identifying archives belonging to docs/`[C:13]. The session read this as bounding the walk to what physically lies under docs/; so an archive name reachable only through a directory link (docs/plain_link/x_evidence with plain_link leading out of docs/; an _evidence link inside an _evidence link's target) is recognised only by its marker: K18.LIM1 accepted, LIM2 marker, Z2 and Z3 accepted; the session's U6 and U7. Following link targets would take the walk outside docs/, as far as a link leads (a whole volume, for a link to a high directory). Is this the reading the author intends?
++
++**Fail-closed.** Any failed listing under docs/, and any failed lstat or stat there other than ENOENT, refuses every destination until it is repaired. The session counted the real docs/ read-only, without names, before the production run: 569 directories, 10,487 entries, no symbolic link, 118 directories named *_evidence, no lookup error. Refusal texts can name deep entries of docs/, so a refused production run's output belongs in private.
++
++**Who decided what.** The design H0 to H6 and the independent sample: the session; the implementation, the harness changes, the control runs r9 and r10 and the production run: the subagent.
+@@ -130 +130 @@
+-- Party of each NP: "both" (the subagent's note and the session's notes, independently), "subagent", or "session, checked by the subagent in Phase P2".
++- Party of each NP: "both" (the subagent's note, E/paper/correction_note_v1.md, and the session's notes, E/paper/session_note_closed.md, independently), "subagent", or "session, checked by the subagent in Phase P2".
+@@ -136,3 +136,3 @@
+-**Corrected** (KT, at i = u, j = v). `theorem commonPackage_of_blankReturnDataEq : ∀ (i j : Nat), BlankReturnDataEq i j →`[M2:TurmiteLean/Parity/ReturnDataBridge.lean:115] gives, from the base-return equalities alone, one record R and one oracle pair:
+-- the rotor oracle `(o : {c : Cell // ¬ R.Material c} → Rotor)`[M2:TurmiteLean/Parity/ReturnDataBridge.lean:116];
+-- the visitedness oracle `(ov : {u : Cell // ¬ R.erase.NDom u} → Bool)`[M2:TurmiteLean/Parity/ReturnDataBridge.lean:117];
++**Corrected** (KT, at i = u, j = v). `theorem commonPackage_of_blankReturnDataEq : ∀ (i j : Nat), BlankReturnDataEq i j →`[M2:TurmiteLean/Parity/ReturnDataBridge.lean:115] gives, from the base-return equalities alone, one record R and one oracle pair, each oracle on what the file's docstring calls the `original domain`[M2:TurmiteLean/Parity/ReturnDataBridge.lean:24] (lines 24–25):
++- the rotor oracle `(o : {c : Cell // ¬ R.Material c} → Rotor)`[M2:TurmiteLean/Parity/ReturnDataBridge.lean:116], on the cells that are not material in R;
++- the visitedness oracle `(ov : {u : Cell // ¬ R.erase.NDom u} → Bool)`[M2:TurmiteLean/Parity/ReturnDataBridge.lean:117], on the cells outside the N-domain of the erased record R.erase;
+@@ -145 +145 @@
+-- an entry at the cell, `(hcell : e.cell = ctx.cell)`[M2:TurmiteLean/Parity/DecisionAnchor.lean:290], distinct from the normalised start, `(hne : e ≠ normalise R o ctx.start)`[M2:TurmiteLean/Parity/DecisionAnchor.lean:291];
++- a half-edge e that is an entry, `(he : TruchetOrientation.isEntry e = true)`[M2:TurmiteLean/Parity/DecisionAnchor.lean:290], at the cell, `(hcell : e.cell = ctx.cell)`[M2:TurmiteLean/Parity/DecisionAnchor.lean:290], distinct from the normalised start, `(hne : e ≠ normalise R o ctx.start)`[M2:TurmiteLean/Parity/DecisionAnchor.lean:291];
+@@ -164 +164 @@
+-  - Role side: `| .node7 => OnGamma (lapIter (i + 3) σ₀) ⟨ctx.cell, r⟩`[M2:TurmiteLean/Parity/DecisionAnchor.lean:165], with r = s. s lies on the Γ_{u+3} arc: that arc lies on a lap-(u + 2) companion (`∃ x u, SiteAt σ₀ (i + 2) x u ∧`[M2:TurmiteLean/Parity/DecisionDomains.lean:227]; SiteAt is `AttachedAt (lapIter j σ₀) x u`[M2:TurmiteLean/Parity/DecisionDomains.lean:54], OnCompanion `∃ x u, AttachedAt σ x u ∧`[M2:TurmiteLean/Parity/Companions.lean:35] a connection), so it carries δ = 0, as does s. The two arcs of a mask cell carry different δ.
++  - Role side: `| .node7 => OnGamma (lapIter (i + 3) σ₀) ⟨ctx.cell, r⟩`[M2:TurmiteLean/Parity/DecisionAnchor.lean:165], with r = s. s lies on the Γ_{u+3} arc: by `theorem node7_role_arc`[M2:TurmiteLean/Parity/DecisionDomains.lean:225], that arc lies on a lap-(u + 2) companion (`∃ x u, SiteAt σ₀ (i + 2) x u ∧`[M2:TurmiteLean/Parity/DecisionDomains.lean:227]; SiteAt is `AttachedAt (lapIter j σ₀) x u`[M2:TurmiteLean/Parity/DecisionDomains.lean:54], OnCompanion `∃ x u, AttachedAt σ x u ∧`[M2:TurmiteLean/Parity/Companions.lean:35] a connection), so it carries δ = 0, as does s. The two arcs of a mask cell carry different δ.
+@@ -183 +183 @@
+-4. The failing premise is the entry premise: by `theorem entry_other_arc`[M2:TurmiteLean/Parity/DecisionAnchor.lean:255], every entry at x other than the normalised start enters the role arc, so none satisfies hconn.
++4. Which premise fails, and for which entry: by `theorem entry_other_arc`[M2:TurmiteLean/Parity/DecisionAnchor.lean:255] with `theorem normalise_eq_arcEntry`[M2:TurmiteLean/Parity/DecisionAnchor.lean:273], an entry e at x other than the normalised start is the entry of the role side's arc; by `theorem arcEntry_connected`[M2:TurmiteLean/Parity/DecisionAnchor.lean:260] it is curve-connected to ⟨x, r⟩, so it carries δ = 0, and hconn, its connection to the start (δ = 1), fails. So he, hcell, hne and hconn cannot hold together for any e; hR, ho and hv do hold.
+@@ -274,0 +275,5 @@
++### Not established, and unsure
++
++- Parity.blank and blank are taken as one field, as B10 of the report reads them. δ's identification is kernel-checked by Shadow.lean:62 for the first conjunct only; the conjuncts used in (3) share its unfolding.
++- No chain here was checked by Lean.
++
+@@ -290,5 +294,0 @@
+-### Not established, and unsure
+-
+-- Parity.blank and blank are taken as one field, as B10 of the report reads them. δ's identification is kernel-checked by Shadow.lean:62 for the first conjunct only; the conjuncts used in (3) share its unfolding.
+-- No chain here was checked by Lean.
+-
+@@ -297,7 +297,9 @@
+-**What was run, and by whom.**
+-- The subagent ran the control runs in replicas on disposable images:
+-  - r9: a smoke run of K18 alone on CS, with the first harness and v3; 72 cases met;
+-  - r10: the runs of record on CS and CI, base against v4.
+-- The session ran its own sample (A4).
+-- The subagent made the one production run (A5) after the session's acceptance; it was not rerun.
+-- Earlier evidence was not rerun: `The prior full-verifier and independent kernel records are sufficient for this driver-only change.`[C:21]
++**Starting point and preservation** (the session's figures, from its own read-only commands; outputs in E/process/session/).
++- Displayed at 18:25:32 GMT on 2026-12-02 and again at 20:34 GMT: HEAD c03ea00f83c2d42f44735a39f07b6981ace8e0c4 on lean/m2-focused-archive-guard-component-k-anchor-e-2026-12-01, sole parent b6363a65edbba1b33ecfabc65a33be55ebb675a9; toolchain leanprover/lean4:v4.34.1. The session created this milestone's branch at c03ea00f at 18:25:59 GMT (reflog).
++- At the start: nothing staged; no tracked file modified; 17 status entries, all untracked entries of the author; 8,802 tracked paths, of them 8,107 files in 110 archive directories under docs/; the author's untracked files: 1,514, list sha256 e08e7b782520fbecbaf250b525ee335464e01ce64eaddb84c60a616ba02fd48c, equal to the preceding milestone's (`Keep names and the list private.`[C:7]).
++- State checks at the subagent's launch, after Phase 1, Phase 2, P1 and P2 (20:24 GMT) and before P3 (20:33:44 GMT). The last four: HEAD c03ea00f on the new branch; nothing staged; 19 status entries, the 17, the commission's untracked record and the driver, changed as in A2; the other 8,801 tracked files, the 8,107 archive files (no status entry under their 110 directories) and the 1,514 untracked files (digest equal) unchanged; toolchain file, lake manifest and lakefile unchanged; 4 tags; no stash entry; no remote ref contains HEAD.
++- The placement (the session's, by script), the subagent's check of the placed tree, the commit and its comparison with its parent (path, mode, blob), the archive check and the recomputed untracked count and digest follow this text, which is frozen first; the session records them in the commit message and its hand-back.
++
++**Who did what.** The session: the commission's record, the briefs, the design H0 to H6, its own sample (A4), the frozen source notes, the acceptance decisions, the placement plan, the evidence README and the commit message. The subagent: the candidates, the harness changes, the control runs in replicas on disposable images (r9, a smoke run of K18 alone on CS with the first harness and v3, 72 cases met; r10, the runs of record on CS and CI, base against v4), the placement of v4, the one production run (A5), the correction note, the reading of the session's notes, the controls README, this text and its reading of the session's two texts. Not rerun: the production run, and the earlier evidence: `The prior full-verifier and independent kernel records are sufficient for this driver-only change.`[C:21]
++
++**Not placed:** the per-case logs of the smoke run r9 (its console, summary and invocation are placed), the images, mount points and replicas, and the subagent's private folder. Everything in the out/ folders of the two r10 runs is placed.
+@@ -311,4 +312,0 @@
+-**Credits.**
+-- The session: the commission's record, the briefs, the design H0 to H6, the independent sample, the frozen source notes, the acceptance decisions and the placement plan.
+-- The subagent: the candidates, the harness changes, every control run, the production run, the correction note, the reading of the session's notes and this text.
+-
+@@ -316,12 +314,2 @@
+-- Failures (failures.txt):
+-  - F1, 18:33:14: a grep pattern;
+-  - F2, 19:06:02: an inline script;
+-  - F3, 19:40:53, and F4, 19:42:17: the note over its word limit, and one checker bug;
+-  - Phase P2: F5, 20:02:51, a display command stopped by a grep that matched nothing; F6, 20:11:49, the first check of this text (Part A over its limit; two quoted command lines compared with their trailing space); F7, 20:20:23, and F8, 20:21:00, the controls README over its 450-word limit, twice.
+-- Breaches (conduct.txt):
+-  - B1, 18:33:58: git hash-object, and a rev:path with a relative repository path;
+-  - B3, 19:09:14: two Edit calls in one message;
+-  - B4b, 19:11:09: a repository-relative path as a grep pattern, in two commands;
+-  - B5, logged 19:16:52: four Read calls in one message, found by the session's audit, which dates it 18:34:25;
+-  - B7, 19:24:29: repository-relative path strings as awk patterns;
+-  - B8, 20:22:06 (Phase P2): two Edit calls in one message, on this text.
++- Failures (failures.txt): F1, 18:33:14, a grep pattern; F2, 19:06:02, an inline script; F3, 19:40:53, and F4, 19:42:17, the note over its word limit, and one checker bug. Phase P2: F5, 20:02:51, a display command stopped by a grep that matched nothing; F6, 20:11:49, the first check of this text (Part A over its limit; two quoted command lines compared with their trailing space); F7, 20:20:23, and F8, 20:21:00, the controls README over its 450-word limit, twice. Phase P3: F9, 20:54:42, two wrong line numbers in the own table of a check script for the session's texts, found by its own check.
++- Breaches (conduct.txt): B1, 18:33:58, git hash-object, and a rev:path with a relative repository path; B3, 19:09:14, two Edit calls in one message; B4b, 19:11:09, a repository-relative path as a grep pattern, in two commands; B5, logged 19:16:52, four Read calls in one message, found by the session's audit, which dates it 18:34:25; B7, 19:24:29, repository-relative path strings as awk patterns; B8, 20:22:06 (Phase P2), two Edit calls in one message, on this text.
+@@ -329,21 +317,14 @@
+-- Harness displays: D1 (before the first tool call; no clock reading), D2 (18:39:23), D3 (19:10:46), D4 (19:19:40), D5 (20:21:52, the context shown again after the compaction); and the refusal R1.
+-- The subagent's context was compacted once, in Phase P2 (logged 19:58:36).
+-
+-**Failures — the session's.** Item 0 of its failure list, written 19:23:23 GMT: in its first record of the five-file comparison it counted the signature heads with a pattern typed without looking at the file, and recorded 0; it then recorded 3, and kept the first record under a name that says what was wrong.
+-
+-The session's audits of the subagent's record:
+-- Phase 1: 75 tool calls;
+-- Phase 2: 17;
+-- P1, stopped part: 16, with one error-flagged result (the refusal);
+-- P1, resumed part: 20.
+-
+-They total 128. For P1 the audit found one tool call in every message, and in the resumed part no relative repository path and no command that redoes the dropped search. The subagent's Phase 1 hand-back counted one message with more than one tool call where the record has two.
+-
+-**What is not claimed.**
+-- No Lean theorem is added or changed.
+-- Part B is not kernel-checked.
+-- Whether a collision exists stays open.
+-- The ρ ≥ 4 reachability audit is not started.
+-
+-This text was frozen before the placement, which the session does by script. The placement, the subagent's check of the placed tree and the commit are recorded in the commit message and in the session's hand-back.
+-
++- Harness displays: D1 (before the first tool call; no clock reading), D2 (18:39:23), D3 (19:10:46), D4 (19:19:40), D5 (20:21:52), D6 (20:41:41) and D7 (21:01:29), the context shown again after each compaction; and the refusal R1.
++- The subagent's context was compacted three times: in Phase P2 (logged 19:58:36), after the P2 hand-back (20:41:41) and in Phase P3 (21:01:29).
++
++**Failures — the session's**, items 0 to 4 of its failure list, with the time each was written (GMT):
++- 0, 19:23:23: its first record of the five-file comparison counted 0 signature heads with a pattern typed without looking at the file; recorded again (3), the first record kept under a name that says so;
++- 1, 20:33:29: a fallback for the node-7 role side in its frozen notes is wrong as stated (N-1); the branch is empty, so no correction changes;
++- 2, 20:33:29 (at the start): its first header for the commission's record overstated what it had read of the previous report; recomposed before placement;
++- 3, 20:33:29 (in P1): an adaptation script stopped on its own assertion, having written nothing; redone;
++- 4, 20:33:29: its README's first version gave v3's difference as two comment lines (two passages, eight lines), its commit message's first version its sample without figures; both corrected.
++
++The session's audits of the subagent's record: Phase 1, 75 tool calls; Phase 2, 17; P1, 16 in the stopped part, with one error-flagged result (the refusal), and 20 in the resumed part; P2, 108 (36 Bash, 36 Edit, 26 Read, 9 Write, the hand-back), with one message of two tool calls (B8) and one error-flagged result (20:02:42, F5); 236 in all. For P1 the audit found one tool call in every message, and in the resumed part no relative repository path and no command that redoes the dropped search. The P2 audit also lists one command naming a protected location (20:16:59), not called a breach by the session. The subagent's Phase 1 hand-back counted one message with more than one tool call where the record has two. Phase P3 and the commit phase are audited after this text is frozen; those figures are in the session's hand-back.
++
++**What is not claimed:** no Lean theorem is added or changed; Part B is not kernel-checked; whether a collision exists stays open; the ρ ≥ 4 reachability audit is not started.
++

@@ -1,0 +1,342 @@
+The subagent's second reading of the session's two texts (Phase P4, Step 2): the evidence README, third version,
+IN4/evidence_README_v3.md (98 lines, sha256 6ffbaed47317a26b1597ef018d5b500c99799d245f1d81c7f2dd89d0d79f24d9), and the
+commit message, third version, IN4/commit_message_v3.txt (121 lines, sha256
+766c31c09c15ffe3069b2b87bfc89c98cfb00f91a6dbf98bdd3761274ae2fbb0), both written by the orchestrating session. Read
+against their second versions (IN3/evidence_README_v2.md, IN3/commit_message_v2.txt; the line diffs, made by the
+subagent, are A/text/diff_session_README_v2_v3.txt and A/text/diff_session_message_v2_v3.txt), the evidence the
+subagent holds, the report v3 (A/text/main_text_v3.md, frozen, sha256
+87d8d384cef5d5b378dfdb1e568e12b47fe6c524a6957c595cd864dd524a6d4f) and the commission (OPEN/commission_nsc.txt).
+IN4 = SP/nsc_inputs_p4, IN3 = SP/nsc_inputs_p3, OPEN = SP/nsc_inputs_open, A = SP/nsc (the subagent's scratch).
+Every quotation is written "quoted text" [file:line] or [file:first-last]; review_checks_5.py checks each one against
+its file (backticks and line breaks are ignored; output review_checks_5_<label>.txt). The facts behind the reading:
+review_checks_4_s2.txt (the names of the README list resolved in A/stage_final/place, the contents of two folders,
+the invocation records of r9 and r10, file modes, git blob ids; s1 is the same check without toolchain.txt and the
+invocation records), review_git_p4.txt (read-only git: HEAD with its parent, the branch, the driver's index entry,
+worktree against index, index against HEAD; the driver's sha256 and mode; taken 22:53:39 GMT) and review_git_p4b.txt
+(the Attribution lines of the last three commits; taken 23:02:08 GMT).
+FACT = wrong, or not supported by any file the subagent can name; WORDING = right in substance, but imprecise or
+incomplete in a way a reader would act on.
+
+== 1. The items of the first reading (A/text/review_of_session_texts.txt) ==
+
+T-1 RESOLVED WITH A NEW PROBLEM (U-1). The repository paths are now marked: "a path that begins with `scripts/` or
+  `docs/` is a repository path." [IN4/evidence_README_v3.md:9]. The new rule for the other names does not fit the
+  list (U-1).
+T-2 RESOLVED. "`controls/earlier_runs/` holds the console, the summary and the invocation of the smoke run r9 (the
+  new group only, on the case-sensitive image, with the first harness and candidate v3); its per-case logs are not
+  placed." [IN4/evidence_README_v3.md:35-37]. The r9 invocation: "harness ['nsc_guard_controls.py']; volume and run
+  [('CS', 'r9')]; candidate ['candidate_v3.sh']; --groups ['K18']" [A/text/review_checks_4_s2.txt:32]; r10 ran
+  another harness file, "harness ['nsc_guard_controls_b.py']" [A/text/review_checks_4_s2.txt:33].
+T-3 RESOLVED. "the record of the placement of the script in the repository with the script that made it
+  (`place_v4.py`, run by the subagent after the session had accepted v4)" [IN4/evidence_README_v3.md:51-53]; the file
+  is there, "(B) focused_run/place_v4.py exists" [A/text/review_checks_4_s2.txt:20]; the report: "The subagent placed
+  v4 by one Python command, after the session had accepted v4" [A/text/main_text_v3.md:89].
+T-4 RESOLVED. "nothing in `paper/` is kernel-checked." [IN4/evidence_README_v3.md:59]
+T-5 RESOLVED. "the two hdiutil records taken before and after the control runs, and `text/`: the versions of the
+  report with their checks, change lists and line diffs, and the subagent's readings of the session's two texts with
+  their check scripts and outputs." [IN4/evidence_README_v3.md:65-68]; the folder holds "'hdiutil_info_after_r10.txt',
+  'hdiutil_info_before.txt'" [A/text/review_checks_4_s2.txt:30]; the second reading enters text/ in Step 3.
+T-6 RESOLVED. "Of the refusals of the repaired script, 386 of 390 on the case-sensitive image and 390 of 394 on the
+  case-insensitive one have that form." [IN4/evidence_README_v3.md:85-86]; as counted, "CS: v4 refusals 390; exactly
+  the two lines: 386; other: 4" [A/text/review_checks_2_r4.txt:48] and "CI: v4 refusals 394; exactly the two lines:
+  390; other: 4" [A/text/review_checks_2_r4.txt:141]; the guard writes its last line as "Nothing was created, built
+  or written." [A/guard/verify_plateau_slide_failure_candidate_v4.sh:437]
+T-7 RESOLVED. "`SIMULATED` cases inject a labelled fault into a lookup of the guard (two faults in K16.S9c and S9d)
+  or a too old interpreter version (K16.S16), or put a fake `python3` first on PATH (K16.S11b to S11e, S14)."
+  [IN4/evidence_README_v3.md:92-93] (the cases as listed in the first reading, review_checks_2_r4.txt lines 73-74,
+  79-82, 86 and 88).
+T-8 RESOLVED. README: "unless the directory it leads to lies at or beneath one that is already protected."
+  [IN4/evidence_README_v3.md:98]; message: "unless the directory it leads to lies at or beneath one that is already
+  protected" [IN4/commit_message_v3.txt:98-99]; the report: "L2 (new), an archive name reachable only through a
+  directory link is recognised only by its target's marker, unless that target is already protected"
+  [A/text/main_text_v3.md:113]. The README now marks the subagent's own broader L2: "Its limit L2 is stated more
+  broadly than in the report's section A6, which amends it." [IN4/evidence_README_v3.md:27]
+T-9 RESOLVED. "A failed listing, or a failed lstat or stat other than ENOENT, refuses every destination; an entry that
+  has vanished and a dangling link give no identity." [IN4/commit_message_v3.txt:19-21]. v4 refuses a failed listing
+  on any error, "except OSError as error:" [A/guard/verify_plateau_slide_failure_candidate_v4.sh:294] followed by
+  "refuse('lookup', f'the listing of" [A/guard/verify_plateau_slide_failure_candidate_v4.sh:295], and "lstat (ENOENT)
+  is skipped; a dangling _evidence link (ENOENT from its stat) or an _evidence file gives no identity."
+  [A/guard/verify_plateau_slide_failure_candidate_v4.sh:63]; the report: "Any failed listing under docs/, and any
+  failed lstat or stat there other than ENOENT, refuses every destination until it is repaired."
+  [A/text/main_text_v3.md:117]
+T-10 RESOLVED. "an entry at x other than the normalised start is the entry of the role arc, which has label
+  difference 0, so the premise that connects it to the start on K (label difference 1) fails; the normalised start
+  itself fails the premise that the entry differ from it." [IN4/commit_message_v3.txt:42-44]; the report: "So he,
+  hcell, hne and hconn cannot hold together for any e" [A/text/main_text_v3.md:183]. The new "exists in both
+  histories" [IN4/commit_message_v3.txt:41] is the report's "(NP, both)." [A/text/main_text_v3.md:161] for history u
+  and "(NP; session, checked by the subagent in Phase P2)" [A/text/main_text_v3.md:170] for history v.
+T-11 RESOLVED WITH A NEW PROBLEM (U-3). The statement now rests on named counts and says how far: "On these counts,
+  and on the subagent's own logs and hand-backs, the session rests its statement that this milestone evaluated no
+  stage, enumerated no trajectory and ran no simulation of the turmite and no solver search; it has not read every
+  line of every script." [IN4/commit_message_v3.txt:65-67]. The counts: the session's own commands, "== lean or lake
+  as a command word: 0 command(s)" [IN4/session_commands_check_output_p4_corrected.txt:3]; the subagent's record, "==
+  lean or lake as a command word: 2 match(es) in 2 command(s)" [IN4/subagent_tool_starts_output_p4.txt:2], two greps
+  whose pattern holds the word, which the session looked at ("I looked at every pattern match"
+  [IN4/brief_nsc_p4.md:15-16]); the scratch Lean files, "nsc: 0 file(s) ending in .lean, 0 with a line holding #eval
+  or #reduce" [IN4/no_eval_check_output_p4.txt:3] and lines 4 to 13; the words, "lapIter files 1 | distinct names 1 |
+  sim_words_check_nsc.py x1" [IN4/sim_words_check_output_p4.txt:2] and "solver files 1 | distinct names 1 |
+  sim_words_check_nsc.py x2" [IN4/sim_words_check_output_p4.txt:7], among "scripts and Lean files examined (replica
+  trees and mounted images skipped): 136" [IN4/sim_words_check_output_p4.txt:1]. One clause is broader than its count
+  (U-3).
+T-12 RESOLVED. "The SIMULATED control cases simulate faults around the guard (a failing file-system lookup, a too old
+  interpreter, a fake python3), not the turmite." [IN4/commit_message_v3.txt:64-65]
+T-13 RESOLVED. "The walk descends through no link; that is what bounds it." [IN4/commit_message_v3.txt:96]
+T-14 RESOLVED. "wrote the commission's verbatim record" [IN4/commit_message_v3.txt:106]
+T-15 RESOLVED. "its sample of the guard, which it also ran" [IN4/commit_message_v3.txt:107-108] and "ran the control
+  runs r9 and r10 and the one production run" [IN4/commit_message_v3.txt:111]
+T-16 RESOLVED. "placed the accepted candidate v4 in the repository before that run" [IN4/commit_message_v3.txt:111-112];
+  in the README, T-3.
+T-17 RESOLVED. "The Attribution line below is the programme's fixed wording for a commit made this way; this paragraph
+  is the account of who wrote what." [IN4/commit_message_v3.txt:115-116]. The same line closes the bodies of the
+  last three commits: "Attribution: Written by a Claude Opus 5.5 subagent at max effort under a brief from, and
+  reviewed by, the orchestrating Claude Fable 5.2 session." [A/text/review_git_p4b.txt:3] (and lines 6 and 9).
+  Whether it is fixed beyond those three commits the subagent cannot check.
+
+C-a RESOLVED WITH A NEW PROBLEM (U-5, U-6). Paragraph 5 now holds the comparison, as a template completed after the
+  placement: "It then compared the placed working tree with the parent by Git path, mode and blob"
+  [IN4/commit_message_v3.txt:71-72]. Its fixed values hold today: the driver's index entry, "100644
+  6d086d941c406792abc5f8c7059333990132ee20 0" [A/text/review_git_p4.txt:7]; its worktree mode ":100644 100644"
+  [A/text/review_git_p4.txt:9] and "-rw-r--r-- 34919" [A/text/review_git_p4.txt:15]; its bytes
+  "8fc29649bba6bc778f36d3669d2d09c6a7c0866bc202957c2fdd82b5730edb9f" [A/text/review_git_p4.txt:13], the bytes of v4,
+  whose blob is the message's: "git blob ceb127cfe17b08f06be7ea08f3981569c935b7fc (equals the message's ceb127cf...)"
+  [A/text/review_checks_4_s2.txt:37]; nothing staged ([A/text/review_git_p4.txt:10-11]: no line before "exit 0").
+C-b RESOLVED WITH A NEW PROBLEM (U-5). "The author's untracked files, recomputed by the preceding milestone's method:
+  1,514, list sha256 <digest>, equal to the baseline's" [IN4/commit_message_v3.txt:78-79]. The baseline digest is the
+  commission's: "the untracked list's digest is the commission's" [OPEN/brief_nsc.md:119].
+C-c RESOLVED. "Parent: c03ea00f83c2d42f44735a39f07b6981ace8e0c4, whose sole parent is
+  b6363a65edbba1b33ecfabc65a33be55ebb675a9" [IN4/commit_message_v3.txt:6]; read-only, HEAD and its one parent:
+  "c03ea00f83c2d42f44735a39f07b6981ace8e0c4 b6363a65edbba1b33ecfabc65a33be55ebb675a9" [A/text/review_git_p4.txt:3], on
+  "lean/m2-nested-archive-symlinks-k-anchor-e-corrections-2026-12-02" [A/text/review_git_p4.txt:5].
+C-d RESOLVED WITH A NEW PROBLEM (U-4). Paragraph 6, (a) to (g) [IN4/commit_message_v3.txt:84-94], lists what is not
+  verified or not decided.
+C-e RESOLVED. The changed path by name, mode and blob (paragraph 5); the new paths by kind and count, "<n> paths are
+  new, all of mode 100644: the report, the commission's record and <n - 2> files of the evidence folder"
+  [IN4/commit_message_v3.txt:74-75]; the file list is the evidence's manifest, "one line for every other file of this
+  folder" [IN4/evidence_README_v3.md:19].
+The first reading's point that touched the report (its Part C sentence on where the results are recorded) is
+  settled: "The session records the placement and those checks in the commit message, whose paragraph on them it
+  completes after them" [A/text/main_text_v3.md:301]; the message's paragraph 5 and (g) agree with it.
+
+The session's item 10 (its corrected command check). Neither wrong figure is used in either text. Of the session's
+own commands the message says that they hold no lean or lake command word and no direct start of the verifier or of
+the driver, and that "its sample started copies of the driver in replicas, with shims"
+[IN4/commit_message_v3.txt:59-60]: the corrected output gives the two starts, "2026-12-02T18:34:39Z"
+[IN4/session_commands_check_output_p4_corrected.txt:8] and "2026-12-02T19:14:40Z"
+[IN4/session_commands_check_output_p4_corrected.txt:9], of a harness that "runs a candidate of the focused driver in
+disposable replicas with lean and lake shims" [IN4/session_commands_check_output_p4_corrected.txt:7]. Neither text
+counts the session's writes into the repository. One figure differs between the session's correction message (119
+Bash commands) and the corrected file, "the session's Bash commands since 2026-12-02T18:24:00: 120"
+[IN4/session_commands_check_output_p4_corrected.txt:2]; neither text uses it.
+
+== 2. New or changed sentences, read adversarially ==
+
+U-1 FACT; does not touch a claim of the report. README lines 8-9: "In the list below a path is relative to this
+  folder, and a name in a nested bullet to its parent bullet's folder" [IN4/evidence_README_v3.md:8-9]. Followed as
+  written, the rule sends eight names of the subagent's tree to paths that do not exist: "names of this tree that the
+  README rule (R) sends to a path that does not exist: 8" [A/text/review_checks_4_s2.txt:29]. They are `run_cs_r10/`,
+  `run_ci_r10/` and `commands_run.txt` (lines 33-34: the rule gives guard/..., they lie in guard/controls/; s2 lines
+  12-14); `process/subagent/` (line 65: the rule gives process/process/subagent/; s2 line 25); `README.txt` and
+  `text/` (lines 65-66: the rule gives process/..., they lie in process/subagent/; s2 lines 26-27); `place_v4.py`
+  (line 52, a top-level bullet, so this folder: it lies in focused_run/; s2 line 20); `toolchain.txt` (line 50: it
+  lies in focused/, "(B) focused/toolchain.txt exists" [A/text/review_checks_4_s2.txt:18]). The session's own names
+  follow the same pattern: `process/session/` (line 61) and `session_cmp_of_five_outputs.txt` (line 54), which the
+  P3 brief places at "`E/focused_run/session_cmp_of_five_outputs.txt`" [IN3/brief_nsc_p3.md:90]. No single rule fits
+  the list: `run_cs_r10/` is written from the folder of its own bullet, `controls/earlier_runs/` in the same bullet
+  (line 35) from its parent bullet's folder (s2 lines 12 and 15), and the heads `process/session/` and
+  `process/subagent/` from this folder. Suggested: write these names from this folder (guard/controls/run_cs_r10/,
+  guard/controls/run_ci_r10/, guard/controls/commands_run.txt, focused/toolchain.txt, focused_run/place_v4.py,
+  focused_run/session_cmp_of_five_outputs.txt, process/subagent/README.txt, process/subagent/text/), or state the rule
+  the list follows.
+
+U-2 WORDING; does not touch a claim of the report. README lines 11-12: "What happened afterwards is in the commit
+  message (the placement and the checks between it and the commit; the message is completed after those checks, so
+  this folder holds no copy of it)" [IN4/evidence_README_v3.md:11-12]. Not every check between the placement and the
+  commit comes before the completion: the subagent's check of the placed tree and its staged comparison come after
+  it, "The subagent then checked the placed tree on its own, staged exactly the listed paths and compared the index
+  with the parent in the same way" [IN4/commit_message_v3.txt:80-81], "(paragraph 5 was completed after its reading
+  and checked by it against its own results before the commit)" [IN4/commit_message_v3.txt:113-114], and in the
+  session's plan, "the comparison of your results with the message's completed paragraph 5, `git add` by path list,
+  the staged comparison with the parent, the commit" [IN4/brief_nsc_p4.md:119-120]. The report says it exactly: "The
+  session records the placement and those checks in the commit message, whose paragraph on them it completes after
+  them" [A/text/main_text_v3.md:301]. Suggested: "the session's checks between it and the commit".
+
+U-3 WORDING; does not touch a claim of the report. Message line 62: "no Lean file of the repository differs from the
+  parent or is added" [IN4/commit_message_v3.txt:62], among the counts made "By the session's scripts"
+  [IN4/commit_message_v3.txt:58]. The script counts the tracked files that differ, "of them ending in .lean: 0"
+  [IN4/no_eval_check_output_p4.txt:17], and the untracked Lean files of two folders only, "untracked files ending in
+  .lean under TurmiteLean/ or scripts/: 0" [IN4/no_eval_check_output_p4.txt:18]; what the commit adds is fixed only
+  at the placement (paragraph 5). Suggested: "no tracked Lean file differs from the parent, and no untracked one lies
+  under TurmiteLean/ or scripts/".
+
+U-4 WORDING; does not touch a claim of the report. Message lines 88-89: "The guard ran on two APFS images and, in the
+  one production run, on the real docs/; no other file system was tried." [IN4/commit_message_v3.txt:88-89]. The
+  session's sample also ran the guard on the scratch volume: "all met on the scratch volume"
+  [IN4/commit_message_v3.txt:32] and "on the scratch volume and on a disposable case-sensitive image"
+  [IN4/evidence_README_v3.md:44]. Suggested: name the scratch volume.
+
+U-5 WORDING, on the template; does not touch a claim of the report. The template's note says "WITH <...> FOR VALUES
+  NOT YET KNOWN" [IN4/commit_message_v3.txt:70], but three results of checks that have not run are written as known:
+  "whose 8,107 tracked files verify unchanged" [IN4/commit_message_v3.txt:76], "(8,801 of the 8,802 baseline files;
+  the driver is the one that differs)" [IN4/commit_message_v3.txt:78] and "1,514, list sha256 <digest>, equal to the
+  baseline's" [IN4/commit_message_v3.txt:79]. They are the expected outcomes; if a check gives another, the sentence
+  must be rewritten, not filled in. The procedure covers it: "you will compare your own results with the completed
+  paragraph before you commit; a disagreement stops the commit" [IN4/brief_nsc_p4.md:92-93]. Suggested: mark them as
+  expected, as the values in <...> are.
+
+U-6 WORDING, on the template; does not touch a claim of the report. Message line 80: "staged exactly the listed
+  paths" [IN4/commit_message_v3.txt:80]. The message lists no paths: the new ones are given by kind and count (lines
+  74-75) and the changed one by name. The list the staging uses is the session's, which comes with the commit phase,
+  "`git add` by path list" [IN4/brief_nsc_p4.md:119]. Suggested: name the list, and that it holds the driver as well
+  as the new paths.
+
+Other new or changed sentences, read and found right:
+- README lines 25-27: the two c3 files exist in guard/ (s2 lines 8-9) and hold the lines of v4 that spec_check_v4.txt
+  cites (c3_anchors_v4.txt, 40 lines, each a line number and line of v4; c3_cited_lines_v4.txt, 24 lines, the cited
+  ranges with their first and last lines).
+- README lines 61-64 (the session's folder): the report's Part C points there for the starting point, "(the
+  session's figures, from its own read-only commands; outputs in E/process/session/)" [A/text/main_text_v3.md:297];
+  the list no longer names the starting-point figures, as v2 did, but names "the session's briefs with the files it
+  handed over" [IN4/evidence_README_v3.md:61], and the figures were handed over with the P3 brief, "(the session's
+  figures; counts and digests only)" [IN3/brief_nsc_p3.md:53]. No finding.
+- README line 75: the commit message is not placed, as the session's brief says, "The commit message is not among the
+  placed files." [IN4/brief_nsc_p4.md:96]
+- Message line 26: "The subagent's controls (run r10)" [IN4/commit_message_v3.txt:26]; r10 was the subagent's (s2
+  lines 33-34).
+- Message lines 56-58, Lean and Lake only in the production run: in the subagent's record, "== a shell starts the
+  focused driver or a copy of it: 2 match(es) in 1 command(s)" [IN4/subagent_tool_starts_output_p4.txt:5] (19:19:00,
+  the production run) and "== a shell starts the full verifier or a copy of it: 0 match(es) in 0 command(s)"
+  [IN4/subagent_tool_starts_output_p4.txt:8]; in the session's, lines 3, 4 and 6 of the corrected output, 0 each.
+- Message (6)(b): "Parity.blank and blank are taken as one field, as the previous report reads them."
+  [IN4/commit_message_v3.txt:87-88]; the previous report: "Parity.blank (Highways) and blank (TurmiteLean.Parity) are
+  definitionally" [OPEN/prior_report_c03ea00f.md:398]; the report v3: "Parity.blank and blank are taken as one
+  field, as B10 of the report reads them." [A/text/main_text_v3.md:277]
+- Message (6)(d): the session's own statement, "Part A's figures recomputed by me from" [IN3/brief_nsc_p3.md:18].
+- Message (6)(e): the report, "The session states that it does not know why the classifier refused the command"
+  [A/text/main_text_v3.md:311].
+- Message (6)(f), first question: "Keep discovery bounded to identifying archives belonging to docs/"
+  [OPEN/commission_nsc.txt:13]. The second question is not in the report (no line of v3 holds the word wait); the
+  report says "The session reported the refusal and its decision to the author." [A/text/main_text_v3.md:311]; where
+  the question is put is not checkable now (N-17).
+- Message (6)(g): as the report, "Phase P4 and the commit phase are audited after this text is frozen; those figures
+  are in the session's hand-back." [A/text/main_text_v3.md:333]
+
+== 3. Paragraph 5 of the message, a template: can each sentence be true, and what the subagent can check ==
+
+P5-0 The note in brackets [IN4/commit_message_v3.txt:69-70] must not stand in the completed message. Checkable in the
+  commit phase: the message the subagent commits.
+P5-1 "The session placed the evidence and the report by script at <time>." [IN4/commit_message_v3.txt:70-71] Can be
+  true. Checkable by the subagent: that every file of its staged tree (A/stage_p4/last_map.tsv) is in the placed
+  folder byte for byte, and that the placed report is main_text_v3.md (sha256 87d8d384...6d4f). Not the time, which
+  is the session's record.
+P5-2 The comparison [IN4/commit_message_v3.txt:71-78]. Can be true if the placement adds only the report, the record
+  and the evidence folder and changes nothing else; its fixed values hold today (C-a), and the 118 files of the
+  subagent's P3 tree are all of mode 0644, "mode other than 0644: 0" [A/text/review_checks_4_s2.txt:35]. Checkable by
+  the subagent with its own read-only commands: after staging, the index against HEAD (git diff --cached --raw
+  --no-abbrev: path, both modes, both blobs and the status letter of every path: one M, the driver, and n A, no D and
+  no R); the new paths against the 110 directories of B/archives_tracked.sha256; shasum -c of B/archives_tracked.sha256
+  (8,107 files) and of B/tracked.sha256 (8,801 OK and the driver FAILED). The session's method (git hash-object, git
+  ls-tree) is its own; git ls-tree is not among the subagent's read-only git commands (rule 4), so the subagent
+  compares the same facts through the index.
+P5-3 "The author's untracked files, recomputed by the preceding milestone's method: 1,514, list sha256 <digest>,
+  equal to the baseline's" [IN4/commit_message_v3.txt:78-79]. Can be true if the placement touches no untracked file
+  of the author. Checkable by the subagent: the count and the files against B/untracked.sha256 (shasum -c, the
+  output into A/private/, counts only in its logs), and the session's <digest> against the commission's (C-b). The
+  method is not in the files the subagent holds, so it cannot recompute the digest that way.
+P5-4 "The subagent then checked the placed tree on its own, staged exactly the listed paths and compared the index
+  with the parent in the same way" [IN4/commit_message_v3.txt:80-81], with "the commit is made only if both
+  comparisons agree with this paragraph" [IN4/commit_message_v3.txt:81-82]. Can be true: these are the subagent's acts in the commit phase, in the
+  order of the session's plan [IN4/brief_nsc_p4.md:118-120]; true once they are done (and see U-2, U-6).
+P5-5 "The comparison of the finished commit with its parent is in the session's hand-back."
+  [IN4/commit_message_v3.txt:82] Can be true; not checkable by the subagent (the session's hand-back). The subagent
+  can make the same comparison read-only after the commit (git diff --raw --no-abbrev of the commit against its
+  parent).
+
+== 4. Sentences not checkable now (acts that have not happened yet), updated ==
+
+README:
+  N-1 lines 9-10: the placement by the session, by script (unchanged).
+  N-2 lines 10-14: the process files as snapshots taken before the placement, and where what happened afterwards is
+      recorded (changed; see U-2). The subagent's snapshot is retaken in Step 3 of this phase, before the placement.
+  N-3 lines 19-21: MANIFEST.sha256 and its check command (unchanged).
+  N-4 lines 46-48: the five files copied here after the run and the comparison (unchanged).
+  N-5 lines 72-73: only the count and the digest of the list placed (unchanged).
+  N-6 lines 76-77: no theorem statement, Lean source, toolchain file or dependency changed (unchanged). Right up to
+      the session's state check after P3, "State of the repository after P3 (22:05:44 GMT, my script): unchanged"
+      [IN4/brief_nsc_p4.md:30], and the subagent's read-only git reads of 22:53:39 GMT (nothing staged; the driver the
+      one tracked file read, modified); the milestone ends with the commit.
+  N-13 line 75: the earlier versions of the commit message in process/session/ (new; the session's folder).
+  N-14 lines 61-64: the contents of process/session/ (changed; the session's folder).
+Commit message:
+  N-7 line 5: README.md and MANIFEST.sha256 (unchanged).
+  N-8 lines 8-10: everything else in the commit added (unchanged; its figures right).
+  N-9 line 36: the five files placed in the new evidence folder (unchanged).
+  N-10 lines 54-56: Unchanged: ...; paragraph 5 gives the check (changed).
+  N-15 line 60: "in every phase before the placement" [IN4/commit_message_v3.txt:60]. The subagent's record is
+      counted up to the P3 hand-back, "Bash commands since 2026-12-02T18:31:13: 177"
+      [IN4/subagent_tool_starts_output_p4.txt:1]; Phase P4 is counted when the session reruns its scripts, "I rerun
+      them after this phase, before the placement" [IN4/brief_nsc_p4.md:89].
+  N-16 lines 69-82: paragraph 5 in full (section 3).
+  N-17 lines 91-92: where the second question of (f) is put to the author (it is not in the report).
+  N-18 lines 92-94: (g), the comparison of the finished commit and the session's audits of P4 and the commit phase.
+  N-11 lines 108-110: the session's placement by script (unchanged).
+  N-12 lines 113-115: paragraph 5 completed after the subagent's reading and checked by it before the commit; the
+      subagent's check of the placed tree; the commit (changed).
+
+== 5. Paths ==
+
+review_checks_4_s2.txt, part 1: the README list gives 24 names inside the evidence folder; 4 are the session's
+(session_sample/, session_cmp_of_five_outputs.txt, process/session/, process/session/untracked_list_digest.txt) and
+not in the subagent's tree; each of the other 20 exists in A/stage_final/place at the path the list means (guard/,
+guard/controls/run_cs_r10/, focused/toolchain.txt, process/subagent/text/ and so on). Read by the README's rule, 8 of
+the 20 do not exist (U-1); read from the folder of the bullet that holds the name, 2 do not (controls/earlier_runs/
+and process/subagent/, written from other folders). The repository paths of both texts are those of the second
+versions (first reading, Paths), and the message's new Parent line names the commit and parent shown by git (C-c).
+The subagent's P3 tree: 118 files, all of mode 0644, no link and no other kind of entry (s2 line 35).
+
+== 6. Counts ==
+
+Findings of this reading: 6 -- FACT 1 (U-1), WORDING 5 (U-2 to U-6). README 2 (U-1, U-2), commit message 4 (U-3 to
+U-6). Touching a claim of the report: none. Neither wrong figure of the session's item 10 is used in either text.
+The first reading's items: T-1 RESOLVED WITH A NEW PROBLEM (U-1); T-2 to T-10 RESOLVED; T-11 RESOLVED WITH A NEW
+PROBLEM (U-3); T-12 to T-17 RESOLVED: 15 RESOLVED, 2 RESOLVED WITH A NEW PROBLEM, 0 NOT RESOLVED. C-a RESOLVED WITH A
+NEW PROBLEM (U-5, U-6); C-b RESOLVED WITH A NEW PROBLEM (U-5); C-c RESOLVED; C-d RESOLVED WITH A NEW PROBLEM
+(U-4); C-e RESOLVED: 2 RESOLVED, 3 RESOLVED WITH A NEW PROBLEM, 0 NOT RESOLVED.
+Not checkable now: 18 -- N-1 to N-12 of the first reading (N-2, N-10 and N-12 now on changed sentences) and N-13 to
+N-18, new (section 4).
+
+Sentences by paragraph (a heading such as "1. The guard.", "A limit the author is asked to rule on.", "A harness
+refusal." or "Who made what." is not counted; "3. The correction note (...)" is, because its parenthesis makes a
+claim, as in the first reading; a list item of What is not here counts per sentence; a sentence with a finding of
+this reading is counted under the finding):
+README v3
+  lines 3-15 (opening paragraph): 8 sentences; right 4; with a finding 2 (U-1, U-2); not checkable 2 (N-1, N-2)
+  lines 19-21 (MANIFEST.sha256): 2; not checkable 2 (N-3)
+  lines 22-45 (guard/ and its items): 11; right 11
+  lines 46-50 (focused/): 3; right 2; not checkable 1 (N-4)
+  lines 51-55 (focused_run/): 1; right 1
+  lines 56-59 (paper/): 3; right 3
+  lines 60-68 (process/): 3; right 2; not checkable 1 (N-14)
+  lines 72-79 (What is not here): 11; right 8; not checkable 3 (N-5, N-6, N-13)
+  lines 83-98 (Reading the guard evidence): 8; right 8
+  README in all: 50 sentences; right 39; with a finding 2; not checkable 9.
+Commit message v3
+  lines 1-6 (title, paths, parent): 5; right 4; not checkable 1 (N-7)
+  lines 8-24 (1. The guard): 10; right 9; not checkable 1 (N-8)
+  lines 26-36 (2. Acceptance evidence): 7; right 6; not checkable 1 (N-9)
+  lines 38-52 (3. The correction note): 11; right 11
+  lines 54-67 (4. Unchanged, and what did not run): 5; right 3; with a finding 1 (U-3; the same sentence holds
+    N-15); not checkable 1 (N-10)
+  lines 69-82 (5. Between the placement and this commit): 6; not checkable 6 (N-16); U-5 bears on three of them (the
+    note, the comparison, the untracked count) and U-6 on one
+  lines 84-94 (6. Not verified, or not decided): 7; right 4; with a finding 1 (U-4); not checkable 2 (N-17, N-18)
+  lines 96-100 (the limit): 4; right 4
+  lines 102-104 (the harness refusal): 3; right 3
+  lines 106-116 (Who made what): 3; right 3, with the not-checkable clauses N-11 and N-12
+  line 118 (Attribution): 1; right 1
+  lines 120-121 (the two Co-Authored-By lines): 2; right 2
+  Commit message in all: 64 sentences; right 50; with a finding 2; not checkable 12.
+The first reading counted 39 and 47 sentences in the second versions; the third versions hold new and split
+sentences, and the first reading counted the limit paragraph's heading, which is not counted here.
+What "right" rests on, for the new numbers and names: the two blob ids, s2 lines 36-37; the parent, review_git_p4.txt
+line 3; 386 of 390 and 390 of 394, review_checks_2_r4.txt lines 48 and 141; r9, s2 line 32; the Attribution line,
+review_git_p4b.txt lines 3, 6 and 9; paragraph 4, the IN4 outputs named under T-11 and above.

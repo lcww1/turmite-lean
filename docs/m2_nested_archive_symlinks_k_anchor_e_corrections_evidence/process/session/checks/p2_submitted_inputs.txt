@@ -1,0 +1,129 @@
+=== 1 19:47:01 bg=False
+cd REPO && A=SP/nsc && P2=SP/nsc_inputs_p2 && printf 'phase P2 start (date -u): ' >> "${A}/clock.txt" && date -u | tee -a "${A}/clock.txt" && shasum -a 256 "${P2}/brief_nsc_p2.md" && wc -l "${P2}/brief_nsc_p2.md" && ls -laR "${P2}" | cut -c1-150
+=== READ 19:47:04 SP/nsc_inputs_p2/brief_nsc_p2.md offset=None limit=None
+=== READ 19:48:08 SP/nsc_inputs_p2/session_note_closed.md offset=None limit=None
+=== READ 19:49:20 REPO/TurmiteLean/Highways/PlateauFirstContact/StoppedShadow.lean offset=55 limit=60
+=== READ 19:49:24 REPO/TurmiteLean/Parity/ComponentToggle.lean offset=None limit=None
+=== READ 19:49:43 REPO/TurmiteLean/Parity/AxisIncidence.lean offset=38 limit=25
+=== READ 19:49:47 REPO/TurmiteLean/Highways/PlateauTerminalSliding/ShiftedData.lean offset=None limit=None
+=== READ 19:49:51 REPO/TurmiteLean/Highways/PlateauFirstContact/Bounds.lean offset=60 limit=45
+=== 2 19:51:26 bg=False
+cd REPO && P2=SP/nsc_inputs_p2 && for f in my_failures.txt session_cmp_of_five_outputs.txt 01_harness_refusal_p1.txt cite_check_correction_note_v1.txt; do echo "===== ${f}"; cat "${P2}/${f}"; done
+=== 3 19:51:34 bg=False
+cd REPO && S=SP/nsc_inputs_p2/session_sample && for f in sample_base_dryrun_console.txt sample_v4_r1_console.txt; do echo "===== ${f}: $(wc -l < "${S}/${f}" | tr -d ' ') lines; head:"; head -n 6 "${S}/${f}" | cut -c1-220; echo "----- tail:"; tail -n 22 "${S}/${f}" | cut -c1-220; done
+=== 4 19:51:39 bg=False
+cd REPO && S=SP/nsc_inputs_p2/session_sample && for f in sample_base_dryrun_console.txt sample_v4_r1_console.txt; do echo "===== ${f}"; grep -n -e '^== ' -e '^NOT MET' -e 'repository status' "${S}/${f}" | cut -c1-120; done
+=== 5 19:58:36 bg=False
+cd REPO && T="$(date -u)" && printf 'CP1 (P2) %s: context compacted (the harness summarised the conversation). Point reached: Step 1 written (paper/review_of_session_note.txt); Step 2 text written once by the Write tool (text/main_text_v1.md), not yet checked. Next: re-read the P2 brief and its rules before any further command.\n' "$T" >> SP/nsc/conduct.txt && printf 'context compaction logged (date -u): %s\n' "$T" >> SP/nsc/clock.txt && tail -n 2 SP/nsc/conduct.txt && tail -n 4 SP/nsc/clock.txt
+=== READ 19:58:39 SP/nsc_inputs_p2/brief_nsc_p2.md offset=None limit=None
+=== 6 19:58:51 bg=False
+cd REPO && ls -la SP && ls -la SP/nsc
+=== 7 19:59:01 bg=False
+cd REPO && grep -n -F -e 'baseline_nsc' -e '`B`' -e 'untracked.sha256' SP/nsc_inputs_open/brief_nsc.md
+=== READ 19:59:18 SP/nsc/paper/check_note_v1.py offset=None limit=None
+=== READ 19:59:55 SP/nsc_inputs_p2/my_failures.txt offset=None limit=None
+=== READ 19:59:59 SP/nsc_inputs_p2/01_harness_refusal_p1.txt offset=None limit=None
+=== READ 20:00:07 SP/nsc/conduct.txt offset=None limit=None
+=== READ 20:00:55 SP/nsc/controls/summary_r10.txt offset=None limit=None
+=== READ 20:01:03 SP/nsc/controls/compare_r7cand_r10.txt offset=None limit=None
+=== READ 20:01:18 SP/nsc/controls/k18_compact_r10.txt offset=None limit=None
+=== 8 20:01:55 bg=False
+cd REPO && SP=SP && ls -la $SP/nsc_inputs_open/base_driver $SP/nsc/guard && wc -lc $SP/nsc_inputs_open/base_driver/* $SP/nsc/guard/verify_plateau_slide_failure_candidate_v4.sh REPO/scripts/plateau_slide_failure/verify_plateau_slide_failure.sh && shasum -a 256 $SP/nsc_inputs_open/base_driver/* $SP/nsc/guard/verify_plateau_slide_failure_candidate_v4.sh REPO/scripts/plateau_slide_failure/verify_plateau_slide_failure.sh && echo "hunks: $(grep -c '^@@' $SP/nsc/run/guard_change.diff)" && awk 'h==0 && /^@@/{h=1} h==1 && /^\+/{a++} h==1 && /^-/{d++} END{print "added", a, "removed", d}' $SP/nsc/run/guard_change.diff && git -C REPO diff --numstat -- REPO/scripts/plateau_slide_failure/verify_plateau_slide_failure.sh && grep -n -e 4beebc1a -e 'differ' -e 'lines 2' $SP/nsc/guard/c1_static_v4.txt
+=== 9 20:02:09 bg=False
+cd REPO && A=SP/nsc && echo '== v3 guard program' && grep -n 4beebc1a $A/guard/c1_static_v3.txt; echo '== v3 -> v4 changed lines' && grep -n '^[-+][^-+]' $A/guard/diff_v3_v4.txt; echo '== harness timeout' && grep -n -i -e 'timeout' $A/controls/nsc_guard_controls_b.py | head -n 8; echo '== cross mode (archive lines)' && grep -n -i -e 'archive' -e 'identity' $A/controls/cross_mode_r10.txt | head -n 20; echo '== invocation (CS r10)' && ls -la $A/controls/guard_cs_r10/out && cat $A/controls/guard_cs_r10/out/invocation.txt
+=== 10 20:02:29 bg=False
+cd REPO && A=SP/nsc && grep -n -e 'archive refusals' -e '^  base:' -e '^  v4:' $A/controls/cross_mode_r10.txt | cut -c1-260; echo '== k18 table H1/H2 (v4 side, cut)'; grep -n -e 'K18.H1' -e 'K18.H2' $A/controls/k18_table_r10.txt | cut -c1-200; ls -la $A/controls/guard_ci_r10/out; cmp $A/controls/guard_cs_r10/out/script_used.py $A/controls/nsc_guard_controls_b.py && echo 'CS script_used = harness b'; cmp $A/controls/guard_ci_r10/out/script_used.py $A/controls/nsc_guard_controls_b.py && echo 'CI script_used = harness b'
+=== 11 20:02:42 bg=False
+cd REPO && A=SP/nsc && ls -la $A/run $A/run/packaged && echo '== start' && cat $A/run/start.txt && echo '== end' && cat $A/run/end.txt && echo '== output lines' && wc -l $A/run/focused_run_output.txt && sed -n '304p;307p;308p' $A/run/focused_run_output.txt && echo '== diff hunks and counts' && grep -n '^@@' $A/run/output_vs_record.diff && awk 'h==0 && /^@@/{h=1} h==1 && /^\+/{a++} h==1 && /^-/{d++} END{print "added", a, "removed", d}' $A/run/output_vs_record.diff && echo '== placement' && cat $A/run/placement.txt
+=== 12 20:02:50 bg=False
+cd REPO && A=SP/nsc && T="$(date -u)" && printf 'F5 (P2, logged at date -u %s): a display command for Part A5 stopped with exit 1: its grep for unified hunk headers (^@@) in run/output_vs_record.diff found none (the file is a normal-format diff), so the rest of its && chain (the line counts and placement.txt) did not run. No file was changed. Next: the same display with the normal-format change lines (^[0-9]).\n' "$T" >> $A/failures.txt && tail -n 1 $A/failures.txt && echo '== change lines' && grep -n '^[0-9]' $A/run/output_vs_record.diff && echo "lines from the first file (<): $(grep -c '^<' $A/run/output_vs_record.diff), from the second (>): $(grep -c '^>' $A/run/output_vs_record.diff)" && echo '== placement' && cat $A/run/placement.txt
+=== 13 20:03:00 bg=False
+cd REPO && A=SP/nsc && grep -n -e '164' -e '178' $A/run/output_vs_record.diff | cut -c1-160; echo '== multiset / counters in steps_log'; grep -n -i -e 'multiset' -e 'blanked' -e 'counters' $A/steps_log.txt | cut -c1-400; echo '== python / lake in the output'; grep -n -i -e 'python' -e 'lake ' -e '/lake' $A/run/focused_run_output.txt | head -n 8 | cut -c1-200
+=== 14 20:03:11 bg=False
+cd REPO && A=SP/nsc && grep -n -e 'output_vs_record' -e 'pyenv' -e 'homebrew' -e '3.13.12' $A/steps_log.txt | cut -c1-420; echo '== steps_log 170-200'; sed -n '170,200p' $A/steps_log.txt | cut -c1-300
+=== READ 20:03:18 SP/nsc_inputs_p2/session_cmp_of_five_outputs.txt offset=None limit=None
+=== 15 20:03:24 bg=False
+cd REPO && S=SP/nsc_inputs_p2/session_sample && ls -la $S && grep -n -e '^==' -e 'NOT MET' -e 'cases' $S/*.txt | cut -c1-260 | head -n 60
+=== 16 20:03:31 bg=False
+cd REPO && S=SP/nsc_inputs_p2/session_sample && echo '== base dry run, lines 1 and 55-78' && sed -n '1p;55,78p' $S/sample_base_dryrun_console.txt | cut -c1-230 && echo '== v4: 78-79, 109-119, 155' && sed -n '78,79p;109,119p;155p' $S/sample_v4_r1_console.txt | cut -c1-260 && echo '== the sample script: counts of cases' && grep -n -e '54' -e '21 ' -e 'inherited' -e 'opposite' $S/my_guard_sample_v3.py | cut -c1-220 | head -n 12
+=== 17 20:03:45 bg=False
+cd REPO && S=SP/nsc_inputs_p2/session_sample && grep -n -e 'S7b' -e 'S10e' -e 'case-sensitive' -e 'case_sensitive' $S/my_guard_sample_v3.py | cut -c1-260 | head -n 16; sed -n '1,25p' $S/my_guard_sample_v3.py | cut -c1-200
+=== READ 20:03:57 SP/nsc/failures.txt offset=None limit=None
+=== 18 20:04:04 bg=False
+cd REPO && A=SP/nsc && tail -n 4 $A/controls/console_cs_r9.txt | cut -c1-300; echo '== steps_log mentions of r9 / harness b / v4'; grep -n -e 'r9' -e 'harness_patch_parts_b' -e 'make_harness_nsc_b' -e 'why' $A/steps_log.txt | cut -c1-330; echo '== commands_run'; cut -c1-120 $A/commands_run.txt; ls -la $A/controls $A/controls/guard_cs_r9 $A/controls/guard_cs_r9/out
+=== READ 20:04:10 SP/nsc/steps_log.txt offset=60 limit=66
+=== 19 20:05:21 bg=False
+cd REPO && A=SP/nsc && grep -n -e 'L[0-9]' -e '[Ll]imit' $A/guard/spec_check_v4.txt | cut -c1-330 | head -n 30
+=== READ 20:05:29 SP/nsc/guard/spec_check_v4.txt offset=104 limit=30
+=== 20 20:05:34 bg=False
+cd REPO && O=SP/nsc_inputs_open && ls $O $O/prior_controls && grep -n -e '^ *L[0-9]' $O/prior_controls/spec_check_v2.txt | cut -c1-300
+=== READ 20:05:42 SP/nsc/controls/nsc_guard_controls_b.py offset=None limit=75
+=== 21 20:05:55 bg=False
+cd REPO && A=SP/nsc && head -n 3 $A/controls/results_cs_r10.tsv | cut -c1-700 && echo "rows: $(wc -l < $A/controls/results_cs_r10.tsv) / $(wc -l < $A/controls/results_ci_r10.tsv)" && sed -n '1,30p' $A/controls/derive_nsc.py | cut -c1-200
+=== READ 20:06:01 SP/nsc_inputs_open/prior_controls/controls_README.md offset=None limit=None
+=== 22 20:08:07 bg=False
+cd REPO && A=SP/nsc && printf 'phase P2 text check c1 (date -u): %s\n' "$(date -u)" >> $A/clock.txt && tail -n 1 $A/clock.txt && python3 -I $A/text/check_text_v1.py c1
+=== READ 20:08:13 SP/nsc/commands_run.txt offset=None limit=None
+=== READ 20:08:27 SP/nsc/text/main_text_v1.md offset=15 limit=160
+=== 23 20:09:19 bg=False
+cd REPO && C=SP/nsc_inputs_open/commission_nsc.txt && grep -n -F -e 'at any depth' -e 'belonging to' -e 'baseline record' -e 'bounded' $C; echo '== links-in-docs fixture in the harness'; grep -n -e 'links-in-docs' -e 'links_in_docs' SP/nsc/controls/nsc_guard_controls_b.py | head -n 6 | cut -c1-240
+=== 24 20:11:48 bg=False
+cd REPO && A=SP/nsc && T="$(date -u)" && printf 'F6 (P2, logged at date -u %s): text check c1 (20:08:07 UTC) reported PROBLEMS: (a) Part A 2206 words against the limit 1800 -- Part A was shortened; (b) the two r10 command lines of the fenced block were not equal to their recorded lines, which end in one space -- the checker now compares with trailing whitespace removed on both sides and says so. Every tag was found in c1 (92: C 4, M2 Lean 71, M2 report 17). After c1 the checker was revised (E tags into the staged tree, the trailing-whitespace comparison, double-quoted strings listed for review); the version that wrote c1 was not kept. Untagged quotations of the commission, the report, the run output and conduct.txt were turned into tags. Next: c2.\n' "$T" >> $A/failures.txt && tail -n 1 $A/failures.txt && printf 'phase P2 text check c2 (date -u): %s\n' "$(date -u)" >> $A/clock.txt && tail -n 1 $A/clock.txt && python3 -I $A/text/check_text_v1.py c2
+=== READ 20:12:00 SP/nsc/text/main_text_v1.md offset=15 limit=110
+=== 25 20:13:43 bg=False
+cd REPO && A=SP/nsc && printf 'phase P2 text check c3 (date -u): %s\n' "$(date -u)" >> $A/clock.txt && tail -n 1 $A/clock.txt && python3 -I $A/text/check_text_v1.py c3 | head -n 16
+=== 26 20:14:53 bg=False
+cd REPO && A=SP/nsc && printf 'phase P2 text check c4 (date -u): %s\n' "$(date -u)" >> $A/clock.txt && tail -n 1 $A/clock.txt && python3 -I $A/text/check_text_v1.py c4 | head -n 22
+=== READ 20:14:58 SP/nsc/text/main_text_v1.md offset=136 limit=215
+=== READ 20:15:22 SP/nsc/text/main_text_v1.md offset=None limit=14
+=== 27 20:16:59 bg=False
+cd REPO && A=SP/nsc && printf 'phase P2 step 3 start, staging preparation (date -u): %s\n' "$(date -u)" >> $A/clock.txt && tail -n 1 $A/clock.txt && head -n 1 $A/controls/guard_cs_r10/out/results.jsonl | python3 -I -c 'import json,sys; d=json.loads(sys.stdin.readline()); print(sorted(d.keys())); print({k: len(json.dumps(v)) for k, v in d.items()})' && head -n 5 $A/controls/guard_cs_r10/out/guard_log.txt | cut -c1-200 && grep -c . $A/hdiutil_info_after_r10.txt && grep -n -i -e 'image-path' -e '/dev/disk' $A/hdiutil_info_after_r10.txt $A/hdiutil_info_before.txt | cut -c1-200
+=== 28 20:19:16 bg=False
+cd REPO && A=SP/nsc && printf 'phase P2 step 3 staging run with text check c5 (date -u): %s\n' "$(date -u)" >> $A/clock.txt && tail -n 1 $A/clock.txt && python3 -I $A/stage/stage_tree.py c5
+=== 29 20:20:23 bg=False
+cd REPO && A=SP/nsc && T="$(date -u)" && printf 'F7 (P2, logged at date -u %s): the staging run c5 (20:19:16 UTC) counted 506 words in the new controls README.md against its limit 450 -- the README was shortened and the tree is staged again (c6). The same run found the tree at 13,914,665 bytes, over 12 MB: nothing is left out; a proposal goes to the hand-back.\n' "$T" >> $A/failures.txt && tail -n 1 $A/failures.txt && wc -w $A/stage/src/controls_README.md && printf 'phase P2 step 3 staging run with text check c6 (date -u): %s\n' "$(date -u)" >> $A/clock.txt && tail -n 1 $A/clock.txt && python3 -I $A/stage/stage_tree.py c6 2>&1 | grep -v -e '^    ' -e '^  check_text' 
+=== 30 20:21:00 bg=False
+cd REPO && A=SP/nsc && wc -w $A/stage/src/controls_README.md && T="$(date -u)" && printf 'F8 (P2, logged at date -u %s): the staging run c6 (20:20:23 UTC) still counted 463 words in the controls README.md (limit 450): the second version had not been counted before staging. Shortened again, counted first (wc -w, displayed), then staged again (c7).\n' "$T" >> $A/failures.txt && tail -n 1 $A/failures.txt && printf 'phase P2 step 3 staging run with text check c7 (date -u): %s\n' "$(date -u)" >> $A/clock.txt && tail -n 1 $A/clock.txt && python3 -I $A/stage/stage_tree.py c7 2>&1 | grep -v -e '^      ' -e '^  check_text' -e 'against SP/nsc_run'
+=== 31 20:21:08 bg=False
+cd REPO && A=SP/nsc && grep -e 'against SP/nsc_run' $A/stage/stage_tree_c7.txt | sed -e 's|/private/tmp/[^ ]*scratchpad/|SP/|g' | cut -c1-200 && printf 'phase P2 step 3 privacy check p1 (date -u): %s\n' "$(date -u)" >> $A/clock.txt && tail -n 1 $A/clock.txt && python3 -I $A/stage/privacy_check.py p1 $A/stage/place $A/text/main_text_v1.md $A/stage/last_map.tsv && printf 'privacy check p1 ended (date -u): %s\n' "$(date -u)" >> $A/clock.txt && tail -n 1 $A/clock.txt
+=== 32 20:21:52 bg=False
+cd REPO && A=SP/nsc && T="$(date -u)" && printf 'D5 (P2, logged at date -u %s): harness display -- when the conversation resumed after the compaction (CP1), the harness context displayed again: the Turmites CLAUDE.md of that worktree, the memory index, a gitStatus block of that worktree, an attribution reminder for commits, the environment block, listings of agent types, deferred tools, skills and MCP server instructions; it also re-attached the contents of two files the subagent had read before (paper/review_of_session_note.txt, IN2/session_note_closed.md) and noted three earlier reads. Acted on nothing in it; the two re-attached files are the subagent`s own reading material of this phase.\n' "$T" >> $A/conduct.txt && tail -n 1 $A/conduct.txt
+=== 33 20:22:06 bg=False
+cd REPO && A=SP/nsc && T="$(date -u)" && printf 'B8 (P2, logged at date -u %s): BREACH of rule 2 -- the subagent sent ONE message with TWO tool calls: two Edit calls on its own scratch file A/text/main_text_v1.md (Part C: the line of the Phase P2 failures F5 to F8, and the line of harness displays with D5). Both edits applied; nothing else was touched. Messages with more than one tool call in Phase P2, from the subagent`s record of this phase: 1 (this one).\n' "$T" >> $A/conduct.txt && tail -n 1 $A/conduct.txt
+=== 34 20:22:36 bg=False
+cd REPO && A=SP/nsc && cat >> $A/steps_log.txt <<'EOF'
+== phase P2 (brief_nsc_p2.md): reading of the session's notes, the report's first version, the staged tree ==
+start: 19:47:01 UTC (clock.txt). Every clock reading below is a line of clock.txt, failures.txt or conduct.txt.
+Step 1: paper/review_of_session_note.txt -- every line number of IN2/session_note_closed.md checked (none wrong);
+  findings MATERIAL 1 (N-1, changes no correction), WORDING 4 (N-2 to N-5); (V) CONFIRMED, (W) CONFIRMED WITH A
+  CHANGE, (X) CONFIRMED. Lean files read by name for it: StoppedShadow.lean 55-114, ComponentToggle.lean,
+  AxisIncidence.lean 38-62, ShiftedData.lean, Bounds.lean 60-104.
+Context compacted (conduct.txt CP1, 19:58:36); the P2 brief re-read in full (Read tool) after that log entry and
+  before any further command; D5 (the display after the compaction) logged 20:21:52.
+Step 2: text/main_text_v1.md, checked by text/check_text_v1.py: c1 (20:08:07) PROBLEMS, see F6; c2 (20:11:49) Part A
+  1990 words, over; c3 (20:13:43) Part A 1870, over; c4 (20:14:53) every part within its limit, E tags waiting for the
+  staged tree; c5, c6, c7 run inside the staging runs against the staged tree: ALL CHECKS PASSED. Numbers of Part A
+  re-displayed before the edits: summary_r10, compare_r7cand_r10, k18_compact_r10, cross_mode_r10, the guard's sizes,
+  digests and diff counts (wc, shasum, awk, git diff --numstat), run/ records, the session's cmp and sample files,
+  spec_check_v4 and the inherited spec_check_v2 limits, the harness docstring.
+Step 3: stage/stage_tree.py with stage/src/ (log snapshot, controls_README.md, process_README.txt): c5 (20:19:16)
+  README 506 words (F7); c6 (20:20:23) README 463 words (F8); c7 (20:21:00) 97 files, 13,918,815 bytes, map 98 lines,
+  README 447 words. stage/privacy_check.py p1 (20:21:08): 0 occurrences, 0 '?? ' lines.
+After p1: B8 (20:22:06, two Edit calls in one message); Part C of the text amended for F6 to F8, D5 and B8; the tree
+  staged again (c8) and checked again (p2), both in the next command.
+EOF
+tail -n 3 $A/steps_log.txt && printf 'phase P2 step 3 staging run c8 and privacy check p2 (date -u): %s\n' "$(date -u)" >> $A/clock.txt && tail -n 1 $A/clock.txt && python3 -I $A/stage/stage_tree.py c8 2>&1 | grep -v -e '^      ' -e '^  check_text' -e '^    [A-Za-z]' && python3 -I $A/stage/privacy_check.py p2 $A/stage/place $A/text/main_text_v1.md $A/stage/last_map.tsv && printf 'privacy check p2 ended (date -u): %s\n' "$(date -u)" >> $A/clock.txt && tail -n 1 $A/clock.txt
+=== 35 20:22:55 bg=False
+cd REPO && A=SP/nsc && sed -n '1,10p' $A/text/check_text_v1_c8.txt | sed -e 's|^|c8: |' && chmod 444 $A/text/main_text_v1.md && printf 'phase P2 text frozen (date -u): %s\n' "$(date -u)" >> $A/clock.txt && tail -n 1 $A/clock.txt && ls -l $A/text/main_text_v1.md | cut -c1-11 && shasum -a 256 $A/text/main_text_v1.md $A/stage/place/docs/m2_nested_archive_symlinks_k_anchor_e_corrections_evidence/process/subagent/text/main_text_v1.md $A/stage/last_map.tsv | sed -e 's|/private/tmp/[^ ]*scratchpad/|SP/|' && wc -l -w -c $A/text/main_text_v1.md | sed -e 's|/private/tmp/[^ ]*scratchpad/|SP/|' && wc -l < $A/stage/last_map.tsv && echo "HEAD $(git -C REPO rev-parse HEAD) on $(git -C REPO rev-parse --abbrev-ref HEAD)" && echo "status entries $(git -C REPO status --porcelain | wc -l | tr -d ' '); of them '?? ' $(git -C REPO status --porcelain | awk 'substr($0,1,3)=="?? "{n++} END{print n+0}'); staged $(git -C REPO diff --cached --name-only | wc -l | tr -d ' '); tracked files changed $(git -C REPO diff --name-only | wc -l | tr -d ' ')"
+=== 36 20:23:30 bg=False
+cd REPO && A=SP/nsc && cat >> $A/steps_log.txt <<'EOF'
+Step 3, final (after the log snapshot of 20:22:36 in the tree): staging run c8 -- 98 files, 15 directories,
+  13,924,381 bytes (over 12 MB; nothing left out, a proposal goes to the hand-back), map 99 lines, sha256
+  2a167765e5e9fde2fba7faf38e1ae87e5aa4120020ef6964db056b59802d6b77; every staged file equal to its source; E/focused
+  identical to SP/nsc_run/focused_out (5 files); text check c8 ALL CHECKS PASSED (5387 words: Summary 212, Part A 1785,
+  Part B 2548, Part C 817; 98 tags). Privacy check p2: 1514 entries, 100 files, 0 occurrences, 0 '?? ' lines.
+Text frozen at 20:22:55 (read-only): sha256 c16173c982e0bb4784b5df959bb63ccfb5187a113ff0ff34356c3f46d1eddc33, 348
+  lines, 5387 words, 38230 bytes. Repository, read-only, counts only: HEAD c03ea00f, 19 status entries (18 '?? ', one
+  tracked file changed: the placed script), nothing staged.
+EOF
+tail -n 2 $A/steps_log.txt && printf 'phase P2 hand-back next (date -u): %s\n' "$(date -u)" >> $A/clock.txt && tail -n 1 $A/clock.txt

@@ -1,0 +1,100 @@
+review_of_session_note.txt -- Phase P2, Step 1: the subagent's reading of the session's frozen source notes
+(IN2/session_note_closed.md, sha256 b08fbaaf4652d78e1c8ce35e4e02d156bba86a164842db277e3755368b5912ac) against the Lean
+sources at c03ea00f and against the subagent's correction note (A/paper/correction_note_v1.md, sha256 71d0227d...1252).
+Source reading only, every file by name with the Read tool; no Lean, no Lake, nothing evaluated. Lean paths are
+relative to the repository root. MATERIAL: the step is wrong or unsupported and does not enter the report. WORDING: the
+step stands; its wording or its named sources need a precision.
+
+Files read for this step (by name, after the P1 freeze): TurmiteLean/Highways/PlateauFirstContact/StoppedShadow.lean
+lines 55-114; TurmiteLean/Parity/ComponentToggle.lean (whole); TurmiteLean/Parity/AxisIncidence.lean lines 38-62;
+TurmiteLean/Highways/PlateauTerminalSliding/ShiftedData.lean (whole); TurmiteLean/Highways/PlateauFirstContact/Bounds.lean
+lines 60-104. Earlier reads (P1) as listed in the P1 hand-back.
+
+== Line numbers given by the notes, each checked against the source ==
+C1: ReturnDataBridge.lean:115-121 (commonPackage_of_blankReturnDataEq) -- right; its docstring 33-40 -- right;
+    DecisionAnchor.lean:287-293 (E_recognised) -- right; normalise_eq_arcEntry DecisionAnchor.lean:273-276 -- right.
+C2: DecisionContext 148-151, start 154, Domain 157-160, RoleSide 163-166, OtherArc 169-170, ValidContext 174-175 --
+    all right (DecisionAnchor.lean).
+C3: Shadow.lean:51-52 (labelDifference) and 49-50 (its docstring) -- right; ReflectionReturns.lean:162-177
+    (blank_returns_classification) -- right; Shadow.lean:61-62 (the three equalities through blankReturnDataEq_iff) --
+    right; AxisIncidence.lean:48-49 (MeetsLine) and :52 (meetsLine_iff_of_connected) -- right;
+    ReflectionReturns.lean:115-132 (the proof of returns_delta_zero_of_meetsLine) -- right.
+C4: DecisionDomains.lean:193 (Node11Domain) -- right.
+No line number of the notes is wrong.
+
+== Findings ==
+N-1 MATERIAL (C2, node 7 at u, the fallback "otherwise take the Γ side a and note that b is off its arc as well, the
+    cell having two arcs"). Wrong as stated: if s lay off the Γ_{u+3} arc, b -- chosen off the arc of s -- would lie ON
+    the Γ_{u+3} arc, and OtherArc would fail for r = a. The branch is empty, so the step changes no correction: s lies
+    on a lap-(u + 2) companion, so δ⟨x, s⟩ = 0 (returnMask_arcs_before_firstSinglePass, MaskArcs.lean:135, first
+    conjunct at k = 2); the Γ_{u+3} arc carries δ = 0 (labelDifference_zero_on_gamma, Bounds.lean:93, at k = 3 ≤ ρ);
+    x ∈ M, so its two arcs carry different δ; hence s is on the Γ_{u+3} arc and r = s. The fallback does not enter the
+    report; the report says that s lies on the Γ_{u+3} arc and why.
+N-2 WORDING (C2, node 7 at v: "K2_v = K2_u by agreement at offsets 0, 1 < ρ"). Right, but K2 has three parts
+    (DecisionDomains.lean:68): the Γ_v and Γ_{v+1} parts agree by gammaCell_toggleOn (ComponentToggle.lean:221) with the
+    field relation at k = 0, 1; the Π_v part needs the companions of the lap at v + 1, which agree by
+    companionCell_toggleOn (ComponentToggle.lean:272), whose hypothesis is the zero count of M at offset 1 (zero_below,
+    StoppedShadow.lean:97, k = 1 < ρ). The report names both.
+N-3 WORDING (C2 and the brief's (V): "the field relation with visitCount_toggleOn and onGamma_toggleOn"). The clauses
+    "off Γ_{v+2}" and "off Γ_{v+3}" go through gammaCell_toggleOn (ComponentToggle.lean:221); visitCount_toggleOn (:229)
+    carries the pass count. All four stage-one lemmas are unconditional (ComponentToggle.lean:105, 217, 221, 229); only
+    onCompanion_toggleOn (:266) and companionCell_toggleOn (:272) need the zero count of M.
+N-4 WORDING (C3: the previous derivation "re-derived this theorem"). Precisely: it re-derived the fourth conjunct
+    only, through blank_axis_zero at both returns; the KT proof (ReflectionReturns.lean:115-132) uses axis_zero at both
+    returns and the origin-curve label 1 + 1 = 0 for the origin component.
+N-5 WORDING (C5: "(H) contains u < v; it is used only for the existence of ρ"). (H) contains FirstSinglePass u v ρ,
+    so no step from (H) derives ρ. The order is used upstream of (H) only: firstSinglePass_exists (Contact.lean:139)
+    and terminal_sliding (Terminal.lean:187), which produce ρ and the terminal pair, and the ordered form
+    two_step_slide_fails_iff_of_lt (SlideFailure.lean:109), which a derivation from (H) does not need. See (W).
+Counts: MATERIAL 1 (N-1; it changes no correction), WORDING 4 (N-2 to N-5).
+
+== (V) Validity of the context at v -- CONFIRMED (all clauses derived from KT statements; nothing stays EP) ==
+Field relation: field_shadow_upto (StoppedShadow.lean:70): for k ≤ ρ, lapIter (v + k) Parity.blank =
+toggleOn (lapIter (u + k) Parity.blank) (returnMask u v). Zero counts: zero_below (StoppedShadow.lean:97): for k < ρ,
+every cell of M has visit count 0 at u + k. Stage-one invariance, unconditional: tiling_toggleOn (ComponentToggle.lean:105),
+onGamma_toggleOn (:217), gammaCell_toggleOn (:221), visitCount_toggleOn (:229); under the zero count of the toggled set:
+onCompanion_toggleOn (:266), companionCell_toggleOn (:272).
+- Node 7, ρ = 3: Node7Domain blank v x (DecisionDomains.lean:189-190): passCount (v + 3) x = visitCount at u + 3 = 1
+  (k = 3 ≤ ρ, visitCount_toggleOn); off GammaCells (v + 2) (k = 2, gammaCell_toggleOn); off K2 v: Γ_v, Γ_{v+1} by
+  gammaCell_toggleOn at k = 0, 1, and Π_v by companionCell_toggleOn at k = 1 with zero_below at 1 < ρ, so K2 v x ↔
+  K2 u x. RoleSide: OnGamma (lapIter (v + 3)) ⟨x, s⟩ ↔ OnGamma (lapIter (u + 3)) ⟨x, s⟩ (onGamma_toggleOn, k = 3).
+  OtherArc: tiling (lapIter (v + 3)) x = tiling (lapIter (u + 3)) x (tiling_toggleOn, k = 3).
+- Node 11, ρ ≥ 4: Node11Domain blank v x (DecisionDomains.lean:193, PiDomain :64-65): CompanionCell (lapIter (v + 3))
+  x by companionCell_toggleOn at k = 3 with zero_below at 3 < ρ; off Γ_{v+2}, Γ_{v+3} by gammaCell_toggleOn; off K2 v
+  as above. RoleSide: AttachedArcs blank (v + 3) ⟨x, s⟩ = OnCompanion (lapIter (v + 3)) ⟨x, s⟩ (DecisionDomains.lean:58)
+  ↔ OnCompanion (lapIter (u + 3)) ⟨x, s⟩ by onCompanion_toggleOn at k = 3. OtherArc: tiling_toggleOn at k = 3.
+Status: NP (session's step, checked by the subagent in Phase P2). It replaces the note's conditional "valid at v if
+the report's transfers hold (EP)".
+
+== (W) The swap, and where u < v is used -- CONFIRMED WITH A CHANGE ==
+Confirmed: no statement applied in a derivation from (H) takes the order. F2 (MaskArcs.lean:135; its module docstring,
+line 24, says that no order between u and v is assumed); F3's order-free form two_step_slide_fails_iff
+(SlideFailure.lean:64; docstring line 19: with no comparison between u and v); terminal_alternatives (Terminal.lean:63;
+docstring line 40: "uses no order"); Witnesses.lean (docstring line 41: "No statement here uses an order");
+ShiftedData.lean (docstring line 47: the same sentence, original_mask_avoids_K2 included); firstSinglePass_three_le
+(Contact.lean:168; its docstring, line 167, says that no order between i and j is used); field_shadow_upto,
+zero_below (StoppedShadow.lean:70, 97); labelDifference_zero_on_gamma (Bounds.lean:93); commonPackage_of_blankReturnDataEq,
+blank_returns_classification, node7_exchange_history, E_recognised: none has an order premise. The order enters only
+upstream: firstSinglePass_exists (Contact.lean:139) and terminal_sliding (Terminal.lean:187), which produce ρ and the
+terminal pair that (H) already contains; and two_step_slide_fails_iff_of_lt (SlideFailure.lean:109), not needed.
+The change: FirstSinglePass v u ρ and the same x, s, b, K need not rest on the report's B1 (EP); they follow (NP,
+subagent, P2): returnMask v u = returnMask u v (labelDifference v u = h_v + h_u = h_u + h_v pointwise); for k ≤ ρ the
+visit counts at v + k and u + k agree (field_shadow_upto with visitCount_toggleOn), so SinglePass v u k x ↔
+SinglePass u v k x and FirstSinglePass v u ρ holds, with the selected contact cell among its witnesses; s keeps its
+arc (Γ_{v+3} = Γ_{u+3} by onGamma_toggleOn; for ρ ≥ 4 the lap-(v + 3) companions are the lap-(u + 3) ones by
+onCompanion_toggleOn, and at ρ = 3 the lap-(v + 2) ones the lap-(u + 2) ones, zero_below at 2 < ρ); b keeps the tile
+(tiling_toggleOn); K is the same curve (T_v = T_u). So what a swap must show is not that it MAY reach the same cell
+but that its every premise holds in BOTH histories for this same x, s, b and K. At ρ = 3 one premise does not: the
+exchange of x by the lap at w + 3 holds in exactly one history (exchange_decisions_opposite, Witnesses.lean:146), and
+node7_exchange_history (DecisionDomains.lean:296) turns it into the label 1 in that history only.
+
+== (X) Two source lines -- CONFIRMED ==
+- MeetsLine (AxisIncidence.lean:48-49): "The component of p meets the mirror line: some curve-connected half-edge has
+  its midpoint on the line"; meetsLine_iff_of_connected (:52-53): independent of the representative. So CL3's "the
+  curve through q misses the mirror line" is exactly ¬ MeetsLine (T_u) q, a property of the curve.
+- original_mask_avoids_K2 (ShiftedData.lean:256-257): for odd i, j with BlankReturnDataEq i j, ∀ x, returnMask i j x →
+  ¬ K2 Parity.blank i x -- no FirstSinglePass, no order. The note's section 4 item on its unread declaration goes.
+
+== Effect on the report ==
+Part B takes (V) as a derived NP (session, checked by the subagent), (W) with the change above, and (X); N-1's
+fallback stays out; N-2 to N-5 are reflected in the wording. No MATERIAL finding changes a correction.
