@@ -1,0 +1,197 @@
+entries of the new driver directory: ['KernelAudit.lean', 'TheoremStatements.lean', 'check_outputs.py', 'expected_theorem_statements.txt', 'verify_plateau_top_right_cell.sh']
+exactly the five expected names: True
+
+===== KernelAudit.lean (model KernelAudit.lean)
+new: 5381 bytes, 81 lines, mode 644, regular file True, sha256 c169195d9de0a0e6727f5e407e3915510f0120ffeb2e37d10665cbdf8ee63824
+model: 5435 bytes, 82 lines, mode 644
+counts in the new file: {'PlateauTopRightCell': 6, 'plateau_top_right_cell': 5, 'top-right-cell': 1} | old names left in the new file: {'PlateauSlideFailure': 0, 'plateau_slide_failure': 1, 'slide-failure': 0} | CR bytes 0 | non-ASCII characters 5 (model 5)
+after the inverse replacements: identical False | hunks 2 | removed lines 2 | added lines 2
+   @@ -1,2 +1 @@
+   -import TurmiteLean.Highways.PlateauSlideFailure.MaskArcs
+   -import TurmiteLean.Highways.PlateauSlideFailure.SlideFailure
+   +import TurmiteLean.Highways.PlateauSlideFailure.FirstContact
+   @@ -8 +7 @@
+   +-- The three helpers are taken unchanged from scripts/plateau_slide_failure/KernelAudit.lean.
+
+===== TheoremStatements.lean (model TheoremStatements.lean)
+new: 353 bytes, 5 lines, mode 644, regular file True, sha256 65e49376322aeb950bbdfa8d5b7a353715cf2cb56395e7d082ee0d15405e2454
+model: 498 bytes, 7 lines, mode 644
+counts in the new file: {'PlateauTopRightCell': 2, 'plateau_top_right_cell': 0, 'top-right-cell': 1} | old names left in the new file: {'PlateauSlideFailure': 0, 'plateau_slide_failure': 0, 'slide-failure': 0} | CR bytes 0 | non-ASCII characters 0 (model 0)
+after the inverse replacements: identical False | hunks 2 | removed lines 5 | added lines 4
+   @@ -1,2 +1 @@
+   -import TurmiteLean.Highways.PlateauSlideFailure.MaskArcs
+   -import TurmiteLean.Highways.PlateauSlideFailure.SlideFailure
+   +import TurmiteLean.Highways.PlateauSlideFailure.FirstContact
+   @@ -4,4 +3,3 @@
+   -#check @TurmiteLean.Highways.PlateauSlideFailure.returnMask_arcs_before_firstSinglePass
+   -#check @TurmiteLean.Highways.PlateauSlideFailure.two_step_slide_fails_iff
+   -#check @TurmiteLean.Highways.PlateauSlideFailure.two_step_slide_fails_iff_of_lt
+   +-- The signature of the public plateau slide-failure theorem (the cell inequality of Section 1 of docs/m2_rho_ge_four_audit_corrections_note.md), full implicit parameters included.
+   +set_option pp.proofs true in
+   +#check @TurmiteLean.Highways.PlateauSlideFailure.topRight_cell_ne_first_contact
+
+===== check_outputs.py (model check_outputs.py)
+new: 28991 bytes, 527 lines, mode 644, regular file True, sha256 6983eff6ee9d15b73769a614eaa66f6bf962e245e4cf9c27e1a292dfe579fd56
+model: 29182 bytes, 528 lines, mode 644
+counts in the new file: {'PlateauTopRightCell': 5, 'plateau_top_right_cell': 15, 'top-right-cell': 8} | old names left in the new file: {'PlateauSlideFailure': 0, 'plateau_slide_failure': 0, 'slide-failure': 0} | CR bytes 0 | non-ASCII characters 0 (model 0)
+after the inverse replacements: identical False | hunks 12 | removed lines 15 | added lines 14
+   @@ -22 +22 @@
+   -          must match [A-Za-z][A-Za-z0-9_']*, without it it must be one of the three target short names; a line holds
+   +          must match [A-Za-z][A-Za-z0-9_']*, without it it must be the target short name; a line holds
+   @@ -25 +25 @@
+   -    So the two modules declare theorems only, and no public theorem other than the three targets. The stripper does
+   +    So the module declares theorems only, and no public theorem other than the target. The stripper does
+   @@ -27 +27 @@
+   -    the text up to the next double quote would be blanked out (the two modules hold no character literal). The scan
+   +    the text up to the next double quote would be blanked out (the module holds no character literal). The scan
+   @@ -52,3 +52,2 @@
+   -    W4 Each required target, the identity of the string components TurmiteLean, Highways, PlateauSlideFailure and one
+   -       of returnMask_arcs_before_firstSinglePass, two_step_slide_fails_iff, two_step_slide_fails_iff_of_lt, is a
+   -       record's identity.
+   +    W4 The required target, the identity of the string components TurmiteLean, Highways, PlateauSlideFailure and
+   +       topRight_cell_ne_first_contact, is a record's identity.
+   @@ -75,2 +74,2 @@
+   -    W10 The signatures file is UTF-8, LF-terminated, without empty lines, and holds exactly three signature blocks,
+   -       one per required target in the order of TheoremStatements.lean. A block starts at a line that does not begin
+   +    W10 The signatures file is UTF-8, LF-terminated, without empty lines, and holds exactly one signature block, the
+   +       block of the required target (TheoremStatements.lean). A block starts at a line that does not begin
+   @@ -79 +78 @@
+   -       the first line of the file must be the start of the first block.
+   +       the first line of the file must be the start of the block.
+   @@ -84 +83 @@
+   -      Kernel dependency audit passed for N plateau slide-failure declarations: 3 public theorems, P private
+   +      Kernel dependency audit passed for N plateau slide-failure declarations: 1 public theorem, P private
+   @@ -87 +86 @@
+   -      Declarations by defining module: MaskArcs n1, SlideFailure n2.
+   +      Declarations by defining module: FirstContact n1.
+   @@ -89 +88 @@
+   -      Signatures captured for 3 public theorems; they equal the expected statements byte for byte.
+   +      Signatures captured for 1 public theorem; it equals the expected statement byte for byte.
+   @@ -99 +98 @@
+   -TARGET_NAMES = ('returnMask_arcs_before_firstSinglePass', 'two_step_slide_fails_iff', 'two_step_slide_fails_iff_of_lt')
+   +TARGET_NAMES = ('topRight_cell_ne_first_contact',)
+   @@ -497 +496 @@
+   -    print(f'Kernel dependency audit passed for {n} plateau slide-failure declarations: {public} public theorems, '
+   +    print(f'Kernel dependency audit passed for {n} plateau slide-failure declarations: {public} public theorem, '
+   @@ -504 +503 @@
+   -    print(f'Signatures captured for {len(starts)} public theorems; they equal the expected statements byte for byte.')
+   +    print(f'Signatures captured for {len(starts)} public theorem; it equals the expected statement byte for byte.')
+
+===== expected_theorem_statements.txt (model expected_theorem_statements.txt)
+new: 3016 bytes, 43 lines, mode 644, regular file True, sha256 eb2ebc4a009932f3923557a7409496cf1f75c2fa45d2f821ce8114ef29a7d038
+model: 2406 bytes, 41 lines, mode 644
+counts in the new file: {'PlateauTopRightCell': 1, 'plateau_top_right_cell': 0, 'top-right-cell': 0} | old names left in the new file: {'PlateauSlideFailure': 0, 'plateau_slide_failure': 0, 'slide-failure': 0} | CR bytes 0 | non-ASCII characters 27 (model 40)
+after the inverse replacements: identical False | hunks 2 | removed lines 37 | added lines 39
+   @@ -1,32 +1 @@
+   -TurmiteLean.Highways.PlateauSlideFailure.returnMask_arcs_before_firstSinglePass : ∀ (u v ρ k : Nat)
+   -  (x : TurmiteLean.Cell) (s : TurmiteLean.Side),
+   -  u % 2 = 1 →
+   -    v % 2 = 1 →
+   -      TurmiteLean.Parity.BlankReturnDataEq u v →
+   -        TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+   -          k < ρ →
+   -            TurmiteLean.Highways.PlateauSeparation.returnMask u v x →
+   -              TurmiteLean.Parity.OnCompanion (TurmiteLean.Parity.lapIter (u + k) TurmiteLean.Parity.blank)
+   -                  { cell := x, side := s } →
+   -                TurmiteLean.Highways.PlateauSeparation.labelDifference u v { cell := x, side := s } = 0 ∧
+   -                  TurmiteLean.Parity.historyParity TurmiteLean.Parity.blank TurmiteLean.Parity.blank_blockAligned u
+   -                        { cell := x, side := s } =
+   -                      TurmiteLean.Parity.natParity k ∧
+   -                    ∀ (b : TurmiteLean.Side),
+   -                      b ≠ s →
+   -                        b ≠
+   -                            (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter (u + k) TurmiteLean.Parity.blank)
+   -                                  x).mate
+   -                              s →
+   -                          TurmiteLean.Highways.PlateauSeparation.labelDifference u v { cell := x, side := b } = 1
+   -TurmiteLean.Highways.PlateauSlideFailure.two_step_slide_fails_iff : ∀ (u v ρ : Nat),
+   -  u % 2 = 1 →
+   -    v % 2 = 1 →
+   -      TurmiteLean.Parity.BlankReturnDataEq u v →
+   -        TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+   -          (¬TurmiteLean.Parity.BlankReturnDataEq (u + 2) (v + 2) ↔
+   -            ∃ x,
+   -              TurmiteLean.Highways.PlateauSeparation.returnMask u v x ∧
+   -                (TurmiteLean.Parity.Node7Domain TurmiteLean.Parity.blank u x ∨
+   -                  TurmiteLean.Parity.Node11Domain TurmiteLean.Parity.blank u x))
+   -TurmiteLean.Highways.PlateauSlideFailure.two_step_slide_fails_iff_of_lt : ∀ (u v : Nat),
+   +TurmiteLean.Highways.PlateauSlideFailure.topRight_cell_ne_first_contact : ∀ (u v ρ : Nat),
+   @@ -37,5 +6,38 @@
+   -          (¬TurmiteLean.Parity.BlankReturnDataEq (u + 2) (v + 2) ↔
+   -            ∃ x,
+   -              TurmiteLean.Highways.PlateauSeparation.returnMask u v x ∧
+   -                (TurmiteLean.Parity.Node7Domain TurmiteLean.Parity.blank u x ∨
+   -                  TurmiteLean.Parity.Node11Domain TurmiteLean.Parity.blank u x))
+   +          TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+   +            ∃ c,
+   +              (c ∈
+   +                    TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+   +                      (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+   +                        (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned) u)
+   +                      (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+   +                        (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned) v) ∧
+   +                  (∀ (d : TurmiteLean.Cell),
+   +                      d ∈
+   +                          TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+   +                            (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+   +                              (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+   +                              u)
+   +                            (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+   +                              (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+   +                              v) →
+   +                        d.snd ≤ c.snd) ∧
+   +                    ∀ (d : TurmiteLean.Cell),
+   +                      d ∈
+   +                          TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+   +                            (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+   +                              (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+   +                              u)
+   +                            (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+   +                              (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+   +                              v) →
+   +                        d.snd = c.snd → d.fst ≤ c.fst) ∧
+   +                TurmiteLean.Parity.departureCount TurmiteLean.Parity.blank
+   +                      (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+   +                        (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned) u)
+   +                      (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+   +                          (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned) v -
+   +                        TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+   +                          (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned) u)
+   +                      c =
+   +                    1 ∧
+   +                  ∀ (y : TurmiteLean.Cell), TurmiteLean.Highways.PlateauFirstContact.SinglePass u v ρ y → c ≠ y
+
+===== verify_plateau_top_right_cell.sh (model verify_plateau_slide_failure.sh)
+new: 34793 bytes, 510 lines, mode 644, regular file True, sha256 7e6c5bde9c66ba9028356d5d21457742f006f7e810e3b2bac17a920dfdabff1d
+model: 34919 bytes, 510 lines, mode 644
+counts in the new file: {'PlateauTopRightCell': 7, 'plateau_top_right_cell': 24, 'top-right-cell': 1} | old names left in the new file: {'PlateauSlideFailure': 0, 'plateau_slide_failure': 0, 'slide-failure': 0} | CR bytes 0 | non-ASCII characters 0 (model 0)
+after the inverse replacements: identical False | hunks 7 | removed lines 11 | added lines 11
+   @@ -2,3 +2,3 @@
+   -# The focused driver for the plateau slide-failure declarations: the new modules TurmiteLean.Highways.
+   -# PlateauSlideFailure.MaskArcs and .SlideFailure of the M2 milestone of 2026-12-01, which formalise F2 and F3 of section
+   -# B9 of docs/m2_verifier_repair_terminal_contact_report.md.
+   +# The focused driver for the plateau slide-failure declarations: the new module TurmiteLean.Highways.
+   +# PlateauSlideFailure.FirstContact of the M2 milestone of 2026-12-05, which formalises the cell inequality of Section 1
+   +# of docs/m2_rho_ge_four_audit_corrections_note.md.
+   @@ -91 +91 @@
+   -# writes `lake env lean --version` to toolchain.txt, which must report version 4.34.1; (iv) builds the two new modules
+   +# writes `lake env lean --version` to toolchain.txt, which must report version 4.34.1; (iv) builds the new module
+   @@ -95,2 +95,2 @@
+   -# which writes the identity stream and the declarations table and prints the transcript; (viii) captures the signatures
+   -# of the three public theorems (TheoremStatements.lean); (ix) checks the four outputs (check_outputs.py check, W1 to
+   +# which writes the identity stream and the declarations table and prints the transcript; (viii) captures the signature
+   +# of the public theorem (TheoremStatements.lean); (ix) checks the four outputs (check_outputs.py check, W1 to
+   @@ -101 +101 @@
+   -# What it establishes: with the pinned toolchain the two new modules build and compile; their sources hold no forbidden
+   +# What it establishes: with the pinned toolchain the new module builds and compiles; its source holds no forbidden
+   @@ -105,2 +105,2 @@
+   -# surface is exactly the three theorems returnMask_arcs_before_firstSinglePass, two_step_slide_fails_iff and
+   -# two_step_slide_fails_iff_of_lt, in the sense that the module sources declare no public theorem other than these three
+   +# surface is exactly the one theorem topRight_cell_ne_first_contact, in the sense that the module source declares no
+   +# public theorem other than this one
+   @@ -108 +108 @@
+   -# (check_outputs.py check, W9, a test of the name's shape); and the captured signatures of the three equal, byte for
+   +# (check_outputs.py check, W9, a test of the name's shape); and the captured signature of the theorem equals, byte for
+   @@ -488 +488 @@
+   -lake build TurmiteLean.Highways.PlateauSlideFailure.MaskArcs TurmiteLean.Highways.PlateauSlideFailure.SlideFailure
+   +lake build TurmiteLean.Highways.PlateauSlideFailure.FirstContact

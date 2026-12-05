@@ -1,0 +1,72 @@
+import TurmiteLean.Highways.PlateauTopRightCell.FirstContact
+
+/-!
+Conformance check (Phase 1, step 3), written separately from the module. The contract is written from the
+commission's notation: `TopRight F c` is the displayed predicate, `t r` the return time, `F` the half-open walk
+footprint `walkFootprint Parity.blank (t u) (t v)`. Each example is closed by the published theorem applied to its
+hypotheses and by nothing else. Example (iv) is the proposition of the orchestrator's targets file, copied into this
+file by script, not retyped.
+-/
+
+namespace TopRightCellConformance
+open TurmiteLean TurmiteLean.Parity TurmiteLean.Highways.PlateauSeparation TurmiteLean.Highways.PlateauFirstContact
+open TurmiteLean.Highways.PlateauTopRightCell
+
+/-- The commission's `TopRight F c`, the displayed predicate. -/
+abbrev TopRight (F : List Cell) (c : Cell) : Prop :=
+  c ∈ F ∧ (∀ d ∈ F, d.2 ≤ c.2) ∧ (∀ d ∈ F, d.2 = c.2 → d.1 ≤ c.1)
+
+/-- The commission's `t(r)`. -/
+noncomputable abbrev t (r : Nat) : Nat := returnTime Parity.blank blank_blockAligned.finiteRotorSupport r
+
+-- (i) The contract for ordered odd return indices u < v with BlankReturnDataEq u v and FirstSinglePass u v ρ.
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v) (h : BlankReturnDataEq u v)
+    (hρ : FirstSinglePass u v ρ) :
+    ∃ c : Cell, TopRight (walkFootprint Parity.blank (t u) (t v)) c ∧
+      departureCount Parity.blank (t u) (t v - t u) c = 1 ∧
+      (∀ y : Cell, SinglePass u v ρ y → c ≠ y) :=
+  topRight_cell_ne_first_contact u v ρ hu hv huv h hρ
+
+-- (ii) The commissioned case: in addition 4 ≤ ρ and the failure of the immediate +2 slide.
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v) (h : BlankReturnDataEq u v)
+    (hρ : FirstSinglePass u v ρ) (_h4 : 4 ≤ ρ) (_hslide : ¬ BlankReturnDataEq (u + 2) (v + 2)) :
+    ∃ c : Cell, TopRight (walkFootprint Parity.blank (t u) (t v)) c ∧
+      departureCount Parity.blank (t u) (t v - t u) c = 1 ∧
+      (∀ y : Cell, SinglePass u v ρ y → c ≠ y) :=
+  topRight_cell_ne_first_contact u v ρ hu hv huv h hρ
+
+-- (iii) The commissioned case at ρ = 4.
+example (u v : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v) (h : BlankReturnDataEq u v)
+    (hρ : FirstSinglePass u v 4) (_h4 : 4 ≤ 4) (_hslide : ¬ BlankReturnDataEq (u + 2) (v + 2)) :
+    ∃ c : Cell, TopRight (walkFootprint Parity.blank (t u) (t v)) c ∧
+      departureCount Parity.blank (t u) (t v - t u) c = 1 ∧
+      (∀ y : Cell, SinglePass u v 4 y → c ≠ y) :=
+  topRight_cell_ne_first_contact u v 4 hu hv huv h hρ
+
+-- (iv) The proposition of the targets file, copied by script (begin of the copied text on the next line).
+example : ∀ (u v ρ : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v → FirstSinglePass u v ρ →
+    ∃ c : Cell,
+      (c ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 ≤ c.2) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 = c.2 → d.1 ≤ c.1)) ∧
+      departureCount Parity.blank
+          (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+          (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v -
+            returnTime Parity.blank blank_blockAligned.finiteRotorSupport u) c = 1 ∧
+      (∀ y : Cell, SinglePass u v ρ y → c ≠ y) := @topRight_cell_ne_first_contact
+-- (end of example (iv))
+
+#check @topRight_cell_ne_first_contact
+
+set_option pp.proofs true in
+#check @topRight_cell_ne_first_contact
+
+#print axioms topRight_cell_ne_first_contact
+
+end TopRightCellConformance

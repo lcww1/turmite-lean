@@ -1,0 +1,42 @@
+import TurmiteLean.Highways.PlateauFirstContact.Bounds
+import TurmiteLean.Parity.CornerVisits
+import TurmiteLean.Parity.ReturnChronology
+
+/-!
+Orchestrator scratch file (the top-right footprint cell differs from every first-contact cell): the TARGET
+PROPOSITION, fixed before the brief. Nothing is proved here and nothing is defined. The `#check (P : Prop)` line only
+asks Lean to elaborate the proposition against the accepted commit d1a25f27 (whose Lean sources are the 816 inherited
+Lean files). No concrete stage is constructed or evaluated.
+
+The proposition is the commission's statement contract (its section 1) with every abbreviation written out:
+t(r) is `returnTime Parity.blank blank_blockAligned.finiteRotorSupport r`, F is
+`walkFootprint Parity.blank (t u) (t v)`, and TopRight F c is the displayed predicate
+`c ∈ F ∧ (∀ d ∈ F, d.2 ≤ c.2) ∧ (∀ d ∈ F, d.2 = c.2 → d.1 ≤ c.1)`. It is uniform in ρ and has no slide-failure
+hypothesis (the commission: "A theorem uniform in ρ and independent of slide failure is welcome."). Binders are
+explicit. Hypothesis order: the library's (the indices, the two oddness hypotheses, `u < v`, `BlankReturnDataEq u v`,
+`FirstSinglePass u v ρ`), as in `gap_bound`.
+-/
+
+namespace TurmiteLean.Highways.PlateauTopRightCell
+open TurmiteLean.Parity PlateauSeparation PlateauFirstContact
+
+-- ===== T1: the top-right footprint cell has one departure and differs from every first-contact cell =====
+-- T1 topRight_cell_ne_first_contact
+#check (∀ (u v ρ : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v → FirstSinglePass u v ρ →
+    ∃ c : Cell,
+      (c ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 ≤ c.2) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 = c.2 → d.1 ≤ c.1)) ∧
+      departureCount Parity.blank
+          (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+          (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v -
+            returnTime Parity.blank blank_blockAligned.finiteRotorSupport u) c = 1 ∧
+      (∀ y : Cell, SinglePass u v ρ y → c ≠ y) : Prop)
+
+end TurmiteLean.Highways.PlateauTopRightCell

@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""Orchestrator (the top-right footprint cell and first contact): compare the signature that the focused driver
+captured (Lean prints it with fully qualified names, outside every namespace, proof terms printed) with my fixed
+target proposition as Lean printed it in my conformance run with proof terms printed (inside the namespace, with the
+three namespaces open, so with short names; the FIRST message of that output).
+Normalisation, stated in full: (1) in the captured text the namespace prefixes listed below are removed wherever they
+precede a name (longest first); (2) in the target text `Parity.blank` is written `blank` (the same constant,
+TurmiteLean.Parity.blank: in the conformance environment Lean prints one qualifier); (3) both texts: lines joined,
+white space collapsed, and the space that a line break leaves after an opening parenthesis or before a closing one
+removed. Nothing else. Also lists every fully qualified constant of the captured text and counts elision marks.
+Reads two files; writes nothing.
+usage: python3 -I signatures_vs_targets_trf.py <captured signatures file> <my conformance output>"""
+import hashlib, re, sys
+cap = open(sys.argv[1], encoding='utf-8').read()
+conf = open(sys.argv[2], encoding='utf-8').read()
+NAME = 'topRight_cell_ne_first_contact'
+NS = 'TurmiteLean.Highways.PlateauTopRightCell.'
+PREFIXES = ['TurmiteLean.Highways.PlateauFirstContact.', 'TurmiteLean.Highways.PlateauSeparation.', 'TurmiteLean.Parity.', 'TurmiteLean.']
+
+
+def blocks(text):
+    out = []
+    for l in text.split('\n'):
+        if l[:1] not in ('', ' '):
+            out.append([l])
+        elif l.strip() and out:
+            out[-1].append(l)
+    return [' '.join(b) for b in out]
+
+
+def norm(s):
+    s = re.sub(r'\s+', ' ', s).strip()
+    return s.replace('( ', '(').replace(' )', ')')
+
+
+print('captured file: %d bytes, %d lines, sha256 %s' % (len(cap.encode('utf-8')), cap.count('\n'), hashlib.sha256(cap.encode('utf-8')).hexdigest()))
+cb = blocks(cap)
+tb = [b for b in blocks(conf) if b.rstrip().endswith(': Prop')]
+print('captured signature blocks: %d | printed targets in my conformance output: %d (the first, proof terms printed, is used)' % (len(cb), len(tb)))
+assert len(cb) == 1 and len(tb) == 2
+print('elision marks in the captured text: %d | in the target used: %d | in the other printed target: %d' % (cap.count('⋯'), tb[0].count('⋯'), tb[1].count('⋯')))
+consts = sorted(set(re.findall(r"TurmiteLean(?:\.[A-Za-z_][A-Za-z0-9_']*)+", cap)))
+print('fully qualified constants in the captured text (%d):' % len(consts))
+for c in consts:
+    print('   %s  (%d)' % (c, len(re.findall(re.escape(c) + r"(?![A-Za-z0-9_'.])", cap))))
+c, t = cb[0], tb[0]
+assert c.startswith(NS + NAME + ' : '), c[:90]
+ty = c[len(NS + NAME + ' : '):]
+for p in PREFIXES:
+    ty = ty.replace(p, '')
+tgt = norm(t)[:-len(' : Prop')].replace('Parity.blank', 'blank')
+same = norm(ty) == tgt
+print('%s: captured signature equals my printed target after the stated normalisation: %s' % (NAME, same))
+if not same:
+    print('   captured: ' + norm(ty)); print('   target  : ' + tgt)

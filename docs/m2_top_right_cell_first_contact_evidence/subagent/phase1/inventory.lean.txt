@@ -1,0 +1,49 @@
+import TurmiteLean.Highways.PlateauTopRightCell.FirstContact
+import Lean
+
+/-!
+Inventory by defining module (Phase 1, step 4), with the technique of
+/Users/liamwelsh/Claude/turmite-lean/scripts/plateau_slide_failure/KernelAudit.lean: every constant of the
+environment whose defining module (`env.getModuleIdxFor?`) is `TurmiteLean.Highways.PlateauTopRightCell.FirstContact`,
+private and generated auxiliary constants included, sorted as there (Name.toString, then Name.lt), each with its kind,
+its defining module, whether it is private, whether its user-facing name lies in the namespace
+`TurmiteLean.Highways.PlateauTopRightCell`, the dependencies that `collectAxioms` returns, and its type on one line.
+Membership is decided by the defining module, never by the spelling of a name.
+-/
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let target : Name := `TurmiteLean.Highways.PlateauTopRightCell.FirstContact
+  let ns : Name := `TurmiteLean.Highways.PlateauTopRightCell
+  let definingModule? (n : Name) : Option Name :=
+    match env.getModuleIdxFor? n with
+    | some idx => some env.header.moduleNames[idx.toNat]!
+    | none => none
+  let inTarget (n : Name) : Bool := definingModule? n == some target
+  let names := env.constants.toList.map Prod.fst |>.filter inTarget
+  let names := names.toArray.qsort (fun a b => decide (a.toString < b.toString) || (a.toString == b.toString && Name.lt a b))
+  logInfo m!"inventory: {names.size} constants whose defining module is {target}"
+  let mut publicCount : Nat := 0
+  let mut outside : Nat := 0
+  for name in names do
+    let some ci := env.find? name | throwError "Constant without a declaration: {name}"
+    let kind := match ci with
+      | .thmInfo _ => "theorem"
+      | .defnInfo _ => "definition"
+      | .opaqueInfo _ => "opaque"
+      | .quotInfo _ => "quot"
+      | .inductInfo _ => "inductive"
+      | .ctorInfo _ => "constructor"
+      | .recInfo _ => "recursor"
+      | .axiomInfo _ => "AXIOM-LEVEL DECLARATION"
+    let priv := isPrivateName name
+    let user := (privateToUserName? name).getD name
+    let inNs := ns.isPrefixOf user
+    if !priv then publicCount := publicCount + 1
+    if !inNs then outside := outside + 1
+    let used ← collectAxioms name
+    let used := used.qsort Name.lt
+    let ty ← liftTermElabM (Meta.ppExpr ci.type)
+    logInfo m!"{name} | kind {kind} | module {(definingModule? name).getD .anonymous} | private {priv} | in namespace {inNs} | depends on {toString used.toList} | type: {ty.pretty 100000}"
+  logInfo m!"summary: total {names.size}, public {publicCount}, outside the namespace {outside}"

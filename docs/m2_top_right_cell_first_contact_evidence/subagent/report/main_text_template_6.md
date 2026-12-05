@@ -1,0 +1,284 @@
+# M2: the top-right footprint cell differs from every first-contact cell, in Lean
+
+## 1. Status
+
+The new module `TurmiteLean/Highways/PlateauTopRightCell/FirstContact.lean` holds one public theorem,
+`topRight_cell_ne_first_contact`, kernel-checked by the pinned Lean 4.34.1 in the subagent's builds (section 6.1).
+It is a checked proof of the commission's statement contract (section 3): the contract is formalised, and nothing
+else in this report is called formalised. The theorem is conditional on its five hypotheses `u % 2 = 1`,
+`v % 2 = 1`, `u < v`, `BlankReturnDataEq u v` and `FirstSinglePass u v ρ`, and nothing here asserts that a pair of
+returns satisfying them exists. As the commission says, "The reachability obstruction for ρ ≥ 4 remains open.",
+"Whether c★ = x remains open in general." and "The commission supplies no base anchor, terminal-pair example or
+exclusion, or reachability conclusion." The reviewed note is unchanged, two replacement passages for it are in
+section 5, and the work is one local commit on the branch `lean/m2-top-right-cell-first-contact-2026-12-05`.
+
+## 2. Starting point
+
+Times are GMT on 2026-12-05. Items A1 to K are the orchestrating session's figures for this report
+(`process/briefs/session_figures_phase4.txt` in the evidence folder), items L to Q their addendum
+(`process/briefs/phase5/session_figures_addendum.txt`). The baseline is commit
+`d1a25f270b56f988d84e54ae7ff584ecab3006e4`, sole parent `0b4e7273aab33e7ae6c0e531bb8128e4a28eac67`, with
+`lean-toolchain` reading `leanprover/lean4:v4.34.1` (item A2); the subagent confirmed HEAD and parent at 15:54:59
+and Lean version 4.34.1 at 15:55:07. The session created the branch
+`lean/m2-top-right-cell-first-contact-2026-12-05` at that commit (item A4). The commission refers to the reviewed note
+`docs/m2_rho_ge_four_audit_corrections_note.md`, lines 19–33 (its section 1), 66 (its section 4) and 75 (its section
+5); section 5 below gives the replacement passages for lines 66 and 75. The commission is recorded verbatim in
+`docs/m2_top_right_cell_first_contact_instruction_verbatim.md`, placed by the session (61 lines, 13,402 bytes,
+sha256 `2de459a065124d6f06d277c97dd4b5bf8b6a65d582331c5f6137639e695663be`; item A4).
+
+The new sources are six files in two new directories; no existing file changed (`git diff --stat` was empty at
+each of the subagent's state checks, by its log, and at the session's, item G):
+
+| new file | lines | bytes | sha256 |
+|---|---|---|---|
+| `TurmiteLean/Highways/PlateauTopRightCell/FirstContact.lean` | 284 | 19,698 | `ae0c51e0a7cd452c47d2fd8108ea4d7090bf1d032ace0cb3718bfe3759b0fb64` |
+| `scripts/plateau_top_right_cell/KernelAudit.lean` | 81 | 5,381 | `c169195d9de0a0e6727f5e407e3915510f0120ffeb2e37d10665cbdf8ee63824` |
+| `scripts/plateau_top_right_cell/TheoremStatements.lean` | 5 | 353 | `65e49376322aeb950bbdfa8d5b7a353715cf2cb56395e7d082ee0d15405e2454` |
+| `scripts/plateau_top_right_cell/check_outputs.py` | 527 | 28,991 | `6983eff6ee9d15b73769a614eaa66f6bf962e245e4cf9c27e1a292dfe579fd56` |
+| `scripts/plateau_top_right_cell/expected_theorem_statements.txt` | 43 | 3,016 | `eb2ebc4a009932f3923557a7409496cf1f75c2fa45d2f821ce8114ef29a7d038` |
+| `scripts/plateau_top_right_cell/verify_plateau_top_right_cell.sh` | 510 | 34,793 | `7e6c5bde9c66ba9028356d5d21457742f006f7e810e3b2bac17a920dfdabff1d` |
+
+## 3. The theorem and the contract
+
+`topRight_cell_ne_first_contact` lies in the namespace `TurmiteLean.Highways.PlateauTopRightCell` of the module
+`TurmiteLean.Highways.PlateauTopRightCell.FirstContact`. Its arguments, in order: `(u v ρ : Nat)`, `u % 2 = 1`,
+`v % 2 = 1`, `u < v`, `BlankReturnDataEq u v`, `FirstSinglePass u v ρ`. Its conclusion is the commission's
+contract; the commission's predicate and contract, quoted in its notation:
+
+```text
+@@CONTRACT@@
+```
+
+Lean's own print of the statement, fully qualified and with proof terms printed, copied by script from the run of
+record's `plateau_top_right_cell_theorem_statements.txt`:
+
+```text
+@@STATEMENT@@
+```
+
+In the commission's notation, used below, t(r) is `returnTime Parity.blank blank_blockAligned.finiteRotorSupport r`
+(its proof argument printed as `BlockAligned.finiteRotorSupport blank_blockAligned`), F is
+`walkFootprint Parity.blank (t u) (t v)` (the head cells at the times t u, …, t v − 1) and TopRight F c is the
+predicate above; the statement writes all three out. c★, the theorem's `c`, is chosen once, before the quantifier
+over y: the shape is `∃ c, (…) ∧ … ∧ ∀ (y : TurmiteLean.Cell), …`. `SinglePass`, quoted by script from
+`TurmiteLean/Highways/PlateauFirstContact/Contact.lean:52` (its `x` is a bound variable), counts the visits of the
+lap at offset k, in `SinglePass u v ρ y` the lap u + ρ:
+
+```lean
+@@SINGLEPASS@@
+```
+
+The theorem is uniform in ρ and has no slide-failure hypothesis. The commissioned case, 4 ≤ ρ with the immediate
++2 slide failing (`¬ BlankReturnDataEq (u + 2) (v + 2)`), and ρ = 4 are discharged by elaboration. In example (3)
+of the session's `conform_orch.lean` the two further hypotheses are present and unused, the theorem being applied
+to the other five (item C1), so the discharge does not depend on how the failed slide is written; example (4) does
+the same at ρ = 4. The subagent's `conform.lean` (16:13:14, exit 0) binds them in its examples (ii) and (iii) as
+`_h4` and `_hslide`, closed by `topRight_cell_ne_first_contact u v ρ hu hv huv h hρ` (`4` for `ρ` in (iii)), which
+does not use them. No second public form for a prescribed cell was published (item B2);
+`one_departure_ne_singlePass`, the helper for arbitrary one-departure cells, is private.
+
+## 4. Proof
+
+Where. The witness: `topRight_footprint_witness`, module lines 139–196. The two lap-to-departure implications: the
+private theorem `lap_visit_departure_pos` (lines 121–137), applied in `singlePass_two_departures` at line 238 to the
+lap u + ρ and at line 239 to the later lap j.
+
+The route against the three bullets of the commission's section 2:
+
+- First bullet. `exists_topRight` on F, nonempty by `walkFootprint_ne_nil`, gives a cell with the two maxima and
+  absent north and east neighbours, and that cell is returned (lines 171–176). `corner_visit_count` (north and
+  east; poses equal by `atOrigin_W_returnTime`) gives one or two departures (lines 158–165, 177–178); two are
+  excluded as in `extremal_single_visit`, by `W_symbols_interval`, `rotorOf_add_two` and `switchRotor_ne` against
+  the rotor conjunct read through `W_returnTime_symbols` (lines 166–170, 180–196).
+- Second bullet (`singlePass_later_lap`, lines 198–228). Mask membership (`returnMask`, `changeMask`) gives a
+  half-edge ⟨y, s⟩ with `labelDifference u v ⟨y, s⟩ = 1`. In the opposite order to the bullet,
+  `historyParity_blank_const_off_gamma` over the whole interval gives a lap u + m, m < v − u, through it, and
+  `labelDifference_zero_on_gamma` excludes m ≤ ρ, so u + ρ < j = u + m < v.
+- Third bullet. `gammaCell_iff` gives y a positive visit count on the lap j (line 224). The bridge takes the
+  commission's short route: `visitCount_le_two` makes a positive count one or two; `lapIter_succ'` rewrites the next
+  stage field, and the `show` at line 130 unfolds the definition `lapSymbols` to the symbol plus the count's
+  increment; `symbol_add_increment_ne` makes it differ; `departureCount_pos_of_symbol_ne` (`W_symbols_interval`,
+  `W_returnTime_symbols`), on the lap's interval ordered by `returnTime_lt` (line 127), turns the change into a
+  departure. `departureCount_split_returns` (`departureCount_add`, `returnTime_lt_of_lt`) cuts [t u, t v) into five
+  pieces, two of them holding departures; so y has two, and differs from every cell with one.
+
+The eight private helpers:
+
+- `blank_returnTime_mono`: monotone return times;
+- `departureCount_split_returns`: departures add over [t a, t b) and [t b, t c);
+- `departureCount_pos_of_symbol_ne`: a changed symbol forces a departure;
+- `lap_visit_departure_pos`: the lap-to-departure bridge;
+- `topRight_footprint_witness`: the witness;
+- `singlePass_later_lap`: a first-contact cell lies on a lap j with u + ρ < j < v;
+- `singlePass_two_departures`: a first-contact cell has two departures;
+- `one_departure_ne_singlePass`: one departure excludes first contact.
+
+Of the bridges ("Derive each bridge in Lean or import a declaration that supplies it"), the module derives the
+lap-to-departure bridge, the split of an interval of return times and the monotonicity of return times; the others
+are the imported declarations named above. Further departures from the route: the contradiction runs through "every
+first-contact cell has at least two departures"; of the two corner lemmas the proof uses `corner_visit_count`;
+`firstSinglePass_lt` is not needed. The subagent wrote the proof from the commission's route and the Lean sources,
+without opening the earlier reports (its steps log, Phase 1 step 1); the proof rests on declarations of the library
+alone.
+
+@@SECTION5@@
+## 6. Verification
+
+### 6.1 Builds
+
+The subagent compiled the module once while developing it (`nice -n 19 lake env lean`, 16:06:50–16:06:53, exit 0;
+no compilation failed), built it with
+`nice -n 19 lake build TurmiteLean.Highways.PlateauTopRightCell.FirstContact` (16:10:11–16:10:15, exit 0, "Build
+completed successfully (182 jobs)."; the module built in 3.5 s, inherited modules replayed), compiled the final file
+explicitly (`nice -n 19 lake env lean`, 16:10:54–16:10:57, exit 0) and ran the repository build
+(`nice -n 19 lake build`, 16:11:06, exit 0, "Build completed successfully (35 jobs)."). No warning occurred;
+`#print axioms` lists `propext`, `Classical.choice` and `Quot.sound`. The repository build's default target, the
+library `TurmiteLean`, has a root file without the word `Highways` (item P), and its log, that one line, names no
+module: it does not compile the new module, which the explicit build, the explicit compilation and the focused
+driver compile. Serial resources: the subagent's Lean, Lake, verifier and driver processes ran one at a time under
+`nice -n 19` (its log); by item O the session's did likewise, and never while the subagent was working.
+
+### 6.2 The statement against the contract
+
+The session fixed the statement before the brief (`targets_fixed.lean`, elaborated 15:47:58–15:48:02, exit 0; item
+B1). Its `conform_orch.lean` (16:20:38–16:20:41, exit 0) closes four examples by the theorem: the fixed proposition
+verbatim, the contract in the commission's notation, the commissioned case and that case at ρ = 4 (item C1). The
+printed type equals the printed target, with proof terms printed and plainly (item C2); the run of record's captured
+signature equals it after the normalisation the session's script states (item C3), and the driver's W11 pins that
+signature byte for byte. The subagent's separately written `conform.lean` closes four corresponding examples; its
+plain print equals the session's print of the target once `Parity.blank` is written `blank` and white space is
+collapsed (16:13:32).
+
+### 6.3 The focused driver
+
+The commission: "Use the established focused procedure in docs/m2_plateau_mask_arcs_slide_failure_report.md
+§§5.2–5.5." `scripts/plateau_top_right_cell/` holds `KernelAudit.lean` (the audit of every constant whose defining
+module has the prefix `TurmiteLean.Highways.PlateauTopRightCell`), `TheoremStatements.lean` (the signature, proof
+terms printed), `check_outputs.py` (the scan and the checks W1–W11), `expected_theorem_statements.txt` (Lean's
+output, pinned by W11) and `verify_plateau_top_right_cell.sh` (the run into a fresh destination); the four program
+files come from those of `scripts/plateau_slide_failure/` by 32 asserted replacements.
+
+The run of record: 16:54:04–16:54:11, exit 0, last line `verify_plateau_top_right_cell: PASS`. Its inventory by
+defining module and exact kernel identity (identities in `focused/plateau_top_right_cell_kernel_identities.txt`):
+24 theorems, 1 public, 8 private helpers and 15 generated auxiliaries, all in `FirstContact`; only the three
+foundations occur. The table is made by script from the run's files; `FirstContact` is
+`TurmiteLean.Highways.PlateauTopRightCell.FirstContact`, the public name lies in
+`TurmiteLean.Highways.PlateauTopRightCell`, and "(private)" stands for the prefix
+`_private.TurmiteLean.Highways.PlateauTopRightCell.FirstContact.0.TurmiteLean.Highways.PlateauTopRightCell.`:
+
+```text
+@@INVENTORY@@
+```
+
+The scan rejects, anywhere in the module, comments included, the whole words `sorry`, `admit`, `axiom`,
+`native_decide`, `unsafe` and `implemented_by` and the strings `#eval`, `#reduce`, `#compile`, `run_cmd`,
+`run_elab`, `run_meta`, `builtin_initialize` and `set_option`, and, outside comments, any declaration but a theorem,
+any attribute and any public theorem but the target. The subagent's 30 control invocations on tampered copies
+(C1–C22) each behaved as required (its results file). The session read every hunk against the model (item E1); its
+own sample, written before it saw the driver, gave 52 of 53 cases as wanted (item E2), the exception being a limit
+of the lexical scan: a second public theorem of the target's short name in a nested namespace passes the scan,
+while W9 refuses an audit record of that name. Its run of the final checker on the run of record gave the same four
+result lines (item E3).
+
+### 6.4 The exporter and nanoda check
+
+The orchestrating session ran it, 16:21:13–16:24:02, on the module as handed back after Phase 1 (item D1): a
+snapshot of 181 modules (the new one and 180 of its import closure, among them one closed module, compiled but
+displayed by no tool call of the session), a fresh serial build, and from it the same 24 constants, all theorems,
+all safe, all export roots (item D2). These are the final sources: at 17:01:48, after the runs of record, all 181
+snapshot files were byte-identical to the working tree (item D5), and the module's digest is unchanged since (item
+D1). The pinned lean4export's export (25,408,257 bytes, sha256
+`f2210aede5c23f2075064e7068d6e5f76d09dbcad8ae2a9011630948c5536e1d`) holds exactly the closure of the 24 roots and
+no axiom but the three; the pinned nanoda printed "Checked 3421 declarations with no errors" (exit 0), and the
+reviewed comparator matched 3421 records (item D3). Its controls: valid fixture 0, ill-typed 101, forbidden axiom
+1, one mutation 101 (item D4). Roots, the session's inventory, the driver's transcript and the
+subagent's Phase 1 inventory agree, 24 each; Lake's compiled module and the fresh build define the same constants
+with identical types and values (item D5). The tools are the reviewed audit's, pinned (item D6). Independence:
+nanoda checks the export without Lean's kernel, so the check is independent of the kernel's implementation; it is
+the session's own check, not a third party's. The driver's inventory was not produced blind to the session's
+counts: the Phase 2 brief gave the subagent 24 = 1 + 8 + 15 before the driver's first run.
+
+### 6.5 The accepted verifier and the F2/F3 driver
+
+After checking freshness (16:48:03; its log), the subagent ran
+`EVIDENCE=docs/m2_top_right_cell_first_contact_evidence nice -n 19 sh scripts/verify_parity.sh` (run 1):
+16:48:32–16:52:17, exit 0, last line `verify_parity: PASS`, 1,182 lines, none with `warning` or `error`. Its
+fourteen outputs are byte-identical to those of `docs/m2_plateau_mask_arcs_slide_failure_evidence/`, in the working
+tree and as blobs of d1a25f27 (14 of 14 each way, by the subagent and by the session, item F1); its output equals
+that folder's `verify_parity_output.txt` byte for byte; outside its destination it rewrote the six tracked
+`scripts/*/TheoremStatements.lean` with unchanged bytes and wrote nothing under `.lake` (item F4). Run 2,
+`EVIDENCE=<scratch destination> nice -n 19 sh scripts/plateau_slide_failure/verify_plateau_slide_failure.sh`,
+lasted 16:53:23–16:53:33: exit 0, last line `verify_plateau_slide_failure: PASS`, 308 lines; its five outputs are
+identical to those of `docs/m2_nested_archive_symlinks_k_anchor_e_corrections_evidence/focused/`, in the working
+tree and as blobs (5 of 5 each way, by the subagent and by the session, item F2). Both focused drivers refuse a
+destination beneath a `docs/` directory whose name ends in `_evidence`, so they wrote into a scratch parent outside
+the repository; copies lie in the evidence folder with their digests, the F2/F3 outputs in `focused_f2_f3/` and the
+new theorem's checks, recorded separately, in `focused/`.
+
+## 7. Preservation
+
+The session took three baseline lists at 15:36:31–15:36:42 (item A3): 9,077 tracked files (816 of their paths end
+in `.lean`, 1,321 lie under `docs/m6_*`), 8,374 tracked files in 111 evidence and archive directories under
+`docs/`, and the author's 1,514 untracked files (content-list digest
+`e08e7b782520fbecbaf250b525ee335464e01ce64eaddb84c60a616ba02fd48c`, the commission's). Its state checks at the start
+and after each phase found every file of the three lists unchanged (items G, L2); the subagent's `shasum -a 256 -c`
+of the tracked list reported all 9,077 lines `OK` at 16:15:59–16:16:03, 16:41:30–16:41:34 and 16:54:45–16:54:49.
+As that list covers every tracked file, the frozen M6 files and every prior report are among the files found
+unchanged. No path was added inside an inherited archive. New: the record, the module, the five driver files, the
+evidence folder and this report. The comparison of the commit's tree with d1a25f27 by path, mode and blob can only
+follow the commit; it is the session's check, reported to the author, not part of this report. The last recheck of
+the private baseline before the commit is in `orchestrator_checks/check_before_final_placement_output.txt` and
+`orchestrator_checks/untracked_list_digest.txt`.
+
+## 8. Limits, failures and unverified claims
+
+(a) No Lean obligation of the commission remains open: the contract is proved as fixed. The theorem does not cover
+the uniqueness of the top-right cell (a paper remark; this milestone adds no declaration for it), evenness, the
+increment or mask membership of the named cell (not exported; section 5), the location of its support arc (paper
+status), or anything about x.
+
+(b) The driver audits only the constants defined under `TurmiteLean/Highways/PlateauTopRightCell`: it audits no
+inherited declaration. The session's nanoda check re-checks the whole dependency closure, 3,421 declarations of
+which 3,397 are inherited (item D3: 15 + 6 + 1,054 + 2,322). The driver's traversal, signature capture and checker
+share one Lean environment. W9 tests the shapes of names; that the `_proof_1_k` theorems are Lean's own follows
+from the lexical scan, which is no parser (item E2 shows one limit). W11 pins the statement against a file the same
+Lean produced. Nothing beyond the kernel's acceptance is established.
+
+(c) The nanoda check is the session's own, independent of Lean's kernel in implementation, not of the session.
+
+(d) The subagent's breaches and failures, from its logs. Phase 1: one breach, two commands appending log text that
+named scratch files in short form (16:13:02, 16:14:30), and three failed commands (16:07:34; 16:12:43;
+16:14:08–16:14:13, rerun; its failures log). Phase 2: one breach, a message with two tool calls (between 16:32:09
+and 16:35:30); no failure. Phase 3: no breach; two Read calls of an exit file not yet written. Phase 4, up to its
+hand-back: one breach of the Phase 2 kind (between 17:22:08 and 17:24:28); no failed command. Phase 5, up to the
+writing of this version: one breach of the same kind (two Read calls, between 17:50:15 and 17:51:05); no failed
+command. The session's audits (items H, L1) agree except in one count: two error-flagged results in Phase 1 against
+the subagent's three failed commands, the third lying in a command whose last part succeeded, which the harness did
+not flag. The session's own list is `process/my_failures.txt` (items 1 to 10 up to the Phase 4 brief; later items
+follow below a dated line).
+
+(e) The proofs of inherited theorems were not re-read by the subagent or by the session; they are kernel-checked
+through the build and re-checked by nanoda as dependencies. No executable behaviour was tested.
+
+(f) No stage evaluation: the subagent's scan of the module (16:15:21) found none of the forbidden tokens and listed
+its 2 `decide` and 15 `omega`, none at a numeral index of a lap, a return time or a count; the driver's scan passed;
+none of the subagent's 14 scratch Lean files holds `#eval` or `#reduce` (17:16:41), though two use `run_cmd` to
+traverse the environment, as the driver does. By its figures (item K) the session ran no `#eval`, no `#reduce` and
+no stage evaluation; three scratch copies of its checker sample hold such a line, read only by the Python scan,
+which refused each.
+
+## 9. Evidence map
+
+- The record `docs/m2_top_right_cell_first_contact_instruction_verbatim.md`; the module
+  `TurmiteLean/Highways/PlateauTopRightCell/FirstContact.lean`; the driver `scripts/plateau_top_right_cell/`.
+- The evidence folder `docs/m2_top_right_cell_first_contact_evidence/`: its `README.md`, the manifest in words,
+  and `MANIFEST.sha256` (sha256, size and path of every milestone file except itself), both the session's; the
+  fourteen outputs of run 1 and
+  `verify_parity_output.txt`; `parity_run/`; `focused/` and `focused_run/`, the new theorem's checks;
+  `focused_f2_f3/` and `focused_f2_f3_run/`; `subagent/`; the session's `orchestrator_checks/`, `nanoda/` and
+  `process/`.
+- Re-running, from the repository root, each into a NEW destination:
+  `EVIDENCE=docs/<new name>_evidence sh scripts/verify_parity.sh`;
+  `EVIDENCE=<new destination> sh scripts/plateau_slide_failure/verify_plateau_slide_failure.sh`;
+  `EVIDENCE=<new destination> sh scripts/plateau_top_right_cell/verify_plateau_top_right_cell.sh`, the last two
+  outside every `docs/` directory whose name ends in `_evidence`.

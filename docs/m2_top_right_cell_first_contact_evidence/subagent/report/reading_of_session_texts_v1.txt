@@ -1,0 +1,211 @@
+reading_of_session_texts_v1.txt -- the subagent's adversarial reading of the session's four texts (Phase 5, Task B)
+
+Texts (P5 = /private/tmp/claude-501/s/287161708042/scratchpad/trf_inputs_phase5, digests checked 17:50:15 UTC):
+evidence_README_v1.md (README), nanoda_README.md (NANODA), commit_message_v1.txt (COMMIT), replacement_passages.md
+(PASSAGES, fifth version). Sources used: the subagent's logs and files under
+/private/tmp/claude-501/s/287161708042/scratchpad/trf (A); the session's figures A to K (P4/session_figures.txt) and
+L to Q (P5/session_figures_addendum.txt); the repository sources the briefs let me read (the module, Contact.lean,
+NonRepetition.lean, ReturnChronology.lean, IntervalVisits.lean, check_outputs.py, the reviewed note); the session's
+staging listing (P5/session_staging_listing.txt) and my staging map (A/stage_map_1.tsv). Every backticked name was
+resolved by script: A/final/name_check.py, output A/final/name_check_output.txt (18:01:55). Not reported again (the
+brief lists them as known): the README's breach counts and the commit message's bullets ending at Phase 4, the
+README's folder description of files this phase adds, the listing being a snapshot, the commit message without file
+counts. MATERIAL = false, or says more than its source, or misattributed; minor = precision, completeness, wording.
+
+== README (evidence_README_v1.md) ==
+
+R1  line 49, MATERIAL. "Every command below was run from the repository root on the M2, one Lean process at a time,
+    under `nice -n 19`." Item 5 below it is the nanoda check, whose build ran "each module as `lean -j1 -R . -o <object>
+    <source>` in the snapshot" (NANODA lines 130-131), i.e. inside the isolated snapshot, not from the repository
+    root; the README's own item 5 says its commands are in `nanoda/`. Correct: "Items 1 to 4 were run from the
+    repository root; the nanoda check of item 5 ran on its isolated snapshot (nanoda/README.md); every Lean process
+    of either party ran one at a time under `nice -n 19` (the subagent's log; item O)."
+
+R2  lines 61-62, MATERIAL. "The run also rewrote six tracked `scripts/*/TheoremStatements.lean` files with unchanged
+    bytes and nothing else outside this folder". Item F4 counts, by modification times, the files written "outside
+    .git and .lake" and finds none under .lake; it says nothing about .git. Correct: "... with unchanged bytes and, by
+    modification times, wrote no other file outside this folder except possibly under `.git` (none under `.lake`)".
+
+R3  lines 147-148, MATERIAL. "The driver's source scan admits no declaration word other than `theorem`". The scan
+    rejects the words on its lists; check_outputs.py (lines 28-30 of its docstring): "The scan is a lexical test
+    against these lists, not a Lean parser: a command that is on none of them is not recognised by it." Correct:
+    "The driver's source scan rejects the declaration and command words on its list (instance, attribute, notation,
+    macro, syntax, elab, opaque, partial, initialize, export, def, abbrev, structure, inductive, class and others)
+    and every public theorem but the target's short name; a command on none of its lists is not recognised by it,
+    but a constant it declared would still be audited by defining module and would have to fit W9's shapes."
+
+R4  lines 41-42, minor (needs a source). "re-hashed by the session at 17:02:14, after the runs: unchanged." No item of
+    A to Q records a re-hash of the six files at 17:02:14 (that is the time of item E3, the session's run of the
+    checker). Cite the output that holds the re-hash; the subagent's own re-hashes of the six files (16:54:45,
+    17:11:50, 17:34:15, 17:50:15; A/frozen_digests_*.txt, A/seven_digests_p5_step0.txt) could be cited instead.
+
+R5  lines 89-90, minor. "the subagent's first inventory": the subagent's first inventory RUN failed (exit 1; kept as
+    inventory_out.txt); the list compared is the second run's (inventory_out_run2.txt). Correct: "the subagent's
+    Phase 1 inventory (`inventory_out_run2.txt`)". Same wording in NANODA line 161 and COMMIT line 43.
+
+R6  lines 92-94, minor (needs a source). "(17:02:55 to 17:03:03, exit 0) ... (the two compiled files differ as bytes)":
+    item D5 gives the times and "24 of 24", not the exit status or the byte difference. Cite
+    `nanoda/step_outputs/olean_compare_lake_vs_fresh_out.txt` (in the listing) for both.
+
+R7  lines 161-165, minor. "Among the scratch files of either party that end in `.lean`, exactly three hold such a
+    line" cites only the session's `no_eval_check_output.txt`; nothing in A to Q says that check read the subagent's
+    scratch. The subagent's own check (17:16:41: 14 scratch .lean files, 0 with `#eval` or `#reduce`; report 8 (f);
+    A/p4_scratch_lean_files.txt) supports the subagent's half. Correct: cite both, or state the folders the session's
+    check covered.
+
+R8  lines 15-18, minor. "it gives one witness cell, chosen before `y`: the top-right cell of the half-open walk
+    footprint": the theorem states the existence of a cell satisfying TopRight; that the maxima identify one cell is
+    a paper remark (PASSAGES lines 88-90). Correct: "a witness cell, chosen before y, that is top-right in the
+    half-open walk footprint (the maxima identify one cell, a paper remark)".
+
+R9  line 8, minor. `MANIFEST.sha256` is in neither the session's listing (not even as "not written yet") nor the
+    subagent's map; the README and the report's section 9 name it. The listing should carry it as "not written yet".
+
+R10 line 128 against item L3, minor. The README and the listing name `orchestrator_checks/main_text_check_output.txt`
+    ("not written yet"); item L3 names `orchestrator_checks/main_text_check_output_v1.txt`. One name for the check of
+    each version is needed (or both files listed).
+
+R11 line 127 against the listing (its line 27), minor. `orchestrator_checks/passages_cite_check_output.txt` is staged
+    from `passages_v4_cite_check_output.txt`, the FOURTH version's cite check, while section 5 is the fifth version and
+    the session's decisions (finding 5) cite the fifth version's rebuild check under the same name.
+
+R12 "What the checks show" (lines 138-165), minor, the commission's section 4. Not named: the exclusions "sorry,
+    admit, new axioms, native_decide and unsafe" (the scan's tokens, check_outputs.py lines 10-11); and of the
+    preservation items "all 816 inherited Lean files", "the frozen M6 files", "all prior reports" and "Add no path
+    inside an inherited archive" (only 9,077, 8,374, 111 and 1,514 are given).
+
+R13 lines 179-187, minor. "Not in this folder" leaves out classes of the subagent's files that are not placed: its
+    status outputs (they name untracked files of the author), the development destination's files (a digest listing
+    instead), the empty control outputs, the three full shasum listings (summaries instead, Task C), its previews
+    and superseded templates. Either name them or point to the subagent's left-out list if it is placed.
+
+== NANODA (nanoda_README.md) ==
+
+N1  lines 72-73, MATERIAL. "were compared as data (nothing imported or evaluated)": line 159 says the comparison
+    program `olean_compare_trf.lean.txt` was "run with the pinned `lean --run`" (item K lists it among the session's
+    Lean processes): a program was evaluated. Correct: "were compared as data by a scratch program run with the
+    pinned `lean --run` (17:02:55-17:03:03), which imports neither module and evaluates no stage".
+
+N2  line 99 against lines 110-111, minor. Line 99 pins "the three executables (lean4export, nanoda_bin and the pinned
+    `lean`)"; lines 110-111 say "The two reviewed executables and the comparator were executed in place from the
+    author's review directory". Say where the pinned `lean` was executed from (steps 2, 3, 6, 8 and the comparison
+    use it).
+
+N3  line 114, minor. "`scripts/Compare.lean` `63a85ba0…`" in a section whose heading says "scripts in `scripts/`"
+    reads as nanoda/scripts/Compare.lean, which the listing does not provide; it is the review directory's
+    comparator, pinned by digest and not placed. Write that.
+
+N4  line 21, minor. "6 of the plateau end-strip module `Shadow`": `Shadow` is
+    `TurmiteLean/Highways/PlateauSeparation/Shadow.lean`, the plateau-separation shadow module (added by the
+    end-strip milestone), not `EndStrip.lean`. Correct: "6 of the plateau-separation shadow module `Shadow` (of the
+    end-strip milestone)".
+
+N5  lines 128-129, minor. "Sources are refused if a line begins with a command that runs code at build time
+    (`#eval`, `#reduce`, `#compile`, `run_cmd`, `initialize`, `builtin_initialize`)": a test of line beginnings only,
+    and its list lacks `run_elab` and `run_meta` (the driver's module scan lists both). State the limit.
+
+N6  line 161, minor. "the subagent's first inventory": as R5.
+
+N7  lines 42-43, minor (needs a source). "in the body index only" and "in 0.793 s of wall time" are not in item D4;
+    cite the step output (`nanoda/step_outputs/s07_output.txt`, in the listing).
+
+== COMMIT (commit_message_v1.txt) ==
+
+C1  line 67, MATERIAL (misattributed). "Attribution: Written by a Claude Opus 5.5 subagent at max effort under a brief
+    from, and reviewed by, the orchestrating Claude Fable 5.2 session." Lines 54-59 of the same message give section
+    5, the evidence README and manifest, the files under orchestrator_checks/, nanoda/ and process/ and "this
+    message" to the session. Correct: "Attribution: the module, the driver and the report other than its section 5
+    were written by a Claude Opus 5.5 subagent at max effort under briefs from the orchestrating Claude Fable 5.2
+    session, which wrote section 5, the evidence README and manifest, the files under orchestrator_checks/, nanoda/
+    and process/ and this message, and reviewed the subagent's work."
+
+C2  lines 12-14, minor. "there is ONE cell c ... (the top-right cell of the half-open walk footprint)": as R8, and the
+    session changed the same wording in section 5 (decision 9: "a single existential witness ... (it does not state
+    that the witness is unique)").
+
+C3  lines 29-30, minor. "five files, made from the files of scripts/plateau_slide_failure/ by replacements": four
+    program files were made by replacements (A/make_driver.py, 32 rows); expected_theorem_statements.txt is Lean's
+    output for the new TheoremStatements.lean, copied once. Correct: "four of them made ... by replacements; the
+    expected statement file is Lean's output".
+
+C4  line 37, minor (item P; review finding R6). "builds: the module and the repository build with the pinned Lean
+    4.34.1, exit 0" can be read as the repository build covering the module; its default target does not import it.
+    Correct: "builds: the module explicitly (lake build of the module, lake env lean of the file) and the repository
+    build, whose default target does not import the module; all exit 0".
+
+C5  lines 35-52, minor, the commission's section 4. The verification bullets name no check of the public proposition
+    against the contract "with a separately written Lean example" and no captured elaborated signature (items C1 to
+    C3; the subagent's conform.lean), no exclusion of "sorry, admit, new axioms, native_decide and unsafe" (line 31
+    says only "scans its source") and nothing on "serial M2 resources".
+
+C6  line 43, minor. "the subagent's first inventory": as R5.
+
+== PASSAGES (replacement_passages.md, fifth version) ==
+
+My nine findings of Phase 4: all nine are met. 1: four helpers, three signatures and one hypothesis inside a proof
+(module lines 84, 111, 122, 166). 2: the remark "Kernel status" (lines 30-33) with the theorem's name and file. 3:
+lines 49-51 ("the commission names ... as proof guides ... by the subagent's log was written without opening those
+reports"; my steps log, Phase 1 step 1, lists both reports as not read). 4: line 52, the mathematical claim removed.
+5: line 6 and lines 54-58 and 104 (lead-ins with their spans, the label "Unresolved premises:"). 6: the remark "The
+label" (lines 34-36), marked as the session's reading. 7: lines 42-44, 88-90, 95-102. 8: lines 73-74. 9: lines 78-86.
+The diff of the fourth against the fifth version (A/final/passages_v4_v5_diff.txt, 13 hunks) holds no change outside
+these nine findings, as the session's decisions say.
+
+P1  lines 97-98, MATERIAL. "its search by name (17:42 GMT) of the Lean files outside the six closed modules finds the
+    word `topRight` only in the name `exists_topRight`". Item M: the search covered "the 331 Lean files of the library
+    at the baseline outside the six closed modules". At 17:42 the working tree also holds the new module, outside the
+    closed modules, whose names `topRight_cell_ne_first_contact` and `topRight_footprint_witness` contain the word; as
+    written the sentence is false for that tree. Correct: "its search by name (17:42 GMT) of the 331 Lean files of the
+    baseline outside the six closed modules (the new module is not among them) finds the word `topRight` ...".
+
+P2  line 97, minor. "the word `topRight`": item M searched "either case of its first letter" (`topRight`, `TopRight`).
+
+P3  line 52, minor. "This milestone states nothing about support arcs or base curves.": the section itself quotes and
+    classifies the commission's sentences about support arcs (lines 24-26, 42-44). Precise: "This milestone proves and
+    claims nothing about support arcs or base curves."
+
+== Counts ==
+
+README: 3 MATERIAL (R1, R2, R3), 10 minor (R4 to R13). NANODA: 1 MATERIAL (N1), 6 minor (N2 to N7). COMMIT: 1
+MATERIAL (C1), 5 minor (C2 to C6). PASSAGES: 1 MATERIAL (P1), 2 minor (P2, P3). In all: 6 MATERIAL, 23 minor.
+
+== Checked and found right ==
+
+- Every sentence about the subagent's work in the four texts against its logs: the three runs (times, exit statuses,
+  last lines; 98,805 bytes and 1,182 lines), the destinations and their folders, "byte-identical" for the fourteen
+  and the five (A/record_parity_table.txt, A/record_f2f3_table.txt), the 24 = 1 + 8 + 15 inventory and its names,
+  the eight helper names and the auxiliaries per helper, the development run, the controls, the subagent's counts in
+  the README's failure section (they agree with items H and L1 and with A/conduct.txt, the Phase 1 difference set
+  out in the report's section 8 (d)).
+- Every figure against A to Q: the seven-file table; 3,421, 25,408,257 bytes, 460,078 lines, 431,812 records,
+  f2210aed...; the kinds (1,879 + 1,161 + 112 + 147 + 114 + 4 + 1 + 3 = 3,421); the defining-module split (24 + 15 +
+  6 + 1,054 + 2,322 = 3,421) and the name-prefix split of step 5 (1,074 + 2,323 = 3,397 = 15 + 6 + 1,054 + 2,322,
+  the one private project constant accounting for the difference); 181 = 1 + 4 + 2 + 1 + 7 + 166; 53 cases, 52 as
+  wanted; 9,077, 8,374, 111, 1,514.
+- NANODA's "while the subagent was idle" against item O and the subagent's hand-backs: 16:21:13-16:24:02 lies between
+  the first hand-back (16:19:41) and the second message (16:27:10); 16:46:16 between 16:43:47 and 16:46:52; 17:01:48
+  and 17:02:55-17:03:03 between 16:55:52 and 17:11:16.
+- PASSAGES: every quotation against the note (lines 66 and 75) and the commission (lines 36 and 38); the line
+  references NonRepetition.lean 252, 258 and 202, ReturnChronology.lean 43 and 57, ExtremalCell.lean 67; the four
+  helpers; the cross-references (section 6.2, section 4, "in the notation of section 3", item 3) hold in the second
+  version of the report.
+- Names: every backticked name of the four texts resolves to the session's listing, the subagent's map, a folder of
+  them or a repository path, except those in R9, R10 and N3 and the files the brief lists as added in this phase
+  (the name search's output among them). My second version also names
+  `orchestrator_checks/check_before_final_placement_output.txt` (review finding R9), which the listing snapshot does
+  not hold yet.
+
+== Not checked (by me) ==
+
+- Repository paths under docs/ that the briefs do not let me open or list: docs/m6_nanoda_audit_record.md, the six
+  earlier evidence folders named in NANODA lines 92-95, docs/m6_nanoda_audit_record_evidence/.../manifests/; and the
+  report's own path, not placed yet.
+- Figures beyond A to Q: the pinned lean 1b370cfc..., Compare.lean 63a85ba0...; the first-contact split (Bounds 6,
+  LocalLaws 5, Contact 2, StoppedShadow 2); 64 modules; 9,981 constants; the wall times 1.409, 0.81, 5.142 and 0.793 s;
+  "in the body index only"; and the contents of every file under nanoda/ and orchestrator_checks/.
+- Sentences about the session's own conduct for which I would want a source: "re-hashed by the session at 17:02:14"
+  (README 41-42); "Every command below was run from the repository root" (README 49); "this session listed the six
+  folders by name only, read nothing in them and reproduced none of them" (NANODA 96-97); "which the session took
+  from the scratch archive of that milestone; the reviewed audit's own scripts were not run" (NANODA 109-110); "None
+  in the eight steps: the logs hold one run per label" (NANODA 174); "checked before the run and again after step 6"
+  (NANODA 115); the two strings withheld from the session's clock (README 186-187).

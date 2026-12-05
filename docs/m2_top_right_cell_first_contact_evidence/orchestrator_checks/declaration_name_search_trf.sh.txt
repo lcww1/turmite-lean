@@ -1,0 +1,18 @@
+#!/bin/zsh
+# Orchestrator (the top-right footprint cell and first contact): a NAME search in the Lean files outside the six
+# closed modules, as the stated basis of two sentences of the replacement passages (what the session found, not a
+# proof of absence). It reads the files named in the list lean_files_no_replay.txt (the Lean files of the library at
+# the baseline without the six closed modules) and the new module; text search only; it starts no Lean process.
+# Usage: zsh declaration_name_search_trf.sh      (run from the repository root; prints to standard output)
+set -u
+R=${0:A:h}
+L=$R/lean_files_no_replay.txt
+NEW=TurmiteLean/Highways/PlateauTopRightCell/FirstContact.lean
+date -u '+%Y-%m-%d %H:%M:%S GMT'
+echo "files named in the list: $(wc -l < $L | tr -d ' ') | of them present: $(tr '\n' '\0' < $L | xargs -0 ls 2>/dev/null | wc -l | tr -d ' ') | names holding Replay: $(/usr/bin/grep -c Replay $L) | the new module is in the list: $(/usr/bin/grep -c PlateauTopRightCell $L)"
+echo "== every line of the listed files that holds topRight or TopRight =="
+tr '\n' '\0' < $L | xargs -0 /usr/bin/grep -n -E '[tT]opRight' | cut -c1-200
+echo "== lines of the new module that hold topRight or TopRight (count, then the lines outside its header comment) =="
+/usr/bin/grep -c -E '[tT]opRight' $NEW
+/usr/bin/grep -n -E '[tT]opRight' $NEW | awk -F: '$1 > 69' | cut -c1-160
+echo "(a search by name only: a declaration that writes the two coordinate maxima out without the word topRight would escape it, and the six closed modules are not read)"

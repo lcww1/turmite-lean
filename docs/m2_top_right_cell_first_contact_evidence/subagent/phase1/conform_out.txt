@@ -1,0 +1,44 @@
+topRight_cell_ne_first_contact : ∀ (u v ρ : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        BlankReturnDataEq u v →
+          FirstSinglePass u v ρ →
+            ∃ c,
+              (c ∈ walkFootprint blank (returnTime blank ⋯ u) (returnTime blank ⋯ v) ∧
+                  (∀ (d : Cell),
+                      d ∈ walkFootprint blank (returnTime blank ⋯ u) (returnTime blank ⋯ v) → d.snd ≤ c.snd) ∧
+                    ∀ (d : Cell),
+                      d ∈ walkFootprint blank (returnTime blank ⋯ u) (returnTime blank ⋯ v) →
+                        d.snd = c.snd → d.fst ≤ c.fst) ∧
+                departureCount blank (returnTime blank ⋯ u) (returnTime blank ⋯ v - returnTime blank ⋯ u) c = 1 ∧
+                  ∀ (y : Cell), SinglePass u v ρ y → c ≠ y
+topRight_cell_ne_first_contact : ∀ (u v ρ : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        BlankReturnDataEq u v →
+          FirstSinglePass u v ρ →
+            ∃ c,
+              (c ∈
+                    walkFootprint blank (returnTime blank (BlockAligned.finiteRotorSupport blank_blockAligned) u)
+                      (returnTime blank (BlockAligned.finiteRotorSupport blank_blockAligned) v) ∧
+                  (∀ (d : Cell),
+                      d ∈
+                          walkFootprint blank (returnTime blank (BlockAligned.finiteRotorSupport blank_blockAligned) u)
+                            (returnTime blank (BlockAligned.finiteRotorSupport blank_blockAligned) v) →
+                        d.snd ≤ c.snd) ∧
+                    ∀ (d : Cell),
+                      d ∈
+                          walkFootprint blank (returnTime blank (BlockAligned.finiteRotorSupport blank_blockAligned) u)
+                            (returnTime blank (BlockAligned.finiteRotorSupport blank_blockAligned) v) →
+                        d.snd = c.snd → d.fst ≤ c.fst) ∧
+                departureCount blank (returnTime blank (BlockAligned.finiteRotorSupport blank_blockAligned) u)
+                      (returnTime blank (BlockAligned.finiteRotorSupport blank_blockAligned) v -
+                        returnTime blank (BlockAligned.finiteRotorSupport blank_blockAligned) u)
+                      c =
+                    1 ∧
+                  ∀ (y : Cell), SinglePass u v ρ y → c ≠ y
+'TurmiteLean.Highways.PlateauTopRightCell.topRight_cell_ne_first_contact' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

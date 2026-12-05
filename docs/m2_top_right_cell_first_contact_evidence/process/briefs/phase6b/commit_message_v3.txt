@@ -1,0 +1,96 @@
+M2: kernel-check that the top-right footprint cell differs from every first-contact cell
+
+Adds a kernel-checked proof, in Lean 4.34.1, of the statement contract of the commission
+recorded in docs/m2_top_right_cell_first_contact_instruction_verbatim.md, on top of
+d1a25f27 (branch lean/m2-top-right-cell-first-contact-2026-12-05). Additions only: no
+existing file is changed.
+
+New module TurmiteLean/Highways/PlateauTopRightCell/FirstContact.lean, one public theorem,
+topRight_cell_ne_first_contact. Write t r for
+returnTime Parity.blank blank_blockAligned.finiteRotorSupport r and F for
+walkFootprint Parity.blank (t u) (t v). For odd u < v (u % 2 = 1, v % 2 = 1) with
+BlankReturnDataEq u v and FirstSinglePass u v ρ there is a cell c, chosen before y, with
+- c in F, no cell of F above it, and no cell of F to its right in its row (top-right in
+  the half-open walk footprint; that these maxima identify one cell is a paper remark,
+  not stated by the theorem);
+- departureCount Parity.blank (t u) (t v - t u) c = 1;
+- c ≠ y for every cell y with SinglePass u v ρ y.
+The theorem is uniform in ρ and has no slide-failure hypothesis; the commissioned case
+(4 ≤ ρ and a failed +2 slide) and ρ = 4 follow by application, shown by elaboration in
+the evidence. Its eight helpers are private: the witness is topRight_footprint_witness,
+and both lap-to-departure implications are instances of lap_visit_departure_pos.
+This is a conditional local result. The reachability obstruction for ρ ≥ 4 remains open;
+whether c★ = x remains open in general; the milestone supplies no base anchor, no
+terminal-pair example or exclusion and no reachability conclusion.
+
+The reviewed note docs/m2_rho_ge_four_audit_corrections_note.md is unchanged. Section 5
+of the report gives the two replacement passages for the affected clauses of its lines 66
+and 75.
+
+New focused driver (scripts/plateau_top_right_cell/, five files). Four were made from the
+files of scripts/plateau_slide_failure/ by replacements; the fifth, the expected
+statement file, is Lean's output for the new statement file. The accepted verifier and
+the F2/F3 driver are unchanged. The new driver builds the module, scans its source,
+audits every constant it defines by defining module with exact kernel identities and
+axiom dependencies, captures the signature and compares it byte for byte with the
+expected file.
+
+Verification recorded in docs/m2_top_right_cell_first_contact_evidence/ and
+docs/m2_top_right_cell_first_contact_report.md:
+- builds with the pinned Lean 4.34.1, all exit 0: the module explicitly (lake build of
+  the module, lake env lean of the file) and the repository build, whose default target
+  does not import the module;
+- the statement: the session's separately written examples close, by the theorem, the
+  proposition fixed before the work, the commission's contract in the commission's
+  notation, the commissioned case and that case at ρ = 4; the driver captures the
+  elaborated signature, which equals the expected file byte for byte;
+- the new driver's run of record: PASS; 24 constants defined by the module (1 public
+  theorem, 8 private helpers, 15 generated auxiliaries), axiom dependencies within
+  propext, Classical.choice, Quot.sound; its source scan, which rejects sorry, admit,
+  axiom, native_decide and unsafe in the module (and further tokens, #eval and #reduce
+  among them), passed;
+- the session's exporter and nanoda check on a fresh build of a source snapshot:
+  "Checked 3421 declarations with no errors"; its 24 export roots are the 24 constants
+  of the driver's audit and of the subagent's inventory of its first phase;
+- one run of the accepted verifier into the new evidence folder: PASS; its fourteen
+  outputs are byte-identical to their parent blobs in
+  docs/m2_plateau_mask_arcs_slide_failure_evidence/;
+- one run of the F2/F3 driver: PASS; its five outputs are byte-identical to their parent
+  blobs in docs/m2_nested_archive_symlinks_k_anchor_e_corrections_evidence/focused/;
+- serial use of the M2: by the session's listing from its copy of the subagent's record
+  (orchestrator_checks/subagent_process_commands_output.txt) the subagent started
+  thirteen commands that run Lake, Lean, the accepted verifier or a focused driver, each
+  with nice -n 19 in front and each ended before the next began; by its controls'
+  results file (subagent/controls/results.txt) twenty-eight of its thirty control
+  invocations ran the driver's Python checker (once a changed copy of it) without nice
+  and two started the new driver under nice -n 19, which refused at its guard; by the
+  session's record its Lean commands and the Lean, exporter and nanoda processes of its
+  check ran one at a time under nice -n 19 and never while the subagent was working,
+  with one exception to the nice, a `lake --version` before the first brief, which
+  builds nothing;
+- the session's baseline lists (9,077 tracked files; 8,374 files in 111 archive
+  directories; the author's 1,514 untracked files, by count and digest) were unchanged at
+  every state check up to the one before placement; the comparison of this commit's tree
+  with d1a25f27 by path, mode and blob follows the commit and is reported to the author.
+
+Who made what: the module, the driver, the report other than its section 5, the files
+under subagent/ and under process/subagent_staging/, and the captured outputs and the
+start and end files of the three runs (verify_parity_output.txt, parity_run/,
+focused_f2_f3_run/, focused_run/) are the subagent's; the fourteen verifier outputs and
+the files of focused/ and focused_f2_f3/ were written by the accepted verifier and the
+two focused drivers in the subagent's runs; the verbatim record, section 5 of the report,
+the evidence README and manifest, the files under orchestrator_checks/, nanoda/ and
+process/ other than process/subagent_staging/ and this message are the orchestrating
+session's. The attribution line below is the programme's standing formula and is kept
+verbatim; this paragraph is the exact division.
+
+Failures and deviations are listed by party in section 8 of the report, in the evidence
+README and in process/my_failures.txt of the evidence folder.
+
+Paths, all added: the verbatim record, the report, the module, the five driver files and
+the evidence folder.
+
+Attribution: Written by a Claude Opus 5.5 subagent at max effort under a brief from, and reviewed by, the orchestrating Claude Fable 5.2 session.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>

@@ -1,0 +1,20 @@
+84:private theorem departureCount_split_returns (a b c : Nat) (x : Cell) (hab : a ≤ b) (hbc : b ≤ c) :
+87:          returnTime Parity.blank blank_blockAligned.finiteRotorSupport a) x =
+90:            returnTime Parity.blank blank_blockAligned.finiteRotorSupport a) x +
+93:            returnTime Parity.blank blank_blockAligned.finiteRotorSupport b) x := by
+110:/-- A symbol of `x` that differs at the times `b` and `a ≤ b` forces a departure from `x` in [a, b). -/
+111:private theorem departureCount_pos_of_symbol_ne (σ₀ : SymbolField) (a b : Nat) (x : Cell) (hab : a ≤ b)
+112:    (hne : (W σ₀ b).symbols x ≠ (W σ₀ a).symbols x) : 0 < departureCount σ₀ a (b - a) x := by
+116:  have hs := W_symbols_interval σ₀ a (b - a) x
+117:  change (W σ₀ (a + (b - a))).symbols x = (W σ₀ a).symbols x + increment (departureCount σ₀ a (b - a) x) at hs
+122:private theorem lap_visit_departure_pos (m : Nat) (x : Cell) (hpos : 0 < visitCount (lapIter m Parity.blank) x) :
+125:        returnTime Parity.blank blank_blockAligned.finiteRotorSupport m) x := by
+126:  apply departureCount_pos_of_symbol_ne Parity.blank _ _ x
+130:  show lapIter m Parity.blank x + increment (visitCount (lapIter m Parity.blank) x) ≠ lapIter m Parity.blank x
+131:  have hle := visitCount_le_two (lapIter m Parity.blank) x
+132:  rcases (show visitCount (lapIter m Parity.blank) x = 1 ∨ visitCount (lapIter m Parity.blank) x = 2 by omega)
+135:    exact (symbol_add_increment_ne (lapIter m Parity.blank x)).1
+137:    exact (symbol_add_increment_ne (lapIter m Parity.blank x)).2
+166:  have hrotW : ∀ x,
+167:      rotorOf ((W Parity.blank (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v)).symbols x) =
+168:        rotorOf ((W Parity.blank (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)).symbols x) := by

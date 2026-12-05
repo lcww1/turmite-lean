@@ -1,0 +1,26 @@
+1:import TurmiteLean.Highways.PlateauFirstContact.Bounds
+2:import TurmiteLean.Parity.CornerVisits
+3:import TurmiteLean.Parity.BoundedReturns
+71:namespace TurmiteLean.Highways.PlateauTopRightCell
+72:open TurmiteLean.Parity PlateauSeparation PlateauFirstContact
+74:/-- The return times of the blank start are monotone in the index. -/
+75:private theorem blank_returnTime_mono (a b : Nat) (hab : a ≤ b) :
+83:/-- For return indices `a ≤ b ≤ c` the departures in [t a, t c) are those in [t a, t b) plus those in [t b, t c). -/
+84:private theorem departureCount_split_returns (a b c : Nat) (x : Cell) (hab : a ≤ b) (hbc : b ≤ c) :
+110:/-- A symbol of `x` that differs at the times `b` and `a ≤ b` forces a departure from `x` in [a, b). -/
+111:private theorem departureCount_pos_of_symbol_ne (σ₀ : SymbolField) (a b : Nat) (x : Cell) (hab : a ≤ b)
+121:/-- **The lap-to-departure bridge.** A positive visit count on the lap `m` gives a departure in [t m, t (m + 1)). -/
+122:private theorem lap_visit_departure_pos (m : Nat) (x : Cell) (hpos : 0 < visitCount (lapIter m Parity.blank) x) :
+139:/-- **The witness.** The top-right cell of the half-open footprint of [t u, t v), kept by name, has one departure. -/
+140:private theorem topRight_footprint_witness (u v : Nat) (huv : u < v) (h : BlankReturnDataEq u v) :
+198:/-- A first-contact cell has a positive visit count on the lap of some `j` with u + ρ < j < v. -/
+199:private theorem singlePass_later_lap (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+230:/-- A first-contact cell is departed from at least twice in [t u, t v): on the lap `u + ρ` and on a later lap. -/
+231:private theorem singlePass_two_departures (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+238:  have d1 := lap_visit_departure_pos (u + ρ) y hfirst
+246:/-- **The one-departure helper.** A cell departed from exactly once in [t u, t v) is no first-contact cell. -/
+247:private theorem one_departure_ne_singlePass (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+258:/-- **The top-right footprint cell differs from every first-contact cell.** For odd return indices `u < v` of the
+262:theorem topRight_cell_ne_first_contact (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+282:#print axioms topRight_cell_ne_first_contact
+284:end TurmiteLean.Highways.PlateauTopRightCell

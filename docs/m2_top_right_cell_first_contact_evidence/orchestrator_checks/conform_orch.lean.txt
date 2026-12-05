@@ -1,0 +1,118 @@
+import TurmiteLean.Highways.PlateauTopRightCell.FirstContact
+
+/-! Orchestrator conformance check (the top-right footprint cell and first contact). Part 1: the fixed
+proposition of `targets_fixed.lean`, verbatim, is closed by the subagent's theorem of the agreed name. Part 2: the
+commission's statement contract, written in the commission's notation with three local abbreviations, is closed
+by the published theorem applied to its hypotheses — in general, in the commissioned case (4 ≤ ρ and failure of
+the immediate two-step slide) and at ρ = 4. Part 3 prints the target and the theorem. Nothing here is evaluated;
+no stage, return time, walk or footprint is computed. -/
+
+namespace TurmiteLean.Highways.PlateauTopRightCell
+open TurmiteLean.Parity PlateauSeparation PlateauFirstContact
+
+-- Part 1
+example : ∀ (u v ρ : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v → FirstSinglePass u v ρ →
+    ∃ c : Cell,
+      (c ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 ≤ c.2) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 = c.2 → d.1 ≤ c.1)) ∧
+      departureCount Parity.blank
+          (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+          (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v -
+            returnTime Parity.blank blank_blockAligned.finiteRotorSupport u) c = 1 ∧
+      (∀ y : Cell, SinglePass u v ρ y → c ≠ y) := @topRight_cell_ne_first_contact
+
+end TurmiteLean.Highways.PlateauTopRightCell
+
+namespace TrfContract
+open TurmiteLean TurmiteLean.Parity TurmiteLean.Highways.PlateauSeparation
+  TurmiteLean.Highways.PlateauFirstContact TurmiteLean.Highways.PlateauTopRightCell
+
+/-- The commission: "TopRight merely abbreviates the displayed predicate." -/
+abbrev TopRight (F : List Cell) (c : Cell) : Prop :=
+  c ∈ F ∧ (∀ d ∈ F, d.2 ≤ c.2) ∧ (∀ d ∈ F, d.2 = c.2 → d.1 ≤ c.1)
+
+/-- The commission's t(r). -/
+noncomputable abbrev t (r : Nat) : Nat := returnTime Parity.blank blank_blockAligned.finiteRotorSupport r
+
+/-- The commission's F: the half-open walk footprint between the two return times. -/
+noncomputable abbrev F (u v : Nat) : List Cell := walkFootprint Parity.blank (t u) (t v)
+
+-- Part 2, the contract (the commission's c★ is written c)
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+    (h : BlankReturnDataEq u v) (hρ : FirstSinglePass u v ρ) :
+    ∃ c : Cell, TopRight (F u v) c ∧
+      departureCount Parity.blank (t u) (t v - t u) c = 1 ∧
+      (∀ y : Cell, SinglePass u v ρ y → c ≠ y) :=
+  topRight_cell_ne_first_contact u v ρ hu hv huv h hρ
+
+-- Part 2, the commissioned case: 4 ≤ ρ and failure of the immediate two-step slide
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+    (h : BlankReturnDataEq u v) (hρ : FirstSinglePass u v ρ)
+    (_h4 : 4 ≤ ρ) (_hfail : ¬ BlankReturnDataEq (u + 2) (v + 2)) :
+    ∃ c : Cell, TopRight (F u v) c ∧
+      departureCount Parity.blank (t u) (t v - t u) c = 1 ∧
+      (∀ y : Cell, SinglePass u v ρ y → c ≠ y) :=
+  topRight_cell_ne_first_contact u v ρ hu hv huv h hρ
+
+-- Part 2, the commissioned case at ρ = 4
+example (u v : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+    (h : BlankReturnDataEq u v) (hρ : FirstSinglePass u v 4)
+    (_hfail : ¬ BlankReturnDataEq (u + 2) (v + 2)) :
+    ∃ c : Cell, TopRight (F u v) c ∧
+      departureCount Parity.blank (t u) (t v - t u) c = 1 ∧
+      (∀ y : Cell, SinglePass u v 4 y → c ≠ y) :=
+  topRight_cell_ne_first_contact u v 4 hu hv huv h hρ
+
+end TrfContract
+
+namespace TurmiteLean.Highways.PlateauTopRightCell
+open TurmiteLean.Parity PlateauSeparation PlateauFirstContact
+
+-- Part 3: target, then theorem, proof terms printed
+set_option pp.proofs true in
+#check (∀ (u v ρ : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v → FirstSinglePass u v ρ →
+    ∃ c : Cell,
+      (c ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 ≤ c.2) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 = c.2 → d.1 ≤ c.1)) ∧
+      departureCount Parity.blank
+          (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+          (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v -
+            returnTime Parity.blank blank_blockAligned.finiteRotorSupport u) c = 1 ∧
+      (∀ y : Cell, SinglePass u v ρ y → c ≠ y) : Prop)
+set_option pp.proofs true in
+#check @topRight_cell_ne_first_contact
+-- Part 3: target, then theorem, plain
+#check (∀ (u v ρ : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v → FirstSinglePass u v ρ →
+    ∃ c : Cell,
+      (c ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 ≤ c.2) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 = c.2 → d.1 ≤ c.1)) ∧
+      departureCount Parity.blank
+          (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+          (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v -
+            returnTime Parity.blank blank_blockAligned.finiteRotorSupport u) c = 1 ∧
+      (∀ y : Cell, SinglePass u v ρ y → c ≠ y) : Prop)
+#check @topRight_cell_ne_first_contact
+#print axioms topRight_cell_ne_first_contact
+
+end TurmiteLean.Highways.PlateauTopRightCell

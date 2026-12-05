@@ -1,0 +1,18 @@
+∀ (u v ρ : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        BlankReturnDataEq u v →
+          FirstSinglePass u v ρ →
+            ∃ c,
+              (c ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) ∧
+                  (∀ (d : Cell),
+                      d ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) →
+                        d.snd ≤ c.snd) ∧
+                    ∀ (d : Cell),
+                      d ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) →
+                        d.snd = c.snd → d.fst ≤ c.fst) ∧
+                departureCount Parity.blank (returnTime Parity.blank ⋯ u)
+                      (returnTime Parity.blank ⋯ v - returnTime Parity.blank ⋯ u) c =
+                    1 ∧
+                  ∀ (y : Cell), SinglePass u v ρ y → c ≠ y : Prop
