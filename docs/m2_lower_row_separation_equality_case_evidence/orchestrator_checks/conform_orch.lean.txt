@@ -1,0 +1,167 @@
+import TurmiteLean.Highways.PlateauLowerRowSeparation.TopRightCell
+import TurmiteLean.Highways.PlateauTopRightCell.FirstContact
+
+/-! Orchestrator contract check (lower-row separation). Part 1: the two fixed propositions of
+`targets_fixed.lean`, verbatim, are closed by the theorems of the agreed names. Part 2: the commission's contract,
+written in the commission's notation with five local abbreviations, is closed by the existing public theorem
+`topRight_cell_ne_first_contact` and the new one, the cell being chosen once. Part 3 prints the targets and the
+theorems. Nothing here is evaluated; no stage, return time, walk, footprint, tiling or curve is computed. -/
+
+namespace TurmiteLean.Highways.PlateauLowerRowSeparation
+open TurmiteLean.Parity PlateauSeparation PlateauFirstContact
+
+-- Part 1
+example : ∀ (u v : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v →
+    ∀ c : Cell,
+      (c ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 ≤ c.2) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 = c.2 → d.1 ≤ c.1)) →
+      ∀ y : Cell, y.2 ≤ -1 →
+        ∀ b : Side, labelDifference u v ⟨y, b⟩ = 1 →
+          ∀ s : Side, ¬ (tiling (lapIter u Parity.blank)).CurveConnected ⟨c, s⟩ ⟨y, b⟩ := @topRight_cell_not_connected_lower_support
+
+example : ∀ (u v ρ : Nat) (y : Cell), SinglePass u v ρ y → ∃ b : Side, labelDifference u v ⟨y, b⟩ = 1 := @singlePass_support_side
+
+end TurmiteLean.Highways.PlateauLowerRowSeparation
+
+namespace LrsContract
+open TurmiteLean TurmiteLean.Parity TurmiteLean.Highways.PlateauSeparation
+  TurmiteLean.Highways.PlateauFirstContact TurmiteLean.Highways.PlateauTopRightCell
+  TurmiteLean.Highways.PlateauLowerRowSeparation
+
+/-- The commission: "TopRight F c abbreviates" the displayed predicate. -/
+abbrev TopRight (F : List Cell) (c : Cell) : Prop :=
+  c ∈ F ∧ (∀ d ∈ F, d.2 ≤ c.2) ∧ (∀ d ∈ F, d.2 = c.2 → d.1 ≤ c.1)
+
+/-- The commission's t(i). -/
+noncomputable abbrev t (i : Nat) : Nat := returnTime Parity.blank blank_blockAligned.finiteRotorSupport i
+
+/-- The commission's F: the actual half-open footprint between the two return times. -/
+noncomputable abbrev F (u v : Nat) : List Cell := walkFootprint Parity.blank (t u) (t v)
+
+/-- The commission's Tᵢ. -/
+noncomputable abbrev T (i : Nat) : Configuration := tiling (lapIter i Parity.blank)
+
+/-- The commission's δ. -/
+noncomputable abbrev δ (u v : Nat) : Labels := labelDifference u v
+
+-- C1: the whole contract (the commission's c★ is written c; it is chosen once, before y, b and s)
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+    (h : BlankReturnDataEq u v) (hρ : FirstSinglePass u v ρ) :
+    ∃ c : Cell, TopRight (F u v) c ∧
+      departureCount Parity.blank (t u) (t v - t u) c = 1 ∧
+      (∀ y : Cell, SinglePass u v ρ y → c ≠ y) ∧
+      (∀ y : Cell, SinglePass u v ρ y → y.2 ≤ -1 →
+        ∀ b : Side, δ u v ⟨y, b⟩ = 1 →
+        ∀ s : Side, ¬ (T u).CurveConnected ⟨c, s⟩ ⟨y, b⟩) := by
+  obtain ⟨c, hc, hd, hne⟩ := topRight_cell_ne_first_contact u v ρ hu hv huv h hρ
+  exact ⟨c, hc, hd, hne, fun y _ hy b hb s =>
+    topRight_cell_not_connected_lower_support u v hu hv huv h c hc y hy b hb s⟩
+
+-- C2: the whole contract at ρ = 4
+example (u v : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+    (h : BlankReturnDataEq u v) (hρ : FirstSinglePass u v 4) :
+    ∃ c : Cell, TopRight (F u v) c ∧
+      departureCount Parity.blank (t u) (t v - t u) c = 1 ∧
+      (∀ y : Cell, SinglePass u v 4 y → c ≠ y) ∧
+      (∀ y : Cell, SinglePass u v 4 y → y.2 ≤ -1 →
+        ∀ b : Side, δ u v ⟨y, b⟩ = 1 →
+        ∀ s : Side, ¬ (T u).CurveConnected ⟨c, s⟩ ⟨y, b⟩) := by
+  obtain ⟨c, hc, hd, hne⟩ := topRight_cell_ne_first_contact u v 4 hu hv huv h hρ
+  exact ⟨c, hc, hd, hne, fun y _ hy b hb s =>
+    topRight_cell_not_connected_lower_support u v hu hv huv h c hc y hy b hb s⟩
+
+-- C3: the whole contract in the terminal ρ ≥ 4 setting (neither further hypothesis is used)
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+    (h : BlankReturnDataEq u v) (hρ : FirstSinglePass u v ρ)
+    (_h4 : 4 ≤ ρ) (_hfail : ¬ BlankReturnDataEq (u + 2) (v + 2)) :
+    ∃ c : Cell, TopRight (F u v) c ∧
+      departureCount Parity.blank (t u) (t v - t u) c = 1 ∧
+      (∀ y : Cell, SinglePass u v ρ y → c ≠ y) ∧
+      (∀ y : Cell, SinglePass u v ρ y → y.2 ≤ -1 →
+        ∀ b : Side, δ u v ⟨y, b⟩ = 1 →
+        ∀ s : Side, ¬ (T u).CurveConnected ⟨c, s⟩ ⟨y, b⟩) := by
+  obtain ⟨c, hc, hd, hne⟩ := topRight_cell_ne_first_contact u v ρ hu hv huv h hρ
+  exact ⟨c, hc, hd, hne, fun y _ hy b hb s =>
+    topRight_cell_not_connected_lower_support u v hu hv huv h c hc y hy b hb s⟩
+
+-- C4: the boundary rows, y.2 = −1 and c.2 = 0, every support side b and every side s
+example : ∀ (u v : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v →
+    ∀ c : Cell, TopRight (F u v) c → c.2 = 0 → ∀ y : Cell, y.2 = -1 →
+      ∀ b : Side, δ u v ⟨y, b⟩ = 1 → ∀ s : Side, ¬ (T u).CurveConnected ⟨c, s⟩ ⟨y, b⟩ :=
+  fun u v hu hv huv h c hc _ y hy b hb s =>
+    topRight_cell_not_connected_lower_support u v hu hv huv h c hc y (Int.le_of_eq hy) b hb s
+
+-- C5: SinglePass supplies a support side
+example (u v ρ : Nat) (y : Cell) (hy : SinglePass u v ρ y) : ∃ b : Side, δ u v ⟨y, b⟩ = 1 :=
+  singlePass_support_side u v ρ y hy
+
+-- C6: for the cell of the contract, every first-contact cell in a row ≤ −1 HAS a support side, and no side of
+-- the cell is connected to it
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+    (h : BlankReturnDataEq u v) (hρ : FirstSinglePass u v ρ) :
+    ∃ c : Cell, TopRight (F u v) c ∧ ∀ y : Cell, SinglePass u v ρ y → y.2 ≤ -1 →
+      ∃ b : Side, δ u v ⟨y, b⟩ = 1 ∧ ∀ s : Side, ¬ (T u).CurveConnected ⟨c, s⟩ ⟨y, b⟩ := by
+  obtain ⟨c, hc, _, _⟩ := topRight_cell_ne_first_contact u v ρ hu hv huv h hρ
+  refine ⟨c, hc, fun y hy hrow => ?_⟩
+  obtain ⟨b, hb⟩ := singlePass_support_side u v ρ y hy
+  exact ⟨b, hb, fun s => topRight_cell_not_connected_lower_support u v hu hv huv h c hc y hrow b hb s⟩
+
+end LrsContract
+
+namespace TurmiteLean.Highways.PlateauLowerRowSeparation
+open TurmiteLean.Parity PlateauSeparation PlateauFirstContact
+
+-- Part 3: target, then theorem, proof terms printed (topRight_cell_not_connected_lower_support)
+set_option pp.proofs true in
+#check (∀ (u v : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v →
+    ∀ c : Cell,
+      (c ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 ≤ c.2) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 = c.2 → d.1 ≤ c.1)) →
+      ∀ y : Cell, y.2 ≤ -1 →
+        ∀ b : Side, labelDifference u v ⟨y, b⟩ = 1 →
+          ∀ s : Side, ¬ (tiling (lapIter u Parity.blank)).CurveConnected ⟨c, s⟩ ⟨y, b⟩ : Prop)
+set_option pp.proofs true in
+#check @topRight_cell_not_connected_lower_support
+-- Part 3: target, then theorem, plain (topRight_cell_not_connected_lower_support)
+#check (∀ (u v : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v →
+    ∀ c : Cell,
+      (c ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 ≤ c.2) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 = c.2 → d.1 ≤ c.1)) →
+      ∀ y : Cell, y.2 ≤ -1 →
+        ∀ b : Side, labelDifference u v ⟨y, b⟩ = 1 →
+          ∀ s : Side, ¬ (tiling (lapIter u Parity.blank)).CurveConnected ⟨c, s⟩ ⟨y, b⟩ : Prop)
+#check @topRight_cell_not_connected_lower_support
+#print axioms topRight_cell_not_connected_lower_support
+
+-- Part 3: target, then theorem, proof terms printed (singlePass_support_side)
+set_option pp.proofs true in
+#check (∀ (u v ρ : Nat) (y : Cell), SinglePass u v ρ y → ∃ b : Side, labelDifference u v ⟨y, b⟩ = 1 : Prop)
+set_option pp.proofs true in
+#check @singlePass_support_side
+-- Part 3: target, then theorem, plain (singlePass_support_side)
+#check (∀ (u v ρ : Nat) (y : Cell), SinglePass u v ρ y → ∃ b : Side, labelDifference u v ⟨y, b⟩ = 1 : Prop)
+#check @singlePass_support_side
+#print axioms singlePass_support_side
+
+end TurmiteLean.Highways.PlateauLowerRowSeparation

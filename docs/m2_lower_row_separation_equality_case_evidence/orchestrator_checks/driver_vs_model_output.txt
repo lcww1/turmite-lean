@@ -1,0 +1,187 @@
+entries of the new driver directory: ['KernelAudit.lean', 'TheoremStatements.lean', 'check_outputs.py', 'expected_theorem_statements.txt', 'verify_plateau_lower_row_separation.sh']
+exactly the five expected names: True
+
+===== KernelAudit.lean (model KernelAudit.lean)
+new: 5454 bytes, 81 lines, mode 644, regular file True, sha256 9da54d28c4c18aea6ca328f4a7cbd765deb85cd474b499ba1a95abcfa6a10f31
+model: 5381 bytes, 81 lines, mode 644
+counts in the new file: {'PlateauLowerRowSeparation': 6, 'plateau_lower_row_separation': 5, 'lower-row-separation': 1} | old names left in the new file: {'PlateauTopRightCell': 0, 'plateau_top_right_cell': 1, 'top-right-cell': 0} | CR bytes 0 | non-ASCII characters 5 (model 5)
+after the inverse replacements: identical False | hunks 2 | removed lines 2 | added lines 2
+   @@ -1 +1 @@
+   -import TurmiteLean.Highways.PlateauTopRightCell.FirstContact
+   +import TurmiteLean.Highways.PlateauTopRightCell.TopRightCell
+   @@ -7 +7 @@
+   --- The three helpers are taken unchanged from scripts/plateau_slide_failure/KernelAudit.lean.
+   +-- The three helpers are taken unchanged from scripts/plateau_top_right_cell/KernelAudit.lean.
+
+===== TheoremStatements.lean (model TheoremStatements.lean)
+new: 514 bytes, 7 lines, mode 644, regular file True, sha256 e2276e17c5d08357d9dc9d995556130cee290e5d8f1ed9455cb77f8888f08305
+model: 353 bytes, 5 lines, mode 644
+counts in the new file: {'PlateauLowerRowSeparation': 3, 'plateau_lower_row_separation': 0, 'lower-row-separation': 1} | old names left in the new file: {'PlateauTopRightCell': 0, 'plateau_top_right_cell': 0, 'top-right-cell': 0} | CR bytes 0 | non-ASCII characters 0 (model 0)
+after the inverse replacements: identical False | hunks 3 | removed lines 3 | added lines 5
+   @@ -1 +1 @@
+   -import TurmiteLean.Highways.PlateauTopRightCell.FirstContact
+   +import TurmiteLean.Highways.PlateauTopRightCell.TopRightCell
+   @@ -3 +3 @@
+   --- The signature of the public plateau top-right-cell theorem (the cell inequality of Section 1 of docs/m2_rho_ge_four_audit_corrections_note.md), full implicit parameters included.
+   +-- The signatures of the two public plateau top-right-cell theorems (the lower-row separation of Section 3 of docs/m2_top_right_first_contact_shared_base_curve_audit.md), full implicit parameters included.
+   @@ -5 +5,3 @@
+   -#check @TurmiteLean.Highways.PlateauTopRightCell.topRight_cell_ne_first_contact
+   +#check @TurmiteLean.Highways.PlateauTopRightCell.topRight_cell_not_connected_lower_support
+   +set_option pp.proofs true in
+   +#check @TurmiteLean.Highways.PlateauTopRightCell.singlePass_support_side
+
+===== check_outputs.py (model check_outputs.py)
+new: 29277 bytes, 527 lines, mode 644, regular file True, sha256 fbaf252c42816e3a7daf3ceba1400fb11c8ffe9d8a426b8fc83c86f781ca939f
+model: 28991 bytes, 527 lines, mode 644
+counts in the new file: {'PlateauLowerRowSeparation': 5, 'plateau_lower_row_separation': 15, 'lower-row-separation': 8} | old names left in the new file: {'PlateauTopRightCell': 0, 'plateau_top_right_cell': 0, 'top-right-cell': 0} | CR bytes 0 | non-ASCII characters 0 (model 0)
+after the inverse replacements: identical False | hunks 11 | removed lines 13 | added lines 13
+   @@ -22 +22 @@
+   -          must match [A-Za-z][A-Za-z0-9_']*, without it it must be the target short name; a line holds
+   +          must match [A-Za-z][A-Za-z0-9_']*, without it it must be one of the two target short names; a line holds
+   @@ -25 +25 @@
+   -    So the module declares theorems only, and no public theorem other than the target. The stripper does
+   +    So the module declares theorems only, and no public theorem other than the two targets. The stripper does
+   @@ -52,2 +52,2 @@
+   -    W4 The required target, the identity of the string components TurmiteLean, Highways, PlateauTopRightCell and
+   -       topRight_cell_ne_first_contact, is a record's identity.
+   +    W4 Each required target, the identity of the string components TurmiteLean, Highways, PlateauTopRightCell and
+   +       one of topRight_cell_not_connected_lower_support, singlePass_support_side, is a record's identity.
+   @@ -74,2 +74,2 @@
+   -    W10 The signatures file is UTF-8, LF-terminated, without empty lines, and holds exactly one signature block, the
+   -       block of the required target (TheoremStatements.lean). A block starts at a line that does not begin
+   +    W10 The signatures file is UTF-8, LF-terminated, without empty lines, and holds exactly two signature blocks,
+   +       one per required target in the order of TheoremStatements.lean. A block starts at a line that does not begin
+   @@ -78 +78 @@
+   -       the first line of the file must be the start of the block.
+   +       the first line of the file must be the start of the first block.
+   @@ -83 +83 @@
+   -      Kernel dependency audit passed for N plateau top-right-cell declarations: 1 public theorem, P private
+   +      Kernel dependency audit passed for N plateau top-right-cell declarations: 2 public theorems, P private
+   @@ -86 +86 @@
+   -      Declarations by defining module: FirstContact n1.
+   +      Declarations by defining module: TopRightCell n1.
+   @@ -88 +88 @@
+   -      Signatures captured for 1 public theorem; it equals the expected statement byte for byte.
+   +      Signatures captured for 2 public theorems; they equal the expected statements byte for byte.
+   @@ -98 +98 @@
+   -TARGET_NAMES = ('topRight_cell_ne_first_contact',)
+   +TARGET_NAMES = ('topRight_cell_not_connected_lower_support', 'singlePass_support_side')
+   @@ -496 +496 @@
+   -    print(f'Kernel dependency audit passed for {n} plateau top-right-cell declarations: {public} public theorem, '
+   +    print(f'Kernel dependency audit passed for {n} plateau top-right-cell declarations: {public} public theorems, '
+   @@ -503 +503 @@
+   -    print(f'Signatures captured for {len(starts)} public theorem; it equals the expected statement byte for byte.')
+   +    print(f'Signatures captured for {len(starts)} public theorems; they equal the expected statements byte for byte.')
+
+===== expected_theorem_statements.txt (model expected_theorem_statements.txt)
+new: 2879 bytes, 43 lines, mode 644, regular file True, sha256 4981a0b6644f0e9155545b2ead58384c76c7b293e08bbb1a86862904c2206db8
+model: 3016 bytes, 43 lines, mode 644
+counts in the new file: {'PlateauLowerRowSeparation': 2, 'plateau_lower_row_separation': 0, 'lower-row-separation': 0} | old names left in the new file: {'PlateauTopRightCell': 0, 'plateau_top_right_cell': 0, 'top-right-cell': 0} | CR bytes 0 | non-ASCII characters 31 (model 27)
+after the inverse replacements: identical False | hunks 2 | removed lines 39 | added lines 39
+   @@ -1 +1 @@
+   -TurmiteLean.Highways.PlateauTopRightCell.topRight_cell_ne_first_contact : ∀ (u v ρ : Nat),
+   +TurmiteLean.Highways.PlateauTopRightCell.topRight_cell_not_connected_lower_support : ∀ (u v : Nat),
+   @@ -6,38 +6,38 @@
+   -          TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+   -            ∃ c,
+   -              (c ∈
+   -                    TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+   -                      (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+   -                        (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned) u)
+   -                      (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+   -                        (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned) v) ∧
+   -                  (∀ (d : TurmiteLean.Cell),
+   -                      d ∈
+   -                          TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+   -                            (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+   -                              (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+   -                              u)
+   -                            (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+   -                              (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+   -                              v) →
+   -                        d.snd ≤ c.snd) ∧
+   -                    ∀ (d : TurmiteLean.Cell),
+   -                      d ∈
+   -                          TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+   -                            (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+   -                              (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+   -                              u)
+   -                            (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+   -                              (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+   -                              v) →
+   -                        d.snd = c.snd → d.fst ≤ c.fst) ∧
+   -                TurmiteLean.Parity.departureCount TurmiteLean.Parity.blank
+   -                      (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+   -                        (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned) u)
+   -                      (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+   -                          (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned) v -
+   -                        TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+   -                          (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned) u)
+   -                      c =
+   -                    1 ∧
+   -                  ∀ (y : TurmiteLean.Cell), TurmiteLean.Highways.PlateauFirstContact.SinglePass u v ρ y → c ≠ y
+   +          ∀ (c : TurmiteLean.Cell),
+   +            (c ∈
+   +                  TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+   +                    (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+   +                      (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned) u)
+   +                    (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+   +                      (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned) v) ∧
+   +                (∀ (d : TurmiteLean.Cell),
+   +                    d ∈
+   +                        TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+   +                          (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+   +                            (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+   +                            u)
+   +                          (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+   +                            (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+   +                            v) →
+   +                      d.snd ≤ c.snd) ∧
+   +                  ∀ (d : TurmiteLean.Cell),
+   +                    d ∈
+   +                        TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+   +                          (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+   +                            (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+   +                            u)
+   +                          (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+   +                            (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+   +                            v) →
+   +                      d.snd = c.snd → d.fst ≤ c.fst) →
+   +              ∀ (y : TurmiteLean.Cell),
+   +                y.snd ≤ -1 →
+   +                  ∀ (b : TurmiteLean.Side),
+   +                    TurmiteLean.Highways.PlateauSeparation.labelDifference u v { cell := y, side := b } = 1 →
+   +                      ∀ (s : TurmiteLean.Side),
+   +                        ¬(TurmiteLean.Parity.tiling
+   +                                (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank)).CurveConnected
+   +                            { cell := c, side := s } { cell := y, side := b }
+   +TurmiteLean.Highways.PlateauTopRightCell.singlePass_support_side : ∀ (u v ρ : Nat) (y : TurmiteLean.Cell),
+   +  TurmiteLean.Highways.PlateauFirstContact.SinglePass u v ρ y →
+   +    ∃ b, TurmiteLean.Highways.PlateauSeparation.labelDifference u v { cell := y, side := b } = 1
+
+===== verify_plateau_lower_row_separation.sh (model verify_plateau_top_right_cell.sh)
+new: 35046 bytes, 510 lines, mode 644, regular file True, sha256 aeb95456f14cd8c222e696bcbfe5f03beee11e8977074831d49841925bf5011a
+model: 34793 bytes, 510 lines, mode 644
+counts in the new file: {'PlateauLowerRowSeparation': 7, 'plateau_lower_row_separation': 24, 'lower-row-separation': 1} | old names left in the new file: {'PlateauTopRightCell': 0, 'plateau_top_right_cell': 0, 'top-right-cell': 0} | CR bytes 0 | non-ASCII characters 0 (model 0)
+after the inverse replacements: identical False | hunks 5 | removed lines 8 | added lines 8
+   @@ -3,2 +3,2 @@
+   -# PlateauTopRightCell.FirstContact of the M2 milestone of 2026-12-05, which formalises the cell inequality of Section 1
+   -# of docs/m2_rho_ge_four_audit_corrections_note.md.
+   +# PlateauTopRightCell.TopRightCell of the M2 milestone of 2026-12-06, which formalises the lower-row separation of
+   +# Section 3 of docs/m2_top_right_first_contact_shared_base_curve_audit.md.
+   @@ -95,2 +95,2 @@
+   -# which writes the identity stream and the declarations table and prints the transcript; (viii) captures the signature
+   -# of the public theorem (TheoremStatements.lean); (ix) checks the four outputs (check_outputs.py check, W1 to
+   +# which writes the identity stream and the declarations table and prints the transcript; (viii) captures the signatures
+   +# of the two public theorems (TheoremStatements.lean); (ix) checks the four outputs (check_outputs.py check, W1 to
+   @@ -105,2 +105,2 @@
+   -# surface is exactly the one theorem topRight_cell_ne_first_contact, in the sense that the module source declares no
+   -# public theorem other than this one
+   +# surface is exactly the two theorems topRight_cell_not_connected_lower_support and singlePass_support_side, in the
+   +# sense that the module source declares no public theorem other than these two
+   @@ -108 +108 @@
+   -# (check_outputs.py check, W9, a test of the name's shape); and the captured signature of the theorem equals, byte for
+   +# (check_outputs.py check, W9, a test of the name's shape); and the captured signatures of the two equal, byte for
+   @@ -488 +488 @@
+   -lake build TurmiteLean.Highways.PlateauTopRightCell.FirstContact
+   +lake build TurmiteLean.Highways.PlateauTopRightCell.TopRightCell

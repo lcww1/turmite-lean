@@ -1,0 +1,138 @@
+"""Phase 6b, Task B: check every file name of the session's third versions (and of the report's fourth version)
+against the session's third listing and the subagent's map (text processing only; python3 -I; starts no process).
+
+Usage: python3 -I name_check_p6b.py OUTPUT
+As name_check_p6.py, with the Phase 6b inputs: the evidence README and the commit message in their third versions,
+the report's fourth version, the session's third listing, and the subagent's map stage_map_3.tsv with the names
+planned for stage_4 (PLANNED). Pools: the session's listing (all parts), the subagent's map and plan, the files now at
+the evidence folder's root, and, for repository paths outside every evidence folder, the repository itself
+(existence only). Paths into an evidence folder of another milestone are not looked up.
+"""
+
+import fnmatch
+import os
+import re
+import sys
+
+REPO = '/Users/liamwelsh/Claude/turmite-lean'
+SP = '/private/tmp/claude-501/s/287161708042/scratchpad'
+A = SP + '/lrs'
+P6B = SP + '/lrs_inputs_phase6b'
+EVREL = 'docs/m2_lower_row_separation_equality_case_evidence'
+TEXTS = [('evidence_README_v3.md', P6B + '/evidence_README_v3.md', 'ev'),
+         ('commit_message_v3.txt', P6B + '/commit_message_v3.txt', 'commit'),
+         ('main_text_v4.md', A + '/final/main_text_v4.md', 'ev')]
+PLANNED = ['subagent/phase6b/' + n for n in ('make_stage_4.py', 'state_check_p6b_digests.txt', 'name_check_p6b.py',
+                                             'name_check_p6b_out.txt', 'diff_evidence_README_v2_to_v3.txt',
+                                             'diff_commit_message_v2_to_v3.txt')] + \
+          ['subagent/report/' + n for n in ('main_text_v4_template.md', 'quote_check_main_text_v4_out.txt',
+                                            'counts_main_text_v4.txt', 'claims_v4.py', 'claims_v4.txt',
+                                            'diff_v3_to_v4.txt', 'main_text_v3.md')]
+EXT = re.compile(r'\.(txt|md|py|lean|sh|json|jsonl|tsv|sha256)$')
+
+
+def load():
+    session = []
+    for line in open(P6B + '/session_staging_listing.txt', encoding='utf-8'):
+        line = line.rstrip('\n')
+        if not line or line.startswith('#'):
+            continue
+        session.append(line.split('\t')[0])
+    mine = [line.split('\t')[0][len(EVREL) + 1:] for line in open(A + '/stage_map_3.tsv', encoding='utf-8')]
+    mine += PLANNED
+    root = sorted(os.listdir(REPO + '/' + EVREL))
+    return session, mine, root
+
+
+def candidates(token):
+    out = []
+    for part in re.split(r'[\s=(),;]+', token):
+        part = part.strip('`').rstrip('.,;:')
+        if not part or part.startswith('<') or part.startswith('…') or '<scratch>' in part:
+            continue
+        if '/' in part or EXT.search(part):
+            out.append(part)
+    return out
+
+
+def normalise(name):
+    if name.startswith(EVREL + '/'):
+        return 'ev', name[len(EVREL) + 1:]
+    if name in (EVREL, EVREL + '/'):
+        return 'ev', ''
+    if name == 'docs/m2_lower_row_separation_equality_case_report.md':
+        return 'ev', '../m2_lower_row_separation_equality_case_report.md'
+    if re.match(r'(docs|scripts|TurmiteLean)/', name) or name == 'TurmiteLean.lean':
+        return 'repo', name
+    return 'ev', name
+
+
+def lookup(rel, session, mine, root):
+    hits = []
+    for label, pool in (('SESSION', session), ('MINE', mine), ('EV-ROOT', root)):
+        if rel == '':
+            hits.append(label)
+        elif '*' in rel:
+            if any(fnmatch.fnmatch(p, rel) or fnmatch.fnmatch(os.path.basename(p), rel) for p in pool):
+                hits.append(label)
+        elif rel.endswith('/'):
+            if any(p.startswith(rel) or ('/' + rel) in ('/' + p) for p in pool):
+                hits.append(label)
+        elif '/' not in rel:
+            if any(p == rel or os.path.basename(p) == rel for p in pool):
+                hits.append(label)
+        elif rel in pool:
+            hits.append(label)
+    return hits
+
+
+def main():
+    if len(sys.argv) != 2 or os.path.exists(sys.argv[1]):
+        print('usage: name_check_p6b.py OUTPUT (a new file)', file=sys.stderr)
+        return 2
+    session, mine, root = load()
+    rep = ['name check (Phase 6b, Task B): %d session destinations, %d subagent destinations (stage_map_3.tsv and %d '
+           'planned), %d files at the evidence folder root' % (len(session), len(mine), len(PLANNED), len(root))]
+    missing = []
+    for label, path, kind in TEXTS:
+        seen = 0
+        for n, line in enumerate(open(path, encoding='utf-8').read().split('\n'), 1):
+            if kind == 'commit':
+                tokens = re.findall(r'[A-Za-z0-9_.\-]*/[A-Za-z0-9_./*\-]*|[A-Za-z0-9_\-]+\.(?:txt|md|py|lean|sh)\b',
+                                    line)
+            else:
+                tokens = re.findall(r'`([^`]+)`', line)
+            for tok in tokens:
+                for name in candidates(tok):
+                    where, rel = normalise(name)
+                    seen += 1
+                    if where == 'repo':
+                        if re.match(r'docs/[^/]*_evidence', rel) and not rel.startswith(EVREL):
+                            status = 'not looked up (an evidence folder of another milestone)'
+                        elif '*' in rel:
+                            status = 'REPO pattern'
+                        else:
+                            status = 'REPO exists' if os.path.exists(REPO + '/' + rel.rstrip('/')) else 'REPO MISSING'
+                    else:
+                        hits = lookup(rel, session, mine, root)
+                        status = '+'.join(hits) if hits else 'NOT PROVIDED'
+                    rep.append('%s:%d | %s | %s | %s' % (label, n, name, rel, status))
+                    if status in ('NOT PROVIDED', 'REPO MISSING'):
+                        missing.append('%s:%d %s (%s)' % (label, n, name, rel))
+        rep.append('%s: %d names looked at' % (label, seen))
+    rep.append('NOT PROVIDED or MISSING: %d' % len(missing))
+    rep.extend('  ' + m for m in missing)
+    with open(sys.argv[1], 'x', encoding='utf-8') as h:
+        h.write('\n'.join(rep) + '\n')
+    print(rep[0])
+    for line in rep:
+        if line.endswith('names looked at'):
+            print(line)
+    print('NOT PROVIDED or MISSING: %d' % len(missing))
+    for m in missing:
+        print('  ' + m)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

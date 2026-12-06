@@ -1,0 +1,60 @@
+topRight_cell_not_connected_lower_support : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        BlankReturnDataEq u v →
+          ∀ (c : Cell),
+            (c ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) ∧
+                (∀ (d : Cell),
+                    d ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) →
+                      d.snd ≤ c.snd) ∧
+                  ∀ (d : Cell),
+                    d ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) →
+                      d.snd = c.snd → d.fst ≤ c.fst) →
+              ∀ (y : Cell),
+                y.snd ≤ -1 →
+                  ∀ (b : Side),
+                    labelDifference u v { cell := y, side := b } = 1 →
+                      ∀ (s : Side),
+                        ¬(tiling (lapIter u Parity.blank)).CurveConnected { cell := c, side := s }
+                            { cell := y, side := b }
+topRight_cell_not_connected_lower_support : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        BlankReturnDataEq u v →
+          ∀ (c : Cell),
+            (c ∈
+                  walkFootprint Parity.blank
+                    (returnTime Parity.blank (BlockAligned.finiteRotorSupport blank_blockAligned) u)
+                    (returnTime Parity.blank (BlockAligned.finiteRotorSupport blank_blockAligned) v) ∧
+                (∀ (d : Cell),
+                    d ∈
+                        walkFootprint Parity.blank
+                          (returnTime Parity.blank (BlockAligned.finiteRotorSupport blank_blockAligned) u)
+                          (returnTime Parity.blank (BlockAligned.finiteRotorSupport blank_blockAligned) v) →
+                      d.snd ≤ c.snd) ∧
+                  ∀ (d : Cell),
+                    d ∈
+                        walkFootprint Parity.blank
+                          (returnTime Parity.blank (BlockAligned.finiteRotorSupport blank_blockAligned) u)
+                          (returnTime Parity.blank (BlockAligned.finiteRotorSupport blank_blockAligned) v) →
+                      d.snd = c.snd → d.fst ≤ c.fst) →
+              ∀ (y : Cell),
+                y.snd ≤ -1 →
+                  ∀ (b : Side),
+                    labelDifference u v { cell := y, side := b } = 1 →
+                      ∀ (s : Side),
+                        ¬(tiling (lapIter u Parity.blank)).CurveConnected { cell := c, side := s }
+                            { cell := y, side := b }
+'TurmiteLean.Highways.PlateauLowerRowSeparation.topRight_cell_not_connected_lower_support' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+singlePass_support_side : ∀ (u v ρ : Nat) (y : Cell),
+  SinglePass u v ρ y → ∃ b, labelDifference u v { cell := y, side := b } = 1
+singlePass_support_side : ∀ (u v ρ : Nat) (y : Cell),
+  SinglePass u v ρ y → ∃ b, labelDifference u v { cell := y, side := b } = 1
+'TurmiteLean.Highways.PlateauLowerRowSeparation.singlePass_support_side' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+exit 0

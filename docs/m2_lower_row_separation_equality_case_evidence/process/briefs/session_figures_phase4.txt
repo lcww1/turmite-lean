@@ -1,0 +1,247 @@
+SESSION FIGURES for the report (lower-row separation and the equality case, M2) — the orchestrating session's own results
+Every number and time below comes from an output of a command of the session (Claude Fable 5.2); times are GMT on
+2026-12-06. The file named in brackets after an item is where the session's output will lie in the evidence folder
+(EV = docs/m2_lower_row_separation_equality_case_evidence). Use these for sentences about what THE SESSION did or
+found; use your own logs for what YOU did. Where an item says "not done" or "not verified", the report must not say
+more. T1 = topRight_cell_not_connected_lower_support, T2 = singlePass_support_side.
+
+A. The commission and the start (the verbatim record's header: docs/m2_lower_row_separation_equality_case_instruction_verbatim.md)
+ A1. Commission: ONE pasted text with no typed words, stamp 2026-12-06T11:40:48.056Z in the session's record;
+     53 lines (21 of them empty), 8,050 bytes, sha256
+     8d37eba13a7b9fcf3960ff58994a81fca9d30da922db25331bee61bc16170bdd. It names no item to be supplied later.
+ A2. State displayed by the session before any change (before 11:43, and at 11:43:45): HEAD
+     487ffcd11f38bab625d25d65bd7c666d5d6701fd on
+     lean/m2-top-right-first-contact-shared-base-curve-audit-2026-12-05; its one parent
+     7a95453df0f53d9198a1a13a4c63502d37d3c60f; lean-toolchain reads leanprover/lean4:v4.34.1; 17 status entries, all
+     untracked; 0 staged; 0 modified tracked files; 9,510 tracked files; 4 tags; no stash entry.
+ A3. Baseline lists taken 11:43:53-11:44:04: 9,510 tracked files; 112 evidence and archive directories under docs
+     with 8,797 tracked files; the author's 1,514 untracked files (digest of the content list
+     e08e7b782520fbecbaf250b525ee335464e01ce64eaddb84c60a616ba02fd48c, the commission's digest). Of the 9,510 tracked
+     paths at the baseline, 819 end in .lean and 1,321 lie under docs/m6_* (counted by the session from the
+     baseline's tree at 13:20:03). [orchestrator_checks/]
+ A4. Branch lean/m2-lower-row-separation-equality-case-2026-12-06 created by the session at the baseline commit
+     (reflog time 11:44:10; HEAD unchanged). The verbatim record was placed by the session (clock line of
+     11:45:34): 62 lines (a 9-line header and the 53 lines of the commission), 12,447 bytes, sha256
+     6912325395e2c439d632f73900a5f85367447f6b80adf1f8b5818ebcf78b4e03; its last 53 lines are the commission
+     (rechecked by the session's state check at 13:15:48).
+
+B. The statements were fixed before the brief
+ B1. targets_fixed.lean (50 lines, 3,299 bytes, sha256
+     2c88e9bef4b7bf81f0f25d453970f35032e426b0b5a83a1a5b9d2df63e71425e): TWO propositions under `#check (... : Prop)`,
+     nothing proved or defined; elaborated once by the session, 11:48:48-11:48:51, exit 0; output 21 lines, no line
+     with error, warning or sorry. [orchestrator_checks/targets_fixed.lean.txt, targets_fixed_out.txt]
+ B2. The session's design decisions (first brief). The commission fixes the contract and says: "A public theorem for
+     a prescribed top-right cell is equally suitable."
+     - the stem m2_lower_row_separation_equality_case;
+     - the module in the NEW directory TurmiteLean/Highways/PlateauLowerRowSeparation/ (file TopRightCell.lean), not
+       in TurmiteLean/Highways/PlateauTopRightCell/: the inherited focused driver compiles and scans every .lean
+       file of that directory, its scan refuses a public theorem other than its one target, and its check refuses a
+       module file that defines no audited declaration, so a new file there would make the inherited driver fail,
+       and the commit is additions-only. This is the session's reading of the commission's "a fresh sibling Lean
+       module";
+     - T1 for a PRESCRIBED top-right cell: hypotheses u odd, v odd, u < v, BlankReturnDataEq u v, the cell c with
+       the three conjuncts of TopRight written out, y, y.2 ≤ -1, b, the label difference 1 at ⟨y, b⟩, s; no ρ, no
+       FirstSinglePass, no SinglePass, no failed slide, no hypothesis on a side of c;
+     - a SECOND public theorem T2 for the commission's sentence "Show how SinglePass supplies some support side at y
+       from its mask conjunct."; the commission's own words are "Publish a theorem" (singular): two public
+       theorems are the session's decision, to be reported to the author as such;
+     - every helper private; the one auxiliary that Lean generated under T1's name (T1._proof_1_1, from `omega`) has
+       a name that is not private: the session accepted it, since the inherited checker's rule W9 admits generated
+       auxiliaries by the shape of their names;
+     - a NEW focused driver directory scripts/plateau_lower_row_separation/ made from scripts/plateau_top_right_cell/
+       by replacements, although the commission's list of additions names only the module, the record, the report
+       and the evidence: the commission also says "Follow the focused procedure of
+       docs/m2_top_right_cell_first_contact_report.md", and the inherited driver cannot audit another directory;
+     - both signatures captured with proof terms printed (`set_option pp.proofs true`), so that the printed
+       statements hold no elision mark.
+
+C. Conformance of the proved theorems with the fixed targets and with the contract (the session's own checks)
+ C1. conform_orch.lean (generated by make_conform_orch_lrs.py from targets_fixed.lean; 167 lines, 9,889 bytes,
+     sha256 8b033db30e795ec127b884b29255cecef04a47f2004f75108ac5d1d76dd7f80c; last modified 11:54:09, before your
+     module existed: the module file's birth time is 12:03:30), run once by the session with
+     `nice -n 19 lake env lean`, 12:17:14-12:17:18, exit 0: output 110 lines, 10 top-level messages, none with
+     error, warning or sorry. Eight `example`s are accepted:
+       (0a), (0b) the two fixed propositions, verbatim, closed by `@topRight_cell_not_connected_lower_support` and
+           `@singlePass_support_side`;
+       (1) the commission's WHOLE contract in the commission's notation — local abbreviations `TopRight`, `t`, `F`,
+           `T` and `δ` in a scratch namespace `LrsContract`; hypotheses u odd, v odd, u < v, BlankReturnDataEq u v,
+           FirstSinglePass u v ρ; conclusion `∃ c : Cell, TopRight (F u v) c ∧ departureCount Parity.blank (t u)
+           (t v - t u) c = 1 ∧ (∀ y : Cell, SinglePass u v ρ y → c ≠ y) ∧ (∀ y : Cell, SinglePass u v ρ y →
+           y.2 ≤ -1 → ∀ b : Side, δ u v ⟨y, b⟩ = 1 → ∀ s : Side, ¬ (T u).CurveConnected ⟨c, s⟩ ⟨y, b⟩)` — closed by
+           the existing `topRight_cell_ne_first_contact u v ρ hu hv huv h hρ`, which supplies c with the first
+           three conjuncts, and T1 applied to that same c for the fourth; the cell is chosen once, before y, b, s;
+       (2) the same at ρ = 4 (hypothesis `FirstSinglePass u v 4`, `SinglePass u v 4 y` in the conclusion);
+       (3) the same with the two further hypotheses `4 ≤ ρ` and `¬ BlankReturnDataEq (u + 2) (v + 2)`: neither is
+           used;
+       (4) the boundary rows: for a top-right cell c with `c.2 = 0` and a cell y with `y.2 = -1`, every b with
+           label difference 1 and every s — closed by T1;
+       (5) `SinglePass u v ρ y → ∃ b : Side, δ u v ⟨y, b⟩ = 1`, closed by T2;
+       (6) T2 with T1: for the cell of the contract, every first-contact cell in a row ≤ -1 HAS a side b with
+           label difference 1 such that no side of the cell is connected to ⟨y, b⟩.
+     [orchestrator_checks/conform_orch.lean.txt, conform_orch_out.txt]
+ C2. pp_compare_lrs.py on that output: for each of the two theorems the printed type equals the printed target,
+     both with proof terms printed (0 elision marks) and plainly (T1: 6 elision marks; T2: 0); leading binders
+     `(u v : Nat)` for T1 and `(u v ρ : Nat) (y : Cell)` for T2; `#print axioms` for each:
+     [propext, Classical.choice, Quot.sound]. [orchestrator_checks/pp_compare_lrs.py, pp_compare_output.txt]
+ C3. signatures_vs_targets_lrs.py on the run of record's captured signatures (2,879 bytes, 43 lines, sha256
+     4981a0b6644f0e9155545b2ead58384c76c7b293e08bbb1a86862904c2206db8; run 13:16:40): 2 blocks; each equals the
+     session's printed target after the normalisation the script states; 0 elision marks; the captured text names
+     14 fully qualified constants. [orchestrator_checks/signatures_vs_targets_lrs.py,
+     signatures_vs_targets_output_record.txt]
+ C4. The session read the module in full after your first hand-back (164 lines, 12,445 bytes, sha256
+     b22d39e34bb106c2319cf2d593f03914e8ced3af2d47efeabc820d6be6d857df): two public theorems with the fixed
+     statements (heads at lines 121 and 153); two private theorems (heads at lines 90 and 99:
+     not_meetsLine_of_labelDifference_eq_one, origin_mem_walkFootprint); no definition, no notation, no set_option;
+     two `#print axioms` lines (161, 162). In T1's proof the top-right hypothesis is used once, at line 145, through
+     its second conjunct (the row maximum, `hc.2.1`), read at the cell (0, 0); the connection is turned round with
+     `connected_symm` at line 141 before `aboveLine_iff_of_connected_not_meetsLine` is applied; the fourth conjunct
+     of `blank_returns_classification` is used at line 95. The session found no step it could not follow and no
+     hypothesis beyond the fixed ones. The session did NOT read the proofs of the inherited theorems.
+ C5. For the paper parts the session wrote its own note BEFORE any text of yours on them existed
+     (P4/session_note_lrs.md: 144 lines, 12,244 bytes, sha256
+     53cb853fc7bb671fb3679b6f8fef1d9b7d627aa586985a0ff4e9ad96372bd1b8, last modified 11:57:40; your Phase 1b brief
+     was sent at 12:18:30) and read your paper_v1.md against it (P4/findings_on_paper_v1.md, written 12:59:57: what
+     agrees, four findings, three points that are not findings). Both go into the evidence folder as they are.
+     [orchestrator_checks/]
+
+D. The session's exporter and nanoda check (NOT independent of the session; independent of Lean's kernel in implementation)
+ D1. Run by the session, one process at a time under `nice -n 19`: steps 1-8 between 12:18:33 and 12:21:21, on the
+     module as you handed it back after Phase 1 (sha256 b22d39e3...57df; unchanged since). Those steps ran WHILE YOU
+     WORKED on Phase 1b, a phase in which you wrote text only: the session's script audit of your record counts no
+     command with lean or lake as a command word in that phase (item H). Snapshot: 180 modules — the new module and
+     179 others of its import closure (among them 4 plateau first-contact, 2 plateau end-strip, 1 plateau-reduction,
+     7 growth-clock, no plateau terminal-sliding module, no module of PlateauTopRightCell); one closed module in the
+     closure, TurmiteLean.Parity.ReplayTraversal (copied, hashed, compiled; displayed by no tool call of the
+     session). Fresh serial build 12:18:40-12:20:50: 180 modules, 129.8 s, every exit code 0.
+ D2. Inventory by defining module from the fresh objects: 5 constants, all theorems, all safe; 2 with private
+     names: the 2 public theorems, the 2 private helpers, 1 auxiliary T1._proof_1_1 (not private). All 5 are export
+     roots.
+ D3. Export by the pinned lean4export (sha256 17da1e16...9d0f): 13,124,886 bytes, 255,751 lines, 233,573 expression
+     records, sha256 0f224a03e2713dc7c85c42d069dd402545aa5707c97f64c9273e207e9fc9fed3. nanoda (pinned binary,
+     sha256 44ec7b3f...3968; exactly three permitted axioms, hard error otherwise): "Checked 3310 declarations with
+     no errors", exit 0, empty standard error. Index of the export's bytes: exactly the closure of the 5 roots, no
+     dependency missing; axioms only propext, Classical.choice, Quot.sound; by kind 1,775 theorems, 1,154
+     definitions, 112 inductive types, 147 constructors, 114 recursors, 4 quotient primitives, 1 opaque constant,
+     3 axioms. By defining module: 3,310 = 5 new + 3 plateau first-contact (Bounds 2, Contact 1) + 2 plateau
+     end-strip (Shadow) + 994 other project + 2,306 Lean core. The closure of T1 alone is 3,306 declarations, that
+     of T2 alone 2,641. Read-back by the reviewed comparator: "Matched 3310 declaration records to pinned import
+     environment: types, available bodies, universe parameter lists, declaration kind, inductive families and
+     recursor rules."
+ D4. Controls: valid fixture exit 0 ("Checked 4 declarations with no errors"); ill-typed fixture exit 101;
+     forbidden-axiom fixture exit 1; TWO mutation controls, one for each public theorem (the theorem given its own
+     statement as its body: one line of the export changed — line 255,751 for T1, line 173,635 for T2), each
+     rejected with exit 101; the original export's digest unchanged after each.
+ D5. Reconciliation: export roots = inventory = the names of the focused driver's audit transcript: 5 each, equal as
+     sets — against your development output (13:05:23) and again at 13:16:40 against the run of record; all 180
+     snapshot files equal the working tree then, and no tracked file under TurmiteLean differs from the baseline.
+     Your own Phase 1 inventory (inventory_out.txt, 6,189 bytes, last modified 12:09:34, before the session's roots
+     file of 12:21:03) has 5 names, equal as a set to the 5 roots (the session's script, 13:03:48). The session
+     told you its counts in the Phase 2 brief, so the focused driver's inventory was not made blind to them; your
+     Phase 1 inventory was made before the session's check. Lake's compiled module in the repository and the fresh
+     build's define the same constants with identical types, values and remaining data: 5 of 5 (the session's
+     comparison, 13:17:11-13:17:19, the pinned lean run on a scratch program that reads the two compiled files as
+     data; as bytes the two files differ).
+     [nanoda/README.md and the folders beside it]
+ D6. The tools (lean4export, nanoda_bin, the comparator, the three fixtures) are the reviewed audit's, executed in
+     place from the author's review directory and pinned against the manifests committed under
+     docs/m6_nanoda_audit_record_evidence/. The driver scripts are the session's, adapted from its own scripts of
+     the previous Lean milestone (the top-right footprint cell and first contact).
+
+E. The focused driver: the session's review and its own sample of the checker
+ E1. driver_vs_model_lrs.py: the five new driver files against the five files of scripts/plateau_top_right_cell/
+     after the inverse of the name replacements; the session read every remaining hunk (KernelAudit.lean 2,
+     TheoremStatements.lean 3, check_outputs.py 11, the expected statements 2, the shell driver 5): imports, target
+     names and the plural wording for two targets, descriptive header text, the second pp.proofs/#check pair, the
+     lake build line. Accepted without change. [orchestrator_checks/driver_vs_model_lrs.py,
+     driver_vs_model_output.txt]
+ E2. The session's sample of the checker (my_checker_sample_lrs.py, written at 13:01:59, BEFORE the session saw the
+     driver; Python processes only; run 13:05:29-13:05:30 on tampered copies of your development run, in scratch):
+     62 cases, 61 as wanted; all nine cases that are new in this round (the second target) as wanted. The one not
+     as wanted, U10: the lexical source scan passes a public theorem of a target's short name placed inside a
+     nested namespace. The kernel-level case N5 — an audit record with that nested name — IS refused. Recorded as a
+     limit of the lexical scan, inherited from the model driver; nothing was changed for it.
+     [orchestrator_checks/my_checker_sample_lrs.py, my_checker_sample_output_1.txt]
+ E3. The session's own run of the final checker (scan and check, Python only) on the run of record's five files,
+     13:16:53-13:16:54: both exit 0, with the same five result lines as lines 201 to 205 of your run's output.
+     [orchestrator_checks/my_checker_run_on_record_output.txt]
+
+F. The four runs of record (the session's own checks of YOUR runs; the session ran none of the four scripts)
+ F1. outputs_identity_check_lrs.py (13:16:04-13:16:05): the new evidence directory holds the fourteen outputs of the
+     accepted verifier's run and nothing else; they are identical to the files of
+     docs/m2_top_right_cell_first_contact_evidence/ (its root) as blobs of 487ffcd1 and as in the working tree:
+     14 of 14 each way. Identity stream decoded by the session's own decoder: 96 records, 96 distinct identities,
+     trailer `end 96 232 11663` true, transcript = the records' texts; 28 required targets present; 36 signature
+     blocks. scripts/verify_parity.sh (618 lines, sha256 7fcce75f...b876), the reference driver
+     scripts/plateau_terminal_sliding/KernelReference.lean (368 lines) and the terminal-sliding KernelAudit.lean
+     (56 lines) equal their blobs at 487ffcd1. The captured run output (98,805 bytes, 1,182 lines, sha256
+     75c3cfea3eee6dde624bec55f9ca75fe6f418010d1fe9a06387c59b040094d0c, last line `verify_parity: PASS`, 258
+     `Compiled` lines, no line with warning or error) equals the previous run's verify_parity_output.txt as a blob
+     of 487ffcd1, byte for byte.
+ F2. Same script: the five outputs of the F2/F3 driver's run are identical to the files of
+     docs/m2_top_right_cell_first_contact_evidence/focused_f2_f3/ as blobs of 487ffcd1 and as in the working tree:
+     5 of 5 each way; the five files of scripts/plateau_slide_failure/ equal their blobs at 487ffcd1. Likewise the
+     five outputs of the top-right-cell driver's run against
+     docs/m2_top_right_cell_first_contact_evidence/focused/: 5 of 5 each way; the five files of
+     scripts/plateau_top_right_cell/ equal their blobs at 487ffcd1.
+ F3. Same script: the new driver's run destination holds exactly five files, each identical to the same-named file
+     of your development run; the captured signatures equal
+     scripts/plateau_lower_row_separation/expected_theorem_statements.txt byte for byte. The three focused runs'
+     toolchain.txt are the same bytes (106 bytes, sha256 20f42f89...ca6e); the accepted verifier's toolchain.txt has
+     its own format (159 bytes). The four captured outputs: 1,182, 308, 200 and 206 lines, each ending in its PASS
+     line, none with a line holding warning or error (the session's count, 13:16).
+     [orchestrator_checks/outputs_identity_check_lrs.py, outputs_identity_check_output.txt]
+ F4. record_run_writes_check_lrs.sh, by modification times: in the window 13:07:34-13:11:22 (run 1) 20 files outside
+     .git and .lake were written: the 14 outputs and the six tracked scripts/*/TheoremStatements.lean, none of the
+     six differing from the baseline; no file under .lake written. In the window 13:12:20-13:13:45 (runs 2 to 4): no
+     file outside .git and .lake, none under .lake (the focused destinations lie outside the repository). The newest
+     file under .lake is of 12:04:18.
+     [orchestrator_checks/record_run_writes_check_lrs.sh.txt, its two outputs]
+ F5. The session's script on your record: between the submission of run 1 (13:07:34) and your next Bash command
+     (13:11:45) you made 4 other tool calls (Write 2, Edit 1, Read 1) and no Bash command; all four runs were
+     started with the background option. Your start and exit files give: run 1 13:07:37-13:11:19, run 2
+     13:12:23-13:12:37, run 3 13:13:03-13:13:12, run 4 13:13:35-13:13:42, each exit 0.
+
+G. State checks by the session's script (unfiltered status; the three baseline lists re-hashed each time)
+ after Phase 1 (12:16:50) 19 entries; after Phase 1b (12:48:44) 19; after Phase 2 (13:04:42) 20; after Phase 3
+ (13:15:48) 21 (the author's 17, the verbatim record, the module directory, the driver directory, the evidence
+ directory); nothing staged at any of them; all 9,510 tracked, 8,797 archive and 1,514 untracked baseline files
+ unchanged at each; 4 tags and 108 local branches at each; no remote ref containing HEAD at the last.
+ [orchestrator_checks/check_*_output.txt]
+
+H. The session's script audits of your record, by phase (submitted tool inputs only) [process/orchestrator_transcript_audits.txt]
+ Phase 1: 68 tool calls; 0 messages with more than one tool call; 0 error-flagged results; 2 commands name a
+   repository path in relative form (11:54:11 and 12:12:06: both in the text of an `echo` into your log, none
+   writing to such a path); 10 commands with lean or lake as a command word; one Write outside your scratch: the
+   module (12:03:30).
+ Phase 1b: 83; ONE message with five Edit calls; 0 error-flagged; 0 relative; 0 commands with lean or lake as a
+   command word; no Write or Edit outside your scratch.
+ Phase 2: 46; 0 messages with more than one tool call; 0 error-flagged; 0 relative; 2 commands with lean or lake as
+   a command word; the audit's one match for "python without -I" is `python3 --version`, which the session looked
+   at and does not count as a breach.
+ Phase 3: 23; 0; 0 error-flagged; 4 commands name a repository path in relative form: the four run commands, the
+   brief's stated exceptions; 0 commands with lean or lake as a command word (the four runs are started as `sh`
+   scripts).
+ In every phase: no command without the leading cd, none with a second cd, no git mutation, no network command,
+ no rm, no Read under the session's review folders, no Read of a closed module.
+ The audits read submitted tool INPUTS: a failed command whose result the harness did not flag as an error does not
+ show in "error-flagged results". Your hand-backs reported failed commands of your own; the report gives them from
+ YOUR logs, with their clock readings.
+
+J. The session's own failures and faults (complete list, kept as they occurred) [process/my_failures.txt]
+ The file P4/my_failures.txt (items 1 to 14).
+
+K. What the session did not do or verify
+ It proved nothing in Lean and edited no file of the repository: it created the branch and placed the verbatim
+ record. It did not read the proofs of inherited theorems. It ran none of scripts/verify_parity.sh, the F2/F3
+ driver, the top-right-cell driver and the new focused shell driver. Its nanoda check is its own, not an
+ independent party's. By its own record (7 Bash calls that start such a process), its Lean processes were:
+ `lake env lean --version` and the elaboration of targets_fixed.lean (B1; one call, 11:48:47-11:48:51), the
+ conformance run (C1), the steps of the nanoda check that run the pinned lean (the fresh build, the inventory, the
+ read-back, the split by defining module; four calls, 12:18:32-12:21:21) and the comparison of the two compiled
+ module files (D5; 13:17:11-13:17:19). It ran no `#eval`, no `#reduce`, no stage evaluation and no network command.
+ Three scratch copies written by its sample of the checker (cases U7, U8, V2 of E2) hold a line
+ `#reduce (2 : Nat) + 2` or `#eval (2 : Nat) + 2`: they were read only by the Python checker's text scan, which
+ refused each, and that sample starts no process other than `python3 -I`
+ [orchestrator_checks/no_eval_check_output.txt]. The session did not re-derive the earlier reports' paper results
+ that the corollary cites (the premise on c★'s mask membership, its south–west arc and δ(q★) = 1): it read their
+ statements and hypotheses (P4/findings_on_paper_v1.md, F1). No push, no tag, no amend.

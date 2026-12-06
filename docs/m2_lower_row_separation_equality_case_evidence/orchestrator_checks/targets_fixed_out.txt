@@ -1,0 +1,21 @@
+∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        BlankReturnDataEq u v →
+          ∀ (c : Cell),
+            (c ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) ∧
+                (∀ (d : Cell),
+                    d ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) →
+                      d.snd ≤ c.snd) ∧
+                  ∀ (d : Cell),
+                    d ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) →
+                      d.snd = c.snd → d.fst ≤ c.fst) →
+              ∀ (y : Cell),
+                y.snd ≤ -1 →
+                  ∀ (b : Side),
+                    labelDifference u v { cell := y, side := b } = 1 →
+                      ∀ (s : Side),
+                        ¬(tiling (lapIter u Parity.blank)).CurveConnected { cell := c, side := s }
+                            { cell := y, side := b } : Prop
+∀ (u v ρ : Nat) (y : Cell), SinglePass u v ρ y → ∃ b, labelDifference u v { cell := y, side := b } = 1 : Prop

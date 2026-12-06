@@ -1,0 +1,213 @@
+--- /private/tmp/claude-501/s/287161708042/scratchpad/lrs/final/main_text_v1_r1.md	2026-12-06 14:20:08
++++ /private/tmp/claude-501/s/287161708042/scratchpad/lrs/final/main_text_v2.md	2026-12-06 15:15:06
+@@ -168,7 +168,8 @@
+ 
+ `AboveLine reads 0 ≤ p.cell.2.`[C:31] The definition,
+ `def AboveLine (p : LatticeHalfEdge) : Prop := 0 ≤ p.cell.2`[M2:TurmiteLean/Parity/AxisEdges.lean:219], is
+-unfolded at lines 145 and 147.
++used at line 147 only: `hside.mp hrow` takes `hrow`, of type `(0 : Int) ≤ c.2` (line 145), as `AboveLine ⟨c, s⟩`
++and gives `0 ≤ y.2` for `AboveLine ⟨y, b⟩`, both by definitional unfolding.
+ 
+ > `Derive (0,0) ∈ F by taking the time t(u), using returnTime_lt_of_lt, atOrigin_W_returnTime and cell_mem_walkFootprint.`[C:31]
+ 
+@@ -369,7 +370,7 @@
+ 
+ Remark (NP, read against the parent's lines 59, 63 and 67): at such a pair the hypothesis of the parent's
+ conditional connection, `If q★ lies on Γ_{u+ρ+1}`[M2:docs/m2_top_right_first_contact_shared_base_curve_audit.md:67],
+-holds by step 3, and steps 6 and 7 put the pair in the parent's case
++holds by step 3, and steps 6 to 8 put the pair in the parent's case
+ 
+ > `(a) the lap u + ρ exchanges y, and m₀ = u + ρ`[M2:docs/m2_top_right_first_contact_shared_base_curve_audit.md:63]
+ 
+@@ -446,10 +447,11 @@
+ (ii) Not supported as written. Line 71's parenthesis equates a condition on a named y (its support half-edges on
+ C★) with an existential condition on the lap u + ρ. At a fixed admissible pair with δ(q★) = 1, claim A gives only
+ that a passed cell of C★ is some first-contact cell with a support half-edge on C★ (the parent's line 57); for a
+-named y the sources give one direction, sharing ⇒ vc_{u+ρ} y = 1 (Contact.lean:53). The equivalences of lines 73
+-and 75 hold pair by pair, at a pair with δ(q★) = 1, and the direction from (S) also needs the separation, since (S)
+-speaks only of rows ≥ 0. The mirror clauses rest on S4 and S5 (lines 45, 47), arguments at one given pair; "fails"
+-presupposes such a pair, and none is exhibited.
++named y the sources give one direction: if y shares, y is a cell incident to C★, and the lap u + ρ passes it
++(vc_{u+ρ} y = 1 is a conjunct of SinglePass, Contact.lean:53), so that lap passes a cell incident to C★. The
++equivalences of lines 73 and 75 hold pair by pair, at a pair with δ(q★) = 1, and the direction from (S) also needs
++the separation, since (S) speaks only of rows ≥ 0. The mirror clauses rest on S4 and S5 (lines 45, 47), arguments
++at one given pair; "fails" presupposes such a pair, and none is exhibited.
+ 
+ (iii) Replacements, in the parent's style (R1–R9 numbered for (iv)):
+ 
+@@ -497,8 +499,11 @@
+ S2–S5 and claim A stay the parent's, the mirror invariance of M the plateau report's (through S4), the Lean
+ statements KT or KC; new (NP) are only the pair-by-pair quantifiers and R5's assembly.
+ 
+-Section 5 adds, at a pair satisfying (H=) and given P★, a first-contact cell of the kind that R5 and R8 speak of
+-(NP). No other sentence of the parent audit was re-audited in this milestone.
++In the parent's own terms (its lines 73 and 75): at a pair satisfying (H=), given P★, the one-pair instance of (C)
++holds and the one-pair instance of (S) fails, since 4 ≤ ρ holds there (step 13) and section 5 supplies a y with
++SinglePass u v ρ y and 0 ≤ y.2 and a side b with δ ⟨y, b⟩ = 1 and T_u.CurveConnected ⟨c★, south⟩ ⟨y, b⟩ (NP,
++conditional on (H=) and P★; no such pair is exhibited). No other sentence of the parent audit was re-audited in this
++milestone.
+ 
+ ## 7. Verification
+ 
+@@ -508,17 +513,18 @@
+ attempt. `lake build TurmiteLean.Highways.PlateauLowerRowSeparation.TopRightCell` (12:04:16–12:04:18) exited 0 with
+ `Build completed successfully (181 jobs).`, building the module and replaying nine inherited ones; the final
+ `lake env lean` (12:04:37–12:04:39) exited 0 with the two `#print axioms` messages. The repository build
+-`lake build` (in the background, started and ended at 12:04:52) exited 0 with
+-`Build completed successfully (35 jobs).` and names no module of the new directory: the root file
+-`TurmiteLean.lean` has no occurrence of `Highways` (the subagent's count, 13:58:31), so the default target does not
+-include the module, which is therefore built explicitly. No output line holds warning, error or sorry.
++`lake build` (in the background, started and ended at 12:04:52) exited 0; its output has two lines, the completion
++line `Build completed successfully (35 jobs).` and the exit line, and names no module. Side by side: the root file
++`TurmiteLean.lean` has no occurrence of `Highways` (the subagent's count, 13:58:31), and the default build reports 35
++jobs where the build of the module reports 181. The module is built explicitly. No output line holds warning, error
++or sorry.
+ 
+ ### 7.2 The statements against the contract
+ 
+ The orchestrating session fixed both statements before the subagent's first brief, in `targets_fixed.lean` (50
+ lines, sha256 `2c88e9bef4b7bf81f0f25d453970f35032e426b0b5a83a1a5b9d2df63e71425e`: two propositions under `#check`,
+-elaborated once, 11:48:48–11:48:51, exit 0). Its `conform_orch.lean`, last modified at 11:54:09, before the module
+-file's birth (12:03:30), writes the contract in the commission's notation; run once (12:17:14–12:17:18, exit 0, no
++elaborated once, 11:48:48–11:48:51, exit 0). Its `conform_orch.lean`, last written at 11:54:09, before the module
++existed (12:03:30), writes the contract in the commission's notation; run once (12:17:14–12:17:18, exit 0, no
+ line with error, warning or sorry), it accepts eight examples: the two fixed propositions, the whole contract with
+ the cell chosen once (also at ρ = 4 and with the unused hypotheses of section 3), the boundary rows, and the second
+ theorem alone and with the first. By the session's comparisons the printed types equal its targets, the axioms are
+@@ -532,11 +538,9 @@
+ 
+ > `Follow the focused procedure of docs/m2_top_right_cell_first_contact_report.md. Inventory all new kernel declarations by defining module and exact kernel identity, including private and generated names.`[C:54]
+ 
+-The driver's files: `KernelAudit.lean` (every constant whose defining module lies in the module's directory, with
+-kind, dependencies and exact kernel identity); `TheoremStatements.lean` (the two signatures); `check_outputs.py`
+-(the source scan and the checks W1–W11); `expected_theorem_statements.txt` (Lean's output for the signatures, made by
+-the subagent at 12:54:56–12:54:59: the reference of W11); `verify_plateau_lower_row_separation.sh` (guard, build,
+-compile, scan, audit, signatures, check). The subagent derived the four program files from those of
++The driver's files are those of section 2: `KernelAudit.lean` audits by defining module, `check_outputs.py` scans
++and checks (W1–W11), and `expected_theorem_statements.txt`, the reference of W11, is Lean's output for the
++signatures, made by the subagent at 12:54:56–12:54:59. The subagent derived the four program files from those of
+ `scripts/plateau_top_right_cell/` by 32 exact textual replacements; the orchestrating session read every remaining
+ difference and accepted them unchanged. The run of record (13:13:35–13:13:42, 206 lines) exited 0 with
+ `verify_plateau_lower_row_separation: PASS`; its five outputs equal the subagent's development run's
+@@ -572,17 +576,18 @@
+ The orchestrating session ran the pinned exporter and nanoda checker (12:18:33–12:21:21) on the module as handed
+ back after Phase 1, unchanged since: an isolated snapshot of 180 modules (the module and 179 of its import closure),
+ a fresh serial build (12:18:40–12:20:50, every exit 0) and an inventory by defining module of 5 constants, all
+-export roots. The export (13,124,886 bytes, sha256
++export roots. By the session's figures (D1, L) these steps ran while the subagent worked on Phase 1b, in which it
++started no Lean or Lake process (its logs agree), and no window of a build or checker process of either party meets
++another. The export (13,124,886 bytes, sha256
+ `0f224a03e2713dc7c85c42d069dd402545aa5707c97f64c9273e207e9fc9fed3`) holds exactly their closure; nanoda printed
+ `Checked 3310 declarations with no errors`, exit 0, with only the three permitted axioms; the reviewed comparator's
+ read-back matched 3,310 records. Controls: a valid fixture exit 0, an ill-typed one 101, a forbidden-axiom one 1,
+ one mutation control per public theorem, each 101. The export roots, the session's inventory and the driver
+ transcript's names are the same 5, and so are those of the subagent's Phase 1 inventory, last modified at 12:09:34,
+ before the session's roots file (12:21:03); the driver's inventory was not blind to the session's count, given in
+-its Phase 2 brief. Lake's compiled module and the fresh build's agree on all 5 constants (13:17:11–13:17:19). The
+-tools are the reviewed audit's, pinned against the manifests under `docs/m6_nanoda_audit_record_evidence/`. The
+-check is independent of Lean's kernel in implementation; it is not independent of the orchestrating session, which
+-ran it.
++its Phase 2 brief. The tools are the reviewed audit's, pinned against the manifests under
++`docs/m6_nanoda_audit_record_evidence/`. The check is independent of Lean's kernel in implementation; it is not
++independent of the orchestrating session, which ran it.
+ 
+ ### 7.5 The three inherited scripts
+ 
+@@ -600,13 +605,17 @@
+ No output line holds warning or error. The fourteen, five and five outputs are identical to the files at the root,
+ in `focused_f2_f3/` and in `focused/` of `docs/m2_top_right_cell_first_contact_evidence/`, as blobs of 487ffcd1 and
+ in the working tree, by the subagent's comparison and by the session's; the verifier's captured output equals the
+-earlier `verify_parity_output.txt`. By the session's check of modification times, run 1 wrote outside `.git` only
+-its fourteen outputs and the six tracked `scripts/*/TheoremStatements.lean`, none differing from the baseline, and
+-runs 2 to 4 wrote nothing outside `.git`. The verifier wrote into the new evidence folder; the focused drivers, which
++earlier `verify_parity_output.txt`. By the session's check of modification times in the repository's tree, run 1
++wrote, in the repository outside `.git`, only its fourteen outputs and the six tracked
++`scripts/*/TheoremStatements.lean` (none differing from the baseline, none under `.lake`), and runs 2 to 4 wrote
++nothing in the repository outside `.git`. The verifier wrote into the new evidence folder; the focused drivers, which
+ refuse a destination beneath a `docs/` directory whose name ends in `_evidence`, ran into fresh destinations under a
+ scratch parent outside the repository, and their outputs are copied into the evidence folder with their digests.
+-`Identify the independent evidence for the new theorem separately.`[C:56] It is `focused/` with `focused_run/` (the
+-new driver's run of record) and `nanoda/` (the session's export and check), named apart from the inherited runs.
++`Identify the independent evidence for the new theorem separately.`[C:56] It has three parts, none an output of the
++three inherited scripts: `focused/` with `focused_run/` (the new driver's run of record), `nanoda/` (the session's
++export and check) and the session's statement checks of 7.2 (`orchestrator_checks/targets_fixed.lean.txt` and
++`orchestrator_checks/conform_orch.lean.txt`, with their outputs). Their independence of one another is only what 7.2
++and 7.4 say.
+ 
+ ## 8. Preservation
+ 
+@@ -626,7 +635,7 @@
+ ## 9. Limits, failures and unverified claims
+ 
+ (a) `Identify any unmet obligation precisely.`[C:60] Section 1 of the commission is met by the two theorems with the
+-existing one (sections 3 and 4; checked in Lean examples, 7.2), in another form than its words: two public theorems
++existing one (sections 3 and 4; Lean examples, 7.2), in another form than its words: two public theorems
+ where it says `Publish a theorem`[C:20]. Section 2 is derived on paper (section 5); its premise P★ is cited, not
+ re-derived, and at a pair whose +2 slide does not fail it rests on earlier readings (step 0). Section 3: section 6.
+ Section 4: sections 7 and 8, with a new focused driver directory, which the commission's list of additions does not
+@@ -641,34 +650,46 @@
+ 
+ (c) The nanoda check is the session's: independent of Lean's kernel in implementation, not of the session (7.4).
+ 
+-(d) From the subagent's logs; the session's audits of its record give the same counts where they give one.
+-Breaches: two commands of Phase 1 wrote a repository path in relative form into a log line; in Phase 1b the
+-quotation script read the commission's record, outside that phase's reading list, in three dry runs, and one
+-message carried five Edit calls on a scratch file. In Phase 4 the harness refused a Write of a findings file in
+-these words (the subagent's conduct log, R1):
++(d) From the subagent's logs; the session's audits of its record (its items H, H') give the same counts where they
++give one. Breaches: two commands of Phase 1 wrote a repository path in relative form into a log
++line; in Phase 1b the quotation script read the commission's record, outside that phase's reading list, in three dry
++runs, and one message carried five Edit calls on a scratch file; in Phase 4b one message carried two Edit calls on a
++scratch script (B4), and log lines written after the compaction name scratch files by relative paths, none a
++repository path (B5). In Phase 4 the harness refused a Write of a findings file in these words (conduct log, R1):
+ 
+ > `Subagents should return findings as text, not write report files. Include this content in your final response instead.`
+ 
+ The subagent did not retry and returned that task's findings and decisions as text in its hand-back, which, by the
+-session's account, the session placed in the evidence folder as `process/subagent_handback_phase4_stop.txt`. Failed
+-commands: a quotation check of a first draft (Phase 1b, exit 1) and a diff loop that zsh did not split (Phase 2).
+-Counts for Phases 1 to 3: messages with more than one tool call, 1; commands naming a repository path in relative
+-form, 6 (the two log lines; the four run commands of Phase 3, stated exceptions); commands with a second `cd`, 0.
+-Phase 4, by the session's audit: 13 tool calls, none sharing a message. The subagent's logs do not count tool
+-calls, so the session's per-phase totals are not compared. Its context was compacted once, in Phase 4b; it logged
+-this and re-read its rules and briefs. The session's own list is `process/my_failures.txt` (14 items when given to
+-the subagent; the session announced one more).
++session's account, the session placed in the evidence folder as `process/subagent_handback_phase4_stop.txt`. In
++Phase 4b the subagent's context was compacted once (C1); it logged this, re-read its rules and briefs, and acted on
++none of what the harness displayed with it (another project's notes, a memory index, another repository's status, an
++attribution reminder, an environment block, its own files: H12 to H17). Notes: the quotation checker loads
++tagged files whole and compares only the tagged lines (N5); a typed "13:5x" in one clock label is not a reading
++(N6); the first assembly of the first version, with a line of 121 characters, stays as written, and the corrected
++text took a new name (N7). Failed commands: a quotation check of a first draft (Phase 1b, exit 1) and a diff loop
++that zsh did not split (Phase 2); one Phase 4b result, a count expecting no match, was flagged as an error
++(14:26:51). Counts for Phases 1 to 3: messages with more than one tool call, 1; commands naming a repository path in
++relative form, 6 (the two log lines; the four run commands of Phase 3, stated exceptions); commands with a second
++`cd`, 0; the session's tool-call totals are not compared, as the subagent's logs do not count tool calls. By the
++session's audits: Phase 4, 13 tool calls, none sharing a message; Phase 4b, 76 tool calls (Bash 28, Edit 28, Read
++11, Write 8, the hand-back 1), one message with two Edit calls, one error-flagged result, no command with lean or
++lake as a command word, no git mutation, no Write or Edit outside the subagent's scratch folder. The session's own
++list is `process/my_failures.txt` (24 items by its figures). These counts end with Phase 4b.
+ 
+-(e) Not verified: the inherited proofs were not re-checked by reading (the subagent read parts of some, as sections
+-4 to 6 cite; the session read none); the session's fresh build compiled them and nanoda checked them within the
+-closure (7.4). The earlier reports' paper deductions cited in section 5 (EP), c★'s mask membership and south–west
++(e) Not verified: no inherited proof was re-checked by reading. The subagent read parts of some, as sections 4 to 6
++cite. By the session's figures (C4'), the session read the statements of the declarations that the module and the
++paper parts cite, of inherited proofs lines 202 to 228 of FirstContact.lean, and with some displayed statements the
++first lines of their proofs. The session's fresh build compiled the inherited proofs and nanoda checked them within
++the closure (7.4). The earlier reports' paper deductions cited in section 5 (EP), c★'s mask membership and south–west
+ arc among them, were not re-derived. Executable behaviour was not examined.
+ 
+ (f) No stage evaluation: the subagent's scan of the module found no decide, rfl or simp, one `omega` (on cell
+ coordinates) and one `rewrite`, and no forbidden string, #eval and #reduce among them; its conformance and inventory
+-files hold neither (its count, 13:58:31). By the session's account its own Lean processes ran no #eval, no #reduce
+-and no stage evaluation, and three scratch copies of its checker sample holding such a line were read only by the
+-Python scan, which refused each.
++files hold neither (its count, 13:58:31). Its inventory file and the driver's `KernelAudit.lean` traverse the
++environment with `run_cmd` (the inherited drivers' technique), which runs the audit's own program over the
++declarations and no term of a stage. By the session's account its own Lean processes ran no #eval, no #reduce and no
++stage evaluation, and three scratch copies of its checker sample holding such a line were read only by the Python
++scan, which refused each.
+ 
+ ## 10. Evidence map
+ 

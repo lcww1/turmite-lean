@@ -1,0 +1,13 @@
+import Lean
+open Lean
+/-! For every constant of the imported environment whose defining module is a `TurmiteLean` module: its name and
+that module. Used to classify the records of the focused export by DEFINING MODULE (a name prefix alone misplaces
+private constants and on-demand auxiliary constants). It imports the freshly built objects; it evaluates nothing. -/
+def main (args : List String) : IO Unit := do
+  initSearchPath (← findSysroot)
+  let env ← importModules (args.toArray.map fun s => {module := s.toName}) {}
+  for (n, _) in env.constants do
+    if let some idx := env.getModuleIdxFor? n then
+      let mod := env.header.moduleNames[idx.toNat]!
+      if (`TurmiteLean).isPrefixOf mod then
+        IO.println <| (Json.arr #[toJson n.toString, toJson mod.toString]).compress

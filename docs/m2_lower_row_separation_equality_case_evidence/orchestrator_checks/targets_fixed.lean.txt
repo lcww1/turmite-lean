@@ -1,0 +1,50 @@
+import TurmiteLean.Highways.PlateauFirstContact.Bounds
+import TurmiteLean.Parity.SymmetricPair
+import TurmiteLean.Parity.BoundedReturns
+import TurmiteLean.Parity.NonRepetition
+
+/-!
+Orchestrator scratch file (lower-row separation and the equality case v = u + ρ + 2): the TARGET PROPOSITIONS, fixed
+before the brief. Nothing is proved here and nothing is defined. Each `#check (P : Prop)` line only asks Lean to
+elaborate the proposition against the baseline commit 487ffcd1 (whose Lean sources are the 819 inherited Lean files).
+No concrete stage is constructed or evaluated.
+
+T1 is the fourth conjunct of the commission's contract (its section 1), stated for a PRESCRIBED top-right cell (the
+commission: "A public theorem for a prescribed top-right cell is equally suitable."), with every abbreviation written
+out: t(r) is `returnTime Parity.blank blank_blockAligned.finiteRotorSupport r`, F is
+`walkFootprint Parity.blank (t u) (t v)`, TopRight F c is the displayed predicate
+`c ∈ F ∧ (∀ d ∈ F, d.2 ≤ c.2) ∧ (∀ d ∈ F, d.2 = c.2 → d.1 ≤ c.1)`, T_u is `tiling (lapIter u Parity.blank)` and δ is
+`labelDifference u v`. It has NO hypothesis `FirstSinglePass u v ρ` or `SinglePass u v ρ y` (it is stronger than the
+conjunct, which has them), no hypothesis on ρ, no slide-failure hypothesis and no support hypothesis at `c`.
+Binders are explicit. Hypothesis order: the indices, the two oddness hypotheses, `u < v`, `BlankReturnDataEq u v` (the
+library's order, as in `gap_bound`), then the cell `c` with its top-right hypothesis, then `y` with its row, the side
+`b` with its label difference, and the side `s`.
+
+T2 is the commission's "Show how SinglePass supplies some support side at y from its mask conjunct."
+-/
+
+namespace TurmiteLean.Highways.PlateauLowerRowSeparation
+open TurmiteLean.Parity PlateauSeparation PlateauFirstContact
+
+-- ===== T1: no side of a top-right footprint cell is connected, in the tiling at u, to a support half-edge in a row ≤ −1 =====
+-- T1 topRight_cell_not_connected_lower_support
+#check (∀ (u v : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v →
+    ∀ c : Cell,
+      (c ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 ≤ c.2) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 = c.2 → d.1 ≤ c.1)) →
+      ∀ y : Cell, y.2 ≤ -1 →
+        ∀ b : Side, labelDifference u v ⟨y, b⟩ = 1 →
+          ∀ s : Side, ¬ (tiling (lapIter u Parity.blank)).CurveConnected ⟨c, s⟩ ⟨y, b⟩ : Prop)
+
+-- ===== T2: a first-contact cell has a side whose half-edge carries label difference 1 =====
+-- T2 singlePass_support_side
+#check (∀ (u v ρ : Nat) (y : Cell), SinglePass u v ρ y → ∃ b : Side, labelDifference u v ⟨y, b⟩ = 1 : Prop)
+
+end TurmiteLean.Highways.PlateauLowerRowSeparation

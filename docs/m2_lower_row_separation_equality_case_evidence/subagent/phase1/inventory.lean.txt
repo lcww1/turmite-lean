@@ -1,0 +1,54 @@
+import TurmiteLean.Highways.PlateauLowerRowSeparation.TopRightCell
+import Lean
+
+-- Inventory by defining module (scratch file of the Phase 1 subagent, step 4 of the brief; not part of the
+-- repository). It lists every constant of the environment whose DEFINING MODULE has the prefix
+-- TurmiteLean.Highways.PlateauLowerRowSeparation, private and generated auxiliary constants included. Membership is
+-- decided by the defining module (`env.getModuleIdxFor?`), never by the spelling of a name: the technique of
+-- scripts/plateau_top_right_cell/KernelAudit.lean. For each constant it prints the name, its kind, its defining
+-- module, whether it is private, whether the raw name and the user-facing name lie in the namespace
+-- TurmiteLean.Highways.PlateauLowerRowSeparation, its name components (s: a string, n: a number), the dependencies
+-- that collectAxioms returns, and, on a second message, its type. It inspects the environment only; it constructs and
+-- evaluates no stage, lap, walk, footprint, tiling or curve.
+
+def invComponents : Lean.Name → List String
+  | .anonymous => []
+  | .str p s => invComponents p ++ ["s:" ++ s]
+  | .num p n => invComponents p ++ ["n:" ++ toString n]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let definingModule? (n : Name) : Option Name :=
+    match env.getModuleIdxFor? n with
+    | some idx => some env.header.moduleNames[idx.toNat]!
+    | none => none
+  let ns : Name := `TurmiteLean.Highways.PlateauLowerRowSeparation
+  let inNew (n : Name) : Bool :=
+    match definingModule? n with
+    | some m => ns.isPrefixOf m
+    | none => false
+  let names := env.constants.toList.map Prod.fst |>.filter inNew
+  let names := names.toArray.qsort
+    (fun a b => decide (a.toString < b.toString) || (a.toString == b.toString && Name.lt a b))
+  logInfo s!"inventory: {names.size} constants whose defining module has the prefix {ns}"
+  for name in names do
+    let kind := match env.find? name with
+      | some (.thmInfo _) => "theorem"
+      | some (.defnInfo _) => "definition"
+      | some (.opaqueInfo _) => "opaque"
+      | some (.quotInfo _) => "quot"
+      | some (.inductInfo _) => "inductive"
+      | some (.ctorInfo _) => "constructor"
+      | some (.recInfo _) => "recursor"
+      | some (.axiomInfo _) => "AXIOM-LEVEL DECLARATION"
+      | none => "no declaration"
+    let module := (definingModule? name).getD .anonymous
+    let priv := isPrivateName name
+    let user := (privateToUserName? name).getD name
+    let used ← collectAxioms name
+    let used := used.qsort Name.lt
+    logInfo s!"CONSTANT {name} | kind {kind} | module {module} | private {priv} | raw name in namespace {ns.isPrefixOf name} | user name {user} | user name in namespace {ns.isPrefixOf user} | components {String.intercalate "/" (invComponents name)} | dependencies {used.toList}"
+    match env.find? name with
+    | some ci => logInfo m!"TYPE OF {name} : {ci.type}"
+    | none => logInfo s!"TYPE OF {name} : (no declaration)"
