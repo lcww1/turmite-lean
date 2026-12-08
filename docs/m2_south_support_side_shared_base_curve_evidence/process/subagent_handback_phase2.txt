@@ -1,0 +1,288 @@
+PHASE 2 COMPLETE: focused driver written; controls run; nothing under docs; nothing staged
+
+The new focused driver passed its single development run at the first attempt, and its inventory agrees with yours: 39 constants, all theorems. All 42 controls behaved as required, except the three you asked me to report on, where the scan passes as anticipated. I broke rule 2 once (see Failures). All my files are in /private/tmp/claude-501/s/287161708042/scratchpad/ssc.
+
+**Preflight (00:01:31–00:01:32 UTC, 2026-12-07)**
+- The Phase 2 brief matches: sha256 6be9a3c4fd37a540627024650cb953eae7846b3c87a2df2bce6a6428c6e695c1, 219 lines, 19985 bytes.
+- HEAD is 1084a422924579ab3e9b03bb0c242cd0d50d0721 on lean/m2-south-support-side-shared-base-curve-2026-12-06.
+- Status: 19 lines, byte-identical to my Phase 1b final status. Nothing staged.
+- Module digests are the frozen ones (5e921324…319f and f8cfb56f…6d22). Python 3.13.12.
+
+**The five files**
+All are in /Users/liamwelsh/Claude/turmite-lean/scripts/plateau_south_support_side/, each created once, mode 644 (-rw-r--r--).
+| File | Lines | Bytes | sha256 |
+|---|---|---|---|
+| KernelAudit.lean | 82 | 5501 | ee7ec4300003549d9a21890f475bf059f4cfa2f0e66a39bb2a99bf3087311c57 |
+| TheoremStatements.lean | 8 | 660 | a8a0f08c65e525c968ff9e21cdf6be2910985cf16d04d025e300d34d538df102 |
+| check_outputs.py | 527 | 29244 | 0b706f60bf09e5311b52e65c4f5e081ebebe9a3c79eddd00cd13ffdbef603be8 |
+| expected_theorem_statements.txt | 80 | 5178 | 4a23f8e2417d5f19ef65ff1aa199255ae8e1dff190e131f4647b4bcbbfbc9f6c |
+| verify_plateau_south_support_side.sh | 511 | 35159 | 122bc89a3cc581d94e61c949c3574842770c5aad8d814b2e9804e8b4616307e3 |
+
+**Replacements**
+make_driver.py made the four program files from the model's bytes with 28 replacement entries, 91 applications, every count asserted. The table is in driver_replacements.txt. The diffs against the model are in **driver_diff_2.txt** (401 lines, each diff exit 1). driver_diff.txt holds only a failed first attempt.
+
+| File | (a) | (b) | (c) | (d) | Joint | Total |
+|---|---|---|---|---|---|---|
+| KernelAudit.lean | 11 | 1 (two import lines) | – | 1 ("taken unchanged from scripts/plateau_lower_row_separation/KernelAudit.lean") | – | 13 |
+| TheoremStatements.lean | 3 | 1 (imports) | 2 (the two `#check` targets, which are also D5) | 1 (the comment's parenthesis) | – | 7 |
+| check_outputs.py | 28 | 3 (the two docstring sentences and the summary line `SharedBaseCurve n1, SouthSide n2`) | 4 | – | – | 35 |
+| verify script | 29 | 4 ("builds the two new modules"; "the two new modules build and compile; their sources hold no forbidden"; "the module sources declare no public theorem"; the one-line two-module `lake build`) | 2 | – | 1 (header: (b) and (d), with the (a) word) | 36 |
+| **Totals** | 71 | 9 | 8 | 2 | 1 | 91 |
+
+- (e) is the TheoremStatements targets plus the expected file, which is Lean's output copied once.
+- The only difference that is not plainly one of (a) to (e): the (d) header text does not fit in three comment lines, so the header now takes four. The shell script therefore has 511 lines against the model's 510.
+- The two import lines add one line each to KernelAudit.lean and TheoremStatements.lean; that is (b).
+- The guard, the stream and table grammar, W1 to W11, the scan rules, the exit statuses, the step order and the compile loop are the model's code apart from the (a) names.
+- The driver's own files keep repository-relative paths, as the model does.
+
+**The expected statements file, verbatim**
+It is Lean's standard output for the new TheoremStatements.lean: exit 0, empty stderr, produced at 00:08:00–00:08:04.
+```
+TurmiteLean.Highways.PlateauSouthSupportSide.topRight_cell_south_support_side : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (c : TurmiteLean.Cell),
+            (c ∈
+                  TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                    (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                      (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned) u)
+                    (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                      (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned) v) ∧
+                (∀ (d : TurmiteLean.Cell),
+                    d ∈
+                        TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                          (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                            (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+                            u)
+                          (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                            (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+                            v) →
+                      d.snd ≤ c.snd) ∧
+                  ∀ (d : TurmiteLean.Cell),
+                    d ∈
+                        TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                          (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                            (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+                            u)
+                          (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                            (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+                            v) →
+                      d.snd = c.snd → d.fst ≤ c.fst) →
+              TurmiteLean.Highways.PlateauSeparation.labelDifference u v { cell := c, side := TurmiteLean.Side.south } =
+                1
+TurmiteLean.Highways.PlateauSouthSupportSide.topRight_cell_shared_base_curve : ∀ (u v ρ : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+            v = u + ρ + 2 →
+              ∀ (c : TurmiteLean.Cell),
+                (c ∈
+                      TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                        (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                          (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned) u)
+                        (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                          (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+                          v) ∧
+                    (∀ (d : TurmiteLean.Cell),
+                        d ∈
+                            TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                                (TurmiteLean.Parity.BlockAligned.finiteRotorSupport
+                                  TurmiteLean.Parity.blank_blockAligned)
+                                u)
+                              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                                (TurmiteLean.Parity.BlockAligned.finiteRotorSupport
+                                  TurmiteLean.Parity.blank_blockAligned)
+                                v) →
+                          d.snd ≤ c.snd) ∧
+                      ∀ (d : TurmiteLean.Cell),
+                        d ∈
+                            TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                                (TurmiteLean.Parity.BlockAligned.finiteRotorSupport
+                                  TurmiteLean.Parity.blank_blockAligned)
+                                u)
+                              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                                (TurmiteLean.Parity.BlockAligned.finiteRotorSupport
+                                  TurmiteLean.Parity.blank_blockAligned)
+                                v) →
+                          d.snd = c.snd → d.fst ≤ c.fst) →
+                  ∃ y b,
+                    TurmiteLean.Highways.PlateauFirstContact.SinglePass u v ρ y ∧
+                      0 ≤ y.snd ∧
+                        TurmiteLean.Highways.PlateauSeparation.labelDifference u v { cell := y, side := b } = 1 ∧
+                          (TurmiteLean.Parity.tiling
+                                (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank)).CurveConnected
+                            { cell := c, side := TurmiteLean.Side.south } { cell := y, side := b }
+```
+
+**Development runs**
+- One run, and it passed: EVIDENCE=/private/tmp/claude-501/s/287161708042/scratchpad/ssc/dev_evidence_1, 00:09:01–00:09:15, exit 0.
+- Output is in dev_run_1.txt: 221 lines, no warning or error line. Both modules were replayed by Lake, not rebuilt.
+- The last lines, verbatim:
+```
+Build completed successfully (185 jobs).
+'TurmiteLean.Highways.PlateauSouthSupportSide.topRight_cell_shared_base_curve' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Compiled TurmiteLean/Highways/PlateauSouthSupportSide/SharedBaseCurve.lean
+'TurmiteLean.Highways.PlateauSouthSupportSide.topRight_cell_south_support_side' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Compiled TurmiteLean/Highways/PlateauSouthSupportSide/SouthSide.lean
+Proof-source scan passed for 2 plateau south-support-side Lean modules and 2 driver files.
+Kernel dependency audit passed for 39 plateau south-support-side declarations: 2 public theorems, 23 private declarations, 14 generated auxiliaries.
+Declarations by defining module: SharedBaseCurve 12, SouthSide 27.
+Only standard Lean foundations occur; no project-specific or proof-placeholder axioms.
+Signatures captured for 2 public theorems; they equal the expected statements byte for byte.
+verify_plateau_south_support_side: PASS
+```
+
+The five outputs:
+| File | Bytes | sha256 |
+|---|---|---|
+| toolchain.txt | 106 | 20f42f897511ec814f7616bd9a193ae7504aa2f52fb05299eb752936eb77ca6e |
+| …_kernel_identities.txt | 28870 | d97589e2f517c9033043b4a2e7d20c6b0e823e38dd30c954c27cb221b4aaa684 |
+| …_kernel_axiom_audit.txt | 7412 | 3573463d6dfcb07cd4d0e110fe464bc2e292238f79701a86462ae5240136b24e |
+| …_kernel_declarations.txt | 16043 | 027aac55aa8c9d89721fb9acb1a1cd4084d6479ecaede9dc7503fde75704307c |
+| …_theorem_statements.txt | 5178 | 4a23f8e2417d5f19ef65ff1aa199255ae8e1dff190e131f4647b4bcbbfbc9f6c (equal to the expected file) |
+
+**Inventory (step 3)**
+- N 39, P 23, A 14, public 2. SharedBaseCurve 12, SouthSide 27. Stream trailer `end 39 105 7373`.
+- **This agrees with your figures; there is no disagreement to report.**
+- Every row has kind theorem.
+- Dependencies are propext, Classical.choice, Quot.sound, except rows 7, 12, 18–20, 23, 24, 31, 32 and 36–38, which have propext, Quot.sound.
+
+| Index | Defining module | Name, as the transcript prints it |
+|---|---|---|
+| 0 | SharedBaseCurve | TurmiteLean.Highways.PlateauSouthSupportSide.topRight_cell_shared_base_curve |
+| 1 | SharedBaseCurve | TurmiteLean.Highways.PlateauSouthSupportSide.topRight_cell_shared_base_curve._proof_1_1 |
+| 2 | SouthSide | TurmiteLean.Highways.PlateauSouthSupportSide.topRight_cell_south_support_side |
+| 3 | SharedBaseCurve | _private.TurmiteLean.Highways.PlateauSouthSupportSide.SharedBaseCurve.0.TurmiteLean.Highways.PlateauSouthSupportSide.arcEntry_label_eq |
+| 4 | SharedBaseCurve | _private.…SharedBaseCurve.0.….changeMask_of_sides_ne |
+| 5 | SharedBaseCurve | _private.…SharedBaseCurve.0.….component_cell_unvisited |
+| 6 | SharedBaseCurve | _private.…SharedBaseCurve.0.….component_tile_agree |
+| 7 | SharedBaseCurve | _private.…SharedBaseCurve.0.….component_tile_agree._proof_1_1 |
+| 8 | SharedBaseCurve | _private.…SharedBaseCurve.0.….component_tile_agree._proof_1_2 |
+| 9 | SharedBaseCurve | _private.…SharedBaseCurve.0.….connection_transfer |
+| 10 | SharedBaseCurve | _private.…SharedBaseCurve.0.….onCompanion_of_onGamma_next |
+| 11 | SharedBaseCurve | _private.…SharedBaseCurve.0.….onGamma_next_lap |
+| 12 | SharedBaseCurve | _private.…SharedBaseCurve.0.….onGamma_next_lap._proof_1_1 |
+| 13 | SouthSide | _private.TurmiteLean.Highways.PlateauSouthSupportSide.SouthSide.0.TurmiteLean.Highways.PlateauSouthSupportSide.arcEntry_value |
+| 14 | SouthSide | _private.…SouthSide.0.….blank_return_cells_eq |
+| 15 | SouthSide | _private.…SouthSide.0.….closing_move_end_mem |
+| 16 | SouthSide | _private.…SouthSide.0.….closing_move_end_mem._proof_1_1 |
+| 17 | SouthSide | _private.…SouthSide.0.….closing_move_end_mem._proof_1_2 |
+| 18 | SouthSide | _private.…SouthSide.0.….countP_range_add_of_false |
+| 19 | SouthSide | _private.…SouthSide.0.….countP_range_add_of_false._proof_1_1 |
+| 20 | SouthSide | _private.…SouthSide.0.….countP_range_add_of_false._proof_1_2 |
+| 21 | SouthSide | _private.…SouthSide.0.….counters_eq_of_no_crossing |
+| 22 | SouthSide | _private.…SouthSide.0.….counters_eq_of_no_crossing._proof_1_1 |
+| 23 | SouthSide | _private.…SouthSide.0.….east_neighbour_absent |
+| 24 | SouthSide | _private.…SouthSide.0.….east_neighbour_absent._proof_1_1 |
+| 25 | SouthSide | _private.…SouthSide.0.….labelDifference_zero_of_absent |
+| 26 | SouthSide | _private.…SouthSide.0.….labelDifference_zero_of_counters_eq |
+| 27 | SouthSide | _private.…SouthSide.0.….move_endpoints_mem |
+| 28 | SouthSide | _private.…SouthSide.0.….move_endpoints_mem._proof_1_1 |
+| 29 | SouthSide | _private.…SouthSide.0.….no_move_crosses |
+| 30 | SouthSide | _private.…SouthSide.0.….north_east_paired |
+| 31 | SouthSide | _private.…SouthSide.0.….north_neighbour_absent |
+| 32 | SouthSide | _private.…SouthSide.0.….north_neighbour_absent._proof_1_1 |
+| 33 | SouthSide | _private.…SouthSide.0.….one_departure_mem_returnMask |
+| 34 | SouthSide | _private.…SouthSide.0.….south_side_one |
+| 35 | SouthSide | _private.…SouthSide.0.….topRight_cell_one_departure |
+| 36 | SouthSide | _private.…SouthSide.0.….topRight_cell_unique |
+| 37 | SouthSide | _private.…SouthSide.0.….topRight_cell_unique._proof_1_1 |
+| 38 | SouthSide | _private.…SouthSide.0.….topRight_cell_unique._proof_1_2 |
+
+- In the table, "…" stands for the omitted repeated components: every module is TurmiteLean.Highways.PlateauSouthSupportSide.<M>. Each private name is written in full in rows 3 and 13; in the others, `_private.…SharedBaseCurve.0.….` and `_private.…SouthSide.0.….` stand for those same full prefixes.
+- The full verbatim list is in dev_inventory.txt.
+
+**Controls**
+All 42 are on copies under /private/tmp/claude-501/s/287161708042/scratchpad/ssc/controls/. Each was one invocation under `nice -n 19`. Commands and statuses are in raw_log.txt and the table is in results.txt. Diagnostic lines below are shortened.
+| Control | What was changed | Exit | First diagnostic line | Result |
+|---|---|---|---|---|
+| C1 | genuine copy | 0 | Kernel dependency audit passed for 39 … 2 public, 23 private, 14 generated | as required |
+| C2 | one hex digit of record 0's text (stream only) | 1 | W5: transcript not … first difference at byte 1 | as required |
+| C3 | record 0: propext replaced by sorryAx (1/s:736f7272794178), text and transcript consistent | 1 | W3: record 0 depends on an identity outside … | as required |
+| C4a | south target record removed from all three files | 1 | W4: required target missing … topRight_cell_south_support_side | as required |
+| C4b | shared target record removed from all three files | 1 | W4: … topRight_cell_shared_base_curve | as required |
+| C5 | record added for …PlateauSouthSupportSide.extra_public | 1 | W9: record 39 is neither … | as required |
+| C6 | record added for TurmiteLean.Parity.extra_outside | 1 | W9: record 39 is neither … | as required |
+| C7 | row 0 module set to …PlateauLowerRowSeparation.TopRightCell | 1 | W8: row 0 names a defining module that is not … | as required |
+| C8 | row 3 kind set to opaque | 1 | W9: record 3 has kind opaque; only thm and def … | as required |
+| C9 | table rows 0 and 1 swapped | 1 | W7: row 0 carries the index '1' | as required |
+| C10a | signature block 1 removed | 1 | W10: … holds 1 signature blocks, not 2 | as required |
+| C10b | signature block 2 removed | 1 | W10: … 1 … not 2 | as required |
+| C10c | a third block appended | 1 | W10: … 3 … not 2 | as required |
+| C10d | the two blocks in the opposite order | 1 | W10: signature block 1 (line 1) does not begin with …south_support_side | as required |
+| C11a | one byte changed in block 1 | 1 | W11: … not, byte for byte, the expected statements … | as required |
+| C11b | one byte changed in block 2 | 1 | W11: … | as required |
+| C11c | checker run from a driver-folder copy without the expected file | 1 | W11: the expected statements file …C11c…/expected_theorem_statements.txt is missing | as required |
+| C12a | source directory with Extra.lean added | 1 | W8: the module file Extra.lean … is the defining module of no audited declaration | as required |
+| C12b | source directory with SouthSide only | 1 | W8: row 0 names a defining module … | as required |
+| C12c | source directory with SharedBaseCurve only | 1 | W8: row 2 names a defining module … | as required |
+| C13 | scan of the genuine modules and the 2 driver files | 0 | Proof-source scan passed for 2 … Lean modules and 2 driver files. | as required |
+| C14a | `-- sorry` | 1 | scan: …SouthSide.lean:87: forbidden token 'sorry' | as required |
+| C14b | `  native_decide` | 1 | …:373: forbidden token 'native_decide' | as required |
+| C14c | `set_option maxHeartbeats 400000 in` | 1 | …:87: 'set_option' | as required |
+| C14d | `def extra : Nat := 0` | 1 | …:87: 'def' | as required |
+| C14e | third public theorem in SouthSide | 1 | …:87: 'theorem extra_public' | as required |
+| C14f | `@[simp] private theorem …` | 1 | …:87: '@[' | as required |
+| C14g | docstring line beginning `instance` | 0 | scan passed | as required |
+| C14h | third public theorem in SharedBaseCurve | 1 | …SharedBaseCurve.lean:92: 'theorem extra_public' | as required |
+| C15 | shell script with dev_evidence_1 again | 2 | verify_plateau_south_support_side: refused (exists): … | as required |
+| C16 | shell script with dev_evidence_1/nested | 2 | …: refused (marker): … | as required |
+| C17a | SouthSide's public theorem made private | 0 | scan passed | report |
+| C17b | SharedBaseCurve's public theorem made private | 0 | scan passed | report |
+| C17c | block 1 absent (same bytes as C10a) | 1 | W10: 1 … not 2 | as required |
+| C17d | block 2 absent (same bytes as C10b) | 1 | W10 | as required |
+| C17e (added) | outputs a private south target would give | 1 | W4: … south_support_side | as required |
+| C17f (added) | outputs a private shared target would give, its auxiliary renamed too | 1 | W4: … shared_base_curve | as required |
+| C18 | `theorem topRight_cell_shared_base_curve : True := True.intro` added to SouthSide | 0 | scan passed | report |
+| C19 (added) | record duplicated | 1 | W2: the declaration identity of record 39 occurs in an earlier record | as required |
+| C20 (added) | record text changed consistently | 1 | W6: the text of record 0 is not … | as required |
+| C21 (added) | trailer dependency total +1 | 1 | W1: the trailer does not hold the true totals: 'end 39 106 7373' | as required |
+| C22 (added) | a driver file other than KernelAudit holding the word `axiom` | 1 | forbidden token 'axiom' in a driver file | as required |
+
+- C15: standard output was empty, so no later step ran, and a listing of dev_evidence_1 with sizes and digests is identical before and after. C16: nested was absent afterwards.
+- **C17 (which check catches it):** a module set declaring only one of the two targets passes the scan (C17a, C17b). In a real run, TheoremStatements.lean's `#check @…` of the missing public name would fail to elaborate, and `set -e` stops the script before the checker. On such outputs W4 catches it first (C17e, C17f); W10 and W11 catch a missing signature block (C10a/b, C17c/d).
+- **C18 (what excludes duplicates):** the scan passes, because rule (ii) admits either target short name in either file. What excludes two modules that both declare one target name is Lean: an environment holds one constant per full name, and SharedBaseCurve imports SouthSide, so the duplicate fails at build and compile, before the scan and audit. W11 would in any case reject a changed signature. This is reasoning only; I did not compile such a copy.
+
+**State check (00:14:30–00:14:34)**
+- Status: 20 lines, the 19 of step 0 plus `?? scripts/plateau_south_support_side/`.
+- `diff --stat`: 0 lines. Staged: 0.
+- `shasum -c` against tracked.sha256: 9982 lines ending ": OK", 0 other lines.
+- Module digests are unchanged.
+- The new folder is as tabled above. The three earlier driver folders hold five files each (15 tracked names), and none changed: `diff --stat` is empty and the hash check passes.
+
+**What the driver does not establish**
+- It audits only the constants whose defining module is one of the two new modules. The inherited modules belong to scripts/verify_parity.sh and the earlier drivers, which it does not run.
+- The Lean audit and the checker read the same toolchain and environment, so they are not independent of each other. The independent check is your exporter and nanoda run.
+- W9 tests name shapes only.
+- The scan is lexical: a target short name passes in either file or in a nested namespace.
+- It does not show that the expected file equals the commission's targets. That is your comparison.
+- It says nothing about the mathematics beyond kernel acceptance, nothing about docs/ or the evidence archives, and nothing about the repository build.
+- The guard does not protect against changes to the file system between its lookups and the `mkdir`.
+- During development run 1, C15 and C16, the guard (the model's code) listed the docs/ tree read-only.
+
+**Failures, breaches, harness displays**
+- **Breach of rule 2:** one message held two tool calls, two Edits to my scratch make_driver.py. It happened between the clock readings 00:06:25 and 00:07:33, and I logged it at 00:07:33. Nothing had yet been run with that script.
+- **Failure:** at 00:08:14 my first diff loop exited 2, because zsh does not split `$pair`. It is logged in failures.txt; I redid the diffs with explicit commands into driver_diff_2.txt.
+- No driver rerun was needed.
+- Harness displays: your message, and the launch and completion notices of my one background command. I did not open the harness task file.
+- Counts for Phase 2: messages with more than one tool call 1; commands with a second cd 0; commands with a relative repository path as an operand 0. The rule-4 grep pattern appears in my status commands, as prescribed.
+- My context was not compacted (no compaction notice was displayed).
+
+**What I did not do**
+- No change to any existing file, including the frozen modules. Nothing created under docs/.
+- No git write, stage or commit; no network.
+- I did not run the model driver or any inherited verifier, nor the exporter or nanoda.
+- No #eval or #reduce, and no stage evaluation.
+- I made no change to the checker or the guard beyond (a) to (e).
+- No closed module opened, and nothing read under Turmites or vant-hunts.
+- No later phase started.

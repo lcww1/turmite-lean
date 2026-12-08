@@ -1,0 +1,58 @@
+import TurmiteLean.Highways.PlateauSouthSupportSide.SouthSide
+import TurmiteLean.Highways.PlateauSouthSupportSide.SharedBaseCurve
+import Lean
+
+/-!
+Inventory by defining module (Phase 1 subagent scratch, not part of the repository): every constant of the
+environment whose defining module is one of the two new modules, private and generated auxiliary constants included.
+Membership is decided by the defining module (`env.getModuleIdxFor?`), never by the spelling of a name, as in
+`scripts/plateau_lower_row_separation/KernelAudit.lean`. The metaprogram reads the constant table only; no stage is
+evaluated. One line per constant: name, kind, defining module, private or not, the name with any private prefix
+removed, whether that name lies in the namespace `TurmiteLean.Highways.PlateauSouthSupportSide`, whether it is
+generated (a component beginning with `_`), the dependencies `collectAxioms` returns, and the type on one line.
+-/
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mods : List Name := [`TurmiteLean.Highways.PlateauSouthSupportSide.SouthSide,
+    `TurmiteLean.Highways.PlateauSouthSupportSide.SharedBaseCurve]
+  let ns : Name := `TurmiteLean.Highways.PlateauSouthSupportSide
+  let definingModule? (n : Name) : Option Name :=
+    match env.getModuleIdxFor? n with
+    | some idx => some env.header.moduleNames[idx.toNat]!
+    | none => none
+  let inNew (n : Name) : Bool :=
+    match definingModule? n with
+    | some m => mods.contains m
+    | none => false
+  let names := env.constants.toList.map Prod.fst |>.filter inNew
+  let names := names.toArray.qsort
+    (fun a b => decide (a.toString < b.toString) || (a.toString == b.toString && Name.lt a b))
+  let mut lines : Array String := #[s!"INVENTORY total {names.size}"]
+  for m in mods do
+    let k := (names.filter (fun n => definingModule? n == some m)).size
+    lines := lines.push s!"MODULE {m} count {k}"
+  for name in names do
+    let some info := env.find? name | throwError "Constant without a declaration: {name}"
+    let kind := match info with
+      | .thmInfo _ => "thm"
+      | .defnInfo _ => "def"
+      | .opaqueInfo _ => "opaque"
+      | .quotInfo _ => "quot"
+      | .inductInfo _ => "inductive"
+      | .ctorInfo _ => "ctor"
+      | .recInfo _ => "rec"
+      | .axiomInfo _ => "AXIOM-LEVEL"
+    let module := (definingModule? name).getD .anonymous
+    let priv := isPrivateName name
+    let user := (privateToUserName? name).getD name
+    let inNs := ns.isPrefixOf user
+    let generated := user.isInternal
+    let used ← collectAxioms name
+    let used := used.qsort Name.lt
+    let ty ← liftTermElabM (Meta.ppExpr info.type)
+    lines := lines.push (s!"CONST {name} | kind {kind} | module {module} | private {priv} | user-name {user}" ++
+      s!" | in-namespace {inNs} | generated {generated} | axioms {used.toList} | type {ty.pretty 100000}")
+  for l in lines do
+    logInfo l

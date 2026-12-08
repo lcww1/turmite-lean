@@ -1,0 +1,145 @@
+import TurmiteLean.Highways.PlateauSouthSupportSide.SouthSide
+import TurmiteLean.Highways.PlateauSouthSupportSide.SharedBaseCurve
+import TurmiteLean.Highways.PlateauTopRightCell.FirstContact
+
+/-!
+Conformance examples for the M2 milestone of 2026-12-06 (the south support side of c★ and a shared base curve at
+v = u + ρ + 2), written separately by the Phase 1 subagent. A scratch file; it is not part of the repository.
+
+Part 1 (namespace `ConformSSC`): the commission's section-1 abbreviations t, F, T (for Tᵢ), δ and TopRight, and the
+examples (i) to (v), each closed by the two published theorems (and, in (iii), `topRight_cell_ne_first_contact`)
+applied to hypotheses, with anonymous-constructor plumbing and index arithmetic only.
+Part 2: the two propositions of the orchestrator's fixed targets file, generated from that file by script (not
+retyped), checked against the two theorems by `example`, in the namespace and with the opens of that file.
+Part 3: the elaborated types (`#check`, plain and with proofs shown) and the dependencies (`#print axioms`).
+No stage is evaluated anywhere.
+-/
+
+namespace ConformSSC
+open TurmiteLean
+open TurmiteLean.Parity (blank blank_blockAligned returnTime walkFootprint lapIter tiling BlankReturnDataEq
+  departureCount)
+open TurmiteLean.Highways.PlateauSeparation (labelDifference)
+open TurmiteLean.Highways.PlateauFirstContact (SinglePass FirstSinglePass)
+open TurmiteLean.Highways.PlateauTopRightCell (topRight_cell_ne_first_contact)
+open TurmiteLean.Highways.PlateauSouthSupportSide (topRight_cell_south_support_side topRight_cell_shared_base_curve)
+
+-- t(i) = returnTime Parity.blank blank_blockAligned.finiteRotorSupport i
+noncomputable abbrev t (i : Nat) : Nat := returnTime Parity.blank blank_blockAligned.finiteRotorSupport i
+
+-- F = walkFootprint Parity.blank (t u) (t v)
+noncomputable abbrev F (u v : Nat) : List Cell := walkFootprint Parity.blank (t u) (t v)
+
+-- Tᵢ = tiling (lapIter i Parity.blank)
+noncomputable abbrev T (i : Nat) := tiling (lapIter i Parity.blank)
+
+-- δ = labelDifference u v
+noncomputable abbrev δ (u v : Nat) := labelDifference u v
+
+-- TopRight F c = c ∈ F ∧ (∀ d ∈ F, d.2 ≤ c.2) ∧ (∀ d ∈ F, d.2 = c.2 → d.1 ≤ c.1)
+abbrev TopRight (F : List Cell) (c : Cell) : Prop :=
+  c ∈ F ∧ (∀ d ∈ F, d.2 ≤ c.2) ∧ (∀ d ∈ F, d.2 = c.2 → d.1 ≤ c.1)
+
+-- (i) Contract A for a prescribed cell c.
+example (u v : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v) (h : BlankReturnDataEq u v) (c : Cell)
+    (hc : TopRight (F u v) c) : δ u v ⟨c, Side.south⟩ = 1 :=
+  topRight_cell_south_support_side u v hu hv huv h c hc
+
+-- (ii) Contract B for the same prescribed cell c.
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v) (h : BlankReturnDataEq u v)
+    (hρ : FirstSinglePass u v ρ) (hgap : v = u + ρ + 2) (c : Cell) (hc : TopRight (F u v) c) :
+    ∃ y : Cell, ∃ b : Side, SinglePass u v ρ y ∧ 0 ≤ y.2 ∧ δ u v ⟨y, b⟩ = 1 ∧
+      (T u).CurveConnected ⟨c, Side.south⟩ ⟨y, b⟩ :=
+  topRight_cell_shared_base_curve u v ρ hu hv huv h hρ hgap c hc
+
+-- (ii') Both contracts at one prescribed cell c, in one conjunction.
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v) (h : BlankReturnDataEq u v)
+    (hρ : FirstSinglePass u v ρ) (hgap : v = u + ρ + 2) (c : Cell) (hc : TopRight (F u v) c) :
+    δ u v ⟨c, Side.south⟩ = 1 ∧
+      ∃ y : Cell, ∃ b : Side, SinglePass u v ρ y ∧ 0 ≤ y.2 ∧ δ u v ⟨y, b⟩ = 1 ∧
+        (T u).CurveConnected ⟨c, Side.south⟩ ⟨y, b⟩ :=
+  ⟨topRight_cell_south_support_side u v hu hv huv h c hc,
+    topRight_cell_shared_base_curve u v ρ hu hv huv h hρ hgap c hc⟩
+
+-- (iii) THE BINDING EXAMPLE: the cell of topRight_cell_ne_first_contact, obtained once; for that very cell: its
+-- top-right conjunction, its one departure, its difference from every first-contact cell, the label 1 at its south
+-- side (theorem A) and the sharing contact of theorem B on the curve of its south side (with c ≠ y for that contact).
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v) (h : BlankReturnDataEq u v)
+    (hρ : FirstSinglePass u v ρ) (hgap : v = u + ρ + 2) :
+    ∃ c : Cell, TopRight (F u v) c ∧ departureCount Parity.blank (t u) (t v - t u) c = 1 ∧
+      (∀ y : Cell, SinglePass u v ρ y → c ≠ y) ∧ δ u v ⟨c, Side.south⟩ = 1 ∧
+      ∃ y : Cell, ∃ b : Side, SinglePass u v ρ y ∧ 0 ≤ y.2 ∧ δ u v ⟨y, b⟩ = 1 ∧
+        (T u).CurveConnected ⟨c, Side.south⟩ ⟨y, b⟩ ∧ c ≠ y := by
+  obtain ⟨c, htop, hone, hne⟩ := topRight_cell_ne_first_contact u v ρ hu hv huv h hρ
+  obtain ⟨y, b, hsp, hrow, hb, hconn⟩ := topRight_cell_shared_base_curve u v ρ hu hv huv h hρ hgap c htop
+  exact ⟨c, htop, hone, hne, topRight_cell_south_support_side u v hu hv huv h c htop,
+    y, b, hsp, hrow, hb, hconn, hne y hsp⟩
+
+-- (iv) Contract B with FirstSinglePass u v 4: no lower bound on ρ is assumed; the gap equality reads v = u + 6.
+example (u v : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v) (h : BlankReturnDataEq u v)
+    (h4 : FirstSinglePass u v 4) (hgap : v = u + 6) (c : Cell) (hc : TopRight (F u v) c) :
+    ∃ y : Cell, ∃ b : Side, SinglePass u v 4 y ∧ 0 ≤ y.2 ∧ δ u v ⟨y, b⟩ = 1 ∧
+      (T u).CurveConnected ⟨c, Side.south⟩ ⟨y, b⟩ :=
+  topRight_cell_shared_base_curve u v 4 hu hv huv h h4 (by omega) c hc
+
+-- (v) Contract A with a successful two-step slide as an additional, unused hypothesis (no failed slide assumed).
+example (u v : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v) (h : BlankReturnDataEq u v)
+    (_hslide : BlankReturnDataEq (u + 2) (v + 2)) (c : Cell) (hc : TopRight (F u v) c) :
+    δ u v ⟨c, Side.south⟩ = 1 :=
+  topRight_cell_south_support_side u v hu hv huv h c hc
+
+-- (v) Contract B with a successful two-step slide as an additional, unused hypothesis (no failed slide assumed).
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v) (h : BlankReturnDataEq u v)
+    (_hslide : BlankReturnDataEq (u + 2) (v + 2)) (hρ : FirstSinglePass u v ρ) (hgap : v = u + ρ + 2) (c : Cell)
+    (hc : TopRight (F u v) c) :
+    ∃ y : Cell, ∃ b : Side, SinglePass u v ρ y ∧ 0 ≤ y.2 ∧ δ u v ⟨y, b⟩ = 1 ∧
+      (T u).CurveConnected ⟨c, Side.south⟩ ⟨y, b⟩ :=
+  topRight_cell_shared_base_curve u v ρ hu hv huv h hρ hgap c hc
+
+end ConformSSC
+
+-- Part 2 and Part 3: in the namespace and with the opens of the orchestrator's fixed targets file.
+namespace TurmiteLean.Highways.PlateauSouthSupportSide
+open TurmiteLean.Parity PlateauSeparation PlateauFirstContact
+
+-- generated by script from lines 33 to 44 of the targets file (topRight_cell_south_support_side)
+example : (∀ (u v : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v →
+    ∀ c : Cell,
+      (c ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 ≤ c.2) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 = c.2 → d.1 ≤ c.1)) →
+      labelDifference u v ⟨c, Side.south⟩ = 1 : Prop) := @topRight_cell_south_support_side
+
+-- generated by script from lines 48 to 61 of the targets file (topRight_cell_shared_base_curve)
+example : (∀ (u v ρ : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v →
+    FirstSinglePass u v ρ → v = u + ρ + 2 →
+    ∀ c : Cell,
+      (c ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 ≤ c.2) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 = c.2 → d.1 ≤ c.1)) →
+      ∃ y : Cell, ∃ b : Side, SinglePass u v ρ y ∧ 0 ≤ y.2 ∧ labelDifference u v ⟨y, b⟩ = 1 ∧
+        (tiling (lapIter u Parity.blank)).CurveConnected ⟨c, Side.south⟩ ⟨y, b⟩ : Prop) := @topRight_cell_shared_base_curve
+
+#check @topRight_cell_south_support_side
+set_option pp.proofs true in
+#check @topRight_cell_south_support_side
+#print axioms topRight_cell_south_support_side
+
+#check @topRight_cell_shared_base_curve
+set_option pp.proofs true in
+#check @topRight_cell_shared_base_curve
+#print axioms topRight_cell_shared_base_curve
+
+end TurmiteLean.Highways.PlateauSouthSupportSide

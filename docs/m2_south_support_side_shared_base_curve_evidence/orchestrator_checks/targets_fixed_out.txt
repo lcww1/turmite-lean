@@ -1,0 +1,35 @@
+∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        BlankReturnDataEq u v →
+          ∀ (c : Cell),
+            (c ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) ∧
+                (∀ (d : Cell),
+                    d ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) →
+                      d.snd ≤ c.snd) ∧
+                  ∀ (d : Cell),
+                    d ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) →
+                      d.snd = c.snd → d.fst ≤ c.fst) →
+              labelDifference u v { cell := c, side := Side.south } = 1 : Prop
+∀ (u v ρ : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        BlankReturnDataEq u v →
+          FirstSinglePass u v ρ →
+            v = u + ρ + 2 →
+              ∀ (c : Cell),
+                (c ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) ∧
+                    (∀ (d : Cell),
+                        d ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) →
+                          d.snd ≤ c.snd) ∧
+                      ∀ (d : Cell),
+                        d ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) →
+                          d.snd = c.snd → d.fst ≤ c.fst) →
+                  ∃ y b,
+                    SinglePass u v ρ y ∧
+                      0 ≤ y.snd ∧
+                        labelDifference u v { cell := y, side := b } = 1 ∧
+                          (tiling (lapIter u Parity.blank)).CurveConnected { cell := c, side := Side.south }
+                            { cell := y, side := b } : Prop

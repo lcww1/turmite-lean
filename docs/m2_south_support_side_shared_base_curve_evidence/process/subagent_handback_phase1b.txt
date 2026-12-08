@@ -1,0 +1,78 @@
+PHASE 1b COMPLETE: one docstring paragraph corrected; both modules rebuilt; nothing staged
+
+Your finding F1 was right, and fixing it took one Edit to four lines of the "Inherited, not reproved." paragraph in SouthSide.lean. Both modules rebuilt with no warnings, the re-runs reproduce the Phase 1 outputs, and the tracked files and status are unchanged. All logs are in /private/tmp/claude-501/s/287161708042/scratchpad/ssc.
+
+**Preflight (23:49:55–23:49:56 UTC)**
+- The Phase 1b brief matches: sha256 689355c43fa67d9b53dd92d64b6aa8eed80005b9401b1550269fa1300720faed, 113 lines, 9356 bytes.
+- HEAD is 1084a422924579ab3e9b03bb0c242cd0d50d0721 on lean/m2-south-support-side-shared-base-curve-2026-12-06.
+- Status: 19 lines, all untracked, byte-identical to my Phase 1 step-8 status file. Nothing staged.
+- Both module digests matched your section 1 before the edit.
+
+**F1 check (23:50:04)**
+- `/usr/bin/grep -n -w initial` over TurmiteLean/Parity/Walker.lean gives line 71: `def initial (σ : SymbolField) (V : Cell → Bool) (t : Counters) : WalkerState :=`. Its other hits are lines 14, 22 and 70 (prose and the docstring) and lines 78 and 111 (uses).
+- The same grep over TurmiteLean/Parity/Returns.lean finds only uses (lines 8, 9, 25, 55, 147, 149, 173, 188, 193, 233), no declaration.
+- So my Phase 1 attribution of `initial` to `Returns` was wrong.
+
+**The change**
+- I kept the old bytes first with `cp -p` to SouthSide_v1.lean (sha256 fefbe1b4…45faf).
+- The Edit replaced lines 66–69 and nothing else. `diff -u` exited 1 as expected; verbatim:
+```
+@@ -63,10 +63,10 @@
+ `firstSinglePass_exists` (`Contact`); `parity_eq_one_of_ne` and `parity_one_ne_zero` (`Bounds`); `departureCount`,
+ `W_symbols_interval` and `countP_range_succ` (`IntervalVisits`); `walkFootprint`, `cell_mem_walkFootprint`,
+ `succ_mem_walkFootprint` and `symbol_add_increment_ne` (`NonRepetition`); `neighbour_north_coords` and
+-`neighbour_east_coords` (`ExtremalCell`); `W`, `initial`, `emptyVisited`, `zeroCounters`, `blank`,
+-`blank_blockAligned`, `BlockAligned.finiteRotorSupport`, `returnTime`, `W_returnTime_symbols` and
+-`atOrigin_W_returnTime` (`Returns`); `returnTime_lt_of_lt` (`BoundedReturns`); `crossesAt` and `W_counters_eq_moves`
+-(`History`); `exitSide` (`Walker`); `historyParity` (`DecisionDomains`); `BlankReturnDataEq` (`ReturnDataBridge`);
++`neighbour_east_coords` (`ExtremalCell`); `W`, `emptyVisited`, `zeroCounters`, `blank`, `blank_blockAligned`,
++`BlockAligned.finiteRotorSupport`, `returnTime`, `W_returnTime_symbols` and `atOrigin_W_returnTime` (`Returns`);
++`returnTime_lt_of_lt` (`BoundedReturns`); `crossesAt` and `W_counters_eq_moves` (`History`);
++`exitSide` and `initial` (`Walker`); `historyParity` (`DecisionDomains`); `BlankReturnDataEq` (`ReturnDataBridge`);
+ `labelDifference`, `returnMask`, `labelDifference_admissible` and `field_eq_toggle` (plateau-separation shadow
+ module); `AdmissibleChange` with its field `arc_constant`, and `changeMask` (`AdmissibleChange`); `toggleOn` and
+ `toggleOn_of_not` (`ComponentToggle`); `parity_double` (`Propagation`); `increment`, `tiling`, `entryPair`, `arcEntry`,
+```
+- The re-wrap keeps four lines, so the module still has 377 lines and no later line number moves. The new lines are 109, 112, 92 and 115 code points long.
+
+**The modules (both mode 100644)**
+| Module | Lines | Bytes | sha256 | Longest line |
+|---|---|---|---|---|
+| SouthSide.lean | 377 | 25460 | 5e921324ef222e50ef35f939b6cf30b7e49bdcc69edd2f2dc2b91e071907319f | 119 code points (line 72, unchanged) |
+| SharedBaseCurve.lean (not edited) | 257 | 17838 | f8cfb56fc9375919c5c6d44d624fe1e7015860f03d6ad7f0a9999e9f09f56d22 | 118 code points (line 217) |
+
+**Builds (all `nice -n 19`, one at a time; no warning or error line in any output)**
+| Command | Time (UTC) | Exit | Last lines |
+|---|---|---|---|
+| `lake build TurmiteLean.Highways.PlateauSouthSupportSide.SouthSide` (background) | 23:51:55–23:51:59 | 0 | "ℹ [183/183] Built TurmiteLean.Highways.PlateauSouthSupportSide.SouthSide (3.1s)", "Build completed successfully (183 jobs)." |
+| `lake build TurmiteLean.Highways.PlateauSouthSupportSide.SharedBaseCurve` (background) | 23:52:26–23:52:29 | 0 | SouthSide and TopRightCell Replayed; "ℹ [185/185] Built TurmiteLean.Highways.PlateauSouthSupportSide.SharedBaseCurve (2.4s)", "Build completed successfully (185 jobs)." |
+| `lake env lean` on SouthSide.lean | 23:52:49–23:52:50 | 0 | only the axioms line, [propext, Classical.choice, Quot.sound] |
+| `lake env lean` on SharedBaseCurve.lean | 23:52:50–23:52:50 | 0 | only the axioms line, [propext, Classical.choice, Quot.sound] |
+| repository `lake build` (background) | 23:52:57–23:52:58 | 0 | "Build completed successfully (35 jobs)." |
+
+**The three `cmp` results**
+The three inputs were unchanged: conform.lean (sha256 58829244…279e), inventory.lean (479574b6…e68c) and scan_modules.py (245eedd9…16c8).
+- **Scan:** scan_2.txt against scan.txt: exit 0, byte-identical.
+- **Conformance:** conform_out_2.txt (23:53:37–23:53:39, Lean exit 0) against conform_out.txt: exit 1, "differ: char 21, line 1".
+- **Inventory:** inventory_out_2.txt (23:53:39–23:53:47, Lean exit 0) against inventory_out.txt: exit 1, "differ: char 21, line 1".
+- Line 1 of those two files is the `start <date>` line my own command writes, and the last line is my `exit … end <date>` line. The Lean output between them is byte-identical: with both lines removed, written to new files, `cmp` exits 0 for conformance (94 lines) and for the inventory (42 lines).
+
+**State check (23:54:10–23:54:14)**
+- HEAD is unchanged.
+- Status: 19 lines, byte-identical to the step-0 status file. `diff --stat`: 0 lines. Staged: 0.
+- `shasum -c` against tracked.sha256: exit 0, 9982 lines ending ": OK", 0 other lines.
+- The module digests are the two above.
+
+**Failures, breaches, harness displays**
+- No command failed and none was rerun. The non-zero exits are the expected `diff -u` exit 1 and the two whole-file `cmp` exit 1 explained above.
+- Harness displays in Phase 1b: your message, and the completion and launch notices of my three background commands. I did not open the harness task files they name.
+- Counts, checked against my record of tool calls: messages with more than one tool call 0; commands with a second cd 0; commands with a relative repository path as an operand 0; log lines appended by a command quoting a repository-relative path 0. The rule-4 grep pattern appears in the two status commands, as prescribed.
+- My context was not compacted (no compaction notice was displayed).
+
+**What I did not do**
+- No change other than the one Edit, and SharedBaseCurve.lean was not touched.
+- No git write, stage, commit, push or tag.
+- No verifier, exporter or nanoda run; no network.
+- No #eval or #reduce, and no stage evaluation.
+- No closed module opened, and nothing read under Turmites or vant-hunts.
+- Phase 2 not started.

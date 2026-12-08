@@ -1,0 +1,131 @@
+M2: kernel-check the south support side of c★ and a shared base curve
+
+Adds kernel-checked proofs, in Lean 4.34.1, of the two contracts commissioned in
+docs/m2_south_support_side_shared_base_curve_instruction_verbatim.md, on top of 1084a422
+(branch lean/m2-south-support-side-shared-base-curve-2026-12-06), with one report and
+focused evidence. Additions only: no existing file is changed.
+
+New modules TurmiteLean/Highways/PlateauSouthSupportSide/SouthSide.lean and
+SharedBaseCurve.lean (the second imports the first), one public theorem each. Write t r
+for returnTime Parity.blank blank_blockAligned.finiteRotorSupport r and F for
+walkFootprint Parity.blank (t u) (t v).
+- topRight_cell_south_support_side (contract A): for odd u < v (u % 2 = 1, v % 2 = 1)
+  with BlankReturnDataEq u v and a PRESCRIBED cell c that is top-right in F (c in F, no
+  cell of F above it, no cell of F to its right in its row):
+  labelDifference u v ⟨c, Side.south⟩ = 1.
+- topRight_cell_shared_base_curve (contract B): with the same hypotheses and with
+  FirstSinglePass u v ρ and v = u + ρ + 2:
+  ∃ y : Cell, ∃ b : Side, SinglePass u v ρ y ∧ 0 ≤ y.2 ∧
+  labelDifference u v ⟨y, b⟩ = 1 ∧
+  (tiling (lapIter u Parity.blank)).CurveConnected ⟨c, Side.south⟩ ⟨y, b⟩.
+A has no ρ and no gap-equality, FirstSinglePass, SinglePass or slide hypothesis. B has no
+failed-slide hypothesis and no lower bound on ρ; it keeps the hypothesis u < v, which its
+gap equality implies. The proof of B applies A and the inherited
+topRight_cell_not_connected_lower_support. 23 helpers are private; Lean generated 14
+auxiliaries, one of them with a name that is not private
+(topRight_cell_shared_base_curve._proof_1_1).
+These are conditional results: they do not say that a pair with their hypotheses exists.
+Open, in the commission's words: "Existence of an actual equality pair, sharing for a
+prescribed upper contact, and the general same-side case remain open."
+
+New focused driver (scripts/plateau_south_support_side/, five files), modelled on
+scripts/plateau_lower_row_separation/. The accepted verifier and the three inherited
+focused drivers are unchanged. The new driver builds the two modules, scans their
+sources, audits every constant they define by defining module with exact kernel
+identities and axiom dependencies, captures the two signatures and compares them byte
+for byte with the expected file.
+
+Verification recorded in docs/m2_south_support_side_shared_base_curve_evidence/ and
+docs/m2_south_support_side_shared_base_curve_report.md:
+- builds with the pinned Lean 4.34.1, all exit 0: each module explicitly (lake build of
+  the module, 183 and 185 jobs; lake env lean of each file), in the subagent's first
+  phase and again after the correction of one docstring line of SouthSide.lean, and the
+  repository build (35 jobs);
+- the statements: the session's separately written examples close the two propositions
+  fixed before the work, each by its theorem, and, in the commission's notation,
+  contract A and contract B for a prescribed cell; the commission's binding example
+  (the existing cell of topRight_cell_ne_first_contact obtained once, both results
+  applied to that very witness); A without the gap equality; A and B with a successful
+  +2 slide added and unused; and B at ρ = 4; the driver captures the elaborated
+  signatures, which equal the expected file byte for byte;
+- the new driver's run of record: PASS; 39 constants defined by the two modules (2
+  public theorems, 23 private helpers, 14 generated auxiliaries; SouthSide 27,
+  SharedBaseCurve 12), axiom dependencies within propext, Classical.choice, Quot.sound;
+  its source scan, which rejects sorry, admit, axiom, native_decide and unsafe in the
+  modules (and further tokens, #eval and #reduce among them), passed;
+- the session's exporter and nanoda check on a fresh build of a source snapshot:
+  "Checked 3514 declarations with no errors"; its 39 export roots are the 39 constants
+  of the driver's audit and of the subagent's two earlier inventories; the valid and the
+  two negative controls gave their expected results, and the two mutation controls, one
+  for each public theorem (the theorem given its own statement as its body), were each
+  rejected;
+- one run of the accepted verifier into the new evidence folder: PASS; its fourteen
+  outputs are byte-identical to their parent blobs at the root of
+  docs/m2_lower_row_separation_equality_case_evidence/;
+- one run of the F2/F3 driver: PASS; its five outputs are byte-identical to their parent
+  blobs in docs/m2_lower_row_separation_equality_case_evidence/focused_f2_f3/;
+- one run of the top-right-cell driver: PASS; its five outputs are byte-identical to
+  their parent blobs in
+  docs/m2_lower_row_separation_equality_case_evidence/focused_top_right_cell/;
+- one run of the lower-row-separation driver: PASS; its five outputs are byte-identical
+  to their parent blobs in docs/m2_lower_row_separation_equality_case_evidence/focused/;
+- one repository build after them: exit 0 (35 jobs); its output is that one line, and
+  the repository's root file imports neither new module;
+- serial use of the M2: by the session's listing from its copy of the subagent's record
+  (orchestrator_checks/subagent_process_commands_output.txt) the subagent started 24
+  commands that run Lake, Lean, the accepted verifier or a focused driver, each start
+  with nice -n 19 in front and each command ended before the next began; the listing
+  prints 29 starts, two of which are a command line written to a log by echo, so 27
+  starts; one of the 24 starts the new driver twice, for the controls C15 and C16, and
+  by the controls' results file (subagent/controls/results.txt) the driver refused both
+  times; by the session's listing of its own commands
+  (orchestrator_checks/my_process_commands_output.txt) its seven commands that start
+  Lean, Lake, the exporter or nanoda ran one at a time, their Lean, exporter and nanoda
+  processes under nice -n 19, and none of them while a listed command of the subagent
+  ran;
+- the session's baseline lists (9,982 tracked files; 9,261 files in 113 archive
+  directories; the author's 1,514 untracked files, by count and digest) were unchanged at
+  every state check up to the one before placement; the comparison of this commit's tree
+  with 1084a422 by path, mode and blob follows the commit and is reported to the author.
+
+Not re-checked by the session: the proofs of the inherited theorems (it read the
+statements that its checks needed and one five-line proof). Not checked by it: the
+independent review that the commission cites, which it has not seen; and the paper
+argument of docs/m2_lower_row_separation_equality_case_report.md §5, which it did not
+re-derive. The report's sections on the two proofs are prose; the kernel checks the Lean.
+
+Who made what: the two modules, the driver, the report, the files under subagent/ and
+under process/subagent_staging/, and the captured outputs and the start and end files of
+the six runs (verify_parity_output.txt, parity_run/, focused_f2_f3_run/,
+focused_top_right_cell_run/, focused_lower_row_separation_run/, focused_run/,
+repository_build_run/) are the subagent's; the fourteen verifier outputs and the files
+of focused/, focused_f2_f3/, focused_top_right_cell/ and focused_lower_row_separation/
+were written by the accepted verifier and the four focused drivers in the subagent's
+runs; the verbatim record is the author's commission under a header by the orchestrating
+session; the files process/subagent_handback_*.txt hold the subagent's hand-back texts,
+taken from the session's record by the session's script; the evidence README and
+manifest, the other files under process/ outside process/subagent_staging/, the files
+under orchestrator_checks/ and nanoda/ and this message are the orchestrating session's.
+The attribution line below is the programme's standing formula and is kept verbatim;
+this paragraph is the division by party.
+
+Failures and deviations are listed by party in section 9 of the report, in the evidence
+README and in process/my_failures.txt of the evidence folder. Among them:
+- the subagent, by the session's script audits of its record up to its Phase 4
+  hand-back: five messages with more than one tool call (its own logs count three);
+- the subagent, by the same audits: nine commands naming a repository path in relative
+  form, five of them run commands in the scripts' documented form, which the brief
+  allowed;
+- the session: the file list of one of its tools was at first too wide and took in
+  copies inside evidence archives; nothing of such a file was displayed
+  (my_failures.txt, item 2);
+- the session: two of its own checks had defects that it found on reading their outputs
+  again (my_failures.txt, items 22 and 23).
+
+Paths, all added: the verbatim record, the report, the two modules, the five driver
+files and the evidence folder.
+
+Attribution: Written by a Claude Opus 5.5 subagent at max effort under a brief from, and reviewed by, the orchestrating Claude Fable 5.2 session.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>

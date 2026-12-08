@@ -1,0 +1,88 @@
+===== KernelAudit.lean diff lines 9
+--- model/KernelAudit.lean
++++ slide/KernelAudit.lean
+@@ -1 +1,2 @@
+-import TurmiteLean.Highways.XMOD.TopRightCell
++import TurmiteLean.Highways.XMOD.MaskArcs
++import TurmiteLean.Highways.XMOD.SlideFailure
+@@ -7 +8 @@
+--- The three helpers are taken unchanged from scripts/plateau_top_right_cell/KernelAudit.lean.
++-- The three helpers are taken unchanged from scripts/plateau_terminal_sliding/KernelAudit.lean.
+===== TheoremStatements.lean diff lines 14
+--- model/TheoremStatements.lean
++++ slide/TheoremStatements.lean
+@@ -1 +1,2 @@
+-import TurmiteLean.Highways.XMOD.TopRightCell
++import TurmiteLean.Highways.XMOD.MaskArcs
++import TurmiteLean.Highways.XMOD.SlideFailure
+@@ -3,2 +4 @@
+--- The signatures of the two public plateau x-mod theorems (the lower-row separation of Section 3 of docs/m2_top_right_first_contact_shared_base_curve_audit.md), full implicit parameters included.
+-set_option pp.proofs true in
++-- The signatures of the three public plateau x-mod theorems (F2, F3 order-free, F3 ordered), full implicit parameters included.
+@@ -6 +5,0 @@
+-set_option pp.proofs true in
+@@ -7,0 +7 @@
++#check @TurmiteLean.Highways.XMOD.TGT3
+===== check_outputs.py diff lines 32
+--- model/check_outputs.py
++++ slide/check_outputs.py
+@@ -22 +22 @@
+-          must match [A-Za-z][A-Za-z0-9_']*, without it it must be one of the two target short names; a line holds
++          must match [A-Za-z][A-Za-z0-9_']*, without it it must be one of the three target short names; a line holds
+@@ -25 +25 @@
+-    So the module declares theorems only, and no public theorem other than the two targets. The stripper does
++    So the two modules declare theorems only, and no public theorem other than the three targets. The stripper does
+@@ -27 +27 @@
+-    the text up to the next double quote would be blanked out (the module holds no character literal). The scan
++    the text up to the next double quote would be blanked out (the two modules hold no character literal). The scan
+@@ -52,2 +52,3 @@
+-    W4 Each required target, the identity of the string components TurmiteLean, Highways, XMOD and
+-       one of TGT1, TGT2, is a record's identity.
++    W4 Each required target, the identity of the string components TurmiteLean, Highways, XMOD and one
++       of TGT1, TGT2, TGT3, is a
++       record's identity.
+@@ -74 +75 @@
+-    W10 The signatures file is UTF-8, LF-terminated, without empty lines, and holds exactly two signature blocks,
++    W10 The signatures file is UTF-8, LF-terminated, without empty lines, and holds exactly three signature blocks,
+@@ -83 +84 @@
+-      Kernel dependency audit passed for N plateau x-mod declarations: 2 public theorems, P private
++      Kernel dependency audit passed for N plateau x-mod declarations: 3 public theorems, P private
+@@ -86 +87 @@
+-      Declarations by defining module: TopRightCell n1.
++      Declarations by defining module: MaskArcs n1, SlideFailure n2.
+@@ -88 +89 @@
+-      Signatures captured for 2 public theorems; they equal the expected statements byte for byte.
++      Signatures captured for 3 public theorems; they equal the expected statements byte for byte.
+@@ -98 +99 @@
+-TARGET_NAMES = ('TGT1', 'TGT2')
++TARGET_NAMES = ('TGT1', 'TGT2', 'TGT3')
+===== verify_plateau_lower_row_separation.sh diff lines 29
+--- model/verify_plateau_lower_row_separation.sh
++++ slide/verify_plateau_slide_failure.sh
+@@ -2,3 +2,3 @@
+-# The focused driver for the plateau x-mod declarations: the new module TurmiteLean.Highways.
+-# XMOD.TopRightCell of the M2 milestone of 2026-12-06, which formalises the lower-row separation of
+-# Section 3 of docs/m2_top_right_first_contact_shared_base_curve_audit.md.
++# The focused driver for the plateau x-mod declarations: the new modules TurmiteLean.Highways.
++# XMOD.MaskArcs and .SlideFailure of the M2 milestone of 2026-12-01, which formalise F2 and F3 of section
++# B9 of docs/m2_verifier_repair_terminal_contact_report.md.
+@@ -91 +91 @@
+-# writes `lake env lean --version` to toolchain.txt, which must report version 4.34.1; (iv) builds the new module
++# writes `lake env lean --version` to toolchain.txt, which must report version 4.34.1; (iv) builds the two new modules
+@@ -96 +96 @@
+-# of the two public theorems (TheoremStatements.lean); (ix) checks the four outputs (check_outputs.py check, W1 to
++# of the three public theorems (TheoremStatements.lean); (ix) checks the four outputs (check_outputs.py check, W1 to
+@@ -101 +101 @@
+-# What it establishes: with the pinned toolchain the new module builds and compiles; its source holds no forbidden
++# What it establishes: with the pinned toolchain the two new modules build and compile; their sources hold no forbidden
+@@ -105,2 +105,2 @@
+-# surface is exactly the two theorems TGT1 and TGT2, in the
+-# sense that the module source declares no public theorem other than these two
++# surface is exactly the three theorems TGT1, TGT2 and
++# TGT3, in the sense that the module sources declare no public theorem other than these three
+@@ -108 +108 @@
+-# (check_outputs.py check, W9, a test of the name's shape); and the captured signatures of the two equal, byte for
++# (check_outputs.py check, W9, a test of the name's shape); and the captured signatures of the three equal, byte for
+@@ -488 +488 @@
+-lake build TurmiteLean.Highways.XMOD.TopRightCell
++lake build TurmiteLean.Highways.XMOD.MaskArcs TurmiteLean.Highways.XMOD.SlideFailure

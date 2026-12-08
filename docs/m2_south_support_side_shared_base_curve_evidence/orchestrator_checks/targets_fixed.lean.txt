@@ -1,0 +1,63 @@
+import TurmiteLean.Highways.PlateauLowerRowSeparation.TopRightCell
+
+/-!
+Orchestrator scratch file (the south support side of c★ and a shared base curve at v = u + ρ + 2): the TARGET
+PROPOSITIONS, fixed before the brief. Nothing is proved here and nothing is defined. Each `#check (P : Prop)` line
+only asks Lean to elaborate the proposition against the baseline commit 1084a422 (whose Lean sources are the 822
+inherited Lean files). No concrete stage is constructed or evaluated.
+
+Both are the commission's public contracts (its section 1) with every abbreviation written out: t(i) is
+`returnTime Parity.blank blank_blockAligned.finiteRotorSupport i`, F is `walkFootprint Parity.blank (t u) (t v)`,
+TopRight F c is the displayed predicate `c ∈ F ∧ (∀ d ∈ F, d.2 ≤ c.2) ∧ (∀ d ∈ F, d.2 = c.2 → d.1 ≤ c.1)`, Tᵤ is
+`tiling (lapIter u Parity.blank)` and δ is `labelDifference u v`. The commission's c★ is written `c`; it is a
+PRESCRIBED cell, bound before its top-right hypothesis.
+
+TA is contract A: the commission's common return hypotheses (`u % 2 = 1`, `v % 2 = 1`, `u < v`,
+`BlankReturnDataEq u v`) and TopRight, nothing else. It has no ρ, no `FirstSinglePass`, no gap equality, no
+hypothesis on the +2 slide in either direction, no departure, mask or arc hypothesis.
+
+TB is contract B: the same hypotheses with `FirstSinglePass u v ρ` and `v = u + ρ + 2` added, for the same
+prescribed cell. It has no lower bound on ρ and no hypothesis on the +2 slide in either direction. `u < v` is kept
+as a hypothesis although the gap equality implies it: the commission's "Throughout" lists it.
+
+Binders are explicit. Hypothesis order: the indices, the two oddness hypotheses, `u < v`, `BlankReturnDataEq u v`
+(the library's order, as in `gap_bound`), in TB then `FirstSinglePass u v ρ` and the gap equality, then the cell `c`
+with its top-right hypothesis.
+-/
+
+namespace TurmiteLean.Highways.PlateauSouthSupportSide
+open TurmiteLean.Parity PlateauSeparation PlateauFirstContact
+
+-- ===== TA: the south side of a top-right footprint cell carries label difference 1 =====
+-- TA topRight_cell_south_support_side
+#check (∀ (u v : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v →
+    ∀ c : Cell,
+      (c ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 ≤ c.2) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 = c.2 → d.1 ≤ c.1)) →
+      labelDifference u v ⟨c, Side.south⟩ = 1 : Prop)
+
+-- ===== TB: at v = u + ρ + 2 some first-contact cell in a row ≥ 0 has a support side on the curve of ⟨c, south⟩ =====
+-- TB topRight_cell_shared_base_curve
+#check (∀ (u v ρ : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v →
+    FirstSinglePass u v ρ → v = u + ρ + 2 →
+    ∀ c : Cell,
+      (c ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 ≤ c.2) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 = c.2 → d.1 ≤ c.1)) →
+      ∃ y : Cell, ∃ b : Side, SinglePass u v ρ y ∧ 0 ≤ y.2 ∧ labelDifference u v ⟨y, b⟩ = 1 ∧
+        (tiling (lapIter u Parity.blank)).CurveConnected ⟨c, Side.south⟩ ⟨y, b⟩ : Prop)
+
+end TurmiteLean.Highways.PlateauSouthSupportSide

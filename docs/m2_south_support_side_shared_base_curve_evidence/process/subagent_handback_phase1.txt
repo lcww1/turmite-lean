@@ -1,0 +1,265 @@
+PHASE 1 COMPLETE: both modules compiled; nothing staged
+
+Everything below comes from outputs I displayed during the run. My scratch folder is /private/tmp/claude-501/s/287161708042/scratchpad/ssc and it holds every log.
+
+**Preflight (23:00:24–23:00:25 UTC)**
+- All five input sha256 values match. The brief has 430 lines and the commission 62.
+- HEAD is 1084a422924579ab3e9b03bb0c242cd0d50d0721. Its one parent is 487ffcd11f38bab625d25d65bd7c666d5d6701fd.
+- Branch: lean/m2-south-support-side-shared-base-curve-2026-12-06. lean-toolchain reads leanprover/lean4:v4.34.1.
+- Status: 18 lines, all untracked. The record is the only one matching the three patterns. Staged: 0.
+- `lake env lean --version`: "Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)".
+
+**The two modules (both mode 100644, each created once with Write and never edited)**
+- **/Users/liamwelsh/Claude/turmite-lean/TurmiteLean/Highways/PlateauSouthSupportSide/SouthSide.lean**
+  - 377 lines, 25457 bytes, sha256 fefbe1b4d0660e44fb1257d889e93a4126951f3ebe981e9d67e1804afa845faf (logged before B was begun).
+  - One import: TurmiteLean.Highways.PlateauTopRightCell.FirstContact.
+- **/Users/liamwelsh/Claude/turmite-lean/TurmiteLean/Highways/PlateauSouthSupportSide/SharedBaseCurve.lean**
+  - 257 lines, 17838 bytes, sha256 f8cfb56fc9375919c5c6d44d624fe1e7015860f03d6ad7f0a9999e9f09f56d22.
+  - Imports: TurmiteLean.Highways.PlateauSouthSupportSide.SouthSide and TurmiteLean.Highways.PlateauLowerRowSeparation.TopRightCell.
+  - connected_iff_of_agree resolved through these imports, so no third import was needed.
+
+**What compiled (no warning anywhere)**
+| Run | Time (UTC) | Result |
+|---|---|---|
+| A, development compile (1 attempt) | 23:21:01–04 | exit 0 |
+| `lake build …SouthSide` | 23:21:37–41 | exit 0. "[183/183] Built TurmiteLean.Highways.PlateauSouthSupportSide.SouthSide (3.3s)", "Build completed successfully (183 jobs)."; dependencies Replayed |
+| `lake env lean` on final A | 23:23:22–26 | exit 0 |
+| B, development compile (1 attempt) | 23:25:12–14 | exit 0 |
+| `lake build …SharedBaseCurve` | 23:25:29–30 | exit 0. SouthSide and TopRightCell Replayed. "[185/185] Built TurmiteLean.Highways.PlateauSouthSupportSide.SharedBaseCurve (845ms)", "Build completed successfully (185 jobs)." |
+| `lake env lean` on final B | 23:28:35–38 | exit 0 |
+| Repository `lake build` | 23:28:58 (start and end) | exit 0, nothing rebuilt |
+
+- No proof attempt failed. A was not changed while B was written.
+- The repository build's last line is "Build completed successfully (35 jobs)." It does not mention the new modules: they are outside the default target. Only the two explicit module builds compile them.
+
+**Conformance (/private/tmp/claude-501/s/287161708042/scratchpad/ssc/conform.lean)**
+- 145 lines, sha256 58829244219383caf0bb72aea8845c22873af738b554181497434d59b4d7279e. Run at 23:29:46–49: exit 0, 96 output lines, no error, warning or sorry. Every example was accepted.
+- Namespace `ConformSSC` holds abbreviations t, F, T (for Tᵢ), δ and TopRight, taken from commission §1. The examples there:
+  - (i) contract A for a prescribed c.
+  - (ii) contract B for c.
+  - (ii') both contracts at one c, as one conjunction.
+  - (iii) the binding example: `topRight_cell_ne_first_contact` is obtained once. For that c it gives TopRight, the one departure, c ≠ every first-contact cell, δ⟨c,south⟩ = 1 (by TA), and the TB contact (plus c ≠ y).
+  - (iv) `FirstSinglePass u v 4` with v = u + 6.
+  - (v) A and B each with an unused `BlankReturnDataEq (u + 2) (v + 2)`.
+- (vi): the two propositions were extracted by script from lines 33–44 and 48–61 of targets_fixed.lean, verbatim. They are checked as `example : … := @thm` in that file's namespace and opens.
+- A script comparison found the plain #check bodies identical, line for line, to targets_fixed_out.txt (TA 14 = 14 lines, TB 21 = 21).
+
+#check outputs, verbatim:
+```
+topRight_cell_south_support_side : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        BlankReturnDataEq u v →
+          ∀ (c : Cell),
+            (c ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) ∧
+                (∀ (d : Cell),
+                    d ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) →
+                      d.snd ≤ c.snd) ∧
+                  ∀ (d : Cell),
+                    d ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) →
+                      d.snd = c.snd → d.fst ≤ c.fst) →
+              labelDifference u v { cell := c, side := Side.south } = 1
+topRight_cell_south_support_side : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        BlankReturnDataEq u v →
+          ∀ (c : Cell),
+            (c ∈
+                  walkFootprint Parity.blank
+                    (returnTime Parity.blank (BlockAligned.finiteRotorSupport blank_blockAligned) u)
+                    (returnTime Parity.blank (BlockAligned.finiteRotorSupport blank_blockAligned) v) ∧
+                (∀ (d : Cell),
+                    d ∈
+                        walkFootprint Parity.blank
+                          (returnTime Parity.blank (BlockAligned.finiteRotorSupport blank_blockAligned) u)
+                          (returnTime Parity.blank (BlockAligned.finiteRotorSupport blank_blockAligned) v) →
+                      d.snd ≤ c.snd) ∧
+                  ∀ (d : Cell),
+                    d ∈
+                        walkFootprint Parity.blank
+                          (returnTime Parity.blank (BlockAligned.finiteRotorSupport blank_blockAligned) u)
+                          (returnTime Parity.blank (BlockAligned.finiteRotorSupport blank_blockAligned) v) →
+                      d.snd = c.snd → d.fst ≤ c.fst) →
+              labelDifference u v { cell := c, side := Side.south } = 1
+topRight_cell_shared_base_curve : ∀ (u v ρ : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        BlankReturnDataEq u v →
+          FirstSinglePass u v ρ →
+            v = u + ρ + 2 →
+              ∀ (c : Cell),
+                (c ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) ∧
+                    (∀ (d : Cell),
+                        d ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) →
+                          d.snd ≤ c.snd) ∧
+                      ∀ (d : Cell),
+                        d ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) →
+                          d.snd = c.snd → d.fst ≤ c.fst) →
+                  ∃ y b,
+                    SinglePass u v ρ y ∧
+                      0 ≤ y.snd ∧
+                        labelDifference u v { cell := y, side := b } = 1 ∧
+                          (tiling (lapIter u Parity.blank)).CurveConnected { cell := c, side := Side.south }
+                            { cell := y, side := b }
+topRight_cell_shared_base_curve : ∀ (u v ρ : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        BlankReturnDataEq u v →
+          FirstSinglePass u v ρ →
+            v = u + ρ + 2 →
+              ∀ (c : Cell),
+                (c ∈
+                      walkFootprint Parity.blank
+                        (returnTime Parity.blank (BlockAligned.finiteRotorSupport blank_blockAligned) u)
+                        (returnTime Parity.blank (BlockAligned.finiteRotorSupport blank_blockAligned) v) ∧
+                    (∀ (d : Cell),
+                        d ∈
+                            walkFootprint Parity.blank
+                              (returnTime Parity.blank (BlockAligned.finiteRotorSupport blank_blockAligned) u)
+                              (returnTime Parity.blank (BlockAligned.finiteRotorSupport blank_blockAligned) v) →
+                          d.snd ≤ c.snd) ∧
+                      ∀ (d : Cell),
+                        d ∈
+                            walkFootprint Parity.blank
+                              (returnTime Parity.blank (BlockAligned.finiteRotorSupport blank_blockAligned) u)
+                              (returnTime Parity.blank (BlockAligned.finiteRotorSupport blank_blockAligned) v) →
+                          d.snd = c.snd → d.fst ≤ c.fst) →
+                  ∃ y b,
+                    SinglePass u v ρ y ∧
+                      0 ≤ y.snd ∧
+                        labelDifference u v { cell := y, side := b } = 1 ∧
+                          (tiling (lapIter u Parity.blank)).CurveConnected { cell := c, side := Side.south }
+                            { cell := y, side := b }
+```
+
+**Dependencies (#print axioms)**
+Both theorems print "depends on axioms: [propext, Classical.choice, Quot.sound]", in the conformance run and in each module.
+
+**Inventory (inventory.lean)**
+Run at 23:31:33–44, exit 0. It uses KernelAudit.lean's run_cmd technique: the defining module comes from `env.getModuleIdxFor?`, and the constant table is only read.
+- Total 39: SouthSide 27, SharedBaseCurve 12. All are thm. Every one lies in TurmiteLean.Highways.PlateauSouthSupportSide once the private prefix is removed, so **no constant lies outside the namespace**.
+- **Public, exactly two:**
+  - TurmiteLean.Highways.PlateauSouthSupportSide.topRight_cell_south_support_side (SouthSide)
+  - TurmiteLean.Highways.PlateauSouthSupportSide.topRight_cell_shared_base_curve (SharedBaseCurve)
+- **Generated, 14:**
+  - Private: closing_move_end_mem._proof_1_1/_1_2, countP_range_add_of_false._proof_1_1/_1_2, counters_eq_of_no_crossing._proof_1_1, east_neighbour_absent._proof_1_1, move_endpoints_mem._proof_1_1, north_neighbour_absent._proof_1_1, topRight_cell_unique._proof_1_1/_1_2 (A); component_tile_agree._proof_1_1/_1_2, onGamma_next_lap._proof_1_1 (B).
+  - **Not private:** TurmiteLean.Highways.PlateauSouthSupportSide.topRight_cell_shared_base_curve._proof_1_1.
+  - The counts and helper names match the `omega` calls one for one: 10 in A, 4 in B.
+- Private names have the form `_private.TurmiteLean.Highways.PlateauSouthSupportSide.<SouthSide|SharedBaseCurve>.0.TurmiteLean.Highways.PlateauSouthSupportSide.<name>`.
+- Each dependency set is drawn from propext, Classical.choice and Quot.sound.
+
+Private helpers, one line each. These are the inventory's printed types with declared text substitutions only (namespace prefixes dropped; t r = `returnTime Parity.blank ⋯ r`; F = `walkFootprint blank (t u) (t v)`; TopRight L c = the displayed conjunction; w₀ = `initial blank emptyVisited zeroCounters`). Exact forms are in /private/tmp/claude-501/s/287161708042/scratchpad/ssc/inventory_statements.txt.
+
+A (SouthSide):
+- `topRight_cell_unique` : ∀ (L : List Cell) (c c' : Cell), TopRight L c → TopRight L c' → c' = c
+- `topRight_cell_one_departure` : ∀ (u v : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v → ∀ (c : Cell), TopRight F c → departureCount blank (t u) (t v - t u) c = 1
+- `one_departure_mem_returnMask` : ∀ (u v : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v → ∀ (x : Cell), departureCount blank (t u) (t v - t u) x = 1 → returnMask u v x
+- `north_neighbour_absent` : ∀ (L : List Cell) (c : Cell), (∀ (d : Cell), d ∈ L → d.snd ≤ c.snd) → ¬neighbour c Side.north ∈ L
+- `east_neighbour_absent` : ∀ (L : List Cell) (c : Cell), (∀ (d : Cell), d ∈ L → d.snd = c.snd → d.fst ≤ c.fst) → ¬neighbour c Side.east ∈ L
+- `blank_return_cells_eq` : ∀ (u v : Nat), (W blank (t u)).cell = (W blank (t v)).cell
+- `closing_move_end_mem` : ∀ (u v : Nat), u < v → (W blank (t v - 1 + 1)).cell ∈ F
+- `move_endpoints_mem` : ∀ (u v : Nat), u < v → ∀ (n : Nat), t u ≤ n → n < t v → (W blank n).cell ∈ F ∧ (W blank (n + 1)).cell ∈ F
+- `no_move_crosses` : ∀ (u v : Nat), u < v → ∀ (c : Cell) (s : Side), ¬neighbour c s ∈ F → ∀ (k : Nat), t u ≤ k → k < t v → ¬crossesAt (w₀) k { cell := c, side := s }
+- `countP_range_add_of_false` : ∀ (f : Nat → Bool) (a n : Nat), (∀ (k : Nat), a ≤ k → k < a + n → f k = false) → List.countP f (List.range (a + n)) = List.countP f (List.range a)
+- `counters_eq_of_no_crossing` : ∀ (u v : Nat), u < v → ∀ (p : LatticeHalfEdge), (∀ (k : Nat), t u ≤ k → k < t v → ¬crossesAt (w₀) k p) → (W blank (t v)).counters p = (W blank (t u)).counters p
+- `labelDifference_zero_of_counters_eq` : ∀ (u v : Nat) (p : LatticeHalfEdge), (W blank (t v)).counters p = (W blank (t u)).counters p → labelDifference u v p = 0
+- `labelDifference_zero_of_absent` : ∀ (u v : Nat), u < v → ∀ (c : Cell) (s : Side), ¬neighbour c s ∈ F → labelDifference u v { cell := c, side := s } = 0
+- `arcEntry_value` : ∀ {σ V δ}, AdmissibleChange σ V δ → ∀ (x : Cell) (s : Side), δ { cell := x, side := arcEntry (oddColour x) (tiling σ x) s } = δ { cell := x, side := s }
+- `north_east_paired` : ∀ {σ V δ}, AdmissibleChange σ V δ → ∀ (x : Cell), changeMask δ x → δ { cell := x, side := Side.north } = 0 → δ { cell := x, side := Side.east } = 0 → (tiling σ x).mate Side.north = Side.east
+- `south_side_one` : ∀ {σ V δ}, AdmissibleChange σ V δ → ∀ (x : Cell), changeMask δ x → δ { cell := x, side := Side.north } = 0 → (tiling σ x).mate Side.north = Side.east → δ { cell := x, side := Side.south } = 1
+
+B (SharedBaseCurve):
+- `arcEntry_label_eq` : same statement as arcEntry_value
+- `changeMask_of_sides_ne` : ∀ {σ V δ}, AdmissibleChange σ V δ → ∀ (x : Cell) (s₁ s : Side), δ { cell := x, side := s₁ } ≠ δ { cell := x, side := s } → changeMask δ x
+- `onGamma_next_lap` : ∀ (u v ρ : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v → FirstSinglePass u v ρ → v = u + ρ + 2 → ∀ (q : LatticeHalfEdge), labelDifference u v q = 1 → OnGamma (lapIter (u + ρ + 1) blank) q
+- `onCompanion_of_onGamma_next` : ∀ (u v ρ : Nat), u % 2 = 1 → v % 2 = 1 → BlankReturnDataEq u v → FirstSinglePass u v ρ → ∀ (q : LatticeHalfEdge), labelDifference u v q = 1 → OnGamma (lapIter (u + ρ + 1) blank) q → OnCompanion (lapIter (u + ρ) blank) q
+- `component_cell_unvisited` : ∀ (u v ρ : Nat), u % 2 = 1 → v % 2 = 1 → BlankReturnDataEq u v → FirstSinglePass u v ρ → ∀ (q : LatticeHalfEdge), labelDifference u v q = 1 → ∀ (z : Cell) (s₁ : Side), (tiling (lapIter u blank)).CurveConnected q { cell := z, side := s₁ } → ∀ (k : Nat), k < ρ → visitCount (lapIter (u + k) blank) z = 0
+- `component_tile_agree` : same hypotheses as component_cell_unvisited → ∀ (k : Nat), k ≤ ρ → tiling (lapIter (u + k) blank) z = tiling (lapIter u blank) z
+- `connection_transfer` : ∀ (u v ρ : Nat), u % 2 = 1 → v % 2 = 1 → BlankReturnDataEq u v → FirstSinglePass u v ρ → ∀ (q : LatticeHalfEdge), labelDifference u v q = 1 → ∀ (p : LatticeHalfEdge), (tiling (lapIter (u + ρ) blank)).CurveConnected p q → (tiling (lapIter u blank)).CurveConnected q p
+
+**Where TA's steps are (SouthSide.lean)**
+Ranges run from each docstring line. The main theorem is lines 342–373, with step comments at lines 360–370.
+- **(a1)** `topRight_cell_unique` (88–98) and `topRight_cell_one_departure` (100–118); applied at line 361.
+  - I took the commission's way: `firstSinglePass_exists`, then `topRight_cell_ne_first_contact` at that τ, then identification with the prescribed c by the row maxima both ways and then the column maxima on the common row.
+  - Why: it reuses the public, already kernel-checked theorem, where the second way would mean re-proving its private two-departure exclusion. It also ties the prescribed cell to that theorem's witness.
+  - τ is obtained inside the proof and is not a hypothesis.
+- **(a2)** `one_departure_mem_returnMask` (120–148), at line 363: W_symbols_interval and W_returnTime_symbols, then symbol_add_increment_ne, then field_eq_toggle and toggleOn_of_not.
+- **(a3)** The two neighbours are excluded in `north_neighbour_absent` (150–156) and `east_neighbour_absent` (158–164), at lines 365–366.
+  - Every move's endpoints: `move_endpoints_mem` (183–198), via cell_mem_walkFootprint.
+  - No crossing: `no_move_crosses` (200–224) handles both disjuncts of crossesAt, using cross_involutive.
+  - **The closing move** is `closing_move_end_mem` (173–181). The move at time t v − 1 ends at the head cell at t v. succ_mem_walkFootprint, at n = t v − 1 and given `blank_return_cells_eq` (166–171, both return cells are (0,0) by atOrigin_W_returnTime), places that cell in F. move_endpoints_mem uses it in the case n + 1 ≥ t v.
+- **(a4)** `countP_range_add_of_false` (226–241) and `counters_eq_of_no_crossing` (243–262, under `open Classical in`), via W_counters_eq_moves. Equal counters become δ = 0 in `labelDifference_zero_of_counters_eq` (264–277): historyParity unfolds to the counter's parity, then parity_double. `labelDifference_zero_of_absent` (279–286) assembles this, applied at lines 368–369.
+- **(a5)** `arcEntry_value` (288–294; arc_constant) and `north_east_paired` (296–314; arcEntry_pair, by contradiction). The value at the literal `Side.south` is concluded in `south_side_one` (316–340; arcEntry_pair on north and south, then parity_eq_one_of_ne), returned at line 373.
+
+**Where TB's steps are (SharedBaseCurve.lean, main theorem 212–253)**
+- **(b1)** A is applied at line 234. `onGamma_next_lap` (125–150), at line 235: historyParity_blank_const_off_gamma with parity_double, then labelDifference_zero_on_gamma, then index arithmetic giving m = ρ + 1.
+- **(b2)** `onCompanion_of_onGamma_next` (152–163): lapIter_succ', onGamma_lap_confined, and Γ_r excluded by labelDifference_zero_on_gamma at offset ρ. It is destructured at line 237 into y, b, the visit count 1 and the T_r connection.
+- **(b3) The component agreement:**
+  - The mask helper is `changeMask_of_sides_ne` (101–123, using `arcEntry_label_eq` at 93–99).
+  - `component_cell_unvisited` (165–179): gammaCell_iff, labelDifference_zero_on_gamma, constant_on_connected, then a contradiction with zero_below.
+  - The induction up to r is `component_tile_agree` (181–197): not_exchanged_of_zero, tiling_lap_of_not and lapIter_succ', by induction on k ≤ ρ.
+  - The transfer is `connection_transfer` (199–210): connected_iff_of_agree with T = T_u and T′ = T_r, plus curve_equivalence for symmetry. It is applied at line 239.
+  - These helpers' hypotheses are exactly those listed above. They hold for every q with δ q = 1 and use neither huv, the gap equality, TopRight nor A.
+- **(b4)** Lines 240–246: constant_on_connected, then gammaCell_iff at the lap u + ρ, labelDifference_zero_on_gamma at k = ρ, and changeMask_of_sides_ne. SinglePass is assembled at line 253.
+- **(b5)** Lines 247–252: topRight_cell_not_connected_lower_support at s = Side.south.
+
+**Departures from the commission's route**
+There is none in substance. Three minor points:
+- In (b4) the mask helper needs only two sides of y with different δ plus T_u arc constancy. The paper's identification of the traversed arc through T_r y = T_u y (report step 10) is therefore not needed.
+- `Exchanged` and the off-Γ_r property from AttachedAt are discarded unused at line 237.
+- In (a4), `open Classical in` gives `decide_eq_false` the same Decidable instance of crossesAt that History.lean uses.
+
+**Scan (/private/tmp/claude-501/s/287161708042/scratchpad/ssc/scan.txt)**
+My own script re-implements the module rules of check_outputs.py from its text. It found 0 rule hits in either module. Theorem heads: A 1 public + 16 private, B 1 public + 7 private, every name allowed.
+
+Every tactic use (there is no simp and no norm_num):
+- A, omega:
+  - line 94: c'.2 = c.2; line 97: c'.1 = c.1 (cell coordinates)
+  - line 156 and line 164: False from a neighbour coordinate c.2 + 1 or c.1 + 1 (cell coordinates)
+  - line 181, twice: t u ≤ t v − 1 and t v − 1 < t v, from t u < t v
+  - line 196: n = t v − 1
+  - lines 238 and 241: generic Nat bounds in the countP helper
+  - line 262: k < t v from k < t u + (t v − t u)
+- A, rfl at line 217: `(W Parity.blank (k + 1)).cell = neighbour (W Parity.blank k).cell (exitSide (W Parity.blank k))`. This is the definitional step unfolding at the variable time k.
+- A, decide: line 303 Side.east ≠ Side.north; line 321 Side.south ≠ Side.north; line 324 Side.south ≠ Side.east.
+- B, rfl at line 107: δ⟨x,s₁⟩ = δ⟨x,s₁⟩ for an abstract δ.
+- B, omega:
+  - line 144: u + m = u + ρ + 1
+  - line 194: k < ρ; line 197: k ≤ ρ
+  - line 252: y.2 ≤ −1 from ¬ 0 ≤ y.2
+- None of these goals has a numeral index or time of lapIter, visitCount, returnTime, walkFootprint, tiling, historyParity or a counter. Lines 181 and 196 do mention returnTime, but only at the variable indices u and v, with the offset 1.
+
+**State check (23:33:27)**
+- Status: 19 lines, all untracked. Relative to step 0, 0 lines disappeared and 1 is new: the new directory.
+- `diff --stat`: 0 lines. Staged: 0.
+- `shasum -c` against tracked.sha256 (23:33:41–45): 9982 lines ending ": OK", 0 other lines.
+
+**Targets**
+Both are achieved exactly as fixed. No hypothesis was added and nothing was weakened.
+
+**Design and notes**
+- I have no objection to D1 or D2.
+- D1: I did not read the focused driver `.sh`, as it is not on my read list. What I did read agrees with your reading: the check_outputs.py header (W8 and W9, lines 64–73), its line 98, and KernelAudit.lean lines 44–48 (the prefix `TurmiteLean.Highways.PlateauLowerRowSeparation`, matched component-wise). The new directory therefore falls outside that audit.
+- Every declaration line the brief cites and that I checked is correct. I found nothing in the brief that is wrong, and nothing in the commission that the brief gets wrong.
+
+**Failures, breaches, harness displays**
+- No failed or rerun command. One grep of Basic.lean (step 1, between the clock readings 23:00:42 and 23:10:03) found no match.
+- Harness displays: before my first call, the Turmites CLAUDE.md, the memory index, that repository's git status, an attribution reminder and an environment block (logged 22:59:53). During the run: notices for my 4 background commands, and 4 notes that my own log files changed on disk. I acted on none of them.
+- Counts: messages with more than one tool call 0; commands with a second cd 0; commands with a relative repository path as an operand 0.
+- Rule 1, by the letter: 2 commands appended log text quoting the new directory's git status line in its repository-relative form. Separately, some prose in my logs and in my script docstrings names files by relative or bare names.
+- The inventory and conform scratch files use `run_cmd` and `set_option`, as KernelAudit and step 5 prescribe. They read only the constant table; no stage is evaluated.
+- My context was not compacted (no compaction notice was displayed).
+
+**What I did not do**
+- No git write, stage, commit, push or tag.
+- No change to any existing file; nothing created in the repository beyond the one directory and its two files.
+- No driver and no report written.
+- No verifier, exporter or nanoda run; no network.
+- No #eval or #reduce, and no stage evaluation.
+- Nothing read under Turmites or vant-hunts; no closed module opened; lakefile.toml not read.
+- No file under baseline_ssc other than tracked.sha256 opened.
+- No later phase started.
