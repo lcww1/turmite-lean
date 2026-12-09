@@ -1,0 +1,16 @@
+# the session's Bash call stamped 2026-12-09T17:54:29.400Z; its one-line description: Check each control's diagnostic against its required rule, then run my repository state check
+# the command as submitted follows
+cd /Users/liamwelsh/Claude/turmite-lean && SP=/private/tmp/claude-501/s/287161708042/scratchpad && python3 -I - <<'EOF'
+import re
+p='/private/tmp/claude-501/s/287161708042/scratchpad/fcv/controls/results.txt'
+rows=[l.split('\t') for l in open(p,encoding='utf-8').read().split('\n') if l][1:]
+n=0; bad=[]
+for r in rows:
+    m=re.findall(r'W\d+',r[4])
+    if r[4].startswith('fail') and m:
+        n+=1
+        if not any(r[5].startswith(w+':') for w in m): bad.append((r[0],r[4],r[5][:60]))
+print('rows requiring a named W rule:',n,'| first diagnostic line does not begin with a required rule:',bad)
+print('scan rows required to fail whose line does not begin with "scan:":',[(r[0],r[5][:50]) for r in rows if r[1]=='scan' and r[4]=='fail' and not r[5].startswith('scan:')])
+EOF
+date -u '+%Y-%m-%d %H:%M:%S GMT'; zsh $SP/review_fcv/check.sh pre > $SP/review_fcv/check_after_P2.txt 2>&1; echo "check exit $?"; date -u '+%Y-%m-%d %H:%M:%S GMT'; /usr/bin/grep -v '^?? \|^   ' $SP/review_fcv/check_after_P2.txt | cut -c1-230 | head -40

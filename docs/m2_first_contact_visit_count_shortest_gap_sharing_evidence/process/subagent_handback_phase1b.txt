@@ -1,0 +1,81 @@
+PHASE 1b COMPLETE: docstring corrections made; both modules rebuilt; nothing staged
+
+Only the module docstring of `VisitCount.lean` changed. No code line changed, and `ShortestGap.lean` is untouched. Every Lean and Lake run passed on the first try with no warning.
+
+**Preflight** (ended 17:19:49 UTC): both digests equalled yours. `cmp` showed `vc_dev.lean` identical to `VisitCount.lean` before I edited (exit 0); the scratch copy was not changed.
+
+**The two passages as they now read** (`/Users/liamwelsh/Claude/turmite-lean/TurmiteLean/Highways/PlateauFirstContactVisitCount/VisitCount.lean`)
+
+Lines 6–16 (lines 7–14 are new):
+```
+New in the M2 milestone of 2026-12-09. It formalises the count law of section 6 of
+`docs/m2_larger_gap_first_contact_shared_curve_audit.md` (a paper deduction there) and proves two short-gap
+consequences of it with `stageH1`. That section states neither consequence for every first-contact cell. At
+v = u + ρ + 3 it applies the count only to a cell, passed by the lap u + ρ, of the T_u curve of the south side of
+the top-right footprint cell, in its triple (r, r + 1, r + 2), r = u + ρ, of the laps that first pass a cell of that
+curve, first exchange one and first carry that south side, and it bounds that cell's first later count by its (L3).
+At v = u + ρ + 4 its line 92 lists, for such a cell in the same triple, the count triples (0, 2, 2), (1, 1, 2) and
+(1, 2, 1), of which the theorem here leaves only (1, 2, 1) for a first-contact cell that the lap u + ρ does not
+exchange. It changes no existing module, definition or theorem statement. It imports
+`TurmiteLean.Highways.PlateauLowerRowSeparation.TopRightCell` only; every other declaration it uses is reached
+through that import.
+```
+Lines 100–103 (all new):
+```
+No private helper of a frozen module is proved again here. `support_side_later_lap` follows the proof of the private
+`onGamma_next_lap` of `PlateauSouthSupportSide.SharedBaseCurve` (its lines 129 to 150) except for the gap step (its
+lines 144 to 146, where that proof uses its gap equality): in their place it returns the lap with its bound ρ < m, it
+keeps that bound in its conclusion, and it takes no gap equality.
+```
+
+**Where I changed your proposals, and why.** I checked both against audit lines 68 and 86–99.
+- Proposal (i) is sound. I narrowed it where it was broader than the text:
+  - Line 90 applies the count only in the triple (r, r+1, r+2), and bounds c_{r+1}(z) by (L3). Without the triple, the sentence would also cover (r, r, r+1) and (r+1, r+1, r+2), where the audit does not apply the count.
+  - The audit's cell is an unexchanged first-contact cell only by its own paper deduction (§4 and (L3)). So I stated TG4's hypothesis ("for a first-contact cell that the lap u + ρ does not exchange") rather than claim the theorem covers that cell.
+  - I wrote u + ρ instead of r, because r is only defined in the Setting paragraph below.
+- Proposal (ii) is sound. I added two clauses: "where that proof uses its gap equality" and "in their place it returns the lap with its bound ρ < m".
+
+**The diff** (`vc_1b_diff.txt`, exit 1 as expected): hunks `@@ -4,8 +4,14 @@` and `@@ -91,9 +97,10 @@`. Old lines 7–8 became new 7–14, and old 94–96 became new 100–103. Every changed line lies inside the old docstring (lines 3–105); no line exceeds 120 characters.
+
+**Digests**
+- `VisitCount.lean`: now 439 lines, 27853 bytes, sha256 `7715ff6af116bb1424114dbe91add274bd578c9db29d881932a1ed9285b4250d`.
+- `ShortestGap.lean`: unchanged, sha256 `f6b6b0dc877b4c767a1f350b34f9ab7a35547ea5a18cdca8096ce97e26dd2791`.
+
+**What compiled** (each under `nice -n 19`, outputs in `/private/tmp/claude-501/s/287161708042/scratchpad/fcv/`; no warning, error or sorry line in any of them)
+
+| Run | Result | Ended (UTC) |
+|---|---|---|
+| `lake build …VisitCount` | "[182/182] Built … VisitCount (3.4s)", "Build completed successfully (182 jobs).", exit 0 | 17:20:31 |
+| `lake env lean VisitCount.lean` | exit 0; five `#print axioms`, each [propext, Classical.choice, Quot.sound] | 17:21:08 |
+| `lake build …ShortestGap` | VisitCount Replayed, "[187/187] Built … ShortestGap (553ms)", "Build completed successfully (187 jobs).", exit 0 | 17:21:13 |
+| `lake env lean ShortestGap.lean` | exit 0; three `#print axioms`, each [propext, Classical.choice, Quot.sound] | 17:21:30 |
+
+**Step 3, conformance** (`conform.lean` unchanged, now sha256 `ab0dae75a0ee7717542d88abb9c8e1d0c2cf6a1cb46d52eba069025f18950585`): `conform_out_1b.txt` has 430 lines and no error, warning or sorry line. Only line 430, the appended status line, differs from `conform_out.txt` (END 17:01:36 vs 17:21:40).
+
+**Step 4, inventory:** `inventory_out_1b.txt` has 67 lines: "total 64; VisitCount 42; ShortestGap 22; public 22; private 42". Only line 67, the status line, differs from `inventory_out.txt` (END 17:02:22 vs 17:21:56).
+
+**Step 5, scan** (`scan_1b.txt`): 0 hits. VisitCount has 21 theorems (5 public, 16 private) and 24 tactic-word lines; these are exactly the Phase 1 lines, each moved down by 7 with unchanged text (153 … 431). The ShortestGap part is identical to the Phase 1 scan (diff exit 0).
+
+**Step 6, state check** (ended 17:22:23 UTC): status has 19 lines, all untracked, byte-identical to the Phase 1 step-8 status. `diff --stat` is empty, nothing is staged, and HEAD is still `91357a8b…`. `shasum -a 256 -c baseline_fcv/tracked.sha256`: exit 0, 10510 lines ending ": OK", 0 other lines.
+
+**Other docstring sentences I now think stronger than their source** (none changed)
+1. `ShortestGap.lean` lines 7–9 say it formalises the section-6 equivalence "with its complementary statement and the exclusive alternatives". Section 6 states the equivalence (line 90), but it states the complement only through j ("(T) fails iff j = r + 2"). The exclusivity, in the module's form (q★ on exactly one of Γ_{r+1}, Γ_{r+2}), rests in the audit on (L4) of §5 (line 76), which in turn rests on private helpers. A possible wording: "with the complementary statement and the exclusive alternatives (in the audit through the first lap j that carries q★, line 90, and its (L4), line 76)". This needs your word.
+2. `VisitCount.lean` line 100, "No private helper of a frozen module is proved again here": I never searched the frozen modules for private lemmas that coincide with my generic helpers (`increment_add`, `sum_range_*`, `symbol_succ`). What I can stand behind is that none is modelled on one.
+3. `VisitCount.lean` lines 87–88, "The offsets 1 to 4 …; the tables are over symbols and parities only", is imprecise about the module itself. Offset 0 and variable offsets also occur, and the module's only decided table is over symbols.
+
+**Corrections to my Phase 1 hand-back**
+- (a) The clause "Conformance run 1 (16:01:02 start is wrong — started 17:01:02, ended 17:01:03)" was garbled. `clock.txt` reads 17:01:02 for the start, and the run's own status line gives END 17:01:03.
+- (b) I wrote "every declaration line of the brief that I used matched the source", but I never opened `ReturnDataBridge.lean`, so line 57 (`BlankReturnDataEq`) was not checked.
+- (c) Line 18 of `steps_log.txt` holds an estimated time ("about 16:36"). I have corrected it there with a note giving the readings 16:29:06, 16:30:05 and 16:35:28.
+
+**Failures, breaches and harness displays in Phase 1b**
+- No failure and no rerun.
+- One breach of **rule 9**: after launching the VisitCount build in the background (clock 17:20:28), I ran one Bash command before the harness's completion notice arrived. The build had already ended (its status line says 17:20:31), so no Lean or Lake process overlapped. That command's clock line (17:20:53) is misworded "completion noticed". Logged at 17:21:03.
+- Harness displays: the two completion notices of the Phase 1b background builds.
+
+**Counts**
+- Messages with more than one tool call: 0 in Phase 1b, 1 in the whole run (the Phase 1 one).
+- Commands with a relative repository path: 0. The `lake build` module names are allowed, and the relative paths inside your `tracked.sha256` are resolved by `shasum -c` as prescribed.
+- Commands with a second `cd`: 0.
+
+Context compaction: none. The two modules are now frozen.

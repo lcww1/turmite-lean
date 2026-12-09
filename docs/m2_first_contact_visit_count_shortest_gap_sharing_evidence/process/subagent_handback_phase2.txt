@@ -1,0 +1,442 @@
+PHASE 2 COMPLETE: focused driver written; controls run; nothing under docs; nothing staged
+
+The driver passed its development run on the first try (64 declarations, 8 public theorems), and all 60 control invocations behaved as required. Nothing triggered a STOP condition: W9 classifies all 64 records, including the 14 generated constants under public parents.
+
+**1. The five files** in `/Users/liamwelsh/Claude/turmite-lean/scripts/plateau_first_contact_visit_count/` (the directory is mode 755; every file is mode 644, `-rw-r--r--`)
+
+| file | lines | bytes | sha256 |
+|---|---|---|---|
+| `KernelAudit.lean` | 82 | 5580 | `8db9becda82eba90e6219d6cccbe742ff481ddc54d17de9e01ef21866d887405` |
+| `TheoremStatements.lean` | 20 | 1613 | `8482b2cae9514b0ce252903cc209a751d37060d4d1dad995611ce7e5d89d4d5d` |
+| `check_outputs.py` | 533 | 30067 | `6503b4ff7277072afd12606f9ad3fe4e29c10bd87ec14c8a115f0492a9e1b040` |
+| `expected_theorem_statements.txt` | 225 | 14166 | `7cf81706b86fe01179ffb1f700e8b2944fde809f40f1253721907e670b1f5aeb` |
+| `verify_plateau_first_contact_visit_count.sh` | 515 | 35790 | `7001b8dd36ba9bccd0a356213098f0d994584d6b233f8c875fccdb4fe9a6bc26` |
+
+**2. Replacements** (`make_driver.py`, exit 0, 17:43 UTC). There are 27 rows, and every asserted count was met on the first run. The table is `/private/tmp/claude-501/s/287161708042/scratchpad/fcv/driver_replacements.txt` and the diffs are `/private/tmp/claude-501/s/287161708042/scratchpad/fcv/driver_diff.txt` (434 lines; four `diff -u`, each exit 1).
+
+| file | rows | by class |
+|---|---|---|
+| `KernelAudit.lean` | 6 | (b) 2 import lines; (a) 3 rows covering 11 occurrences (`PlateauSouthSupportSide` ×5, `plateau_south_support_side` ×5, `south-support-side` ×1); (d) 1 ("taken unchanged from scripts/plateau_south_support_side/KernelAudit.lean") |
+| `TheoremStatements.lean` | 4 | (b) 2 imports; (c)+(d) 1, the comment line; (e) 1, the eight pairs |
+| `check_outputs.py` | 11 | (c) 7: lines 22, 25, 53 (W4), 74 (W10), 83, 88, and `TARGET_NAMES`; (b) 1, line 86 "ShortestGap n1, VisitCount n2"; (a) 3 rows covering 28 occurrences (15, 5 and 8) |
+| shell script | 6 | (a)+(b)+(d) 1, header lines 2–5; (c) 2, lines 97 and 106–110; (b) 1, line 489, now one `lake build` of both modules; (a) 2 rows covering 29 occurrences (24 and 5) |
+
+Differences that are not plainly a single class:
+- Two replacements mix classes: the TheoremStatements comment line ((c) and (d)) and the shell header ((a), (b) and (d)).
+- Inside the guard, only `PROGRAM = '…'` changed, by (a), because it carries the refusal prefix. The rest of the guard is untouched.
+- Lines lengthened by (a) were not re-wrapped. The (c) passages were re-wrapped: W4 went from 2 to 5 lines, `TARGET_NAMES` from 1 to 4, and the shell's surface sentence from 5 to 8.
+- The model `KernelAudit.lean` is not pure ASCII (it contains `←`). The other three model files were ASCII and their new versions still are.
+
+Your question under (c): the checker's code takes every target count from `TARGET_NAMES`/`TARGETS` (model lines 99, 204, 361, 435, 476–479). I listed every model code line holding a 2 or the word "two" (lines 145–519). None of them counts targets: they are stripper offsets, hex pairs, slicing, n + 2 line counts, field indices, `len(declared) >= 2`, the display cut `[:120]`, exit status 2 and argv indices.
+
+**3. The expected statements file, verbatim.** It was produced by `nice -n 19 lake env lean …/TheoremStatements.lean` (exit 0, 17:43:43 UTC, stderr 0 bytes), written to scratch by redirection, then copied once into the folder:
+```
+TurmiteLean.Highways.PlateauFirstContactVisitCount.firstContact_later_visits_pos : ∀ (u v ρ : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+            ∀ (y : TurmiteLean.Cell),
+              TurmiteLean.Highways.PlateauFirstContact.SinglePass u v ρ y →
+                0 <
+                  (List.map
+                      (fun k =>
+                        TurmiteLean.Parity.visitCount
+                          (TurmiteLean.Parity.lapIter (u + ρ + 1 + k) TurmiteLean.Parity.blank) y)
+                      (List.range (v - (u + ρ + 1)))).sum
+TurmiteLean.Highways.PlateauFirstContactVisitCount.firstContact_later_visits_mod_four : ∀ (u v ρ : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+            ∀ (y : TurmiteLean.Cell),
+              TurmiteLean.Highways.PlateauFirstContact.SinglePass u v ρ y →
+                (TurmiteLean.Parity.Exchanged (TurmiteLean.Parity.lapIter (u + ρ) TurmiteLean.Parity.blank) y →
+                    (List.map
+                            (fun k =>
+                              TurmiteLean.Parity.visitCount
+                                (TurmiteLean.Parity.lapIter (u + ρ + 1 + k) TurmiteLean.Parity.blank) y)
+                            (List.range (v - (u + ρ + 1)))).sum %
+                        4 =
+                      2) ∧
+                  (¬TurmiteLean.Parity.Exchanged (TurmiteLean.Parity.lapIter (u + ρ) TurmiteLean.Parity.blank) y →
+                    (List.map
+                            (fun k =>
+                              TurmiteLean.Parity.visitCount
+                                (TurmiteLean.Parity.lapIter (u + ρ + 1 + k) TurmiteLean.Parity.blank) y)
+                            (List.range (v - (u + ρ + 1)))).sum %
+                        4 =
+                      0)
+TurmiteLean.Highways.PlateauFirstContactVisitCount.firstContact_four_le_later_visits_of_not_exchanged : ∀ (u v ρ : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+            ∀ (y : TurmiteLean.Cell),
+              TurmiteLean.Highways.PlateauFirstContact.SinglePass u v ρ y →
+                ¬TurmiteLean.Parity.Exchanged (TurmiteLean.Parity.lapIter (u + ρ) TurmiteLean.Parity.blank) y →
+                  4 ≤
+                    (List.map
+                        (fun k =>
+                          TurmiteLean.Parity.visitCount
+                            (TurmiteLean.Parity.lapIter (u + ρ + 1 + k) TurmiteLean.Parity.blank) y)
+                        (List.range (v - (u + ρ + 1)))).sum
+TurmiteLean.Highways.PlateauFirstContactVisitCount.firstContact_exchanged_of_gap_three : ∀ (u v ρ : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+            v = u + ρ + 3 →
+              ∀ (y : TurmiteLean.Cell),
+                TurmiteLean.Highways.PlateauFirstContact.SinglePass u v ρ y →
+                  TurmiteLean.Parity.Exchanged (TurmiteLean.Parity.lapIter (u + ρ) TurmiteLean.Parity.blank) y
+TurmiteLean.Highways.PlateauFirstContactVisitCount.firstContact_later_counts_of_gap_four_of_not_exchanged : ∀
+  (u v ρ : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+            v = u + ρ + 4 →
+              ∀ (y : TurmiteLean.Cell),
+                TurmiteLean.Highways.PlateauFirstContact.SinglePass u v ρ y →
+                  ¬TurmiteLean.Parity.Exchanged (TurmiteLean.Parity.lapIter (u + ρ) TurmiteLean.Parity.blank) y →
+                    TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter (u + ρ + 1) TurmiteLean.Parity.blank) y =
+                        1 ∧
+                      TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter (u + ρ + 2) TurmiteLean.Parity.blank)
+                            y =
+                          2 ∧
+                        TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter (u + ρ + 3) TurmiteLean.Parity.blank)
+                            y =
+                          1
+TurmiteLean.Highways.PlateauFirstContactVisitCount.topRight_cell_shares_iff_onGamma_succ : ∀ (u v ρ : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+            v = u + ρ + 3 →
+              ∀ (c : TurmiteLean.Cell),
+                (c ∈
+                      TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                        (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                          (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned) u)
+                        (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                          (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+                          v) ∧
+                    (∀ (d : TurmiteLean.Cell),
+                        d ∈
+                            TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                                (TurmiteLean.Parity.BlockAligned.finiteRotorSupport
+                                  TurmiteLean.Parity.blank_blockAligned)
+                                u)
+                              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                                (TurmiteLean.Parity.BlockAligned.finiteRotorSupport
+                                  TurmiteLean.Parity.blank_blockAligned)
+                                v) →
+                          d.snd ≤ c.snd) ∧
+                      ∀ (d : TurmiteLean.Cell),
+                        d ∈
+                            TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                                (TurmiteLean.Parity.BlockAligned.finiteRotorSupport
+                                  TurmiteLean.Parity.blank_blockAligned)
+                                u)
+                              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                                (TurmiteLean.Parity.BlockAligned.finiteRotorSupport
+                                  TurmiteLean.Parity.blank_blockAligned)
+                                v) →
+                          d.snd = c.snd → d.fst ≤ c.fst) →
+                  ((∃ y b,
+                      TurmiteLean.Highways.PlateauFirstContact.SinglePass u v ρ y ∧
+                        0 ≤ y.snd ∧
+                          TurmiteLean.Highways.PlateauSeparation.labelDifference u v { cell := y, side := b } = 1 ∧
+                            (TurmiteLean.Parity.tiling
+                                  (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank)).CurveConnected
+                              { cell := c, side := TurmiteLean.Side.south } { cell := y, side := b }) ↔
+                    TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter (u + ρ + 1) TurmiteLean.Parity.blank)
+                      { cell := c, side := TurmiteLean.Side.south })
+TurmiteLean.Highways.PlateauFirstContactVisitCount.topRight_cell_not_shares_iff_onGamma_succ_succ : ∀ (u v ρ : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+            v = u + ρ + 3 →
+              ∀ (c : TurmiteLean.Cell),
+                (c ∈
+                      TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                        (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                          (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned) u)
+                        (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                          (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+                          v) ∧
+                    (∀ (d : TurmiteLean.Cell),
+                        d ∈
+                            TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                                (TurmiteLean.Parity.BlockAligned.finiteRotorSupport
+                                  TurmiteLean.Parity.blank_blockAligned)
+                                u)
+                              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                                (TurmiteLean.Parity.BlockAligned.finiteRotorSupport
+                                  TurmiteLean.Parity.blank_blockAligned)
+                                v) →
+                          d.snd ≤ c.snd) ∧
+                      ∀ (d : TurmiteLean.Cell),
+                        d ∈
+                            TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                                (TurmiteLean.Parity.BlockAligned.finiteRotorSupport
+                                  TurmiteLean.Parity.blank_blockAligned)
+                                u)
+                              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                                (TurmiteLean.Parity.BlockAligned.finiteRotorSupport
+                                  TurmiteLean.Parity.blank_blockAligned)
+                                v) →
+                          d.snd = c.snd → d.fst ≤ c.fst) →
+                  ((¬∃ y b,
+                        TurmiteLean.Highways.PlateauFirstContact.SinglePass u v ρ y ∧
+                          0 ≤ y.snd ∧
+                            TurmiteLean.Highways.PlateauSeparation.labelDifference u v { cell := y, side := b } = 1 ∧
+                              (TurmiteLean.Parity.tiling
+                                    (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank)).CurveConnected
+                                { cell := c, side := TurmiteLean.Side.south } { cell := y, side := b }) ↔
+                    TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter (u + ρ + 2) TurmiteLean.Parity.blank)
+                      { cell := c, side := TurmiteLean.Side.south })
+TurmiteLean.Highways.PlateauFirstContactVisitCount.topRight_cell_onGamma_succ_xor_succ_succ : ∀ (u v ρ : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+            v = u + ρ + 3 →
+              ∀ (c : TurmiteLean.Cell),
+                (c ∈
+                      TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                        (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                          (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned) u)
+                        (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                          (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+                          v) ∧
+                    (∀ (d : TurmiteLean.Cell),
+                        d ∈
+                            TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                                (TurmiteLean.Parity.BlockAligned.finiteRotorSupport
+                                  TurmiteLean.Parity.blank_blockAligned)
+                                u)
+                              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                                (TurmiteLean.Parity.BlockAligned.finiteRotorSupport
+                                  TurmiteLean.Parity.blank_blockAligned)
+                                v) →
+                          d.snd ≤ c.snd) ∧
+                      ∀ (d : TurmiteLean.Cell),
+                        d ∈
+                            TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                                (TurmiteLean.Parity.BlockAligned.finiteRotorSupport
+                                  TurmiteLean.Parity.blank_blockAligned)
+                                u)
+                              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                                (TurmiteLean.Parity.BlockAligned.finiteRotorSupport
+                                  TurmiteLean.Parity.blank_blockAligned)
+                                v) →
+                          d.snd = c.snd → d.fst ≤ c.fst) →
+                  TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter (u + ρ + 1) TurmiteLean.Parity.blank)
+                        { cell := c, side := TurmiteLean.Side.south } ∧
+                      ¬TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter (u + ρ + 2) TurmiteLean.Parity.blank)
+                          { cell := c, side := TurmiteLean.Side.south } ∨
+                    ¬TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter (u + ρ + 1) TurmiteLean.Parity.blank)
+                          { cell := c, side := TurmiteLean.Side.south } ∧
+                      TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter (u + ρ + 2) TurmiteLean.Parity.blank)
+                        { cell := c, side := TurmiteLean.Side.south }
+```
+
+**4. Development runs:** one run, and it passed.
+- `EVIDENCE=…/fcv/dev_evidence_1 nice -n 19 sh …/verify_plateau_first_contact_visit_count.sh`, launched in the background (clock 17:44:20 UTC).
+- Its status line: EXIT_STATUS=0 END=Wed Dec 9 17:44:33 UTC 2026.
+- The output (`dev_run_1.txt`, 264 lines, 25476 bytes) is not short. All the lines that are not `info:`/axiom lines, verbatim:
+```
+ℹ [43/187] Replayed TurmiteLean.Highways.PlateauFirstContact.LocalLaws
+ℹ [152/187] Replayed TurmiteLean.Highways.PlateauSeparation.Shadow
+ℹ [160/187] Replayed TurmiteLean.Highways.PlateauFirstContact.Contact
+ℹ [164/187] Replayed TurmiteLean.Highways.PlateauFirstContact.StoppedShadow
+ℹ [172/187] Replayed TurmiteLean.Highways.VisitedBridge
+ℹ [177/187] Replayed TurmiteLean.Highways.Plateau.Geometry
+ℹ [178/187] Replayed TurmiteLean.Highways.TourStarts
+ℹ [179/187] Replayed TurmiteLean.Highways.PlateauSeparation.EndStrip
+ℹ [180/187] Replayed TurmiteLean.Highways.PlateauFirstContact.Bounds
+ℹ [181/187] Replayed TurmiteLean.Highways.PlateauLowerRowSeparation.TopRightCell
+ℹ [182/187] Replayed TurmiteLean.Highways.PlateauFirstContactVisitCount.VisitCount
+ℹ [184/187] Replayed TurmiteLean.Highways.PlateauTopRightCell.FirstContact
+ℹ [185/187] Replayed TurmiteLean.Highways.PlateauSouthSupportSide.SouthSide
+ℹ [186/187] Replayed TurmiteLean.Highways.PlateauSouthSupportSide.SharedBaseCurve
+ℹ [187/187] Replayed TurmiteLean.Highways.PlateauFirstContactVisitCount.ShortestGap
+Build completed successfully (187 jobs).
+Compiled TurmiteLean/Highways/PlateauFirstContactVisitCount/ShortestGap.lean
+Compiled TurmiteLean/Highways/PlateauFirstContactVisitCount/VisitCount.lean
+Proof-source scan passed for 2 plateau first-contact-visit-count Lean modules and 2 driver files.
+Kernel dependency audit passed for 64 plateau first-contact-visit-count declarations: 8 public theorems, 28 private declarations, 28 generated auxiliaries.
+Declarations by defining module: ShortestGap 22, VisitCount 42.
+Only standard Lean foundations occur; no project-specific or proof-placeholder axioms.
+Signatures captured for 8 public theorems; they equal the expected statements byte for byte.
+verify_plateau_first_contact_visit_count: PASS
+EXIT_STATUS=0 END=Wed Dec  9 17:44:33 UTC 2026
+```
+
+**5. The five outputs of `dev_evidence_1`**
+
+| file | bytes | sha256 |
+|---|---|---|
+| `plateau_first_contact_visit_count_kernel_axiom_audit.txt` | 12080 | `8875c5f7359e67c75873bd34d3414bf22db6ba1a553a4685ccf4f51478540e1b` |
+| `plateau_first_contact_visit_count_kernel_declarations.txt` | 26841 | `5a6082b237218ad68a4d4ed82eaeee75f17cb8a5feda166fcf7176551e0b6c86` |
+| `plateau_first_contact_visit_count_kernel_identities.txt` | 46899 | `3fabc753e09ff0c83659813bcde6fd22b1a14bd2096b5099bbddacd756ce9f86` |
+| `plateau_first_contact_visit_count_theorem_statements.txt` | 14166 | `7cf81706…` (equal to the expected file) |
+| `toolchain.txt` | 106 | `20f42f897511ec814f7616bd9a193ae7504aa2f52fb05299eb752936eb77ca6e` |
+
+**6. Inventory (step 3).** N = 64, P = 28 private declarations, A = 28 generated auxiliaries, 8 public theorems. By defining module: ShortestGap 22, VisitCount 42. Every kind is `thm`. This equals your independent inventory.
+
+Columns: index, kind, module, name as the transcript prints it, dependencies. `P.` abbreviates `TurmiteLean.Highways.PlateauFirstContactVisitCount.`; `_private.…X.0.P.` is the private prefix with module X; [p,c,q] is [propext, Classical.choice, Quot.sound], [p,q] is [propext, Quot.sound], [p] is [propext].
+```
+0 thm VisitCount P.firstContact_exchanged_of_gap_three [p,c,q]
+1 thm VisitCount P.firstContact_exchanged_of_gap_three._proof_1_1 [p,c,q]
+2 thm VisitCount P.firstContact_exchanged_of_gap_three._proof_1_2 [p,c,q]
+3 thm VisitCount P.firstContact_four_le_later_visits_of_not_exchanged [p,c,q]
+4 thm VisitCount P.firstContact_four_le_later_visits_of_not_exchanged._proof_1_1 [p,c,q]
+5 thm VisitCount P.firstContact_later_counts_of_gap_four_of_not_exchanged [p,c,q]
+6-14 thm VisitCount P.firstContact_later_counts_of_gap_four_of_not_exchanged._proof_1_1 … _proof_1_9 (in order) [p,c,q] each
+15 thm VisitCount P.firstContact_later_visits_mod_four [p,c,q]
+16 thm VisitCount P.firstContact_later_visits_pos [p,c,q]
+17 thm VisitCount P.firstContact_later_visits_pos._proof_1_1 [p,q]
+18 thm VisitCount P.firstContact_later_visits_pos._proof_1_2 [p,c,q]
+19 thm ShortestGap P.topRight_cell_not_shares_iff_onGamma_succ_succ [p,c,q]
+20 thm ShortestGap P.topRight_cell_onGamma_succ_xor_succ_succ [p,c,q]
+21 thm ShortestGap P.topRight_cell_shares_iff_onGamma_succ [p,c,q]
+22 thm ShortestGap _private.…ShortestGap.0.P.arcEntry_label_eq [p,c,q]
+23 thm ShortestGap _private.…ShortestGap.0.P.changeMask_of_sides_ne [p,c,q]
+24 thm ShortestGap _private.…ShortestGap.0.P.component_cell_unvisited [p,c,q]
+25 thm ShortestGap _private.…ShortestGap.0.P.component_tile_agree [p,c,q]
+26 thm ShortestGap _private.…ShortestGap.0.P.component_tile_agree._proof_1_1 [p,q]
+27 thm ShortestGap _private.…ShortestGap.0.P.component_tile_agree._proof_1_2 [p,c,q]
+28 thm ShortestGap _private.…ShortestGap.0.P.connection_transfer [p,c,q]
+29 thm ShortestGap _private.…ShortestGap.0.P.flip_label_off_gamma [p,c,q]
+30 thm ShortestGap _private.…ShortestGap.0.P.history_label_succ [p,c,q]
+31 thm ShortestGap _private.…ShortestGap.0.P.onCompanion_of_onGamma_next [p,c,q]
+32 thm ShortestGap _private.…ShortestGap.0.P.onGamma_succ_of_shares [p,c,q]
+33 thm ShortestGap _private.…ShortestGap.0.P.onGamma_succ_of_shares._proof_1_1 [p,q]
+34 thm ShortestGap _private.…ShortestGap.0.P.onGamma_succ_of_shares._proof_1_2 [p,q]
+35 thm ShortestGap _private.…ShortestGap.0.P.onGamma_succ_or_succ_succ [p,c,q]
+36 thm ShortestGap _private.…ShortestGap.0.P.onGamma_succ_or_succ_succ._proof_1_1 [p,q]
+37 thm ShortestGap _private.…ShortestGap.0.P.onGamma_succ_xor_succ_succ [p,c,q]
+38 thm ShortestGap _private.…ShortestGap.0.P.onGamma_succ_xor_succ_succ._proof_1_1 [p,q]
+39 thm ShortestGap _private.…ShortestGap.0.P.shares_of_onGamma_succ [p,c,q]
+40 thm ShortestGap _private.…ShortestGap.0.P.shares_of_onGamma_succ._proof_1_1 [p,c,q]
+41 thm VisitCount _private.…VisitCount.0.P.increment_add [p]
+42 thm VisitCount _private.…VisitCount.0.P.later_visits_mod_four_of_parity [p,c,q]
+43 thm VisitCount _private.…VisitCount.0.P.later_visits_mod_four_of_parity._proof_1_1 [p,q]
+44 thm VisitCount _private.…VisitCount.0.P.later_visits_mod_four_of_parity._proof_1_2 [p,c,q]
+45 thm VisitCount _private.…VisitCount.0.P.later_visits_mod_four_of_parity._proof_1_3 [p,c,q]
+46 thm VisitCount _private.…VisitCount.0.P.mask_total_increment [p,c,q]
+47 thm VisitCount _private.…VisitCount.0.P.odd_after_unexchanged_single [p,c,q]
+48 thm VisitCount _private.…VisitCount.0.P.sum_range_eq_zero [p]
+49 thm VisitCount _private.…VisitCount.0.P.sum_range_one [p]
+50 thm VisitCount _private.…VisitCount.0.P.sum_range_split [p]
+51 thm VisitCount _private.…VisitCount.0.P.sum_range_succ [p]
+52 thm VisitCount _private.…VisitCount.0.P.sum_range_three [p]
+53 thm VisitCount _private.…VisitCount.0.P.sum_range_two [p]
+54 thm VisitCount _private.…VisitCount.0.P.support_side_later_lap [p,c,q]
+55 thm VisitCount _private.…VisitCount.0.P.symbol_after_laps [p,c,q]
+56 thm VisitCount _private.…VisitCount.0.P.symbol_at_contact [p,c,q]
+57 thm VisitCount _private.…VisitCount.0.P.symbol_succ [p,c,q]
+58 thm VisitCount _private.…VisitCount.0.P.term_le_sum_range [p,q]
+59-61 thm VisitCount _private.…VisitCount.0.P.term_le_sum_range._proof_1_1 … _proof_1_3 [p,q] each
+62 thm VisitCount _private.…VisitCount.0.P.visitCount_le_one_of_odd [p,c,q]
+63 thm VisitCount _private.…VisitCount.0.P.visitCount_le_one_of_odd._proof_1_1 [p,c,q]
+```
+Records 6–14 and 59–61 are condensed here only. The full list, with every dependency written out, is in `/private/tmp/claude-501/s/287161708042/scratchpad/fcv/inventory_dev_1.txt`.
+
+**7. Controls.** All ran on copies under `…/fcv/controls/`; `results.txt` holds the command, exit status and first diagnostic line of each (61 lines: a header and 60 invocations). Every one behaved as required.
+
+| control | what was changed | exit | first diagnostic line (cut) | as required |
+|---|---|---|---|---|
+| C01 | genuine copy | 0 | "Kernel dependency audit passed for 64 … 8 public theorems, 28 private declarations, 28 generated auxiliaries." | yes |
+| C02 | record 0: text hex pair 27→28, stream only | 1 | "W5: the transcript is not, byte for byte, the records' texts … first difference at byte 0" | yes |
+| C03 | record 0: dependency propext→sorryAx, text and totals consistent | 1 | "W3: record 0 depends on an identity outside propext, Classical.choice and Quot.sound: …" | yes |
+| C04_1 to C04_8 | each target's record removed from all three files | 1 each | "W4: required target missing from the audit: P.<that target>" (all eight names) | yes |
+| C05 | record added for P.extra_public | 1 | "W9: record 64 is neither a required target, a private declaration … nor a generated auxiliary …" | yes |
+| C06 | record added for TurmiteLean.Parity.extra_outside | 1 | same W9 message, record 64 | yes |
+| C07 | row 0 module → …PlateauSouthSupportSide.SharedBaseCurve | 1 | "W8: row 0 names a defining module that is not …PlateauFirstContactVisitCount.<M> …" | yes |
+| C08 | row 22 kind → opaque | 1 | "W9: record 22 has kind opaque; only thm and def are admitted …" | yes |
+| C09 | table rows 0 and 1 swapped | 1 | "W7: row 0 carries the index '1' …" | yes |
+| C10_remove_1 to _8 | one signature block removed | 1 each | "W10: the signatures file holds 7 signature blocks, not 8 …" | yes |
+| C10_ninth | ninth block appended | 1 | "W10: … holds 9 signature blocks, not 8 …" | yes |
+| C10_swap_5_6 | blocks 5 and 6 swapped (two modules) | 1 | "W10: signature block 5 (line 64) does not begin with …firstContact_later_counts_of_gap_four_of_not_exchanged …" | yes |
+| C10_swap_1_2 | blocks 1 and 2 swapped | 1 | "W10: signature block 1 (line 1) does not begin with …firstContact_later_visits_pos …" | yes |
+| C11_byte_1 to _8 | one byte u→w in line 2 of each block | 1 each | "W11: the signatures file is not, byte for byte, the expected statements …" | yes |
+| C11_noexpected | checker of a scratch folder copy without the expected file | 1 | "W11: the expected statements file …/controls/driver_copy/expected_theorem_statements.txt is missing" | yes |
+| C12_extra | source directory with a third file Extra.lean | 1 | "W8: the module file Extra.lean of …/src_extra is the defining module of no audited declaration" | yes |
+| C12_only_vc | VisitCount.lean only | 1 | "W8: row 19 names a defining module that is not …" | yes |
+| C12_only_sg | ShortestGap.lean only | 1 | "W8: row 0 names a defining module that is not …" | yes |
+| C13 | scan: the two genuine modules and the two driver files | 0 | "Proof-source scan passed for 2 plateau first-contact-visit-count Lean modules and 2 driver files." | yes |
+| C14_1 | `-- sorry` | 1 | "scan: …/C14_1/VisitCount.lean:120: forbidden token 'sorry' in a module file" | yes |
+| C14_2 | `  native_decide` | 1 | "…:196: forbidden token 'native_decide' …" | yes |
+| C14_3 | `set_option maxHeartbeats 400000 in` | 1 | "…:309: forbidden token 'set_option' …" | yes |
+| C14_4 | `def extra : Nat := 0` | 1 | "…:120: forbidden token 'def' …" | yes |
+| C14_5 | ninth public theorem in VisitCount | 1 | "…:437: forbidden token 'theorem extra_public' …" | yes |
+| C14_6 | `@[simp] private theorem extra_attr …` | 1 | "…:437: forbidden token '@[' …" | yes |
+| C14_7 | docstring line `instance`, nothing else | 0 | "Proof-source scan passed for 2 … Lean modules and 0 driver files." | yes |
+| C14_8 | ninth public theorem in ShortestGap | 1 | "…/C14_8/ShortestGap.lean:501: forbidden token 'theorem extra_public' …" | yes |
+| C15 | rerun with the destination `dev_evidence_1` | 2 | "verify_plateau_first_contact_visit_count: refused (exists): the destination exists already: …" | yes; listing and sha256 unchanged (cmp 0, 0); 2 output lines, no later step |
+| C16 | destination `dev_evidence_1/nested` | 2 | "… refused (marker): … lies beneath '…/dev_evidence_1', which directly holds toolchain.txt …" | yes; `nested` not created, listing unchanged |
+| C17_scan_vc / _sg | one target made `private` in each module | 0 / 0 | the scan passes | reported |
+| C17_check_vc / _sg | that theorem's signature block absent | 1 / 1 | "W10: … holds 7 signature blocks, not 8 …" | yes |
+| C18 | `theorem topRight_cell_shares_iff_onGamma_succ : True := True.intro` added to VisitCount | 0 | the scan passes | reported |
+| C19 (added) | record 5 duplicated in all three files | 1 | "W2: the declaration identity of record 6 occurs in an earlier record …" | yes |
+| C20 (added) | record 0 text says no axioms, totals consistent | 1 | "W6: the text of record 0 is not the quoted rendering …" | yes |
+| C21 (added) | trailer dependency total + 1 | 1 | "W1: the trailer does not hold the true totals: 'end 64 168 12016'" | yes |
+| C22 (added) | auxiliary `_proof_1_1` renamed `_proofx_1` | 1 | "W9: record 1 is neither …" | yes |
+| C23 (added) | table header and last line N + 1 | 1 | "W7: the table header holds N = 65, the stream N = 64" | yes |
+
+**C17, which check catches a module set that declares only seven targets.** The scan does not. By my reading of the driver, not by a run (the modules are frozen):
+1. First, step (viii): `TheoremStatements.lean`'s `#check @P.<name>` can no longer resolve, so `lake env lean` fails and `set -eu` stops the script.
+2. Then, in `check`, W4: the public identity is absent from the stream (shown by C04).
+3. And W10/W11 on the signatures (shown by C17_check).
+
+**C18.** Rule (ii) admits any of the eight names in either file. What excludes two declarations of one target name is Lean, again by my reading:
+- Both would carry the same full name. ShortestGap imports VisitCount, so the second declaration is rejected as already declared, and the driver's `lake build`/`lake env lean` steps fail.
+- Two modules that did not import each other could not both be imported into `KernelAudit.lean`.
+- Inside the driver, W2 rejects duplicate identities (C19) and W11 rejects a changed statement.
+
+**8. State check** (ended 17:48:07 UTC)
+- Status: 20 lines, all untracked. Compared with step 0, exactly one line is new, `?? scripts/plateau_first_contact_visit_count/`, and none is gone.
+- `diff --stat` is empty, nothing is staged, and HEAD is still `91357a8b…`.
+- `shasum -a 256 -c tracked.sha256`: exit 0, 10510 ": OK", 0 other lines.
+- The modules are unchanged (`778ca1ab…`, `54ed2379…`).
+- The four inherited focused driver folders each list their five names.
+
+**9. What the driver does NOT establish**
+- It audits only the 64 constants of the two new modules. The inherited modules were Replayed from the build cache, and their audit belongs to `verify_parity.sh`, which was not run.
+- Its Lean traversal and its Python checker read the same toolchain and environment, so they are not independent of each other. The exporter and nanoda check is the independent one.
+- W11 compares against an expected file that I generated with Lean from these same modules. It protects against later drift; it does not show agreement with the fixed targets, which the conformance files check.
+- The scan is lexical. W9 tests the shape of names only.
+- It says nothing about the mathematics beyond what the kernel accepted, nothing about whether the docstrings are accurate, and nothing about whether a pair of returns satisfying the hypotheses exists.
+
+**10. Failures, breaches and harness displays**
+- One failure: my first `driver_diff` command (ended 17:43:53 UTC). In zsh, `set -- $pair` did not split the variable, so all four diffs exited 2 and the file stayed empty. The empty file is kept as `driver_diff_attempt1_empty.txt`; the logged note is stamped 17:44:05. I redid it with four explicit diffs.
+- No other failure or rerun.
+- A correction to my `steps_log.txt`: its line "58 controls + C13 + C15 + C16" should read "57 prepared controls (46 check, 11 scan) + C13 + C15 + C16 = 60 invocations".
+- Breaches: none found in Phase 2.
+- Counts: messages with more than one tool call: 0 in Phase 2, 1 in the whole run (Phase 1). Commands with a relative repository path: 0 — inside the driver, repository-relative paths are as permitted. Commands with a second `cd`: 0.
+- Rule 9 was kept: after the background launch I made only a Write, then ran Bash once the notice had arrived (clock 17:46:31).
+- Harness display: one background-completion notice.
+- **Something you should know about rule 8:** every run of the shell script (the development run, C15 and C16) runs the model's destination guard. Its discovery step lists `docs/` and every directory physically under it (names, with `lstat`/`stat`) in order to recognise archives. That is the prescribed driver's own unchanged code, not a command of mine.
+
+Context compaction: none.
+
+**What I did NOT do:** no git write and no network. No run of `verify_parity.sh` or of any of the four inherited drivers. No file under `docs/`. No change to an existing file or to the frozen modules. Nothing staged or committed. No `#eval`, no `#reduce`, no stage evaluation, and no later phase started.

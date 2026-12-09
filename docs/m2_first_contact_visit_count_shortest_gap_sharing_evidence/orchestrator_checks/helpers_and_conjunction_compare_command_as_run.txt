@@ -1,0 +1,36 @@
+# the session's Bash call stamped 2026-12-09T17:13:54.313Z; its one-line description: Mechanically compare the re-proved helpers and the top-right conjunction with the frozen sources, and check three docstring claims
+# the command as submitted follows
+cd /Users/liamwelsh/Claude/turmite-lean && R=/Users/liamwelsh/Claude/turmite-lean && python3 -I - <<'EOF'
+import re, pathlib
+R = pathlib.Path('/Users/liamwelsh/Claude/turmite-lean')
+SB = (R / 'TurmiteLean/Highways/PlateauSouthSupportSide/SharedBaseCurve.lean').read_text(encoding='utf-8')
+SS = (R / 'TurmiteLean/Highways/PlateauSouthSupportSide/SouthSide.lean').read_text(encoding='utf-8')
+SG = (R / 'TurmiteLean/Highways/PlateauFirstContactVisitCount/ShortestGap.lean').read_text(encoding='utf-8')
+VC = (R / 'TurmiteLean/Highways/PlateauFirstContactVisitCount/VisitCount.lean').read_text(encoding='utf-8')
+def helper(text, name):
+    i = text.index('private theorem ' + name + ' ')
+    m = re.search(r'\n\n', text[i:])
+    return text[i:i + m.start()]
+print('(H) the six helpers, statement and proof, SharedBaseCurve.lean against ShortestGap.lean:')
+for n in ('arcEntry_label_eq', 'changeMask_of_sides_ne', 'onCompanion_of_onGamma_next', 'component_cell_unvisited', 'component_tile_agree', 'connection_transfer'):
+    a, b = helper(SB, n), helper(SG, n)
+    line = SB[:SB.index('private theorem ' + n + ' ')].count('\n') + 1
+    print('   %-30s byte-identical: %s | lines %d | starts at SharedBaseCurve.lean line %d' % (n, a == b, a.count('\n') + 1, line))
+print('   onGamma_next_lap starts at line', SB[:SB.index('private theorem onGamma_next_lap ')].count('\n') + 1)
+def conj(text, start):
+    i = text.index('(hc : c ∈ walkFootprint', start)
+    j = text.index('d.2 = c.2 → d.1 ≤ c.1))', i) + len('d.2 = c.2 → d.1 ≤ c.1))')
+    return text[i:j], j
+print('(I) the top-right conjunction (the hypothesis hc):')
+ref, _ = conj(SB, SB.index('theorem topRight_cell_shared_base_curve'))
+ref2, _ = conj(SS, SS.index('theorem topRight_cell_south_support_side'))
+print('   SharedBaseCurve public theorem equals SouthSide public theorem, byte for byte:', ref == ref2, '| bytes', len(ref.encode()))
+pos = 0; k = 0
+while True:
+    try: c, pos = conj(SG, pos)
+    except ValueError: break
+    k += 1
+    print('   ShortestGap occurrence %d (line %d) equals it byte for byte: %s' % (k, SG[:pos].count('\n') + 1 - c.count('\n'), c == ref))
+print('(B) SharedBaseCurve.lean: line of the onGamma_next_lap call in the public proof:', [i + 1 for i, l in enumerate(SB.split('\n')) if 'have hg := onGamma_next_lap' in l], '| last line of the public proof:', [i + 1 for i, l in enumerate(SB.split('\n')) if l.startswith('  exact ⟨y, b, ⟨hmask, hy₁⟩')], '| total lines', SB.count('\n'))
+EOF
+echo "(E) historyParity:"; sed -n '262,272p' $R/TurmiteLean/Parity/DecisionDomains.lean | cut -c1-200; echo "(F) AttachedAt / OnCompanion:"; /usr/bin/grep -n -A4 'def AttachedAt\|def OnCompanion' $R/TurmiteLean/Parity/Companions.lean | cut -c1-200; echo "(D) the audit's (T):"; /usr/bin/grep -n '(T)' $R/docs/m2_larger_gap_first_contact_shared_curve_audit.md | head -4 | cut -c1-700

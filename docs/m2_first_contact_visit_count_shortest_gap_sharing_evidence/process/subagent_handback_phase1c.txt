@@ -1,0 +1,79 @@
+PHASE 1c COMPLETE: three docstring sentences corrected; both modules rebuilt; nothing staged
+
+**Preflight** (ended 17:27:46 UTC): both digests equalled yours. The Phase 1b bytes are saved, never changed since, as `/private/tmp/claude-501/s/287161708042/scratchpad/fcv/vc_1b.lean` (`7715ff6a…`) and `/private/tmp/claude-501/s/287161708042/scratchpad/fcv/sg_1b.lean` (`f6b6b0dc…`).
+
+**The sentences as they now read** (only docstring text changed)
+
+(1) `/Users/liamwelsh/Claude/turmite-lean/TurmiteLean/Highways/PlateauFirstContactVisitCount/ShortestGap.lean`, lines 7–13 (lines 8–13 changed):
+```
+New in the M2 milestone of 2026-12-09. It formalises the v = u + ρ + 3 equivalence of section 6 of
+`docs/m2_larger_gap_first_contact_shared_curve_audit.md` (a paper deduction there, its line 90) and proves the
+complementary statement and the exclusive alternatives. The audit has these two in another form: through the first
+lap j whose origin curve contains the south side of the top-right cell, with failure of sharing exactly when
+j = u + ρ + 2 (its line 90), and through the item (L4) of its section 5 (its line 76, a paper deduction resting on
+private helpers), by which j is the only lap of [u, v) whose origin curve contains that south side. It changes no
+existing module, definition or theorem statement. It imports the
+```
+(3) `/Users/liamwelsh/Claude/turmite-lean/TurmiteLean/Highways/PlateauFirstContactVisitCount/VisitCount.lean`, lines 86–90:
+```
+Every index of a stage field written in the code is an expression in the variables i, k, m, n, r, u and ρ, never a
+numeral alone; the only numerals in these indices are 1, 2 and 3, and the history labels are read at u and v. No
+lap, field, visit count, label or curve is evaluated at a concrete index. The one table decided by `decide` (in
+`mask_total_increment`) ranges over the sixteen pairs (a, s) of symbols of `Fin 4`; the parity steps use lemmas,
+not tables.
+```
+(2) `VisitCount.lean`, lines 103–107:
+```
+None of the private helpers of this module is modelled on a private helper of a frozen module, with one exception:
+`support_side_later_lap` follows the proof of the private `onGamma_next_lap` of
+`PlateauSouthSupportSide.SharedBaseCurve` (its lines 129 to 150) except for the gap step (its lines 144 to 146, where
+that proof uses its gap equality): in their place it returns the lap with its bound ρ < m, it keeps that bound in
+its conclusion, and it takes no gap equality.
+```
+
+**Where I departed from your proposals, and why**
+- **(1)**:
+  - I wrote "j = u + ρ + 2" rather than "j = r + 2", because r is only defined later, in the Setting paragraph.
+  - I added "a paper deduction resting on private helpers" for (L4), as the audit itself says at its lines 62, 68 and 120.
+  - I narrowed "by which that lap is the only one" to "j is the only lap of [u, v) whose origin curve contains that south side". That is what audit line 9 ("the only one in [u, v)") and line 76 support.
+- **(2)**: your wording, unchanged except for line wrapping.
+- **(3)**: you gave criteria rather than text, so the wording is mine, checked by a script over the code (`/private/tmp/claude-501/s/287161708042/scratchpad/fcv/index_check_1c.txt`, comments and strings blanked).
+  - VisitCount writes 19 distinct `lapIter` indices. Your list missed `u + ρ + 1 + (m - (ρ + 1))` (line 313) and the bare variables i, m, r, u. None of the 19 is a numeral alone, and the only numerals in them are 1, 2 and 3.
+  - `historyParity` is read only at u and v. `decide` occurs only once, in `mask_total_increment`'s `∀ a s : Symbol` table.
+
+**The analogous ShortestGap sentence** (now lines 87–88: "Offsets are added to the variable indices only; … no lap, … walk, footprint, tiling or curve is evaluated at a concrete index, and the tables are over parities only") is exact as I read it, so I left it unchanged.
+- Every argument written after `lapIter`, `historyParity`, `stageCertificate`, `natParity`, `originIter` and `returnTime` is a variable (m, u, v) or a variable plus offsets; none is a numeral alone.
+- Its three `decide` calls (lines 328, 335, 339) are over parities: the 8-case table and two closed parity facts.
+
+**Diffs** (both exit 1, as expected; every changed line lies inside a docstring, none over 120 characters)
+- `vc_1c_diff.txt`: `@@ -83,8 +83,11 @@` (old 86–87 became new 86–90) and `@@ -97,10 +100,11 @@` (old 100–103 became new 103–107). The old docstring was lines 3–112.
+- `sg_1c_diff.txt`: `@@ -5,8 +5,12 @@` (old 8–9 became new 8–13). The old docstring was lines 4–120.
+
+**Digests**
+- `VisitCount.lean`: 443 lines, 28193 bytes, sha256 `778ca1abb9b8296e2a8cff497147a3cbdce9212cf9d1e8b9460e093ebf59af24`.
+- `ShortestGap.lean`: 505 lines, 35756 bytes, sha256 `54ed2379627457b7e85eff0373b5eb40083395feb546a5d4f342c8f503fb4731`.
+
+**What compiled.** I ran these in the foreground, one at a time, because every earlier build of these modules ended within seconds of its launch. There was no background launch in this phase. No output has a warning, error or sorry line.
+
+| Run | Result | Ended (UTC) |
+|---|---|---|
+| `lake build …VisitCount` | "[182/182] Built … VisitCount (3.2s)", "Build completed successfully (182 jobs).", exit 0 | 17:30:18 |
+| `lake env lean VisitCount.lean` | exit 0; five `#print axioms`, each [propext, Classical.choice, Quot.sound] | 17:30:18 |
+| `lake build …ShortestGap` | VisitCount Replayed, "[187/187] Built … ShortestGap (513ms)", "Build completed successfully (187 jobs).", exit 0 | 17:30:28 |
+| `lake env lean ShortestGap.lean` | exit 0; three `#print axioms`, each [propext, Classical.choice, Quot.sound] | 17:30:29 |
+
+**Step 3, conformance** (`conform.lean` unchanged, sha256 `ab0dae75…`): `conform_out_1c.txt` has 430 lines and no error, warning or sorry line. Only line 430, the status line, differs from `conform_out_1b.txt` (END 17:21:40 vs 17:30:42).
+
+**Step 4, inventory:** `inventory_out_1c.txt` has 67 lines: "total 64; VisitCount 42; ShortestGap 22; public 22; private 42". Only line 67, the status line, differs from `inventory_out_1b.txt` (END 17:21:56 vs 17:30:50).
+
+**Step 5, scan** (`scan_1c.txt`): 0 hits. VisitCount has 21 theorems (5 public, 16 private) and 24 tactic-word lines; ShortestGap has 15 (3, 12) and 12. All 36 tactic-word lines moved down by 4 from `scan_1b.txt` with identical text, and the theorem names are identical, in the same order.
+
+**Step 6, state check** (ended 17:31:14 UTC): status has 19 lines, all untracked, byte-identical to the Phase 1b status. `diff --stat` is empty, nothing is staged, and HEAD is still `91357a8b…`. `shasum -a 256 -c baseline_fcv/tracked.sha256`: exit 0, 10510 ": OK", 0 other lines.
+
+**Failures, breaches and harness displays in Phase 1c**
+- One failure: my first Edit of `VisitCount.lean` was rejected by the Edit tool ("File has not been read yet. Read it first before writing to it."). That is a tool precondition, not a permission refusal. I read lines 80–106 and repeated the same Edit, which succeeded. It happened after the 17:28:07 clock reading and was logged at 17:29:51 UTC.
+- No other failure or rerun, no breach, no harness display.
+- Messages with more than one tool call: 0 in this phase, 1 in the whole run (the Phase 1 one). Commands with a relative repository path: 0. Commands with a second `cd`: 0.
+- A correction to my Phase 1b hand-back: the offsets sentence was at `VisitCount.lean` lines 86–87, as you wrote, not 87–88.
+
+Context compaction: none. Both modules are now frozen.

@@ -1,0 +1,195 @@
+M2: kernel-check first-contact visit counts and sharing at v = u + ρ + 3
+
+Adds kernel-checked proofs, in Lean 4.34.1, of the contracts commissioned in
+docs/m2_first_contact_visit_count_shortest_gap_sharing_instruction_verbatim.md, on top of
+91357a8b (branch lean/m2-first-contact-visit-count-shortest-gap-sharing-2026-12-09), with
+one report and focused evidence. Additions only: no existing file is changed.
+
+New modules TurmiteLean/Highways/PlateauFirstContactVisitCount/VisitCount.lean and
+ShortestGap.lean (the second imports the first), with five and three public theorems.
+Every statement begins with the same hypotheses: odd u < v (u % 2 = 1, v % 2 = 1),
+BlankReturnDataEq u v and FirstSinglePass u v ρ. Write r for u + ρ and, for a cell y,
+S(y) for
+  ((List.range (v - (u + ρ + 1))).map
+    (fun k => visitCount (lapIter (u + ρ + 1 + k) Parity.blank) y)).sum,
+the visits to y by the laps strictly between r and v, counted with multiplicity. The
+statements write this sum out; no definition is added.
+For a PRESCRIBED cell y with SinglePass u v ρ y (VisitCount.lean):
+- firstContact_later_visits_pos: 0 < S(y);
+- firstContact_later_visits_mod_four:
+  (Exchanged (lapIter (u + ρ) Parity.blank) y → S(y) % 4 = 2) ∧
+  (¬ Exchanged (lapIter (u + ρ) Parity.blank) y → S(y) % 4 = 0);
+- firstContact_four_le_later_visits_of_not_exchanged:
+  ¬ Exchanged (lapIter (u + ρ) Parity.blank) y → 4 ≤ S(y);
+- firstContact_exchanged_of_gap_three: with v = u + ρ + 3,
+  Exchanged (lapIter (u + ρ) Parity.blank) y;
+- firstContact_later_counts_of_gap_four_of_not_exchanged: with v = u + ρ + 4 and
+  ¬ Exchanged (lapIter (u + ρ) Parity.blank) y, the visit counts of y in the laps
+  u + ρ + 1, u + ρ + 2 and u + ρ + 3 are 1, 2 and 1.
+With v = u + ρ + 3 and a PRESCRIBED cell c that is top-right in the half-open walk
+footprint between the return times of u and v (c in the footprint, no cell of it above
+c, none to its right in its row), and with Shares for
+  ∃ y : Cell, ∃ b : Side, SinglePass u v ρ y ∧ 0 ≤ y.2 ∧
+  labelDifference u v ⟨y, b⟩ = 1 ∧
+  (tiling (lapIter u Parity.blank)).CurveConnected ⟨c, Side.south⟩ ⟨y, b⟩
+(ShortestGap.lean; the statements write Shares out):
+- topRight_cell_shares_iff_onGamma_succ:
+  Shares ↔ OnGamma (lapIter (u + ρ + 1) Parity.blank) ⟨c, Side.south⟩;
+- topRight_cell_not_shares_iff_onGamma_succ_succ:
+  ¬ Shares ↔ OnGamma (lapIter (u + ρ + 2) Parity.blank) ⟨c, Side.south⟩;
+- topRight_cell_onGamma_succ_xor_succ_succ: ⟨c, Side.south⟩ lies on exactly one of the
+  origin curves of the laps u + ρ + 1 and u + ρ + 2.
+No statement has a hypothesis on the +2 slide or on a history label, and none has a
+lower bound or a parity hypothesis on ρ; the three of ShortestGap.lean have none on an
+exchange on the curve of ⟨c, Side.south⟩ and none on a preselected sharing contact. The
+third and the fifth count theorems assume that the lap u + ρ does not exchange the
+prescribed y. The gap theorems keep the hypothesis u < v, which their gap equality
+implies. 28 helpers are private; six of them repeat, statement and proof unchanged,
+private helpers of the frozen SharedBaseCurve.lean, which another module cannot use.
+Lean generated 28 auxiliaries, 14 of them under public theorems' names, so with names
+that are not private.
+These are conditional results: they do not say that a pair of returns with their
+hypotheses exists, and the three of ShortestGap.lean do not say which alternative
+holds. The count refinement asked for by the commission is the fifth theorem: at
+v = u + ρ + 4 the later counts of a first-contact cell that the lap u + ρ does not
+exchange are exactly (1, 2, 1). Line 92 of
+docs/m2_larger_gap_first_contact_shared_curve_audit.md lists three count triples for a
+cell that is such a cell by that audit's paper deductions (its line 90); for that cell
+the theorem removes (0,2,2) and (1,1,2). It is a necessary local condition. Open, in
+the commission's words: "The full strict-gap
+question stays open."
+
+New focused driver (scripts/plateau_first_contact_visit_count/, five files), modelled on
+scripts/plateau_south_support_side/. The accepted verifier and the four inherited
+focused drivers are unchanged. The new driver builds the two modules, scans their
+sources, audits every constant they define by defining module with exact kernel
+identities and axiom dependencies, captures the eight signatures and compares them byte
+for byte with the expected file.
+
+Verification recorded in docs/m2_first_contact_visit_count_shortest_gap_sharing_evidence/
+and docs/m2_first_contact_visit_count_shortest_gap_sharing_report.md:
+- builds with the pinned Lean 4.34.1, all exit 0: each module explicitly (lake build of
+  the module, 182 and 187 jobs; lake env lean of each file), in the subagent's first
+  phase and again after each of two rounds of corrections of docstring text (no code
+  line changed), and the repository build (35 jobs);
+- the statements: the session's separately written examples (29, all accepted) close
+  the eight propositions fixed before the work, each by its theorem, and, in the
+  commission's notation, the count law for a prescribed first-contact cell, its two
+  short-gap consequences, the equivalence, the complementary statement and the
+  exclusive alternatives for a prescribed top-right cell; the commission's binding
+  example (the existing cell of topRight_cell_ne_first_contact obtained once, the three
+  shortest-gap results applied to that very witness); the count law and the equivalence
+  with a successful and with a failed +2 slide added and unused; the first run of that
+  file failed on one example of the session's own (its plumbing); the session then
+  changed three examples and nothing else (that one, and two that had cited an inherited
+  parity theorem which they do not need), and the file was accepted;
+  the subagent's own conformance file is accepted too; the driver captures the
+  elaborated signatures, which equal the expected file byte for byte;
+- the new driver's run of record: PASS; 64 constants defined by the two modules (8
+  public theorems, 28 private helpers, 28 generated auxiliaries; VisitCount 42,
+  ShortestGap 22), axiom dependencies within propext, Classical.choice, Quot.sound; its
+  source scan, which rejects sorry, admit, axiom, native_decide and unsafe in the
+  modules (and further tokens, #eval and #reduce among them), passed;
+- the session's exporter and nanoda check on a fresh build of a source snapshot (186
+  modules): "Checked 3605 declarations with no errors"; its 64 export roots are the 64
+  constants of the driver's audit and of the subagent's three inventories (the first of
+  them made before the session told the subagent its counts); the valid and the two
+  negative controls gave their expected results, and the eight mutation controls, one
+  for each public theorem (the theorem given its own statement as its body), were each
+  rejected;
+- one run of the accepted verifier in a disposable checkout (the session's local clone
+  at 91357a8b, with the eight new files and the repository's Lake build directory
+  copied in), into the fresh directory docs/m2_first_contact_visit_count_parity_outputs
+  there: PASS; its fourteen outputs are byte-identical to their parent blobs at the
+  root of docs/m2_south_support_side_shared_base_curve_evidence/, and byte copies of
+  them are at the root of the new evidence folder;
+- one run each of the F2/F3, top-right-cell, lower-row-separation and
+  south-support-side drivers, from the repository into fresh scratch destinations:
+  PASS each; the five outputs of each are byte-identical to their parent blobs in that
+  folder's focused_f2_f3/, focused_top_right_cell/, focused_lower_row_separation/ and
+  focused/;
+- one repository build after them: exit 0 (35 jobs); its output is that one line, and
+  the repository's root file imports neither new module;
+- in these six runs and that build Lake compiled nothing: every Lake job was a replay
+  of build products that existed before (in the checkout, of the copied build
+  directory), and no file under .lake was written; the compilations inside the runs are
+  the scripts' own lake env lean calls. The two modules were built from their final
+  bytes by the subagent's last module builds and by the session's fresh snapshot build;
+  the session compared the compiled constants of the two builds: identical;
+- serial use of the M2: by the session's listing from its copy of the subagent's record
+  (orchestrator_checks/subagent_process_commands_output.txt) the subagent started 34
+  commands that run Lake, Lean, the accepted verifier or a focused driver, with 38
+  starts in them, each start with nice -n 19 in front and each command ended before the
+  next began; one of the 34 starts the new driver twice, for the controls C15 and C16,
+  and by the controls' results file (subagent/controls/results.txt) the driver refused
+  both times; by the session's listing of its own commands
+  (orchestrator_checks/my_process_commands_output.txt) its eight commands that start
+  Lean, Lake, the exporter or nanoda ran one at a time, their Lean, exporter and nanoda
+  processes under nice -n 19, and none of them while a listed command of the subagent
+  ran;
+- the session's baseline lists (10,510 tracked files; 9,778 files in 114 archive
+  directories; the author's 1,514 untracked files, by count and digest) were unchanged
+  at every state check up to the one before placement; the comparison of this commit's
+  tree with 91357a8b by path, mode and blob follows the commit and is reported to the
+  author.
+
+Not checked by reading, by either party: the proofs of the inherited theorems. Those in
+the import closure of the new modules are checked mechanically: by Lean's kernel in the
+session's fresh build of the 186-module snapshot, and again by the nanoda check as far
+as the new constants depend on them. Both parties read inherited statements and some
+inherited proof text; section 9(e) of the report and the evidence README say which.
+Seen by neither party: the independent review that the commission cites. Not re-derived
+by the session: the deductions of the paper audit
+docs/m2_larger_gap_first_contact_shared_curve_audit.md. The report's sections on the
+proofs are prose; the kernel checks the Lean.
+
+Who made what: the two modules, the driver, the report, the files under subagent/ and
+under process/subagent_staging/, and the captured outputs and the start and end files of
+the seven runs (verify_parity_output.txt, parity_run/, focused_f2_f3_run/,
+focused_top_right_cell_run/, focused_lower_row_separation_run/,
+focused_south_support_side_run/, focused_run/, repository_build_run/) are the
+subagent's; the fourteen verifier outputs at the evidence folder's root are the
+subagent's byte copies of what the accepted verifier wrote, in the subagent's run, in
+the session's disposable checkout; the files of focused/, focused_f2_f3/,
+focused_top_right_cell/, focused_lower_row_separation/ and focused_south_support_side/
+are the subagent's byte copies of what the five focused drivers wrote into scratch
+destinations in its runs; the verbatim record is the author's commission under a header
+by the orchestrating session; the files process/subagent_handback_*.txt hold the
+subagent's hand-back texts, taken from the session's record by the session's script;
+the evidence README and manifest, the other files under process/ outside
+process/subagent_staging/, the files under orchestrator_checks/ and nanoda/ and this
+message are the orchestrating session's.
+The attribution line below is the programme's standing formula and is kept verbatim;
+this paragraph is the division by party.
+
+Failures and deviations are listed by party in section 9 of the report, in the evidence
+README and in process/my_failures.txt of the evidence folder. Among them:
+- the subagent, by the session's script audits of its record up to its Phase 5
+  hand-back: four messages with more than one tool call (its own logs list the same
+  four);
+- the subagent, by the same audits: ten commands naming a repository path in relative
+  form: the launch of the verifier with its destination relative to the checkout, as
+  the brief prescribed, the five launches of the focused drivers in the scripts'
+  documented form, which the brief allowed, and four that only append log text;
+- the session: the file list of one of its searches was at first too wide and took in
+  copies inside evidence archives; no line of such a file was displayed
+  (my_failures.txt, item 2);
+- the session: its first brief prescribed an inaccurate docstring sentence, which the
+  subagent wrote as prescribed and corrected on the session's finding, and named an
+  inherited theorem that the two short gaps do not need, found by the subagent
+  (my_failures.txt, items 5 and 6);
+- the session: its figures for the report's first version held three errors, two of
+  which that version took over; corrected in an addendum to the figures
+  (my_failures.txt, items 23, 24 and 27);
+- the session: the first versions of the evidence README, of nanoda/README.md and of
+  this message held inaccuracies that the subagent's reading found, two of them
+  material; corrected before the placement
+  (process/session_decisions_on_readings.txt).
+
+Paths, all added: the verbatim record, the report, the two modules, the five driver
+files and the evidence folder.
+
+Attribution: Written by a Claude Opus 5.5 subagent at max effort under a brief from, and reviewed by, the orchestrating Claude Fable 5.2 session.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>

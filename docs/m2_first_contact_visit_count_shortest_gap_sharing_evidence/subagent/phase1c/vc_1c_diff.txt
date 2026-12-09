@@ -1,0 +1,32 @@
+--- /private/tmp/claude-501/s/287161708042/scratchpad/fcv/vc_1b.lean	2026-12-09 17:28:07
++++ /Users/liamwelsh/Claude/turmite-lean/TurmiteLean/Highways/PlateauFirstContactVisitCount/VisitCount.lean	2026-12-09 17:29:40
+@@ -83,8 +83,11 @@
+ `parity_increment_one`, `parity_double`), so S(y) ≤ 3. A count c_{r+2}(y) = 0 gives S(y) ≤ 3. So c_{r+1}(y) = 1,
+ c_{r+2}(y) = 2, and S(y) % 4 = 0 leaves c_{r+3}(y) = 1 (a case analysis by `visitCount_cases`):
+ `firstContact_later_counts_of_gap_four_of_not_exchanged`.
+-The offsets 1 to 4 are added to the variable indices; no lap, field, visit count, label or curve is evaluated at a
+-concrete index, and the tables are over symbols and parities only.
++Every index of a stage field written in the code is an expression in the variables i, k, m, n, r, u and ρ, never a
++numeral alone; the only numerals in these indices are 1, 2 and 3, and the history labels are read at u and v. No
++lap, field, visit count, label or curve is evaluated at a concrete index. The one table decided by `decide` (in
++`mask_total_increment`) ranges over the sixteen pairs (a, s) of symbols of `Fin 4`; the parity steps use lemmas,
++not tables.
+ 
+ **Inherited, not reproved.** `zero_below` (`StoppedShadow`); `SinglePass`, `FirstSinglePass` and
+ `firstSinglePass_lt` (`Contact`); `historyParity_blank_const_off_gamma`, `labelDifference_zero_on_gamma` and
+@@ -97,10 +100,11 @@
+ `add_increment_zero`, `parity_increment_one` and `parity_cases` (`Symbols`); `parity_double` (`Propagation`);
+ `parity_zero_add` (`Decision`); and the core lemmas `List.range_succ`, `List.range_zero`, `List.map_append`,
+ `List.map_cons`, `List.map_nil`, `List.sum_append`, `List.sum_cons`, `List.sum_nil`, `Fin.ext` and `Fin.val_add`.
+-No private helper of a frozen module is proved again here. `support_side_later_lap` follows the proof of the private
+-`onGamma_next_lap` of `PlateauSouthSupportSide.SharedBaseCurve` (its lines 129 to 150) except for the gap step (its
+-lines 144 to 146, where that proof uses its gap equality): in their place it returns the lap with its bound ρ < m, it
+-keeps that bound in its conclusion, and it takes no gap equality.
++None of the private helpers of this module is modelled on a private helper of a frozen module, with one exception:
++`support_side_later_lap` follows the proof of the private `onGamma_next_lap` of
++`PlateauSouthSupportSide.SharedBaseCurve` (its lines 129 to 150) except for the gap step (its lines 144 to 146, where
++that proof uses its gap equality): in their place it returns the lap with its bound ρ < m, it keeps that bound in
++its conclusion, and it takes no gap equality.
+ 
+ **The theorems are CONDITIONAL** on their hypotheses. This module does not assert that a pair of returns with these
+ hypotheses exists, nor that none exists. Every helper is private.

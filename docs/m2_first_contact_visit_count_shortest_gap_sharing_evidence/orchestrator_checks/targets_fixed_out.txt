@@ -1,0 +1,124 @@
+∀ (u v ρ : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        BlankReturnDataEq u v →
+          FirstSinglePass u v ρ →
+            ∀ (y : Cell),
+              SinglePass u v ρ y →
+                0 <
+                  (List.map (fun k => visitCount (lapIter (u + ρ + 1 + k) Parity.blank) y)
+                      (List.range (v - (u + ρ + 1)))).sum : Prop
+∀ (u v ρ : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        BlankReturnDataEq u v →
+          FirstSinglePass u v ρ →
+            ∀ (y : Cell),
+              SinglePass u v ρ y →
+                (Exchanged (lapIter (u + ρ) Parity.blank) y →
+                    (List.map (fun k => visitCount (lapIter (u + ρ + 1 + k) Parity.blank) y)
+                            (List.range (v - (u + ρ + 1)))).sum %
+                        4 =
+                      2) ∧
+                  (¬Exchanged (lapIter (u + ρ) Parity.blank) y →
+                    (List.map (fun k => visitCount (lapIter (u + ρ + 1 + k) Parity.blank) y)
+                            (List.range (v - (u + ρ + 1)))).sum %
+                        4 =
+                      0) : Prop
+∀ (u v ρ : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        BlankReturnDataEq u v →
+          FirstSinglePass u v ρ →
+            ∀ (y : Cell),
+              SinglePass u v ρ y →
+                ¬Exchanged (lapIter (u + ρ) Parity.blank) y →
+                  4 ≤
+                    (List.map (fun k => visitCount (lapIter (u + ρ + 1 + k) Parity.blank) y)
+                        (List.range (v - (u + ρ + 1)))).sum : Prop
+∀ (u v ρ : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        BlankReturnDataEq u v →
+          FirstSinglePass u v ρ →
+            v = u + ρ + 3 → ∀ (y : Cell), SinglePass u v ρ y → Exchanged (lapIter (u + ρ) Parity.blank) y : Prop
+∀ (u v ρ : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        BlankReturnDataEq u v →
+          FirstSinglePass u v ρ →
+            v = u + ρ + 4 →
+              ∀ (y : Cell),
+                SinglePass u v ρ y →
+                  ¬Exchanged (lapIter (u + ρ) Parity.blank) y →
+                    visitCount (lapIter (u + ρ + 1) Parity.blank) y = 1 ∧
+                      visitCount (lapIter (u + ρ + 2) Parity.blank) y = 2 ∧
+                        visitCount (lapIter (u + ρ + 3) Parity.blank) y = 1 : Prop
+∀ (u v ρ : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        BlankReturnDataEq u v →
+          FirstSinglePass u v ρ →
+            v = u + ρ + 3 →
+              ∀ (c : Cell),
+                (c ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) ∧
+                    (∀ (d : Cell),
+                        d ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) →
+                          d.snd ≤ c.snd) ∧
+                      ∀ (d : Cell),
+                        d ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) →
+                          d.snd = c.snd → d.fst ≤ c.fst) →
+                  ((∃ y b,
+                      SinglePass u v ρ y ∧
+                        0 ≤ y.snd ∧
+                          labelDifference u v { cell := y, side := b } = 1 ∧
+                            (tiling (lapIter u Parity.blank)).CurveConnected { cell := c, side := Side.south }
+                              { cell := y, side := b }) ↔
+                    OnGamma (lapIter (u + ρ + 1) Parity.blank) { cell := c, side := Side.south }) : Prop
+∀ (u v ρ : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        BlankReturnDataEq u v →
+          FirstSinglePass u v ρ →
+            v = u + ρ + 3 →
+              ∀ (c : Cell),
+                (c ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) ∧
+                    (∀ (d : Cell),
+                        d ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) →
+                          d.snd ≤ c.snd) ∧
+                      ∀ (d : Cell),
+                        d ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) →
+                          d.snd = c.snd → d.fst ≤ c.fst) →
+                  ((¬∃ y b,
+                        SinglePass u v ρ y ∧
+                          0 ≤ y.snd ∧
+                            labelDifference u v { cell := y, side := b } = 1 ∧
+                              (tiling (lapIter u Parity.blank)).CurveConnected { cell := c, side := Side.south }
+                                { cell := y, side := b }) ↔
+                    OnGamma (lapIter (u + ρ + 2) Parity.blank) { cell := c, side := Side.south }) : Prop
+∀ (u v ρ : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        BlankReturnDataEq u v →
+          FirstSinglePass u v ρ →
+            v = u + ρ + 3 →
+              ∀ (c : Cell),
+                (c ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) ∧
+                    (∀ (d : Cell),
+                        d ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) →
+                          d.snd ≤ c.snd) ∧
+                      ∀ (d : Cell),
+                        d ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) →
+                          d.snd = c.snd → d.fst ≤ c.fst) →
+                  OnGamma (lapIter (u + ρ + 1) Parity.blank) { cell := c, side := Side.south } ∧
+                      ¬OnGamma (lapIter (u + ρ + 2) Parity.blank) { cell := c, side := Side.south } ∨
+                    ¬OnGamma (lapIter (u + ρ + 1) Parity.blank) { cell := c, side := Side.south } ∧
+                      OnGamma (lapIter (u + ρ + 2) Parity.blank) { cell := c, side := Side.south } : Prop

@@ -1,0 +1,42 @@
+# the session's Bash call stamped 2026-12-09T17:14:35.868Z; its one-line description: Check every declaration the two docstrings cite as inherited against the module each names
+# the command as submitted follows
+cd /Users/liamwelsh/Claude/turmite-lean && python3 -I - <<'EOF'
+import re, pathlib
+R = pathlib.Path('/Users/liamwelsh/Claude/turmite-lean')
+allowed = open('/private/tmp/claude-501/s/287161708042/scratchpad/fcv_inputs_open/lean_files_no_replay.txt').read().split()
+allowed += ['TurmiteLean/Highways/PlateauFirstContactVisitCount/VisitCount.lean']
+bybase = {}
+for f in allowed:
+    bybase.setdefault(f.rsplit('/', 1)[-1][:-5], []).append(f)
+ALIAS = {'plateau-separation shadow module': 'TurmiteLean/Highways/PlateauSeparation/Shadow.lean'}
+KW = r'(?:private\s+|protected\s+|noncomputable\s+)*(?:theorem|def|abbrev|structure|inductive|class|instance|lemma)\s+'
+for mod in ('VisitCount', 'ShortestGap'):
+    t = (R / ('TurmiteLean/Highways/PlateauFirstContactVisitCount/%s.lean' % mod)).read_text(encoding='utf-8')
+    i = t.index('**Inherited, not reproved.**'); j = t.index('\n\n', i)
+    para = re.sub(r'\s+', ' ', t[i:j])
+    cut = para.find('No private helper of a frozen module')
+    if cut > 0: para = para[:cut]
+    groups = re.findall(r'((?:`[^`]+`(?:,| and| with its field| with)? ?)+)\((`[^`]+`|plateau-separation shadow module)\)', para)
+    tot = bad = 0
+    covered = set()
+    for names, m in groups:
+        m = m.strip('`')
+        if m in ALIAS: files = [ALIAS[m]]
+        else:
+            base = m.rsplit('.', 1)[-1]
+            files = bybase.get(base, [])
+            if '.' in m: files = [f for f in files if m.replace('.', '/') in f]
+        if len(files) != 1:
+            print('   %s: module %r resolves to %d files %s' % (mod, m, len(files), files)); bad += 1; continue
+        src = (R / files[0]).read_text(encoding='utf-8')
+        for n in re.findall(r'`([^`]+)`', names):
+            tot += 1; covered.add(n)
+            last = n.rsplit('.', 1)[-1]
+            ok = re.search(KW + r'(?:[A-Za-z_.]*\.)?' + re.escape(last) + r"(?![A-Za-z0-9_'])", src) or re.search(r'^\s+' + re.escape(last) + r'\s*:', src, re.M)
+            if not ok:
+                bad += 1; print('   %s: %r NOT found as a declaration or field in %s' % (mod, n, files[0]))
+    core = re.findall(r'core lemmas ((?:`[^`]+`(?:,| and)? ?)+)', para)
+    print('%s: groups %d | names checked %d | not confirmed %d | core lemmas named: %s' % (mod, len(groups), tot, bad, re.findall(r'`([^`]+)`', core[0]) if core else []))
+    allnames = set(re.findall(r'`([^`]+)`', para))
+    print('   names in the paragraph not covered by a group: %s' % sorted(allnames - covered - set(re.findall(r'`([^`]+)`', core[0]) if core else []) - {g[1].strip('`') for g in groups}))
+EOF

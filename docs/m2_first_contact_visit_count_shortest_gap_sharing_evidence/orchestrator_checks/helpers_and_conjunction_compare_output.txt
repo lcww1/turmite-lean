@@ -1,0 +1,43 @@
+(H) the six helpers, statement and proof, SharedBaseCurve.lean against ShortestGap.lean:
+   arcEntry_label_eq              byte-identical: True | lines 6 | starts at SharedBaseCurve.lean line 94
+   changeMask_of_sides_ne         byte-identical: True | lines 22 | starts at SharedBaseCurve.lean line 102
+   onCompanion_of_onGamma_next    byte-identical: True | lines 11 | starts at SharedBaseCurve.lean line 153
+   component_cell_unvisited       byte-identical: True | lines 14 | starts at SharedBaseCurve.lean line 166
+   component_tile_agree           byte-identical: True | lines 16 | starts at SharedBaseCurve.lean line 182
+   connection_transfer            byte-identical: True | lines 11 | starts at SharedBaseCurve.lean line 200
+   onGamma_next_lap starts at line 126
+(I) the top-right conjunction (the hypothesis hc):
+   SharedBaseCurve public theorem equals SouthSide public theorem, byte for byte: True | bytes 649
+   ShortestGap occurrence 1 (line 220) equals it byte for byte: True
+   ShortestGap occurrence 2 (line 423) equals it byte for byte: True
+   ShortestGap occurrence 3 (line 453) equals it byte for byte: True
+   ShortestGap occurrence 4 (line 479) equals it byte for byte: True
+(B) SharedBaseCurve.lean: line of the onGamma_next_lap call in the public proof: [235] | last line of the public proof: [253] | total lines 257
+(E) historyParity:
+
+/-- The certificate at the odd return T_i, with origin label 1. -/
+noncomputable def oddCertificate (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat) (hi : i % 2 = 1) :
+    Certificate (lapIter i σ₀) (visitedIter i σ₀ emptyVisited) 1 :=
+  (stageCertificate σ₀ hb i).castOrigin (originIter_odd i hi)
+
+/-- The actual crossing parity of a half-edge at the return T_i. -/
+noncomputable def historyParity (σ₀ : SymbolField) (hb : BlockAligned σ₀) (i : Nat)
+    (p : LatticeHalfEdge) : Parity :=
+  ⟨(W σ₀ (returnTime σ₀ hb.finiteRotorSupport i)).counters p % 2, Nat.mod_lt _ (by decide)⟩
+
+(F) AttachedAt / OnCompanion:
+30:def AttachedAt (σ : SymbolField) (x : Cell) (u : Side) : Prop :=
+31-  visitCount σ x = 1 ∧ Exchanged σ x ∧ ¬ OnGamma σ ⟨x, u⟩
+32-
+33-/-- `p` lies on a companion attached by the lap of `σ`: the T_σ-curve through a site's other arc. -/
+34:def OnCompanion (σ : SymbolField) (p : LatticeHalfEdge) : Prop :=
+35-  ∃ x u, AttachedAt σ x u ∧ (tiling σ).CurveConnected ⟨x, u⟩ p
+36-
+37-/-- The cells of the origin curve of `σ`. -/
+38-def GammaCell (σ : SymbolField) (x : Cell) : Prop := ∃ s, OnGamma σ ⟨x, s⟩
+(D) the audit's (T):
+29:(H>): `Take arbitrary odd return indices u < v on the actual blank LLRR trajectory, BlankReturnDataEq u v, FirstSinglePass u v ρ, and the strict inequality v > u + ρ + 2.`[C:24] The objects are the commission's: r = u + ρ; σ_i = lapIter i Parity.blank, T_i its tiling and Γ_i its origin curve, the T_i component of the axis edge (Lap.lean:27); δ = labelDifference u v = h_u + h_v, with h_i the actual label (Shadow.lean:51–52, DecisionDomains.lean:269–271); M = returnMask u v; t(i), F, c★, q★ = ⟨c★, south⟩ and C★, the T_u component of q★. A cell of C★ is a cell with a half-edge on C★ (the commission's incident cell); c_m(x) = visitCount σ_m x counts the arcs of x 
+49:Conditional route (NP following KP). If q★ lies on Γ_{r+1}, line 237 gives OnCompanion σ_r q★, and lines 239–253, which start from it, run unchanged at any gap: (T) holds. Neither public theorem states this.
+55:The lower-row report's R5 (lines 470–474, EP) states, at a fixed pair given δ(q★) = 1, that a first-contact cell shares C★ through a side with δ = 1 exactly when some cell z `incident to C★ has 0 < visitCount (lapIter (u + ρ) Parity.blank) z`[M2:docs/m2_lower_row_separation_equality_case_report.md:472]; A now supplies δ(q★) = 1. Re-derived (NP), at every admissible pair, (T) holds iff
+60:(⇐) Let ⟨z, s₁⟩ lie on C★ and 0 < c_r(z). (i) δ⟨z, s₁⟩ = 1 by A and `(h : (tiling σ).CurveConnected p q) : δ p = δ q := by`[M2:TurmiteLean/Parity/AdmissibleChange.lean:147] (KT), δ being admissible at σ_u (Shadow.lean:59–60). (ii) `theorem gammaCell_iff (σ : SymbolField) (x : Cell) : GammaCell σ x ↔ 0 < visitCount σ x :=`[M2:TurmiteLean/Parity/Companions.lean:43] gives a visited side s₀ with ⟨z, s₀⟩ on Γ_r, where δ = 0 (Bounds.lean:95 at k = ρ). (iii) Mask: s₀ is neither s₁ nor its T_u mate (arc_constant, AdmissibleChange.lean:67), so arcEntry_pair (Symbols.lean:119) puts δ = 1 and δ = 0 on the two entry sides, which is changeMask (AdmissibleC
+Shell cwd was reset to /Users/liamwelsh/Claude/Turmites/.claude/worktrees/m2-reachability-anchors-6967ba

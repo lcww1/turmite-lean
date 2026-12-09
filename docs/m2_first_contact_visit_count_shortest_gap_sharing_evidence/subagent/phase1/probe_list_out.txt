@@ -1,0 +1,41 @@
+@List.range_succ : ∀ {n : Nat}, List.range n.succ = List.range n ++ [n]
+List.range_zero : List.range 0 = []
+@List.map_append : ∀ {α : Type u_1} {β : Type u_2} {f : α → β} {l₁ l₂ : List α},
+  List.map f (l₁ ++ l₂) = List.map f l₁ ++ List.map f l₂
+@List.sum_append : ∀ {α : Type u_1} [inst : Add α] [inst_1 : Zero α] [Std.LawfulLeftIdentity (fun x1 x2 => x1 + x2) 0]
+  [Std.Associative fun x1 x2 => x1 + x2] {l₁ l₂ : List α}, (l₁ ++ l₂).sum = l₁.sum + l₂.sum
+@List.sum_cons : ∀ {α : Type u_1} [inst : Add α] [inst_1 : Zero α] {a : α} {l : List α}, (a :: l).sum = a + l.sum
+@List.sum_nil : ∀ {α : Type u_1} [inst : Add α] [inst_1 : Zero α], [].sum = 0
+@List.map_cons : ∀ {α : Type u_1} {β : Type u_2} {f : α → β} {a : α} {l : List α},
+  List.map f (a :: l) = f a :: List.map f l
+@List.map_nil : ∀ {α : Type u_1} {β : Type u_2} {f : α → β}, List.map f [] = []
+@Nat.add_sub_of_le : ∀ {a b : Nat}, a ≤ b → a + (b - a) = b
+TurmiteLean.Parity.parity_add_one_ne : ∀ (a : TurmiteLean.Parity.Parity), a + 1 ≠ a
+TurmiteLean.Parity.parity_zero_add : ∀ (a : TurmiteLean.Parity.Parity), 0 + a = a
+TurmiteLean.Parity.symbol_add_assoc : ∀ (a b c : TurmiteLean.Parity.Symbol), a + b + c = a + (b + c)
+TurmiteLean.Parity.natParity_succ : ∀ (k : Nat),
+  TurmiteLean.Parity.natParity (k + 1) = TurmiteLean.Parity.natParity k + 1
+TurmiteLean.Parity.parity_cases : ∀ (a : TurmiteLean.Parity.Parity), a = 0 ∨ a = 1
+@TurmiteLean.Parity.Certificate.flip_law_fst : ∀ {σ : TurmiteLean.Parity.SymbolField} {V : TurmiteLean.Cell → Bool}
+  {o : TurmiteLean.Parity.Parity} (C : TurmiteLean.Parity.Certificate σ V o) (x : TurmiteLean.Cell),
+  TurmiteLean.Parity.OnGamma σ { cell := x, side := (TurmiteLean.Parity.entryPair (TurmiteLean.oddColour x)).fst } →
+    ¬TurmiteLean.Parity.OnGamma σ { cell := x, side := (TurmiteLean.Parity.entryPair (TurmiteLean.oddColour x)).snd } →
+      (TurmiteLean.Parity.Exchanged σ x ↔
+        C.τ { cell := x, side := (TurmiteLean.Parity.entryPair (TurmiteLean.oddColour x)).snd } = o + 1)
+@TurmiteLean.Parity.Certificate.exchanged_uniform : ∀ {σ : TurmiteLean.Parity.SymbolField} {V : TurmiteLean.Cell → Bool}
+  {o : TurmiteLean.Parity.Parity} (C : TurmiteLean.Parity.Certificate σ V o) (x : TurmiteLean.Cell),
+  TurmiteLean.Parity.Exchanged σ x →
+    ∀ (s : TurmiteLean.Side), TurmiteLean.Parity.lapLabels σ C.τ { cell := x, side := s } = o + 1
+TurmiteLean.Highways.PlateauFirstContact.zero_below : ∀ (i j τ : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      TurmiteLean.Parity.BlankReturnDataEq i j →
+        TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass i j τ →
+          ∀ (k : Nat),
+            k < τ →
+              ∀ (x : TurmiteLean.Cell),
+                TurmiteLean.Highways.PlateauSeparation.returnMask i j x →
+                  TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter (i + k) TurmiteLean.Parity.blank) x = 0
+TurmiteLean.Highways.PlateauLowerRowSeparation.singlePass_support_side : ∀ (u v ρ : Nat) (y : TurmiteLean.Cell),
+  TurmiteLean.Highways.PlateauFirstContact.SinglePass u v ρ y →
+    ∃ b, TurmiteLean.Highways.PlateauSeparation.labelDifference u v { cell := y, side := b } = 1

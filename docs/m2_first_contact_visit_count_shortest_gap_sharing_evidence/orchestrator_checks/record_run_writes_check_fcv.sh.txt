@@ -1,0 +1,34 @@
+#!/bin/zsh
+# Orchestrator (fcv, first-contact visit counts and sharing at v = u + rho + 3): what a run of record wrote in a
+# tree, by modification time. Read-only: stat, find and git queries; reads no file content.
+# The window is given by the caller: from just before the run's recorded start to just after its recorded end
+# (the subagent's start and exit files), both in GMT. The tree is the repository or the disposable checkout.
+# Usage: zsh record_run_writes_check_fcv.sh '<YYYY-MM-DD HH:MM:SS>' '<YYYY-MM-DD HH:MM:SS>' repository|checkout
+set -u
+export TZ=UTC
+BASE=91357a8bafa38c51d3ad9a3112c0713e6395fc02
+A=${1:?window start, GMT}; B=${2:?window end, GMT}
+case "${3:?repository or checkout}" in
+  repository) REPO=/Users/liamwelsh/Claude/turmite-lean ;;
+  checkout) REPO=/private/tmp/claude-501/s/287161708042/scratchpad/fcv_checkout ;;
+  *) echo "third argument: repository or checkout"; exit 2 ;;
+esac
+echo "written $(date -u '+%Y-%m-%d %H:%M:%S GMT'); tree: $3; window $A to $B GMT"
+echo "== files outside .git and .lake with a modification time inside the window =="
+find "$REPO" -path "$REPO/.git" -prune -o -path "$REPO/.lake" -prune -o -type f -newermt "$A" ! -newermt "$B" -print | sed "s|$REPO/||" | sort | while read -r f; do
+  if git -C "$REPO" cat-file -e "$BASE:$f" 2>/dev/null; then
+    t="yes; differs from the baseline now: $(git -C "$REPO" --no-optional-locks diff --quiet $BASE -- "$f" && echo no || echo YES)"
+  else
+    t="no"
+  fi
+  printf '%s  %s  tracked at the baseline: %s\n' "$(stat -f '%Sm' -t '%H:%M:%S' "$REPO/$f")" "$f" "$t"
+done
+echo "== every file under scripts/ that differs from the baseline now, whenever it was written (git diff --name-only against the baseline) =="
+git -C "$REPO" --no-optional-locks diff --name-only $BASE -- scripts | sed 's/^/   /'
+echo "== .lake =="
+echo ".lake is a directory: $([ -d "$REPO/.lake" ] && echo yes || echo no); ignored by git: $(git -C "$REPO" check-ignore -q .lake && echo yes || echo no)"
+echo "regular files under .lake: $(find "$REPO/.lake" -type f | wc -l | tr -d ' ')"
+echo "of them with a modification time inside the window: $(find "$REPO/.lake" -type f -newermt "$A" ! -newermt "$B" | wc -l | tr -d ' ')"
+echo "directories under .lake with a modification time inside the window: $(find "$REPO/.lake" -type d -newermt "$A" ! -newermt "$B" | wc -l | tr -d ' ')"
+echo "newest file under .lake: $(find "$REPO/.lake" -type f -exec stat -f '%m %Sm' -t '%Y-%m-%d %H:%M:%S' {} + | sort -n | tail -n 1 | cut -d' ' -f2-) GMT"
+echo "files under .lake modified at or after 2026-12-09 16:13:46 GMT (the commission's time): $(find "$REPO/.lake" -type f -newermt '2026-12-09 16:13:46' | wc -l | tr -d ' ')"

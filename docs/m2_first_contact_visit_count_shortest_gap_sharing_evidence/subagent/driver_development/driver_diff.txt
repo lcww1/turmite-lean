@@ -1,0 +1,434 @@
+--- /Users/liamwelsh/Claude/turmite-lean/scripts/plateau_south_support_side/KernelAudit.lean	2026-12-07 00:07:49
++++ /Users/liamwelsh/Claude/turmite-lean/scripts/plateau_first_contact_visit_count/KernelAudit.lean	2026-12-09 17:43:29
+@@ -1,11 +1,11 @@
+-import TurmiteLean.Highways.PlateauSouthSupportSide.SouthSide
+-import TurmiteLean.Highways.PlateauSouthSupportSide.SharedBaseCurve
++import TurmiteLean.Highways.PlateauFirstContactVisitCount.VisitCount
++import TurmiteLean.Highways.PlateauFirstContactVisitCount.ShortestGap
+ import Lean
+ 
+ -- The encoding of the identity stream written below: a name is the number of its components followed, root first, by
+ -- `/s:` and the lower-case hexadecimal of the UTF-8 bytes of each string component or `/n:` and the decimal of each
+ -- numeric one (`0` alone is the anonymous name), so that no character of a name can reach a separator of the stream.
+--- The three helpers are taken unchanged from scripts/plateau_lower_row_separation/KernelAudit.lean.
++-- The three helpers are taken unchanged from scripts/plateau_south_support_side/KernelAudit.lean.
+ def kernelIdentityHex (s : String) : String :=
+   String.join (s.toUTF8.data.toList.map fun b =>
+     String.ofList (if b.toNat < 16 then '0' :: Nat.toDigits 16 b.toNat else Nat.toDigits 16 b.toNat))
+@@ -19,21 +19,21 @@
+   String.intercalate "/" (toString (kernelIdentityComponents n).length :: kernelIdentityComponents n)
+ 
+ -- Kernel dependency audit of every constant whose defining module has the prefix
+--- TurmiteLean.Highways.PlateauSouthSupportSide (the plateau south-support-side modules under
+--- TurmiteLean/Highways/PlateauSouthSupportSide), private and generated auxiliary constants included. Membership is
++-- TurmiteLean.Highways.PlateauFirstContactVisitCount (the plateau first-contact-visit-count modules under
++-- TurmiteLean/Highways/PlateauFirstContactVisitCount), private and generated auxiliary constants included. Membership is
+ -- decided by the defining module (`env.getModuleIdxFor?`), never by the spelling of a name. Any axiom-level (unproved)
+ -- declaration in those modules aborts the audit.
+ -- One traversal, in the order of Name.toString with Name.lt deciding between different names that print alike (the
+ -- order of the terminal-sliding model), builds each record's text once and logs exactly that text (the human-readable
+ -- transcript: lean prints it with one LF) and writes, when the environment variables name files:
+--- * TURMITE_LEAN_KERNEL_IDENTITIES: the identity stream `turmite-lean-kernel-identities 1 plateau_south_support_side N`,
++-- * TURMITE_LEAN_KERNEL_IDENTITIES: the identity stream `turmite-lean-kernel-identities 1 plateau_first_contact_visit_count N`,
+ --   then for i = 0 ... N-1 the record `D i NAME d DEP_1 ... DEP_d TEXT` (the declaration, the d dependencies that
+ --   collectAxioms returned, sorted by Name.lt, and the lower-case hexadecimal of the UTF-8 bytes of the record's
+ --   text), then `end N SUM_d SUM_TEXT_BYTES`;
+--- * TURMITE_LEAN_KERNEL_DECLARATIONS: the declarations table `turmite-lean-kernel-declarations 1 plateau_south_support_side N`,
++-- * TURMITE_LEAN_KERNEL_DECLARATIONS: the declarations table `turmite-lean-kernel-declarations 1 plateau_first_contact_visit_count N`,
+ --   then for i = 0 ... N-1 the row `I i KIND MODULE NAME` (KIND one of thm, def, opaque, quot, inductive, ctor, rec;
+ --   MODULE the defining module and NAME the declaration, both encoded as names of the stream), then `end N`.
+--- Beyond the abort above, this script judges nothing: scripts/plateau_south_support_side/check_outputs.py checks the
++-- Beyond the abort above, this script judges nothing: scripts/plateau_first_contact_visit_count/check_outputs.py checks the
+ -- stream, the table, every identity and the transcript's bytes.
+ open Lean Elab Command in
+ run_cmd do
+@@ -42,11 +42,11 @@
+     match env.getModuleIdxFor? n with
+     | some idx => some env.header.moduleNames[idx.toNat]!
+     | none => none
+-  let inPlateauSouthSupportSide (n : Name) : Bool :=
++  let inPlateauFirstContactVisitCount (n : Name) : Bool :=
+     match definingModule? n with
+-    | some m => (`TurmiteLean.Highways.PlateauSouthSupportSide).isPrefixOf m
++    | some m => (`TurmiteLean.Highways.PlateauFirstContactVisitCount).isPrefixOf m
+     | none => false
+-  let names := env.constants.toList.map Prod.fst |>.filter inPlateauSouthSupportSide
++  let names := env.constants.toList.map Prod.fst |>.filter inPlateauFirstContactVisitCount
+   let names := names.toArray.qsort (fun a b => decide (a.toString < b.toString) || (a.toString == b.toString && Name.lt a b))
+   let mut records : Array String := #[]
+   let mut rows : Array String := #[]
+@@ -75,8 +75,8 @@
+     dependencyTotal := dependencyTotal + used.size
+     textTotal := textTotal + text.toUTF8.size
+   if let some path ← IO.getEnv "TURMITE_LEAN_KERNEL_IDENTITIES" then
+-    IO.FS.writeFile path (String.intercalate "\n" ([s!"turmite-lean-kernel-identities 1 plateau_south_support_side {records.size}"]
++    IO.FS.writeFile path (String.intercalate "\n" ([s!"turmite-lean-kernel-identities 1 plateau_first_contact_visit_count {records.size}"]
+       ++ records.toList ++ [s!"end {records.size} {dependencyTotal} {textTotal}"]) ++ "\n")
+   if let some path ← IO.getEnv "TURMITE_LEAN_KERNEL_DECLARATIONS" then
+-    IO.FS.writeFile path (String.intercalate "\n" ([s!"turmite-lean-kernel-declarations 1 plateau_south_support_side {rows.size}"]
++    IO.FS.writeFile path (String.intercalate "\n" ([s!"turmite-lean-kernel-declarations 1 plateau_first_contact_visit_count {rows.size}"]
+       ++ rows.toList ++ [s!"end {rows.size}"]) ++ "\n")
+--- /Users/liamwelsh/Claude/turmite-lean/scripts/plateau_south_support_side/TheoremStatements.lean	2026-12-07 00:07:49
++++ /Users/liamwelsh/Claude/turmite-lean/scripts/plateau_first_contact_visit_count/TheoremStatements.lean	2026-12-09 17:43:29
+@@ -1,8 +1,20 @@
+-import TurmiteLean.Highways.PlateauSouthSupportSide.SouthSide
+-import TurmiteLean.Highways.PlateauSouthSupportSide.SharedBaseCurve
++import TurmiteLean.Highways.PlateauFirstContactVisitCount.VisitCount
++import TurmiteLean.Highways.PlateauFirstContactVisitCount.ShortestGap
+ 
+--- The signatures of the two public plateau south-support-side theorems (the label 1 at the south side of a prescribed top-right footprint cell and the shared-curve corollary at v = u + rho + 2 of section 5 of docs/m2_lower_row_separation_equality_case_report.md), full implicit parameters included.
++-- The signatures of the eight public plateau first-contact-visit-count theorems (the visit-count law of a first-contact cell, two short-gap consequences of it, and the sharing equivalence at v = u + rho + 3 with its complementary statement and the exclusive alternatives; the count law and the equivalence are paper deductions in section 6 of docs/m2_larger_gap_first_contact_shared_curve_audit.md), full implicit parameters included.
+ set_option pp.proofs true in
+-#check @TurmiteLean.Highways.PlateauSouthSupportSide.topRight_cell_south_support_side
++#check @TurmiteLean.Highways.PlateauFirstContactVisitCount.firstContact_later_visits_pos
+ set_option pp.proofs true in
+-#check @TurmiteLean.Highways.PlateauSouthSupportSide.topRight_cell_shared_base_curve
++#check @TurmiteLean.Highways.PlateauFirstContactVisitCount.firstContact_later_visits_mod_four
++set_option pp.proofs true in
++#check @TurmiteLean.Highways.PlateauFirstContactVisitCount.firstContact_four_le_later_visits_of_not_exchanged
++set_option pp.proofs true in
++#check @TurmiteLean.Highways.PlateauFirstContactVisitCount.firstContact_exchanged_of_gap_three
++set_option pp.proofs true in
++#check @TurmiteLean.Highways.PlateauFirstContactVisitCount.firstContact_later_counts_of_gap_four_of_not_exchanged
++set_option pp.proofs true in
++#check @TurmiteLean.Highways.PlateauFirstContactVisitCount.topRight_cell_shares_iff_onGamma_succ
++set_option pp.proofs true in
++#check @TurmiteLean.Highways.PlateauFirstContactVisitCount.topRight_cell_not_shares_iff_onGamma_succ_succ
++set_option pp.proofs true in
++#check @TurmiteLean.Highways.PlateauFirstContactVisitCount.topRight_cell_onGamma_succ_xor_succ_succ
+--- /Users/liamwelsh/Claude/turmite-lean/scripts/plateau_south_support_side/check_outputs.py	2026-12-07 00:07:49
++++ /Users/liamwelsh/Claude/turmite-lean/scripts/plateau_first_contact_visit_count/check_outputs.py	2026-12-09 17:43:29
+@@ -1,9 +1,9 @@
+-"""The checker of the focused plateau south-support-side driver (scripts/plateau_south_support_side).
++"""The checker of the focused plateau first-contact-visit-count driver (scripts/plateau_first_contact_visit_count).
+ 
+-Python 3, standard library only, run as `python3 -I scripts/plateau_south_support_side/check_outputs.py ...`. It starts
++Python 3, standard library only, run as `python3 -I scripts/plateau_first_contact_visit_count/check_outputs.py ...`. It starts
+ no process and writes no file: it reads its inputs and prints. It does not import, source, call or read
+ scripts/verify_parity.sh; W1 to W6 re-implement that verifier's terminal-sliding checks V1 to V6 for the tag
+-plateau_south_support_side.
++plateau_first_contact_visit_count.
+ 
+ scan --module FILE... --driver FILE...
+     Every file is named on the command line with its role (no role is guessed from a path) and read as UTF-8 text.
+@@ -19,10 +19,10 @@
+     (ii)  every occurrence of the whole word theorem stands at the start of a line, after optional white space and
+           at most the one modifier private, and is followed on that line by white space and a name; the name runs up
+           to white space, (, {, [, : or the end of the line (so a dotted name is one name and fails); with private it
+-          must match [A-Za-z][A-Za-z0-9_']*, without it it must be one of the two target short names; a line holds
++          must match [A-Za-z][A-Za-z0-9_']*, without it it must be one of the eight target short names; a line holds
+           at most one theorem;
+     (iii) the two characters @[ do not occur (no attribute).
+-    So the two modules declare theorems only, and no public theorem other than the two targets. The stripper does
++    So the two modules declare theorems only, and no public theorem other than the eight targets. The stripper does
+     not recognise character literals: a double quote inside one would be read as the start of a string literal, and
+     the text up to the next double quote would be blanked out (the two modules hold no character literal). The scan
+     is a lexical test against these lists, not a Lean parser: a command that is on none of them is not recognised by
+@@ -31,26 +31,29 @@
+     A DRIVER must not match \\b(sorry|admit|native_decide|unsafe|implemented_by)\\b nor #eval|#reduce, and only a
+     driver named KernelAudit.lean may hold the word axiom (it names that kind of declaration in order to reject it).
+     The first hit of each file is printed on standard error (file, line, token) and the exit status is 1. Without a
+-    hit it prints `Proof-source scan passed for M plateau south-support-side Lean modules and D driver files.`
++    hit it prints `Proof-source scan passed for M plateau first-contact-visit-count Lean modules and D driver files.`
+ 
+ check DIR MODULE_SOURCE_DIR
+-    Reads DIR/plateau_south_support_side_kernel_identities.txt (the stream), DIR/plateau_south_support_side_kernel_axiom_audit.txt
+-    (the transcript), DIR/plateau_south_support_side_kernel_declarations.txt (the table) and
+-    DIR/plateau_south_support_side_theorem_statements.txt (the signatures) as bytes, the file NAMES *.lean of
++    Reads DIR/plateau_first_contact_visit_count_kernel_identities.txt (the stream), DIR/plateau_first_contact_visit_count_kernel_axiom_audit.txt
++    (the transcript), DIR/plateau_first_contact_visit_count_kernel_declarations.txt (the table) and
++    DIR/plateau_first_contact_visit_count_theorem_statements.txt (the signatures) as bytes, the file NAMES *.lean of
+     MODULE_SOURCE_DIR, and expected_theorem_statements.txt beside this script as bytes (W11). In the stream a name is
+     k followed by its k components, root first, each /s: and the lower-case
+     hex of the UTF-8 bytes of a string or /n: and the decimal of a number; an identity is the decoded tuple of typed
+     components. No name is ever read out of display text.
+     W1 The stream is well formed and complete: printable ASCII and LF only, LF-terminated, no empty line; the header
+-       `turmite-lean-kernel-identities 1 plateau_south_support_side N` with N >= 1; N records `D i NAME d DEP_1 ... DEP_d
++       `turmite-lean-kernel-identities 1 plateau_first_contact_visit_count N` with N >= 1; N records `D i NAME d DEP_1 ... DEP_d
+        TEXT` with i = 0 ... N-1 in order and d + 5 fields; every field fully matching its grammar (decimals without
+        leading zeros, lower-case hex of whole bytes that is valid UTF-8, exactly k components); the trailer
+        `end N SUM_d SUM_TEXT_BYTES` with the true totals, nothing after it.
+     W2 The declaration identities are pairwise different.
+     W3 Every dependency is exactly one of the foundation identities propext, Classical.choice and Quot.sound, none
+        twice in a record.
+-    W4 Each required target, the identity of the string components TurmiteLean, Highways, PlateauSouthSupportSide and
+-       one of topRight_cell_south_support_side, topRight_cell_shared_base_curve, is a record's identity.
++    W4 Each required target, the identity of the string components TurmiteLean, Highways, PlateauFirstContactVisitCount and
++       one of firstContact_later_visits_pos, firstContact_later_visits_mod_four,
++       firstContact_four_le_later_visits_of_not_exchanged, firstContact_exchanged_of_gap_three,
++       firstContact_later_counts_of_gap_four_of_not_exchanged, topRight_cell_shares_iff_onGamma_succ,
++       topRight_cell_not_shares_iff_onGamma_succ_succ, topRight_cell_onGamma_succ_xor_succ_succ, is a record's identity.
+     W5 The transcript's bytes are exactly the records' texts in stream order, each followed by one LF.
+     W6 Each record's text is EXACTLY a quote, the rendering of the record's identity, and the status that its
+        dependency fields determine (`' does not depend on any axioms` or `' depends on axioms: [...]`). The rendering
+@@ -58,20 +61,20 @@
+        string component must match [A-Za-z_][A-Za-z0-9_']* (a name that would need escaping is not expected among
+        these declarations and is not accepted silently).
+     W7 The table is well formed with the strictness of W1 (printable ASCII and LF only, LF-terminated, no empty line;
+-       the header `turmite-lean-kernel-declarations 1 plateau_south_support_side N` with the stream's N; N rows `I i KIND
++       the header `turmite-lean-kernel-declarations 1 plateau_first_contact_visit_count N` with the stream's N; N rows `I i KIND
+        MODULE NAME`, exactly five fields, i in order, KIND one of thm, def, opaque, quot, inductive, ctor, rec, MODULE
+        and NAME fully matching the name grammar; the last line `end N`), and row i carries the identity of record i.
+-    W8 Every MODULE is TurmiteLean.Highways.PlateauSouthSupportSide.<M> with <M>.lean a file name of MODULE_SOURCE_DIR,
++    W8 Every MODULE is TurmiteLean.Highways.PlateauFirstContactVisitCount.<M> with <M>.lean a file name of MODULE_SOURCE_DIR,
+        and every *.lean file name there is the module of at least one row.
+     W9 The surface: every record is exactly one of (a) a required target, with kind thm; (b) a private declaration of
+        the namespace: _private, the components of its defining module, the numeric component 0, then TurmiteLean,
+-       Highways, PlateauSouthSupportSide and one string short name, with kind thm or def (a def is reported); (c) a
++       Highways, PlateauFirstContactVisitCount and one string short name, with kind thm or def (a def is reported); (c) a
+        generated auxiliary: an identity that extends the identity of an (a) or (b) record by EXACTLY ONE component, a
+        string matching _proof_[0-9]+_[0-9]+, with kind thm. Anything else fails. W9 tests the SHAPE of the names
+        only: that a constant of shape (c) was generated by Lean and not written by hand follows from the module scan
+        (rule (ii): every hand-written theorem has an undotted name that begins with a letter; rule (i): nothing but
+        theorems is declared), not from W9.
+-    W10 The signatures file is UTF-8, LF-terminated, without empty lines, and holds exactly two signature blocks,
++    W10 The signatures file is UTF-8, LF-terminated, without empty lines, and holds exactly eight signature blocks,
+        one per required target in the order of TheoremStatements.lean. A block starts at a line that does not begin
+        with white space (Lean indents every continuation line of a #check message); such a line must begin with the
+        target's full name, with or without a leading @, followed by ` :` and then a space or the end of the line, and
+@@ -80,12 +83,12 @@
+        script (found through the script's own path, not through the working directory); a missing expected file
+        fails W11.
+     Each failure prints a labelled diagnostic on standard error and exits with status 1. Success prints:
+-      Kernel dependency audit passed for N plateau south-support-side declarations: 2 public theorems, P private
++      Kernel dependency audit passed for N plateau first-contact-visit-count declarations: 8 public theorems, P private
+       declarations, A generated auxiliaries.   (one line; a line `Definitions among them: ...` follows it only when a
+       record has kind def)
+-      Declarations by defining module: SharedBaseCurve n1, SouthSide n2.
++      Declarations by defining module: ShortestGap n1, VisitCount n2.
+       Only standard Lean foundations occur; no project-specific or proof-placeholder axioms.
+-      Signatures captured for 2 public theorems; they equal the expected statements byte for byte.
++      Signatures captured for 8 public theorems; they equal the expected statements byte for byte.
+ 
+ A usage error exits with status 2.
+ """
+@@ -94,16 +97,19 @@
+ import re
+ import sys
+ 
+-NS = (('s', 'TurmiteLean'), ('s', 'Highways'), ('s', 'PlateauSouthSupportSide'))
+-TARGET_NAMES = ('topRight_cell_south_support_side', 'topRight_cell_shared_base_curve')
++NS = (('s', 'TurmiteLean'), ('s', 'Highways'), ('s', 'PlateauFirstContactVisitCount'))
++TARGET_NAMES = ('firstContact_later_visits_pos', 'firstContact_later_visits_mod_four',
++                'firstContact_four_le_later_visits_of_not_exchanged', 'firstContact_exchanged_of_gap_three',
++                'firstContact_later_counts_of_gap_four_of_not_exchanged', 'topRight_cell_shares_iff_onGamma_succ',
++                'topRight_cell_not_shares_iff_onGamma_succ_succ', 'topRight_cell_onGamma_succ_xor_succ_succ')
+ TARGETS = tuple(NS + (('s', name),) for name in TARGET_NAMES)
+ KINDS = ('thm', 'def', 'opaque', 'quot', 'inductive', 'ctor', 'rec')
+ FOUNDATION = {(('s', 'propext'),): 'propext', (('s', 'Classical'), ('s', 'choice')): 'Classical.choice',
+               (('s', 'Quot'), ('s', 'sound')): 'Quot.sound'}
+-STREAM = 'plateau_south_support_side_kernel_identities.txt'
+-TRANSCRIPT = 'plateau_south_support_side_kernel_axiom_audit.txt'
+-TABLE = 'plateau_south_support_side_kernel_declarations.txt'
+-SIGNATURES = 'plateau_south_support_side_theorem_statements.txt'
++STREAM = 'plateau_first_contact_visit_count_kernel_identities.txt'
++TRANSCRIPT = 'plateau_first_contact_visit_count_kernel_axiom_audit.txt'
++TABLE = 'plateau_first_contact_visit_count_kernel_declarations.txt'
++SIGNATURES = 'plateau_first_contact_visit_count_theorem_statements.txt'
+ 
+ MODULE_TOKENS = re.compile(r'\b(?:sorry|admit|axiom|native_decide|unsafe|implemented_by)\b'
+                            r'|#eval|#reduce|#compile|run_cmd|run_elab|run_meta|builtin_initialize|set_option')
+@@ -238,7 +244,7 @@
+         return 1
+     modules = sum(1 for _, file_role in files if file_role == 'module')
+     drivers = len(files) - modules
+-    print(f'Proof-source scan passed for {modules} plateau south-support-side Lean modules and {drivers} driver files.')
++    print(f'Proof-source scan passed for {modules} plateau first-contact-visit-count Lean modules and {drivers} driver files.')
+     return 0
+ 
+ 
+@@ -312,12 +318,12 @@
+     # W1: the identity stream.
+     lines = ascii_lines(read_bytes(os.path.join(directory, STREAM), 'W1', 'the identity stream'), 'W1',
+                         'the identity stream')
+-    header = re.fullmatch(r'turmite-lean-kernel-identities 1 plateau_south_support_side (\S+)', lines[0])
++    header = re.fullmatch(r'turmite-lean-kernel-identities 1 plateau_first_contact_visit_count (\S+)', lines[0])
+     if not header:
+-        fail(f'W1: not the header of a plateau south-support-side identity stream: {lines[0]!r}')
++        fail(f'W1: not the header of a plateau first-contact-visit-count identity stream: {lines[0]!r}')
+     n = count(header.group(1), 'W1', 'the record count of the header')
+     if n < 1:
+-        fail('W1: empty plateau south-support-side kernel dependency audit: the stream holds no record')
++        fail('W1: empty plateau first-contact-visit-count kernel dependency audit: the stream holds no record')
+     trailer = re.fullmatch(r'end (\S+) (\S+) (\S+)', lines[-1]) if len(lines) >= 2 else None
+     if not trailer:
+         fail(f'W1: the last line of the identity stream is not its trailer: {lines[-1]!r}')
+@@ -384,9 +390,9 @@
+     # W7: the declarations table.
+     table_lines = ascii_lines(read_bytes(os.path.join(directory, TABLE), 'W7', 'the declarations table'), 'W7',
+                               'the declarations table')
+-    table_header = re.fullmatch(r'turmite-lean-kernel-declarations 1 plateau_south_support_side (\S+)', table_lines[0])
++    table_header = re.fullmatch(r'turmite-lean-kernel-declarations 1 plateau_first_contact_visit_count (\S+)', table_lines[0])
+     if not table_header:
+-        fail(f'W7: not the header of a plateau south-support-side declarations table: {table_lines[0]!r}')
++        fail(f'W7: not the header of a plateau first-contact-visit-count declarations table: {table_lines[0]!r}')
+     table_n = count(table_header.group(1), 'W7', 'the row count of the header')
+     if table_n != n:
+         fail(f'W7: the table header holds N = {table_n}, the stream N = {n}')
+@@ -420,7 +426,7 @@
+     for i, (_, module) in enumerate(rows):
+         if not (len(module) == len(NS) + 1 and module[:len(NS)] == NS and module[-1][0] == 's'
+                 and module[-1][1] in stems):
+-            fail(f'W8: row {i} names a defining module that is not TurmiteLean.Highways.PlateauSouthSupportSide.<M> with '
++            fail(f'W8: row {i} names a defining module that is not TurmiteLean.Highways.PlateauFirstContactVisitCount.<M> with '
+                  f'<M>.lean in {source_dir}: {dotted(module)}: {records[i][2]!r}')
+         per_module[module[-1][1]] = per_module.get(module[-1][1], 0) + 1
+     for stem in sorted(stems):
+@@ -493,7 +499,7 @@
+              f'{len(raw)} bytes against {len(expected_signatures)}, first difference at byte {offset}')
+ 
+     public = classes.count('public')
+-    print(f'Kernel dependency audit passed for {n} plateau south-support-side declarations: {public} public theorems, '
++    print(f'Kernel dependency audit passed for {n} plateau first-contact-visit-count declarations: {public} public theorems, '
+           f"{classes.count('private')} private declarations, {classes.count('auxiliary')} generated auxiliaries.")
+     if definitions:
+         print(f'Definitions among them: {len(definitions)} ('
+--- /Users/liamwelsh/Claude/turmite-lean/scripts/plateau_south_support_side/verify_plateau_south_support_side.sh	2026-12-07 00:07:49
++++ /Users/liamwelsh/Claude/turmite-lean/scripts/plateau_first_contact_visit_count/verify_plateau_first_contact_visit_count.sh	2026-12-09 17:43:29
+@@ -1,16 +1,17 @@
+ #!/bin/sh
+-# The focused driver for the plateau south-support-side declarations: the new modules TurmiteLean.Highways.
+-# PlateauSouthSupportSide.SouthSide and .SharedBaseCurve of the M2 milestone of 2026-12-06, which formalise the label 1
+-# at the south side of a prescribed top-right footprint cell and the shared-curve corollary at v = u + rho + 2 of
+-# section 5 of docs/m2_lower_row_separation_equality_case_report.md.
++# The focused driver for the plateau first-contact-visit-count declarations: the new modules TurmiteLean.Highways.
++# PlateauFirstContactVisitCount.VisitCount and .ShortestGap of the M2 milestone of 2026-12-09, which prove the
++# visit-count law of a first-contact cell, two short-gap consequences of it, and the sharing equivalence at
++# v = u + rho + 3 with its complementary statement and the exclusive alternatives (the count law and the equivalence
++# are paper deductions in section 6 of docs/m2_larger_gap_first_contact_shared_curve_audit.md).
+ #
+ # Run it from the repository root:
+-#   EVIDENCE=<destination> sh scripts/plateau_south_support_side/verify_plateau_south_support_side.sh
++#   EVIDENCE=<destination> sh scripts/plateau_first_contact_visit_count/verify_plateau_first_contact_visit_count.sh
+ # The destination: EVIDENCE is an ordinary pathname, relative to the working directory or absolute (a last component
+ # that begins with a hyphen is a name like any other). Before anything is created, before Lean or Lake is started and
+ # before anything is written, a destination guard decides whether it may be used: a Python program that this script
+ # passes to `python3 -I -` on standard input (below). A refusal has status 2, nothing on standard output and two lines
+-# on standard error, `verify_plateau_south_support_side: refused (<class>): <reason>` and `Nothing was created, built or
++# on standard error, `verify_plateau_first_contact_visit_count: refused (<class>): <reason>` and `Nothing was created, built or
+ # written.`; the reason names the destination as given and, where it exists, as resolved, and for a failed lookup the
+ # path and the error. The classes, in the order of the checks (the first check that applies decides):
+ #   leaf          the pathname holds a control character (U+0000 to U+001F, U+007F), or its last component, trailing
+@@ -90,23 +91,26 @@
+ # set and non-empty, the working directory holds lakefile.toml and lean-toolchain, and the destination guard above
+ # accepts the destination; (ii) creates it; (iii) checks that lean-toolchain reads leanprover/lean4:v4.34.1 and
+ # writes `lake env lean --version` to toolchain.txt, which must report version 4.34.1; (iv) builds the two new modules
+-# explicitly with lake; (v) compiles every *.lean file of TurmiteLean/Highways/PlateauSouthSupportSide, in sorted order,
++# explicitly with lake; (v) compiles every *.lean file of TurmiteLean/Highways/PlateauFirstContactVisitCount, in sorted order,
+ # with `lake env lean`; (vi) scans those module sources and the two Lean driver files of this directory for forbidden
+ # tokens and for declarations other than theorems (check_outputs.py scan); (vii) runs the kernel audit KernelAudit.lean,
+ # which writes the identity stream and the declarations table and prints the transcript; (viii) captures the signatures
+-# of the two public theorems (TheoremStatements.lean); (ix) checks the four outputs (check_outputs.py check, W1 to
++# of the eight public theorems (TheoremStatements.lean); (ix) checks the four outputs (check_outputs.py check, W1 to
+ # W11; W11 compares the captured signatures with expected_theorem_statements.txt, kept beside the checker); (x) prints
+-# `verify_plateau_south_support_side: PASS`. Any failing step ends the script with a non-zero status before PASS. The
+-# destination then holds exactly five files: toolchain.txt and the four plateau_south_support_side_* files.
++# `verify_plateau_first_contact_visit_count: PASS`. Any failing step ends the script with a non-zero status before PASS. The
++# destination then holds exactly five files: toolchain.txt and the four plateau_first_contact_visit_count_* files.
+ #
+ # What it establishes: with the pinned toolchain the two new modules build and compile; their sources hold no forbidden
+ # token, no attribute and no declaration other than theorems; every constant whose defining module lies under
+-# TurmiteLean/Highways/PlateauSouthSupportSide (private and generated auxiliary constants included) is a theorem or a
++# TurmiteLean/Highways/PlateauFirstContactVisitCount (private and generated auxiliary constants included) is a theorem or a
+ # definition that depends on no axiom-level declaration other than propext, Classical.choice and Quot.sound; the public
+-# surface is exactly the two theorems topRight_cell_south_support_side and topRight_cell_shared_base_curve, in the
+-# sense that the module sources declare no public theorem other than these two
++# surface is exactly the eight theorems firstContact_later_visits_pos, firstContact_later_visits_mod_four,
++# firstContact_four_le_later_visits_of_not_exchanged, firstContact_exchanged_of_gap_three,
++# firstContact_later_counts_of_gap_four_of_not_exchanged, topRight_cell_shares_iff_onGamma_succ,
++# topRight_cell_not_shares_iff_onGamma_succ_succ and topRight_cell_onGamma_succ_xor_succ_succ, in the
++# sense that the module sources declare no public theorem other than these eight
+ # (the scan) and every other audited constant is private or carries a generated-auxiliary name <theorem>._proof_<i>_<j>
+-# (check_outputs.py check, W9, a test of the name's shape); and the captured signatures of the two equal, byte for
++# (check_outputs.py check, W9, a test of the name's shape); and the captured signatures of the eight equal, byte for
+ # byte, the expected text kept beside the driver in expected_theorem_statements.txt (W11).
+ # What it does NOT establish: it audits the new declarations only. The inherited stages (the existing modules and their
+ # audits) are the accepted verifier's, scripts/verify_parity.sh, which this script does not call, source or read. The
+@@ -119,11 +123,11 @@
+ set -eu
+ 
+ if [ -z "${EVIDENCE:-}" ]; then
+-  echo "verify_plateau_south_support_side: EVIDENCE must name a destination that does not exist yet" >&2
++  echo "verify_plateau_first_contact_visit_count: EVIDENCE must name a destination that does not exist yet" >&2
+   exit 2
+ fi
+ if [ ! -f lakefile.toml ] || [ ! -f lean-toolchain ]; then
+-  echo "verify_plateau_south_support_side: run it from the repository root (lakefile.toml and lean-toolchain are not here)" >&2
++  echo "verify_plateau_first_contact_visit_count: run it from the repository root (lakefile.toml and lean-toolchain are not here)" >&2
+   exit 2
+ fi
+ # The destination guard (see the header). It runs before anything is created, before Lean or Lake is started and
+@@ -132,7 +136,7 @@
+   python3 -I - "$1" <<'GUARD'
+ import errno, os, stat, sys, unicodedata
+ 
+-PROGRAM = 'verify_plateau_south_support_side'
++PROGRAM = 'verify_plateau_first_contact_visit_count'
+ # The 80 reserved archive names of the accepted verifier scripts/verify_parity.sh: its list `historical`, copied in its
+ # order. A reserved name stays reserved where the directory does not exist.
+ historical = ['docs/parity_certificate_evidence', 'docs/one_lap_realisation_evidence',
+@@ -456,7 +460,7 @@
+     *[![:print:]]*) given='(not shown: it holds a non-printable character)' ;;
+     *) given="'$EVIDENCE'" ;;
+   esac
+-  printf '%s\n' "verify_plateau_south_support_side: refused (internal): $1; EVIDENCE $given" \
++  printf '%s\n' "verify_plateau_first_contact_visit_count: refused (internal): $1; EVIDENCE $given" \
+     'Nothing was created, built or written.' >&2
+   exit 2
+ }
+@@ -471,27 +475,27 @@
+   *) guard_internal "the destination guard gave no decision (python3 -I exited with status ${guard_status} and printed no absolute destination)" ;;
+ esac
+ if ! mkdir -- "$EVIDENCE"; then
+-  echo "verify_plateau_south_support_side: the destination exists already or cannot be created (a rerun needs a new destination): $EVIDENCE" >&2
++  echo "verify_plateau_first_contact_visit_count: the destination exists already or cannot be created (a rerun needs a new destination): $EVIDENCE" >&2
+   exit 2
+ fi
+ 
+ toolchain=$(cat lean-toolchain)
+ if [ "$toolchain" != "leanprover/lean4:v4.34.1" ]; then
+-  echo "verify_plateau_south_support_side: lean-toolchain does not read leanprover/lean4:v4.34.1: $toolchain" >&2
++  echo "verify_plateau_first_contact_visit_count: lean-toolchain does not read leanprover/lean4:v4.34.1: $toolchain" >&2
+   exit 1
+ fi
+ lake env lean --version > "$EVIDENCE/toolchain.txt"
+ if ! grep -Eq 'version 4\.34\.1([^0-9]|$)' "$EVIDENCE/toolchain.txt"; then
+-  echo "verify_plateau_south_support_side: $EVIDENCE/toolchain.txt does not report version 4.34.1" >&2
++  echo "verify_plateau_first_contact_visit_count: $EVIDENCE/toolchain.txt does not report version 4.34.1" >&2
+   exit 1
+ fi
+ 
+-lake build TurmiteLean.Highways.PlateauSouthSupportSide.SouthSide TurmiteLean.Highways.PlateauSouthSupportSide.SharedBaseCurve
++lake build TurmiteLean.Highways.PlateauFirstContactVisitCount.VisitCount TurmiteLean.Highways.PlateauFirstContactVisitCount.ShortestGap
+ 
+ set --
+-for file in TurmiteLean/Highways/PlateauSouthSupportSide/*.lean; do
++for file in TurmiteLean/Highways/PlateauFirstContactVisitCount/*.lean; do
+   if [ ! -f "$file" ]; then
+-    echo "verify_plateau_south_support_side: no module file under TurmiteLean/Highways/PlateauSouthSupportSide" >&2
++    echo "verify_plateau_first_contact_visit_count: no module file under TurmiteLean/Highways/PlateauFirstContactVisitCount" >&2
+     exit 1
+   fi
+   lake env lean "$file"
+@@ -499,13 +503,13 @@
+   set -- "$@" "$file"
+ done
+ 
+-python3 -I scripts/plateau_south_support_side/check_outputs.py scan --module "$@" \
+-  --driver scripts/plateau_south_support_side/KernelAudit.lean scripts/plateau_south_support_side/TheoremStatements.lean
++python3 -I scripts/plateau_first_contact_visit_count/check_outputs.py scan --module "$@" \
++  --driver scripts/plateau_first_contact_visit_count/KernelAudit.lean scripts/plateau_first_contact_visit_count/TheoremStatements.lean
+ 
+-TURMITE_LEAN_KERNEL_IDENTITIES="$EVIDENCE/plateau_south_support_side_kernel_identities.txt" \
+-TURMITE_LEAN_KERNEL_DECLARATIONS="$EVIDENCE/plateau_south_support_side_kernel_declarations.txt" \
+-  lake env lean scripts/plateau_south_support_side/KernelAudit.lean > "$EVIDENCE/plateau_south_support_side_kernel_axiom_audit.txt"
+-lake env lean scripts/plateau_south_support_side/TheoremStatements.lean > "$EVIDENCE/plateau_south_support_side_theorem_statements.txt"
++TURMITE_LEAN_KERNEL_IDENTITIES="$EVIDENCE/plateau_first_contact_visit_count_kernel_identities.txt" \
++TURMITE_LEAN_KERNEL_DECLARATIONS="$EVIDENCE/plateau_first_contact_visit_count_kernel_declarations.txt" \
++  lake env lean scripts/plateau_first_contact_visit_count/KernelAudit.lean > "$EVIDENCE/plateau_first_contact_visit_count_kernel_axiom_audit.txt"
++lake env lean scripts/plateau_first_contact_visit_count/TheoremStatements.lean > "$EVIDENCE/plateau_first_contact_visit_count_theorem_statements.txt"
+ 
+-python3 -I scripts/plateau_south_support_side/check_outputs.py check "$EVIDENCE" TurmiteLean/Highways/PlateauSouthSupportSide
+-echo "verify_plateau_south_support_side: PASS"
++python3 -I scripts/plateau_first_contact_visit_count/check_outputs.py check "$EVIDENCE" TurmiteLean/Highways/PlateauFirstContactVisitCount
++echo "verify_plateau_first_contact_visit_count: PASS"

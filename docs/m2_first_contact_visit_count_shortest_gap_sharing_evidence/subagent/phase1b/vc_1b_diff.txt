@@ -1,0 +1,33 @@
+--- /private/tmp/claude-501/s/287161708042/scratchpad/fcv/vc_dev.lean	2026-12-09 16:50:54
++++ /Users/liamwelsh/Claude/turmite-lean/TurmiteLean/Highways/PlateauFirstContactVisitCount/VisitCount.lean	2026-12-09 17:20:13
+@@ -4,8 +4,14 @@
+ # The later visits of a first-contact cell: the count law and two short-gap consequences (new module)
+ 
+ New in the M2 milestone of 2026-12-09. It formalises the count law of section 6 of
+-`docs/m2_larger_gap_first_contact_shared_curve_audit.md` (a paper deduction there), with two short-gap consequences,
+-of which the one at v = u + ρ + 4 is new. It changes no existing module, definition or theorem statement. It imports
++`docs/m2_larger_gap_first_contact_shared_curve_audit.md` (a paper deduction there) and proves two short-gap
++consequences of it with `stageH1`. That section states neither consequence for every first-contact cell. At
++v = u + ρ + 3 it applies the count only to a cell, passed by the lap u + ρ, of the T_u curve of the south side of
++the top-right footprint cell, in its triple (r, r + 1, r + 2), r = u + ρ, of the laps that first pass a cell of that
++curve, first exchange one and first carry that south side, and it bounds that cell's first later count by its (L3).
++At v = u + ρ + 4 its line 92 lists, for such a cell in the same triple, the count triples (0, 2, 2), (1, 1, 2) and
++(1, 2, 1), of which the theorem here leaves only (1, 2, 1) for a first-contact cell that the lap u + ρ does not
++exchange. It changes no existing module, definition or theorem statement. It imports
+ `TurmiteLean.Highways.PlateauLowerRowSeparation.TopRightCell` only; every other declaration it uses is reached
+ through that import.
+ 
+@@ -91,9 +97,10 @@
+ `add_increment_zero`, `parity_increment_one` and `parity_cases` (`Symbols`); `parity_double` (`Propagation`);
+ `parity_zero_add` (`Decision`); and the core lemmas `List.range_succ`, `List.range_zero`, `List.map_append`,
+ `List.map_cons`, `List.map_nil`, `List.sum_append`, `List.sum_cons`, `List.sum_nil`, `Fin.ext` and `Fin.val_add`.
+-No private helper of a frozen module is proved again here; `support_side_later_lap` follows the first part of the
+-proof of the private `onGamma_next_lap` of `PlateauSouthSupportSide.SharedBaseCurve` (its lines 129 to 150), stated
+-without a gap equality.
++No private helper of a frozen module is proved again here. `support_side_later_lap` follows the proof of the private
++`onGamma_next_lap` of `PlateauSouthSupportSide.SharedBaseCurve` (its lines 129 to 150) except for the gap step (its
++lines 144 to 146, where that proof uses its gap equality): in their place it returns the lap with its bound ρ < m, it
++keeps that bound in its conclusion, and it takes no gap equality.
+ 
+ **The theorems are CONDITIONAL** on their hypotheses. This module does not assert that a pair of returns with these
+ hypotheses exists, nor that none exists. Every helper is private.

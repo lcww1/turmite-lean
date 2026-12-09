@@ -1,0 +1,52 @@
+import TurmiteLean.Highways.PlateauFirstContactVisitCount.VisitCount
+import TurmiteLean.Highways.PlateauFirstContactVisitCount.ShortestGap
+import Lean
+
+-- Inventory by defining module (subagent, Phase 1, step 6), the technique of
+-- scripts/plateau_south_support_side/KernelAudit.lean: every constant of the environment whose DEFINING MODULE
+-- (`env.getModuleIdxFor?`) is one of the two new modules, private and generated auxiliary constants included, sorted
+-- as in that driver (Name.toString, then Name.lt), with its kind, its module, whether it is private, its name and the
+-- name with the private prefix removed. Membership is decided by the defining module, never by the spelling of a name.
+-- It inspects the environment only; nothing is evaluated.
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let definingModule? (n : Name) : Option Name :=
+    match env.getModuleIdxFor? n with
+    | some idx => some env.header.moduleNames[idx.toNat]!
+    | none => none
+  let mVisit : Name := `TurmiteLean.Highways.PlateauFirstContactVisitCount.VisitCount
+  let mShort : Name := `TurmiteLean.Highways.PlateauFirstContactVisitCount.ShortestGap
+  let ns : Name := `TurmiteLean.Highways.PlateauFirstContactVisitCount
+  let inNew (n : Name) : Bool :=
+    match definingModule? n with
+    | some m => m == mVisit || m == mShort
+    | none => false
+  let names := env.constants.toList.map Prod.fst |>.filter inNew
+  let names := names.toArray.qsort (fun a b => decide (a.toString < b.toString) || (a.toString == b.toString && Name.lt a b))
+  let mut countVisit := 0
+  let mut countShort := 0
+  let mut countPublic := 0
+  let mut countPrivate := 0
+  let mut outside : Array String := #[]
+  for name in names do
+    let kind ← match env.find? name with
+      | some (.thmInfo _) => pure "thm"
+      | some (.defnInfo _) => pure "def"
+      | some (.opaqueInfo _) => pure "opaque"
+      | some (.quotInfo _) => pure "quot"
+      | some (.inductInfo _) => pure "inductive"
+      | some (.ctorInfo _) => pure "ctor"
+      | some (.recInfo _) => pure "rec"
+      | some (.axiomInfo _) => pure "AXIOM-LEVEL"
+      | none => pure "NONE"
+    let module := (definingModule? name).getD .anonymous
+    let priv := isPrivateName name
+    let user := (privateToUserName? name).getD name
+    let inNs := ns.isPrefixOf user && user.getPrefix == ns
+    if module == mVisit then countVisit := countVisit + 1 else countShort := countShort + 1
+    if priv then countPrivate := countPrivate + 1 else countPublic := countPublic + 1
+    if !inNs then outside := outside.push name.toString
+    logInfo s!"{kind} {module} {if priv then "private" else "public"} {name} USER {user} DIRECT_IN_NAMESPACE {inNs}"
+  logInfo s!"total {names.size}; VisitCount {countVisit}; ShortestGap {countShort}; public {countPublic}; private {countPrivate}"
+  logInfo s!"names whose user name is not directly in the namespace: {outside.size}: {outside.toList}"

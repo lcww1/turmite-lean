@@ -1,0 +1,70 @@
+#!/bin/zsh
+# Orchestrator (fcv): make the DISPOSABLE CHECKOUT for the accepted verifier's run of record, and the empty parent
+# directory for the focused runs of record. Run ONCE, after the seven new source files are frozen.
+#   - SP/fcv_checkout: a local clone of the repository (objects copied, no hard links, no network) at the baseline
+#     commit, plus byte copies of the milestone's new files (the two modules, the five driver files, the record),
+#     plus a copy-on-write copy of the repository's .lake/build (ir, lib). It holds none of the author's untracked files.
+#   - SP/fcv_record: an empty directory.
+# It writes nothing in the repository. Every check prints what it found; a failed check stops the script.
+# usage: zsh make_checkout_fcv.sh        (no arguments; refuses when a destination exists)
+set -e
+SP=/private/tmp/claude-501/s/287161708042/scratchpad
+R=/Users/liamwelsh/Claude/turmite-lean
+CK=$SP/fcv_checkout
+REC=$SP/fcv_record
+BASE=91357a8bafa38c51d3ad9a3112c0713e6395fc02
+MOD=TurmiteLean/Highways/PlateauFirstContactVisitCount
+DRV=scripts/plateau_first_contact_visit_count
+RECORD=docs/m2_first_contact_visit_count_shortest_gap_sharing_instruction_verbatim.md
+test ! -e $CK
+test ! -e $REC
+echo "start $(date -u '+%Y-%m-%d %H:%M:%S GMT')"
+echo "repository HEAD: $(git -C $R rev-parse HEAD)"
+test "$(git -C $R rev-parse HEAD)" = $BASE
+git clone --quiet --no-hardlinks -- $R $CK
+echo "clone made; its HEAD: $(git -C $CK rev-parse HEAD) | branch: $(git -C $CK branch --show-current)"
+test "$(git -C $CK rev-parse HEAD)" = $BASE
+echo "clone: tracked files $(git -C $CK ls-files | wc -l | tr -d ' ') | status entries $(git -C $CK --no-optional-locks status --porcelain | wc -l | tr -d ' ')"
+test "$(git -C $CK ls-files | wc -l | tr -d ' ')" = 10510
+test "$(git -C $CK --no-optional-locks status --porcelain | wc -l | tr -d ' ')" = 0
+echo "trees equal (clone HEAD^{tree} = repository HEAD^{tree}): $(git -C $CK rev-parse 'HEAD^{tree}') $(git -C $R rev-parse 'HEAD^{tree}')"
+test "$(git -C $CK rev-parse 'HEAD^{tree}')" = "$(git -C $R rev-parse 'HEAD^{tree}')"
+# the new files, byte copies
+mkdir $CK/$MOD
+for f in $(ls $R/$MOD); do cp -p $R/$MOD/$f $CK/$MOD/$f; done
+mkdir $CK/$DRV
+for f in $(ls $R/$DRV); do cp -p $R/$DRV/$f $CK/$DRV/$f; done
+cp -p $R/$RECORD $CK/$RECORD
+echo "new files copied; names in the module directory: $(ls $CK/$MOD | tr '\n' ' ')| in the driver directory: $(ls $CK/$DRV | tr '\n' ' ')"
+n=0; bad=0
+for f in $(ls $R/$MOD | sed "s#^#$MOD/#") $(ls $R/$DRV | sed "s#^#$DRV/#") $RECORD; do
+  n=$((n+1))
+  a=$(shasum -a 256 $R/$f | cut -d' ' -f1); b=$(shasum -a 256 $CK/$f | cut -d' ' -f1)
+  if test "$a" != "$b"; then bad=$((bad+1)); echo "DIFFERS: $f"; fi
+  echo "   $a  $f  mode $(stat -f '%Lp' $CK/$f) (repository $(stat -f '%Lp' $R/$f))"
+done
+echo "new files compared by sha256: $n | differing: $bad"
+test $bad = 0
+test $n = 8
+echo "status of the clone now:"
+git -C $CK --no-optional-locks status --porcelain
+test "$(git -C $CK --no-optional-locks status --porcelain | wc -l | tr -d ' ')" = 3
+echo "diff --stat of the clone (expect nothing): $(git -C $CK --no-optional-locks diff --stat | wc -l | tr -d ' ') lines"
+# the build directory: a copy-on-write copy of .lake/build only (the repository's .lake holds other names)
+echo "top-level names of the repository's .lake/build: $(ls -A $R/.lake/build | tr '\n' ' ')"
+mkdir $CK/.lake
+cp -c -R $R/.lake/build $CK/.lake/build
+echo "build directory copied: files in the repository's $(find $R/.lake/build -type f | wc -l | tr -d ' ') | in the clone's $(find $CK/.lake/build -type f | wc -l | tr -d ' ')"
+echo "status of the clone after the copy (expect the same 3 lines; .lake is ignored): $(git -C $CK --no-optional-locks status --porcelain | wc -l | tr -d ' ')"
+echo "the verifier's destination in the clone does not exist: $(test ! -e $CK/docs/m2_first_contact_visit_count_parity_outputs && echo yes)"
+echo "names in the clone's docs/ that hold first_contact_visit_count: $(ls $CK/docs | /usr/bin/grep -i -c 'first_contact_visit_count')"
+# the parent of the focused runs of record
+mkdir $REC
+echo "REC made: entries $(ls -A $REC | wc -l | tr -d ' ')"
+d=$REC; while true; do
+  if test -e $d/toolchain.txt; then echo "toolchain.txt found in $d"; exit 1; fi
+  test "$d" = / && break
+  d=${d:h}
+done
+echo "no directory on the chain from REC up to / directly holds a toolchain.txt"
+echo "end $(date -u '+%Y-%m-%d %H:%M:%S GMT')"

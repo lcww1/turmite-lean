@@ -1,0 +1,78 @@
+--- commit_message_v1.txt
++++ commit_message_v2.txt
+@@ -26,9 +26,9 @@
+ - firstContact_later_counts_of_gap_four_of_not_exchanged: with v = u + ρ + 4 and
+   ¬ Exchanged (lapIter (u + ρ) Parity.blank) y, the visit counts of y in the laps
+   u + ρ + 1, u + ρ + 2 and u + ρ + 3 are 1, 2 and 1.
+-With v = u + ρ + 3 and a PRESCRIBED cell c that is top-right in the walk footprint
+-between the return times of u and v (c in the footprint, no cell of it above c, none to
+-its right in its row), and with Shares for
++With v = u + ρ + 3 and a PRESCRIBED cell c that is top-right in the half-open walk
++footprint between the return times of u and v (c in the footprint, no cell of it above
++c, none to its right in its row), and with Shares for
+   ∃ y : Cell, ∃ b : Side, SinglePass u v ρ y ∧ 0 ≤ y.2 ∧
+   labelDifference u v ⟨y, b⟩ = 1 ∧
+   (tiling (lapIter u Parity.blank)).CurveConnected ⟨c, Side.south⟩ ⟨y, b⟩
+@@ -39,9 +39,11 @@
+   ¬ Shares ↔ OnGamma (lapIter (u + ρ + 2) Parity.blank) ⟨c, Side.south⟩;
+ - topRight_cell_onGamma_succ_xor_succ_succ: ⟨c, Side.south⟩ lies on exactly one of the
+   origin curves of the laps u + ρ + 1 and u + ρ + 2.
+-No statement has a hypothesis on the +2 slide, on a history label, on an exchange on a
+-curve or a preselected sharing contact, and none has a lower bound or a parity
+-hypothesis on ρ. The gap theorems keep the hypothesis u < v, which their gap equality
++No statement has a hypothesis on the +2 slide or on a history label, and none has a
++lower bound or a parity hypothesis on ρ; the three of ShortestGap.lean have none on an
++exchange on the curve of ⟨c, Side.south⟩ and none on a preselected sharing contact. The
++third and the fifth count theorems assume that the lap u + ρ does not exchange the
++prescribed y. The gap theorems keep the hypothesis u < v, which their gap equality
+ implies. 28 helpers are private; six of them repeat, statement and proof unchanged,
+ private helpers of the frozen SharedBaseCurve.lean, which another module cannot use.
+ Lean generated 28 auxiliaries, 14 of them under public theorems' names, so with names
+@@ -50,9 +52,11 @@
+ hypotheses exists, and the three of ShortestGap.lean do not say which alternative
+ holds. The count refinement asked for by the commission is the fifth theorem: at
+ v = u + ρ + 4 the later counts of a first-contact cell that the lap u + ρ does not
+-exchange are exactly (1, 2, 1), which removes (0,2,2) and (1,1,2) from the count-only
+-list at line 92 of docs/m2_larger_gap_first_contact_shared_curve_audit.md. It is a
+-necessary local condition. Open, in the commission's words: "The full strict-gap
++exchange are exactly (1, 2, 1). Line 92 of
++docs/m2_larger_gap_first_contact_shared_curve_audit.md lists three count triples for a
++cell that is such a cell by that audit's paper deductions (its line 90); for that cell
++the theorem removes (0,2,2) and (1,1,2). It is a necessary local condition. Open, in
++the commission's words: "The full strict-gap
+ question stays open."
+ 
+ New focused driver (scripts/plateau_first_contact_visit_count/, five files), modelled on
+@@ -76,7 +80,9 @@
+   example (the existing cell of topRight_cell_ne_first_contact obtained once, the three
+   shortest-gap results applied to that very witness); the count law and the equivalence
+   with a successful and with a failed +2 slide added and unused; the first run of that
+-  file failed on one example of the session's own (its plumbing), which it corrected;
++  file failed on one example of the session's own (its plumbing); the session then
++  changed three examples and nothing else (that one, and two that had cited an inherited
++  parity theorem which they do not need), and the file was accepted;
+   the subagent's own conformance file is accepted too; the driver captures the
+   elaborated signatures, which equal the expected file byte for byte;
+ - the new driver's run of record: PASS; 64 constants defined by the two modules (8
+@@ -158,7 +164,7 @@
+ 
+ Failures and deviations are listed by party in section 9 of the report, in the evidence
+ README and in process/my_failures.txt of the evidence folder. Among them:
+-- the subagent, by the session's script audits of its record up to its Phase 4
++- the subagent, by the session's script audits of its record up to its Phase 5
+   hand-back: four messages with more than one tool call (its own logs list the same
+   four);
+ - the subagent, by the same audits: ten commands naming a repository path in relative
+@@ -174,7 +180,11 @@
+   (my_failures.txt, items 5 and 6);
+ - the session: its figures for the report's first version held three errors, two of
+   which that version took over; corrected in an addendum to the figures
+-  (my_failures.txt, items 23, 24 and 27).
++  (my_failures.txt, items 23, 24 and 27);
++- the session: the first versions of the evidence README, of nanoda/README.md and of
++  this message held inaccuracies that the subagent's reading found, two of them
++  material; corrected before the placement
++  (process/session_decisions_on_readings.txt).
+ 
+ Paths, all added: the verbatim record, the report, the two modules, the five driver
+ files and the evidence folder.

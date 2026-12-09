@@ -1,0 +1,141 @@
+# Brief — M2: first-contact visit counts and sharing at v = u + ρ + 3 — Phase 5 (the report's second version; your reading of the session's texts; your second staging tree)
+
+From the orchestrating Claude Fable 5.2 session to the same Claude Opus 5.5 subagent. The first brief (paths, rules 1
+to 16), my messages of Phases 1b and 1c and the briefs of Phases 2 to 4 stay in force with the changes stated here.
+This brief is `P5/brief_fcv_phase5.md`, `P5` = `/private/tmp/claude-501/s/287161708042/scratchpad/fcv_inputs_phase5` (read-only). The commission wins over every
+brief. Nothing here authorises a push, a tag, an amend, a change of any file in the repository, staging in git, a
+commit, any network use, or any Lean, Lake, verifier or driver process. **In this phase you again write NOTHING into
+the repository and start NO Lean, Lake, verifier or driver process**: every file you make lies under `A`
+(`/private/tmp/claude-501/s/287161708042/scratchpad/fcv`). ONE tool call per message, two Read calls, two Edit calls and two read-only Bash calls included (your
+Phase 4 had three such messages); every Bash command starts with `cd /Users/liamwelsh/Claude/turmite-lean && ` and
+holds no other `cd`; scratch files by complete path. Every clock time in this brief is GMT on 2026-12-09.
+
+**Findings and decisions are TEXT.** Your findings on my texts and your decisions on my findings come back in your
+hand-back and in no file, under any name. I take the body of each hand-back from my own record by script and place
+it under `EV/process/`. If the harness refuses a tool call: stop, do not retry, do not rename, and hand back what
+you have, with the refused content between `=====BEGIN <path>=====` and `=====END <path>=====` lines.
+
+## 1. What stands after Phase 4
+
+- Phase 4 is accepted as a first version. The repository is as it was (my state check of 19:12:05: 20 status
+  entries, nothing staged, the three baseline lists unchanged; item G' of `P5/session_figures_addendum_1.txt`).
+- My script audit of your Phase 4 record is item H' of the addendum. It agrees with your hand-back: three messages
+  with more than one tool call, no error-flagged result, no command with a relative repository path, nothing
+  written outside `A`, no Lean or Lake process.
+- I read `A/final/main_text_v1.md` in full, sections 4 and 5 line by line against the two modules, and checked it by
+  script. My review is `P5/session_review_of_main_text_v1.txt`: what I checked and found as the text says, then the
+  findings G1 to G15. In the proof sections I found no step described otherwise than the Lean has it. G1 and G2
+  come from figures of MINE that were wrong and are superseded (items C4' and C5' of the addendum); a third error of
+  mine, a cross-reference, is item B2'.
+- Your five flagged weak points: the fourteen outputs of section 10 may stay (G9); the sentence of 7.3 on Lean's
+  import goes or is marked as untested (G5); 9(e) says what your logs support (G13); 9(d) runs to the end of this
+  phase (G15); and the tables of sections 4 and 5 stay as they are (decided here; the review has no finding on
+  them).
+- Your staging tree `stage_1`: checked by script (item M'). It stands as a first version; Task C replaces it.
+- My failures list has 30 items now (`P5/my_failures.txt`; item J').
+
+## 2. Task A — the report's second version (in scratch)
+
+Write `A/final/main_text_v2.md` with your generator from a NEW template file (`main_text_v1.md` and its templates
+stay as they are). Decide each of G1 to G15: take it as stated, or, where your logs or a source contradict it, leave
+the passage and say why from the source. Rules for the second version:
+
+- The ten sections and their headings stay. Sections 3 to 6 change only for G3, G10, G11 and G12(a), and where you
+  find an error yourself (then say so in the hand-back; make no silent change).
+- Length, by your own counting script (prose words: code blocks, tables and block quotations are not counted): at
+  most 5,900 in all ten sections. Lines of at most 118 characters outside code blocks, tables and block quotations.
+- 9(d) runs to the end of THIS phase as far as your logs go when you generate the text; what you log after that
+  goes into your hand-back.
+- Quoted clauses stay generated or checked by script from their sources; rerun your quotation check and your
+  citation check on the second version (outputs `A/final/quote_check_main_text_v2_out.txt` and
+  `A/final/cite_check_main_text_v2_out.txt`) and write `A/final/claims_v2.txt` by your script.
+- Sentences about the session rest on `P4/session_figures.txt` as corrected and continued by
+  `P5/session_figures_addendum_1.txt` (A2', B2', C4', C5', C7' correct; G', H', J', L', M' continue); sentences
+  about you rest on your logs. Where you cannot check a sentence about the session, say that it is by the session's
+  figures, or leave it out.
+- All rules of the Phase 4 brief's Task A stay (no commit hash of this milestone, no path outside the repository,
+  no agent id, no e-mail address, no existence claim, tagged quotations, every time with its date).
+- Make `A/final/diff_v1_to_v2.txt` with `diff -u` (one Bash command writing by redirection): the mechanical record
+  of every change. Your decision on each finding goes into the hand-back.
+
+## 3. Task B — your adversarial reading of the session's texts
+
+Four texts of mine, all in `P5`:
+
+1. `evidence_README_v1.md`, the README of the evidence folder, which is also the evidence manifest in words;
+2. `nanoda_README.md`, the README of the `nanoda/` folder;
+3. `commit_message_v1.txt`, the commit message (you will be the one who commits with it: a fact error or a wording
+   remark of yours stops the commit, so make them now);
+4. `session_figures_addendum_1.txt`, where a sentence is about YOUR record or work.
+
+`P5/session_staging_listing.txt` is a snapshot of my staging map: destination and source file name (where the
+source is still to be generated, the listing says so), then the names of my planned `nanoda/` folder, then what my
+scripts provide beyond the map. Read the texts as an adversary: you are looking for what is false, unsupported,
+exhaustive without a check, stronger than its source, misattributed (who did what), missing where the commission's
+section 3 asks for it ("Record actual commands, statuses, source/export hashes and a manifest."),
+or naming a file that neither my listing nor your staging map provides. Check every sentence about YOUR work against
+your logs, every number against a file (yours, the figures, the evidence files you staged, the repository's sources
+you may read), and every file name between backticks against the two maps (a small script for the names). Read the
+commit message's and the README's statements of the eight theorems against the two modules, word by word, and their
+sentences on what is conditional and what stays open against the commission. Sentences about the session's own
+conduct you cannot check: list those you would want a source for. Do NOT rewrite the texts.
+
+Return the reading in the hand-back, as text: one numbered finding per item, with the text's name, the line, the
+passage quoted, what is wrong, MATERIAL or minor, and what a correct sentence would have to say. Then, in a few
+lines, what you checked and found right and what you could not check.
+
+Known to me already (do not report these again; they change in the second versions): the README's and the commit
+message's counts of your breaches cover the phases up to Phase 4 only; item numbers of my failures list may still
+grow; the nanoda README's sentence on `my_nanoda_folder_calls_output.txt` is checked against that output when it is
+generated; the listing is a snapshot, and the files it marks as still to be generated are provided at the
+placement; `subagent/report/` and `subagent/phase5/` are your Task C, and the README's last section will name what
+your `left_out.txt` of Task C lists; the README's sentence that no other message of the author reached the session
+is confirmed from my record at the placement; the README's times of the last re-hash and of the state checks grow
+by the checks still to come; the commit message carries no file counts on purpose; the nanoda README is the text
+`nanoda_README_v2.md` of my scratch folder under its placed name.
+
+## 4. Task C — your second staging tree (in scratch; nothing placed)
+
+Make `A/stage_2/place/`, `A/stage_map_2.tsv`, `A/stage_2/MANIFEST.txt` and `A/stage_2/left_out.txt` with the rules
+of Task B of the Phase 4 brief (`stage_1` stays as it is). Changes against `stage_1`:
+
+a. Add `EV/subagent/report/` with the files that show how the report was built: the generator, the ONE template
+   that produced the second version, your quotation check, your citation check and your counting script with their
+   outputs on the second version, `claims_v2.txt`, `diff_v1_to_v2.txt`, and `main_text_v1.md` itself (my review
+   cites it by line). NOT the second version's text (I place the report from your final version), no superseded
+   template, no try, no draft: list those in `left_out.txt`.
+b. `EV/subagent/phase4/` keeps its eight files; the script that makes `stage_2` and your preflight and state-check
+   outputs of this phase go into a new `EV/subagent/phase5/`.
+c. Your four log files are copied LAST, after step 4 below, each closed by one line that says that the placed copy
+   ends there, with the clock reading. What you log after that stays in scratch and goes into your hand-backs.
+
+Everything else as in `stage_1`: no link, mode 644, names in `[A-Za-z0-9_.-]`, no file ending in `.lean`, `.olean`,
+`.ilean` or `.ndjson`, nothing from `private/`, digests of every staged file against its source after copying, and
+the reason for every empty file. No destination of yours may equal a destination of my listing.
+
+## Steps
+
+0. Preflight, read-only: `date -u`; the sha256 of the eight files of `P5` against the digests in my message (STOP
+   if one differs); HEAD, branch, the status per rule 4 (20 lines), nothing staged; the seven frozen digests and the
+   record's.
+1. Read `P5/session_review_of_main_text_v1.txt` and `P5/session_figures_addendum_1.txt` (one Read per message); then
+   Task A.
+2. Task B.
+3. Your quotation check, citation check, word count and claims list on the second version.
+4. State check, read-only: status (20 lines), nothing staged, `diff --stat` empty, the seven digests.
+5. Task C, the logs last.
+
+### STOP conditions
+Rule 12 (a harness refusal: stop at once, no retry in any form). A digest of step 0 differs. The status shows an
+entry that this brief does not expect.
+
+## Hand-back 5 (final message)
+
+First line `PHASE 5 COMPLETE: second version written; session texts read; second staging tree prepared; nothing
+placed` (one line) or `STOPPED: ...`. Then: the second version's path, lines, bytes, sha256 and prose words; for
+each of G1 to G15 one line (done as stated / done differently, why / not done, why); other changes; your reading of
+my four texts in full as section 3 asks, with the counts (MATERIAL, minor) per text; the second staging tree (files,
+bytes, folders, the three digests of map, manifest and left-out list); the state check; every failure, breach and
+harness display with its clock reading, with your three counts (messages with more than one tool call, commands
+with a relative repository path, commands with a second `cd`); whether your context was compacted; what you did NOT
+do.

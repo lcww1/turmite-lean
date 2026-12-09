@@ -1,0 +1,25 @@
+import Lean
+open Lean
+/-! Inventory of every constant whose defining module is one of the new `TurmiteLean.Highways.PlateauFirstContactVisitCount` modules.
+Adapted from the reviewed audit's scripts/Inventory.lean: the only change is the module-prefix filter
+(`TurmiteLean.Highways.PlateauFirstContactVisitCount` instead of `TurmiteLean`). It imports the built objects; it evaluates nothing. -/
+def sortOfDecl : ConstantInfo → String
+  | .axiomInfo _ => "axiom"
+  | .thmInfo _ => "thm"
+  | .opaqueInfo _ => "opaque"
+  | .defnInfo _ => "def"
+  | .quotInfo _ => "quot"
+  | .inductInfo _ => "inductive"
+  | .ctorInfo _ => "ctor"
+  | .recInfo _ => "rec"
+def main (args : List String) : IO Unit := do
+  initSearchPath (← findSysroot)
+  let env ← importModules (args.toArray.map fun s => {module := s.toName}) {}
+  for (n, d) in env.constants do
+    if let some idx := env.getModuleIdxFor? n then
+      let mod := env.header.moduleNames[idx.toNat]!
+      if (`TurmiteLean.Highways.PlateauFirstContactVisitCount).isPrefixOf mod then
+        unless n.toString.toName == n do throw <| IO.userError s!"name fails roundtrip: {n}"
+        let suffix := if d.isUnsafe then "unsafe" else if d.isPartial then "partial" else "safe"
+        let deps := d.getUsedConstantsAsSet.toArray.map Name.toString
+        IO.println <| (Json.arr #[toJson n.toString, toJson mod.toString, toJson (sortOfDecl d), toJson suffix, toJson deps]).compress

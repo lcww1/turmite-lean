@@ -1,0 +1,348 @@
+entries of the new driver directory: ['KernelAudit.lean', 'TheoremStatements.lean', 'check_outputs.py', 'expected_theorem_statements.txt', 'verify_plateau_first_contact_visit_count.sh']
+exactly the five expected names: True
+
+===== KernelAudit.lean (model KernelAudit.lean)
+new: 5580 bytes, 82 lines, mode 644, regular file True, sha256 8db9becda82eba90e6219d6cccbe742ff481ddc54d17de9e01ef21866d887405
+model: 5501 bytes, 82 lines, mode 644
+counts in the new file: {'PlateauFirstContactVisitCount': 7, 'plateau_first_contact_visit_count': 5, 'first-contact-visit-count': 1, 'VisitCount': 8, 'ShortestGap': 1} | old names left in the new file: {'PlateauSouthSupportSide': 0, 'plateau_south_support_side': 1, 'south-support-side': 0, 'SouthSide': 0, 'SharedBaseCurve': 0} | CR bytes 0 | non-ASCII characters 5 (model 5)
+after the inverse replacements: identical False | hunks 1 | removed lines 1 | added lines 1
+   @@ -8 +8 @@
+   --- The three helpers are taken unchanged from scripts/plateau_lower_row_separation/KernelAudit.lean.
+   +-- The three helpers are taken unchanged from scripts/plateau_south_support_side/KernelAudit.lean.
+
+===== TheoremStatements.lean (model TheoremStatements.lean)
+new: 1613 bytes, 20 lines, mode 644, regular file True, sha256 8482b2cae9514b0ce252903cc209a751d37060d4d1dad995611ce7e5d89d4d5d
+model: 660 bytes, 8 lines, mode 644
+counts in the new file: {'PlateauFirstContactVisitCount': 10, 'plateau_first_contact_visit_count': 0, 'first-contact-visit-count': 1, 'VisitCount': 11, 'ShortestGap': 1} | old names left in the new file: {'PlateauSouthSupportSide': 0, 'plateau_south_support_side': 0, 'south-support-side': 0, 'SouthSide': 0, 'SharedBaseCurve': 0} | CR bytes 0 | non-ASCII characters 0 (model 0)
+after the inverse replacements: identical False | hunks 3 | removed lines 3 | added lines 15
+   @@ -4 +4 @@
+   --- The signatures of the two public plateau south-support-side theorems (the label 1 at the south side of a prescribed top-right footprint cell and the shared-curve corollary at v = u + rho + 2 of section 5 of docs/m2_lower_row_separation_equality_case_report.md), full implicit parameters included.
+   +-- The signatures of the eight public plateau south-support-side theorems (the visit-count law of a first-contact cell, two short-gap consequences of it, and the sharing equivalence at v = u + rho + 3 with its complementary statement and the exclusive alternatives; the count law and the equivalence are paper deductions in secti
+   @@ -6 +6 @@
+   -#check @TurmiteLean.Highways.PlateauSouthSupportSide.topRight_cell_south_support_side
+   +#check @TurmiteLean.Highways.PlateauSouthSupportSide.firstContact_later_visits_pos
+   @@ -8 +8,13 @@
+   -#check @TurmiteLean.Highways.PlateauSouthSupportSide.topRight_cell_shared_base_curve
+   +#check @TurmiteLean.Highways.PlateauSouthSupportSide.firstContact_later_visits_mod_four
+   +set_option pp.proofs true in
+   +#check @TurmiteLean.Highways.PlateauSouthSupportSide.firstContact_four_le_later_visits_of_not_exchanged
+   +set_option pp.proofs true in
+   +#check @TurmiteLean.Highways.PlateauSouthSupportSide.firstContact_exchanged_of_gap_three
+   +set_option pp.proofs true in
+   +#check @TurmiteLean.Highways.PlateauSouthSupportSide.firstContact_later_counts_of_gap_four_of_not_exchanged
+   +set_option pp.proofs true in
+   +#check @TurmiteLean.Highways.PlateauSouthSupportSide.topRight_cell_shares_iff_onGamma_succ
+   +set_option pp.proofs true in
+   +#check @TurmiteLean.Highways.PlateauSouthSupportSide.topRight_cell_not_shares_iff_onGamma_succ_succ
+   +set_option pp.proofs true in
+   +#check @TurmiteLean.Highways.PlateauSouthSupportSide.topRight_cell_onGamma_succ_xor_succ_succ
+
+===== check_outputs.py (model check_outputs.py)
+new: 30067 bytes, 533 lines, mode 644, regular file True, sha256 6503b4ff7277072afd12606f9ad3fe4e29c10bd87ec14c8a115f0492a9e1b040
+model: 29244 bytes, 527 lines, mode 644
+counts in the new file: {'PlateauFirstContactVisitCount': 5, 'plateau_first_contact_visit_count': 15, 'first-contact-visit-count': 8, 'VisitCount': 6, 'ShortestGap': 1} | old names left in the new file: {'PlateauSouthSupportSide': 0, 'plateau_south_support_side': 0, 'south-support-side': 0, 'SouthSide': 0, 'SharedBaseCurve': 0} | CR bytes 0 | non-ASCII characters 0 (model 0)
+after the inverse replacements: identical False | hunks 7 | removed lines 7 | added lines 13
+   @@ -22 +22 @@
+   -          must match [A-Za-z][A-Za-z0-9_']*, without it it must be one of the two target short names; a line holds
+   +          must match [A-Za-z][A-Za-z0-9_']*, without it it must be one of the eight target short names; a line holds
+   @@ -25 +25 @@
+   -    So the two modules declare theorems only, and no public theorem other than the two targets. The stripper does
+   +    So the two modules declare theorems only, and no public theorem other than the eight targets. The stripper does
+   @@ -53 +53,4 @@
+   -       one of topRight_cell_south_support_side, topRight_cell_shared_base_curve, is a record's identity.
+   +       one of firstContact_later_visits_pos, firstContact_later_visits_mod_four,
+   +       firstContact_four_le_later_visits_of_not_exchanged, firstContact_exchanged_of_gap_three,
+   +       firstContact_later_counts_of_gap_four_of_not_exchanged, topRight_cell_shares_iff_onGamma_succ,
+   +       topRight_cell_not_shares_iff_onGamma_succ_succ, topRight_cell_onGamma_succ_xor_succ_succ, is a record's identity.
+   @@ -74 +77 @@
+   -    W10 The signatures file is UTF-8, LF-terminated, without empty lines, and holds exactly two signature blocks,
+   +    W10 The signatures file is UTF-8, LF-terminated, without empty lines, and holds exactly eight signature blocks,
+   @@ -83 +86 @@
+   -      Kernel dependency audit passed for N plateau south-support-side declarations: 2 public theorems, P private
+   +      Kernel dependency audit passed for N plateau south-support-side declarations: 8 public theorems, P private
+   @@ -88 +91 @@
+   -      Signatures captured for 2 public theorems; they equal the expected statements byte for byte.
+   +      Signatures captured for 8 public theorems; they equal the expected statements byte for byte.
+   @@ -98 +101,4 @@
+   -TARGET_NAMES = ('topRight_cell_south_support_side', 'topRight_cell_shared_base_curve')
+   +TARGET_NAMES = ('firstContact_later_visits_pos', 'firstContact_later_visits_mod_four',
+   +                'firstContact_four_le_later_visits_of_not_exchanged', 'firstContact_exchanged_of_gap_three',
+   +                'firstContact_later_counts_of_gap_four_of_not_exchanged', 'topRight_cell_shares_iff_onGamma_succ',
+   +                'topRight_cell_not_shares_iff_onGamma_succ_succ', 'topRight_cell_onGamma_succ_xor_succ_succ')
+
+===== expected_theorem_statements.txt (model expected_theorem_statements.txt)
+new: 14166 bytes, 225 lines, mode 644, regular file True, sha256 7cf81706b86fe01179ffb1f700e8b2944fde809f40f1253721907e670b1f5aeb
+model: 5178 bytes, 80 lines, mode 644
+counts in the new file: {'PlateauFirstContactVisitCount': 8, 'plateau_first_contact_visit_count': 0, 'first-contact-visit-count': 0, 'VisitCount': 8, 'ShortestGap': 0} | old names left in the new file: {'PlateauSouthSupportSide': 0, 'plateau_south_support_side': 0, 'south-support-side': 0, 'SouthSide': 0, 'SharedBaseCurve': 0} | CR bytes 0 | non-ASCII characters 184 (model 49)
+after the inverse replacements: identical False | hunks 2 | removed lines 48 | added lines 193
+   @@ -1,41 +1,89 @@
+   -TurmiteLean.Highways.PlateauSouthSupportSide.topRight_cell_south_support_side : ∀ (u v : Nat),
+   -  u % 2 = 1 →
+   -    v % 2 = 1 →
+   -      u < v →
+   -        TurmiteLean.Parity.BlankReturnDataEq u v →
+   -          ∀ (c : TurmiteLean.Cell),
+   -            (c ∈
+   -                  TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+   -                    (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+   -                      (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned) u)
+   -                    (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+   -                      (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned) v) ∧
+   -                (∀ (d : TurmiteLean.Cell),
+   -                    d ∈
+   -                        TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+   -                          (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+   -                            (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+   -                            u)
+   -                          (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+   -                            (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+   -                            v) →
+   -                      d.snd ≤ c.snd) ∧
+   -                  ∀ (d : TurmiteLean.Cell),
+   -                    d ∈
+   -                        TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+   -                          (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+   -                            (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+   -                            u)
+   -                          (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+   -                            (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+   -                            v) →
+   -                      d.snd = c.snd → d.fst ≤ c.fst) →
+   -              TurmiteLean.Highways.PlateauSeparation.labelDifference u v { cell := c, side := TurmiteLean.Side.south } =
+   -                1
+   -TurmiteLean.Highways.PlateauSouthSupportSide.topRight_cell_shared_base_curve : ∀ (u v ρ : Nat),
+   -  u % 2 = 1 →
+   -    v % 2 = 1 →
+   -      u < v →
+   -        TurmiteLean.Parity.BlankReturnDataEq u v →
+   -          TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+   -            v = u + ρ + 2 →
+   +TurmiteLean.Highways.PlateauSouthSupportSide.firstContact_later_visits_pos : ∀ (u v ρ : Nat),
+   +  u % 2 = 1 →
+   +    v % 2 = 1 →
+   +      u < v →
+   +        TurmiteLean.Parity.BlankReturnDataEq u v →
+   +          TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+   +            ∀ (y : TurmiteLean.Cell),
+   +              TurmiteLean.Highways.PlateauFirstContact.SinglePass u v ρ y →
+   +                0 <
+   +                  (List.map
+   +                      (fun k =>
+   +                        TurmiteLean.Parity.visitCount
+   +                          (TurmiteLean.Parity.lapIter (u + ρ + 1 + k) TurmiteLean.Parity.blank) y)
+   +                      (List.range (v - (u + ρ + 1)))).sum
+   +TurmiteLean.Highways.PlateauSouthSupportSide.firstContact_later_visits_mod_four : ∀ (u v ρ : Nat),
+   +  u % 2 = 1 →
+   +    v % 2 = 1 →
+   +      u < v →
+   +        TurmiteLean.Parity.BlankReturnDataEq u v →
+   +          TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+   +            ∀ (y : TurmiteLean.Cell),
+   +              TurmiteLean.Highways.PlateauFirstContact.SinglePass u v ρ y →
+   +                (TurmiteLean.Parity.Exchanged (TurmiteLean.Parity.lapIter (u + ρ) TurmiteLean.Parity.blank) y →
+   +                    (List.map
+   +                            (fun k =>
+   +                              TurmiteLean.Parity.visitCount
+   +                                (TurmiteLean.Parity.lapIter (u + ρ + 1 + k) TurmiteLean.Parity.blank) y)
+   +                            (List.range (v - (u + ρ + 1)))).sum %
+   +                        4 =
+   +                      2) ∧
+   +                  (¬TurmiteLean.Parity.Exchanged (TurmiteLean.Parity.lapIter (u + ρ) TurmiteLean.Parity.blank) y →
+   +                    (List.map
+   +                            (fun k =>
+   +                              TurmiteLean.Parity.visitCount
+   +                                (TurmiteLean.Parity.lapIter (u + ρ + 1 + k) TurmiteLean.Parity.blank) y)
+   +                            (List.range (v - (u + ρ + 1)))).sum %
+   +                        4 =
+   +                      0)
+   +TurmiteLean.Highways.PlateauSouthSupportSide.firstContact_four_le_later_visits_of_not_exchanged : ∀ (u v ρ : Nat),
+   +  u % 2 = 1 →
+   +    v % 2 = 1 →
+   +      u < v →
+   +        TurmiteLean.Parity.BlankReturnDataEq u v →
+   +          TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+   +            ∀ (y : TurmiteLean.Cell),
+   +              TurmiteLean.Highways.PlateauFirstContact.SinglePass u v ρ y →
+   +                ¬TurmiteLean.Parity.Exchanged (TurmiteLean.Parity.lapIter (u + ρ) TurmiteLean.Parity.blank) y →
+   +                  4 ≤
+   +                    (List.map
+   +                        (fun k =>
+   +                          TurmiteLean.Parity.visitCount
+   +                            (TurmiteLean.Parity.lapIter (u + ρ + 1 + k) TurmiteLean.Parity.blank) y)
+   +                        (List.range (v - (u + ρ + 1)))).sum
+   +TurmiteLean.Highways.PlateauSouthSupportSide.firstContact_exchanged_of_gap_three : ∀ (u v ρ : Nat),
+   +  u % 2 = 1 →
+   +    v % 2 = 1 →
+   +      u < v →
+   +        TurmiteLean.Parity.BlankReturnDataEq u v →
+   +          TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+   +            v = u + ρ + 3 →
+   +              ∀ (y : TurmiteLean.Cell),
+   +                TurmiteLean.Highways.PlateauFirstContact.SinglePass u v ρ y →
+   +                  TurmiteLean.Parity.Exchanged (TurmiteLean.Parity.lapIter (u + ρ) TurmiteLean.Parity.blank) y
+   +TurmiteLean.Highways.PlateauSouthSupportSide.firstContact_later_counts_of_gap_four_of_not_exchanged : ∀
+   +  (u v ρ : Nat),
+   +  u % 2 = 1 →
+   +    v % 2 = 1 →
+   +      u < v →
+   +        TurmiteLean.Parity.BlankReturnDataEq u v →
+   +          TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+   +            v = u + ρ + 4 →
+   +              ∀ (y : TurmiteLean.Cell),
+   +                TurmiteLean.Highways.PlateauFirstContact.SinglePass u v ρ y →
+   +                  ¬TurmiteLean.Parity.Exchanged (TurmiteLean.Parity.lapIter (u + ρ) TurmiteLean.Parity.blank) y →
+   +                    TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter (u + ρ + 1) TurmiteLean.Parity.blank) y =
+   +                        1 ∧
+   +                      TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter (u + ρ + 2) TurmiteLean.Parity.blank)
+   +                            y =
+   +                          2 ∧
+   +                        TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter (u + ρ + 3) TurmiteLean.Parity.blank)
+   +                            y =
+   +                          1
+   +TurmiteLean.Highways.PlateauSouthSupportSide.topRight_cell_shares_iff_onGamma_succ : ∀ (u v ρ : Nat),
+   +  u % 2 = 1 →
+   +    v % 2 = 1 →
+   +      u < v →
+   +        TurmiteLean.Parity.BlankReturnDataEq u v →
+   +          TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+   +            v = u + ρ + 3 →
+   @@ -74,7 +122,104 @@
+   -                  ∃ y b,
+   -                    TurmiteLean.Highways.PlateauFirstContact.SinglePass u v ρ y ∧
+   -                      0 ≤ y.snd ∧
+   -                        TurmiteLean.Highways.PlateauSeparation.labelDifference u v { cell := y, side := b } = 1 ∧
+   -                          (TurmiteLean.Parity.tiling
+   -                                (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank)).CurveConnected
+   -                            { cell := c, side := TurmiteLean.Side.south } { cell := y, side := b }
+   +                  ((∃ y b,
+   +                      TurmiteLean.Highways.PlateauFirstContact.SinglePass u v ρ y ∧
+   +                        0 ≤ y.snd ∧
+   +                          TurmiteLean.Highways.PlateauSeparation.labelDifference u v { cell := y, side := b } = 1 ∧
+   +                            (TurmiteLean.Parity.tiling
+   +                                  (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank)).CurveConnected
+   +                              { cell := c, side := TurmiteLean.Side.south } { cell := y, side := b }) ↔
+   +                    TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter (u + ρ + 1) TurmiteLean.Parity.blank)
+   +                      { cell := c, side := TurmiteLean.Side.south })
+   +TurmiteLean.Highways.PlateauSouthSupportSide.topRight_cell_not_shares_iff_onGamma_succ_succ : ∀ (u v ρ : Nat),
+   +  u % 2 = 1 →
+   +    v % 2 = 1 →
+   +      u < v →
+   +        TurmiteLean.Parity.BlankReturnDataEq u v →
+   +          TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+   +            v = u + ρ + 3 →
+   +              ∀ (c : TurmiteLean.Cell),
+   +                (c ∈
+   +                      TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+   +                        (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+   +                          (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned) u)
+   +                        (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+   +                          (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+   +                          v) ∧
+   +                    (∀ (d : TurmiteLean.Cell),
+   +                        d ∈
+   +                            TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+   +                              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+   +                                (TurmiteLean.Parity.BlockAligned.finiteRotorSupport
+   +                                  TurmiteLean.Parity.blank_blockAligned)
+   +                                u)
+   +                              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+   +                                (TurmiteLean.Parity.BlockAligned.finiteRotorSupport
+   +                                  TurmiteLean.Parity.blank_blockAligned)
+   +                                v) →
+   +                          d.snd ≤ c.snd) ∧
+   +                      ∀ (d : TurmiteLean.Cell),
+   +                        d ∈
+   +                            TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+   +                              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+   +                                (TurmiteLean.Parity.BlockAligned.finiteRotorSupport
+   +                                  TurmiteLean.Parity.blank_blockAligned)
+   +                                u)
+   +                              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+   +                                (TurmiteLean.Parity.BlockAligned.finiteRotorSupport
+   +                                  TurmiteLean.Parity.blank_blockAligned)
+   +                                v) →
+   +                          d.snd = c.snd → d.fst ≤ c.fst) →
+   +                  ((¬∃ y b,
+   +                        TurmiteLean.Highways.PlateauFirstContact.SinglePass u v ρ y ∧
+   +                          0 ≤ y.snd ∧
+   +                            TurmiteLean.Highways.PlateauSeparation.labelDifference u v { cell := y, side := b } = 1 ∧
+   +                              (TurmiteLean.Parity.tiling
+   +                                    (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank)).CurveConnected
+   +                                { cell := c, side := TurmiteLean.Side.south } { cell := y, side := b }) ↔
+   +                    TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter (u + ρ + 2) TurmiteLean.Parity.blank)
+   +                      { cell := c, side := TurmiteLean.Side.south })
+   +TurmiteLean.Highways.PlateauSouthSupportSide.topRight_cell_onGamma_succ_xor_succ_succ : ∀ (u v ρ : Nat),
+   +  u % 2 = 1 →
+   +    v % 2 = 1 →
+   +      u < v →
+   +        TurmiteLean.Parity.BlankReturnDataEq u v →
+   +          TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+   +            v = u + ρ + 3 →
+   +              ∀ (c : TurmiteLean.Cell),
+   +                (c ∈
+   +                      TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+   +                        (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+   +                          (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned) u)
+   +                        (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+   +                          (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+   +                          v) ∧
+   +                    (∀ (d : TurmiteLean.Cell),
+   +                        d ∈
+   +                            TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+   +                              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+   +                                (TurmiteLean.Parity.BlockAligned.finiteRotorSupport
+   +                                  TurmiteLean.Parity.blank_blockAligned)
+   +                                u)
+   +                              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+   +                                (TurmiteLean.Parity.BlockAligned.finiteRotorSupport
+   +                                  TurmiteLean.Parity.blank_blockAligned)
+   +                                v) →
+   +                          d.snd ≤ c.snd) ∧
+   +                      ∀ (d : TurmiteLean.Cell),
+   +                        d ∈
+   +                            TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+   +                              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+   +                                (TurmiteLean.Parity.BlockAligned.finiteRotorSupport
+   +                                  TurmiteLean.Parity.blank_blockAligned)
+   +                                u)
+   +                              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+   +                                (TurmiteLean.Parity.BlockAligned.finiteRotorSupport
+   +                                  TurmiteLean.Parity.blank_blockAligned)
+   +                                v) →
+   +                          d.snd = c.snd → d.fst ≤ c.fst) →
+   +                  TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter (u + ρ + 1) TurmiteLean.Parity.blank)
+   +                        { cell := c, side := TurmiteLean.Side.south } ∧
+   +                      ¬TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter (u + ρ + 2) TurmiteLean.Parity.blank)
+   +                          { cell := c, side := TurmiteLean.Side.south } ∨
+   +                    ¬TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter (u + ρ + 1) TurmiteLean.Parity.blank)
+   +                          { cell := c, side := TurmiteLean.Side.south } ∧
+   +                      TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter (u + ρ + 2) TurmiteLean.Parity.blank)
+   +                        { cell := c, side := TurmiteLean.Side.south }
+
+===== verify_plateau_first_contact_visit_count.sh (model verify_plateau_south_support_side.sh)
+new: 35790 bytes, 515 lines, mode 644, regular file True, sha256 7001b8dd36ba9bccd0a356213098f0d994584d6b233f8c875fccdb4fe9a6bc26
+model: 35159 bytes, 511 lines, mode 644
+counts in the new file: {'PlateauFirstContactVisitCount': 8, 'plateau_first_contact_visit_count': 24, 'first-contact-visit-count': 1, 'VisitCount': 10, 'ShortestGap': 2} | old names left in the new file: {'PlateauSouthSupportSide': 0, 'plateau_south_support_side': 0, 'south-support-side': 0, 'SouthSide': 0, 'SharedBaseCurve': 0} | CR bytes 0 | non-ASCII characters 0 (model 0)
+after the inverse replacements: identical False | hunks 4 | removed lines 7 | added lines 11
+   @@ -3,3 +3,4 @@
+   -# PlateauSouthSupportSide.SouthSide and .SharedBaseCurve of the M2 milestone of 2026-12-06, which formalise the label 1
+   -# at the south side of a prescribed top-right footprint cell and the shared-curve corollary at v = u + rho + 2 of
+   -# section 5 of docs/m2_lower_row_separation_equality_case_report.md.
+   +# PlateauSouthSupportSide.SouthSide and .SharedBaseCurve of the M2 milestone of 2026-12-09, which prove the
+   +# visit-count law of a first-contact cell, two short-gap consequences of it, and the sharing equivalence at
+   +# v = u + rho + 3 with its complementary statement and the exclusive alternatives (the count law and the equivalence
+   +# are paper deductions in section 6 of docs/m2_larger_gap_first_contact_shared_curve_audit.md).
+   @@ -97 +98 @@
+   -# of the two public theorems (TheoremStatements.lean); (ix) checks the four outputs (check_outputs.py check, W1 to
+   +# of the eight public theorems (TheoremStatements.lean); (ix) checks the four outputs (check_outputs.py check, W1 to
+   @@ -106,2 +107,5 @@
+   -# surface is exactly the two theorems topRight_cell_south_support_side and topRight_cell_shared_base_curve, in the
+   -# sense that the module sources declare no public theorem other than these two
+   +# surface is exactly the eight theorems firstContact_later_visits_pos, firstContact_later_visits_mod_four,
+   +# firstContact_four_le_later_visits_of_not_exchanged, firstContact_exchanged_of_gap_three,
+   +# firstContact_later_counts_of_gap_four_of_not_exchanged, topRight_cell_shares_iff_onGamma_succ,
+   +# topRight_cell_not_shares_iff_onGamma_succ_succ and topRight_cell_onGamma_succ_xor_succ_succ, in the
+   +# sense that the module sources declare no public theorem other than these eight
+   @@ -109 +113 @@
+   -# (check_outputs.py check, W9, a test of the name's shape); and the captured signatures of the two equal, byte for
+   +# (check_outputs.py check, W9, a test of the name's shape); and the captured signatures of the eight equal, byte for

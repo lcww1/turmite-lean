@@ -1,0 +1,130 @@
+import TurmiteLean.Highways.PlateauSouthSupportSide.SharedBaseCurve
+
+/-!
+Orchestrator scratch file (first-contact visit counts and sharing at v = u + ρ + 3): the TARGET PROPOSITIONS, fixed
+before the brief. Nothing is proved here and nothing is defined. Each `#check (P : Prop)` line only asks Lean to
+elaborate the proposition against the baseline commit 91357a8b (whose Lean sources are the 826 inherited Lean files).
+No concrete stage is constructed or evaluated.
+
+Abbreviations, every one written out in the propositions: r = u + ρ; σₘ is `lapIter m Parity.blank`; Tᵤ is
+`tiling (lapIter u Parity.blank)`; Γₘ is read through `OnGamma (lapIter m Parity.blank)`; δ is `labelDifference u v`;
+cₘ(y) is `visitCount (lapIter m Parity.blank) y`; t(i) is `returnTime Parity.blank blank_blockAligned.finiteRotorSupport i`;
+F is `walkFootprint Parity.blank (t u) (t v)`; TopRight F c is the displayed conjunction
+`c ∈ F ∧ (∀ d ∈ F, d.2 ≤ c.2) ∧ (∀ d ∈ F, d.2 = c.2 → d.1 ≤ c.1)`, the one of the public theorems at 45687bc3.
+
+S(y), the commission's sum of cₘ(y) over r < m < v with both endpoints excluded, is written as the sum over the
+offsets k in `List.range (v - (u + ρ + 1))` of `visitCount (lapIter (u + ρ + 1 + k) Parity.blank) y` (the lap
+m = r + 1 + k, for k < v − (r + 1)). The commission: "A sum over offsets in List.range (v - (r + 1)) is equivalent."
+
+The common hypotheses of every target, in the library's order: the indices, `u % 2 = 1`, `v % 2 = 1`, `u < v`,
+`BlankReturnDataEq u v`, `FirstSinglePass u v ρ`; then a gap equality where the target has one; then the prescribed
+cell (`y` with `SinglePass u v ρ y` in section 1, `c` with its top-right conjunction in section 2). No target has a
+hypothesis on the +2 slide in either direction, on a history label, on an exchange on a curve, or a preselected
+sharing contact; no target has a lower bound or a parity hypothesis on ρ.
+
+Section 1 (the count): TC1 positivity, TC2 the residue modulo 4 in both cases, TC3 the commission's "In particular"
+(an unexchanged contact has S ≥ 4), TG3 the consequence at v = r + 3, TG4 the consequence at v = r + 4.
+Section 2 (the shortest strict gap, v = r + 3): TE1 Shares ↔ q★ on Γ_{r+1}; TE2 ¬ Shares ↔ q★ on Γ_{r+2}; TE3 the
+exclusive alternatives for q★ = ⟨c, Side.south⟩. "Shares" is written out in TE1 and TE2; it is the conclusion of
+`topRight_cell_shared_base_curve` at 45687bc3, character for character.
+-/
+
+namespace TurmiteLean.Highways.PlateauFirstContactVisitCount
+open TurmiteLean.Parity PlateauSeparation PlateauFirstContact
+
+-- ===== TC1: a first-contact cell is visited again strictly between r and v =====
+-- TC1 firstContact_later_visits_pos
+#check (∀ (u v ρ : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v → FirstSinglePass u v ρ →
+    ∀ y : Cell, SinglePass u v ρ y →
+      0 < ((List.range (v - (u + ρ + 1))).map
+            (fun k => visitCount (lapIter (u + ρ + 1 + k) Parity.blank) y)).sum : Prop)
+
+-- ===== TC2: the residue of S modulo 4 is 2 for an exchanged contact and 0 for an unexchanged one =====
+-- TC2 firstContact_later_visits_mod_four
+#check (∀ (u v ρ : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v → FirstSinglePass u v ρ →
+    ∀ y : Cell, SinglePass u v ρ y →
+      (Exchanged (lapIter (u + ρ) Parity.blank) y →
+        ((List.range (v - (u + ρ + 1))).map
+            (fun k => visitCount (lapIter (u + ρ + 1 + k) Parity.blank) y)).sum % 4 = 2) ∧
+      (¬ Exchanged (lapIter (u + ρ) Parity.blank) y →
+        ((List.range (v - (u + ρ + 1))).map
+            (fun k => visitCount (lapIter (u + ρ + 1 + k) Parity.blank) y)).sum % 4 = 0) : Prop)
+
+-- ===== TC3: an unexchanged contact needs at least four further visits, counted with multiplicity =====
+-- TC3 firstContact_four_le_later_visits_of_not_exchanged
+#check (∀ (u v ρ : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v → FirstSinglePass u v ρ →
+    ∀ y : Cell, SinglePass u v ρ y → ¬ Exchanged (lapIter (u + ρ) Parity.blank) y →
+      4 ≤ ((List.range (v - (u + ρ + 1))).map
+            (fun k => visitCount (lapIter (u + ρ + 1 + k) Parity.blank) y)).sum : Prop)
+
+-- ===== TG3: at v = r + 3 every first-contact cell is exchanged by the lap r =====
+-- TG3 firstContact_exchanged_of_gap_three
+#check (∀ (u v ρ : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v → FirstSinglePass u v ρ →
+    v = u + ρ + 3 →
+    ∀ y : Cell, SinglePass u v ρ y → Exchanged (lapIter (u + ρ) Parity.blank) y : Prop)
+
+-- ===== TG4: at v = r + 4 an unexchanged first-contact cell has the later counts 1, 2, 1 =====
+-- TG4 firstContact_later_counts_of_gap_four_of_not_exchanged
+#check (∀ (u v ρ : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v → FirstSinglePass u v ρ →
+    v = u + ρ + 4 →
+    ∀ y : Cell, SinglePass u v ρ y → ¬ Exchanged (lapIter (u + ρ) Parity.blank) y →
+      visitCount (lapIter (u + ρ + 1) Parity.blank) y = 1 ∧
+      visitCount (lapIter (u + ρ + 2) Parity.blank) y = 2 ∧
+      visitCount (lapIter (u + ρ + 3) Parity.blank) y = 1 : Prop)
+
+-- ===== TE1: at v = r + 3, Shares ↔ the south side of the prescribed top-right cell lies on Γ_{r+1} =====
+-- TE1 topRight_cell_shares_iff_onGamma_succ
+#check (∀ (u v ρ : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v → FirstSinglePass u v ρ →
+    v = u + ρ + 3 →
+    ∀ c : Cell,
+      (c ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 ≤ c.2) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 = c.2 → d.1 ≤ c.1)) →
+      ((∃ y : Cell, ∃ b : Side, SinglePass u v ρ y ∧ 0 ≤ y.2 ∧ labelDifference u v ⟨y, b⟩ = 1 ∧
+          (tiling (lapIter u Parity.blank)).CurveConnected ⟨c, Side.south⟩ ⟨y, b⟩) ↔
+        OnGamma (lapIter (u + ρ + 1) Parity.blank) ⟨c, Side.south⟩) : Prop)
+
+-- ===== TE2: at v = r + 3, ¬ Shares ↔ the south side of the prescribed top-right cell lies on Γ_{r+2} =====
+-- TE2 topRight_cell_not_shares_iff_onGamma_succ_succ
+#check (∀ (u v ρ : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v → FirstSinglePass u v ρ →
+    v = u + ρ + 3 →
+    ∀ c : Cell,
+      (c ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 ≤ c.2) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 = c.2 → d.1 ≤ c.1)) →
+      (¬ (∃ y : Cell, ∃ b : Side, SinglePass u v ρ y ∧ 0 ≤ y.2 ∧ labelDifference u v ⟨y, b⟩ = 1 ∧
+          (tiling (lapIter u Parity.blank)).CurveConnected ⟨c, Side.south⟩ ⟨y, b⟩) ↔
+        OnGamma (lapIter (u + ρ + 2) Parity.blank) ⟨c, Side.south⟩) : Prop)
+
+-- ===== TE3: at v = r + 3 the south side of the prescribed top-right cell lies on exactly one of Γ_{r+1}, Γ_{r+2} =====
+-- TE3 topRight_cell_onGamma_succ_xor_succ_succ
+#check (∀ (u v ρ : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v → FirstSinglePass u v ρ →
+    v = u + ρ + 3 →
+    ∀ c : Cell,
+      (c ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 ≤ c.2) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 = c.2 → d.1 ≤ c.1)) →
+      (OnGamma (lapIter (u + ρ + 1) Parity.blank) ⟨c, Side.south⟩ ∧
+          ¬ OnGamma (lapIter (u + ρ + 2) Parity.blank) ⟨c, Side.south⟩) ∨
+        (¬ OnGamma (lapIter (u + ρ + 1) Parity.blank) ⟨c, Side.south⟩ ∧
+          OnGamma (lapIter (u + ρ + 2) Parity.blank) ⟨c, Side.south⟩) : Prop)
+
+end TurmiteLean.Highways.PlateauFirstContactVisitCount

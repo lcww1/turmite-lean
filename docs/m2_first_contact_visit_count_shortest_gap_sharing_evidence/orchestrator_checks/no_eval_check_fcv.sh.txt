@@ -1,0 +1,41 @@
+#!/bin/zsh
+# Orchestrator (fcv, first-contact visit counts and sharing at v = u + rho + 3): read-only search for `#eval` and
+# `#reduce`
+#  (a) in every file whose name ends in .lean under the scratch folders of this round (the subagent's, the session's
+#      review folder, the input folders handed to the subagent, the focused run destinations, the nanoda checks' Lean
+#      drivers, and the session's staging inputs and staging trees when they exist). NOT searched here: the two
+#      nanoda snapshots, which hold copies of tracked sources and of the two new modules (the check's own step 1
+#      refuses such sources), and the disposable checkout, which is a clone of the tracked tree plus byte copies of
+#      the new files (compared by digest when it was made). A scratch copy that holds such a command is an INPUT OF
+#      A TEXT SCAN (the checker's scan controls and the session's sample write such copies and hand them to the
+#      Python checker); each matching line is printed so that this can be seen file by file;
+#  (b) in the four new Lean files of the repository (the two modules, two driver files);
+#  (c) in every script (.py, .sh) of those scratch folders and in the driver's checker and shell script: each matching
+#      line is printed, so that a script that WRITES such a command into a Lean file can be told from one that only
+#      names the token.
+# Reads only; writes nothing.
+# Usage: zsh no_eval_check_fcv.sh
+set -u
+SP=/private/tmp/claude-501/s/287161708042/scratchpad
+REPO=/Users/liamwelsh/Claude/turmite-lean
+PAT='^(fcv|review_fcv|fcv_inputs_[a-z0-9]+|fcv_record|fcv_orch_[a-z0-9_]+|fcv_stage_[0-9]+)$'
+echo "written $(date -u '+%Y-%m-%d %H:%M:%S GMT')"
+echo "scratch folders of this round by name (fcv*): $(ls "$SP" | grep -E '^(review_)?fcv' | tr '\n' ' ')"
+echo "== (a) scratch files ending in .lean: files searched, files with a matching line =="
+for d in $(ls "$SP" | grep -E "$PAT") fcv_nanoda/coverage fcv_nanoda/configs fcv_nanoda_final/coverage fcv_nanoda_final/configs; do
+  [ -d "$SP/$d" ] || continue
+  n=$(find "$SP/$d" -type f -name '*.lean' | wc -l | tr -d ' ')
+  m=$(find "$SP/$d" -type f -name '*.lean' -exec grep -l -E '#eval|#reduce' {} + 2>/dev/null | wc -l | tr -d ' ')
+  echo "$d: $n file(s) ending in .lean, $m with a line holding #eval or #reduce"
+  find "$SP/$d" -type f -name '*.lean' -exec grep -H -n -E '#eval|#reduce' {} + 2>/dev/null | sed "s|$SP/||" | cut -c1-220 | sed 's/^/     /'
+done
+echo "== (b) the four new Lean files of the repository =="
+for f in TurmiteLean/Highways/PlateauFirstContactVisitCount/VisitCount.lean TurmiteLean/Highways/PlateauFirstContactVisitCount/ShortestGap.lean scripts/plateau_first_contact_visit_count/KernelAudit.lean scripts/plateau_first_contact_visit_count/TheoremStatements.lean; do
+  echo "$f: $(grep -c -E '#eval|#reduce' "$REPO/$f") line(s)"
+done
+echo "== (c) scripts: every line holding #eval or #reduce =="
+for d in $(ls "$SP" | grep -E "$PAT"); do
+  find "$SP/$d" -type f \( -name '*.py' -o -name '*.sh' \) -exec grep -H -n -E '#eval|#reduce' {} + 2>/dev/null | sed "s|$SP/||" | cut -c1-230
+done
+grep -H -n -E '#eval|#reduce' "$REPO/scripts/plateau_first_contact_visit_count/check_outputs.py" "$REPO/scripts/plateau_first_contact_visit_count/verify_plateau_first_contact_visit_count.sh" | sed "s|$REPO/||" | cut -c1-230
+echo "== end =="
