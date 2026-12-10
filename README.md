@@ -1,66 +1,56 @@
 # TurmiteLean
 
-Lean 4 formalisation of the Truchet re-gluing skeleton.
-Milestones A, B1, B2, C1 and C2 are complete. Lean 4.34.1 and its standard library are the only dependencies.
+TurmiteLean is a Lean 4 library about generalised Langton’s ants on the infinite square lattice. With the rule `LLRR`, an ant on a blank grid returns to the origin facing north infinitely often. With `LLRLLR`, its path eventually repeats every 18 steps, shifted one cell west and one cell south. The repository proves both results and develops the geometry of the tiled curves that describe the `LLRR` ant’s laps. [Return theorem](TurmiteLean/Parity/History.lean) · [Period-18 proof](https://github.com/lcww1/turmite-lean/blob/2dc0a68f4153b6b07f2fc59315c0f20cdb7b6393/docs/llrllr_prefix_highway.md) · [Reconstruction theorem](TurmiteLean/ReconstructionBijection.lean)
 
-The initial programme is closed within its finite affected-component scope. The closure
-audit records the verified baseline, manuscript correspondence and remaining interpretation gaps:
+A **turmite** here is a single walker with a cyclic word of left and right turns. Each cell stores an index into that word. On each step the walker turns as directed by the current cell, advances that cell's index by one modulo the word length, and moves one square. A **blank start** means all indices are zero and the walker starts at the origin facing north. Under `LLRR`, the first two visits to any given cell turn the walker left and the next two turn it right.
 
-* [Closure report](/Users/liamwelsh/Claude/turmite-lean/docs/initial_programme_closure_report.md)
-* [Manuscript correspondence](/Users/liamwelsh/Claude/turmite-lean/docs/manuscript_lean_correspondence.md)
-* [Formal theorem catalogue](/Users/liamwelsh/Claude/turmite-lean/docs/formal_theorem_catalogue.md)
-* [Reconciliation issues and unapplied proposals](/Users/liamwelsh/Claude/turmite-lean/docs/reconciliation_issues.md)
-* [Closure verification log](/Users/liamwelsh/Claude/turmite-lean/docs/closure_verification_log.md)
+## Which results are where?
+
+The default branch contains the tiling library and the `LLRR` return proofs through the seventh-return study. Later return results and the highway certificates live on separate research branches. Links to results on other branches point to the commit containing the proof.
+
+### Returns to the origin
+
+At a north-facing return of the `LLRR` ant, hold the cell colours fixed and trace the Truchet curve through the origin. One trip around that curve gives the path of the ant up to its next north-facing return. The proof accounts for every north-facing return, the colours of the cells, the visited set and the edge-crossing counts. It covers a blank grid and, more generally, grids initially zero except for finitely many cells of colour 2. [Return-induction report](docs/return_induction_report.md)
+
+Can two returns look identical in the recorded data? At the seventh blank `LLRR` return, every odd-coloured cell lies on the origin curve. A later proof rules out a proposed alternative colour field at any odd return with the visited set of return 13. It remains open whether two distinct odd returns can share the same visited set, the same turn at every cell and the same stored record of the curves and their surroundings. [Seventh-return report](docs/m6_stage7_residual_components_report.md) · [Return 13 exclusion](https://github.com/lcww1/turmite-lean/blob/d16bdf037d935e47792cd69f7ad4be4d0413c998/docs/m6_stage13_reachability_exclusion_report.md) · [Odd-return hypotheses and status](https://github.com/lcww1/turmite-lean/blob/b6363a65edbba1b33ecfabc65a33be55ebb675a9/docs/m2_plateau_mask_arcs_slide_failure_report.md)
+
+### Highways and recurrent rules
+
+A *highway* is a path that eventually repeats a fixed block of moves, shifted by a nonzero displacement each period. For 86 specified prefixes, appending **any finite suffix** preserves the position, heading and colour read at every step from a blank start. Lean proves the repeating path, its displacement and its least period. For `LLRLLR`, positions repeat up to translation from step 38. Position, heading and the colour read repeat together from step 55. [Certificate method and atlas entries](https://github.com/lcww1/turmite-lean/blob/2dc0a68f4153b6b07f2fc59315c0f20cdb7b6393/docs/prefix_highway_certificates.md) · [Illustrated companion atlas](https://lcww1.github.io/turmite-highway-atlas/)
+
+For a word starting with `LL` and made entirely of equal pairs (`LL` or `RR`), the blank-start walker returns to the origin facing north at arbitrarily late times. The colour field has mirror symmetry at those returns. Recurrence rules out a highway with nonzero drift. [Paired-turn proof and its relation to *Further Travels with My Ant*](https://github.com/lcww1/turmite-lean/blob/748bb014b8eb3cdbd3dcae10b881fa91584897d8/TurmiteLean/Highways/PairedReturns.lean)
+
+### Growth of the visited region
+
+From a blank start, `LLLLRRRR` traces each `LLRR` lap twice. This gives an exact relation between their visited regions. For either rule, the time needed to visit a given number of cells has a proved exponential upper bound. Whether a polynomial bound holds for blank `LLRR` remains open here. [Growth-clock results](https://github.com/lcww1/turmite-lean/blob/b6363a65edbba1b33ecfabc65a33be55ebb675a9/docs/m2_growth_clock_integration_report.md) · [Bounds and open growth question](https://github.com/lcww1/turmite-lean/blob/b6363a65edbba1b33ecfabc65a33be55ebb675a9/docs/m2_plateau_reduction_report.md)
+
+## How the tiling proof works
+
+A **Truchet tile** pairs the four sides of a square with two arcs. Following the arcs from square to square traces curves. Switch the pairing in a finite set of cells and a curve can split in two, or two curves can join. The proof cuts the old curves at the selected cells, keeps the connecting segments and pairs their ends according to the new tiles. This finite graph is the *re-gluing skeleton*. Its connected components correspond one-to-one with the curves in the new tiling that meet the switched cells.
+
+The reconstruction assumes that every path leaving a selected cell along an old curve eventually reaches a selected cell again. This holds whenever every old curve through the selected cells is finite. The library includes an infinite tiling where this condition fails. Curves disjoint from the selected cells are preserved for every tiling. [Geometric hypotheses and examples](docs/milestone_B1_report.md) · [Reconstruction and unaffected curves](docs/milestone_B2_report.md)
+
+The same construction recovers the exact bounding box of the cells supporting each affected curve’s arcs. For sequential switches, count all curves that meet the full selected set at each stage. Then `finalCount + joinCount = initialCount + splitCount`. One example gives intermediate curve counts of 2 → 3 → 2 in one order and 2 → 1 → 2 in another. Both have one split and one join. Lean proves that the individual totals are independent of order. [Box reconstruction](docs/milestone_C1_report.md) · [Join–split identity and examples](docs/milestone_C2_report.md)
+
+Phases II and III describe the affected curves by permutations of the intervals between cuts, then show when a shorter description preserves the exact bounding box. The three catalogues give the hypotheses and Lean names for each phase. [Phase I catalogue](docs/formal_theorem_catalogue.md) · [Phase II catalogue](docs/phase2_formal_theorem_catalogue.md) · [Phase III catalogue](docs/phase3_formal_theorem_catalogue.md)
+
+## Checking the proofs
+
+The project pins Lean 4.34.1 and uses its standard library. With Lean's toolchain manager (`elan`) installed, run these commands from a clone of the default branch.
 
 ```sh
-lake build
-sh scripts/verify.sh
+lake build                             # Original Truchet reconstruction library
+lake build TurmiteLean.Parity.History  # LLRR returns and crossing history
 ```
 
-The reconstruction result is `TurmiteLean.Reconstruction.reconstructionBijection`:
-the geometric skeleton's components correspond bijectively to the new tiling's curve
-components meeting the exchanged cells. Its only inputs are an old configuration, a
-finite exchanged-cell set, and B1's explicit termination condition. The stronger
-`skeleton_connected_iff_new_curve_connected` proves exact connectivity of all ports.
-`unaffectedBijection` preserves every unaffected component without a termination or
-finiteness hypothesis. Exact reconstruction examples have 0, 1, 1, 2, 3 and 2 components.
+The Lean files give each theorem's hypotheses and conclusion. The milestone reports also include manuscript comparisons, examples and open questions. For the original geometry results, the repository preserves the printed statements, the kernel's axiom-dependency audit and the verification log. [Theorem statements](docs/theorem_statements.txt) · [Kernel audit](docs/kernel_axiom_audit.txt) · [Verification log](docs/closure_verification_log.md)
 
-C1's `TurmiteLean.BoundingBoxReconstruction.bounding_box_reconstruction` proves exact
-bounding-box reconstruction from surviving segment boxes and the cells of the particular
-new arcs in each skeleton component. Its only mathematical inputs are the old
-configuration, finite exchanged set and B1 termination. Actual arc support is defined
-independently; its decomposition and finiteness are proved. Boxes use integer extrema
-of arc-supporting cell coordinates, following the manuscript and referee code. Empty
-segments have empty support and box. All six examples and four shortcut counterexamples
-are kernel checked; the examples include independent actual-new-arc enumerations.
+<details>
+<summary>Original geometry specifications and milestone records</summary>
 
-C2's `TurmiteLean.JoinSplitIdentity.endpoint_identity_nat` proves
-`finalCount + joinCount = initialCount + splitCount` for actual sequential cell switches.
-Every stage counts all curves meeting the full exchanged set F. The frozen segment
-matching and current local tile pairings reconstruct actual intermediate connectivity.
-A split is defined by opposite-side curve connectivity, and the checkerboard orientation
-proves that each cell switch changes the count by exactly one. Abstract neutral switches
-are possible and are checked separately; Truchet geometry excludes them under termination.
-The integer difference and, separately, the individual event totals are order independent.
-All six geometric cases have exact intermediate counts. Two orders of the same example
-give 2→3→2 and 2→1→2, each with one join and one split.
-
-Milestone A's `TurmiteLean.AlternatingGraph.componentOrbitPairBijection` gives a bijection
-between connected components and unordered pairs of distinct Q-orbits exchanged
-by S, where Q = S ∘ R. It includes a shared S/R edge as two distinct parallel edges.
-`component_alternating_cycle` proves that finite components are alternating cycles.
-
-B1 constructs the segment matching from an actual infinite lattice tiling and a finite
-exchanged-cell set, under an explicit eventual-return condition. Finiteness of the old
-components meeting the exchanged cells implies that condition. Endpoint uniqueness,
-reversal, absence of fixed endpoints, and exactly two ports per surviving segment are
-proved. The port count is 4|F|; surviving segments and switched local pairing edges both
-number 2|F|, including empty segments between adjacent exchanged cells.
-
-Geometric examples cover empty, singleton, adjacent, separated and disconnected sets,
-plus a shared S/R edge. A proved infinite-tiling counterexample shows why eventual return
-cannot be assumed for arbitrary configurations.
-
+* [Closure report](docs/initial_programme_closure_report.md)
+* [Manuscript correspondence](docs/manuscript_lean_correspondence.md)
+* [Reconciliation issues and unapplied proposals](docs/reconciliation_issues.md)
 * [Mathematical specification](docs/mathematical_specification.md)
 * [Milestone A report](docs/milestone_A_report.md)
 * [B1 geometric specification](docs/milestone_B1_specification.md)
@@ -72,10 +62,5 @@ cannot be assumed for arbitrary configurations.
 * [C1 verification report and reconstruction diagram](docs/milestone_C1_report.md)
 * [C2 preliminary specification](docs/milestone_C2_specification.md)
 * [C2 join–split report and dependency diagram](docs/milestone_C2_report.md)
-* [Full Lean theorem signatures](docs/theorem_statements.txt)
-* [Kernel axiom dependencies](docs/kernel_axiom_audit.txt)
 
-Ports follow the corrected cell-side half-edge convention. LLRR dynamics, finite-support
-closure, analytic curve embeddings, interval factorisation, origin-adjusted population identities and
-scaling laws remain unformalised.
-Reference trees remain read-only.
+</details>
