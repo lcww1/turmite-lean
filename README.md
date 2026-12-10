@@ -8,6 +8,8 @@ A **turmite** here is a single walker with a cyclic word of left and right turns
 
 The default branch contains the tiling library and the `LLRR` return proofs through the seventh-return study. Later return results and the highway certificates live on separate research branches. Links to results on other branches point to the commit containing the proof.
 
+Three examples can be built from one pinned checkout. They cover a translating `LLRLLR` highway, an expanding `LRLLLRRLRLL` square and the recurrent `LLRR` walk. The same checkout decides whether a finite change of starting colours preserves a certified highway’s entire head path and, if it diverges, gives the first different move. It also proves an exact bound on departures from footprint corners between `LLRR` returns. [Build the three examples and run the seed-edit checker](https://github.com/lcww1/turmite-lean/blob/3f87fc8d87abc4e61f92ad000ad06677f0f7da45/README.md)
+
 ### Returns to the origin
 
 At a north-facing return of the `LLRR` ant, hold the cell colours fixed and trace the Truchet curve through the origin. One trip around that curve gives the path of the ant up to its next north-facing return. The proof accounts for every north-facing return, the colours of the cells, the visited set and the edge-crossing counts. It covers a blank grid and, more generally, grids initially zero except for finitely many cells of colour 2. [Return-induction report](docs/return_induction_report.md)
