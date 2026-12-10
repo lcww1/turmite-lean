@@ -51,9 +51,17 @@ A diagnostic for visit order keeps each cell's left/right turn slots fixed, then
 
 On the 64-cell plateau, even cancelling every possible opposite failure **at the same cell** leaves 133, above the budget of 128. In completion order there are 54 same-sign groups and 11 odd lines, giving $2\cdot54+11=119$. The interval and its counts $B=171$, $A=7$, 133, 119 and $P=107$ are kernel-checked on the actual blank walk. The five larger rows come from deterministic replay. The line-neighbor test therefore covers all 2,967 measured maximal complete-lap plateaus through 200 million moves. The other 2,961 already had $B\le 2m$, and the neighbor count can only decrease $B$. [Finite witness](../TurmiteLean/Parity/PairedDepartureExample.lean) · [Original sample](llrr_paired_departures.md)
 
+## Why the start of a line matters
+
+The 64-cell plateau sits inside a longer gap between discoveries. The departures at 311 and 1,111 discover cells, and all 799 departures in $[312,1111)$ stay on the 64 opening cells. On this entire gap $P=111$, but fixed neighbor pairing leaves **131**, above the budget of 128. Lean verifies the discovery clocks, confinement and both counts. Thus $2S+O\le 2m$ already fails for maximal physical gaps on the blank walk. [Kernel-checked discovery gap](../TurmiteLean/Parity/PairedDepartureExample.lean)
+
+For any one line, either start pairing at the first completion or leave the first single and pair from the second. Both sums bound that line's absolute net by the triangle inequality. Lean proves that taking the smaller sum **independently on each line** still bounds $P$. The resulting count on the same gap is **121**. It can only improve the fixed-alignment count on the five later plateaus as well. [Flexible alignment lemma](../TurmiteLean/Parity/PairedVisitOrder.lean)
+
+The flexible test covers all 39,029 completed discovery gaps through 20 million moves. Only 47 lasted more than four times their opening area, the minimum duration that could exceed the target. Of those, only the 64-cell gap had more than $2m$ raw failures. The replay excludes the 47,589 trailing old-cell departures after the final observed discovery. [Gap scan](../scripts/measure_paired_visit_order.py)
+
 ## What remains to prove
 
-A sufficient target for the blank dynamics is $2S+O\le 2m$. For example, it would suffice to assign two distinct units of opening-footprint capacity to each same-sign group and one to each odd line, using each cell at most twice in total. The assignment must be able to use geometry outside the generating line. On the 64-cell example column $x=1$ has only eight opening cells but already has 17 net west-going failures. The two-double-visit lemma removes neutral contributions exactly and leaves the order of single visits and their returns across laps as a concrete place to look for such an assignment. The target is sufficient for $P\le 2m$ and could itself fail on a longer orbit while the original conjecture still holds. [Column obstruction and conditional quadratic duration bound](../TurmiteLean/Parity/PairedDepartureExample.lean) · [Reduction from chronological charges](../TurmiteLean/Parity/PairedVisitOrder.lean)
+A sufficient target for complete-lap blank plateaus is $2S+O\le 2m$. For example, it would suffice to assign two distinct units of opening-footprint capacity to each same-sign group and one to each odd line, using each cell at most twice in total. The assignment must be able to use geometry outside the generating line. On the 64-cell example column $x=1$ has only eight opening cells but already has 17 net west-going failures. The two-double-visit lemma removes neutral contributions exactly and leaves the order of single visits and their returns across laps as a concrete place to look for such an assignment. For general discovery gaps, the per-line minimum gives a separate candidate. Establishing that it costs at most two pairs per opening cell on average would imply $P\le 2m$ and the $8m^2$ duration bound. Either sufficient test could fail on a longer orbit while the original conjecture still holds. [Column obstruction and conditional quadratic duration bound](../TurmiteLean/Parity/PairedDepartureExample.lean) · [Reduction from chronological charges](../TurmiteLean/Parity/PairedVisitOrder.lean)
 
 ## Reproduce
 
@@ -61,6 +69,7 @@ A sufficient target for the blank dynamics is $2S+O\le 2m$. For example, it woul
 lake build
 python3 -B scripts/measure_paired_visit_order.py --small
 python3 -B scripts/measure_paired_visit_order.py
+python3 -B scripts/measure_paired_visit_order.py --gap-steps 20000000
 ```
 
 The default replay starts from blank, checks the opening footprint and north-facing origin pose, checks that each interval contains no discovery, and verifies one SHA-256 digest of the exit directions per interval. It ends at clock 103,847,544, the last closing clock among the six preselected windows. The earlier plateau scan supplies the selection through 200 million. [Replay code](../scripts/measure_paired_visit_order.py)

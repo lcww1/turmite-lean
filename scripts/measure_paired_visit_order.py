@@ -70,16 +70,14 @@ def expected_alternating(visits):
             / (left * (left - 1) * right * (right - 1)))
 
 
-def measure(block, data):
-    assert len(data) == block.end - block.start and sha256(data).hexdigest() == block.digest
-    cell, heading = (0, 0), 0
+def measure(data, clock_start, cell, heading):
     site_reads = defaultdict(list)
     site_surplus = Counter()
     line_streams = defaultdict(list)
     latest_reads = defaultdict(list)
     alternating = two_double_visits = laps = 0
     first_example = None
-    for clock, d in enumerate(data, block.start):
+    for clock, d in enumerate(data, clock_start):
         sign = 1 if d < 2 else -1
         slot = len(site_reads[cell]) % 4
         assert (d - heading) % 4 in (1, 3)
@@ -106,33 +104,75 @@ def measure(block, data):
         dx, dy = DIRECTIONS[d]
         cell, heading = (cell[0] + dx, cell[1] + dy), d
         laps += (cell, heading) == ((0, 0), 0)
-    assert (cell, heading, laps) == ((0, 0), 0, block.laps)
     raw = sum(map(len, line_streams.values()))
     p = sum(abs(sum(s)) for s in line_streams.values())
-    adjacent = sum(abs(sum(s[i:i+2])) for s in line_streams.values() for i in range(0, len(s), 2))
+    adjacent = flexible = 0
+    for s in line_streams.values():
+        fixed = sum(abs(sum(s[i:i+2])) for i in range(0, len(s), 2))
+        shifted = 1 + sum(abs(sum(s[i:i+2])) for i in range(1, len(s), 2))
+        adjacent += fixed
+        flexible += min(fixed, shifted)
     odd_lines = sum(len(s) % 2 for s in line_streams.values())
     same_sign_pairs = sum(s[i] == s[i+1] for s in line_streams.values() for i in range(0, len(s)-1, 2))
     assert adjacent == 2 * same_sign_pairs + odd_lines
     local = sum(map(abs, site_surplus.values()))
     expected = sum(expected_alternating(v) for v in site_reads.values() if len(v) >= 4)
-    assert p <= local <= raw - 2 * alternating and p <= adjacent <= raw
-    return dict(start=block.start, end=block.end, area=block.area, raw=raw, alternating=alternating,
-                after_quartets=raw - 2 * alternating, after_sites=local, after_line_neighbors=adjacent,
-                P=p, same_sign_pairs=same_sign_pairs, odd_lines=odd_lines, two_double_visits=two_double_visits, expected_under_shuffle=round(expected, 2),
-                first_example=first_example)
+    assert p <= local <= raw - 2 * alternating and p <= flexible <= adjacent <= raw
+    counts = dict(raw=raw, alternating=alternating, after_quartets=raw - 2 * alternating,
+                  after_sites=local, after_line_neighbors=adjacent, best_line_neighbors=flexible,
+                  P=p, same_sign_pairs=same_sign_pairs, odd_lines=odd_lines,
+                  two_double_visits=two_double_visits, expected_under_shuffle=round(expected, 2),
+                  first_example=first_example)
+    return (cell, heading, laps), counts
+
+
+def discovery_gaps(limit):
+    area = complete = long_gaps = 0
+    exceptions = []
+    data = bytearray()
+    start, opening_heading = (0, 0), 0
+    for clock, (cell, heading, d, dest, fresh) in enumerate(walk(limit)):
+        if not fresh:
+            data.append(d)
+            continue
+        if area:
+            complete += 1
+            # At most one failed pair per two departures.
+            if len(data) > 4 * area:
+                long_gaps += 1
+                begin = clock - len(data)
+                endpoint, counts = measure(data, begin, start, opening_heading)
+                assert endpoint[:2] == (cell, heading)
+                if counts["raw"] > 2 * area:
+                    exceptions.append(dict(start=begin, end=clock, area=area, **counts))
+        area += 1
+        start, opening_heading = dest, d
+        data.clear()
+    return dict(steps=limit, complete=complete, gaps_longer_than_four_areas=long_gaps,
+                raw_above_twice_area=exceptions, trailing_old_departures=len(data))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--small", action="store_true", help="only replay the 64-cell witness")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--gap-steps", type=int, help="check all completed physical gaps in a blank prefix")
+    mode.add_argument("--small", action="store_true", help="only replay the 64-cell witness")
     parser.add_argument("--trace-dir", type=Path,
                         help="read <opening clock>.bin direction bytes (0=N,1=E,2=S,3=W)")
     args = parser.parse_args()
+    if args.gap_steps is not None:
+        if args.gap_steps < 1 or args.trace_dir is not None:
+            parser.error("--gap-steps requires a positive limit and a replay from blank")
+        print(json.dumps(discovery_gaps(args.gap_steps)))
+        return
     blocks = PLATEAUS[:1] if args.small else PLATEAUS
     traces = replay(blocks) if args.trace_dir is None else (
         (b, (args.trace_dir / f"{b.start}.bin").read_bytes()) for b in blocks)
     for block, data in traces:
-        print(json.dumps(measure(block, data)), flush=True)
+        assert len(data) == block.end - block.start and sha256(data).hexdigest() == block.digest
+        endpoint, counts = measure(data, block.start, (0, 0), 0)
+        assert endpoint == ((0, 0), 0, block.laps)
+        print(json.dumps(dict(start=block.start, end=block.end, area=block.area, **counts)), flush=True)
 
 
 if __name__ == "__main__":

@@ -171,4 +171,38 @@ theorem plateau_64_visit_order :
   rw [events_eq 0 332 initial_rep, events_eq 332 740 a] at h
   simpa [orderAudit,and_assoc] using h
 
+private def gapAudit (prior opening block : List Event) (firstFresh nextFresh : Cell) : Bool :=
+  let L := (opening.map Prod.fst).eraseDups
+  L.length == 64 && !(prior.map Prod.fst).contains firstFresh &&
+    block.all (fun e => L.contains e.1) && !L.contains nextFresh &&
+    variation (failedEvents L block) == 222 && adjacentTraffic L block == 262 &&
+    bestAdjacentTraffic L block == 242
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 8000000 in
+private theorem numeric_gap :
+    gapAudit (events 311 start) (events 312 start) (events 799 (after 312 start))
+      (after 311 start).cell (after 1111 start).cell = true := by
+  unfold gapAudit bestAdjacentTraffic adjacentTraffic completionOrder
+  conv => lhs; simp only [← sortFuel_eq _ _ _ (Nat.le_refl _)]
+  decide +kernel
+
+/-- The actual discovery gap [312,1111) defeats fixed line alignment:
+131 pairs remain on 64 opening cells. Choosing the better alignment on
+each line leaves 121 and full line cancellation leaves 111. -/
+theorem gap_64_alignment :
+    let L := ((trace blank 0 312).map Prod.fst).eraseDups
+    let t := trace blank 312 799
+    L.length = 64 ∧ (W blank 311).cell ∉ (trace blank 0 311).map Prod.fst ∧
+      (∀ e ∈ t, e.1 ∈ L) ∧ (W blank 1111).cell ∉ L ∧
+      variation (failedEvents L t) = 222 ∧ adjacentTraffic L t = 262 ∧
+      bestAdjacentTraffic L t = 242 := by
+  have h := numeric_gap
+  have a := after_rep 0 311 initial_rep
+  have b := after_rep 0 312 initial_rep
+  have c := after_rep 0 1111 initial_rep
+  simp only [Nat.zero_add] at a b c
+  rw [events_eq 0 311 initial_rep, events_eq 0 312 initial_rep, events_eq 312 799 b, a.1, c.1] at h
+  simpa [gapAudit,and_assoc] using h
+
 end TurmiteLean.Parity.PairedDepartureBudget.Example

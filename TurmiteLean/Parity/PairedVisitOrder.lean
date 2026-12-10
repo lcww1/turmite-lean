@@ -370,6 +370,12 @@ private theorem score_sum (k : LineKey) (ps : List Failure) :
     by_cases h : net k p.events = 0 <;>
       simp [lineScores,net_append,h] at ih ⊢ <;> exact ih
 
+private theorem completion_score_sum (k : LineKey) (L : List Cell) (t : List Event) :
+    (lineScores k (completionOrder L t)).sum = net k (failedEvents L t) := by
+  rw [score_sum]
+  have same := perm_net k (List.mergeSort_perm (packets L t) (fun p q => p.clock ≤ q.clock))
+  rwa [packet_trace] at same
+
 /-- Sum the absolute net in disjoint consecutive pairs, with one possible tail. -/
 def adjacentBound : List Int → Nat
   | a :: b :: rest => (a+b).natAbs + adjacentBound rest
@@ -421,10 +427,50 @@ theorem variation_le_adjacentTraffic (L : List Cell) (t : List Event) :
   apply sum_le
   intro k
   have h := abs_sum_le_adjacent (lineScores k (completionOrder L t))
-  rw [score_sum] at h
-  have same := perm_net k (List.mergeSort_perm (packets L t) (fun p q => p.clock ≤ q.clock))
-  rw [packet_trace] at same
-  exact same ▸ h
+  rwa [completion_score_sum] at h
+
+/-- Leave the first completion single before pairing the rest, or start
+pairing immediately. Each coordinate line may choose its own alignment. -/
+def bestAdjacent (xs : List Int) : Nat :=
+  match xs with
+  | [] => 0
+  | a :: rest => min (adjacentBound xs) (a.natAbs + adjacentBound rest)
+
+theorem abs_sum_le_bestAdjacent (xs : List Int) : xs.sum.natAbs ≤ bestAdjacent xs := by
+  cases xs with
+  | nil => decide
+  | cons a rest =>
+    apply Nat.le_min.mpr
+    refine ⟨abs_sum_le_adjacent _, ?_⟩
+    exact Nat.le_trans (Int.natAbs_add_le a rest.sum)
+      (Nat.add_le_add_left (abs_sum_le_adjacent rest) a.natAbs)
+
+def bestAdjacentTraffic (L : List Cell) (t : List Event) : Nat :=
+  let ps := completionOrder L t
+  (((failedEvents L t).map axisKey).eraseDups.map (fun k => bestAdjacent (lineScores k ps))).sum
+
+theorem variation_le_bestAdjacentTraffic (L : List Cell) (t : List Event) :
+    variation (failedEvents L t) ≤ bestAdjacentTraffic L t := by
+  apply sum_le
+  intro k
+  have h := abs_sum_le_bestAdjacent (lineScores k (completionOrder L t))
+  rwa [completion_score_sum] at h
+
+theorem bestAdjacentTraffic_le_adjacentTraffic (L : List Cell) (t : List Event) :
+    bestAdjacentTraffic L t ≤ adjacentTraffic L t := by
+  apply sum_le
+  intro k
+  cases lineScores k (completionOrder L t) with
+  | nil => decide
+  | cons _ _ => exact Nat.min_le_left _ _
+
+/-- A per-line choice of alignment suffices on intervals with arbitrary endpoints. -/
+theorem open_quadratic_of_best_adjacent (σ : SymbolField) (a n : Nat) (L : List Cell) (nd : L.Nodup)
+    (inside : ∀ j < n, (W σ (a+j)).cell ∈ L)
+    (budget : bestAdjacentTraffic L (trace σ a n) ≤ 4 * L.length) :
+    n ≤ 8 * L.length^2 :=
+  open_quadratic_of_signed_pairs σ a n L nd inside
+    (Nat.le_trans (variation_le_bestAdjacentTraffic _ _) budget)
 
 /-- Same-direction neighbors contribute two pairs; an odd line contributes one. -/
 def neighborCharge (L : List Cell) (t : List Event) : Nat :=
