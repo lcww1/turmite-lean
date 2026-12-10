@@ -1,81 +1,51 @@
-# TurmiteLean
+# Three turmite dynamics proofs in Lean
 
-Lean 4 formalisation of the Truchet re-gluing skeleton.
-Milestones A, B1, B2, C1 and C2 are complete. Lean 4.34.1 and its standard library are the only dependencies.
+This branch gives reproducible examples of a translating highway, an expanding square and a recurrent walk. It also contains a checker for changes to a highway’s initial colours and a bound on how often a recurrent walk can visit footprint corners during a plateau. The proofs use Lean 4.34.1 and its standard library. [Project overview](https://github.com/lcww1/turmite-lean#readme)
 
-The initial programme is closed within its finite affected-component scope. The closure
-audit records the verified baseline, manuscript correspondence and remaining interpretation gaps:
+## Reproduce the three behaviours
 
-* [Closure report](/Users/liamwelsh/Claude/turmite-lean/docs/initial_programme_closure_report.md)
-* [Manuscript correspondence](/Users/liamwelsh/Claude/turmite-lean/docs/manuscript_lean_correspondence.md)
-* [Formal theorem catalogue](/Users/liamwelsh/Claude/turmite-lean/docs/formal_theorem_catalogue.md)
-* [Reconciliation issues and unapplied proposals](/Users/liamwelsh/Claude/turmite-lean/docs/reconciliation_issues.md)
-* [Closure verification log](/Users/liamwelsh/Claude/turmite-lean/docs/closure_verification_log.md)
+All targets in the table use source revision `d3072aebb635223d27c3040cb5496767c94de14c`. Each starts with one north-facing head at the origin of an infinite square lattice. The colour field is initially zero everywhere except for the explicitly named seed edits. A move reads the current colour, turns, advances that colour modulo the literal word length and steps to a neighbour.
+
+| Behaviour and rule | Build target | Theorem and observable |
+| --- | --- | --- |
+| Translating highway, `LLRLLR` | `TurmiteLean.Highways.FiniteSeedExamples` | `LLRLLR.blank_highway` gives position, heading and read colour every 18 moves from move 55, displaced by (−1, −1). `FiniteSeedEdits.Examples.colour_one_preserves` and `colour_two_first_difference` compare the physical poses of seeded walks with the blank walk. [Highway](TurmiteLean/Highways/LLRLLR.lean) · [Seed results](TurmiteLean/Highways/FiniteSeedExamples.lean) |
+| Expanding square, `LRLLLRRLRLL` | `TurmiteLean.Highways.LRLLLRRLRLL` | Instantiate `LRLLLRRLRLL.checkpoints` with the literal rule and `literal_agrees`. At the two stage-`n` clocks the head reaches (−3−2n, 5+2n) and (5+2n, −7−2n). `literal_no_highway` excludes an eventual fixed nonzero translation. The fifteen source files imported for this example are byte-for-byte copies from research revision `fd58228090c1591aeea5413a17de0194c9d51605`. [Square proof](TurmiteLean/Highways/LRLLLRRLRLL.lean) |
+| Recurrent walk, `LLRR` | `TurmiteLean.Parity.PlateauCornerBudget` | `Parity.blank_returns` accounts for every north-facing return to the origin and identifies the crossing history modulo two. `Parity.PlateauCornerBudget.balance` gives the interval identity below for two such returns with identical visited sets. [Returns](TurmiteLean/Parity/History.lean) · [Plateau proof](TurmiteLean/Parity/PlateauCornerBudget.lean) |
+
+The highway and square declarations are under `TurmiteLean.Highways`, and the parity declarations are under `TurmiteLean`. With Git and elan installed, these commands check the three targets from their pinned sources.
 
 ```sh
-lake build
-sh scripts/verify.sh
+git clone --branch lean/finite-seed-edits https://github.com/lcww1/turmite-lean.git
+cd turmite-lean
+git switch --detach d3072aebb635223d27c3040cb5496767c94de14c
+lake build TurmiteLean.Highways.FiniteSeedExamples TurmiteLean.Highways.LRLLLRRLRLL TurmiteLean.Parity.PlateauCornerBudget
 ```
 
-The reconstruction result is `TurmiteLean.Reconstruction.reconstructionBijection`:
-the geometric skeleton's components correspond bijectively to the new tiling's curve
-components meeting the exchanged cells. Its only inputs are an old configuration, a
-finite exchanged-cell set, and B1's explicit termination condition. The stronger
-`skeleton_connected_iff_new_curve_connected` proves exact connectivity of all ports.
-`unaffectedBijection` preserves every unaffected component without a termination or
-finiteness hypothesis. Exact reconstruction examples have 0, 1, 1, 2, 3 and 2 components.
+## Decide the effect of finite seed edits
 
-C1's `TurmiteLean.BoundingBoxReconstruction.bounding_box_reconstruction` proves exact
-bounding-box reconstruction from surviving segment boxes and the cells of the particular
-new arcs in each skeleton component. Its only mathematical inputs are the old
-configuration, finite exchanged set and B1 termination. Actual arc support is defined
-independently; its decomposition and finiteness are proved. Boxes use integer extrema
-of arc-supporting cell coordinates, following the manuscript and referee code. Empty
-segments have empty support and box. All six examples and four shortcut counterexamples
-are kernel checked; the examples include independent actual-new-arc enumerations.
+Supply a finite list of coordinates and initial colours. `firstDivergence` returns `none` when the position and incoming heading agree at every move, or `some m` when the first different pose occurs after exactly `m` moves. Colours are interpreted modulo the word length and the first entry at a repeated coordinate takes precedence. The head can read different colours while making identical turns.
 
-C2's `TurmiteLean.JoinSplitIdentity.endpoint_identity_nat` proves
-`finalCount + joinCount = initialCount + splitCount` for actual sequential cell switches.
-Every stage counts all curves meeting the full exchanged set F. The frozen segment
-matching and current local tile pairings reconstruct actual intermediate connectivity.
-A split is defined by opposite-side curve connectivity, and the checkerboard orientation
-proves that each cell switch changes the count by exactly one. Abstract neutral switches
-are possible and are checked separately; Truchet geometry excludes them under termination.
-The integer difference and, separately, the individual event totals are order independent.
-All six geometric cases have exact intermediate counts. Two orders of the same example
-give 2→3→2 and 2→1→2, each with one join and one split.
+```lean
+import TurmiteLean.Highways.FiniteSeedExamples
 
-Milestone A's `TurmiteLean.AlternatingGraph.componentOrbitPairBijection` gives a bijection
-between connected components and unordered pairs of distinct Q-orbits exchanged
-by S, where Q = S ∘ R. It includes a shared S/R edge as two distinct parallel edges.
-`component_alternating_cycle` proves that finite components are alternating cycles.
+open TurmiteLean TurmiteLean.Highways TurmiteLean.Highways.FiniteSeedEdits
 
-B1 constructs the segment matching from an actual infinite lattice tiling and a finite
-exchanged-cell set, under an explicit eventual-return condition. Finiteness of the old
-components meeting the exchanged cells implies that condition. Endpoint uniqueness,
-reversal, absence of fixed endpoints, and exactly two ports per surviving segment are
-proved. The port count is 4|F|; surviving segments and switched local pairing edges both
-number 2|F|, including empty segments between adjacent exchanged cells.
+#eval firstDivergence (ofPrefix LLRLLR.checked []) [((-1,-2),1)]  -- none
+#eval firstDivergence (ofPrefix LLRLLR.checked []) [((-1,-2),2)]  -- some 70
+```
 
-Geometric examples cover empty, singleton, adjacent, separated and disconnected sets,
-plus a shared S/R edge. A proved infinite-tiling counterexample shows why eventual return
-cannot be assumed for arbitrary configurations.
+If two paths have agreed up to a read, each edited cell retains its initial colour offset modulo the word length. Its first differing turn produces the first differing next pose. The checker examines the finite transient and intersects each edited site with the translated copies of each period phase. A nonzero component of the drift determines the only possible copy index for a phase, even for a distant edit. For example, Lean checks the first divergence for colour 2 at (−1000001, −1000002) at move **18,000,070** from the same short reference window. `preserved_iff` and `firstDifference_iff` prove both directions of the classification. The question of later re-entry after a first divergence is open for this checker. [Algorithm and correctness](TurmiteLean/Highways/FiniteSeedEdits.lean)
 
-* [Mathematical specification](docs/mathematical_specification.md)
-* [Milestone A report](docs/milestone_A_report.md)
-* [B1 geometric specification](docs/milestone_B1_specification.md)
-* [B1 verification report and dependency diagram](docs/milestone_B1_report.md)
-* [B2 reconstruction specification](docs/milestone_B2_specification.md)
-* [B2 verification report and dependency diagram](docs/milestone_B2_report.md)
-* [C1 preliminary geometry review](docs/milestone_C1_geometry_review.md)
-* [C1 specification](docs/milestone_C1_specification.md)
-* [C1 verification report and reconstruction diagram](docs/milestone_C1_report.md)
-* [C2 preliminary specification](docs/milestone_C2_specification.md)
-* [C2 join–split report and dependency diagram](docs/milestone_C2_report.md)
-* [Full Lean theorem signatures](docs/theorem_statements.txt)
-* [Kernel axiom dependencies](docs/kernel_axiom_audit.txt)
+Golly 5.0 and the frozen production TurmiteCore walker agreed on all nine complete field-and-head endpoints checked for the blank, colour-1 and colour-2 starts at moves 69, 70 and 109. At move 69 all three heads are at (−1, −2) facing west. At move 70 the first two are at (−1, −3) facing south, and the third is at (−1, −1) facing north.
 
-Ports follow the corrected cell-side half-edge convention. LLRR dynamics, finite-support
-closure, analytic curve embeddings, interval factorisation, origin-adjusted population identities and
-scaling laws remain unformalised.
-Reference trees remain read-only.
+## What decreases on an LLRR plateau?
+
+A plateau here is an interval between north-facing returns with the same set of previously departed cells. Choose any list of distinct footprint corners. A corner is a visited cell with two adjacent missing neighbours. Its symbol at a return is 1 or 2. Count one unit for each selected corner carrying symbol 1. Lean proves that the closing count plus all departures at the selected corners during the interval equals the opening count. Each such departure consumes one unit, and a change to the visited set can change which corners enter the count.
+
+The accompanying replay checks all 897 laps of the retained 26,908-move prefix, including a SHA-256 comparison of every physical pose. Of 860 laps with unchanged footprint, 24 departed from a corner and 836 avoided all corners. On tour 39 (moves 500–592), the four corners consumed all four opening units. A bound on total plateau duration still requires control of the laps that avoid every corner.
+
+```sh
+python3 scripts/measure_plateau_corners.py
+```
+
+[Physical replay](scripts/measure_plateau_corners.py) · [Corner budget and contact bound](TurmiteLean/Parity/PlateauCornerBudget.lean)
