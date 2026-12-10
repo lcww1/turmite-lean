@@ -141,6 +141,10 @@ def main():
         print(f"Holdout from {args.holdout_from}, {len(rows)} complete blocks")
     if not rows:
         return
+    long_blocks = sum(r[0].end-r[0].start > 4*r[0].area for r in rows)
+    needs_cancellation = sum(r[1] > 2*r[0].area for r in rows)
+    print(f"{long_blocks} exceed 4 times area in moves; {needs_cancellation} exceed "
+          "twice area before signed cancellation")
     misses = [r for r in rows if r[2] > 2*r[0].area]
     print(f"Signed pairs above twice opening area: {len(misses)}")
     if misses:
