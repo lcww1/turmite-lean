@@ -30,6 +30,8 @@ How long can `LLRR` keep walking before the next discovery? At any clock, the op
 
 A later result pairs visits two local reads apart. If the surviving signed pairs on rows and columns total at most twice the opening area $m$, a closed plateau lasts at most $6m^2$ moves and an arbitrary discovery gap at most $8m^2$. The condition held across the measured 200-million-move plateau sample. Lean also verifies a 64-cell blank plateau that rules out the stronger one-pair-per-cell bound. The linear premise remains open at unbounded times. [Quadratic criterion, finite counterexample and replay](https://github.com/lcww1/turmite-lean/blob/f0da86ef42c8358e9b8482ceecfcda55f983be62/docs/llrr_paired_departures.md)
 
+A further Lean result explains how four successive visits to a cell can produce two opposite failures. This cancellation alone brings all five later plateaus with excess raw failures below twice the opening area. Pairing consecutive failures on each coordinate line also covers the earlier 64-cell example. [Four-visit lemma, line bound and all five measurements](https://github.com/lcww1/turmite-lean/blob/1de223c42cce1b2ef9a167847ff20f4c0905b4ba/docs/llrr_paired_visit_order.md)
+
 ## How the tiling proof works
 
 A **Truchet tile** pairs the four sides of a square with two arcs. Following the arcs from square to square traces curves. Switch the pairing in a finite set of cells and a curve can split in two, or two curves can join. The proof cuts the old curves at the selected cells, keeps the connecting segments and pairs their ends according to the new tiles. This finite graph is the *re-gluing skeleton*. Its connected components correspond one-to-one with the curves in the new tiling that meet the switched cells.
