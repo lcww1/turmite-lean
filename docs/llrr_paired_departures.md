@@ -47,6 +47,8 @@ For the 64-cell counterexample, Lean computes the literal blank walk, proves tha
 
 The remaining target is a uniform upper bound on the signed surplus left on the lines by the blank dynamics. Even $P=O(m^q)$ for some fixed $q\ge1$ would give a polynomial interval bound. A quadratic bound on each discovery gap would give a cubic bound by summing over all area ranks up to $m$. The stronger quadratic bound on cumulative growth time is a separate question. [Existing growth-clock reductions](https://github.com/lcww1/turmite-lean/blob/b6363a65edbba1b33ecfabc65a33be55ebb675a9/docs/m2_plateau_reduction_report.md)
 
+A follow-up identifies the four-visit cancellation within each of the five later exceptions and proves a chronological line bound that also covers the 64-cell witness. [Visit order, counts and Lean lemmas](llrr_paired_visit_order.md)
+
 ## Reproduce
 
 Use the repository's pinned Lean 4.34.1 toolchain and Python 3. The plateau script first checks the 26,908-move prefix against the retained pose digest. The default Lake target also builds the finite witness.

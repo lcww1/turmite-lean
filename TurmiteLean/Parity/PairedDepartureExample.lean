@@ -1,4 +1,4 @@
-import TurmiteLean.Parity.PairedDepartureBudget
+import TurmiteLean.Parity.PairedVisitOrder
 
 /-! A concrete blank-walk plateau disproving the coefficient-one signed-pair bound. -/
 
@@ -90,5 +90,85 @@ theorem plateau_64 :
   rw [events_eq 0 332 initial_rep, events_eq 332 740 a] at h
   simp [audit,pose,a.1,a.2.1,b.1,b.2.1,AtOrigin,and_assoc] at h ⊢
   exact h
+
+open VisitOrder
+
+-- Structurally recursive equations for the standard sort, so the finite
+-- witness can be reduced in the kernel by decide.
+private def mergeFuel (le : α → α → Bool) : Nat → List α → List α → List α
+  | 0, xs, ys => xs ++ ys
+  | _+1, [], ys => ys
+  | _+1, xs, [] => xs
+  | fuel+1, x :: xs, y :: ys =>
+    if le x y then x :: mergeFuel le fuel xs (y::ys) else y :: mergeFuel le fuel (x::xs) ys
+
+private theorem mergeFuel_eq (le : α → α → Bool) (fuel : Nat) (xs ys : List α)
+    (enough : xs.length + ys.length ≤ fuel) : mergeFuel le fuel xs ys = xs.merge ys le := by
+  induction fuel generalizing xs ys with
+  | zero =>
+    have hx : xs.length = 0 := by omega
+    have hy : ys.length = 0 := by omega
+    simp_all [mergeFuel]
+  | succ f ih =>
+    cases xs with
+    | nil => simp [mergeFuel]
+    | cons x xs =>
+      cases ys with
+      | nil => simp [mergeFuel]
+      | cons y ys =>
+        simp only [mergeFuel,List.merge]
+        simp only [List.length_cons] at enough
+        split <;> congr 1 <;> apply ih <;> simp <;> omega
+
+private def sortFuel (le : α → α → Bool) : Nat → List α → List α
+  | 0, xs => xs
+  | _+1, [] => []
+  | _+1, [x] => [x]
+  | fuel+1, x::y::xs =>
+    let l := x::y::xs
+    let halves := l.splitAt ((l.length+1)/2)
+    mergeFuel le l.length (sortFuel le fuel halves.1) (sortFuel le fuel halves.2)
+
+private theorem sortFuel_eq (le : α → α → Bool) (fuel : Nat) (xs : List α) (enough : xs.length ≤ fuel) :
+    sortFuel le fuel xs = xs.mergeSort le := by
+  induction fuel generalizing xs with
+  | zero => simp_all [sortFuel]
+  | succ f ih =>
+    match xs with
+    | [] | [_] => simp [sortFuel]
+    | a::b::rest =>
+      rw [sortFuel,List.mergeSort]
+      simp only [List.MergeSort.Internal.splitInTwo,List.splitAt_eq]
+      simp only [List.length_cons] at enough ⊢
+      rw [ih _ (by simp; omega), ih _ (by simp; omega)]
+      apply mergeFuel_eq
+      simp; omega
+
+private def orderAudit (opening block : List Event) : Bool :=
+  let sites := (opening.map Prod.fst).eraseDups
+  pairDefects sites block == 171 && alternatingBlocks sites block == 7 &&
+    (sites.map (fun p => variation (failedEvents [p] block))).sum == 266 &&
+    adjacentTraffic sites block == 238
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 8000000 in
+private theorem numeric_order :
+    orderAudit (events 332 start) (events 740 (after 332 start)) = true := by
+  unfold orderAudit adjacentTraffic completionOrder
+  conv => lhs; simp only [← sortFuel_eq _ _ _ (Nat.le_refl _)]
+  decide +kernel
+
+/-- On the 64-cell plateau even full cancellation at each individual site
+leaves 133 pairs; disjoint consecutive completions on lines leave 119. -/
+theorem plateau_64_visit_order :
+    let L := ((trace blank 0 332).map Prod.fst).eraseDups
+    let t := trace blank 332 740
+    pairDefects L t = 171 ∧ alternatingBlocks L t = 7 ∧
+      (L.map (fun p => variation (failedEvents [p] t))).sum = 266 ∧
+      adjacentTraffic L t = 238 := by
+  have h := numeric_order
+  have a := after_rep 0 332 initial_rep
+  rw [events_eq 0 332 initial_rep, events_eq 332 740 a] at h
+  simpa [orderAudit,and_assoc] using h
 
 end TurmiteLean.Parity.PairedDepartureBudget.Example

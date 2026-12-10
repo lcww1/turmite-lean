@@ -327,7 +327,7 @@ private theorem weight_bound (L : List Cell) (k : LineKey) : (weight L k).natAbs
   | vertical => exact (by simpa [weight,span] using Nat.le_trans (line_slope (rows L) z).2.2
                             (Nat.le_max_right (columns L).length _))
 
-private theorem distinct_keys {α : Type} [BEq α] [LawfulBEq α] (xs : List α) :
+theorem distinct_keys {α : Type} [BEq α] [LawfulBEq α] (xs : List α) :
     xs.eraseDups.Nodup := by
   match xs with
   | [] => exact List.nodup_nil
@@ -395,7 +395,7 @@ theorem closed_line_budget (σ : SymbolField) (a n : Nat) (L : List Cell)
 
 /-- Retain both exits of a defective pair. Their signed contribution can
 cancel that of another pair elsewhere on the same coordinate line. -/
-private def failedPair (a b : Side) : List Side := if b = a.opposite then [] else [a,b]
+def failedPair (a b : Side) : List Side := if b = a.opposite then [] else [a,b]
 
 def failedExits : List Side → List Side
   | a :: b :: c :: d :: rest => failedPair a c ++ failedPair b d ++ failedExits rest
