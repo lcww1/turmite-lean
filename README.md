@@ -1,6 +1,6 @@
 # Three turmite dynamics proofs in Lean
 
-This branch gives reproducible examples of a translating highway, an expanding square and a recurrent walk. It also contains a checker for changes to a highway’s initial colours and a bound on how often a recurrent walk can visit footprint corners during a plateau. The proofs use Lean 4.34.1 and its standard library. [Project overview](https://github.com/lcww1/turmite-lean#readme)
+This branch gives reproducible examples of a translating highway, an expanding square and a recurrent walk. It also contains a checker for changes to a highway’s initial colours and bounds on how long the LLRR walker can stay within previously visited cells. The proofs use Lean 4.34.1 and its standard library. [Project overview](https://github.com/lcww1/turmite-lean#readme)
 
 ## Reproduce the three behaviours
 
@@ -42,10 +42,48 @@ Golly 5.0 and the frozen production TurmiteCore walker agreed on all nine comple
 
 A plateau here is an interval between north-facing returns with the same set of previously departed cells. Choose any list of distinct footprint corners. A corner is a visited cell with two adjacent missing neighbours. Its symbol at a return is 1 or 2. Count one unit for each selected corner carrying symbol 1. Lean proves that the closing count plus all departures at the selected corners during the interval equals the opening count. Each such departure consumes one unit, and a change to the visited set can change which corners enter the count.
 
-The accompanying replay checks all 897 laps of the retained 26,908-move prefix, including a SHA-256 comparison of every physical pose. Of 860 laps with unchanged footprint, 24 departed from a corner and 836 avoided all corners. On tour 39 (moves 500–592), the four corners consumed all four opening units. A bound on total plateau duration still requires control of the laps that avoid every corner.
+The accompanying replay checks all 897 laps of the retained 26,908-move prefix, including a SHA-256 comparison of every physical pose. Of 860 laps with unchanged footprint, 24 departed from a corner and 836 avoided all corners. On tour 39 (moves 500–592), the four corners consumed all four opening units.
 
 ```sh
 python3 scripts/measure_plateau_corners.py
 ```
 
 [Physical replay](scripts/measure_plateau_corners.py) · [Corner budget and contact bound](TurmiteLean/Parity/PlateauCornerBudget.lean)
+
+## How long can LLRR walk before discovering a cell?
+
+The 836 corner-free laps form **46 maximal stretches**, totalling 15,328 moves. The longest ran from move 23,160 to 25,608. It consisted of 106 laps, of which 62 lasted just four moves. It used 358 of the 730 previously departed cells and avoided all 30 footprint corners. One earlier lap touched a corner on the same footprint. The next discovery occurred at clock 25,644, partway through the following lap. [Replay and bound calculation](scripts/measure_interior_duration.py)
+
+| Longest interval of each kind in the 26,908-move prefix | Opening clock | End clock (exclusive) | Old-cell departures | Upper bound computed from opening data |
+| --- | ---: | ---: | ---: | ---: |
+| Complete laps avoiding footprint corners | 23,160 | 25,608 | 2,448 | 14,102,953,304,500 |
+| Complete laps on a fixed footprint | 22,716 | 25,608 | 2,892 | 37,636,636,443,024 |
+| Any uninterrupted stretch between discoveries | 22,594 | 25,644 | 3,050 | 163,168,929,246,512 |
+
+A discovery is the first **departure** from a cell. The two discovery departures bracketing the last row occur at clocks 22,593 and 25,644. The replay checks every pose against the retained SHA-256 and checks the local inequalities on every maximal stretch of complete laps in the first two categories. The numerical examples come from Python. Lean proves the general bounds for the physical walker. [Replay](scripts/measure_interior_duration.py) · [Lean proofs](TurmiteLean/Parity/InteriorDuration.lean)
+
+### What limits interior visits?
+
+Pick any cell and mark one vertical neighbour and one horizontal neighbour. Checkerboard parity fixes which axis the head arrives on. A passage that avoids both marked neighbours requires one particular turn. In the cyclic sequence L, L, R, R, the opening colour gives at most two units of credit for these passages. Each turn of the other kind uses a marked neighbour and restores one unit. For an interval that returns to its opening position and heading, Lean's `closed_local` gives
+
+```text
+visits(cell) + closing credit
+    ≤ opening credit + 2 × (visits(vertical neighbour) + visits(horizontal neighbour)).
+```
+
+Here visits count departures. For a left turn that avoids the marked pair, the credits at colours 0, 1, 2, 3 are respectively 2, 1, 0, 1. For a right turn the credits are 0, 1, 2, 1. A turn of the other kind contributes twice to the budget because it pays for its own departure and restores one unit of credit. Its passage uses a marked neighbour on the preceding or following step. The equal endpoints make those shifted counts agree. For an arbitrary interval, two unmatched endpoint incidences cost at most four additional units in the local bound. [Local inequalities](TurmiteLean/Parity/InteriorDuration.lean)
+
+Outside the allowed region the visit count is zero. Once two perpendicular neighbours have bounds, the inequality bounds visits to their common neighbour. Summing the resulting cell bounds gives a duration in physical moves. In the first row the allowed region excludes all opening corners. The other two rows use the whole opening footprint. The calculation needs only that region and its opening colours. [Certificate rules and duration theorems](TurmiteLean/Parity/InteriorDuration.lean)
+
+### A deadline from geometry alone
+
+`next_discovery` gives a deadline from the opening footprint at **every** clock and for **any** initial colour field, with the head initially at the origin facing north. The proof works inwards from the four outermost diagonals of the region. For an opening footprint of $m$ distinct cells in a rectangle of $W$ columns and $H$ rows, put $d=1+\lfloor(W-1)/2\rfloor+\lfloor(H-1)/2\rfloor$. Then at most $2m(4^d-1)$ successive departures can stay inside. This follows from `box_duration`, whose per-cell cap starts at zero and obeys $B_{j+1}=6+4B_j$. For a filled square the exponent grows with its side length. The earlier finite-state bound has the area in the exponent. [Geometric duration and next discovery](TurmiteLean/Parity/InteriorDuration.lean) · [Earlier plateau bound](https://github.com/lcww1/turmite-lean/blob/b6363a65edbba1b33ecfabc65a33be55ebb675a9/docs/m2_plateau_reduction_report.md)
+
+Even the colour-sensitive bound in the first row is over five billion times the observed duration. It allows neighbouring cells to use their full budgets independently. A sharper target is to bound how many crossings of their *shared edge*, in the required direction, those visits can actually supply. A polynomial bound in the footprint area remains open.
+
+From a checkout of the `lean/corner-free-duration` branch, run
+
+```sh
+lake build TurmiteLean.Parity.InteriorDuration
+python3 scripts/measure_interior_duration.py
+```

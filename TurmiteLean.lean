@@ -33,3 +33,4 @@ import TurmiteLean.Highways.Atlas
 import TurmiteLean.Highways.FiniteSeedExamples
 import TurmiteLean.Highways.LRLLLRRLRLL
 import TurmiteLean.Parity.PlateauCornerBudget
+import TurmiteLean.Parity.InteriorDuration
