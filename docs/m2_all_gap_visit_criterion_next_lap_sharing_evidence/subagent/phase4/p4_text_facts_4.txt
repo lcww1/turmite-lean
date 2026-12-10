@@ -1,0 +1,108 @@
+== sizes: conduct 42 lines, failures 18 lines, steps_log 327 lines
+== steps_log and other logs: lines holding 23:15:31
+/private/tmp/claude-501/s/287161708042/scratchpad/agv/steps_log.txt:73:Signature comparison (python3 -I, text only), 23:15:31 UTC: the plain #check of each theorem is identical, line for line, to the 
+== mtime of compare_signatures.txt (UTC)
+2026-12-09 23:15:31
+== conform_2.lean lines 64-100
+    (hρ : FirstSinglePass u v ρ) (c : Cell) (hc : TopRight (F u v) c)
+    (hg : OnGamma (σ (u + ρ + 1)) ⟨c, Side.south⟩) : Shares u v ρ c :=
+  TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_of_onGamma_succ u v ρ hu hv huv h hρ c hc hg
+
+-- (iv) THE BINDING EXAMPLE: no gap hypothesis; the cell of topRight_cell_ne_first_contact is taken ONCE, and for that
+-- very cell: its top-right conjunction, its one departure, its difference from every first-contact cell, the label 1
+-- at its south side, A at it and B at it, with the same c and the literal ⟨c, Side.south⟩ in every conjunct
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v) (h : BlankReturnDataEq u v)
+    (hρ : FirstSinglePass u v ρ) :
+    ∃ c : Cell, TopRight (F u v) c ∧
+      departureCount Parity.blank (t u) (t v - t u) c = 1 ∧
+      (∀ y : Cell, SinglePass u v ρ y → c ≠ y) ∧
+      δ u v ⟨c, Side.south⟩ = 1 ∧
+      ((∃ y : Cell, ∃ b : Side, SinglePass u v ρ y ∧ 0 ≤ y.2 ∧ δ u v ⟨y, b⟩ = 1 ∧
+          (T u).CurveConnected ⟨c, Side.south⟩ ⟨y, b⟩) ↔
+        (∃ z : Cell, ∃ s : Side, (T u).CurveConnected ⟨c, Side.south⟩ ⟨z, s⟩ ∧
+          0 < visitCount (σ (u + ρ)) z)) ∧
+      (OnGamma (σ (u + ρ + 1)) ⟨c, Side.south⟩ →
+        ∃ y : Cell, ∃ b : Side, SinglePass u v ρ y ∧ 0 ≤ y.2 ∧ δ u v ⟨y, b⟩ = 1 ∧
+          (T u).CurveConnected ⟨c, Side.south⟩ ⟨y, b⟩) := by
+  obtain ⟨c, hc, hdep, hne⟩ := TurmiteLean.Highways.PlateauTopRightCell.topRight_cell_ne_first_contact u v ρ hu hv huv h hρ
+  exact ⟨c, hc, hdep, hne,
+    TurmiteLean.Highways.PlateauSouthSupportSide.topRight_cell_south_support_side u v hu hv huv h c hc,
+    TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_iff_visit u v ρ hu hv huv h hρ c hc,
+    TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_of_onGamma_succ u v ρ hu hv huv h hρ c hc⟩
+
+-- (iv') the same binding, written with the abbreviations Shares and Visit
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v) (h : BlankReturnDataEq u v)
+    (hρ : FirstSinglePass u v ρ) :
+    ∃ c : Cell, TopRight (F u v) c ∧ (∀ y : Cell, SinglePass u v ρ y → c ≠ y) ∧
+      (Shares u v ρ c ↔ Visit u ρ c) ∧ (OnGamma (σ (u + ρ + 1)) ⟨c, Side.south⟩ → Shares u v ρ c) := by
+  obtain ⟨c, hc, -, hne⟩ := TurmiteLean.Highways.PlateauTopRightCell.topRight_cell_ne_first_contact u v ρ hu hv huv h hρ
+  exact ⟨c, hc, hne,
+    TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_iff_visit u v ρ hu hv huv h hρ c hc,
+    TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_of_onGamma_succ u v ρ hu hv huv h hρ c hc⟩
+
+-- (v) A and B with FirstSinglePass u v 3 (no lower bound on ρ is assumed)
+== conform_2.lean lines 160-220 (example heads and closing lines)
+5:example : ∀ (u v ρ : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v → FirstSinglePass u v ρ →
+20:  @TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_iff_visit
+23:example : ∀ (u v ρ : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v → FirstSinglePass u v ρ →
+37:  @TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_of_onGamma_succ
+41:#check @TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_iff_visit
+44:#check @TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_iff_visit
+47:#check @TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_iff_visit
+49:#print axioms TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_iff_visit
+51:#check @TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_of_onGamma_succ
+54:#check @TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_of_onGamma_succ
+57:#check @TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_of_onGamma_succ
+59:#print axioms TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_of_onGamma_succ
+== conform_out_2.txt lines 92-93 and 178-179
+'TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_iff_visit' depends on axioms: [propext,
+ Classical.choice,
+'TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_of_onGamma_succ' depends on axioms: [propext,
+ Classical.choice,
+== last line and line count of each captured run output
+parity: 1182 lines; last: verify_parity: PASS
+f2f3: 308 lines; last: verify_plateau_slide_failure: PASS
+trc: 200 lines; last: verify_plateau_top_right_cell: PASS
+lrs: 206 lines; last: verify_plateau_lower_row_separation: PASS
+sss: 219 lines; last: verify_plateau_south_support_side: PASS
+fcv: 263 lines; last: verify_plateau_first_contact_visit_count: PASS
+agv: 223 lines; last: verify_plateau_all_gap_sharing: PASS
+build: 1 lines; last: Build completed successfully (35 jobs).
+== record_agv_run.txt lines 199-223
+ Classical.choice,
+ Quot.sound]
+ℹ [185/186] Replayed TurmiteLean.Highways.PlateauAllGapSharing.VisitCriterion
+info: TurmiteLean/Highways/PlateauAllGapSharing/VisitCriterion.lean:204:0: 'TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_iff_visit' depends on axioms: [
+ Classical.choice,
+ Quot.sound]
+ℹ [186/186] Replayed TurmiteLean.Highways.PlateauAllGapSharing.NextLapSharing
+info: TurmiteLean/Highways/PlateauAllGapSharing/NextLapSharing.lean:225:0: 'TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_of_onGamma_succ' depends on axi
+ Classical.choice,
+ Quot.sound]
+Build completed successfully (186 jobs).
+'TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_of_onGamma_succ' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Compiled TurmiteLean/Highways/PlateauAllGapSharing/NextLapSharing.lean
+'TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_iff_visit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Compiled TurmiteLean/Highways/PlateauAllGapSharing/VisitCriterion.lean
+Proof-source scan passed for 2 plateau all-gap-sharing Lean modules and 2 driver files.
+Kernel dependency audit passed for 14 plateau all-gap-sharing declarations: 2 public theorems, 9 private declarations, 3 generated auxiliaries.
+Declarations by defining module: NextLapSharing 9, VisitCriterion 5.
+Only standard Lean foundations occur; no project-specific or proof-placeholder axioms.
+Signatures captured for 2 public theorems; they equal the expected statements byte for byte.
+verify_plateau_all_gap_sharing: PASS
+== REC new driver: identity trailer and table last line
+end 14 41 2579
+I 13 thm 4/s:5475726d6974654c65616e/s:4869676877617973/s:506c6174656175416c6c47617053686172696e67/s:5669736974437269746572696f6e 11/s:5f70726976617465/s:5475726d6974654c65616e/s:4869676877617973/s:506c6174656175416c6c47617053686172696e67/s:5669736974437269746572696f6e/n:0/s:5475726d6974654c65616e/s:4869676877617973/s:506c6174656175416c6c47617053686172696e67/s:7769746e6573735f6f665f7669736974/s:5f70726f6f665f315f31
+end 14
+== first brief: lines naming conform or the session's examples
+345:5. Conformance, by your own run and SEPARATELY WRITTEN (the commission:
+346:   "Write independent Lean contract examples that import both public names and exercise both directions of A and the implication B. Include the prescribed cell from topRight_cell_ne_first_contact and check that the s
+347:   my own, which you will not see before yours is frozen): `A/conform.lean` imports
+372:   `nice -n 19 lake env lean /private/tmp/claude-501/s/287161708042/scratchpad/agv/conform.lean` with the output in
+373:   `A/conform_out.txt`. Allowed dependencies: `propext`, `Classical.choice`, `Quot.sound` only.
+394:A focused driver for the new declarations under a new folder of `scripts/` (signatures and the contract examples;
+408:last line; conformance (the examples of step 5, all accepted or which not; the `#check` outputs verbatim); the

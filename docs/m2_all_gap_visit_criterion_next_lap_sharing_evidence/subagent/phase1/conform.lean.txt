@@ -1,0 +1,220 @@
+import TurmiteLean.Highways.PlateauAllGapSharing.NextLapSharing
+import TurmiteLean.Highways.PlateauTopRightCell.FirstContact
+
+/-!
+Conformance contracts of the subagent (Phase 1, step 5), written from the commission's notation (its section 1),
+separately from the statements of the two modules. Each example is closed by the published theorems applied to
+hypotheses, with anonymous-constructor plumbing only (and one `obtain` that takes the cell of
+`topRight_cell_ne_first_contact` once). No lap, stage, walk, footprint, tiling, curve or count is constructed or
+computed anywhere in this file. Part (vii) and the signature block are appended to this text by the script
+/private/tmp/claude-501/s/287161708042/scratchpad/agv/gen_conform.py, which copies the two propositions from
+/private/tmp/claude-501/s/287161708042/scratchpad/agv_inputs_open/targets_fixed.lean.
+-/
+
+namespace AgvConformance
+open TurmiteLean TurmiteLean.Parity TurmiteLean.Highways.PlateauSeparation TurmiteLean.Highways.PlateauFirstContact
+
+-- the commission's abbreviations: t(i), F, σₘ, Tₘ, δ, the displayed top-right conjunction, Shares(c), Visit(c)
+abbrev t (i : Nat) : Nat := returnTime Parity.blank blank_blockAligned.finiteRotorSupport i
+
+abbrev F (u v : Nat) : List Cell := walkFootprint Parity.blank (t u) (t v)
+
+abbrev σ (m : Nat) : SymbolField := lapIter m Parity.blank
+
+abbrev T (m : Nat) : Configuration := tiling (σ m)
+
+abbrev δ (u v : Nat) : Labels := labelDifference u v
+
+abbrev TopRight (F : List Cell) (c : Cell) : Prop :=
+  c ∈ F ∧ (∀ d ∈ F, d.2 ≤ c.2) ∧ (∀ d ∈ F, d.2 = c.2 → d.1 ≤ c.1)
+
+-- Shares(c) ≡ ∃ y b, SinglePass u v ρ y ∧ 0 ≤ y.2 ∧ δ ⟨y,b⟩ = 1 ∧ Tᵤ.CurveConnected q★ ⟨y,b⟩, q★ = ⟨c, Side.south⟩
+abbrev Shares (u v ρ : Nat) (c : Cell) : Prop :=
+  ∃ y : Cell, ∃ b : Side, SinglePass u v ρ y ∧ 0 ≤ y.2 ∧
+    δ u v ⟨y, b⟩ = 1 ∧ (T u).CurveConnected ⟨c, Side.south⟩ ⟨y, b⟩
+
+-- Visit(c) ≡ ∃ z s, Tᵤ.CurveConnected q★ ⟨z,s⟩ ∧ 0 < visitCount σᵣ z, r = u + ρ, q★ = ⟨c, Side.south⟩
+abbrev Visit (u ρ : Nat) (c : Cell) : Prop :=
+  ∃ z : Cell, ∃ s : Side, (T u).CurveConnected ⟨c, Side.south⟩ ⟨z, s⟩ ∧
+    0 < visitCount (σ (u + ρ)) z
+
+-- (i) A for a prescribed cell c: Shares(c) ↔ Visit(c)
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v) (h : BlankReturnDataEq u v)
+    (hρ : FirstSinglePass u v ρ) (c : Cell) (hc : TopRight (F u v) c) :
+    Shares u v ρ c ↔ Visit u ρ c :=
+  TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_iff_visit u v ρ hu hv huv h hρ c hc
+
+-- (ii) the forward direction of A, as an implication
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v) (h : BlankReturnDataEq u v)
+    (hρ : FirstSinglePass u v ρ) (c : Cell) (hc : TopRight (F u v) c) :
+    Shares u v ρ c → Visit u ρ c :=
+  (TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_iff_visit u v ρ hu hv huv h hρ c hc).mp
+
+-- (ii) the reverse direction of A from a SUPPLIED cell z and side s: only the base connection from ⟨c, Side.south⟩
+-- in Tᵤ and the positive count of z in σ_{u+ρ} are assumed of them
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v) (h : BlankReturnDataEq u v)
+    (hρ : FirstSinglePass u v ρ) (c : Cell) (hc : TopRight (F u v) c) (z : Cell) (s : Side)
+    (hzs : (T u).CurveConnected ⟨c, Side.south⟩ ⟨z, s⟩) (hpos : 0 < visitCount (σ (u + ρ)) z) :
+    Shares u v ρ c :=
+  (TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_iff_visit u v ρ hu hv huv h hρ c hc).mpr
+    ⟨z, s, hzs, hpos⟩
+
+-- (iii) B for a prescribed cell c: OnGamma σ_{r+1} q★ → Shares(c)
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v) (h : BlankReturnDataEq u v)
+    (hρ : FirstSinglePass u v ρ) (c : Cell) (hc : TopRight (F u v) c)
+    (hg : OnGamma (σ (u + ρ + 1)) ⟨c, Side.south⟩) : Shares u v ρ c :=
+  TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_of_onGamma_succ u v ρ hu hv huv h hρ c hc hg
+
+-- (iv) THE BINDING EXAMPLE: no gap hypothesis; the cell of topRight_cell_ne_first_contact is taken ONCE, and for that
+-- very cell: its top-right conjunction, its one departure, its difference from every first-contact cell, the label 1
+-- at its south side, A at it and B at it, with the same c and the literal ⟨c, Side.south⟩ in every conjunct
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v) (h : BlankReturnDataEq u v)
+    (hρ : FirstSinglePass u v ρ) :
+    ∃ c : Cell, TopRight (F u v) c ∧
+      departureCount Parity.blank (t u) (t v - t u) c = 1 ∧
+      (∀ y : Cell, SinglePass u v ρ y → c ≠ y) ∧
+      δ u v ⟨c, Side.south⟩ = 1 ∧
+      ((∃ y : Cell, ∃ b : Side, SinglePass u v ρ y ∧ 0 ≤ y.2 ∧ δ u v ⟨y, b⟩ = 1 ∧
+          (T u).CurveConnected ⟨c, Side.south⟩ ⟨y, b⟩) ↔
+        (∃ z : Cell, ∃ s : Side, (T u).CurveConnected ⟨c, Side.south⟩ ⟨z, s⟩ ∧
+          0 < visitCount (σ (u + ρ)) z)) ∧
+      (OnGamma (σ (u + ρ + 1)) ⟨c, Side.south⟩ →
+        ∃ y : Cell, ∃ b : Side, SinglePass u v ρ y ∧ 0 ≤ y.2 ∧ δ u v ⟨y, b⟩ = 1 ∧
+          (T u).CurveConnected ⟨c, Side.south⟩ ⟨y, b⟩) := by
+  obtain ⟨c, hc, hdep, hne⟩ := TurmiteLean.Highways.PlateauTopRightCell.topRight_cell_ne_first_contact u v ρ hu hv huv h hρ
+  exact ⟨c, hc, hdep, hne,
+    TurmiteLean.Highways.PlateauSouthSupportSide.topRight_cell_south_support_side u v hu hv huv h c hc,
+    TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_iff_visit u v ρ hu hv huv h hρ c hc,
+    TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_of_onGamma_succ u v ρ hu hv huv h hρ c hc⟩
+
+-- (iv') the same binding, written with the abbreviations Shares and Visit
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v) (h : BlankReturnDataEq u v)
+    (hρ : FirstSinglePass u v ρ) :
+    ∃ c : Cell, TopRight (F u v) c ∧ (∀ y : Cell, SinglePass u v ρ y → c ≠ y) ∧
+      (Shares u v ρ c ↔ Visit u ρ c) ∧ (OnGamma (σ (u + ρ + 1)) ⟨c, Side.south⟩ → Shares u v ρ c) := by
+  obtain ⟨c, hc, -, hne⟩ := TurmiteLean.Highways.PlateauTopRightCell.topRight_cell_ne_first_contact u v ρ hu hv huv h hρ
+  exact ⟨c, hc, hne,
+    TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_iff_visit u v ρ hu hv huv h hρ c hc,
+    TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_of_onGamma_succ u v ρ hu hv huv h hρ c hc⟩
+
+-- (v) A and B with FirstSinglePass u v 3 (no lower bound on ρ is assumed)
+example (u v : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v) (h : BlankReturnDataEq u v)
+    (h3 : FirstSinglePass u v 3) (c : Cell) (hc : TopRight (F u v) c) :
+    Shares u v 3 c ↔ Visit u 3 c :=
+  TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_iff_visit u v 3 hu hv huv h h3 c hc
+
+example (u v : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v) (h : BlankReturnDataEq u v)
+    (h3 : FirstSinglePass u v 3) (c : Cell) (hc : TopRight (F u v) c)
+    (hg : OnGamma (σ (u + 3 + 1)) ⟨c, Side.south⟩) : Shares u v 3 c :=
+  TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_of_onGamma_succ u v 3 hu hv huv h h3 c hc hg
+
+-- (vi) A and B with a strict gap u + ρ + 3 < v as an additional, unused hypothesis
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v) (h : BlankReturnDataEq u v)
+    (hρ : FirstSinglePass u v ρ) (_hgap : u + ρ + 3 < v) (c : Cell) (hc : TopRight (F u v) c) :
+    Shares u v ρ c ↔ Visit u ρ c :=
+  TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_iff_visit u v ρ hu hv huv h hρ c hc
+
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v) (h : BlankReturnDataEq u v)
+    (hρ : FirstSinglePass u v ρ) (_hgap : u + ρ + 3 < v) (c : Cell) (hc : TopRight (F u v) c)
+    (hg : OnGamma (σ (u + ρ + 1)) ⟨c, Side.south⟩) : Shares u v ρ c :=
+  TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_of_onGamma_succ u v ρ hu hv huv h hρ c hc hg
+
+-- (vi) A and B with the equality v = u + ρ + 2 as an additional, unused hypothesis
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v) (h : BlankReturnDataEq u v)
+    (hρ : FirstSinglePass u v ρ) (_hgap : v = u + ρ + 2) (c : Cell) (hc : TopRight (F u v) c) :
+    Shares u v ρ c ↔ Visit u ρ c :=
+  TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_iff_visit u v ρ hu hv huv h hρ c hc
+
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v) (h : BlankReturnDataEq u v)
+    (hρ : FirstSinglePass u v ρ) (_hgap : v = u + ρ + 2) (c : Cell) (hc : TopRight (F u v) c)
+    (hg : OnGamma (σ (u + ρ + 1)) ⟨c, Side.south⟩) : Shares u v ρ c :=
+  TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_of_onGamma_succ u v ρ hu hv huv h hρ c hc hg
+
+-- (vi) A and B with BlankReturnDataEq (u + 2) (v + 2) as an additional, unused hypothesis
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v) (h : BlankReturnDataEq u v)
+    (hρ : FirstSinglePass u v ρ) (_hslide : BlankReturnDataEq (u + 2) (v + 2)) (c : Cell)
+    (hc : TopRight (F u v) c) : Shares u v ρ c ↔ Visit u ρ c :=
+  TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_iff_visit u v ρ hu hv huv h hρ c hc
+
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v) (h : BlankReturnDataEq u v)
+    (hρ : FirstSinglePass u v ρ) (_hslide : BlankReturnDataEq (u + 2) (v + 2)) (c : Cell)
+    (hc : TopRight (F u v) c) (hg : OnGamma (σ (u + ρ + 1)) ⟨c, Side.south⟩) : Shares u v ρ c :=
+  TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_of_onGamma_succ u v ρ hu hv huv h hρ c hc hg
+
+-- (vi) A and B with the negation ¬ BlankReturnDataEq (u + 2) (v + 2) as an additional, unused hypothesis
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v) (h : BlankReturnDataEq u v)
+    (hρ : FirstSinglePass u v ρ) (_hslide : ¬ BlankReturnDataEq (u + 2) (v + 2)) (c : Cell)
+    (hc : TopRight (F u v) c) : Shares u v ρ c ↔ Visit u ρ c :=
+  TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_iff_visit u v ρ hu hv huv h hρ c hc
+
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v) (h : BlankReturnDataEq u v)
+    (hρ : FirstSinglePass u v ρ) (_hslide : ¬ BlankReturnDataEq (u + 2) (v + 2)) (c : Cell)
+    (hc : TopRight (F u v) c) (hg : OnGamma (σ (u + ρ + 1)) ⟨c, Side.south⟩) : Shares u v ρ c :=
+  TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_of_onGamma_succ u v ρ hu hv huv h hρ c hc hg
+
+end AgvConformance
+
+-- (vii) the two propositions of /private/tmp/claude-501/s/287161708042/scratchpad/agv_inputs_open/targets_fixed.lean,
+-- copied by /private/tmp/claude-501/s/287161708042/scratchpad/agv/gen_conform.py (not retyped), each as example : <proposition> := @<name>,
+-- in the namespace and with the open line of that file; then the signature block
+namespace TurmiteLean.Highways.PlateauAllGapSharing
+open TurmiteLean.Parity PlateauSeparation PlateauFirstContact
+
+-- (vii) TA topRight_cell_shares_iff_visit
+example : ∀ (u v ρ : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v → FirstSinglePass u v ρ →
+    ∀ c : Cell,
+      (c ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 ≤ c.2) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 = c.2 → d.1 ≤ c.1)) →
+      ((∃ y : Cell, ∃ b : Side, SinglePass u v ρ y ∧ 0 ≤ y.2 ∧ labelDifference u v ⟨y, b⟩ = 1 ∧
+          (tiling (lapIter u Parity.blank)).CurveConnected ⟨c, Side.south⟩ ⟨y, b⟩) ↔
+        (∃ z : Cell, ∃ s : Side, (tiling (lapIter u Parity.blank)).CurveConnected ⟨c, Side.south⟩ ⟨z, s⟩ ∧
+          0 < visitCount (lapIter (u + ρ) Parity.blank) z)) :=
+  @TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_iff_visit
+
+-- (vii) TB topRight_cell_shares_of_onGamma_succ
+example : ∀ (u v ρ : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v → FirstSinglePass u v ρ →
+    ∀ c : Cell,
+      (c ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 ≤ c.2) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 = c.2 → d.1 ≤ c.1)) →
+      OnGamma (lapIter (u + ρ + 1) Parity.blank) ⟨c, Side.south⟩ →
+      ∃ y : Cell, ∃ b : Side, SinglePass u v ρ y ∧ 0 ≤ y.2 ∧ labelDifference u v ⟨y, b⟩ = 1 ∧
+        (tiling (lapIter u Parity.blank)).CurveConnected ⟨c, Side.south⟩ ⟨y, b⟩ :=
+  @TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_of_onGamma_succ
+
+-- signatures of the two public theorems: plain (the proof argument of returnTime prints as ⋯), with pp.proofs, and
+-- with pp.fullNames (which `blank` and which namespaces the statements use); then the dependencies
+#check @TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_iff_visit
+
+set_option pp.proofs true in
+#check @TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_iff_visit
+
+set_option pp.fullNames true in
+#check @TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_iff_visit
+
+#print axioms TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_iff_visit
+
+#check @TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_of_onGamma_succ
+
+set_option pp.proofs true in
+#check @TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_of_onGamma_succ
+
+set_option pp.fullNames true in
+#check @TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_of_onGamma_succ
+
+#print axioms TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_of_onGamma_succ
+
+end TurmiteLean.Highways.PlateauAllGapSharing

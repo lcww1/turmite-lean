@@ -1,0 +1,46 @@
+import TurmiteLean.Highways.PlateauSouthSupportSide.SouthSide
+import TurmiteLean.Highways.PlateauLowerRowSeparation.TopRightCell
+import Lean
+
+-- Scratch probe of the subagent (Phase 1, step 2): with exactly the two imports planned for VisitCriterion.lean,
+-- resolve each identifier as the new modules will write it (same namespace, same open line) and print the constant
+-- it resolves to and the constant's DEFINING MODULE; then say whether three modules lie in the import closure.
+-- Text about names only: nothing here constructs or evaluates a lap, a stage, a walk, a footprint, a tiling, a curve,
+-- a visit count or any other object of the turmite.
+
+namespace TurmiteLean.Highways.PlateauAllGapSharing
+open TurmiteLean.Parity PlateauSeparation PlateauFirstContact
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let ids : List Name := [
+    `PlateauSouthSupportSide.topRight_cell_south_support_side,
+    `PlateauLowerRowSeparation.topRight_cell_not_connected_lower_support,
+    `PlateauLowerRowSeparation.singlePass_support_side,
+    `PlateauTopRightCell.topRight_cell_ne_first_contact,
+    `labelDifference_zero_on_gamma, `parity_one_ne_zero, `historyParity_blank_const_off_gamma,
+    `mask_positive_iff_singlePass, `zero_below, `SinglePass, `FirstSinglePass, `firstSinglePass_lt,
+    `labelDifference, `returnMask, `labelDifference_admissible,
+    `AdmissibleChange, `AdmissibleChange.arc_constant, `AdmissibleChange.constant_on_connected, `changeMask,
+    `GammaCell, `gammaCell_iff, `AttachedAt, `OnCompanion, `onGamma_lap_confined,
+    `OnGamma, `visitCount, `Exchanged, `tiling_lap_of_not, `not_exchanged_of_zero, `lapSymbols,
+    `connected_iff_of_agree, `Configuration.CurveConnected, `Configuration.curve_equivalence,
+    `blank, `blank_blockAligned, `BlockAligned.finiteRotorSupport, `returnTime, `lapIter_succ', `lapIter,
+    `walkFootprint, `BlankReturnDataEq, `tiling, `entryPair, `arcEntry, `arcEntry_mem, `arcEntry_pair,
+    `oddColour, `Tile.mate, `historyParity, `Cell, `Side, `Side.south, `SymbolField, `Labels, `LatticeHalfEdge,
+    `Parity, `departureCount]
+  for id in ids do
+    try
+      let n ← resolveGlobalConstNoOverload (mkIdent id)
+      let m := match env.getModuleIdxFor? n with
+        | some idx => env.header.moduleNames[idx.toNat]!
+        | none => Name.anonymous
+      logInfo m!"RESOLVED {id} => {n} | defining module {m}"
+    catch e =>
+      logInfo m!"NOT RESOLVED {id}: {e.toMessageData}"
+  for mod in [`TurmiteLean.Parity.ContactPersistence, `TurmiteLean.Highways.PlateauFirstContact.StoppedShadow,
+      `TurmiteLean.Parity.Companions] do
+    logInfo m!"IN CLOSURE {mod}: {env.header.moduleNames.contains mod}"
+
+end TurmiteLean.Highways.PlateauAllGapSharing

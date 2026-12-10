@@ -1,0 +1,276 @@
+import TurmiteLean.Highways.PlateauAllGapSharing.NextLapSharing
+import TurmiteLean.Highways.PlateauTopRightCell.FirstContact
+
+/-! Orchestrator contract check (the all-gap visit criterion and public next-lap sharing).
+Part 1: the two fixed propositions of `targets_fixed.lean`, verbatim, are closed by the theorems of the agreed
+names. Part 2: the commission's contracts, written in the commission's notation with eight local
+abbreviations, are closed by the two new theorems: both directions of A, the implication B, and the binding
+example, which obtains the existing cell of `topRight_cell_ne_first_contact` once and applies A and B to that
+very witness and its literal south side. Part 3 prints the targets and the theorems. Nothing here is
+evaluated; no stage, visit count, return time, walk, footprint, tiling or curve is computed. -/
+
+namespace TurmiteLean.Highways.PlateauAllGapSharing
+open TurmiteLean.Parity PlateauSeparation PlateauFirstContact
+
+-- Part 1
+example : ∀ (u v ρ : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v → FirstSinglePass u v ρ →
+    ∀ c : Cell,
+      (c ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 ≤ c.2) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 = c.2 → d.1 ≤ c.1)) →
+      ((∃ y : Cell, ∃ b : Side, SinglePass u v ρ y ∧ 0 ≤ y.2 ∧ labelDifference u v ⟨y, b⟩ = 1 ∧
+          (tiling (lapIter u Parity.blank)).CurveConnected ⟨c, Side.south⟩ ⟨y, b⟩) ↔
+        (∃ z : Cell, ∃ s : Side, (tiling (lapIter u Parity.blank)).CurveConnected ⟨c, Side.south⟩ ⟨z, s⟩ ∧
+          0 < visitCount (lapIter (u + ρ) Parity.blank) z)) := @topRight_cell_shares_iff_visit
+
+example : ∀ (u v ρ : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v → FirstSinglePass u v ρ →
+    ∀ c : Cell,
+      (c ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 ≤ c.2) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 = c.2 → d.1 ≤ c.1)) →
+      OnGamma (lapIter (u + ρ + 1) Parity.blank) ⟨c, Side.south⟩ →
+      ∃ y : Cell, ∃ b : Side, SinglePass u v ρ y ∧ 0 ≤ y.2 ∧ labelDifference u v ⟨y, b⟩ = 1 ∧
+        (tiling (lapIter u Parity.blank)).CurveConnected ⟨c, Side.south⟩ ⟨y, b⟩ := @topRight_cell_shares_of_onGamma_succ
+
+end TurmiteLean.Highways.PlateauAllGapSharing
+
+namespace AgvContract
+open TurmiteLean TurmiteLean.Parity TurmiteLean.Highways.PlateauSeparation
+  TurmiteLean.Highways.PlateauFirstContact TurmiteLean.Highways.PlateauTopRightCell
+  TurmiteLean.Highways.PlateauSouthSupportSide
+  TurmiteLean.Highways.PlateauFirstContactVisitCount
+  TurmiteLean.Highways.PlateauAllGapSharing
+
+/-- The commission's conjunction on the prescribed cell: membership, maximum row, maximum column on that row. -/
+abbrev TopRight (F : List Cell) (c : Cell) : Prop :=
+  c ∈ F ∧ (∀ d ∈ F, d.2 ≤ c.2) ∧ (∀ d ∈ F, d.2 = c.2 → d.1 ≤ c.1)
+
+/-- The commission's t(i). -/
+noncomputable abbrev t (i : Nat) : Nat := returnTime Parity.blank blank_blockAligned.finiteRotorSupport i
+
+/-- The commission's F. -/
+noncomputable abbrev F (u v : Nat) : List Cell := walkFootprint Parity.blank (t u) (t v)
+
+/-- The commission's σₘ. -/
+noncomputable abbrev σ (m : Nat) : SymbolField := lapIter m Parity.blank
+
+/-- The commission's Tₘ. -/
+noncomputable abbrev T (m : Nat) : Configuration := tiling (σ m)
+
+/-- The commission's δ. -/
+noncomputable abbrev δ (u v : Nat) : Labels := labelDifference u v
+
+/-- The commission's Shares(c), with q★ the literal ⟨c, Side.south⟩. -/
+abbrev Shares (u v ρ : Nat) (c : Cell) : Prop :=
+  ∃ y : Cell, ∃ b : Side, SinglePass u v ρ y ∧ 0 ≤ y.2 ∧
+    δ u v ⟨y, b⟩ = 1 ∧ (T u).CurveConnected ⟨c, Side.south⟩ ⟨y, b⟩
+
+/-- The commission's Visit(c), with r = u + ρ and q★ the literal ⟨c, Side.south⟩. -/
+abbrev Visit (u ρ : Nat) (c : Cell) : Prop :=
+  ∃ z : Cell, ∃ s : Side, (T u).CurveConnected ⟨c, Side.south⟩ ⟨z, s⟩ ∧
+    0 < visitCount (σ (u + ρ)) z
+
+-- C1: contract A for a PRESCRIBED cell c, in the commission's notation: Shares(c) ↔ Visit(c)
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+    (h : BlankReturnDataEq u v) (hρ : FirstSinglePass u v ρ) (c : Cell) (hc : TopRight (F u v) c) :
+    Shares u v ρ c ↔ Visit u ρ c :=
+  topRight_cell_shares_iff_visit u v ρ hu hv huv h hρ c hc
+
+-- C2: the forward direction of A
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+    (h : BlankReturnDataEq u v) (hρ : FirstSinglePass u v ρ) (c : Cell) (hc : TopRight (F u v) c)
+    (hs : Shares u v ρ c) : Visit u ρ c :=
+  (topRight_cell_shares_iff_visit u v ρ hu hv huv h hρ c hc).mp hs
+
+-- C3: the reverse direction of A from a SUPPLIED cell z and side s: a base connection from the literal south side
+-- of c and a positive visit count of the lap r at z, with no row, mask, label, exchange or OnGamma condition
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+    (h : BlankReturnDataEq u v) (hρ : FirstSinglePass u v ρ) (c : Cell) (hc : TopRight (F u v) c)
+    (z : Cell) (s : Side) (hz : (T u).CurveConnected ⟨c, Side.south⟩ ⟨z, s⟩)
+    (hpos : 0 < visitCount (σ (u + ρ)) z) : Shares u v ρ c :=
+  (topRight_cell_shares_iff_visit u v ρ hu hv huv h hρ c hc).mpr ⟨z, s, hz, hpos⟩
+
+-- C4: contract B for the same kind of prescribed cell: q★ on the origin curve of the lap r + 1 gives Shares(c)
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+    (h : BlankReturnDataEq u v) (hρ : FirstSinglePass u v ρ) (c : Cell) (hc : TopRight (F u v) c)
+    (hg : OnGamma (σ (u + ρ + 1)) ⟨c, Side.south⟩) : Shares u v ρ c :=
+  topRight_cell_shares_of_onGamma_succ u v ρ hu hv huv h hρ c hc hg
+
+-- C5: B, then the forward direction of A: q★ on the origin curve of the lap r + 1 gives Visit(c)
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+    (h : BlankReturnDataEq u v) (hρ : FirstSinglePass u v ρ) (c : Cell) (hc : TopRight (F u v) c)
+    (hg : OnGamma (σ (u + ρ + 1)) ⟨c, Side.south⟩) : Visit u ρ c :=
+  (topRight_cell_shares_iff_visit u v ρ hu hv huv h hρ c hc).mp
+    (topRight_cell_shares_of_onGamma_succ u v ρ hu hv huv h hρ c hc hg)
+
+-- C6: the binding example. The EXISTING cell of topRight_cell_ne_first_contact is obtained once; the label at its
+-- literal south side, contract A and contract B are all about that very witness. No gap hypothesis.
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+    (h : BlankReturnDataEq u v) (hρ : FirstSinglePass u v ρ) :
+    ∃ c : Cell, TopRight (F u v) c ∧
+      departureCount Parity.blank (t u) (t v - t u) c = 1 ∧
+      (∀ y : Cell, SinglePass u v ρ y → c ≠ y) ∧
+      δ u v ⟨c, Side.south⟩ = 1 ∧
+      (Shares u v ρ c ↔ Visit u ρ c) ∧
+      (OnGamma (σ (u + ρ + 1)) ⟨c, Side.south⟩ → Shares u v ρ c) := by
+  obtain ⟨c, hc, hd, hne⟩ := topRight_cell_ne_first_contact u v ρ hu hv huv h hρ
+  exact ⟨c, hc, hd, hne, topRight_cell_south_support_side u v hu hv huv h c hc,
+    topRight_cell_shares_iff_visit u v ρ hu hv huv h hρ c hc,
+    topRight_cell_shares_of_onGamma_succ u v ρ hu hv huv h hρ c hc⟩
+
+-- C7: A and B with ρ = 3 (no lower bound on ρ is a hypothesis)
+example (u v : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+    (h : BlankReturnDataEq u v) (hρ : FirstSinglePass u v 3) (c : Cell) (hc : TopRight (F u v) c) :
+    (Shares u v 3 c ↔ Visit u 3 c) ∧ (OnGamma (σ (u + 3 + 1)) ⟨c, Side.south⟩ → Shares u v 3 c) :=
+  ⟨topRight_cell_shares_iff_visit u v 3 hu hv huv h hρ c hc,
+    topRight_cell_shares_of_onGamma_succ u v 3 hu hv huv h hρ c hc⟩
+
+-- C8: A and B with a STRICT gap among the hypotheses (unused: neither contract has a gap hypothesis)
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+    (h : BlankReturnDataEq u v) (hρ : FirstSinglePass u v ρ) (_hgap : u + ρ + 3 < v)
+    (c : Cell) (hc : TopRight (F u v) c) :
+    (Shares u v ρ c ↔ Visit u ρ c) ∧ (OnGamma (σ (u + ρ + 1)) ⟨c, Side.south⟩ → Shares u v ρ c) :=
+  ⟨topRight_cell_shares_iff_visit u v ρ hu hv huv h hρ c hc,
+    topRight_cell_shares_of_onGamma_succ u v ρ hu hv huv h hρ c hc⟩
+
+-- C9: A and B with the equality gap v = r + 2 among the hypotheses (unused)
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+    (h : BlankReturnDataEq u v) (hρ : FirstSinglePass u v ρ) (_hgap : v = u + ρ + 2)
+    (c : Cell) (hc : TopRight (F u v) c) :
+    (Shares u v ρ c ↔ Visit u ρ c) ∧ (OnGamma (σ (u + ρ + 1)) ⟨c, Side.south⟩ → Shares u v ρ c) :=
+  ⟨topRight_cell_shares_iff_visit u v ρ hu hv huv h hρ c hc,
+    topRight_cell_shares_of_onGamma_succ u v ρ hu hv huv h hρ c hc⟩
+
+-- C10: A and B with a SUCCESSFUL +2 slide among the hypotheses (unused: no slide outcome is assumed)
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+    (h : BlankReturnDataEq u v) (hρ : FirstSinglePass u v ρ)
+    (_hslide : BlankReturnDataEq (u + 2) (v + 2)) (c : Cell) (hc : TopRight (F u v) c) :
+    (Shares u v ρ c ↔ Visit u ρ c) ∧ (OnGamma (σ (u + ρ + 1)) ⟨c, Side.south⟩ → Shares u v ρ c) :=
+  ⟨topRight_cell_shares_iff_visit u v ρ hu hv huv h hρ c hc,
+    topRight_cell_shares_of_onGamma_succ u v ρ hu hv huv h hρ c hc⟩
+
+-- C11: A and B with a FAILED +2 slide among the hypotheses (unused)
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+    (h : BlankReturnDataEq u v) (hρ : FirstSinglePass u v ρ)
+    (_hfail : ¬ BlankReturnDataEq (u + 2) (v + 2)) (c : Cell) (hc : TopRight (F u v) c) :
+    (Shares u v ρ c ↔ Visit u ρ c) ∧ (OnGamma (σ (u + ρ + 1)) ⟨c, Side.south⟩ → Shares u v ρ c) :=
+  ⟨topRight_cell_shares_iff_visit u v ρ hu hv huv h hρ c hc,
+    topRight_cell_shares_of_onGamma_succ u v ρ hu hv huv h hρ c hc⟩
+
+-- C12: the same Shares as the accepted theorems at 0a9680af. At the gap v = r + 3 the accepted equivalence and
+-- contract A give: Visit(c) ↔ q★ on the origin curve of the lap r + 1 (both theorems are about one proposition)
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+    (h : BlankReturnDataEq u v) (hρ : FirstSinglePass u v ρ) (hgap : v = u + ρ + 3)
+    (c : Cell) (hc : TopRight (F u v) c) :
+    Visit u ρ c ↔ OnGamma (σ (u + ρ + 1)) ⟨c, Side.south⟩ :=
+  (topRight_cell_shares_iff_visit u v ρ hu hv huv h hρ c hc).symm.trans
+    (topRight_cell_shares_iff_onGamma_succ u v ρ hu hv huv h hρ hgap c hc)
+
+-- C13: at the gap v = r + 3 the reverse implication of the accepted equivalence is contract B
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+    (h : BlankReturnDataEq u v) (hρ : FirstSinglePass u v ρ) (hgap : v = u + ρ + 3)
+    (c : Cell) (hc : TopRight (F u v) c) (hg : OnGamma (σ (u + ρ + 1)) ⟨c, Side.south⟩) :
+    Shares u v ρ c ∧ Shares u v ρ c :=
+  ⟨topRight_cell_shares_of_onGamma_succ u v ρ hu hv huv h hρ c hc hg,
+    (topRight_cell_shares_iff_onGamma_succ u v ρ hu hv huv h hρ hgap c hc).mpr hg⟩
+
+-- C14: contract A is about the literal south side of the prescribed cell: a positive visit count of the lap r at
+-- the cell c ITSELF gives Shares(c) (z = c, s = Side.south; a half-edge is connected to itself)
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+    (h : BlankReturnDataEq u v) (hρ : FirstSinglePass u v ρ) (c : Cell) (hc : TopRight (F u v) c)
+    (hpos : 0 < visitCount (σ (u + ρ)) c) : Shares u v ρ c :=
+  (topRight_cell_shares_iff_visit u v ρ hu hv huv h hρ c hc).mpr
+    ⟨c, Side.south, (Configuration.curve_equivalence (T u)).refl ⟨c, Side.south⟩, hpos⟩
+
+end AgvContract
+
+namespace TurmiteLean.Highways.PlateauAllGapSharing
+open TurmiteLean.Parity PlateauSeparation PlateauFirstContact
+
+-- Part 3: target, then theorem, proof terms printed (TA topRight_cell_shares_iff_visit)
+set_option pp.proofs true in
+#check (∀ (u v ρ : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v → FirstSinglePass u v ρ →
+    ∀ c : Cell,
+      (c ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 ≤ c.2) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 = c.2 → d.1 ≤ c.1)) →
+      ((∃ y : Cell, ∃ b : Side, SinglePass u v ρ y ∧ 0 ≤ y.2 ∧ labelDifference u v ⟨y, b⟩ = 1 ∧
+          (tiling (lapIter u Parity.blank)).CurveConnected ⟨c, Side.south⟩ ⟨y, b⟩) ↔
+        (∃ z : Cell, ∃ s : Side, (tiling (lapIter u Parity.blank)).CurveConnected ⟨c, Side.south⟩ ⟨z, s⟩ ∧
+          0 < visitCount (lapIter (u + ρ) Parity.blank) z)) : Prop)
+set_option pp.proofs true in
+#check @topRight_cell_shares_iff_visit
+-- Part 3: target, then theorem, plain (TA topRight_cell_shares_iff_visit)
+#check (∀ (u v ρ : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v → FirstSinglePass u v ρ →
+    ∀ c : Cell,
+      (c ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 ≤ c.2) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 = c.2 → d.1 ≤ c.1)) →
+      ((∃ y : Cell, ∃ b : Side, SinglePass u v ρ y ∧ 0 ≤ y.2 ∧ labelDifference u v ⟨y, b⟩ = 1 ∧
+          (tiling (lapIter u Parity.blank)).CurveConnected ⟨c, Side.south⟩ ⟨y, b⟩) ↔
+        (∃ z : Cell, ∃ s : Side, (tiling (lapIter u Parity.blank)).CurveConnected ⟨c, Side.south⟩ ⟨z, s⟩ ∧
+          0 < visitCount (lapIter (u + ρ) Parity.blank) z)) : Prop)
+#check @topRight_cell_shares_iff_visit
+#print axioms topRight_cell_shares_iff_visit
+
+-- Part 3: target, then theorem, proof terms printed (TB topRight_cell_shares_of_onGamma_succ)
+set_option pp.proofs true in
+#check (∀ (u v ρ : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v → FirstSinglePass u v ρ →
+    ∀ c : Cell,
+      (c ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 ≤ c.2) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 = c.2 → d.1 ≤ c.1)) →
+      OnGamma (lapIter (u + ρ + 1) Parity.blank) ⟨c, Side.south⟩ →
+      ∃ y : Cell, ∃ b : Side, SinglePass u v ρ y ∧ 0 ≤ y.2 ∧ labelDifference u v ⟨y, b⟩ = 1 ∧
+        (tiling (lapIter u Parity.blank)).CurveConnected ⟨c, Side.south⟩ ⟨y, b⟩ : Prop)
+set_option pp.proofs true in
+#check @topRight_cell_shares_of_onGamma_succ
+-- Part 3: target, then theorem, plain (TB topRight_cell_shares_of_onGamma_succ)
+#check (∀ (u v ρ : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v → FirstSinglePass u v ρ →
+    ∀ c : Cell,
+      (c ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 ≤ c.2) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 = c.2 → d.1 ≤ c.1)) →
+      OnGamma (lapIter (u + ρ + 1) Parity.blank) ⟨c, Side.south⟩ →
+      ∃ y : Cell, ∃ b : Side, SinglePass u v ρ y ∧ 0 ≤ y.2 ∧ labelDifference u v ⟨y, b⟩ = 1 ∧
+        (tiling (lapIter u Parity.blank)).CurveConnected ⟨c, Side.south⟩ ⟨y, b⟩ : Prop)
+#check @topRight_cell_shares_of_onGamma_succ
+#print axioms topRight_cell_shares_of_onGamma_succ
+
+end TurmiteLean.Highways.PlateauAllGapSharing

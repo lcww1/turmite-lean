@@ -1,0 +1,180 @@
+TOTAL 14
+TYPE TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_iff_visit :
+∀ (u v ρ : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+            ∀ (c : TurmiteLean.Cell),
+              (c ∈
+                    TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                      (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank ⋯ u)
+                      (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank ⋯ v) ∧
+                  (∀ (d : TurmiteLean.Cell),
+                      d ∈
+                          TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                            (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank ⋯ u)
+                            (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank ⋯ v) →
+                        d.snd ≤ c.snd) ∧
+                    ∀ (d : TurmiteLean.Cell),
+                      d ∈
+                          TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                            (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank ⋯ u)
+                            (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank ⋯ v) →
+                        d.snd = c.snd → d.fst ≤ c.fst) →
+                ((∃ y b,
+                    TurmiteLean.Highways.PlateauFirstContact.SinglePass u v ρ y ∧
+                      0 ≤ y.snd ∧
+                        TurmiteLean.Highways.PlateauSeparation.labelDifference u v { cell := y, side := b } = 1 ∧
+                          (TurmiteLean.Parity.tiling
+                                (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank)).CurveConnected
+                            { cell := c, side := TurmiteLean.Side.south } { cell := y, side := b }) ↔
+                  ∃ z s,
+                    (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank)).CurveConnected
+                        { cell := c, side := TurmiteLean.Side.south } { cell := z, side := s } ∧
+                      0 < TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter (u + ρ) TurmiteLean.Parity.blank) z)
+TYPE TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_of_onGamma_succ :
+∀ (u v ρ : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+            ∀ (c : TurmiteLean.Cell),
+              (c ∈
+                    TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                      (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank ⋯ u)
+                      (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank ⋯ v) ∧
+                  (∀ (d : TurmiteLean.Cell),
+                      d ∈
+                          TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                            (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank ⋯ u)
+                            (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank ⋯ v) →
+                        d.snd ≤ c.snd) ∧
+                    ∀ (d : TurmiteLean.Cell),
+                      d ∈
+                          TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                            (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank ⋯ u)
+                            (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank ⋯ v) →
+                        d.snd = c.snd → d.fst ≤ c.fst) →
+                TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter (u + ρ + 1) TurmiteLean.Parity.blank)
+                    { cell := c, side := TurmiteLean.Side.south } →
+                  ∃ y b,
+                    TurmiteLean.Highways.PlateauFirstContact.SinglePass u v ρ y ∧
+                      0 ≤ y.snd ∧
+                        TurmiteLean.Highways.PlateauSeparation.labelDifference u v { cell := y, side := b } = 1 ∧
+                          (TurmiteLean.Parity.tiling
+                                (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank)).CurveConnected
+                            { cell := c, side := TurmiteLean.Side.south } { cell := y, side := b }
+TYPE _private.TurmiteLean.Highways.PlateauAllGapSharing.NextLapSharing.0.TurmiteLean.Highways.PlateauAllGapSharing.arcEntry_label_eq :
+∀ {σ : TurmiteLean.Parity.SymbolField} {V : TurmiteLean.Cell → Bool} {δ : TurmiteLean.Parity.Labels},
+  TurmiteLean.Parity.AdmissibleChange σ V δ →
+    ∀ (x : TurmiteLean.Cell) (s : TurmiteLean.Side),
+      δ { cell := x, side := TurmiteLean.Parity.arcEntry (TurmiteLean.oddColour x) (TurmiteLean.Parity.tiling σ x) s } =
+        δ { cell := x, side := s }
+TYPE _private.TurmiteLean.Highways.PlateauAllGapSharing.NextLapSharing.0.TurmiteLean.Highways.PlateauAllGapSharing.changeMask_of_sides_ne :
+∀ {σ : TurmiteLean.Parity.SymbolField} {V : TurmiteLean.Cell → Bool} {δ : TurmiteLean.Parity.Labels},
+  TurmiteLean.Parity.AdmissibleChange σ V δ →
+    ∀ (x : TurmiteLean.Cell) (s₁ s : TurmiteLean.Side),
+      δ { cell := x, side := s₁ } ≠ δ { cell := x, side := s } → TurmiteLean.Parity.changeMask δ x
+TYPE _private.TurmiteLean.Highways.PlateauAllGapSharing.NextLapSharing.0.TurmiteLean.Highways.PlateauAllGapSharing.component_cell_unvisited :
+∀ (u v ρ : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      TurmiteLean.Parity.BlankReturnDataEq u v →
+        TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+          ∀ (q : TurmiteLean.LatticeHalfEdge),
+            TurmiteLean.Highways.PlateauSeparation.labelDifference u v q = 1 →
+              ∀ (z : TurmiteLean.Cell) (s₁ : TurmiteLean.Side),
+                (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank)).CurveConnected q
+                    { cell := z, side := s₁ } →
+                  ∀ (k : Nat),
+                    k < ρ →
+                      TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter (u + k) TurmiteLean.Parity.blank) z = 0
+TYPE _private.TurmiteLean.Highways.PlateauAllGapSharing.NextLapSharing.0.TurmiteLean.Highways.PlateauAllGapSharing.component_tile_agree :
+∀ (u v ρ : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      TurmiteLean.Parity.BlankReturnDataEq u v →
+        TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+          ∀ (q : TurmiteLean.LatticeHalfEdge),
+            TurmiteLean.Highways.PlateauSeparation.labelDifference u v q = 1 →
+              ∀ (z : TurmiteLean.Cell) (s₁ : TurmiteLean.Side),
+                (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank)).CurveConnected q
+                    { cell := z, side := s₁ } →
+                  ∀ (k : Nat),
+                    k ≤ ρ →
+                      TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter (u + k) TurmiteLean.Parity.blank) z =
+                        TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank) z
+TYPE _private.TurmiteLean.Highways.PlateauAllGapSharing.NextLapSharing.0.TurmiteLean.Highways.PlateauAllGapSharing.component_tile_agree._proof_1_1 :
+∀ (u v ρ k : Nat), k + 1 ≤ ρ → ¬k < ρ → False
+TYPE _private.TurmiteLean.Highways.PlateauAllGapSharing.NextLapSharing.0.TurmiteLean.Highways.PlateauAllGapSharing.component_tile_agree._proof_1_2 :
+∀ (u v ρ : Nat) (z : TurmiteLean.Cell) (k : Nat), k + 1 ≤ ρ → ¬k ≤ ρ → False
+TYPE _private.TurmiteLean.Highways.PlateauAllGapSharing.NextLapSharing.0.TurmiteLean.Highways.PlateauAllGapSharing.connection_transfer :
+∀ (u v ρ : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      TurmiteLean.Parity.BlankReturnDataEq u v →
+        TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+          ∀ (q : TurmiteLean.LatticeHalfEdge),
+            TurmiteLean.Highways.PlateauSeparation.labelDifference u v q = 1 →
+              ∀ (p : TurmiteLean.LatticeHalfEdge),
+                (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter (u + ρ) TurmiteLean.Parity.blank)).CurveConnected
+                    p q →
+                  (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank)).CurveConnected q p
+TYPE _private.TurmiteLean.Highways.PlateauAllGapSharing.NextLapSharing.0.TurmiteLean.Highways.PlateauAllGapSharing.onCompanion_of_onGamma_next :
+∀ (u v ρ : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      TurmiteLean.Parity.BlankReturnDataEq u v →
+        TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+          ∀ (q : TurmiteLean.LatticeHalfEdge),
+            TurmiteLean.Highways.PlateauSeparation.labelDifference u v q = 1 →
+              TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter (u + ρ + 1) TurmiteLean.Parity.blank) q →
+                TurmiteLean.Parity.OnCompanion (TurmiteLean.Parity.lapIter (u + ρ) TurmiteLean.Parity.blank) q
+TYPE _private.TurmiteLean.Highways.PlateauAllGapSharing.VisitCriterion.0.TurmiteLean.Highways.PlateauAllGapSharing.arcEntry_label_eq :
+∀ {σ : TurmiteLean.Parity.SymbolField} {V : TurmiteLean.Cell → Bool} {δ : TurmiteLean.Parity.Labels},
+  TurmiteLean.Parity.AdmissibleChange σ V δ →
+    ∀ (x : TurmiteLean.Cell) (s : TurmiteLean.Side),
+      δ { cell := x, side := TurmiteLean.Parity.arcEntry (TurmiteLean.oddColour x) (TurmiteLean.Parity.tiling σ x) s } =
+        δ { cell := x, side := s }
+TYPE _private.TurmiteLean.Highways.PlateauAllGapSharing.VisitCriterion.0.TurmiteLean.Highways.PlateauAllGapSharing.changeMask_of_sides_ne :
+∀ {σ : TurmiteLean.Parity.SymbolField} {V : TurmiteLean.Cell → Bool} {δ : TurmiteLean.Parity.Labels},
+  TurmiteLean.Parity.AdmissibleChange σ V δ →
+    ∀ (x : TurmiteLean.Cell) (s₁ s : TurmiteLean.Side),
+      δ { cell := x, side := s₁ } ≠ δ { cell := x, side := s } → TurmiteLean.Parity.changeMask δ x
+TYPE _private.TurmiteLean.Highways.PlateauAllGapSharing.VisitCriterion.0.TurmiteLean.Highways.PlateauAllGapSharing.witness_of_visit :
+∀ (u v ρ : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+            ∀ (c : TurmiteLean.Cell),
+              (c ∈
+                    TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                      (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank ⋯ u)
+                      (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank ⋯ v) ∧
+                  (∀ (d : TurmiteLean.Cell),
+                      d ∈
+                          TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                            (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank ⋯ u)
+                            (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank ⋯ v) →
+                        d.snd ≤ c.snd) ∧
+                    ∀ (d : TurmiteLean.Cell),
+                      d ∈
+                          TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                            (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank ⋯ u)
+                            (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank ⋯ v) →
+                        d.snd = c.snd → d.fst ≤ c.fst) →
+                ∀ (z : TurmiteLean.Cell) (s : TurmiteLean.Side),
+                  (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank)).CurveConnected
+                      { cell := c, side := TurmiteLean.Side.south } { cell := z, side := s } →
+                    0 < TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter (u + ρ) TurmiteLean.Parity.blank) z →
+                      TurmiteLean.Highways.PlateauFirstContact.SinglePass u v ρ z ∧
+                        0 ≤ z.snd ∧
+                          TurmiteLean.Highways.PlateauSeparation.labelDifference u v { cell := z, side := s } = 1
+TYPE _private.TurmiteLean.Highways.PlateauAllGapSharing.VisitCriterion.0.TurmiteLean.Highways.PlateauAllGapSharing.witness_of_visit._proof_1_1 :
+∀ (u v ρ : Nat) (z : TurmiteLean.Cell), ¬0 ≤ z.snd → ¬z.snd ≤ -1 → False
+exit status: 0 ; end (date -u): Wed Dec  9 23:18:56 UTC 2026

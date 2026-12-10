@@ -1,0 +1,342 @@
+--- /private/tmp/claude-501/s/287161708042/scratchpad/agv/final/main_text_v1.md	2026-12-10 01:11:37
++++ /private/tmp/claude-501/s/287161708042/scratchpad/agv/final/main_text_v2.md	2026-12-10 01:44:13
+@@ -1,11 +1,13 @@
+ # M2: the all-gap visit criterion and public next-lap sharing (report)
+ 
+ Branch `lean/m2-all-gap-visit-criterion-next-lap-sharing-2026-12-09`, baseline
+-`0a9680affec2892970485187bed6015164346875`; first version, 2026-12-10, by the subagent (Claude Opus 5.5) for the
++`0a9680affec2892970485187bed6015164346875`; second version, 2026-12-10, by the subagent (Claude Opus 5.5) for the
+ orchestrating session (Claude Fable 5.2). A quotation in guillemets carries a label: [C:n] names line n of the record
+ `docs/m2_all_gap_visit_criterion_next_lap_sharing_instruction_verbatim.md`, whose lines 12 to 67 are the commission,
+-and [M2:path:n] line n of a repository file. Items A1 to K are those of the session's figures for this report;
+-evidence paths are relative to `docs/m2_all_gap_visit_criterion_next_lap_sharing_evidence/`.
++and [M2:path:n] line n of a repository file. Evidence paths are relative to
++`docs/m2_all_gap_visit_criterion_next_lap_sharing_evidence/`. Items A1 to K are those of the session's figures,
++`process/briefs/session_figures_phase4.txt`; items with a prime, such as D1' and G', those of its addendum,
++`process/briefs/phase5/session_figures_addendum_1.txt`.
+ 
+ ## 1. Status
+ 
+@@ -14,9 +16,9 @@
+ `topRight_cell_shares_iff_visit` in the module `TurmiteLean.Highways.PlateauAllGapSharing.VisitCriterion` and
+ `topRight_cell_shares_of_onGamma_succ` in `TurmiteLean.Highways.PlateauAllGapSharing.NextLapSharing`. In words, the
+ first says that, for odd returns u < v of the blank start with equal return data, least single-pass offset ρ and a
+-prescribed top-right cell c, a first-contact cell in a row ≥ 0 has a side with label difference 1 on the Tᵤ curve of
+-q★ = ⟨c, south⟩ exactly when the lap r = u + ρ visits a cell with a side on that curve; the second, that q★ on the
+-origin curve of the lap r + 1 suffices for that sharing, its proof applying the first (`NextLapSharing.lean` line
++prescribed top-right cell c, some first-contact cell in a row ≥ 0 has a side with label difference 1 on the Tᵤ curve
++of q★ = ⟨c, south⟩ exactly when the lap r = u + ρ visits some cell with a side on that curve; the second, that q★ on
++the origin curve of the lap r + 1 suffices for that sharing, its proof applying the first (`NextLapSharing.lean` line
+ 222). Both are conditional on their hypotheses: they say nothing about whether a pair with those hypotheses exists,
+ nor whether either side of the equivalence, or the premise of the implication, holds at any pair. With the existing
+ public `topRight_cell_ne_first_contact`, both are applied to that theorem's own cell in a Lean example of the
+@@ -191,14 +193,14 @@
+ 
+ | the commission | answer |
+ |---|---|
+-| «Prescribe c in F = walkFootprint Parity.blank (t u) (t v) with the same conjunction as ShortestGap.lean lines 224–232:»[C:18] | By the session's script the conjunction is byte-identical in its three occurrences: `VisitCriterion.lean` lines 137 to 145 and 182 to 190 (at line 190 after the two characters ending the binder list are removed), `NextLapSharing.lean` lines 201 to 209 (item C6). |
++| «Prescribe c in F = walkFootprint Parity.blank (t u) (t v) with the same conjunction as ShortestGap.lean lines 224–232:»[C:18] | By the session's script each of its three occurrences is byte-identical to the reference, `ShortestGap.lean` lines 224 to 232 (653 bytes): `VisitCriterion.lean` lines 137 to 145 and 182 to 190 (at line 190 after the two characters ending the binder list are removed) and `NextLapSharing.lean` lines 201 to 209 (item C6). |
+ | «The visit is to the cell z.»[C:30] | A's right-hand side counts `visitCount (lapIter (u + ρ) Parity.blank) z`. |
+ | «The side s witnesses incidence in the base tiling Tᵤ.»[C:30] | s occurs only in the Tᵤ connection from q★ to ⟨z, s⟩. |
+ | «The right-hand side has no row, mask, label, exchange or OnGamma condition on ⟨z,s⟩.»[C:30] | It is exactly those two conjuncts under the two existential quantifiers. |
+ | «Publish OnGamma σᵣ₊₁ q★ → Shares(c) under exactly the same base hypotheses.»[C:34] | B's hypotheses are A's, in A's order, followed by the premise. |
+ | «Give its mathematical statement an ordinary importable public name in a fresh sibling module.»[C:34] | By the session's script B's statement (`NextLapSharing.lean` lines 199 to 212) equals that of the private `shares_of_onGamma_succ` (`ShortestGap.lean` lines 222 to 235) with its head changed and nothing else (item C7). |
+ | «The accepted module and its recorded inventory are to stay intact.»[C:34] | The new modules stand in a new directory (item B2), because the accepted focused driver compiles and inventories every `.lean` file of its own; that driver's run of record wrote five outputs, its declarations table and identity stream among them, byte-identical to the accepted ones under `focused/` (item F2, section 7.5). |
+-| «Both contracts must elaborate with free u, v and ρ under the listed hypotheses.»[C:36] | u, v and ρ are bound by the theorems; the fixed targets elaborated in that form before the work began (item B1). |
++| «Both contracts must elaborate with free u, v and ρ under the listed hypotheses.»[C:36] | u, v and ρ are the first three arguments of each theorem, universally quantified, with no hypothesis on them beyond the listed ones; the fixed targets elaborated in that form before the work began (item B1). |
+ | «Omit gap equalities and inequalities, a lower bound on ρ, slide or terminal hypotheses, and any assumption selecting a sharing contact.»[C:36] | The only order hypothesis is `u < v`; nothing beyond `FirstSinglePass u v ρ` concerns ρ, nothing concerns the slide or terminal pairs or selects a contact, and the modules' code holds no `u + ρ + 2`, `u + ρ + 3`, `u + ρ + 4` or `v = ` (item C7). |
+ | «Write independent Lean contract examples that import both public names and exercise both directions of A and the implication B.»[C:52] | Two files, one by each party. The session's examples were last modified at 2026-12-09 22:48:36 GMT, before the subagent's launch; after the subagent's Phase 1 the session generated from them and the fixed targets `orchestrator_checks/conform_orch.lean.txt`, which ran with exit 0 at 2026-12-09 23:24:06 GMT, sixteen examples accepted (item C1). The subagent wrote its file in its Phase 1 from the commission's notation, without the session's examples, which the first brief withheld; its corrected copy, `subagent/phase1/conform_2.lean.txt`, ran with exit 0 at 2026-12-09 23:15:16–23:15:20 GMT, eighteen examples accepted (section 7.2). |
+ | «Include the prescribed cell from topRight_cell_ne_first_contact and check that the same c and its literal south side appear throughout.»[C:52] | The session's example C6 (item C1) and the subagent's example (iv) take the cell of `topRight_cell_ne_first_contact` once and conclude for it its top-right condition, δ⟨c, south⟩ = 1, A and B (the subagent's also its one departure and its difference from every first-contact cell), with the same c and the literal `⟨c, Side.south⟩` in every conjunct. |
+@@ -357,13 +359,15 @@
+ > u + ρ + 3, identify the sharing contact with no named cell, give no base anchor and nothing for the terminal question,
+ > and none states that a pair satisfying its hypotheses exists, or that none does.
+ 
+-That wording is superseded by the following text, the commission's replacement:
++The two labels in square brackets inside this quotation are the earlier report's own; lines 16 and 52 of this
++milestone's record hold other sentences. That wording is superseded by the following text, the commission's
++replacement:
+ 
+ > At 0a9680af the three public sharing statements classify the two alternatives at v = r + 3. The private lemma shares_of_onGamma_succ already proves at every admissible gap that q★ on Γᵣ₊₁ suffices for sharing. Which alternative occurs on the actual blank trajectory at v = r + 3, and whether every admissible pair with v > r + 3 shares, remain open. The sharing contact is existential. Existence of an admissible strict-gap pair and the base-anchor and terminal-pair questions remain open.
+ 
+-The private lemma that this text names, `shares_of_onGamma_succ`, now has its statement as the public
+-`topRight_cell_shares_of_onGamma_succ` (item C7), proved through the visit criterion. Nothing else changes in what is
+-open.
++The private lemma that the replacement names, `shares_of_onGamma_succ`, now has its statement as the public
++`topRight_cell_shares_of_onGamma_succ` (item C7), proved through the visit criterion. The milestone settles none of
++the questions that the replacement lists as open (section 6.3).
+ 
+ ### 6.2 Section 7.3 of the earlier report, lines 915 to 916
+ 
+@@ -372,16 +376,22 @@
+ > report items are passing scans of copies with a target made private, one per module (the checker refuses such outputs
+ > by W10), and of a `VisitCount.lean` declaring a target name of the other module. The session's reading of the table
+ 
+-That wording is superseded by the following text, the commission's replacement:
++The wording superseded is one sentence: it begins with the last word of line 914 and ends in line 916 with «of the
++other module.»[M2:docs/m2_first_contact_visit_count_shortest_gap_sharing_report.md:916]; the words after it, «The
++session's reading of the table»[M2:docs/m2_first_contact_visit_count_shortest_gap_sharing_report.md:916], begin the
++next sentence, which goes on in line 917 with «gave the same counts
++(E3)»[M2:docs/m2_first_contact_visit_count_shortest_gap_sharing_report.md:917] and stands as it is. That one sentence,
++on the report items, is superseded by the following text, the commission's replacement:
+ 
+ > The two C17 source scans passed after one required theorem was made private in each source copy. The separate C17 checker controls kept the original declaration evidence and removed the corresponding signature block. W10 rejected each of those copies. Given an otherwise consistent regenerated inventory missing the required public identity, W4 would reject it at the required-target check. The remaining scan passed with VisitCount.lean declaring a target short name from the other module.
+ 
+ «Cite subagent/controls/controls_prep.py lines 278–283 and 334–342 in the baseline evidence and
+ scripts/plateau_first_contact_visit_count/check_outputs.py at W4 and W10.»[C:48] In
+ `docs/m2_first_contact_visit_count_shortest_gap_sharing_evidence/subagent/controls/controls_prep.py`, lines 278 to 283
+-make the two C17 checker controls, which keep the declaration evidence (the arguments `*g`) and drop the signature
+-block of the theorem made private (block 1 of `VisitCount`, block 6 of `ShortestGap`), W10 expected; lines 334 to 342
+-make the two C17 scan controls, one public theorem made private in each module, as report items. In
++make the two C17 checker controls, which keep the declaration evidence (the arguments `*g`, which line 174 of the same
++file binds to the genuine stream, transcript and table) and drop the signature block of the theorem made private
++(block 1 of `VisitCount`, block 6 of `ShortestGap`), W10 expected; lines 334 to 342 make the two C17 scan controls,
++one public theorem made private in each module, as report items. In
+ `scripts/plateau_first_contact_visit_count/check_outputs.py`, W4 is stated at lines 52 to 56 and applied at lines 366
+ to 369, failing with «W4: required target missing from the
+ audit»[M2:scripts/plateau_first_contact_visit_count/check_outputs.py:369] for a target absent from the records; W10 is
+@@ -392,8 +402,10 @@
+ «Identify the regenerated-inventory observation as a reading of the checker.»[C:48] It is the replacement's fourth
+ sentence, «Given an otherwise consistent regenerated inventory missing the required public identity, W4 would reject
+ it at the required-target check.»[C:46] That sentence is a reading of the checker's code, whose W4 loop (lines 366
+-to 369) runs before W10 (from line 468); it is not the result of a control: no inventory was regenerated by Lean from
+-a changed module, at the baseline or in this milestone.
++to 369) runs before W10 (from line 468); it is not the result of a control. At the baseline the two C17 checker
++controls gave the checker the genuine declaration evidence, not a regenerated inventory, and lines 334 to 342 make
++source scans. In this milestone the subagent's controls are constructed copies, and the session's chain inventoried
++the unchanged modules, its two mutation controls each changing one line of the export (item D4).
+ 
+ Separately, about this milestone's new checker only: the third part of the subagent's control C17 rewrote a copy's
+ stream, transcript and table consistently so that one target's record carries a private name of its module (C17i_a for
+@@ -437,25 +449,26 @@
+ build (section 9), and neither file changed after its build. The repository build named neither module: the root
+ module file `TurmiteLean.lean` (31 lines) has no line naming `Highways` (the subagent's count, 2026-12-10 00:18:58
+ GMT), and no existing module imports the new ones; hence each was built by name. In the seven runs of record and the
+-repository build of record Lake compiled nothing (items F3 and F4): every job replayed earlier products, in the
+-repository those of the subagent's Phase 1 (module files of 2026-12-09 23:06:12 GMT and 2026-12-09 23:11:00 GMT), in
+-the disposable checkout a copy. In the new driver's run of record Lake replayed both modules (output lines 201 and
+-205), and the driver then compiled each anew with `lake env lean` (lines 213 and 217).
++repository build of record Lake compiled nothing (items F3 and F4): every Lake job replayed build products that
++existed before the run; for the two new modules these are the module files of the subagent's Phase 1 (2026-12-09
++23:06:12 GMT and 2026-12-09 23:11:00 GMT), and in the disposable checkout the copy of the repository's build directory
++(item F6). In the new driver's run of record Lake replayed both modules (output lines 201 and 205), and the driver
++then compiled each anew with `lake env lean` (lines 213 and 217).
+ 
+ ### 7.2 The statements against the contracts
+ 
+ The session fixed both statements before the first brief in `targets_fixed.lean` (69 lines, sha256
+ `caedc5342fcecd133576b61e38788f1235a3f955e8131fa966db24d4d1922a2a`; `orchestrator_checks/targets_fixed.lean.txt`),
+ elaborated at 2026-12-09 22:45:56–22:46:00 GMT and again, with exit 0 and the same output, at 2026-12-09
+-22:52:27–22:52:32 GMT; by its audit the subagent first wrote `VisitCriterion.lean` at 2026-12-09 23:05:07 GMT (item
+-B1). The session's examples were pre-checked against the targets taken as hypotheses (2026-12-09 22:50:12–22:50:16
+-GMT, exit 0); the first run of the generated file (2026-12-09 23:23:45–23:23:49 GMT) failed with 94 error lines, all
+-caused by an import that the session's generator had omitted, and the second passed (item C1). By the session's
+-scripts the printed types equal the printed targets, plainly and with proof terms (item C2), and the signatures
+-captured by the driver equal the targets after the stated normalisation (item C3); W11 pins them byte for byte to
+-`scripts/plateau_all_gap_sharing/expected_theorem_statements.txt`, which Lean printed for the subagent at 2026-12-09
+-23:35:04–23:35:07 GMT. The session read both modules in full and found no step it could not follow and no hypothesis
+-beyond the fixed ones (item C4).
++22:52:27–22:52:32 GMT; by the session's audit of the subagent's record, the subagent first wrote `VisitCriterion.lean`
++at 2026-12-09 23:05:07 GMT (item B1). The session's examples were pre-checked against the targets taken as hypotheses
++(2026-12-09 22:50:12–22:50:16 GMT, exit 0); the first run of the generated file (2026-12-09 23:23:45–23:23:49 GMT)
++failed with 94 error lines, all caused by an import that the session's generator had omitted, and the second passed
++(item C1). By the session's scripts the printed types equal the printed targets, plainly and with proof terms (item
++C2), and the signatures captured by the driver equal the targets after the stated normalisation (item C3); W11 pins
++them byte for byte to `scripts/plateau_all_gap_sharing/expected_theorem_statements.txt`, which Lean printed for the
++subagent at 2026-12-09 23:35:04–23:35:07 GMT. The session read both modules in full and found no step it could not
++follow and no hypothesis beyond the fixed ones (item C4).
+ 
+ «Capture elaborated signatures.»[C:52] The subagent's eighteen examples cover A for a prescribed cell and each of its
+ directions, B, the binding example in two forms, A and B with `FirstSinglePass u v 3` and each with one unused extra
+@@ -532,12 +545,14 @@
+ per new public target.»[C:54] «Record commands, statuses, source and export hashes, and a manifest.»[C:54]
+ 
+ The session ran this check, by its figures (items D1 to D8), once, one process at a time, on the frozen bytes while
+-the subagent was idle (2026-12-09 23:24:37–23:27:15 GMT, every step exit 0). Its isolated snapshot of 185 modules, the
+-two new ones and 183 of the import closure of `NextLapSharing` (none in the accepted directory; the closed
+-`TurmiteLean.Parity.ReplayTraversal` among them, displayed by no tool call), was built serially from fresh in 135.9 s;
+-its inventory from the fresh objects is 14 theorems, all export roots. The pinned lean4export wrote 26,381,781 bytes
+-(sha256 `e7974f146523738cb24a7a74382ade88f1e1047dd9539c39536a14f76210da8b`), exactly the closure of the 14 roots, with
+-only the three axioms; the pinned nanoda, permitting exactly those, printed `Checked 3518 declarations with no errors`
++the subagent was idle (2026-12-09 23:24:37–23:27:15 GMT; the fresh build's exit codes all 0; of the chain's ten
++labelled runs, six ended with status 0 and the four negative controls with their expected statuses, items D1' and D4).
++Its isolated snapshot of 185 modules, the two new ones and 183 of the import closure of `NextLapSharing` (none in the
++accepted directory; among them the closed `TurmiteLean.Parity.ReplayTraversal`, displayed by no tool call of the
++session, item D1), was built serially from fresh in 135.9 s; its inventory from the fresh objects is 14 theorems, all
++export roots. The pinned lean4export wrote 26,381,781 bytes (sha256
++`e7974f146523738cb24a7a74382ade88f1e1047dd9539c39536a14f76210da8b`), exactly the closure of the 14 roots, with only
++the three axioms; the pinned nanoda, permitting exactly those, printed `Checked 3518 declarations with no errors`
+ (exit 0), and the reviewed comparator matched the 3,518 records. The valid, ill-typed and forbidden-axiom fixtures
+ exited 0, 101 and 1; a mutation of each public theorem, given its own statement as its body, exited 101. Roots, the
+ session's inventory and the driver's transcript hold the same 14 names, module and kind equal in every row; the module
+@@ -546,7 +561,8 @@
+ (item D6). The check is independent of Lean's kernel in implementation, not of the session, which ran it. The
+ subagent's Phase 1 inventory (`subagent/phase1/inventory_out_2.txt`, last modified at 2026-12-09 23:16:05 GMT) was
+ made before the export run began and blind to it; the session's inventory reads no file of the subagent's; the
+-driver's inventory came after the Phase 2 brief, which gave the session's counts and names (item D5).
++driver's inventory came after the Phase 2 brief, which gave the session's counts and names (item D5). The subagent's
++logs name no closed module, and the session's audits list no Read of a closed module in any phase (items H and H').
+ 
+ ### 7.5 The six inherited drivers
+ 
+@@ -588,11 +604,12 @@
+ holds none of the author's untracked files, and the verifier's destination did not exist in it before run 1 (also by
+ the subagent's check, 2026-12-09 23:49:57 GMT). As the build directory was copied, not built afresh, Lake built
+ nothing in run 1 (32 `Replayed` lines, no `Built` line; item F1): run 1's kernel checks are the verifier's own
+-compilations, 258 `Compiled` lines, and its audit drivers. In the checkout run 1 wrote, outside `.git` and `.lake`,
+-only its fourteen outputs and the six tracked `scripts/*/TheoremStatements.lean`, unchanged; in the repository no run
+-wrote a file outside `.git` (item F4). The comparisons came before any copy was staged; the outputs are placed as byte
+-copies with their digests. The new theorems' own evidence, `focused/` with `focused_run/` (the new driver's run of
+-record) and the session's `nanoda/`, is named apart from the six inherited runs.
++compilations, 258 `Compiled` lines, and its audit drivers. By the modification times of the files (item F4), in the
++checkout run 1 wrote, outside `.git` and `.lake`, only its fourteen outputs and the six tracked
++`scripts/*/TheoremStatements.lean`, unchanged, and in the repository no run wrote a file outside `.git`. The
++comparisons came before any copy was staged; the outputs are placed as byte copies with their digests. The new
++theorems' own evidence, `focused/` with `focused_run/` (the new driver's run of record) and the session's `nanoda/`,
++is named apart from the six inherited runs.
+ 
+ ## 8. Preservation
+ 
+@@ -603,13 +620,15 @@
+ sources, frozen M6, all 1,321 docs/m6_* paths and 10,354 files in 115 prior archives.»[C:65] «Add nothing inside those
+ archives.»[C:65] «Recheck the private baseline by the established content-list method and report only its count and
+ SHA-256, expected 1,514 and e08e7b782520fbecbaf250b525ee335464e01ce64eaddb84c60a616ba02fd48c.»[C:65] The session's
+-state checks on 2026-12-09 at 22:49:14, 23:22:36, 23:45:55 and 23:59:16 GMT found the three lists unchanged and
+-nothing staged, with 18, 19, 20 and 20 status entries (item G). The subagent's three `shasum -c` runs over the tracked
+-list, at 2026-12-09 23:16:45–23:16:50 GMT and in its state checks begun at 2026-12-09 23:42:15 GMT and 2026-12-09
+-23:57:20 GMT, each printed 11,095 lines ending in `: OK` and no other line. New: the record, the two modules, the five
+-driver files, the evidence folder and this report. The comparison of the commit's tree with its parent by path, mode
+-and blob can only follow the commit: it is the session's check, reported to the author, and this report cannot contain
+-it; the last recheck of the private baseline before the placement is recorded in `orchestrator_checks/`, not here.
++state checks on 2026-12-09 at 22:49:14, 23:22:36, 23:45:55 and 23:59:16 GMT and on 2026-12-10 at 01:18:02 GMT found
++the three lists unchanged and nothing staged, with 18, 19, 20, 20 and 20 status entries (items G and G'). The
++subagent's three `shasum -c` runs over the tracked list, at 2026-12-09 23:16:45–23:16:50 GMT and in its state checks
++begun at 2026-12-09 23:42:15 GMT and 2026-12-09 23:57:20 GMT, each printed 11,095 lines ending in `: OK` and no other
++line; its state checks of 2026-12-10 01:15:27 GMT and 01:33:06 GMT found the 20 status entries unchanged, nothing
++staged and `git diff --stat` empty. New: the record, the two modules, the five driver files, the evidence folder and
++this report. The comparison of the commit's tree with its parent by path, mode and blob can only follow the commit: it
++is the session's check, reported to the author, and this report cannot contain it; the last recheck of the private
++baseline before the placement is recorded in `orchestrator_checks/`, not here.
+ 
+ ## 9. Limits, failures and unverified claims
+ 
+@@ -624,11 +643,13 @@
+ | section 3 | one additions-only commit; sole parent and tree comparison; preservation; recheck of the private baseline | section 8: the subagent's and the session's checks up to this version; the commit, the tree comparison and the last recheck follow this report |
+ | last paragraph | no stage evaluation; no empirical runs, trajectory replay, Golly, M5 work or Addendum 4; audits deferred; Turmites and vant-hunts read-only; no push, tag or amend | (f); the subagent's commands include none of the excluded kinds, no base-anchor or terminal audit and no git mutation; by the session's audits none named a protected location (item H) |
+ 
+-Met in another form than the commission's words: a driver directory under `scripts/` counted among the «focused
+-evidence»[C:52] (item B2); the disposable checkout as a local clone with the new files copied in and a copied build
+-directory (item F6); Shares and Visit written out without definitions (item B2); private helpers of the accepted
+-module proved again in the new modules (item B2); the nanoda chain run once (item D1). Open: «Proving Visit(c) for
+-every strict-gap pair remains an open problem outside this commission.»[C:36]
++Met in another form than the commission's words: the public statement placed not «in a fresh sibling module»[C:34]
++inside the accepted directory but in a module of a new sibling directory, a decision of the session (item B2; section
++3); a driver directory under `scripts/` counted among the «focused evidence»[C:52] (item B2); the disposable checkout
++as a local clone with the new files copied in and a copied build directory (item F6); Shares and Visit written out
++without definitions (item B2); private helpers of the accepted module proved again in the new modules (item B2); the
++nanoda chain run once (item D1). Open: «Proving Visit(c) for every strict-gap pair remains an open problem outside
++this commission.»[C:36]
+ 
+ (b) What the driver does not establish. It audits only the 14 constants of the two new modules, and its traversal and
+ its checker rest on one environment under one toolchain, so they are not independent of each other. The checker's
+@@ -643,8 +664,8 @@
+ (c) The nanoda check is the orchestrating session's: independent of Lean's kernel in implementation, not of the
+ session (section 7.4).
+ 
+-(d) Every failure, breach and correction in the subagent's logs, Phases 1 to 4 up to this version, with the session's
+-record stamps where its audits give them:
++(d) Every failure, breach and correction in the subagent's logs, Phases 1 to 5 as far as its logs went when this
++version was generated, with the session's record stamps where its audits give them:
+ 
+ | phase | clock (GMT) | event |
+ |---|---|---|
+@@ -656,6 +677,7 @@
+ | 1 | 2026-12-09 23:15:44–23:15:48 | the first inventory run failed on a typing error in the scratch metaprogram; a corrected copy was run |
+ | 1 | logged 2026-12-09 23:17:54 | possible breach of the path rule: further step-log entries name files by bare name |
+ | 1 | logged 2026-12-09 23:21:05 | breach of the reading list: the step-0 command of 22:56:25 displayed `lean-toolchain` |
++| 2 | 2026-12-09 23:29:51; logged 2026-12-10 01:16:08 | possible breach of the `python3 -I` rule: the preflight ran `python3 --version`, which printed the version and ran no script; listed by the session's audit (item H) |
+ | 2 | 2026-12-09 23:35:20 | a loop of `diff` commands failed, zsh not splitting a parameter; its 8 lines are kept; redone as four commands |
+ | 2 | logged as 2026-12-09 23:36:22 | a summary command after the development run ended with exit status 1 from a final `grep -c`; the log gives the run's end time, the session's audit the command's stamp, 23:39:35 |
+ | 2 | logged 2026-12-09 23:43:26 | possible breach of the path rule: step-log entries name files by bare name |
+@@ -664,31 +686,39 @@
+ | 3 | the same wait | an Edit was refused, its anchor text occurring twice (error-flagged, stamp 23:53:45); redone with a unique anchor |
+ | 3 | the same wait | the run's output file was read repeatedly although the harness's launch note said not to poll it: 50 such Read calls by the session's count (item F5), about 50 by the subagent's log |
+ | 3 | logged 2026-12-09 23:57:54 | correction of the log: one Edit was made between the launch of run 2 and its notice |
+-| 4 | 2026-12-10 00:35:50 | the subagent's context was compacted; logged at once; the rules and the Phase 4 brief re-read (2026-12-10 00:38:43) |
++| 4 | 2026-12-10 00:35:50 | the subagent's context was compacted (the session's record stamp 2026-12-10 00:35:02, item H'); logged at once; the rules and the Phase 4 brief re-read (2026-12-10 00:38:43) |
+ | 4 | logged 2026-12-10 00:39:26 and 00:50:03 | possible breaches of the path rule, found on review: names of repository files, bare or relative, in output headers or labels of five commands (2026-12-10 00:15:04, 00:15:16, 00:15:47, 00:18:58, 00:48:47), the one of 00:15:16 also naming git objects `0a9680af:<path>`; bare scratch names in one step-log entry |
+ | 4 | logged 2026-12-10 01:10:20 | breach of the one-call rule: one message held two Edit calls on the subagent's own claims-check script |
+ 
+-The three counts, by party; the session's audits cover Phases 1 to 3:
++The three counts, by party; the session's audits cover Phases 1 to 4 (items H and H'), and its audit of Phase 5 cannot
++be in this text:
+ 
+-| count | Phase 1 | Phase 2 | Phase 3 | Phase 4, to this version |
+-|---|---|---|---|---|
+-| messages with more than one tool call, the subagent's review | 1 | 0 | 2 | 1 |
+-| the same, the session's audits (item H) | 1 | 0 | 2 | — |
+-| commands with a second `cd`, the subagent's review | 0 | 0 | 0 | 0 |
+-| the same, the session's audits (item H) | 0 | 0 | 0 | — |
+-| commands naming a repository path in relative form, the subagent's review | 0 | 0 | 13 | 2 |
+-| the same, the session's audits (item H) | 0 | 0 | 13 | — |
++| count | Phase 1 | Phase 2 | Phase 3 | Phase 4 | Phase 5, to this version |
++|---|---|---|---|---|---|
++| messages with more than one tool call, the subagent's review | 1 | 0 | 2 | 1 | 0 |
++| the same, the session's audits (items H and H') | 1 | 0 | 2 | 1 | — |
++| commands with a second `cd`, the subagent's review | 0 | 0 | 0 | 0 | 0 |
++| the same, the session's audits (items H and H') | 0 | 0 | 0 | 0 | — |
++| commands naming a repository path in relative form, the subagent's review | 0 | 0 | 13 | 2 | 0 |
++| the same, the session's audits (items H and H') | 0 | 0 | 13 | 2 | — |
+ 
+ The thirteen of Phase 3 are the same by both counts: run 1's destination, the six launches of the focused drivers (the
+ brief's stated forms) and six comparison commands (2026-12-09 23:54:20 to 23:56:34) that build git object names from a
+-folder argument. The two of Phase 4 are those of 2026-12-10 00:15:16 and 00:15:47 above. The session's own list of its
+-failures and faults, `process/my_failures.txt`, holds 15 items (item J).
++folder argument. The two of Phase 4 are those of 2026-12-10 00:15:16 and 00:15:47 above, the same two by the session's
++audit (item H'). The session's own list of its failures and faults, `process/my_failures.txt`, holds 19 items (items J
++and J').
+ 
+-(e) The session did not read the proofs of inherited theorems (item K). The subagent read, of inherited files, the
+-statements it applies, the declaration lines it cites and the whole of `ShortestGap.lean`, whose private helpers it
+-copied; it checked no inherited proof by reading. Inherited proofs are kernel-checked through the builds and
+-re-checked by nanoda as dependencies. Neither party saw the independent review that the commission cites, neither
+-re-derived the paper audit's deductions beyond the two statements, and executable behaviour was not examined.
++(e) Up to Phase 4 the session read no proof of an inherited theorem (item K); in its review of the first version it
++read lines 236 to 256 of `ShortestGap.lean`, the private lemma's proof (item K'). The subagent read, of inherited
++files, the statements it applies, the declaration lines it cites and the whole of `ShortestGap.lean`, whose private
++helpers it copied; it checked no inherited proof by reading. In the subagent's Phase 1 builds of the two modules the
++only `Built` lines are those of the new modules, and in the runs of record and the repository build of record Lake
++compiled nothing (section 7.1). Inherited proofs were checked anew by the session's fresh serial build of the
++185-module snapshot (item D1) and by nanoda on the export's 3,518 declarations (item D3), both within the import
++closure of the new modules, and by the drivers' own `lake env lean` compilations in the runs of record (258 `Compiled`
++lines in run 1, item F1, and the focused drivers' own). Neither party saw the independent review that the commission
++cites; neither re-derived the paper audit's deductions on paper, its criterion and its next-lap statement being what
++the two theorems state, proved in Lean (sections 4 and 5); executable behaviour was not examined.
+ 
+ (f) «No stage evaluation anywhere, including scratch, #eval or #reduce.»[C:67] The subagent's scan of the two modules
+ (2026-12-09 23:16:17 GMT) found no refused token and five lines with a tactic word, `rfl` once in each module and
+@@ -713,14 +743,18 @@
+ To re-run the checks, each into a NEW destination, as the runs of record did but without `nice -n 19`: the first
+ command in a disposable checkout, from its root or with the checkout's script path as run 1 was started, its
+ destination an ordinary directory under that checkout's `docs/` whose name does not end in `_evidence`; the six others
+-from the repository root, each into a destination outside every evidence folder:
++from the repository root, as their usage lines say, each into a destination outside every evidence folder. The
++subagent checked the lines below against the scripts' own usage lines on 2026-12-10 at 01:34:19 GMT: they follow them,
++except that the verifier's usage line (line 21 of `scripts/verify_parity.sh`) shows the form
++«EVIDENCE=docs/<milestone>_evidence»[M2:scripts/verify_parity.sh:21], where the commission asks, for this run, for a
++name that does not end in `_evidence`:
+ 
+ ```
+ EVIDENCE=docs/<new folder> sh scripts/verify_parity.sh
+-EVIDENCE=<new destination> sh scripts/plateau_slide_failure/verify_plateau_slide_failure.sh
+-EVIDENCE=<new destination> sh scripts/plateau_top_right_cell/verify_plateau_top_right_cell.sh
+-EVIDENCE=<new destination> sh scripts/plateau_lower_row_separation/verify_plateau_lower_row_separation.sh
+-EVIDENCE=<new destination> sh scripts/plateau_south_support_side/verify_plateau_south_support_side.sh
+-EVIDENCE=<new destination> sh scripts/plateau_first_contact_visit_count/verify_plateau_first_contact_visit_count.sh
+-EVIDENCE=<new destination> sh scripts/plateau_all_gap_sharing/verify_plateau_all_gap_sharing.sh
++EVIDENCE=<destination> sh scripts/plateau_slide_failure/verify_plateau_slide_failure.sh
++EVIDENCE=<destination> sh scripts/plateau_top_right_cell/verify_plateau_top_right_cell.sh
++EVIDENCE=<destination> sh scripts/plateau_lower_row_separation/verify_plateau_lower_row_separation.sh
++EVIDENCE=<destination> sh scripts/plateau_south_support_side/verify_plateau_south_support_side.sh
++EVIDENCE=<destination> sh scripts/plateau_first_contact_visit_count/verify_plateau_first_contact_visit_count.sh
++EVIDENCE=<destination> sh scripts/plateau_all_gap_sharing/verify_plateau_all_gap_sharing.sh
+ ```

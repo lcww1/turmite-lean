@@ -1,0 +1,235 @@
+PHASE 1 COMPLETE: both modules compiled; nothing staged
+
+All times below are UTC on 2026-12-09, from /private/tmp/claude-501/s/287161708042/scratchpad/agv/clock.txt, which I displayed at 23:19 before quoting it. Logs are in /private/tmp/claude-501/s/287161708042/scratchpad/agv/ (steps_log.txt, clock.txt, failures.txt, conduct.txt).
+
+**1. The modules** (both new, mode 644, in the new directory /Users/liamwelsh/Claude/turmite-lean/TurmiteLean/Highways/PlateauAllGapSharing/)
+- **VisitCriterion.lean**
+  - 206 lines, 15137 bytes, sha256 283c75cb26af91adf9703ed5a2b5b683f9dc6f278564e3f6dee041aa4edcc0c7.
+  - Imports `TurmiteLean.Highways.PlateauSouthSupportSide.SouthSide` and `TurmiteLean.Highways.PlateauLowerRowSeparation.TopRightCell`.
+- **NextLapSharing.lean**
+  - 227 lines, 16632 bytes, sha256 5719caa3bcc4b8ae010013ee03883c5f695f437940a8e92c74a13c804e125e30.
+  - Imports `TurmiteLean.Highways.PlateauAllGapSharing.VisitCriterion` only.
+  - My probe found ContactPersistence, StoppedShadow and Companions inside the import closure of A's two imports, so B needs nothing more. The probe was a run_cmd that only resolves names and modules.
+- Both modules use the namespace `TurmiteLean.Highways.PlateauAllGapSharing` and the open line `open TurmiteLean.Parity PlateauSeparation PlateauFirstContact`.
+- Neither imports ShortestGap; no public theorem of ShortestGap was needed.
+- Neither module contains a def, abbrev, attribute or set_option.
+
+**2. Compilation.** Lean is 4.34.1: `lake env lean --version` at 22:56:28 printed `Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)`. Both theorems are kernel-checked by the pinned Lean, by my own runs.
+- **Module A (VisitCriterion)**
+  - Development compile 23:05:12–23:05:14, exit 0, compiled at the first attempt.
+  - `lake build TurmiteLean.Highways.PlateauAllGapSharing.VisitCriterion` 23:06:09–23:06:12, exit 0.
+    - Last lines: `[185/185] Built TurmiteLean.Highways.PlateauAllGapSharing.VisitCriterion (2.7s)` and `Build completed successfully (185 jobs).`
+    - 12 lines read `Replayed <inherited module>` (saved logs replayed); nothing inherited was rebuilt.
+  - `lake env lean` on the final file 23:09:08–23:09:11, exit 0. The only output is the #print axioms line.
+- **Module B (NextLapSharing)**
+  - Development compile 23:10:44–23:10:46, exit 0, first attempt.
+  - `lake build ...NextLapSharing` 23:10:59–23:11:00, exit 0.
+    - Last lines: `[186/186] Built TurmiteLean.Highways.PlateauAllGapSharing.NextLapSharing (903ms)` and `Build completed successfully (186 jobs).`
+    - 13 Replayed lines. VisitCriterion is among them: it was replayed, not rebuilt, and was unchanged.
+  - `lake env lean` 23:11:42, exit 0.
+- Warnings: none in any of these runs. Failed compilations of either module: 0. Module A was not changed while I worked on B.
+- Repository build `nice -n 19 lake build`, in the background, 23:11:58, exit 0.
+  - Last line: `Build completed successfully (35 jobs).`
+  - No Built or Replayed line, no warning, and no line naming PlateauAllGapSharing: the default target does not reach the new directory.
+
+**3. Conformance.** The final file is /private/tmp/claude-501/s/287161708042/scratchpad/agv/conform_2.lean (sha256 2e44ed6de23e480d4cf061ff3fc85e7c5e75a82c6cdeee90a149d53302f95d68). Its output is conform_out_2.txt in the same folder. It ran 23:15:16–23:15:20, exit 0, with no error, warning or sorry.
+- Run 1, conform.lean (kept), failed: my local abbreviations t, F, σ, T and δ needed `noncomputable` (5 dependsOnNoncomputable errors). Your own contract file will hit the same.
+- The file imports NextLapSharing and PlateauTopRightCell.FirstContact.
+- It uses the namespace AgvConformance, with abbreviations t, F, σ, T, δ, `TopRight (F : List Cell) (c : Cell)`, `Shares u v ρ c` and `Visit u ρ c`. The literal `⟨c, Side.south⟩` is written inside Shares and Visit.
+- Every example is accepted:
+  - (i) A.
+  - (ii) The forward direction as an implication, and the reverse direction from a supplied z and s.
+  - (iii) B.
+  - (iv) The binding example, plus a variant (iv') written with Shares and Visit. topRight_cell_ne_first_contact is called once. For that c the example proves: the top-right conjunction, the departure count 1, `∀ y, SinglePass u v ρ y → c ≠ y`, `δ u v ⟨c, Side.south⟩ = 1`, A and B, with the literal south side in each conjunct.
+  - (v) A and B with `FirstSinglePass u v 3`.
+  - (vi) Eight examples: A and B each with an unused `u + ρ + 3 < v`, with `v = u + ρ + 2`, with `BlankReturnDataEq (u + 2) (v + 2)`, and with its negation.
+  - (vii) The two propositions, copied from targets_fixed.lean by gen_conform.py (not retyped). They sit in that file's namespace with its open line, as `example : <prop> := @TurmiteLean.Highways.PlateauAllGapSharing.<name>`.
+- A script comparison shows each plain #check below is line for line identical to your targets_fixed_out.txt, once `name : ` and ` : Prop` are removed.
+
+The #check outputs, verbatim:
+```
+topRight_cell_shares_iff_visit : ∀ (u v ρ : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        BlankReturnDataEq u v →
+          FirstSinglePass u v ρ →
+            ∀ (c : Cell),
+              (c ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) ∧
+                  (∀ (d : Cell),
+                      d ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) →
+                        d.snd ≤ c.snd) ∧
+                    ∀ (d : Cell),
+                      d ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) →
+                        d.snd = c.snd → d.fst ≤ c.fst) →
+                ((∃ y b,
+                    SinglePass u v ρ y ∧
+                      0 ≤ y.snd ∧
+                        labelDifference u v { cell := y, side := b } = 1 ∧
+                          (tiling (lapIter u Parity.blank)).CurveConnected { cell := c, side := Side.south }
+                            { cell := y, side := b }) ↔
+                  ∃ z s,
+                    (tiling (lapIter u Parity.blank)).CurveConnected { cell := c, side := Side.south }
+                        { cell := z, side := s } ∧
+                      0 < visitCount (lapIter (u + ρ) Parity.blank) z)
+```
+Under `set_option pp.proofs true in`, the same text except that the three conjuncts read:
+```
+              (c ∈
+                    walkFootprint Parity.blank
+                      (returnTime Parity.blank (BlockAligned.finiteRotorSupport blank_blockAligned) u)
+                      (returnTime Parity.blank (BlockAligned.finiteRotorSupport blank_blockAligned) v) ∧
+                  (∀ (d : Cell),
+                      d ∈
+                          walkFootprint Parity.blank
+                            (returnTime Parity.blank (BlockAligned.finiteRotorSupport blank_blockAligned) u)
+                            (returnTime Parity.blank (BlockAligned.finiteRotorSupport blank_blockAligned) v) →
+                        d.snd ≤ c.snd) ∧
+                    ∀ (d : Cell),
+                      d ∈
+                          walkFootprint Parity.blank
+                            (returnTime Parity.blank (BlockAligned.finiteRotorSupport blank_blockAligned) u)
+                            (returnTime Parity.blank (BlockAligned.finiteRotorSupport blank_blockAligned) v) →
+                        d.snd = c.snd → d.fst ≤ c.fst) →
+```
+The full pp.proofs text is conform_out_2.txt lines 25–57 for TA and 116–145 for TB.
+```
+topRight_cell_shares_of_onGamma_succ : ∀ (u v ρ : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        BlankReturnDataEq u v →
+          FirstSinglePass u v ρ →
+            ∀ (c : Cell),
+              (c ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) ∧
+                  (∀ (d : Cell),
+                      d ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) →
+                        d.snd ≤ c.snd) ∧
+                    ∀ (d : Cell),
+                      d ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) →
+                        d.snd = c.snd → d.fst ≤ c.fst) →
+                OnGamma (lapIter (u + ρ + 1) Parity.blank) { cell := c, side := Side.south } →
+                  ∃ y b,
+                    SinglePass u v ρ y ∧
+                      0 ≤ y.snd ∧
+                        labelDifference u v { cell := y, side := b } = 1 ∧
+                          (tiling (lapIter u Parity.blank)).CurveConnected { cell := c, side := Side.south }
+                            { cell := y, side := b }
+```
+TB under pp.proofs differs from this in the same three conjuncts only.
+
+I added a third #check of each theorem under `pp.fullNames` (lines 58–91 and 146–177). It shows `TurmiteLean.Parity.blank`, `TurmiteLean.Parity.walkFootprint`, `TurmiteLean.Highways.PlateauFirstContact.SinglePass`, `TurmiteLean.Highways.PlateauSeparation.labelDifference` and `TurmiteLean.Side.south`.
+
+**4. #print axioms.** Both theorems print `[propext, Classical.choice, Quot.sound]`, in the module builds, in lake env lean, and in the conformance file.
+
+**5. Inventory.** Run 1 of inventory.lean failed on a typing error in my metaprogram. The final run is inventory_2.lean (23:16:00–23:16:05, exit 0), output inventory_out_2.txt. Statements are in inventory_types_out.txt (23:18:44–23:18:56, exit 0).
+- **Totals:** 14 constants, all of kind thm: VisitCriterion 5, NextLapSharing 9.
+- **Public: exactly 2**
+  - `TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_iff_visit` (VisitCriterion)
+  - `TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_of_onGamma_succ` (NextLapSharing)
+- **Private, VisitCriterion**
+  - `arcEntry_label_eq : AdmissibleChange σ V δ → ∀ x s, δ ⟨x, arcEntry (oddColour x) (tiling σ x) s⟩ = δ ⟨x, s⟩`
+  - `changeMask_of_sides_ne : AdmissibleChange σ V δ → ∀ x s₁ s, δ ⟨x, s₁⟩ ≠ δ ⟨x, s⟩ → changeMask δ x`
+  - `witness_of_visit`: see section 6.
+- **Private, NextLapSharing**
+  - The same arcEntry_label_eq and changeMask_of_sides_ne.
+  - `onCompanion_of_onGamma_next : u%2=1 → v%2=1 → BlankReturnDataEq u v → FirstSinglePass u v ρ → ∀ q, labelDifference u v q = 1 → OnGamma (lapIter (u + ρ + 1) Parity.blank) q → OnCompanion (lapIter (u + ρ) Parity.blank) q`
+  - `component_cell_unvisited`: same hypotheses, then `∀ q, δ q = 1 → ∀ z s₁, (tiling (lapIter u Parity.blank)).CurveConnected q ⟨z, s₁⟩ → ∀ k, k < ρ → visitCount (lapIter (u + k) Parity.blank) z = 0`
+  - `component_tile_agree`: same hypotheses, concluding `∀ k, k ≤ ρ → tiling (lapIter (u + k) Parity.blank) z = tiling (lapIter u Parity.blank) z`
+  - `connection_transfer`: same base, then `∀ q, δ q = 1 → ∀ p, (tiling (lapIter (u + ρ) Parity.blank)).CurveConnected p q → (tiling (lapIter u Parity.blank)).CurveConnected q p`
+- **Generated: 3, all omega auxiliaries**
+  - `witness_of_visit._proof_1_1 : ∀ (u v ρ : Nat) (z : Cell), ¬0 ≤ z.snd → ¬z.snd ≤ -1 → False`
+  - `component_tile_agree._proof_1_1 : ∀ (u v ρ k : Nat), k + 1 ≤ ρ → ¬k < ρ → False`
+  - `component_tile_agree._proof_1_2 : ∀ (u v ρ : Nat) (z : Cell) (k : Nat), k + 1 ≤ ρ → ¬k ≤ ρ → False`
+  - The earlier checker's `_proof_[0-9]+_[0-9]+` pattern matches these names.
+- **Dependencies:** `[propext, Classical.choice, Quot.sound]` for all, except `[propext, Quot.sound]` for component_tile_agree._proof_1_1.
+- **Constants outside the namespace:** none by user name.
+  - By kernel name, the 12 private constants begin with `_private.TurmiteLean.Highways.PlateauAllGapSharing.<VisitCriterion|NextLapSharing>.0.` and then `TurmiteLean.Highways.PlateauAllGapSharing.<short name>`. The later audit must allow for that prefix.
+  - arcEntry_label_eq and changeMask_of_sides_ne exist once in each module. Their user names coincide; their kernel names differ by the module component.
+
+**6. Route of A (VisitCriterion.lean)**
+- The pointwise lemma, lines 135–148, exactly:
+
+`private theorem witness_of_visit (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v) (h : BlankReturnDataEq u v) (hρ : FirstSinglePass u v ρ) (c : Cell) (hc : <the top-right conjunction, character for character>) (z : Cell) (s : Side) (hconn : (tiling (lapIter u Parity.blank)).CurveConnected ⟨c, Side.south⟩ ⟨z, s⟩) (hpos : 0 < visitCount (lapIter (u + ρ) Parity.blank) z) : SinglePass u v ρ z ∧ 0 ≤ z.2 ∧ labelDifference u v ⟨z, s⟩ = 1`
+
+- Every label is δ = labelDifference u v, the sum of the labels read at the returns u and v. The steps of witness_of_visit:
+  - Label 1 at q★: lines 149–151, `topRight_cell_south_support_side`.
+  - Transport along the base connection: lines 152–154. `labelDifference_admissible` makes δ admissible for σ_u, and `AdmissibleChange.constant_on_connected` carries it along hconn, in T_u from ⟨c, Side.south⟩ to ⟨z, s⟩. Result: δ⟨z, s⟩ = 1.
+  - Side on the origin curve of the lap u + ρ: lines 155–156, `gammaCell_iff (lapIter (u + ρ) Parity.blank) z` applied to hpos.
+  - Label 0 there: lines 157–158, `labelDifference_zero_on_gamma u v ρ hu hv h hρ ρ (Nat.le_refl ρ)`.
+  - Mask: lines 159–160, the private changeMask_of_sides_ne, using arc constancy in T_u.
+  - `mask_positive_iff_singlePass`: lines 161–162.
+  - Row: lines 163–168, `topRight_cell_not_connected_lower_support` at y = z, b = s and the side `Side.south`, on the same T_u connection hconn.
+- TA is lines 180–202:
+  - Forward, lines 196–198: z = y and s = b. The positivity comes from the second conjunct of SinglePass.
+  - Reverse, lines 199–202: witness_of_visit, then one anonymous constructor.
+
+**7. Route of B (NextLapSharing.lean, TB at lines 199–223)**
+- δ q★ = 1: lines 213–215.
+- Confinement and exclusion of Γ_{u+ρ}: private onCompanion_of_onGamma_next (lines 133–143).
+  - Line 137: `rw [lapIter_succ'] at hg`.
+  - Line 138: `onGamma_lap_confined` at σ_{u+ρ}.
+  - Lines 139–142: Γ_{u+ρ} is excluded by labelDifference_zero_on_gamma at k = ρ against δ q★ = 1.
+- Attachment, line 218: AttachedAt gives `visitCount (lapIter (u + ρ) Parity.blank) x = 1` and a connection in T_{u+ρ} from ⟨x, w⟩ to ⟨c, Side.south⟩.
+- Transfer, line 220, through connection_transfer (lines 180–190).
+  - It yields a T_u connection from ⟨c, Side.south⟩ to ⟨x, w⟩.
+  - Inside it, curve_equivalence's symmetry turns the T_{u+ρ} connection around, to run from q★ to ⟨x, w⟩.
+  - `connected_iff_of_agree` (T := T_u, T' := T_{u+ρ}, p := q★) then carries it to T_u.
+  - The tile agreement comes from component_tile_agree (lines 162–177), which uses component_cell_unvisited (lines 146–159).
+- TA applied, lines 222–223: `(topRight_cell_shares_iff_visit …).mpr ⟨x, w, hconn, 0 < count⟩`.
+- Helpers proved again from ShortestGap.lean (lines 130, 138, 162, 175, 191, 209):
+  - Six in B; A has two of them (arcEntry_label_eq, changeMask_of_sides_ne).
+  - By script comparison each statement and proof is IDENTICAL, from the `private theorem` line to the end of the proof. Only the docstrings differ; they name the model.
+  - No helper in either module takes a gap hypothesis.
+- **Departures from the commission's route:** none in substance.
+  - In A's forward direction, positivity is read directly from the SinglePass conjunct.
+  - B does not repeat lines 243–256 of shares_of_onGamma_succ: it applies TA, as the commission's "so A gives Shares(c)" says.
+
+**8. Scan (scan.txt)**
+- Forbidden tokens anywhere: 0 hits. Declaration words in the code: 0. `@[`: 0. Character literals: 0. Theorem shapes: all correct.
+- Uses of decide, rfl, simp, omega:
+  - VisitCriterion line 116, `exact hne rfl`: proves δ⟨x,s₁⟩ = δ⟨x,s₁⟩.
+  - VisitCriterion line 168, `by omega`: proves z.2 ≤ -1 from ¬ 0 ≤ z.2.
+  - NextLapSharing line 114: the same rfl.
+  - NextLapSharing lines 174 and 177, `by omega`: prove k < ρ and k ≤ ρ from k + 1 ≤ ρ.
+  - There is no decide, simp or norm_num.
+- Implicit rfl closings after rw:
+  - arcEntry_label_eq's first branch.
+  - component_tile_agree's zero case, where `rw [Nat.add_zero]` makes `tiling (lapIter (u + 0) …) z = tiling (lapIter u …) z` an identity at the variable index u.
+- No goal applies a stage function to a numeral.
+
+**9. Targets and design**
+- Both targets are achieved exactly as fixed; nothing is missing.
+- D1/D2: no objection.
+- I did not read the six drivers, because rule 8 does not list them, so I cannot confirm your reading of them. Two things I can check are consistent with it:
+  - The header of check_outputs.py says its `check` reads "the file NAMES *.lean of MODULE_SOURCE_DIR".
+  - The repository build does not reach the new directory.
+- Your note in D3 on the scan matches lines 8–34 and 114–126 of check_outputs.py. Every line number of the brief that I checked was correct.
+- I found no point where the commission and this brief disagree.
+- Warning for any contract written in this namespace: a bare `blank` resolves to `TurmiteLean.Highways.blank` (module WordWalker). Both modules write `Parity.blank` everywhere.
+
+**10. Failures, breaches, harness displays** (all logged)
+- **Harness displays** at the start: another project's CLAUDE.md, a memory index, another repository's git status, an attribution reminder, an environment block, and skill/MCP lists. Logged at 22:56:01; I acted on none.
+- **Failed scratch runs: 2.** Conformance run 1 (23:14:40–23:14:43) and inventory run 1 (23:15:44–23:15:48), each followed by a corrected copy under a new name.
+- **Not failures:** the composite commands at 23:02:55 and 23:15:20 showed exit 1 only because a final `grep -c` found 0 lines.
+- **Rule 2 breach, logged 23:06:00:** one message contained two Edit calls, both on VisitCriterion.lean docstring text. Messages with more than one tool call: 1.
+- **Rule 8 breach, logged 23:21:05:** the step-0 command at 22:56:25 read the one-line file /Users/liamwelsh/Claude/turmite-lean/lean-toolchain with cat.
+- **Possible rule-1 breach, logged 23:01:02 and 23:17:54:** some log text names files by bare file name. The absolute paths were appended; nothing was deleted.
+- Commands with a relative repository path: none. Commands with a second cd: none. Context compaction: none.
+
+**11. Final state** (23:16:39–23:16:50, rechecked at 23:19:08)
+- HEAD is 0a9680affec2892970485187bed6015164346875 on lean/m2-all-gap-visit-criterion-next-lap-sharing-2026-12-09.
+- 19 status entries, all untracked: the 18 from step 0 plus the new directory `TurmiteLean/Highways/PlateauAllGapSharing/`.
+- `diff --stat` is empty and nothing is staged.
+- `shasum -a 256 -c` of the baseline list (tracked.sha256): 11095 lines `: OK`, 0 other lines.
+
+**12. Not done**
+- No report and no driver.
+- No verifier, exporter, nanoda or mutation run.
+- No git write.
+- No existing file changed.
+- No network.
+- Nothing read or written under Turmites or vant-hunts.
+- No closed module opened, and no docs file other than the two named.
+- No #eval or #reduce anywhere, and no stage evaluated.
+- run_cmd was used only in my scratch probe and inventory files, to list names, modules and types, as in KernelAudit.

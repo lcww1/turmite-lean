@@ -1,0 +1,121 @@
+#!/bin/zsh
+# Orchestrator (agv, the all-gap visit criterion and public next-lap sharing): write the generated inputs of the
+# placement into SP/agv_orch_stage_inputs (which must not exist). Reads scratch files, the session's own record and
+# the copies of the subagent's record; runs the session's read-only check scripts (the state check and the no-eval
+# check read the repository; nothing here writes there). Starts no Lean, Lake, exporter or nanoda process.
+# Written from the script of the previous Lean round (make_final_inputs_fcv.sh).
+# Usage: zsh make_final_inputs_agv.sh <final README> <final commit message> <final failures list> <report text>
+#            <figures file for the mechanical check> <k of the subagent's stage_<k>> <last copy of its record>
+#            <decisions file>...
+#        PHASES (environment, optional): the phase labels in order; default "P1 P2 P3 P4".
+#        CHECKS (environment, optional): the labels of the phases after which the session ran its state check;
+#        default "P1 P2 P3 P4".
+#        FINALV (environment, optional): the number of the report's version that is placed (its check output under
+#        a version name is then left out).
+#        NANODA_README (environment, required): the source file of nanoda/README.md, for the path check.
+set -e
+SP=/private/tmp/claude-501/s/287161708042/scratchpad
+R=$SP/review_agv
+A=$SP/agv
+X=$SP/agv_orch_stage_inputs
+S=/Users/liamwelsh/.claude/projects/-Users-liamwelsh-Claude-Turmites--claude-worktrees-m2-reachability-anchors-6967ba/8c0c61ff-8ad6-4082-8493-713316c37b97.jsonl
+START=2026-12-09T22:41:25
+[ $# -ge 8 ] || { echo "usage: see the head of this script"; exit 1; }
+[ -n "$NANODA_README" ] && [ -f "$NANODA_README" ] || { echo "set NANODA_README to the nanoda README's source file"; exit 1; }
+readme=$1; message=$2; failures=$3; report=$4; figures=$5; k=$6; lastcopy=$7; shift 7
+for f in $readme $message $failures $report $figures $lastcopy "$@" $A/stage_$k/MANIFEST.txt $A/stage_map_$k.tsv; do
+  [ -f $f ] || { echo "missing: $f"; exit 1; }
+done
+[ ! -e $X ] || { echo "exists already: $X"; exit 1; }
+PH=(${=PHASES:-P1 P2 P3 P4})
+CK=(${=CHECKS:-P1 P2 P3 P4})
+mkdir $X
+cp $readme $X/evidence_README.md
+cp $message $X/commit_message.txt
+cp $failures $X/my_failures.txt
+
+# (1) public copies of the state-check outputs (byte copies; the privacy counts on the staged tree cover them)
+cp $R/check_pre_1_PRIVATE.txt $X/check_before_launch_output.txt
+for p in $CK; do
+  src=$R/check_after_${p}_PRIVATE.txt
+  name=check_after_phase${p#P}_output.txt
+  [ -f $src ] || { echo "missing state check: $src"; exit 1; }
+  cp $src $X/$name
+done
+
+# (2) the checks of the subagent's staging trees and of the report's versions
+# (the three checks of the version that is placed are written below without a version in their names; FINALV names
+# that version's number, so that their earlier outputs are not placed a second time under a version name)
+for f in $R/check_subagent_stage_[0-9]*_output.txt(N) $R/main_text_check_output_v[0-9]*.txt(N) $R/cite_check_output_v[0-9]*.txt(N) $R/decl_cite_check_output_v[0-9]*.txt(N); do
+  case "$(basename $f)" in
+    main_text_check_output_v${FINALV:-none}.txt|cite_check_output_v${FINALV:-none}.txt|decl_cite_check_output_v${FINALV:-none}.txt) continue;;
+  esac
+  cp $f $X/
+done
+python3 -I $R/check_subagent_stage_agv.py $A/stage_$k $A/stage_map_$k.tsv > $X/check_subagent_stage_final_output.txt
+python3 -I $R/main_text_check_agv.py $report $figures > $X/main_text_check_output.txt
+python3 -I $R/cite_check_agv.py $report > $X/cite_check_output.txt
+python3 -I $R/decl_cite_check_agv.py $report > $X/decl_cite_check_output.txt
+python3 -I $R/readme_paths_check_agv.py $readme $A/stage_map_$k.tsv > $X/readme_paths_check_output.txt
+python3 -I $R/readme_paths_check_agv.py $NANODA_README $A/stage_map_$k.tsv nanoda/ > $X/readme_paths_check_nanoda_output.txt
+
+# (3) the audits of the subagent's record, joined; the relative-path listing by phase
+{
+  echo "Script audits of the subagent's record by the orchestrating session, phase by phase, joined $(date -u '+%Y-%m-%d %H:%M:%S GMT')."
+  echo "Each part was written just after the hand-back of its phase from a copy of the record (submitted tool inputs"
+  echo "only; counts and shortened heads; SP = the session's scratchpad, REPO = the repository). The parts are joined"
+  echo "unchanged; each keeps its own head lines."
+  for p in $PH; do
+    [ -f $R/audits_$p.txt ] || { echo "missing audits: $p" >&2; exit 1; }
+    echo; echo "################ audits_$p.txt"; cat $R/audits_$p.txt
+  done
+} > $X/orchestrator_transcript_audits.txt
+{
+  echo "written $(date -u '+%Y-%m-%d %H:%M:%S GMT') from the copies of the subagent's record taken after each hand-back"
+  i=1
+  while [ $i -le ${#PH} ]; do
+    p=${PH[$i]}
+    st=$(cut -c1-19 $R/send_stamp_$p.txt | head -n 1)
+    if [ $i -lt ${#PH} ]; then en=$(cut -c1-19 $R/send_stamp_${PH[$((i+1))]}.txt | head -n 1); else en=9999; fi
+    echo "===== $p (copy agent_transcript_$p.jsonl, calls from $st to $en)"
+    python3 -I $R/relative_paths_all_rows.py $R/agent_transcript_$p.jsonl $st $en
+    i=$((i+1))
+  done
+} > $X/relative_paths_by_phase_output.txt
+
+# (4) decisions, messages, process listings
+{
+  echo "The orchestrating session's decisions on the subagent's readings of its texts, joined $(date -u '+%Y-%m-%d %H:%M:%S GMT')"
+  echo "from the files that were issued to the subagent with the briefs (each is also placed under process/briefs/ as"
+  echo "issued)."
+  for d in "$@"; do
+    echo; echo "################ $(basename $d)"; cat $d
+  done
+} > $X/session_decisions_on_readings.txt
+python3 -I $R/extract_sent.py $S ${START}Z $X/messages_to_subagent.txt
+python3 -I $R/subagent_process_commands_agv.py $lastcopy > $X/subagent_process_commands_output.txt
+python3 -I $R/runs_of_record_commands_agv.py $lastcopy $SP /Users/liamwelsh/Claude/turmite-lean > $X/runs_of_record_commands_output.txt
+python3 -I $R/subagent_compaction_marks_agv.py $lastcopy > $X/subagent_compaction_marks_output.txt
+python3 -I $R/my_process_commands_agv.py $S $START > $X/my_process_commands_output.txt
+python3 -I $R/my_nanoda_folder_calls_agv.py $S $START > $X/my_nanoda_folder_calls_output.txt
+python3 -I $R/my_inherited_displays_agv.py $S $START > $X/my_inherited_displays_output.txt
+python3 -I $R/my_inherited_displays_structure_agv.py $X/my_inherited_displays_output.txt /Users/liamwelsh/Claude/turmite-lean > $X/my_inherited_displays_structure_output.txt
+
+# (5) the last checks before the placement: no evaluation command; the state check; the private baseline's digest
+zsh $R/no_eval_check_agv.sh > $X/no_eval_check_before_placement_output.txt
+zsh $R/check.sh pre > $R/check_pre_before_final_placement_PRIVATE.txt
+cp $R/check_pre_before_final_placement_PRIVATE.txt $X/check_before_final_placement_output.txt
+BL=$SP/baseline_agv/untracked.sha256
+now=$(grep -m1 'untracked list as hashed now' $X/check_before_final_placement_output.txt | sed -E 's/.*sha256 ([0-9a-f]{64}).*/\1/')
+okc=$(grep -A1 "the author's 1514 untracked files" $X/check_before_final_placement_output.txt | sed -n 2p)
+{
+  echo "The author's untracked files at this milestone's baseline (list written $(TZ=UTC stat -f '%Sm' -t '%Y-%m-%d %H:%M:%S' $BL) GMT, before any file of this milestone existed): $(wc -l < $BL | tr -d ' ') files."
+  echo "sha256 of the hash list (shasum -a 256 format, sorted by path): $(shasum -a 256 $BL | cut -c1-64)"
+  echo "The list itself holds the author's file names and is not placed in the repository; the session's state checks re-hash every file of it and this digest of the list (see the check outputs beside this file)."
+  echo "Last recheck before the placement: $(sed -n 1p $X/check_before_final_placement_output.txt | sed -E 's/.*\((.*)\).*/\1/') (check_before_final_placement_output.txt): $okc files unchanged, digest of the list as hashed then $now. The session plans no recheck of this baseline between the placement and the commit, so this is to be its last one before the commit; the recheck after the commit is reported to the author and is not part of the commit."
+} > $X/untracked_list_digest.txt
+
+# (6) the clock, last
+cp $SP/agv_orchestrator_clock.txt $X/orchestrator_clock.txt
+ls $X | wc -l
+wc -l -c $X/* | tail -n 1

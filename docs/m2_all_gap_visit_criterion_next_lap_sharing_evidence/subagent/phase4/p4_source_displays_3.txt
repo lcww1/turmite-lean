@@ -1,0 +1,101 @@
+== scripts/plateau_first_contact_visit_count/check_outputs.py: W4 and W10 (docstring and code)
+52:     W4 Each required target, the identity of the string components TurmiteLean, Highways, PlateauFirstContactVisitCount and
+53:        one of firstContact_later_visits_pos, firstContact_later_visits_mod_four,
+54:        firstContact_four_le_later_visits_of_not_exchanged, firstContact_exchanged_of_gap_three,
+55:        firstContact_later_counts_of_gap_four_of_not_exchanged, topRight_cell_shares_iff_onGamma_succ,
+56:        topRight_cell_not_shares_iff_onGamma_succ_succ, topRight_cell_onGamma_succ_xor_succ_succ, is a record's identity.
+77:     W10 The signatures file is UTF-8, LF-terminated, without empty lines, and holds exactly eight signature blocks,
+78:        one per required target in the order of TheoremStatements.lean. A block starts at a line that does not begin
+79:        with white space (Lean indents every continuation line of a #check message); such a line must begin with the
+80:        target's full name, with or without a leading @, followed by ` :` and then a space or the end of the line, and
+81:        the first line of the file must be the start of the first block.
+366:     # W4: the required targets.
+367:     for target in TARGETS:
+368:         if target not in seen:
+369:             fail(f'W4: required target missing from the audit: {dotted(target)}')
+468:     # W10: the signatures.
+469:     raw = read_bytes(os.path.join(directory, SIGNATURES), 'W10', 'the signatures file')
+470:     try:
+471:         signatures = raw.decode('utf-8')
+472:     except UnicodeDecodeError:
+473:         fail('W10: the signatures file is not valid UTF-8')
+474:     if not signatures.endswith('\n'):
+475:         fail('W10: the signatures file does not end with an LF')
+476:     signature_lines = signatures[:-1].split('\n')
+477:     if not all(signature_lines):
+478:         fail('W10: the signatures file holds an empty line')
+479:     starts = [(k, line) for k, line in enumerate(signature_lines) if not line[:1].isspace()]
+480:     if not starts or starts[0][0] != 0:
+481:         fail(f'W10: the signatures file does not begin with a signature block: {signature_lines[0]!r}')
+482:     if len(starts) != len(TARGETS):
+483:         fail(f'W10: the signatures file holds {len(starts)} signature blocks, not {len(TARGETS)}: '
+484:              f'{[line[:80] for _, line in starts]!r}')
+485:     for position, ((k, line), target) in enumerate(zip(starts, TARGETS)):
+486:         if not re.match(r'@?' + re.escape(dotted(target)) + r' :(?: |$)', line):
+487:             fail(f'W10: signature block {position + 1} (line {k + 1}) does not begin with {dotted(target)}: {line[:120]!r}')
+== ShortestGap.lean lines 236-256 (proof of the private shares_of_onGamma_succ)
+236:   -- δ = 1 at the south side of the prescribed cell
+237:   have hq : labelDifference u v ⟨c, Side.south⟩ = 1 :=
+238:     PlateauSouthSupportSide.topRight_cell_south_support_side u v hu hv huv h c hc
+239:   -- an attachment site y of the lap u + ρ and a side b connected to the south side of c in T_{u+ρ}
+240:   obtain ⟨y, b, ⟨hy₁, -, -⟩, hyq⟩ := onCompanion_of_onGamma_next u v ρ hu hv h hρ ⟨c, Side.south⟩ hq hg
+241:   -- the whole-component tile agreement, and the transfer of the attachment connection to T_u
+242:   have hconn := connection_transfer u v ρ hu hv h hρ ⟨c, Side.south⟩ hq ⟨y, b⟩ hyq
+243:   -- δ = 1 at ⟨y, b⟩ and δ = 0 at a side of y on the origin curve of the lap u + ρ: y is in the mask
+244:   have hδ := labelDifference_admissible u v hu hv h
+245:   have hb : labelDifference u v ⟨y, b⟩ = 1 := (hδ.constant_on_connected hconn).symm.trans hq
+246:   obtain ⟨s₀, hs₀⟩ := (gammaCell_iff (lapIter (u + ρ) Parity.blank) y).mpr
+247:     (Nat.lt_of_lt_of_eq Nat.zero_lt_one hy₁.symm)
+248:   have h₀ := labelDifference_zero_on_gamma u v ρ hu hv h hρ ρ (Nat.le_refl ρ) ⟨y, s₀⟩ hs₀
+249:   have hmask : returnMask u v y := changeMask_of_sides_ne hδ y b s₀ (by rw [hb, h₀]; exact parity_one_ne_zero)
+250:   -- the lower-row separation at s = Side.south puts y in a row ≥ 0
+251:   have hrow : 0 ≤ y.2 := by
+252:     apply Classical.byContradiction
+253:     intro hneg
+254:     exact PlateauLowerRowSeparation.topRight_cell_not_connected_lower_support u v hu hv huv h c hc y
+255:       (by omega) b hb Side.south hconn
+256:   exact ⟨y, b, ⟨hmask, hy₁⟩, hrow, hb, hconn⟩
+== NextLapSharing.lean lines 212-223 (proof of the public theorem)
+212:       (tiling (lapIter u Parity.blank)).CurveConnected ⟨c, Side.south⟩ ⟨y, b⟩ := by
+213:   -- (1) δ = 1 at the south side of the prescribed cell (labels read at the returns u and v)
+214:   have hq : labelDifference u v ⟨c, Side.south⟩ = 1 :=
+215:     PlateauSouthSupportSide.topRight_cell_south_support_side u v hu hv huv h c hc
+216:   -- (2) and (3) confinement, Γ_{u+ρ} excluded: an attachment site x of the lap u + ρ, counted once, and a side w
+217:   -- with a connection in T_{u+ρ} from ⟨x, w⟩ to the south side of c
+218:   obtain ⟨x, w, ⟨hx₁, -, -⟩, hxq⟩ := onCompanion_of_onGamma_next u v ρ hu hv h hρ ⟨c, Side.south⟩ hq hg
+219:   -- (4) the whole-component tile agreement: a connection in T_u from the south side of c to ⟨x, w⟩
+220:   have hconn := connection_transfer u v ρ hu hv h hρ ⟨c, Side.south⟩ hq ⟨x, w⟩ hxq
+221:   -- (5) x and w witness the visit; the reverse direction of the visit criterion gives the sharing
+222:   exact (topRight_cell_shares_iff_visit u v ρ hu hv huv h hρ c hc).mpr
+223:     ⟨x, w, hconn, Nat.lt_of_lt_of_eq Nat.zero_lt_one hx₁.symm⟩
+== VisitCriterion.lean lines 148-169 and 195-202
+148:     SinglePass u v ρ z ∧ 0 ≤ z.2 ∧ labelDifference u v ⟨z, s⟩ = 1 := by
+149:   -- (a) δ = 1 at the south side of the prescribed cell (labels read at the returns u and v)
+150:   have hq : labelDifference u v ⟨c, Side.south⟩ = 1 :=
+151:     PlateauSouthSupportSide.topRight_cell_south_support_side u v hu hv huv h c hc
+152:   -- (b) its transport along the base connection, which holds in T_u
+153:   have hδ := labelDifference_admissible u v hu hv h
+154:   have hs : labelDifference u v ⟨z, s⟩ = 1 := (hδ.constant_on_connected hconn).symm.trans hq
+155:   -- (c) a side of z on the origin curve of the lap u + ρ, from the positive count
+156:   obtain ⟨s₀, hs₀⟩ := (gammaCell_iff (lapIter (u + ρ) Parity.blank) z).mpr hpos
+157:   -- (d) δ = 0 there, at the offset ρ
+158:   have h₀ := labelDifference_zero_on_gamma u v ρ hu hv h hρ ρ (Nat.le_refl ρ) ⟨z, s₀⟩ hs₀
+159:   -- (e) the two values put z in the return mask
+160:   have hmask : returnMask u v z := changeMask_of_sides_ne hδ z s s₀ (by rw [hs, h₀]; exact parity_one_ne_zero)
+161:   -- (f) mask and positive count in the lap u + ρ: a first-contact cell
+162:   have hsp : SinglePass u v ρ z := (mask_positive_iff_singlePass u v ρ hu hv h hρ z).mp ⟨hmask, hpos⟩
+163:   -- (g) the lower-row separation at the side Side.south of c, on the same T_u connection: a row ≥ 0
+164:   have hrow : 0 ≤ z.2 := by
+165:     apply Classical.byContradiction
+166:     intro hneg
+167:     exact PlateauLowerRowSeparation.topRight_cell_not_connected_lower_support u v hu hv huv h c hc z
+168:       (by omega) s hs Side.south hconn
+169:   exact ⟨hsp, hrow, hs⟩
+195:   constructor
+196:   · -- (⇒) z = y and s = b: the single pass gives the positive count
+197:     rintro ⟨y, b, hy, -, -, hconn⟩
+198:     exact ⟨y, b, hconn, Nat.lt_of_lt_of_eq Nat.zero_lt_one hy.2.symm⟩
+199:   · -- (⇐) the supplied z and s are the sharing witnesses
+200:     rintro ⟨z, s, hconn, hpos⟩
+201:     obtain ⟨hsp, hrow, hs⟩ := witness_of_visit u v ρ hu hv huv h hρ c hc z s hconn hpos
+202:     exact ⟨z, s, hsp, hrow, hs, hconn⟩

@@ -1,0 +1,253 @@
+PHASE 2 COMPLETE: focused driver written; controls run; nothing under docs; nothing staged
+
+All times are UTC on 2026-12-09, from /private/tmp/claude-501/s/287161708042/scratchpad/agv/clock.txt, which I displayed at 23:43:26. The phase brief's digest matched (4b502e4d…2a1752421, 212 lines), and I read it in full before any other step. Both module digests were unchanged at the preflight (23:29:51) and again at the end.
+
+**1. The five files** (new directory /Users/liamwelsh/Claude/turmite-lean/scripts/plateau_all_gap_sharing/, mode 755; each file created once, mode 644, no executable bit)
+
+| file | lines | bytes | sha256 |
+|---|---|---|---|
+| KernelAudit.lean | 82 | 5471 | 08060059e1a3d088866c2f7f1d65f148c9a4ec638b26f1555bd3dc767849ef3a |
+| TheoremStatements.lean | 8 | 806 | ac3382ff82652993d5c2954160f0125cea410fc4cbfaf7ff01c9f674c4354939 |
+| check_outputs.py | 527 | 29170 | c35129c8bfe8ea7c50933eb56791b82236a5f30c0befa0d2961c6042da2ffbc0 |
+| expected_theorem_statements.txt | 86 | 5998 | 78fb17a42457cb4c9268a335662ed198bcafbe8cacc61e069e95a1d37449c9ab |
+| verify_plateau_all_gap_sharing.sh | 513 | 35268 | 723401bba4d0a1f920cf698269d4cc67d4e4fc560b82df11b93f3272e00f7834 |
+
+**2. Replacements.** A/make_driver.py made the four program files from the model's bytes. Its dry run at 23:34:36 passed every asserted count at the first attempt; it wrote the files at 23:34:56.
+- Per file (table entries / applications):
+  - KernelAudit: 6 / 16 — (a) 3/13, (b) 2/2, (d) 1/1.
+  - TheoremStatements: 7 / 8 — (a) 2/3, (b) 2/2, (c) 1/1, (d) 1/1, (e) 1/1.
+  - check_outputs: 11 / 36 — (a) 3/28, (b) 1/1, (c) 7/7.
+  - verify script: 9 / 39 — (a) 3/33, (b) 2/2, (c) 3/3, (d) 1/1.
+- Totals: 33 entries, 99 applications. By class: (a) 11/77, (b) 7/7, (c) 11/11, (d) 3/3, (e) 1/1.
+- The table is A/driver_replacements.txt and the diffs are A/driver_diff_2.txt (444 lines; each diff -u exited 1). A/driver_diff.txt holds a failed first attempt (see section 9).
+- **Answer to (c):** the model checker's code takes every count from TARGET_NAMES/TARGETS. Every "8" in its code is "utf-8"/"UTF-8". The number appears only in the docstring: "eight" at lines 22, 25 and 77, and "8 public theorems" at lines 86 and 91. All five are changed to two/2.
+- **Differences to flag** (none goes beyond (a)–(e)):
+  - The only byte changed inside the embedded guard program is `PROGRAM = 'verify_plateau_all_gap_sharing'`. It is the (a) refusal prefix; the guard's lists, classes and order are untouched.
+  - In code, (a) also renamed KernelAudit's local identifier `inPlateauFirstContactVisitCount` to `inPlateauAllGapSharing`, its prefix test, and check_outputs' `NS`.
+  - In TheoremStatements' single comment line, the (d) text is reworded to fit the model's form "The signatures of the two public plateau all-gap-sharing theorems (at every admissible gap, a first-contact cell shares … exactly when the lap u + rho visits a cell of that curve, the criterion of section 4 of docs/m2_larger_gap_first_contact_shared_curve_audit.md, and it does so if that south side lies on the origin curve of the lap u + rho + 1), full implicit parameters included." The shell header uses your (d) text verbatim, re-wrapped (one line longer).
+  - KernelAudit.lean is not ASCII in the model either: it has 5 × U+2190. Every replacement is ASCII, and the other three files stay ASCII.
+
+**3. Expected statements file, verbatim.** It is the output of `nice -n 19 lake env lean <abs>/TheoremStatements.lean` (23:35:04–23:35:07, exit 0, stderr empty), redirected into A and copied once at 23:35:14 (cmp identical):
+```
+TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_iff_visit : ∀ (u v ρ : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+            ∀ (c : TurmiteLean.Cell),
+              (c ∈
+                    TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                      (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                        (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned) u)
+                      (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                        (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned) v) ∧
+                  (∀ (d : TurmiteLean.Cell),
+                      d ∈
+                          TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                            (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                              (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+                              u)
+                            (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                              (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+                              v) →
+                        d.snd ≤ c.snd) ∧
+                    ∀ (d : TurmiteLean.Cell),
+                      d ∈
+                          TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                            (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                              (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+                              u)
+                            (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                              (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+                              v) →
+                        d.snd = c.snd → d.fst ≤ c.fst) →
+                ((∃ y b,
+                    TurmiteLean.Highways.PlateauFirstContact.SinglePass u v ρ y ∧
+                      0 ≤ y.snd ∧
+                        TurmiteLean.Highways.PlateauSeparation.labelDifference u v { cell := y, side := b } = 1 ∧
+                          (TurmiteLean.Parity.tiling
+                                (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank)).CurveConnected
+                            { cell := c, side := TurmiteLean.Side.south } { cell := y, side := b }) ↔
+                  ∃ z s,
+                    (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank)).CurveConnected
+                        { cell := c, side := TurmiteLean.Side.south } { cell := z, side := s } ∧
+                      0 < TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter (u + ρ) TurmiteLean.Parity.blank) z)
+TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_of_onGamma_succ : ∀ (u v ρ : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+            ∀ (c : TurmiteLean.Cell),
+              (c ∈
+                    TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                      (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                        (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned) u)
+                      (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                        (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned) v) ∧
+                  (∀ (d : TurmiteLean.Cell),
+                      d ∈
+                          TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                            (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                              (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+                              u)
+                            (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                              (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+                              v) →
+                        d.snd ≤ c.snd) ∧
+                    ∀ (d : TurmiteLean.Cell),
+                      d ∈
+                          TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                            (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                              (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+                              u)
+                            (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                              (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+                              v) →
+                        d.snd = c.snd → d.fst ≤ c.fst) →
+                TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter (u + ρ + 1) TurmiteLean.Parity.blank)
+                    { cell := c, side := TurmiteLean.Side.south } →
+                  ∃ y b,
+                    TurmiteLean.Highways.PlateauFirstContact.SinglePass u v ρ y ∧
+                      0 ≤ y.snd ∧
+                        TurmiteLean.Highways.PlateauSeparation.labelDifference u v { cell := y, side := b } = 1 ∧
+                          (TurmiteLean.Parity.tiling
+                                (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank)).CurveConnected
+                            { cell := c, side := TurmiteLean.Side.south } { cell := y, side := b }
+```
+
+**4. Development runs.** There was one, and it passed.
+- Command: `EVIDENCE=…/agv/dev_evidence_1 nice -n 19 sh /Users/liamwelsh/Claude/turmite-lean/scripts/plateau_all_gap_sharing/verify_plateau_all_gap_sharing.sh`, run in the background, 23:36:10–23:36:22, exit status 0.
+- Its standard output is 224 lines (A/dev_run_1.txt). Lines 1–208 are Lake's replayed logs of 14 cached modules; nothing was rebuilt. The rest, verbatim:
+```
+Build completed successfully (186 jobs).
+'TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_of_onGamma_succ' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Compiled TurmiteLean/Highways/PlateauAllGapSharing/NextLapSharing.lean
+'TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_iff_visit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Compiled TurmiteLean/Highways/PlateauAllGapSharing/VisitCriterion.lean
+Proof-source scan passed for 2 plateau all-gap-sharing Lean modules and 2 driver files.
+Kernel dependency audit passed for 14 plateau all-gap-sharing declarations: 2 public theorems, 9 private declarations, 3 generated auxiliaries.
+Declarations by defining module: NextLapSharing 9, VisitCriterion 5.
+Only standard Lean foundations occur; no project-specific or proof-placeholder axioms.
+Signatures captured for 2 public theorems; they equal the expected statements byte for byte.
+verify_plateau_all_gap_sharing: PASS
+```
+- The five outputs (bytes, sha256):
+  - toolchain.txt: 106, 20f42f897511ec814f7616bd9a193ae7504aa2f52fb05299eb752936eb77ca6e
+  - _kernel_identities.txt: 10132, f0807f93ba883914431b5e11034a6e2aa342c866a5d2a6c59c6f91e02cc5bc76. Header `turmite-lean-kernel-identities 1 plateau_all_gap_sharing 14`, trailer `end 14 41 2579`.
+  - _kernel_axiom_audit.txt: 2593, fc55d401f50468c1cf66df49b28b049641a327692e23653307e6033685a0e3a6
+  - _kernel_declarations.txt: 5538, 8fe2581422ee2d207034eda9f39b97c6c42ba943c3c7696fb74b74032cdbdde0
+  - _theorem_statements.txt: 5998, 78fb17a4…49c9ab, equal to the expected file.
+
+**5. Inventory (step 3).** N = 14, P = 9, A = 3, public = 2. By defining module: NextLapSharing 9, VisitCriterion 5. All 14 are of kind thm.
+- In the list, `_pV.` stands for `_private.TurmiteLean.Highways.PlateauAllGapSharing.VisitCriterion.0.TurmiteLean.Highways.PlateauAllGapSharing.`, `_pN.` for the same prefix with NextLapSharing, and NS for `TurmiteLean.Highways.PlateauAllGapSharing`.
+- Unless stated otherwise, the dependencies are [propext, Classical.choice, Quot.sound].
+
+| index | module | name |
+|---|---|---|
+| 0 | VisitCriterion | NS.topRight_cell_shares_iff_visit |
+| 1 | NextLapSharing | NS.topRight_cell_shares_of_onGamma_succ |
+| 2 | NextLapSharing | _pN.arcEntry_label_eq |
+| 3 | NextLapSharing | _pN.changeMask_of_sides_ne |
+| 4 | NextLapSharing | _pN.component_cell_unvisited |
+| 5 | NextLapSharing | _pN.component_tile_agree |
+| 6 | NextLapSharing | _pN.component_tile_agree._proof_1_1, dependencies [propext, Quot.sound] |
+| 7 | NextLapSharing | _pN.component_tile_agree._proof_1_2 |
+| 8 | NextLapSharing | _pN.connection_transfer |
+| 9 | NextLapSharing | _pN.onCompanion_of_onGamma_next |
+| 10 | VisitCriterion | _pV.arcEntry_label_eq |
+| 11 | VisitCriterion | _pV.changeMask_of_sides_ne |
+| 12 | VisitCriterion | _pV.witness_of_visit |
+| 13 | VisitCriterion | _pV.witness_of_visit._proof_1_1 |
+
+This agrees by name, kind and module with the 14 constants of your check and of my inventory_out_2.txt. The full printed names are in A/dev_inventory.txt.
+
+**6. Controls.** There are 44 invocations, all as required. Each row gives the control, what was changed, the exit status and the first diagnostic line (long lines cut at […]). Full lines and commands are in A/controls/results.txt. The copies were written by A/prep_controls.py (159 files; the genuine stream, transcript and table round-trip byte for byte). MODULE_SOURCE_DIR is a scratch copy of the two modules unless stated.
+
+| control | what was changed | exit | first diagnostic line |
+|---|---|---|---|
+| C1 | genuine copy | 0 | Kernel dependency audit passed for 14 plateau all-gap-sharing declarations: 2 public theorems, 9 private declarations, 3 generated auxiliaries. |
+| C2 | stream: record 0 text hex `5d`→`5e` | 1 | W5: the transcript is not, byte for byte, the records' texts each followed by one LF: 2593 bytes against 2593, first difference at byte 132 |
+| C3 | record 0: propext→sorryAx, consistent | 1 | W3: record 0 depends on an identity outside propext, Classical.choice and Quot.sound: […[sorryAx, Classical.choice, Quot.sound]] |
+| C4a | TA's record removed, consistent | 1 | W4: required target missing from the audit: TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_iff_visit |
+| C4b | TB's record removed, consistent | 1 | W4: required target missing from the audit: TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_of_onGamma_succ |
+| C5 | record added for NS.extra_public | 1 | W9: record 0 is neither a required target, a private declaration of the namespace nor a generated auxiliary […] |
+| C6 | record added for TurmiteLean.Parity.extra_outside | 1 | W9: record 2 is neither a required target, […] |
+| C7 | row 2's module set to …PlateauFirstContactVisitCount.ShortestGap | 1 | W8: row 2 names a defining module that is not TurmiteLean.Highways.PlateauAllGapSharing.<M> with <M>.lean in […] |
+| C8 | row 2's kind set to opaque | 1 | W9: record 2 has kind opaque; only thm and def are admitted: […] |
+| C9 | table rows 0 and 1 swapped | 1 | W7: row 0 carries the index '1': […] |
+| C10a / C10b | block 1 / block 2 removed | 1 / 1 | W10: the signatures file holds 1 signature blocks, not 2: […] |
+| C10c | third block appended | 1 | W10: the signatures file holds 3 signature blocks, not 2: […] |
+| C10d | blocks reversed | 1 | W10: signature block 1 (line 1) does not begin with TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_iff_visit: […] |
+| C11a / C11b | one byte changed in block 1 / block 2 | 1 / 1 | W11: the signatures file is not, byte for byte, the expected statements […]: 5998 bytes against 5998, first difference at byte 105 / 3203 |
+| C11c | checker run from a scratch copy of the driver folder without the expected file | 1 | W11: the expected statements file /private/…/controls/C11c_driver/expected_theorem_statements.txt is missing |
+| C12a | source directory with a third file Extra.lean | 1 | W8: the module file Extra.lean of […]/src_extra is the defining module of no audited declaration |
+| C12b / C12c | source directory with only VisitCriterion / only NextLapSharing | 1 / 1 | W8: row 1 / row 0 names a defining module that is not […] |
+| C13 | scan of the two genuine modules and the two Lean driver files | 0 | Proof-source scan passed for 2 plateau all-gap-sharing Lean modules and 2 driver files. |
+| C14a–f | `-- sorry`, `native_decide`, `set_option …`, `def extra…`, `theorem extra_public…`, `@[simp] private theorem…` | 1 each | scan: …/VisitCriterion.lean:99: forbidden token 'sorry' / 'native_decide' / 'set_option' / 'def' / 'theorem extra_public' / '@[' in a module file |
+| C14g | docstring line beginning with `instance` | 0 | Proof-source scan passed for 2 plateau all-gap-sharing Lean modules and 0 driver files. |
+| C14h | third public theorem in NextLapSharing | 1 | scan: …/NextLapSharing.lean:97: forbidden token 'theorem extra_public' in a module file |
+| C15 | rerun into dev_evidence_1 | 2 | verify_plateau_all_gap_sharing: refused (exists): the destination exists already: […] |
+| C16 | destination dev_evidence_1/nested | 2 | verify_plateau_all_gap_sharing: refused (marker): […] lies beneath '…/dev_evidence_1', which directly holds toolchain.txt […] |
+| C17s_a / C17s_b | scan, TA / TB made private (to report) | 0 / 0 | Proof-source scan passed for 2 plateau all-gap-sharing Lean modules and 0 driver files. |
+| C17g_a / C17g_b | original stream, transcript and table, without TA's / TB's block | 1 / 1 | W10: the signatures file holds 1 signature blocks, not 2: […] |
+| C17i_a / C17i_b | stream, transcript and table rewritten so the target carries `_pV.`/`_pN.` + its own short name | 1 / 1 | W4: required target missing from the audit: …topRight_cell_shares_iff_visit / …topRight_cell_shares_of_onGamma_succ |
+| C18 | scan, TB's short name added as a public theorem in VisitCriterion (to report) | 0 | Proof-source scan passed for 2 plateau all-gap-sharing Lean modules and 0 driver files. |
+| C19 (added) | text says "axiom:", consistent | 1 | W6: the text of record 0 is not the quoted rendering […] |
+| C20 (added) | record 0 duplicated | 1 | W2: the declaration identity of record 1 occurs in an earlier record: […] |
+| C21 (added) | trailer text total +1 | 1 | W1: the trailer does not hold the true totals: 'end 14 41 2580' |
+| C22 (added) | auxiliary renamed to …not_audited._proof_1_1 | 1 | W9: record 8 is neither a required target, […] |
+| C23 (added) | `check` with one argument | 2 | check_outputs.py: unknown subcommand or wrong number of arguments |
+| C24 (added) | row 2's kind set to def | 0 | the pass line, then `Definitions among them: 1 (_private.…NextLapSharing.0.…arcEntry_label_eq).` |
+
+- C15: standard output 0 bytes and standard error 2 lines, with no build, compile or scan line. The listing of dev_evidence_1 (names, sizes, modes, mtimes, digests, directory mtime) was identical before and after.
+- C16: nothing was created; `nested` is absent and the listing is unchanged.
+- **C17:**
+  - The scan accepts a module set with only one public target: rule (ii) only forbids public names outside the target list; it does not require each target to be present.
+  - The W10 parts behave as expected.
+  - The inventory parts are rejected first by W4, as you expected. Plainly: these are constructed copies written by my script, not an inventory regenerated by Lean from a changed module.
+- **C18:**
+  - The scan passes, because rule (ii) admits either target name in either file.
+  - What excludes the case is Lean, by my reading (not tested here): both declarations would have the same full name `TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_of_onGamma_succ`. NextLapSharing imports VisitCriterion, so its own declaration would fail as already declared. The driver's compile and build steps would then stop it under `set -eu` before PASS.
+  - Two modules that do not import each other would clash when KernelAudit.lean imports both.
+  - A Lean environment cannot produce two records with one identity; W2 (C20) would reject such a stream anyway.
+
+**7. State check** (23:42:15)
+- HEAD is 0a9680af… on the branch. There are 20 status entries, all untracked: the 19 from step 0 plus `?? scripts/plateau_all_gap_sharing/` (1 new, 0 gone).
+- `diff --stat` is empty and nothing is staged.
+- tracked.sha256: 11095 lines `: OK`, 0 others.
+- The module digests are unchanged.
+- The new folder has 5 entries, as in section 1.
+- The five inherited folders (plateau_first_contact_visit_count, plateau_south_support_side, plateau_lower_row_separation, plateau_top_right_cell, plateau_slide_failure) have 5 names each, 5 tracked each, and 0 status lines.
+
+**8. What the driver does NOT establish**
+- It audits only constants whose defining module is one of the two new modules; the inherited modules are verify_parity.sh's business.
+- KernelAudit and the checker read the same Lean environment and toolchain, so they are not independent. Your exporter and nanoda check is the independent one.
+- W11 pins the signatures to a file that the same Lean produced from the same modules. It catches later drift, not an error present at generation. Comparing those signatures with the commission's fixed targets is a separate step (yours; my Phase 1 conformance did it too).
+- It does not pin the module bytes.
+- It does not check which module declares which target. W8 and W9 do not tie a target to its module, so a target moved between the two modules with its statement unchanged would pass. In this run the table records TA in VisitCriterion and TB in NextLapSharing.
+- The scan is lexical, and W9 tests name shapes only.
+- It says nothing about the mathematics beyond what the kernel accepted, and nothing about the docstrings' citations.
+
+**9. Failures, breaches, harness displays**
+- One failed command: at 23:35:20 my first diff command (a zsh loop that did not split words) made four diff calls fail on non-existent paths. Its 8 lines are kept in driver_diff.txt, and the correct diffs are in driver_diff_2.txt (23:35:36).
+- Not failures: two composite commands showed exit 1 only because a final `grep -c` found 0 lines.
+- No development run failed and no control was rerun.
+- Possible rule-1 breach, logged at 23:43:26: some log text names files by bare file name (steps_log.txt lines 137, 140, 141, 148), with the absolute paths appended. No command used a relative path.
+- Harness displays: one background-task notification and the coordinator's message. My first conduct entry wrongly said three notifications; I appended a correction at 23:43:34.
+- Messages with more than one tool call: 0. Commands with a relative repository path: 0. Commands with a second cd: 0. Context compactions: none.
+
+**10. Not done**
+- No run of the model driver, of verify_parity.sh or of any inherited driver.
+- No exporter or nanoda run.
+- No change to an existing file or to the frozen modules.
+- Nothing created under docs/; nothing staged, committed or pushed; no network.
+- Nothing read or written in Turmites or vant-hunts.
+- No #eval or #reduce.
+- Your conformance file was not seen.
+- The new driver's guard, in its three runs (the development run, C15 and C16), listed the docs/ tree as designed for archive discovery. I opened no file under docs/.

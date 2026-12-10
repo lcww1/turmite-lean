@@ -1,0 +1,96 @@
+theorem TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_iff_visit (u v ρ : Nat)
+  (hu : Eq (HMod.hMod u (OfNat.ofNat 2)) (OfNat.ofNat 1)) (hv : Eq (HMod.hMod v (OfNat.ofNat 2)) (OfNat.ofNat 1))
+  (huv : LT.lt u v) (h : TurmiteLean.Parity.BlankReturnDataEq u v)
+  (hρ : TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ) (c : TurmiteLean.Cell)
+  (hc :
+    And
+      (Membership.mem
+        (TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+          (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank _ u)
+          (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank _ v)) c)
+      (And
+        (forall (d : TurmiteLean.Cell),
+        Membership.mem
+            (TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank _ u)
+              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank _ v)) d →
+        LE.le (Prod.snd d) (Prod.snd c))
+        (forall (d : TurmiteLean.Cell),
+        Membership.mem
+            (TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank _ u)
+              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank _ v)) d →
+        Eq (Prod.snd d) (Prod.snd c) → LE.le (Prod.fst d) (Prod.fst c)))) :
+  Iff
+    (Exists
+      (fun (y : TurmiteLean.Cell) =>
+      Exists
+        (fun (b : TurmiteLean.Side) =>
+        And (TurmiteLean.Highways.PlateauFirstContact.SinglePass u v ρ y)
+          (And (LE.le (OfNat.ofNat 0) (Prod.snd y))
+            (And
+              (Eq (TurmiteLean.Highways.PlateauSeparation.labelDifference u v (TurmiteLean.HalfEdge.mk y b))
+                (OfNat.ofNat 1))
+              (TurmiteLean.Configuration.CurveConnected
+                (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank))
+                (TurmiteLean.HalfEdge.mk c TurmiteLean.Side.south) (TurmiteLean.HalfEdge.mk y b)))))))
+    (Exists
+      (fun (z : TurmiteLean.Cell) =>
+      Exists
+        (fun (s : TurmiteLean.Side) =>
+        And
+          (TurmiteLean.Configuration.CurveConnected
+            (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank))
+            (TurmiteLean.HalfEdge.mk c TurmiteLean.Side.south) (TurmiteLean.HalfEdge.mk z s))
+          (LT.lt (OfNat.ofNat 0)
+            (TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter (HAdd.hAdd u ρ) TurmiteLean.Parity.blank)
+              z))))) :=
+  _
+
+theorem TurmiteLean.Highways.PlateauAllGapSharing.topRight_cell_shares_of_onGamma_succ (u v ρ : Nat)
+  (hu : Eq (HMod.hMod u (OfNat.ofNat 2)) (OfNat.ofNat 1)) (hv : Eq (HMod.hMod v (OfNat.ofNat 2)) (OfNat.ofNat 1))
+  (huv : LT.lt u v) (h : TurmiteLean.Parity.BlankReturnDataEq u v)
+  (hρ : TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ) (c : TurmiteLean.Cell)
+  (hc :
+    And
+      (Membership.mem
+        (TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+          (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank _ u)
+          (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank _ v)) c)
+      (And
+        (forall (d : TurmiteLean.Cell),
+        Membership.mem
+            (TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank _ u)
+              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank _ v)) d →
+        LE.le (Prod.snd d) (Prod.snd c))
+        (forall (d : TurmiteLean.Cell),
+        Membership.mem
+            (TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank _ u)
+              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank _ v)) d →
+        Eq (Prod.snd d) (Prod.snd c) → LE.le (Prod.fst d) (Prod.fst c))))
+  (hg :
+    TurmiteLean.Parity.OnGamma
+      (TurmiteLean.Parity.lapIter (HAdd.hAdd (HAdd.hAdd u ρ) (OfNat.ofNat 1)) TurmiteLean.Parity.blank)
+      (TurmiteLean.HalfEdge.mk c TurmiteLean.Side.south)) :
+  Exists
+    (fun (y : TurmiteLean.Cell) =>
+    Exists
+      (fun (b : TurmiteLean.Side) =>
+      And (TurmiteLean.Highways.PlateauFirstContact.SinglePass u v ρ y)
+        (And (LE.le (OfNat.ofNat 0) (Prod.snd y))
+          (And
+            (Eq (TurmiteLean.Highways.PlateauSeparation.labelDifference u v (TurmiteLean.HalfEdge.mk y b))
+              (OfNat.ofNat 1))
+            (TurmiteLean.Configuration.CurveConnected
+              (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank))
+              (TurmiteLean.HalfEdge.mk c TurmiteLean.Side.south) (TurmiteLean.HalfEdge.mk y b)))))) :=
+  _
+
+axiom propext {a b : Prop} : Iff a b → Eq a b
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+

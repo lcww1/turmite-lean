@@ -1,0 +1,32 @@
+#!/bin/zsh
+# Orchestrator (agv, the all-gap visit criterion and next-lap sharing): compare the constants of the two new modules'
+# compiled files — as Lake compiled them in the repository against the session's fresh serial build of its isolated
+# snapshot — with olean_compare_agv.lean (a byte copy of the previous round's tool: reads module files as data,
+# imports Lean only, elaborates and evaluates nothing of the project), then sizes and digests of the four files.
+# ONE Lean process (the pinned binary, `lean --run`, under nice -n 19). To be run only while the subagent is idle.
+# Usage: zsh run_olean_compare_agv.sh      (no arguments; refuses to run when its output files exist)
+set -u
+export TZ=UTC
+R=/private/tmp/claude-501/s/287161708042/scratchpad/review_agv
+LEAN=/Users/liamwelsh/.elan/toolchains/leanprover--lean4---v4.34.1/bin/lean
+A=/Users/liamwelsh/Claude/turmite-lean/.lake/build/lib/lean/TurmiteLean/Highways/PlateauAllGapSharing
+B=/private/tmp/claude-501/s/287161708042/scratchpad/agv_nanoda_final/olean/TurmiteLean/Highways/PlateauAllGapSharing
+OUT=$R/olean_compare_lake_vs_fresh_out.txt; ERR=$R/olean_compare_lake_vs_fresh_err.txt; T=$R/olean_compare_times.txt; BY=$R/olean_bytes_compare_output.txt
+for f in $OUT $ERR $T $BY; do [ -e $f ] && { echo "exists: $f"; exit 2; }; done
+for f in $A/VisitCriterion.olean $A/NextLapSharing.olean $B/VisitCriterion.olean $B/NextLapSharing.olean $R/olean_compare_agv.lean $LEAN; do [ -f $f ] || { echo "missing: $f"; exit 2; }; done
+echo "start $(date -u '+%Y-%m-%d %H:%M:%S GMT')" > $T
+nice -n 19 $LEAN --run $R/olean_compare_agv.lean VisitCriterion $A/VisitCriterion.olean $B/VisitCriterion.olean NextLapSharing $A/NextLapSharing.olean $B/NextLapSharing.olean > $OUT 2> $ERR
+echo "exit $?" >> $T
+echo "end $(date -u '+%Y-%m-%d %H:%M:%S GMT')" >> $T
+echo "standard error of the comparison: $(wc -c < $ERR | tr -d ' ') bytes" >> $T
+{
+  echo "written $(date -u '+%Y-%m-%d %H:%M:%S GMT'); first file of each pair: the repository's Lake build; second: the session's isolated snapshot"
+  for m in VisitCriterion NextLapSharing; do
+    for d in $A $B; do
+      f=$d/$m.olean
+      echo "$m  $(stat -f '%z bytes  modified %Sm' -t '%Y-%m-%d %H:%M:%S' $f) GMT  sha256 $(shasum -a 256 $f | cut -c1-64)  $( [ $d = $A ] && echo repository || echo snapshot )"
+    done
+    cmp -s $A/$m.olean $B/$m.olean && echo "$m: the two files are byte-identical" || echo "$m: the two files DIFFER as bytes"
+  done
+} > $BY
+cat $T; echo "standard error: $(wc -c < $ERR | tr -d ' ') bytes"; cat $OUT | cut -c1-250; cat $BY | cut -c1-250

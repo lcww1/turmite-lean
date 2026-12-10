@@ -1,0 +1,81 @@
+== SouthSide.lean
+348:theorem topRight_cell_south_support_side (u v : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+== Shadow.lean
+51:noncomputable def labelDifference (i j : Nat) : Labels :=
+55:def returnMask (i j : Nat) : Cell → Prop := changeMask (labelDifference i j)
+59:theorem labelDifference_admissible (i j : Nat) (hi : i % 2 = 1) (hj : j % 2 = 1) (h : BlankReturnDataEq i j) :
+== AdmissibleChange.lean
+63:structure AdmissibleChange (σ : SymbolField) (V : Cell → Bool) (δ : Labels) : Prop where
+67:  arc_constant : ∀ p, δ ((tiling σ).internal p) = δ p
+78:def changeMask (δ : Labels) (x : Cell) : Prop :=
+146:theorem AdmissibleChange.constant_on_connected {δ : Labels} (hδ : AdmissibleChange σ V δ) {p q : LatticeHalfEdge}
+243:  arc_constant := changed_arc_constant C hδ
+== Companions.lean
+30:def AttachedAt (σ : SymbolField) (x : Cell) (u : Side) : Prop :=
+34:def OnCompanion (σ : SymbolField) (p : LatticeHalfEdge) : Prop :=
+38:def GammaCell (σ : SymbolField) (x : Cell) : Prop := ∃ s, OnGamma σ ⟨x, s⟩
+43:theorem gammaCell_iff (σ : SymbolField) (x : Cell) : GammaCell σ x ↔ 0 < visitCount σ x :=
+93:theorem onGamma_lap_confined (σ : SymbolField) (p : LatticeHalfEdge) (h : OnGamma (lapSymbols σ) p) :
+== Bounds.lean
+62:theorem parity_one_ne_zero : (1 : Parity) ≠ 0 := by
+93:theorem labelDifference_zero_on_gamma (i j τ : Nat) (hi : i % 2 = 1) (hj : j % 2 = 1) (h : BlankReturnDataEq i j)
+== Symbols.lean
+103:theorem arcEntry_mem (odd : Bool) (t : Tile) (s : Side) :
+119:theorem arcEntry_pair (odd : Bool) (t : Tile) (s u : Side) (hu : u ≠ s) (hm : u ≠ t.mate s) :
+== StoppedShadow.lean
+97:theorem zero_below (i j τ : Nat) (hi : i % 2 = 1) (hj : j % 2 = 1) (h : BlankReturnDataEq i j)
+151:theorem mask_positive_iff_singlePass (i j τ : Nat) (hi : i % 2 = 1) (hj : j % 2 = 1) (h : BlankReturnDataEq i j)
+== TopRightCell.lean
+121:theorem topRight_cell_not_connected_lower_support (u v : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+== Contact.lean
+52:def SinglePass (i j k : Nat) (x : Cell) : Prop :=
+57:def FirstSinglePass (i j τ : Nat) : Prop :=
+== Returns.lean
+112:theorem lapIter_succ' (k : Nat) (σ : SymbolField) : lapIter (k + 1) σ = lapSymbols (lapIter k σ) := by
+== Lap.lean
+27:def OnGamma (σ : SymbolField) (p : LatticeHalfEdge) : Prop := (tiling σ).CurveConnected axisEdge p
+92:def Exchanged (σ : SymbolField) (x : Cell) : Prop := rotorOf (lapSymbols σ x) ≠ rotorOf (σ x)
+143:theorem tiling_lap_of_not (σ : SymbolField) (x : Cell) (h : ¬ Exchanged σ x) :
+176:theorem not_exchanged_of_zero (σ : SymbolField) (x : Cell) (h : visitCount σ x = 0) : ¬ Exchanged σ x := by
+== ContactPersistence.lean
+47:theorem connected_iff_of_agree (T T' : Configuration) (p : LatticeHalfEdge)
+== TilingConnectivity.lean
+18:theorem curve_equivalence (T : Configuration) : Equivalence T.CurveConnected := T.curveGraph.componentSetoid.iseqv
+== FirstContact.lean
+262:theorem topRight_cell_ne_first_contact (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+== ShortestGap.lean
+130:private theorem arcEntry_label_eq {σ : SymbolField} {V : Cell → Bool} {δ : Labels} (hδ : AdmissibleChange σ V δ)
+138:private theorem changeMask_of_sides_ne {σ : SymbolField} {V : Cell → Bool} {δ : Labels}
+162:private theorem onCompanion_of_onGamma_next (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1)
+175:private theorem component_cell_unvisited (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1)
+191:private theorem component_tile_agree (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1)
+209:private theorem connection_transfer (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1)
+222:private theorem shares_of_onGamma_succ (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+259:private theorem history_label_succ (m : Nat) (p : LatticeHalfEdge) :
+272:private theorem onGamma_succ_or_succ_succ (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+303:private theorem onGamma_succ_xor_succ_succ (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1)
+342:private theorem flip_label_off_gamma {σ : SymbolField} {V : Cell → Bool} {o : Parity} (C : Certificate σ V o)
+361:private theorem onGamma_succ_of_shares (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+425:theorem topRight_cell_shares_iff_onGamma_succ (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+455:theorem topRight_cell_not_shares_iff_onGamma_succ_succ (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1)
+481:theorem topRight_cell_onGamma_succ_xor_succ_succ (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+== VisitCriterion.lean
+1:import TurmiteLean.Highways.PlateauSouthSupportSide.SouthSide
+2:import TurmiteLean.Highways.PlateauLowerRowSeparation.TopRightCell
+103:private theorem arcEntry_label_eq {σ : SymbolField} {V : Cell → Bool} {δ : Labels} (hδ : AdmissibleChange σ V δ)
+111:private theorem changeMask_of_sides_ne {σ : SymbolField} {V : Cell → Bool} {δ : Labels}
+135:private theorem witness_of_visit (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+165:    apply Classical.byContradiction
+180:theorem topRight_cell_shares_iff_visit (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+204:#print axioms topRight_cell_shares_iff_visit
+== NextLapSharing.lean
+1:import TurmiteLean.Highways.PlateauAllGapSharing.VisitCriterion
+101:private theorem arcEntry_label_eq {σ : SymbolField} {V : Cell → Bool} {δ : Labels} (hδ : AdmissibleChange σ V δ)
+109:private theorem changeMask_of_sides_ne {σ : SymbolField} {V : Cell → Bool} {δ : Labels}
+133:private theorem onCompanion_of_onGamma_next (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1)
+146:private theorem component_cell_unvisited (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1)
+154:  apply Classical.byContradiction
+162:private theorem component_tile_agree (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1)
+180:private theorem connection_transfer (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1)
+199:theorem topRight_cell_shares_of_onGamma_succ (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+225:#print axioms topRight_cell_shares_of_onGamma_succ

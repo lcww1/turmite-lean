@@ -1,0 +1,27 @@
+import TurmiteLean.Highways.PlateauAllGapSharing.NextLapSharing
+import Lean
+
+-- Statements of the constants of the inventory (subagent scratch, Phase 1, step 6 supplement): for every constant
+-- whose DEFINING MODULE is one of the two new modules (selected exactly as in inventory_2.lean), print its kernel name
+-- and its type, pretty-printed. Text about declarations only: nothing here constructs or evaluates a lap, a stage, a
+-- walk, a footprint, a tiling, a curve, a visit count or any other object of the turmite.
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mods : List Name := [`TurmiteLean.Highways.PlateauAllGapSharing.VisitCriterion,
+    `TurmiteLean.Highways.PlateauAllGapSharing.NextLapSharing]
+  let definingModule? (n : Name) : Option Name :=
+    match env.getModuleIdxFor? n with
+    | some idx => some env.header.moduleNames[idx.toNat]!
+    | none => none
+  let inNew (n : Name) : Bool :=
+    match definingModule? n with
+    | some m => mods.contains m
+    | none => false
+  let names := env.constants.toList.map Prod.fst |>.filter inNew
+  let names := names.toArray.qsort (fun a b => decide (a.toString < b.toString) || (a.toString == b.toString && Name.lt a b))
+  logInfo m!"TOTAL {names.size}"
+  for name in names do
+    match env.find? name with
+    | some info => logInfo m!"TYPE {name} :\n{info.type}"
+    | none => logInfo m!"TYPE {name} : NO-DECLARATION"

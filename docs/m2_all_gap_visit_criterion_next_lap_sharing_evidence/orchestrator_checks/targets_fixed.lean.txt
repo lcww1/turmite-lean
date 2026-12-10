@@ -1,0 +1,69 @@
+import TurmiteLean.Highways.PlateauFirstContactVisitCount.ShortestGap
+
+/-!
+Orchestrator scratch file (the all-gap visit criterion and public next-lap sharing): the TARGET PROPOSITIONS, fixed
+before the brief. Nothing is proved here and nothing is defined. Each `#check (P : Prop)` line only asks Lean to
+elaborate the proposition against the baseline commit 0a9680af (whose Lean sources are the 830 inherited Lean files).
+No concrete stage is constructed or evaluated.
+
+Abbreviations, every one written out in the propositions: r = u + ρ; σₘ is `lapIter m Parity.blank`; Tᵤ is
+`tiling (lapIter u Parity.blank)`; δ is `labelDifference u v`; t(i) is
+`returnTime Parity.blank blank_blockAligned.finiteRotorSupport i`; F is `walkFootprint Parity.blank (t u) (t v)`; the
+prescribed cell c carries the conjunction `c ∈ F ∧ (∀ d ∈ F, d.2 ≤ c.2) ∧ (∀ d ∈ F, d.2 = c.2 → d.1 ≤ c.1)`, the one of
+`ShortestGap.lean` lines 224 to 232 at 0a9680af; q★ is the literal `⟨c, Side.south⟩`.
+
+  Shares(c) is `∃ y : Cell, ∃ b : Side, SinglePass u v ρ y ∧ 0 ≤ y.2 ∧ labelDifference u v ⟨y, b⟩ = 1 ∧
+                 (tiling (lapIter u Parity.blank)).CurveConnected ⟨c, Side.south⟩ ⟨y, b⟩`
+  Visit(c)  is `∃ z : Cell, ∃ s : Side, (tiling (lapIter u Parity.blank)).CurveConnected ⟨c, Side.south⟩ ⟨z, s⟩ ∧
+                 0 < visitCount (lapIter (u + ρ) Parity.blank) z`
+
+The base hypotheses of both targets, in the library's order: the indices, `u % 2 = 1`, `v % 2 = 1`, `u < v`,
+`BlankReturnDataEq u v`, `FirstSinglePass u v ρ`, then the prescribed cell `c` with its conjunction. Neither target
+has a gap equality or a gap inequality other than `u < v`, a lower bound or a parity hypothesis on ρ, a slide or
+terminal hypothesis, or an assumption that selects a sharing contact. The right-hand side of TA has no row, mask,
+label, exchange or OnGamma condition on ⟨z, s⟩.
+
+TA: Shares(c) ↔ Visit(c) (the pairwise visit criterion, at every admissible gap).
+TB: OnGamma σ_{r+1} q★ → Shares(c) (the next-lap sharing, at every admissible gap; the statement of the private
+`shares_of_onGamma_succ` of `ShortestGap.lean` lines 222 to 235 at 0a9680af).
+-/
+
+namespace TurmiteLean.Highways.PlateauAllGapSharing
+open TurmiteLean.Parity PlateauSeparation PlateauFirstContact
+
+-- ===== TA: a first-contact cell shares the base curve of q★ exactly when the lap r visits a cell of that curve =====
+-- TA topRight_cell_shares_iff_visit
+#check (∀ (u v ρ : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v → FirstSinglePass u v ρ →
+    ∀ c : Cell,
+      (c ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 ≤ c.2) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 = c.2 → d.1 ≤ c.1)) →
+      ((∃ y : Cell, ∃ b : Side, SinglePass u v ρ y ∧ 0 ≤ y.2 ∧ labelDifference u v ⟨y, b⟩ = 1 ∧
+          (tiling (lapIter u Parity.blank)).CurveConnected ⟨c, Side.south⟩ ⟨y, b⟩) ↔
+        (∃ z : Cell, ∃ s : Side, (tiling (lapIter u Parity.blank)).CurveConnected ⟨c, Side.south⟩ ⟨z, s⟩ ∧
+          0 < visitCount (lapIter (u + ρ) Parity.blank) z)) : Prop)
+
+-- ===== TB: if q★ lies on the origin curve of the lap r + 1, a first-contact cell shares the base curve of q★ =====
+-- TB topRight_cell_shares_of_onGamma_succ
+#check (∀ (u v ρ : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v → FirstSinglePass u v ρ →
+    ∀ c : Cell,
+      (c ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 ≤ c.2) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 = c.2 → d.1 ≤ c.1)) →
+      OnGamma (lapIter (u + ρ + 1) Parity.blank) ⟨c, Side.south⟩ →
+      ∃ y : Cell, ∃ b : Side, SinglePass u v ρ y ∧ 0 ≤ y.2 ∧ labelDifference u v ⟨y, b⟩ = 1 ∧
+        (tiling (lapIter u Parity.blank)).CurveConnected ⟨c, Side.south⟩ ⟨y, b⟩ : Prop)
+
+end TurmiteLean.Highways.PlateauAllGapSharing

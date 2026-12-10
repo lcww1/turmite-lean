@@ -1,0 +1,14 @@
+#!/bin/zsh
+# Append one line to the orchestrator clock of the commission "all-gap visit criterion and public next-lap sharing" (agv), stamped with `date -u` at the time of writing.
+# Usage: zsh clock.sh <<'EOF'
+#        text (newlines are joined by spaces)
+#        EOF
+set -e
+f=/private/tmp/claude-501/s/287161708042/scratchpad/agv_orchestrator_clock.txt
+if [ ! -e "$f" ]; then
+  printf '%s\n' "# Orchestrator clock, the all-gap visit criterion and public next-lap sharing (Lean round); GMT from date -u; scratch prefix agv" > "$f"
+fi
+text=$(cat | tr '\n' ' ' | sed 's/  */ /g; s/ *$//')
+printf '%s  %s\n' "$(date -u '+%Y-%m-%d %H:%M:%S GMT')" "$text" >> "$f"
+echo "clock lines: $(wc -l < "$f" | tr -d ' ')"
+tail -n 1 "$f" | cut -c1-150

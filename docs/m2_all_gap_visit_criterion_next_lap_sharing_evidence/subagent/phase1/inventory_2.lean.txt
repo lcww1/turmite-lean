@@ -1,0 +1,59 @@
+import TurmiteLean.Highways.PlateauAllGapSharing.NextLapSharing
+import Lean
+
+-- Inventory by defining module (subagent scratch, Phase 1, step 6), after the technique of
+-- /Users/liamwelsh/Claude/turmite-lean/scripts/plateau_first_contact_visit_count/KernelAudit.lean: every constant of the
+-- environment whose DEFINING MODULE (env.getModuleIdxFor?) is one of the two new modules, private and generated
+-- auxiliary constants included, sorted as in that script, each with its kind, its defining module, whether it is
+-- private, its user name, whether that user name lies in the namespace TurmiteLean.Highways.PlateauAllGapSharing, the
+-- dependencies that collectAxioms returns, and its identity in the encoding of that script (the three helpers below are
+-- taken unchanged from it). Text about names only: nothing here constructs or evaluates a lap, a stage, a walk, a
+-- footprint, a tiling, a curve, a visit count or any other object of the turmite.
+def kernelIdentityHex (s : String) : String :=
+  String.join (s.toUTF8.data.toList.map fun b =>
+    String.ofList (if b.toNat < 16 then '0' :: Nat.toDigits 16 b.toNat else Nat.toDigits 16 b.toNat))
+
+def kernelIdentityComponents : Lean.Name -> List String
+  | .anonymous => []
+  | .str p s => kernelIdentityComponents p ++ ["s:" ++ kernelIdentityHex s]
+  | .num p n => kernelIdentityComponents p ++ ["n:" ++ toString n]
+
+def kernelIdentity (n : Lean.Name) : String :=
+  String.intercalate "/" (toString (kernelIdentityComponents n).length :: kernelIdentityComponents n)
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mods : List Name := [`TurmiteLean.Highways.PlateauAllGapSharing.VisitCriterion,
+    `TurmiteLean.Highways.PlateauAllGapSharing.NextLapSharing]
+  let definingModule? (n : Name) : Option Name :=
+    match env.getModuleIdxFor? n with
+    | some idx => some env.header.moduleNames[idx.toNat]!
+    | none => none
+  let inNew (n : Name) : Bool :=
+    match definingModule? n with
+    | some m => mods.contains m
+    | none => false
+  let names := env.constants.toList.map Prod.fst |>.filter inNew
+  let names := names.toArray.qsort (fun a b => decide (a.toString < b.toString) || (a.toString == b.toString && Name.lt a b))
+  logInfo m!"TOTAL {names.size}"
+  for m in mods do
+    let cnt := names.foldl (fun acc n => if definingModule? n == some m then acc + 1 else acc) (0 : Nat)
+    logInfo m!"COUNT {m}: {cnt}"
+  for name in names do
+    let kind := match env.find? name with
+      | some (.thmInfo _) => "thm"
+      | some (.defnInfo _) => "def"
+      | some (.opaqueInfo _) => "opaque"
+      | some (.quotInfo _) => "quot"
+      | some (.inductInfo _) => "inductive"
+      | some (.ctorInfo _) => "ctor"
+      | some (.recInfo _) => "rec"
+      | some (.axiomInfo _) => "AXIOM-LEVEL"
+      | none => "NO-DECLARATION"
+    let module := (definingModule? name).getD .anonymous
+    let user := (privateToUserName? name).getD name
+    let inNs := (`TurmiteLean.Highways.PlateauAllGapSharing).isPrefixOf user
+    let used ← collectAxioms name
+    let used := used.qsort Name.lt
+    logInfo m!"CONST {name} | kind {kind} | module {module} | private {isPrivateName name} | user name {user} | in namespace {inNs} | dependencies {used.toList} | identity {kernelIdentity name}"

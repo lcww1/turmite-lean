@@ -1,0 +1,6 @@
+The command by which the orchestrating session ran its exporter and nanoda chain, copied by script from the
+session's own record (submitted with the background option; one process at a time inside it). The chain ran
+once in this milestone: there is no separate development run.
+
+===== RUN OF RECORD on the Phase 1 bytes, which are the frozen bytes — submitted 2026-12-09T23:24:35.977Z =====
+cd /Users/liamwelsh/Claude/turmite-lean && SP=/private/tmp/claude-501/s/287161708042/scratchpad && N=$SP/review_agv/nanoda_scripts_final && O=$SP/review_agv/nanoda_run_final.txt && test ! -e $SP/agv_nanoda_final && test ! -e $O && { echo "START $(date -u '+%Y-%m-%d %H:%M:%S GMT')"; for s in s01_snapshot s02_build s03_inventory_select s04_export_check s05_index s06_readback_controls s08_defining_modules; do echo "===== $s $(date -u '+%H:%M:%S')"; nice -n 19 python3 -I $N/$s.py || { echo "FAILED $s status $?"; break; }; done; if test -e $SP/agv_nanoda_final/coverage/defining-modules-summary.json; then for t in topRight_cell_shares_iff_visit topRight_cell_shares_of_onGamma_succ; do echo "===== s07 $t $(date -u '+%H:%M:%S')"; nice -n 19 python3 -I $N/s07_mutation_control.py TurmiteLean.Highways.PlateauAllGapSharing.$t || echo "FAILED s07 $t status $?"; done; fi; echo "END $(date -u '+%Y-%m-%d %H:%M:%S GMT')"; } > $O 2>&1
