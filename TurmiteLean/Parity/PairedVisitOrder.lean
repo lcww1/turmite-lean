@@ -201,7 +201,7 @@ private theorem sum_triangle {α : Type} (ks : List α) (f g : α → Int) :
     have := Int.natAbs_add_le (f k) (g k)
     simp only [List.map_cons,List.sum_cons]; omega
 
-private theorem total_net_le (ks : List LineKey) (nd : ks.Nodup) (t : List Event) :
+theorem total_net_le (ks : List LineKey) (nd : ks.Nodup) (t : List Event) :
     (ks.map (fun k => (net k t).natAbs)).sum ≤ t.length := by
   induction t with
   | nil => simp [net,List.map_const',List.sum_replicate_nat]
@@ -410,7 +410,7 @@ private theorem score_sum (k : LineKey) (ps : List Failure) :
     by_cases h : net k p.events = 0 <;>
       simp [lineScores,net_append,h] at ih ⊢ <;> exact ih
 
-private theorem completion_score_sum (k : LineKey) (L : List Cell) (t : List Event) :
+theorem completion_score_sum (k : LineKey) (L : List Cell) (t : List Event) :
     (lineScores k (completionOrder L t)).sum = net k (failedEvents L t) := by
   rw [score_sum]
   have same := perm_net k (List.mergeSort_perm (packets L t) (fun p q => p.clock ≤ q.clock))

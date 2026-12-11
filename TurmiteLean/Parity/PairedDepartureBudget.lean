@@ -172,21 +172,21 @@ private theorem split_charge {α : Type} [DecidableEq α] (K : List α) (f : α 
     · subst d; simp [absent]; omega
     · by_cases mem : c ∈ ds <;> simp [eq,mem] <;> omega
 
-private theorem by_site (L : List Cell) (t : List Event) (nd : L.Nodup)
+theorem sum_by_site (f : Cell → Side → Int) (L : List Cell) (t : List Event) (nd : L.Nodup)
     (stays : ∀ e ∈ t, e.1 ∈ L) :
-    totalCost L t = (L.map (fun c => ((exits c t).map (cost L c)).sum)).sum := by
+    (t.map (fun e => f e.1 e.2)).sum = (L.map (fun c => ((exits c t).map (f c)).sum)).sum := by
   induction t with
-  | nil => simp [totalCost,exits,List.map_const', List.sum_replicate_int]
+  | nil => simp [exits,List.map_const', List.sum_replicate_int]
   | cons e t ih =>
     obtain ⟨p,d⟩ := e
     have hp := stays (p,d) (by simp)
     have tail := ih (fun e he => stays e (by simp [he]))
-    have point (c : Cell) : ((exits c ((p,d)::t)).map (cost L c)).sum =
-        if p = c then cost L p d + ((exits c t).map (cost L c)).sum else
-          ((exits c t).map (cost L c)).sum := by
+    have point (c : Cell) : ((exits c ((p,d)::t)).map (f c)).sum =
+        if p = c then f p d + ((exits c t).map (f c)).sum else
+          ((exits c t).map (f c)).sum := by
       by_cases eq : p = c <;> simp [exits,eq]
     simp only [point,split_charge _ _ p _ nd, show p ∈ L from hp, ite_true]
-    simpa [totalCost] using congrArg (cost L p d + ·) tail
+    simpa using congrArg (f p d + ·) tail
 
 /-- Number of uncancelled reads, counted before any cancellation between
 different pairs. Each defect contributes two and each unmatched read one. -/
@@ -208,7 +208,7 @@ private theorem sum_cost_le (L K : List Cell) (t : List Event) (sub : ∀ c ∈ 
       Int.natCast_mul, Int.cast_ofNat_Int, Int.mul_add] at *
     omega
 
-private theorem trace_stays (σ : SymbolField) (a n : Nat) (L : List Cell)
+theorem trace_stays (σ : SymbolField) (a n : Nat) (L : List Cell)
     (inside : ∀ j < n, (W σ (a+j)).cell ∈ L) : ∀ e ∈ trace σ a n, e.1 ∈ L := by
   induction n generalizing a with
   | zero => simp [trace]
@@ -228,7 +228,7 @@ theorem interval_budget (σ : SymbolField) (a n : Nat) (L : List Cell) (nd : L.N
     (n : Int) ≤ potential L (W σ (a+n)).cell - potential L (W σ a).cell +
       (span L : Int) * (chargedReads L (trace σ a n) : Int) := by
   have h := telescope σ a n L
-  rw [by_site L _ nd (trace_stays σ a n L inside)] at h
+  rw [show totalCost L _ = _ from sum_by_site (cost L) L _ nd (trace_stays σ a n L inside)] at h
   have := sum_cost_le L L (trace σ a n) (fun _ h => h)
   omega
 
@@ -449,7 +449,7 @@ private theorem failed_total (L K : List Cell) (t : List Event) (sub : ∀ c ∈
         ((failedExits (exits c t)).map (cost L c)).sum := rfl
     omega
 
-private theorem unmatched_le (L : List Cell) (t : List Event) : unmatched L t ≤ 2*L.length := by
+theorem unmatched_le (L : List Cell) (t : List Event) : unmatched L t ≤ 2*L.length := by
   induction L with
   | nil => simp [unmatched]
   | cons c cs ih =>
@@ -472,7 +472,7 @@ theorem interval_signed_pair_budget (σ : SymbolField) (a n : Nat) (L : List Cel
     exact hc
   have b := cost_variation L _ contained
   have s := failed_total L L t (fun _ h => h)
-  rw [← by_site L t nd (trace_stays σ a n L inside)] at s
+  rw [← sum_by_site (cost L) L t nd (trace_stays σ a n L inside)] at s
   change totalCost L (trace σ a n) ≤ _ at s
   rw [telescope] at s
   dsimp only

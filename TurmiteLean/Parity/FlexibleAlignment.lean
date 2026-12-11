@@ -62,17 +62,19 @@ theorem best_cost_eq_repeats (a : Int) (rest : List Int)
   dsimp only
   omega
 
+/-- Physical line scores count two exits per positive or negative failed pair. -/
+theorem signed_score_counts (ys : List Int) (u : ∀ z ∈ ys, z = 2 ∨ z = -2) :
+    ys.length = ys.count 2 + ys.count (-2) ∧
+      ys.sum = 2 * (ys.count 2 : Int) - 2 * (ys.count (-2) : Int) := by
+  induction ys with
+  | nil => simp
+  | cons a ys ih =>
+    have h := ih (fun z hz => u z (by simp [hz]))
+    rcases u a (by simp) with rfl | rfl <;> simp <;> omega
+
 private theorem abs_sum_balance (xs : List Int) (units : ∀ z ∈ xs, z = 2 ∨ z = -2) :
     xs.sum.natAbs + 4 * min (xs.count 2) (xs.count (-2)) = 2 * xs.length := by
-  have counts (ys : List Int) (u : ∀ z ∈ ys, z = 2 ∨ z = -2) :
-      ys.length = ys.count 2 + ys.count (-2) ∧
-        ys.sum = 2 * (ys.count 2 : Int) - 2 * (ys.count (-2) : Int) := by
-    induction ys with
-    | nil => simp
-    | cons a ys ih =>
-      have h := ih (fun z hz => u z (by simp [hz]))
-      rcases u a (by simp) with rfl | rfl <;> simp <;> omega
-  obtain ⟨sz,net⟩ := counts xs units
+  obtain ⟨sz,net⟩ := signed_score_counts xs units
   omega
 
 /-- Excess over the true signed surplus arises exactly from minority-sign

@@ -1,4 +1,4 @@
-import TurmiteLean.Parity.PairedVisitOrder
+import TurmiteLean.Parity.SignedCutSurplus
 
 /-! A concrete blank-walk plateau disproving the coefficient-one signed-pair bound. -/
 
@@ -204,5 +204,32 @@ theorem gap_64_alignment :
   simp only [Nat.zero_add] at a b c
   rw [events_eq 0 311 initial_rep, events_eq 0 312 initial_rep, events_eq 312 799 b, a.1, c.1] at h
   simpa [gapAudit,and_assoc] using h
+
+open CutSurplus
+
+private def cutAudit (opening block : List Event) : Bool :=
+  let L := (opening.map Prod.fst).eraseDups
+  let g := fun k => gradient k block
+  let u := fun k => net k (tailEvents L block)
+  lineVariation L g == 240 && lineVariation L u == 44 &&
+    ((footprintLines L).map (fun k => overlap (g k) (u k))).sum == 35
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 8000000 in
+private theorem numeric_cuts : cutAudit (events 332 start) (events 740 (after 332 start)) = true := by
+  decide +kernel
+
+/-- On the 64-cell plateau the cut variation alone exceeds 2m.
+Overlap makes the exact doubled surplus 240 + 44 - 2*35 = 214. -/
+theorem plateau_64_cut_balance :
+    let L := ((trace blank 0 332).map Prod.fst).eraseDups
+    let t := trace blank 332 740
+    let g := fun k => gradient k t
+    let u := fun k => net k (tailEvents L t)
+    lineVariation L g = 240 ∧ lineVariation L u = 44 ∧
+      ((footprintLines L).map (fun k => overlap (g k) (u k))).sum = 35 := by
+  have h := numeric_cuts
+  rw [events_eq 0 332 initial_rep, events_eq 332 740 (after_rep 0 332 initial_rep)] at h
+  simpa [cutAudit,and_assoc] using h
 
 end TurmiteLean.Parity.PairedDepartureBudget.Example

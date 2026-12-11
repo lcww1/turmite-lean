@@ -2,6 +2,8 @@
 
 On the blank LLRR plateau from move **24,802,392,524 to 24,857,629,432**, pairing consecutive failures with the cheaper of two alignments on each coordinate line leaves **6,132,395** failed pairs. The opening footprint has **2,538,664** cells, so the proposed $2m$ budget is **5,077,328**. Full signed cancellation leaves $P=527,345$. The counterexample rules out this particular sufficient condition for the quadratic duration bound. The original conjecture $P\le 2m$ remains open. [Previous definition of the alignment test](llrr_paired_visit_order.md)
 
+The follow-up accounts for the 38-pair residual on column zero using reflected laps and cut crossings, and gives a bound for every subinterval of the surrounding gap. [Signed surplus and prefix ranges](llrr_signed_cut_surplus.md)
+
 ## What survives on one line
 
 Use the physical clock at which each failed local pair completes. On a column, write $+$ for an eastward failure and $-$ for a westward failure. On a row use north and south. Let $n$ be the number of signs. Of the sign changes between consecutive entries, let $u$ count those on edges $(1,2),(3,4),\ldots$ and $v$ those on edges $(2,3),(4,5),\ldots$. The two alignments cost $n-2u$ and $n-2v$ pairs, including their possible singleton endpoints. Hence the exact flexible cost is

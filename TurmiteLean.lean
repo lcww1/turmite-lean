@@ -36,3 +36,4 @@ import TurmiteLean.Parity.PlateauCornerBudget
 import TurmiteLean.Parity.InteriorDuration
 import TurmiteLean.Parity.PairedDepartureExample
 import TurmiteLean.Parity.FlexibleAlignmentWitness
+import TurmiteLean.Parity.SignedCutWitness

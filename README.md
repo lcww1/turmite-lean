@@ -85,6 +85,8 @@ On the five later plateaus that need cancellation, alternating exits within four
 
 A longer blank plateau breaks the proposed flexible alignment bound. Across 194,005 laps on 2,538,664 cells it leaves 6,132,395 pairs against a budget of 5,077,328. Full signed cancellation leaves 527,345. Lean gives the exact line formula, bounds same-direction completions within a single lap, and checks the arithmetic on the exported line table. [Counterexample, replay and formal statements](docs/llrr_flexible_alignment.md)
 
+Counting crossings of adjacent lattice cuts explains why column zero retains 38 westward pairs on that plateau. Lean proves an exact total over all lines and a bound on every subinterval from the ranges of their raw departure counts. A blank replay verifies $P\le 2m$ on every discovery-free subinterval through move 24,857,712,405. The all-scale bound remains open. [Signed surplus, proof and gap census](docs/llrr_signed_cut_surplus.md)
+
 From a checkout of the `lean/corner-free-duration` branch, run
 
 ```sh
