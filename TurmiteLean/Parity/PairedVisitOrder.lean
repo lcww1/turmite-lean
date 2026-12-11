@@ -278,6 +278,46 @@ The original failedEvents is grouped by site. -/
 def completionOrder (L : List Cell) (t : List Event) : List Failure :=
   (packets L t).mergeSort (fun p q => p.clock ≤ q.clock)
 
+private theorem site_completion (p : Cell) (xs : List (Side × Nat)) (q : Failure) :
+    q ∈ sitePackets p xs → q.cell = p ∧ (q.secondExit,q.clock) ∈ xs := by
+  have one (a b : Side × Nat) (hb : b ∈ xs) (h : q ∈ packet p a b) :
+      q.cell = p ∧ (q.secondExit,q.clock) ∈ xs := by
+    unfold packet at h
+    split at h
+    · contradiction
+    · simp only [List.mem_singleton] at h
+      subst q
+      exact ⟨rfl,hb⟩
+  match xs with
+  | a :: b :: c :: d :: rest =>
+    intro h
+    simp only [sitePackets,List.mem_append] at h
+    rcases h with (ac | bd) | hr
+    · exact one a c (by simp) ac
+    · exact one b d (by simp) bd
+    · obtain ⟨hc,ht⟩ := site_completion p rest q hr
+      exact ⟨hc,by simp [ht]⟩
+  | [a,b,c] => exact one a c (by simp)
+  | [a,b] | [a] | [] => simp [sitePackets]
+
+/-- The recorded completion time indexes the physical departure with its stated exit. -/
+theorem completion_departure (L : List Cell) (t : List Event) (q : Failure)
+    (hq : q ∈ completionOrder L t) : t[q.clock]? = some (q.cell,q.secondExit) := by
+  obtain ⟨p,_,hs⟩ := List.mem_flatMap.mp ((List.mergeSort_perm (packets L t) _).subset hq)
+  obtain ⟨hp,hm⟩ := site_completion p _ q hs
+  obtain ⟨⟨⟨c,d⟩,i⟩,hi,hit⟩ := List.mem_filterMap.mp hm
+  simp only at hit
+  split at hit
+  · next eq =>
+      obtain ⟨rfl,rfl⟩ := Prod.mk.inj (Option.some.inj hit)
+      simpa [hp,eq] using List.mem_zipIdx_iff_getElem?.mp hi
+  · contradiction
+
+theorem completion_site_mem (L : List Cell) (t : List Event) (q : Failure)
+    (hq : q ∈ completionOrder L t) : q.cell ∈ L := by
+  obtain ⟨p,hp,hs⟩ := List.mem_flatMap.mp ((List.mergeSort_perm (packets L t) _).subset hq)
+  rwa [(site_completion p _ q hs).1]
+
 private theorem perm_net (k : LineKey) {s t : List Failure} (h : s.Perm t) :
     net k (s.flatMap Failure.events) = net k (t.flatMap Failure.events) := by
   induction h with

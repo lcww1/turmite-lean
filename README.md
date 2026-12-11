@@ -83,6 +83,8 @@ Even the colour-sensitive bound in the first row is over five billion times the 
 
 On the five later plateaus that need cancellation, alternating exits within four visits to one cell already suffice. Pairing consecutive failures on each coordinate line also covers the earlier 64-cell plateau, where cancellation within cells alone exceeds the target. Lean proves both estimates and identifies the remaining charge from same-direction neighbors and odd lines. On the surrounding physical discovery gap, fixed neighbor pairing exceeds twice the area, while choosing either alignment separately on each line brings the count below it. [Visit order on the five plateaus and the discovery-gap counterexample](docs/llrr_paired_visit_order.md)
 
+A longer blank plateau breaks the proposed flexible alignment bound. Across 194,005 laps on 2,538,664 cells it leaves 6,132,395 pairs against a budget of 5,077,328. Full signed cancellation leaves 527,345. Lean gives the exact line formula, bounds same-direction completions within a single lap, and checks the arithmetic on the exported line table. [Counterexample, replay and formal statements](docs/llrr_flexible_alignment.md)
+
 From a checkout of the `lean/corner-free-duration` branch, run
 
 ```sh

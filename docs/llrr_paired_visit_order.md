@@ -61,7 +61,9 @@ The flexible test covers all 39,029 completed discovery gaps through 20 million 
 
 ## What remains to prove
 
-A sufficient target for complete-lap blank plateaus is $2S+O\le 2m$. For example, it would suffice to assign two distinct units of opening-footprint capacity to each same-sign group and one to each odd line, using each cell at most twice in total. The assignment must be able to use geometry outside the generating line. On the 64-cell example column $x=1$ has only eight opening cells but already has 17 net west-going failures. The two-double-visit lemma removes neutral contributions exactly and leaves the order of single visits and their returns across laps as a concrete place to look for such an assignment. For general discovery gaps, the per-line minimum gives a separate candidate. Establishing that it costs at most two pairs per opening cell on average would imply $P\le 2m$ and the $8m^2$ duration bound. Either sufficient test could fail on a longer orbit while the original conjecture still holds. [Column obstruction and conditional quadratic duration bound](../TurmiteLean/Parity/PairedDepartureExample.lean) · [Reduction from chronological charges](../TurmiteLean/Parity/PairedVisitOrder.lean)
+A later blank replay found a counterexample to both neighbor-alignment budgets on a 2,538,664-cell plateau. The signed surplus remains below the target there. [Exact cost, physical-gap witness and proof status](llrr_flexible_alignment.md)
+
+The original area question concerns the signed surplus after full cancellation on each line. The 64-cell example already showed that column $x=1$ can have 17 net west-going failures on only eight opening cells. The later plateau shows that limiting cancellation to one offset of consecutive failures also spends too much of the budget. A uniform bound on the full surplus would still give the conditional quadratic duration estimates. [Column witness](../TurmiteLean/Parity/PairedDepartureExample.lean) · [Duration reduction](../TurmiteLean/Parity/PairedDepartureBudget.lean)
 
 ## Reproduce
 
