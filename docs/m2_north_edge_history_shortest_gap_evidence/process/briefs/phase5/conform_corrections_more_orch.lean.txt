@@ -1,0 +1,118 @@
+import TurmiteLean.Highways.PlateauNorthEdgeHistory.GapThreeCriterion
+import TurmiteLean.Parity.History
+import TurmiteLean.Parity.VisitFlux
+import TurmiteLean.Parity.AxisZero
+
+/-!
+# Two further examples for the first correction to the paper audit (written by the orchestrating session)
+
+The commission's section 2 says of the obstruction list of `docs/m2_strict_gap_visit_forcing_audit.md` that the
+conditional obstructions involving an unvisited cell on the curve of the north side of the prescribed cell, or that
+curve meeting the mirror line, still apply at v = r + 3. This file checks, as Lean EXAMPLES, the two deductions from
+the declarations that the audit's line 85 and line 128 name. It declares no theorem and is not part of the proof
+modules; its abbreviations are local notation. Each example is conditional on its hypotheses: no example says that a
+pair of returns with these hypotheses exists, nor that either premise holds at any pair.
+
+K7 takes the connection of the north side of the cell to a half-edge of an unvisited cell as a hypothesis. K8 takes
+BOTH that the north side of the cell is off the origin curve of the stage field at `u` and that its curve meets the
+mirror line as hypotheses: the first of these two is a step of the audit's paper argument (its line 85) and is NOT
+derived here.
+
+What the examples do NOT check: that the north side of the prescribed cell is paired with its east side in the tile
+of the stage field at `u`, and so nothing that names the east neighbour; that the north side is off the origin curve
+at `u`; whether any of the remaining necessary conditions is sufficient.
+-/
+
+namespace NehCorrectionsMore
+open TurmiteLean TurmiteLean.Parity TurmiteLean.Highways.PlateauFirstContact
+
+/-- The commission's conjunction on the prescribed cell. -/
+abbrev TopRight (F : List Cell) (c : Cell) : Prop :=
+  c ∈ F ∧ (∀ d ∈ F, d.2 ≤ c.2) ∧ (∀ d ∈ F, d.2 = c.2 → d.1 ≤ c.1)
+
+/-- The commission's t(i). -/
+noncomputable abbrev t (i : Nat) : Nat := returnTime Parity.blank blank_blockAligned.finiteRotorSupport i
+
+/-- The commission's F. -/
+noncomputable abbrev F (u v : Nat) : List Cell := walkFootprint Parity.blank (t u) (t v)
+
+/-- The commission's Tₘ. -/
+noncomputable abbrev T (m : Nat) : Configuration := tiling (lapIter m Parity.blank)
+
+/-- The commission's qS. -/
+abbrev qS (c : Cell) : LatticeHalfEdge := ⟨c, Side.south⟩
+
+/-- K7 (correction 1, the condition on the curve of the north side, which remains). If a half-edge ⟨x, b⟩ of a cell
+`x` outside the visited set of the return `u` is connected to the north side of the prescribed cell along a curve of
+`T u`, then the history label at `u` of qN is 0: `history_unvisited` makes the counter of ⟨x, b⟩ even,
+`history_constant_on_curve` carries the parity to the north side of the cell, and `blank_counters_north_eq_south`
+identifies the counter of that side with the counter of qN. At v = u + ρ + 3 the new public theorem then excludes the
+visit. -/
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v) (h : BlankReturnDataEq u v)
+    (hρ : FirstSinglePass u v ρ) (hgap : v = u + ρ + 3) (c : Cell) (hc : TopRight (F u v) c)
+    (x : Cell) (b : Side) (hconn : (T u).CurveConnected ⟨c, Side.north⟩ ⟨x, b⟩)
+    (hx : visitedIter u Parity.blank emptyVisited x = false) :
+    historyParity Parity.blank blank_blockAligned u ⟨(c.1, c.2 + 1), Side.south⟩ = 0 ∧
+      ¬ ∃ z : Cell, ∃ s : Side, (T u).CurveConnected (qS c) ⟨z, s⟩ ∧
+        0 < visitCount (lapIter (u + ρ) Parity.blank) z := by
+  have hxW : (W Parity.blank (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)).visited x = false := by
+    rw [W_returnTime_visited Parity.blank blank_blockAligned u]
+    exact hx
+  have h0 : (W Parity.blank (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)).counters ⟨x, b⟩ % 2 = 0 :=
+    history_unvisited Parity.blank blank_blockAligned u x hxW b
+  have hconst : (W Parity.blank (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)).counters
+        ⟨c, Side.north⟩ % 2 =
+      (W Parity.blank (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)).counters ⟨x, b⟩ % 2 :=
+    history_constant_on_curve Parity.blank blank_blockAligned u hconn
+  have hcross : (W Parity.blank (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)).counters
+        ⟨c, Side.north⟩ =
+      (W Parity.blank (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)).counters
+        ⟨(c.1, c.2 + 1), Side.south⟩ := by
+    rw [W_returnTime_counters Parity.blank blank_blockAligned u]
+    exact blank_counters_north_eq_south u c.1 c.2
+  have hlabel : historyParity Parity.blank blank_blockAligned u ⟨(c.1, c.2 + 1), Side.south⟩ = 0 := by
+    apply Fin.ext
+    show (W Parity.blank (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)).counters
+      ⟨(c.1, c.2 + 1), Side.south⟩ % 2 = 0
+    rw [← hcross, hconst]
+    exact h0
+  refine ⟨hlabel, ?_⟩
+  intro hvis
+  have h1 := (TurmiteLean.Highways.PlateauNorthEdgeHistory.topRight_cell_visit_iff_north_history_odd_of_gap_three
+    u v ρ hu hv huv h hρ hgap c hc).mp hvis
+  rw [hlabel] at h1
+  exact parity_one_ne_zero h1.symm
+
+/-- K8 (correction 1, the mirror-line condition, which remains). HYPOTHESES, not derived here: the north side of the
+prescribed cell is off the origin curve of the stage field at `u`, and its curve of `T u` meets the mirror line. Then
+`blank_axis_zero` makes the history label at `u` of the north side 0, `blank_counters_north_eq_south` identifies its
+counter with the counter of qN, and at v = u + ρ + 3 the new public theorem excludes the visit. -/
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v) (h : BlankReturnDataEq u v)
+    (hρ : FirstSinglePass u v ρ) (hgap : v = u + ρ + 3) (c : Cell) (hc : TopRight (F u v) c)
+    (hoff : ¬ OnGamma (lapIter u Parity.blank) ⟨c, Side.north⟩)
+    (hmeet : MeetsLine (T u) ⟨c, Side.north⟩) :
+    historyParity Parity.blank blank_blockAligned u ⟨(c.1, c.2 + 1), Side.south⟩ = 0 ∧
+      ¬ ∃ z : Cell, ∃ s : Side, (T u).CurveConnected (qS c) ⟨z, s⟩ ∧
+        0 < visitCount (lapIter (u + ρ) Parity.blank) z := by
+  have hz : historyParity Parity.blank blank_blockAligned u ⟨c, Side.north⟩ = 0 :=
+    blank_axis_zero u ⟨c, Side.north⟩ hoff hmeet
+  have hcross : (W Parity.blank (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)).counters
+        ⟨c, Side.north⟩ =
+      (W Parity.blank (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)).counters
+        ⟨(c.1, c.2 + 1), Side.south⟩ := by
+    rw [W_returnTime_counters Parity.blank blank_blockAligned u]
+    exact blank_counters_north_eq_south u c.1 c.2
+  have hlabel : historyParity Parity.blank blank_blockAligned u ⟨(c.1, c.2 + 1), Side.south⟩ = 0 := by
+    apply Fin.ext
+    show (W Parity.blank (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)).counters
+      ⟨(c.1, c.2 + 1), Side.south⟩ % 2 = 0
+    rw [← hcross]
+    exact congrArg Fin.val hz
+  refine ⟨hlabel, ?_⟩
+  intro hvis
+  have h1 := (TurmiteLean.Highways.PlateauNorthEdgeHistory.topRight_cell_visit_iff_north_history_odd_of_gap_three
+    u v ρ hu hv huv h hρ hgap c hc).mp hvis
+  rw [hlabel] at h1
+  exact parity_one_ne_zero h1.symm
+
+end NehCorrectionsMore

@@ -1,0 +1,41 @@
+#!/bin/zsh
+# Orchestrator (neh, the north-edge history criterion at the shortest strict gap): read-only search for `#eval` and
+# `#reduce`
+#  (a) in every file whose name ends in .lean under the scratch folders of this round (the subagent's, the session's
+#      review folder, the input folders handed to the subagent, the focused run destinations, the nanoda check's Lean
+#      drivers, and the session's staging inputs and staging trees when they exist). NOT searched here: the
+#      nanoda snapshot, which holds copies of tracked sources and of the two new modules (the check's own step 1
+#      refuses such sources), and the disposable checkout, which is a clone of the tracked tree plus byte copies of
+#      the new files (compared by digest when it was made). A scratch copy that holds such a command is an INPUT OF
+#      A TEXT SCAN (the checker's scan controls and the session's sample write such copies and hand them to the
+#      Python checker); each matching line is printed so that this can be seen file by file;
+#  (b) in the four new Lean files of the repository (the two modules, two driver files);
+#  (c) in every script (.py, .sh) of those scratch folders and in the driver's checker and shell script: each matching
+#      line is printed, so that a script that WRITES such a command into a Lean file can be told from one that only
+#      names the token.
+# Reads only; writes nothing.
+# Usage: zsh no_eval_check_neh.sh
+set -u
+SP=/private/tmp/claude-501/s/287161708042/scratchpad
+REPO=/Users/liamwelsh/Claude/turmite-lean
+PAT='^(neh|review_neh|neh_inputs_[a-z0-9]+|neh_record|neh_orch_[a-z0-9_]+|neh_stage_[0-9]+|neh_my_sample_[a-z0-9_]+)$'
+echo "written $(date -u '+%Y-%m-%d %H:%M:%S GMT')"
+echo "scratch folders of this round by name (neh*): $(ls "$SP" | grep -E '^(review_)?neh' | tr '\n' ' ')"
+echo "== (a) scratch files ending in .lean: files searched, files with a matching line =="
+for d in $(ls "$SP" | grep -E "$PAT") neh_nanoda_record/coverage neh_nanoda_record/configs neh_nanoda_final/coverage neh_nanoda_final/configs; do
+  [ -d "$SP/$d" ] || continue
+  n=$(find "$SP/$d" -type f -name '*.lean' | wc -l | tr -d ' ')
+  m=$(find "$SP/$d" -type f -name '*.lean' -exec grep -l -E '#eval|#reduce' {} + 2>/dev/null | wc -l | tr -d ' ')
+  echo "$d: $n file(s) ending in .lean, $m with a line holding #eval or #reduce"
+  find "$SP/$d" -type f -name '*.lean' -exec grep -H -n -E '#eval|#reduce' {} + 2>/dev/null | sed "s|$SP/||" | cut -c1-220 | sed 's/^/     /'
+done
+echo "== (b) the four new Lean files of the repository =="
+for f in TurmiteLean/Highways/PlateauNorthEdgeHistory/ColumnHistory.lean TurmiteLean/Highways/PlateauNorthEdgeHistory/GapThreeCriterion.lean scripts/plateau_north_edge_history/KernelAudit.lean scripts/plateau_north_edge_history/TheoremStatements.lean; do
+  echo "$f: $(grep -c -E '#eval|#reduce' "$REPO/$f") line(s)"
+done
+echo "== (c) scripts: every line holding #eval or #reduce =="
+for d in $(ls "$SP" | grep -E "$PAT"); do
+  find "$SP/$d" -type f \( -name '*.py' -o -name '*.sh' \) -exec grep -H -n -E '#eval|#reduce' {} + 2>/dev/null | sed "s|$SP/||" | cut -c1-230
+done
+grep -H -n -E '#eval|#reduce' "$REPO/scripts/plateau_north_edge_history/check_outputs.py" "$REPO/scripts/plateau_north_edge_history/verify_plateau_north_edge_history.sh" | sed "s|$REPO/||" | cut -c1-230
+echo "== end =="

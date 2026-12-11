@@ -1,0 +1,76 @@
+Record of the documentation edits of the two modules after their first placement, written by make_stage.py: a unified diff of each scratch draft as first placed against the final module.
+--- /private/tmp/claude-501/s/287161708042/scratchpad/neh/draft_ColumnHistory.lean (as first placed)
++++ /Users/liamwelsh/Claude/turmite-lean/TurmiteLean/Highways/PlateauNorthEdgeHistory/ColumnHistory.lean
+@@ -2,11 +2,11 @@
+ import TurmiteLean.Parity.VisitFluxHistory
+ 
+ /-!
+-# The prescribed top-right cell: an even symbol and one history label on both sides of its north edge (new module)
++# The prescribed top-right cell: an even symbol, and one history label at its south edge and at its north edge (new module)
+ 
+ New in the M2 milestone of 2026-12-10 on the north-edge history criterion at the shortest strict gap. It formalises
+ (F1) of lines 125 to 128 of `docs/m2_strict_gap_visit_forcing_audit.md`, a paper audit (the derivation is its section
+-3, a paper deduction there): until this module nothing of (F1) was kernel-checked. It changes no existing module,
++3, a paper deduction there; (F1) is stated at its line 126). It changes no existing module,
+ definition or theorem statement. It imports `TurmiteLean.Highways.PlateauTopRightCell.FirstContact` and
+ `TurmiteLean.Parity.VisitFluxHistory`; every other declaration it uses is reached through these two imports.
+ 
+@@ -68,9 +68,9 @@
+ `blankReturnDataEq_iff` (`Parity.ReturnDataBridge`); `historyParity` (`Parity.DecisionDomains`);
+ `return_column_symbol_flux_emod_four` (`Parity.VisitFluxHistory`); `alternatingSum`, `alternatingSum_succ` and
+ `alternatingSum_zero` (`Parity.VisitFlux`); `parity`, `rotorOf` and `increment` (`Parity.Symbols`); `lapIter`
+-(`Parity.Transport`); `Cell` (`Lattice`); and from Lean's core library `Int.pow_succ`, `Int.pow_zero`, `Int.one_mul`,
+-`Int.zero_add`, `Int.add_zero`, `Int.neg_one_mul`, `Int.sub_neg`, `Nat.add_sub_of_le`, `Nat.le_of_lt`, `Prod.ext` and
+-`Fin.ext`.
++(`Parity.Transport`); `Cell` (`Lattice`); and, from Lean's core library, `Int.pow_succ`, `Int.pow_zero`, `Int.one_mul`,
++`Int.zero_add`, `Int.add_zero`, `Int.neg_one_mul`, `Int.sub_neg`, `Nat.add_sub_of_le`, `Nat.le_of_lt`, `Prod.ext`,
++`Fin.ext`, `congrArg` and `Eq.symm`, with the tactic `omega` for the arithmetic on cell coordinates and counters.
+ 
+ **Proved again, privately.** From `TurmiteLean.Highways.PlateauSouthSupportSide.SouthSide` (frozen; its helpers are
+ private and cannot be reached from another module): `topRight_cell_unique` (its line 89) and
+@@ -82,8 +82,8 @@
+ **The theorem is CONDITIONAL** on its hypotheses. This module does not assert that a pair of returns with these
+ hypotheses exists, nor that none exists, and it states no value of either label at any pair. Every helper is private.
+ 
+-**Still open, and outside this module.** Nothing here concerns a lap after `u`, an origin curve, a visit, a base curve
+-or a tiling (the criterion at v = u + ρ + 3 is the sibling module
++**Still open, and outside this module.** The statement concerns no lap after `u`, no origin curve, no visit, no base
++curve and no tiling (the criterion at v = u + ρ + 3 is the sibling module
+ `TurmiteLean.Highways.PlateauNorthEdgeHistory.GapThreeCriterion`); which value the label of qN takes at a pair is not
+ addressed; the general column count (a longer column segment up to an unvisited cell), base anchors, terminal pairs and
+ reachability are not formalised here.
+@@ -200,8 +200,9 @@
+ start with equal return data, let `c` be a top-right cell of the half-open walk footprint of the times t u, …, t v − 1,
+ where t i is `returnTime Parity.blank blank_blockAligned.finiteRotorSupport i`. Then the symbol of `c` in the stage field
+ at `u` is even, and the actual history label at the return `u` (the parity of the actual crossing counter at the time
+-t u) is the same for the south side of `c` and for the south side of the cell above `c`, that is for the two sides of
+-the north edge of `c`. No offset, first-contact, gap or unvisited-neighbour hypothesis is assumed. -/
++t u) is the same for the south side of `c` and for the south side of the cell above `c`; the latter represents the
++north edge of `c` from the neighbouring cell, so the south edge and the north edge of `c` carry one label at `u`. No
++offset, first-contact, gap or unvisited-neighbour hypothesis is assumed. -/
+ theorem topRight_cell_even_and_south_history_eq_north_history (u v : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1)
+     (huv : u < v) (h : BlankReturnDataEq u v) (c : Cell)
+     (hc : c ∈ walkFootprint Parity.blank
+
+--- /private/tmp/claude-501/s/287161708042/scratchpad/neh/draft_GapThreeCriterion.lean (as first placed)
++++ /Users/liamwelsh/Claude/turmite-lean/TurmiteLean/Highways/PlateauNorthEdgeHistory/GapThreeCriterion.lean
+@@ -7,7 +7,7 @@
+ 
+ New in the M2 milestone of 2026-12-10 on the north-edge history criterion at the shortest strict gap. It formalises
+ (F2) of lines 125 to 128 of `docs/m2_strict_gap_visit_forcing_audit.md`, a paper audit (the derivation is its section
+-2, a paper deduction there): until this module nothing of (F2) was kernel-checked. It changes no existing module,
++2, a paper deduction there; (F2) is stated at its line 127). It changes no existing module,
+ definition or theorem statement. It imports the module of (F1),
+ `TurmiteLean.Highways.PlateauNorthEdgeHistory.ColumnHistory`, whose public theorem it applies, together with
+ `TurmiteLean.Highways.PlateauAllGapSharing.VisitCriterion` and
+@@ -94,7 +94,8 @@
+ helpers restate steps of private proofs of that module: `south_off_gamma_upto` follows its lines 309 to 313 (in the
+ private `onGamma_succ_xor_succ_succ`), stated for the prescribed qS with δ(qS) = 1 taken from
+ `topRight_cell_south_support_side`; `history_label_of_onGamma` follows its lines 411 to 413 and 415 (in the private
+-`onGamma_succ_of_shares`), stated for an arbitrary lap `j`. The exclusion step of (d) follows its lines 400 to 408.
++`onGamma_succ_of_shares`), stated for an arbitrary lap `j`. The interval step of (d), which keeps qS off the origin
++curves of all the laps u, …, r + 1, follows its lines 400 to 408 (in the same private proof).
+ `south_history_one_of_visit` and `south_history_zero_of_not_visit` are new.
+ 
+ **The theorem is CONDITIONAL** on its hypotheses. This module does not assert that a pair of returns with these
+

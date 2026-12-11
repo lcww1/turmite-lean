@@ -1,0 +1,59 @@
+import TurmiteLean.Highways.PlateauNorthEdgeHistory.GapThreeCriterion
+import Lean
+
+/-!
+Inventory by defining module (step 6 of the subagent's brief); a scratch file of the subagent, not part of the
+repository. The technique of `scripts/plateau_all_gap_sharing/KernelAudit.lean` (read, not run): every constant of the
+environment whose DEFINING MODULE (`env.getModuleIdxFor?`) is one of the two new modules is listed, private and
+generated auxiliary constants included; membership is never decided by the spelling of a name. For each constant: its
+kind, its defining module, whether it is private, whether its user-facing name lies in the namespace
+`TurmiteLean.Highways.PlateauNorthEdgeHistory`, the dependencies that `collectAxioms` returns (sorted by `Name.lt`), and
+the exact name. The command reads the environment only; it constructs and evaluates no stage.
+-/
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let definingModule? (n : Name) : Option Name :=
+    match env.getModuleIdxFor? n with
+    | some idx => some env.header.moduleNames[idx.toNat]!
+    | none => none
+  let newModules : List Name :=
+    [`TurmiteLean.Highways.PlateauNorthEdgeHistory.ColumnHistory,
+     `TurmiteLean.Highways.PlateauNorthEdgeHistory.GapThreeCriterion]
+  let inNew (n : Name) : Bool :=
+    match definingModule? n with
+    | some m => newModules.contains m
+    | none => false
+  let names := env.constants.toList.map Prod.fst |>.filter inNew
+  let names := names.toArray.qsort
+    (fun a b => decide (a.toString < b.toString) || (a.toString == b.toString && Name.lt a b))
+  let ns : Name := `TurmiteLean.Highways.PlateauNorthEdgeHistory
+  let mut countColumn := 0
+  let mut countGap := 0
+  let mut index := 0
+  for name in names do
+    let kind := match env.find? name with
+      | some (.thmInfo _) => "thm"
+      | some (.defnInfo _) => "def"
+      | some (.opaqueInfo _) => "opaque"
+      | some (.quotInfo _) => "quot"
+      | some (.inductInfo _) => "inductive"
+      | some (.ctorInfo _) => "ctor"
+      | some (.recInfo _) => "rec"
+      | some (.axiomInfo _) => "AXIOM-DECLARATION"
+      | none => "NO-DECLARATION"
+    let module := (definingModule? name).getD .anonymous
+    if module == `TurmiteLean.Highways.PlateauNorthEdgeHistory.ColumnHistory then
+      countColumn := countColumn + 1
+    else
+      countGap := countGap + 1
+    let priv := isPrivateName name
+    let userName := (privateToUserName? name).getD name
+    let inNs := ns.isPrefixOf userName
+    let used ← collectAxioms name
+    let used := used.qsort Name.lt
+    let deps := String.intercalate ", " (used.map Name.toString).toList
+    logInfo s!"#{index} | {kind} | {module} | private={priv} | inNamespace={inNs} | deps=[{deps}] | {name}"
+    index := index + 1
+  logInfo s!"total {names.size} | ColumnHistory {countColumn} | GapThreeCriterion {countGap}"

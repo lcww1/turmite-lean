@@ -1,0 +1,124 @@
+import TurmiteLean.Highways.PlateauNorthEdgeHistory.GapThreeCriterion
+import TurmiteLean.Highways.PlateauSouthSupportSide.SouthSide
+import TurmiteLean.Highways.PlateauSeparation.Shadow
+import TurmiteLean.Parity.AdmissibleChange
+import TurmiteLean.Parity.CornerAvoidance
+import TurmiteLean.Parity.ContactPersistence
+
+/-!
+# Examples for the two corrections to the paper audit (written by the orchestrating session)
+
+The commission's section 2 has the new report supersede two parts of `docs/m2_strict_gap_visit_forcing_audit.md`
+and cite the supporting declarations. This file checks, as Lean EXAMPLES, the deductions of that section that are
+direct consequences of the declarations it names. It declares no theorem and is not part of the proof modules; its
+abbreviations are local notation. Each example is conditional on its hypotheses, as the two public theorems are: no
+example says that a pair of returns with these hypotheses exists.
+
+What the examples do NOT check: that the north side of the prescribed cell is paired with its east side in the tile
+of the stage field at `u` (the audit cites a private step of `SouthSide.lean` for it), and so nothing about the
+east neighbour or another cell of the curve of the north side beyond the north neighbour itself (K6); anything
+about that curve meeting the mirror line; whether any of the remaining necessary conditions is sufficient; whether
+a tile is ever restored at a pair of returns.
+-/
+
+namespace NehCorrections
+open TurmiteLean TurmiteLean.Parity TurmiteLean.Highways.PlateauSeparation TurmiteLean.Highways.PlateauFirstContact
+
+/-- The commission's conjunction on the prescribed cell. -/
+abbrev TopRight (F : List Cell) (c : Cell) : Prop :=
+  c ∈ F ∧ (∀ d ∈ F, d.2 ≤ c.2) ∧ (∀ d ∈ F, d.2 = c.2 → d.1 ≤ c.1)
+
+/-- The commission's t(i). -/
+noncomputable abbrev t (i : Nat) : Nat := returnTime Parity.blank blank_blockAligned.finiteRotorSupport i
+
+/-- The commission's F. -/
+noncomputable abbrev F (u v : Nat) : List Cell := walkFootprint Parity.blank (t u) (t v)
+
+/-- The commission's Tₘ. -/
+noncomputable abbrev T (m : Nat) : Configuration := tiling (lapIter m Parity.blank)
+
+/-- The commission's qS. -/
+abbrev qS (c : Cell) : LatticeHalfEdge := ⟨c, Side.south⟩
+
+/-- K1 (correction 1). On the whole curve of `T u` through qS the label difference of the returns `u` and `v` is 1:
+`topRight_cell_south_support_side` gives the value at qS, `labelDifference_admissible` with
+`AdmissibleChange.constant_on_connected` carries it along the curve. -/
+example (u v : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v) (h : BlankReturnDataEq u v) (c : Cell)
+    (hc : TopRight (F u v) c) (z : Cell) (s : Side) (hconn : (T u).CurveConnected (qS c) ⟨z, s⟩) :
+    labelDifference u v ⟨z, s⟩ = 1 :=
+  ((labelDifference_admissible u v hu hv h).constant_on_connected hconn).symm.trans
+    (TurmiteLean.Highways.PlateauSouthSupportSide.topRight_cell_south_support_side u v hu hv huv h c hc)
+
+/-- K2 (correction 1). Every cell with a side on the curve of `T u` through qS is in the visited set of the return
+`u`: by K1 the label difference is 1 there, and `AdmissibleChange.unvisited_zero` makes it 0 on every half-edge of a
+cell outside that set. This is visitedness at the return `u`; it says nothing about a visit by a later lap. -/
+example (u v : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v) (h : BlankReturnDataEq u v) (c : Cell)
+    (hc : TopRight (F u v) c) (z : Cell) (s : Side) (hconn : (T u).CurveConnected (qS c) ⟨z, s⟩) :
+    visitedIter u Parity.blank emptyVisited z = true := by
+  have hA := labelDifference_admissible u v hu hv h
+  have hz : labelDifference u v ⟨z, s⟩ = 1 :=
+    (hA.constant_on_connected hconn).symm.trans
+      (TurmiteLean.Highways.PlateauSouthSupportSide.topRight_cell_south_support_side u v hu hv huv h c hc)
+  apply Classical.byContradiction
+  intro hne
+  exact parity_one_ne_zero (hz.symm.trans (hA.unvisited_zero z (Bool.eq_false_of_ne_true hne) s))
+
+/-- K3 (correction 1). The north and east neighbours of the prescribed cell are not both outside the visited set of
+the return `u`: the cell itself is in that set (K2 at the cell), so it would be a corner cell of the set, and
+`corner_avoidance_of_blankReturnDataEq` keeps the walk off a corner cell at every time from t u to t v − 1, while
+the cell lies in the footprint of exactly those times. -/
+example (u v : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v) (h : BlankReturnDataEq u v) (c : Cell)
+    (hc : TopRight (F u v) c)
+    (hN : visitedIter u Parity.blank emptyVisited (neighbour c Side.north) = false)
+    (hE : visitedIter u Parity.blank emptyVisited (neighbour c Side.east) = false) : False := by
+  have hA := labelDifference_admissible u v hu hv h
+  have hq : labelDifference u v (qS c) = 1 :=
+    TurmiteLean.Highways.PlateauSouthSupportSide.topRight_cell_south_support_side u v hu hv huv h c hc
+  have hvis : visitedIter u Parity.blank emptyVisited c = true := by
+    apply Classical.byContradiction
+    intro hne
+    exact parity_one_ne_zero (hq.symm.trans (hA.unvisited_zero c (Bool.eq_false_of_ne_true hne) Side.south))
+  have hcorner : IsCornerCell (visitedIter u Parity.blank emptyVisited) c :=
+    ⟨hvis, Side.north, Side.east, by decide, by decide, hN, hE⟩
+  obtain ⟨-, -, hnever⟩ := corner_avoidance_of_blankReturnDataEq u v huv h c hcorner
+  have hm : c ∈ (List.range (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v - returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)).map
+      (fun k => (W Parity.blank (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u + k)).cell) := hc.1
+  obtain ⟨k, hk, hcell⟩ := List.mem_map.mp hm
+  have hlt : k < returnTime Parity.blank blank_blockAligned.finiteRotorSupport v - returnTime Parity.blank blank_blockAligned.finiteRotorSupport u := List.mem_range.mp hk
+  have hb : returnTime Parity.blank blank_blockAligned.finiteRotorSupport u + k < returnTime Parity.blank blank_blockAligned.finiteRotorSupport v := by omega
+  exact hnever _ (Nat.le_add_right _ _) hb hcell
+
+/-- K4 (correction 1). The two neighbours of K3 are the cells that the audit writes (a, b + 1) and (a + 1, b). -/
+example (c : Cell) : neighbour c Side.north = (c.1, c.2 + 1) ∧ neighbour c Side.east = (c.1 + 1, c.2) :=
+  ⟨rfl, rfl⟩
+
+/-- K5 (correction 2). `connected_iff_of_agree` at the base tiling `T u` and a comparison tiling `T m`: its premise
+is that the two tilings give the same tile at the cell of every half-edge of the curve of `T u` through qS. No
+hypothesis speaks of the laps between `u` and `m`. -/
+example (u m : Nat) (c : Cell)
+    (hagree : ∀ q, (T u).CurveConnected (qS c) q → T m q.cell = T u q.cell) (q : LatticeHalfEdge) :
+    (T m).CurveConnected (qS c) q ↔ (T u).CurveConnected (qS c) q :=
+  connected_iff_of_agree (T u) (T m) (qS c) hagree q
+
+/-- K6 (correction 1, the condition on the north neighbour, which remains). If the north neighbour of the prescribed
+cell is outside the visited set of the return `u`, then the history label at `u` of qN, a half-edge of that
+neighbour, is 0 (`history_unvisited`), and at v = u + ρ + 3 the new public theorem excludes the visit: no cell with a
+side on the curve of `T u` through qS has a positive visit count in the stage field at u + ρ. -/
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v) (h : BlankReturnDataEq u v)
+    (hρ : FirstSinglePass u v ρ) (hgap : v = u + ρ + 3) (c : Cell) (hc : TopRight (F u v) c)
+    (hN : visitedIter u Parity.blank emptyVisited (c.1, c.2 + 1) = false) :
+    ¬ ∃ z : Cell, ∃ s : Side, (T u).CurveConnected (qS c) ⟨z, s⟩ ∧
+      0 < visitCount (lapIter (u + ρ) Parity.blank) z := by
+  intro hvis
+  have h1 := (TurmiteLean.Highways.PlateauNorthEdgeHistory.topRight_cell_visit_iff_north_history_odd_of_gap_three
+    u v ρ hu hv huv h hρ hgap c hc).mp hvis
+  have hx : (W Parity.blank (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)).visited
+      (c.1, c.2 + 1) = false := by
+    rw [W_returnTime_visited Parity.blank blank_blockAligned u]
+    exact hN
+  have h0 := history_unvisited Parity.blank blank_blockAligned u (c.1, c.2 + 1) hx Side.south
+  have h1' : (W Parity.blank (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)).counters
+      ⟨(c.1, c.2 + 1), Side.south⟩ % 2 = 1 := congrArg Fin.val h1
+  exact Nat.zero_ne_one (h0.symm.trans h1')
+
+end NehCorrections

@@ -1,0 +1,202 @@
+namespace NehContract
+open TurmiteLean TurmiteLean.Parity TurmiteLean.Highways.PlateauSeparation
+  TurmiteLean.Highways.PlateauFirstContact TurmiteLean.Highways.PlateauTopRightCell
+  TurmiteLean.Highways.PlateauFirstContactVisitCount
+  TurmiteLean.Highways.PlateauAllGapSharing
+  TurmiteLean.Highways.PlateauNorthEdgeHistory
+
+/-- The commission's conjunction on the prescribed cell: membership, maximum row, maximum column on that row. -/
+abbrev TopRight (F : List Cell) (c : Cell) : Prop :=
+  c ∈ F ∧ (∀ d ∈ F, d.2 ≤ c.2) ∧ (∀ d ∈ F, d.2 = c.2 → d.1 ≤ c.1)
+
+/-- The commission's t(i). -/
+noncomputable abbrev t (i : Nat) : Nat := returnTime Parity.blank blank_blockAligned.finiteRotorSupport i
+
+/-- The commission's F. -/
+noncomputable abbrev F (u v : Nat) : List Cell := walkFootprint Parity.blank (t u) (t v)
+
+/-- The commission's σₘ. -/
+noncomputable abbrev σ (m : Nat) : SymbolField := lapIter m Parity.blank
+
+/-- The commission's Tₘ. -/
+noncomputable abbrev T (m : Nat) : Configuration := tiling (σ m)
+
+/-- The commission's hₘ(p). -/
+noncomputable abbrev hist (m : Nat) (p : LatticeHalfEdge) : Parity :=
+  historyParity Parity.blank blank_blockAligned m p
+
+/-- The commission's qS: the literal south side of the prescribed cell. -/
+abbrev qS (c : Cell) : LatticeHalfEdge := ⟨c, Side.south⟩
+
+/-- The commission's qN: the literal south side of the north neighbour of the prescribed cell. -/
+abbrev qN (c : Cell) : LatticeHalfEdge := ⟨(c.1, c.2 + 1), Side.south⟩
+
+/-- The commission's Visit(c), with r = u + ρ: a cell z incident to the base curve of qS that the lap r visits. -/
+abbrev Visit (u ρ : Nat) (c : Cell) : Prop :=
+  ∃ z : Cell, ∃ s : Side, (T u).CurveConnected (qS c) ⟨z, s⟩ ∧ 0 < visitCount (σ (u + ρ)) z
+
+-- C1: F1 for a PRESCRIBED cell c, in the commission's notation; u, v and c alone beyond the common hypotheses
+example (u v : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+    (h : BlankReturnDataEq u v) (c : Cell) (hc : TopRight (F u v) c) :
+    parity (σ u c) = 0 ∧ hist u (qS c) = hist u (qN c) :=
+  topRight_cell_even_and_south_history_eq_north_history u v hu hv huv h c hc
+
+-- C2: the first conjunct of F1: the symbol of c at the return u is even
+example (u v : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+    (h : BlankReturnDataEq u v) (c : Cell) (hc : TopRight (F u v) c) :
+    parity (lapIter u Parity.blank c) = 0 :=
+  (topRight_cell_even_and_south_history_eq_north_history u v hu hv huv h c hc).1
+
+-- C3: the second conjunct of F1, with both half-edges written out literally
+example (u v : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+    (h : BlankReturnDataEq u v) (c : Cell) (hc : TopRight (F u v) c) :
+    historyParity Parity.blank blank_blockAligned u ⟨c, Side.south⟩ =
+      historyParity Parity.blank blank_blockAligned u ⟨(c.1, c.2 + 1), Side.south⟩ :=
+  (topRight_cell_even_and_south_history_eq_north_history u v hu hv huv h c hc).2
+
+-- C4: F1 with a first contact and a gap LONGER than three among the hypotheses (unused: F1 has no ρ, no
+-- first-contact hypothesis and no gap restriction)
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+    (h : BlankReturnDataEq u v) (_hρ : FirstSinglePass u v ρ) (_hgap : u + ρ + 3 < v)
+    (c : Cell) (hc : TopRight (F u v) c) :
+    parity (σ u c) = 0 ∧ hist u (qS c) = hist u (qN c) :=
+  topRight_cell_even_and_south_history_eq_north_history u v hu hv huv h c hc
+
+-- C5: F2 for a PRESCRIBED cell c, in the commission's notation: Visit(c) ↔ hᵤ(qN) = 1
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+    (h : BlankReturnDataEq u v) (hρ : FirstSinglePass u v ρ) (hgap : v = u + ρ + 3)
+    (c : Cell) (hc : TopRight (F u v) c) :
+    Visit u ρ c ↔ hist u (qN c) = 1 :=
+  topRight_cell_visit_iff_north_history_odd_of_gap_three u v ρ hu hv huv h hρ hgap c hc
+
+-- C6: the forward direction of F2 from a SUPPLIED cell z and side s: a base connection from the literal south side
+-- of c and a positive visit count of the lap r at z, with no condition on s, on a label, on a row or on a contact
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+    (h : BlankReturnDataEq u v) (hρ : FirstSinglePass u v ρ) (hgap : v = u + ρ + 3)
+    (c : Cell) (hc : TopRight (F u v) c)
+    (z : Cell) (s : Side) (hz : (T u).CurveConnected ⟨c, Side.south⟩ ⟨z, s⟩)
+    (hpos : 0 < visitCount (σ (u + ρ)) z) : hist u (qN c) = 1 :=
+  (topRight_cell_visit_iff_north_history_odd_of_gap_three u v ρ hu hv huv h hρ hgap c hc).mp ⟨z, s, hz, hpos⟩
+
+-- C7: the reverse direction of F2, with its conclusion written out literally (cell, sides, time, base tiling)
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+    (h : BlankReturnDataEq u v) (hρ : FirstSinglePass u v ρ) (hgap : v = u + ρ + 3)
+    (c : Cell) (hc : TopRight (F u v) c)
+    (hodd : historyParity Parity.blank blank_blockAligned u ⟨(c.1, c.2 + 1), Side.south⟩ = 1) :
+    ∃ z : Cell, ∃ s : Side,
+      (tiling (lapIter u Parity.blank)).CurveConnected ⟨c, Side.south⟩ ⟨z, s⟩ ∧
+        0 < visitCount (lapIter (u + ρ) Parity.blank) z :=
+  (topRight_cell_visit_iff_north_history_odd_of_gap_three u v ρ hu hv huv h hρ hgap c hc).mpr hodd
+
+-- C8: the negated contract: ¬Visit(c) ↔ hᵤ(qN) = 0 (a parity is 0 or 1, and 1 is not 0)
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+    (h : BlankReturnDataEq u v) (hρ : FirstSinglePass u v ρ) (hgap : v = u + ρ + 3)
+    (c : Cell) (hc : TopRight (F u v) c) :
+    ¬ Visit u ρ c ↔ hist u (qN c) = 0 := by
+  have key := topRight_cell_visit_iff_north_history_odd_of_gap_three u v ρ hu hv huv h hρ hgap c hc
+  constructor
+  · intro hn
+    rcases parity_cases (hist u (qN c)) with h0 | h1
+    · exact h0
+    · exact absurd (key.mpr h1) hn
+  · intro h0 hvis
+    have h1 : hist u (qN c) = 1 := key.mp hvis
+    exact parity_one_ne_zero (h1.symm.trans h0)
+
+-- C9: the binding example. The EXISTING cell of topRight_cell_ne_first_contact is obtained ONCE; its single
+-- departure, its difference from every first-contact cell, F1 and F2 are all about that very witness.
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+    (h : BlankReturnDataEq u v) (hρ : FirstSinglePass u v ρ) (hgap : v = u + ρ + 3) :
+    ∃ c : Cell, TopRight (F u v) c ∧
+      departureCount Parity.blank (t u) (t v - t u) c = 1 ∧
+      (∀ y : Cell, SinglePass u v ρ y → c ≠ y) ∧
+      (parity (σ u c) = 0 ∧ hist u (qS c) = hist u (qN c)) ∧
+      (Visit u ρ c ↔ hist u (qN c) = 1) := by
+  obtain ⟨c, hc, hd, hne⟩ := topRight_cell_ne_first_contact u v ρ hu hv huv h hρ
+  exact ⟨c, hc, hd, hne,
+    topRight_cell_even_and_south_history_eq_north_history u v hu hv huv h c hc,
+    topRight_cell_visit_iff_north_history_odd_of_gap_three u v ρ hu hv huv h hρ hgap c hc⟩
+
+-- C10: the right side of F2 reads the parity of the ACTUAL crossing counter of qN at the return time t(u): the
+-- value of hᵤ(qN) is, by definition, that counter modulo two (both sides are the same term; nothing is computed)
+example (u : Nat) (c : Cell) :
+    (historyParity Parity.blank blank_blockAligned u ⟨(c.1, c.2 + 1), Side.south⟩).val =
+      (W Parity.blank (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)).counters
+        ⟨(c.1, c.2 + 1), Side.south⟩ % 2 :=
+  rfl
+
+-- C11: hence F2 as a statement about that counter: Visit(c) ↔ the counter of qN at t(u) is odd
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+    (h : BlankReturnDataEq u v) (hρ : FirstSinglePass u v ρ) (hgap : v = u + ρ + 3)
+    (c : Cell) (hc : TopRight (F u v) c) :
+    Visit u ρ c ↔ (W Parity.blank (t u)).counters ⟨(c.1, c.2 + 1), Side.south⟩ % 2 = 1 :=
+  (topRight_cell_visit_iff_north_history_odd_of_gap_three u v ρ hu hv huv h hρ hgap c hc).trans
+    ⟨fun e => congrArg Fin.val e, fun e => Fin.ext e⟩
+
+-- C12: F2 with ρ = 0 (no lower bound on ρ is a hypothesis)
+example (u v : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+    (h : BlankReturnDataEq u v) (hρ : FirstSinglePass u v 0) (hgap : v = u + 0 + 3)
+    (c : Cell) (hc : TopRight (F u v) c) :
+    Visit u 0 c ↔ hist u (qN c) = 1 :=
+  topRight_cell_visit_iff_north_history_odd_of_gap_three u v 0 hu hv huv h hρ hgap c hc
+
+-- C13: F2 with a SUCCESSFUL +2 slide among the hypotheses (unused: no slide outcome is assumed)
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+    (h : BlankReturnDataEq u v) (hρ : FirstSinglePass u v ρ) (hgap : v = u + ρ + 3)
+    (_hslide : BlankReturnDataEq (u + 2) (v + 2)) (c : Cell) (hc : TopRight (F u v) c) :
+    Visit u ρ c ↔ hist u (qN c) = 1 :=
+  topRight_cell_visit_iff_north_history_odd_of_gap_three u v ρ hu hv huv h hρ hgap c hc
+
+-- C14: F2 with a FAILED +2 slide among the hypotheses (unused)
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+    (h : BlankReturnDataEq u v) (hρ : FirstSinglePass u v ρ) (hgap : v = u + ρ + 3)
+    (_hfail : ¬ BlankReturnDataEq (u + 2) (v + 2)) (c : Cell) (hc : TopRight (F u v) c) :
+    Visit u ρ c ↔ hist u (qN c) = 1 :=
+  topRight_cell_visit_iff_north_history_odd_of_gap_three u v ρ hu hv huv h hρ hgap c hc
+
+-- C15: the visit is to z, and z may be c itself: a positive visit count of the lap r at the cell c gives
+-- hᵤ(qN) = 1 (z = c, s = Side.south; a half-edge is connected to itself)
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+    (h : BlankReturnDataEq u v) (hρ : FirstSinglePass u v ρ) (hgap : v = u + ρ + 3)
+    (c : Cell) (hc : TopRight (F u v) c)
+    (hpos : 0 < visitCount (σ (u + ρ)) c) : hist u (qN c) = 1 :=
+  (topRight_cell_visit_iff_north_history_odd_of_gap_three u v ρ hu hv huv h hρ hgap c hc).mp
+    ⟨c, Side.south, (Configuration.curve_equivalence (T u)).refl ⟨c, Side.south⟩, hpos⟩
+
+-- C16: F1 and F2 together: at the gap v = r + 3, Visit(c) ↔ hᵤ(qS) = 1 (the label at the south side of c itself)
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+    (h : BlankReturnDataEq u v) (hρ : FirstSinglePass u v ρ) (hgap : v = u + ρ + 3)
+    (c : Cell) (hc : TopRight (F u v) c) :
+    Visit u ρ c ↔ hist u (qS c) = 1 :=
+  (topRight_cell_visit_iff_north_history_odd_of_gap_three u v ρ hu hv huv h hρ hgap c hc).trans
+    ⟨fun hN => (topRight_cell_even_and_south_history_eq_north_history u v hu hv huv h c hc).2.trans hN,
+      fun hS => (topRight_cell_even_and_south_history_eq_north_history u v hu hv huv h c hc).2.symm.trans hS⟩
+
+-- C17: the same Visit as the accepted theorems at 0145710d. At the gap v = r + 3 the accepted equivalences
+-- (Shares ↔ Visit, Shares ↔ qS on the origin curve of the lap r + 1) and F2 give:
+-- qS on the origin curve of the lap r + 1 ↔ hᵤ(qN) = 1
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+    (h : BlankReturnDataEq u v) (hρ : FirstSinglePass u v ρ) (hgap : v = u + ρ + 3)
+    (c : Cell) (hc : TopRight (F u v) c) :
+    OnGamma (σ (u + ρ + 1)) ⟨c, Side.south⟩ ↔ hist u (qN c) = 1 :=
+  (topRight_cell_shares_iff_onGamma_succ u v ρ hu hv huv h hρ hgap c hc).symm.trans
+    ((topRight_cell_shares_iff_visit u v ρ hu hv huv h hρ c hc).trans
+      (topRight_cell_visit_iff_north_history_odd_of_gap_three u v ρ hu hv huv h hρ hgap c hc))
+
+-- C18: and for the other alternative: qS on the origin curve of the lap r + 2 ↔ hᵤ(qN) = 0
+example (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+    (h : BlankReturnDataEq u v) (hρ : FirstSinglePass u v ρ) (hgap : v = u + ρ + 3)
+    (c : Cell) (hc : TopRight (F u v) c) :
+    OnGamma (σ (u + ρ + 2)) ⟨c, Side.south⟩ ↔ hist u (qN c) = 0 := by
+  have key := topRight_cell_visit_iff_north_history_odd_of_gap_three u v ρ hu hv huv h hρ hgap c hc
+  have hsv := topRight_cell_shares_iff_visit u v ρ hu hv huv h hρ c hc
+  have hns := topRight_cell_not_shares_iff_onGamma_succ_succ u v ρ hu hv huv h hρ hgap c hc
+  constructor
+  · intro hg
+    rcases parity_cases (hist u (qN c)) with h0 | h1
+    · exact h0
+    · exact absurd (hsv.mpr (key.mpr h1)) (hns.mpr hg)
+  · intro h0
+    exact hns.mp (fun hs => parity_one_ne_zero ((key.mp (hsv.mp hs)).symm.trans h0))
+
+end NehContract

@@ -1,0 +1,70 @@
+import TurmiteLean.Highways.PlateauAllGapSharing.NextLapSharing
+
+/-!
+Orchestrator scratch file (the north-edge history criterion at the shortest strict gap): the TARGET PROPOSITIONS,
+fixed before the brief. Nothing is proved here and nothing is defined. Each `#check (P : Prop)` line only asks Lean to
+elaborate the proposition against the baseline commit 0145710d (whose Lean sources are the 834 inherited Lean files).
+No concrete stage is constructed or evaluated.
+
+Abbreviations, every one written out in the propositions: r = u + ρ; σₘ is `lapIter m Parity.blank`; Tᵤ is
+`tiling (lapIter u Parity.blank)`; hᵤ(p) is `historyParity Parity.blank blank_blockAligned u p`; t(i) is
+`returnTime Parity.blank blank_blockAligned.finiteRotorSupport i`; F is `walkFootprint Parity.blank (t u) (t v)`; the
+prescribed cell c carries the conjunction `c ∈ F ∧ (∀ d ∈ F, d.2 ≤ c.2) ∧ (∀ d ∈ F, d.2 = c.2 → d.1 ≤ c.1)`, the one of
+`TurmiteLean/Highways/PlateauAllGapSharing/VisitCriterion.lean` lines 182 to 190 at 0145710d; qS is the literal
+`⟨c, Side.south⟩` and qN is the literal `⟨(c.1, c.2 + 1), Side.south⟩` (the south side of the north neighbour of c,
+which represents the north edge of c from the neighbouring cell).
+
+  Visit(c) is `∃ z : Cell, ∃ s : Side, (tiling (lapIter u Parity.blank)).CurveConnected ⟨c, Side.south⟩ ⟨z, s⟩ ∧
+                 0 < visitCount (lapIter (u + ρ) Parity.blank) z`
+
+The common hypotheses of both targets, in the library's order: the indices, `u % 2 = 1`, `v % 2 = 1`, `u < v`,
+`BlankReturnDataEq u v`; then, for F2 only, `FirstSinglePass u v ρ` and `v = u + ρ + 3`; then the prescribed cell `c`
+with its conjunction. F1 has no ρ, no first-contact hypothesis, no gap restriction and no unvisited-neighbour premise.
+F2 has no hypothesis selecting a contact, a sweep lap, a label, a slide outcome or terminality; its right-hand side is
+the history label of the literal qN at the return u.
+
+F1: parity (σᵤ c) = 0 ∧ hᵤ(qS) = hᵤ(qN), at every pair of odd returns u < v with equal return data.
+F2: Visit(c) ↔ hᵤ(qN) = 1, at v = u + ρ + 3.
+-/
+
+namespace TurmiteLean.Highways.PlateauNorthEdgeHistory
+open TurmiteLean.Parity PlateauSeparation PlateauFirstContact
+
+-- ===== F1: the symbol of the prescribed top-right cell at the return u is even, and the history labels of its south
+-- side and of the south side of its north neighbour agree at the return u =====
+-- F1 topRight_cell_even_and_south_history_eq_north_history
+#check (∀ (u v : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v →
+    ∀ c : Cell,
+      (c ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 ≤ c.2) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 = c.2 → d.1 ≤ c.1)) →
+      parity (lapIter u Parity.blank c) = 0 ∧
+        historyParity Parity.blank blank_blockAligned u ⟨c, Side.south⟩ =
+          historyParity Parity.blank blank_blockAligned u ⟨(c.1, c.2 + 1), Side.south⟩ : Prop)
+
+-- ===== F2: at v = u + ρ + 3 the lap r visits a cell of the base curve of qS exactly when the history label of qN at
+-- the return u is 1 =====
+-- F2 topRight_cell_visit_iff_north_history_odd_of_gap_three
+#check (∀ (u v ρ : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v → FirstSinglePass u v ρ →
+    v = u + ρ + 3 →
+    ∀ c : Cell,
+      (c ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 ≤ c.2) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 = c.2 → d.1 ≤ c.1)) →
+      ((∃ z : Cell, ∃ s : Side, (tiling (lapIter u Parity.blank)).CurveConnected ⟨c, Side.south⟩ ⟨z, s⟩ ∧
+          0 < visitCount (lapIter (u + ρ) Parity.blank) z) ↔
+        historyParity Parity.blank blank_blockAligned u ⟨(c.1, c.2 + 1), Side.south⟩ = 1) : Prop)
+
+end TurmiteLean.Highways.PlateauNorthEdgeHistory

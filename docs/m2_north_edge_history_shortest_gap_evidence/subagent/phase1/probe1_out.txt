@@ -1,0 +1,75 @@
+TurmiteLean.Highways.PlateauTopRightCell.topRight_cell_ne_first_contact : ∀ (u v ρ : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+            ∃ c,
+              (c ∈
+                    TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                      (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank ⋯ u)
+                      (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank ⋯ v) ∧
+                  (∀ (d : TurmiteLean.Cell),
+                      d ∈
+                          TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                            (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank ⋯ u)
+                            (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank ⋯ v) →
+                        d.snd ≤ c.snd) ∧
+                    ∀ (d : TurmiteLean.Cell),
+                      d ∈
+                          TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                            (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank ⋯ u)
+                            (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank ⋯ v) →
+                        d.snd = c.snd → d.fst ≤ c.fst) ∧
+                TurmiteLean.Parity.departureCount TurmiteLean.Parity.blank
+                      (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank ⋯ u)
+                      (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank ⋯ v -
+                        TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank ⋯ u)
+                      c =
+                    1 ∧
+                  ∀ (y : TurmiteLean.Cell), TurmiteLean.Highways.PlateauFirstContact.SinglePass u v ρ y → c ≠ y
+TurmiteLean.Highways.PlateauFirstContact.firstSinglePass_exists : ∀ (i j : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      i < j →
+        TurmiteLean.Parity.BlankReturnDataEq i j →
+          ∃ τ, TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass i j τ ∧ i + τ < j
+TurmiteLean.Parity.W_symbols_interval : ∀ (σ₀ : TurmiteLean.Parity.SymbolField) (a n : Nat) (c : TurmiteLean.Cell),
+  (TurmiteLean.Parity.W σ₀ (a + n)).symbols c =
+    (TurmiteLean.Parity.W σ₀ a).symbols c +
+      TurmiteLean.Parity.increment
+        (List.countP (fun k => decide ((TurmiteLean.Parity.W σ₀ (a + k)).cell = c)) (List.range n))
+TurmiteLean.Parity.W_returnTime_symbols : ∀ (σ₀ : TurmiteLean.Parity.SymbolField)
+  (hb : TurmiteLean.Parity.BlockAligned σ₀) (i : Nat),
+  (TurmiteLean.Parity.W σ₀ (TurmiteLean.Parity.returnTime σ₀ ⋯ i)).symbols = TurmiteLean.Parity.lapIter i σ₀
+TurmiteLean.Parity.returnTime_lt_of_lt : ∀ (σ₀ : TurmiteLean.Parity.SymbolField)
+  (hs : TurmiteLean.Parity.FiniteRotorSupport σ₀) {i i' : Nat},
+  i < i' → TurmiteLean.Parity.returnTime σ₀ hs i < TurmiteLean.Parity.returnTime σ₀ hs i'
+TurmiteLean.Parity.blankReturnDataEq_iff : ∀ (i j : Nat),
+  TurmiteLean.Parity.BlankReturnDataEq i j ↔
+    TurmiteLean.Parity.visitedIter i TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited =
+        TurmiteLean.Parity.visitedIter j TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited ∧
+      (∀ (x : TurmiteLean.Cell),
+          TurmiteLean.Parity.rotorOf (TurmiteLean.Parity.lapIter j TurmiteLean.Parity.blank x) =
+            TurmiteLean.Parity.rotorOf (TurmiteLean.Parity.lapIter i TurmiteLean.Parity.blank x)) ∧
+        TurmiteLean.Parity.stageRecord (TurmiteLean.Parity.lapIter i TurmiteLean.Parity.blank)
+            (TurmiteLean.Parity.visitedIter i TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited) =
+          TurmiteLean.Parity.stageRecord (TurmiteLean.Parity.lapIter j TurmiteLean.Parity.blank)
+            (TurmiteLean.Parity.visitedIter j TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited)
+TurmiteLean.Parity.parity_zero_of_rotor_add_one : ∀ (s : TurmiteLean.Parity.Symbol),
+  TurmiteLean.Parity.rotorOf (s + TurmiteLean.Parity.increment 1) = TurmiteLean.Parity.rotorOf s →
+    TurmiteLean.Parity.parity s = 0
+TurmiteLean.Parity.historyParity : (σ₀ : TurmiteLean.Parity.SymbolField) →
+  TurmiteLean.Parity.BlockAligned σ₀ → Nat → TurmiteLean.LatticeHalfEdge → TurmiteLean.Parity.Parity
+TurmiteLean.Parity.parity_zero_add : ∀ (a : TurmiteLean.Parity.Parity), 0 + a = a
+/private/tmp/claude-501/s/287161708042/scratchpad/neh/probe1.lean:16:8: error(lean.unknownIdentifier): Unknown identifier `TurmiteLean.Parity.alternatingSum_succ`
+/private/tmp/claude-501/s/287161708042/scratchpad/neh/probe1.lean:17:8: error(lean.unknownIdentifier): Unknown identifier `TurmiteLean.Parity.alternatingSum_zero`
+/private/tmp/claude-501/s/287161708042/scratchpad/neh/probe1.lean:18:8: error(lean.unknownIdentifier): Unknown identifier `TurmiteLean.Parity.return_column_symbol_flux_emod_four`
+Int.pow_succ : ∀ (m : Int) (n : Nat), m ^ n.succ = m ^ n * m
+Int.pow_zero : ∀ (m : Int), m ^ 0 = 1
+Int.one_mul : ∀ (a : Int), 1 * a = a
+Int.neg_one_mul : ∀ (a : Int), -1 * a = -a
+Int.sub_neg : ∀ (a b : Int), a - -b = a + b
+Int.zero_add : ∀ (a : Int), 0 + a = a
+Int.add_zero : ∀ (a : Int), a + 0 = a
+exit=1 at Thu Dec 10 22:40:33 UTC 2026

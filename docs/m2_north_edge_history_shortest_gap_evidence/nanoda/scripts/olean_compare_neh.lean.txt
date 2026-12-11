@@ -1,0 +1,113 @@
+import Lean
+open Lean
+
+/-! Orchestrating session, scratch (not part of the repository): compare the constants of two compiled modules
+(`.olean` files), read as data with `Lean.readModuleData`. No module is imported, nothing is elaborated, evaluated
+or type-checked. Private names are compared after dropping their module part (`_private.<module>.0.<name>` becomes
+`_private.<name>`), so that two builds of one source can be compared whatever their module paths.
+Usage: lean --run olean_compare.lean <label> <first .olean> <second .olean> [<label> <first> <second> …] -/
+
+def normName (n : Name) : Name :=
+  match privateToUserName? n with
+  | some u => `_private ++ u
+  | none => n
+
+def normExpr (e : Expr) : Expr :=
+  e.replace fun
+    | .const n ls => some (.const (normName n) ls)
+    | _ => none
+
+def kindOf : ConstantInfo → String
+  | .axiomInfo _ => "axiom" | .thmInfo _ => "theorem" | .opaqueInfo _ => "opaque" | .defnInfo _ => "def"
+  | .quotInfo _ => "quot" | .inductInfo _ => "inductive" | .ctorInfo _ => "constructor" | .recInfo _ => "recursor"
+
+def valueOf : ConstantInfo → Option Expr
+  | .defnInfo v => some v.value | .thmInfo v => some v.value | .opaqueInfo v => some v.value | _ => none
+
+def hintsStr : ReducibilityHints → String
+  | .opaque => "opaque" | .abbrev => "abbrev" | .regular h => s!"regular {h}"
+
+def safetyStr : DefinitionSafety → String
+  | .unsafe => "unsafe" | .safe => "safe" | .partial => "partial"
+
+def extraOf : ConstantInfo → String
+  | .inductInfo v => s!"params {v.numParams} indices {v.numIndices} all {v.all.map normName} ctors {v.ctors.map normName} nested {v.numNested} rec {v.isRec} unsafe {v.isUnsafe} reflexive {v.isReflexive}"
+  | .ctorInfo v => s!"induct {normName v.induct} cidx {v.cidx} params {v.numParams} fields {v.numFields} unsafe {v.isUnsafe}"
+  | .recInfo v => s!"all {v.all.map normName} params {v.numParams} indices {v.numIndices} motives {v.numMotives} minors {v.numMinors} k {v.k} unsafe {v.isUnsafe} rules {v.rules.map fun r => (normName r.ctor, r.nfields)}"
+  | .defnInfo v => s!"safety {safetyStr v.safety} hints {hintsStr v.hints} all {v.all.map normName}"
+  | .thmInfo v => s!"all {v.all.map normName}"
+  | .opaqueInfo v => s!"unsafe {v.isUnsafe} all {v.all.map normName}"
+  | .axiomInfo v => s!"unsafe {v.isUnsafe}"
+  | .quotInfo _ => "quot"
+
+def ruleExprs : ConstantInfo → List Expr
+  | .recInfo v => v.rules.map fun r => normExpr r.rhs
+  | _ => []
+
+def listEq (a b : List Expr) : Bool :=
+  a.length == b.length && (a.zip b).all fun (x, y) => x.equal y
+
+def compareModules (label p5 p2 : String) : IO Bool := do
+  let (m5, _) ← readModuleData p5
+  let (m2, _) ← readModuleData p2
+  let h5 : NameMap ConstantInfo := m5.constants.foldl (fun acc c => acc.insert (normName c.name) c) {}
+  let h2 : NameMap ConstantInfo := m2.constants.foldl (fun acc c => acc.insert (normName c.name) c) {}
+  IO.println s!"== {label}"
+  IO.println s!"   first file: {m5.constants.size} constants ({h5.size} distinct after normalisation), imports {m5.imports.map (·.module)}"
+  IO.println s!"   second file: {m2.constants.size} constants ({h2.size} distinct after normalisation), imports {m2.imports.map (·.module)}"
+  let mut only5 : Array Name := #[]
+  let mut only2 : Array Name := #[]
+  let mut common := 0
+  let mut identical := 0
+  let mut typeDiff : Array Name := #[]
+  let mut typeAlphaOnly : Array Name := #[]
+  let mut valueDiff : Array Name := #[]
+  let mut valueAlphaOnly : Array Name := #[]
+  let mut metaDiff : Array Name := #[]
+  let mut kinds : NameMap Nat := {}
+  for c5 in m5.constants do
+    let n := normName c5.name
+    match h2.find? n with
+    | none => only5 := only5.push n
+    | some c2 =>
+      common := common + 1
+      let k := Name.mkSimple (kindOf c5)
+      kinds := kinds.insert k ((kinds.find? k).getD 0 + 1)
+      let t5 := normExpr c5.type
+      let t2 := normExpr c2.type
+      let tEq := t5.equal t2
+      let (vEq, vAlpha) := match valueOf c5, valueOf c2 with
+        | some a, some b => ((normExpr a).equal (normExpr b), (normExpr a).eqv (normExpr b))
+        | none, none => (true, true)
+        | _, _ => (false, false)
+      let mEq := kindOf c5 == kindOf c2 && c5.levelParams == c2.levelParams && extraOf c5 == extraOf c2
+        && listEq (ruleExprs c5) (ruleExprs c2)
+      if !tEq then
+        if t5.eqv t2 then typeAlphaOnly := typeAlphaOnly.push n else typeDiff := typeDiff.push n
+      if !vEq then
+        if vAlpha then valueAlphaOnly := valueAlphaOnly.push n else valueDiff := valueDiff.push n
+      if !mEq then metaDiff := metaDiff.push n
+      if tEq && vEq && mEq then identical := identical + 1
+  for c2 in m2.constants do
+    if (h5.find? (normName c2.name)).isNone then only2 := only2.push (normName c2.name)
+  IO.println s!"   constants in both: {common} (by kind: {kinds.toList.map fun (k, v) => (k.toString, v)})"
+  IO.println s!"   of them with identical type, value and remaining data: {identical}"
+  IO.println s!"   type differs: {typeDiff.size} {typeDiff.toList.take 12} | type equal only up to binder names: {typeAlphaOnly.size} {typeAlphaOnly.toList.take 12}"
+  IO.println s!"   value differs: {valueDiff.size} {valueDiff.toList.take 12} | value equal only up to binder names: {valueAlphaOnly.size} {valueAlphaOnly.toList.take 12}"
+  IO.println s!"   kind, universe parameters or remaining data differ: {metaDiff.size} {metaDiff.toList.take 12}"
+  IO.println s!"   only in the first file: {only5.size} | only in the second file: {only2.size}"
+  for n in only5 do IO.println s!"      first-only {n}"
+  for n in only2 do IO.println s!"      second-only {n}"
+  return typeDiff.isEmpty && typeAlphaOnly.isEmpty && valueDiff.isEmpty && valueAlphaOnly.isEmpty && metaDiff.isEmpty
+
+partial def loop : List String → Bool → IO Bool
+  | label :: p5 :: p2 :: rest, ok => do
+    let r ← compareModules label p5 p2
+    loop rest (ok && r)
+  | [], ok => pure ok
+  | _, _ => throw <| IO.userError "arguments: triples <label> <first .olean> <second .olean>"
+
+def main (args : List String) : IO UInt32 := do
+  let ok ← loop args true
+  IO.println s!"ALL COMMON CONSTANTS IDENTICAL: {ok}"
+  return 0

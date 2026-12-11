@@ -1,0 +1,58 @@
+PHASE 1B COMPLETE: documentation edits applied; both modules rebuilt; nothing staged
+
+All times are UTC on 2026-12-10, taken from my logs under /private/tmp/claude-501/s/287161708042/scratchpad/neh/.
+
+**Context compaction.** The harness said the conversation had been compacted. I logged that at 23:10:50 (conduct entry (6)), together with the changed memory index it showed; I acted on none of it. Before acting I read the Phase 1b brief in full (111 lines; sha256 596a1401…fef3, as you stated) and re-read rules 1–16. I checked my statements below about who did what against my logs.
+
+**Edits.** I applied all three (E1, E2, E3), one Edit per message, each after a Read of the lines it replaces. I found no wording wrong against the sources:
+- E1 and E2: the audit's line 126 begins "(F1)" and line 127 begins "(F2)". I re-read lines 124–128.
+- E3: ShortestGap.lean lines 400–408 are `hoffq` inside the private `onGamma_succ_of_shares` (lines 361–416). They keep `q` off the origin curves of the laps u + m for every m < ρ + 2, and they use the exclusion `g₁` at line 405. Lines 411–415 are in the same proof. I re-read lines 358–416.
+
+**Files after the edits** (both equal to your expected values on lines, bytes and sha256):
+| File | Lines | Bytes | sha256 |
+|---|---|---|---|
+| /Users/liamwelsh/Claude/turmite-lean/TurmiteLean/Highways/PlateauNorthEdgeHistory/ColumnHistory.lean | 231 | 17,817 | ab44878d8723b9aed7785dbc9b7fae5da19ced347bd71132e98da795773d74c2 |
+| /Users/liamwelsh/Claude/turmite-lean/TurmiteLean/Highways/PlateauNorthEdgeHistory/GapThreeCriterion.lean | 256 | 20,137 | 705758a9a36db6fd446dc14b26f4502a9de2bae8f1feee93b108a0b28e5db0b6 |
+
+Both are mode 644.
+
+**Builds and Lean runs.** All ran serially under `nice -n 19`, each into a new output file. None has a line matching "warning" or "error" (count 0 for each).
+| Run | Exit | Output file | Last lines |
+|---|---|---|---|
+| `lake build TurmiteLean.Highways.PlateauNorthEdgeHistory.ColumnHistory` | 0 | build_ColumnHistory_3.txt | "Build completed successfully (190 jobs)." then "exit=0 end=Thu Dec 10 23:12:24 UTC 2026" |
+| `lake build TurmiteLean.Highways.PlateauNorthEdgeHistory.GapThreeCriterion` | 0 | build_GapThreeCriterion_2.txt | "Build completed successfully (197 jobs)." then "exit=0 end=Thu Dec 10 23:12:34 UTC 2026" |
+| `lake env lean` ColumnHistory.lean | 0 | lean_ColumnHistory_3.txt | " Quot.sound]" then "exit=0 end=Thu Dec 10 23:12:46 UTC 2026" |
+| `lake env lean` GapThreeCriterion.lean | 0 | lean_GapThreeCriterion_2.txt | " Quot.sound]" then "exit=0 end=Thu Dec 10 23:12:51 UTC 2026" |
+| `lake env lean` /private/tmp/claude-501/s/287161708042/scratchpad/neh/conform.lean | 0 | conform_out_3.txt | " Quot.sound]" then "exit=0 end=Thu Dec 10 23:12:59 UTC 2026" |
+| `lake env lean` /private/tmp/claude-501/s/287161708042/scratchpad/neh/inventory.lean | 0 | inventory_out_2.txt | "total 18 \| ColumnHistory 10 \| GapThreeCriterion 8" then "exit=0 end=Thu Dec 10 23:13:14 UTC 2026" |
+
+- Each module build rebuilt only its own module ("Built" once each); the other modules were replayed.
+- conform.lean is unchanged (sha256 c419804e…3ebc43). Its first 98 output lines, everything but the exit line, are byte-identical to the earlier conform_out_2.txt (both hash 681e2a3b…4f69).
+- inventory.lean is unchanged. Its first 19 output lines are byte-identical to the earlier inventory_out.txt (both hash 17912fb7…34a3).
+
+**The two `#print axioms` outputs** (each prints over three lines):
+- 'TurmiteLean.Highways.PlateauNorthEdgeHistory.topRight_cell_even_and_south_history_eq_north_history' depends on axioms: [propext, Classical.choice, Quot.sound]
+- 'TurmiteLean.Highways.PlateauNorthEdgeHistory.topRight_cell_visit_iff_north_history_odd_of_gap_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+**Inventory.** 18 constants in total: ColumnHistory 10, GapThreeCriterion 8.
+
+**Scan** (scan_2.txt): ALL PASS, S1 to S5 for both modules. The only tactic words are six `omega` calls: ColumnHistory lines 101, 104 and 196; GapThreeCriterion lines 170, 206 and 213. The last three were 169, 205 and 212 before E3 added one line.
+
+**State check:**
+- Status: 19 lines, all untracked, identical to the 19 lines of step 8.
+- `git diff --stat`: empty.
+- Staged (`diff --cached --name-only`): 0 lines.
+- `shasum -a 256 -c` against baseline_neh/tracked.sha256: 11,732 lines ending ": OK", 0 other lines (at 23:13:40).
+
+**Since hand-back 1:**
+- Harness display and compaction notice: conduct entry (6), 23:10:50.
+- Failed commands: none.
+- Reruns, each logged in failures.txt:
+  - R6–R12 (23:12:20 to 23:13:19): the requested rebuilds, Lean runs and scan above.
+  - R13 (logged 23:14:31): a rerun of my log path self-audit.
+- Breach, conduct entry (7), 23:14:16:
+  - (a) Five lines of my steps_log.txt (lines 51 and 54–57) again name files without their absolute paths, against rule 1. No command argument was relative.
+  - (b) A correction to hand-back 1. Its count of 17 such lines came from an audit run at about 22:57. It missed bare names I wrote after that run: failures.txt lines 13–15 (R3–R5), plus the deliberate quotations inside conduct entries (5) and (5a).
+- Messages with more than one tool call: 0. Commands with a relative repository path: 0. Commands with a second `cd`: 0.
+
+**Not done:** nothing staged or committed, no git write, no network, no `#eval` or `#reduce`, no other Lean or Lake run, and the next phase not started. I have made no change to either module since the edits; their digests are as shown above.

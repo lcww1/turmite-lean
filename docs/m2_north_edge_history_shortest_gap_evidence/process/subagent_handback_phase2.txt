@@ -1,0 +1,264 @@
+PHASE 2 COMPLETE: focused driver written; controls run; nothing under docs; nothing staged
+
+All times are UTC on 2026-12-10, from my logs under /private/tmp/claude-501/s/287161708042/scratchpad/neh/ (clock.txt, steps_log.txt, failures.txt, conduct.txt). Preflight at 23:21:44: the brief is 222 lines, sha256 abe97e0b…891c (as you stated); HEAD is 0145710d; the status had 19 lines; nothing was staged; both module digests equalled the frozen ones; Python is 3.13.12.
+
+**1. The five files**
+They are in /Users/liamwelsh/Claude/turmite-lean/scripts/plateau_north_edge_history/. Each was created once, mode 644, no executable bit.
+| File | Lines | Bytes | sha256 |
+|---|---|---|---|
+| KernelAudit.lean | 82 | 5,502 | 16ae36e2cce9b51afc5c5699d55c1f503876622c53102e95fba50220d0a33dd5 |
+| TheoremStatements.lean | 8 | 1,093 | f06254387e6238622885049895754f0b08fb17313a289e9a117be5bee322dc57 |
+| check_outputs.py | 527 | 29,338 | b5af60c6ac08e02968284789322f87c37c96cc1c52c53e4546cdaa5880482c12 |
+| expected_theorem_statements.txt | 85 | 5,713 | 93d7f1f3411c30f83cf740f977646cf7f4a25c05f61570c373f7cb216bb2f20d |
+| verify_plateau_north_edge_history.sh | 516 | 35,655 | 25e72ab55cce7139736fcdc372d49a34b708ef4a72e5d0e262c1dfc6eff2d905 |
+
+`ls -l` shows the macOS extended-attribute mark `@` on these files, as on the inherited ones.
+
+**2. Replacements**
+/private/tmp/claude-501/s/287161708042/scratchpad/neh/make_driver.py ran once (23:25:56, exit 0). It applied 24 exact replacements, each with its count asserted before it was applied, and created no file unless every assertion held. The table is in driver_replacements.txt. The diffs are in driver_diff_2.txt (each `diff -u` exit 1); driver_diff.txt holds my failed first attempt (F9 below).
+| File | Replacements | By class | Occurrences |
+|---|---|---|---|
+| KernelAudit.lean | 6 | (a) 3, (b) 2, (d) 1 | 16 |
+| TheoremStatements.lean | 7 | (a) 2, (b) 2, (e) 3 | 10 |
+| check_outputs.py | 6 | (a) 3, (b) 1, (c) 2 | 33 |
+| verify_plateau_north_edge_history.sh | 5 | (a) 2, (b) 1, (c) 1, (d) 1 | 32 |
+
+Differences that are not plainly one-for-one swaps (all within (a)–(e)):
+- The shell header grew from 6 to 8 comment lines (d), with the (a) and (b) names in it, and is now ASCII-wrapped.
+- The shell's target sentence (model lines 108–109) is reflowed from 2 lines to 3 (c).
+- In check_outputs.py, the W4 docstring line and the `TARGET_NAMES` line stay single lines and are now longer, about 140 characters.
+- KernelAudit.lean line 8 now says the helpers are "taken unchanged from scripts/plateau_all_gap_sharing/KernelAudit.lean" (d).
+- The comment of TheoremStatements.lean is "(which prove, …)" with your (d) words, inside the model's parentheses (e).
+
+Everything else is byte-identical to the model. The three files that are ASCII in the model are still ASCII.
+
+Where the checker holds the number two for the targets: nowhere in its code. Every count comes from `TARGET_NAMES`: `TARGETS`, W4, W9, the W10 comparison `len(TARGETS)`, scan rule (ii), and the printed counts. The number two appears only in the docstring: lines 22, 25 and 74, and "2 public theorems" at lines 83 and 88.
+
+**3. Expected statements file**
+Produced by `nice -n 19 lake env lean …/scripts/plateau_north_edge_history/TheoremStatements.lean > A/expected_theorem_statements.txt`, exit 0, standard error empty, at 23:26:40–43. Copied once with `cp -n`. Verbatim:
+```
+TurmiteLean.Highways.PlateauNorthEdgeHistory.topRight_cell_even_and_south_history_eq_north_history : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (c : TurmiteLean.Cell),
+            (c ∈
+                  TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                    (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                      (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned) u)
+                    (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                      (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned) v) ∧
+                (∀ (d : TurmiteLean.Cell),
+                    d ∈
+                        TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                          (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                            (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+                            u)
+                          (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                            (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+                            v) →
+                      d.snd ≤ c.snd) ∧
+                  ∀ (d : TurmiteLean.Cell),
+                    d ∈
+                        TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                          (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                            (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+                            u)
+                          (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                            (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+                            v) →
+                      d.snd = c.snd → d.fst ≤ c.fst) →
+              TurmiteLean.Parity.parity (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank c) = 0 ∧
+                TurmiteLean.Parity.historyParity TurmiteLean.Parity.blank TurmiteLean.Parity.blank_blockAligned u
+                    { cell := c, side := TurmiteLean.Side.south } =
+                  TurmiteLean.Parity.historyParity TurmiteLean.Parity.blank TurmiteLean.Parity.blank_blockAligned u
+                    { cell := (c.fst, c.snd + 1), side := TurmiteLean.Side.south }
+TurmiteLean.Highways.PlateauNorthEdgeHistory.topRight_cell_visit_iff_north_history_odd_of_gap_three : ∀ (u v ρ : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+            v = u + ρ + 3 →
+              ∀ (c : TurmiteLean.Cell),
+                (c ∈
+                      TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                        (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                          (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned) u)
+                        (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                          (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+                          v) ∧
+                    (∀ (d : TurmiteLean.Cell),
+                        d ∈
+                            TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                                (TurmiteLean.Parity.BlockAligned.finiteRotorSupport
+                                  TurmiteLean.Parity.blank_blockAligned)
+                                u)
+                              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                                (TurmiteLean.Parity.BlockAligned.finiteRotorSupport
+                                  TurmiteLean.Parity.blank_blockAligned)
+                                v) →
+                          d.snd ≤ c.snd) ∧
+                      ∀ (d : TurmiteLean.Cell),
+                        d ∈
+                            TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                                (TurmiteLean.Parity.BlockAligned.finiteRotorSupport
+                                  TurmiteLean.Parity.blank_blockAligned)
+                                u)
+                              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                                (TurmiteLean.Parity.BlockAligned.finiteRotorSupport
+                                  TurmiteLean.Parity.blank_blockAligned)
+                                v) →
+                          d.snd = c.snd → d.fst ≤ c.fst) →
+                  ((∃ z s,
+                      (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank)).CurveConnected
+                          { cell := c, side := TurmiteLean.Side.south } { cell := z, side := s } ∧
+                        0 <
+                          TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter (u + ρ) TurmiteLean.Parity.blank)
+                            z) ↔
+                    TurmiteLean.Parity.historyParity TurmiteLean.Parity.blank TurmiteLean.Parity.blank_blockAligned u
+                        { cell := (c.fst, c.snd + 1), side := TurmiteLean.Side.south } =
+                      1)
+```
+
+**4. Development runs**
+One run (dev_evidence_1), and it passed. It started at 23:26:58 and ended "exit=0 end=Thu Dec 10 23:27:10 UTC 2026". It ran in the background.
+
+Its output (dev_run_1.txt) is 258 lines, so not short. Lake rebuilt nothing: 0 Built, 18 Replayed, 124 replayed `info:` lines, no line matching "warning" or "error". Its other lines, as my filtered display showed them (that filter also hid the `#print axioms` continuation lines " Classical.choice," and " Quot.sound]"):
+```
+Build completed successfully (197 jobs).
+'TurmiteLean.Highways.PlateauNorthEdgeHistory.topRight_cell_even_and_south_history_eq_north_history' depends on axioms: [propext,
+Compiled TurmiteLean/Highways/PlateauNorthEdgeHistory/ColumnHistory.lean
+'TurmiteLean.Highways.PlateauNorthEdgeHistory.topRight_cell_visit_iff_north_history_odd_of_gap_three' depends on axioms: [propext,
+Compiled TurmiteLean/Highways/PlateauNorthEdgeHistory/GapThreeCriterion.lean
+Proof-source scan passed for 2 plateau north-edge-history Lean modules and 2 driver files.
+Kernel dependency audit passed for 18 plateau north-edge-history declarations: 2 public theorems, 10 private declarations, 6 generated auxiliaries.
+Declarations by defining module: ColumnHistory 10, GapThreeCriterion 8.
+Only standard Lean foundations occur; no project-specific or proof-placeholder axioms.
+Signatures captured for 2 public theorems; they equal the expected statements byte for byte.
+verify_plateau_north_edge_history: PASS
+exit=0 end=Thu Dec 10 23:27:10 UTC 2026
+```
+
+**5. The five outputs of the development run**
+| File | Bytes | sha256 |
+|---|---|---|
+| plateau_north_edge_history_kernel_axiom_audit.txt | 3,585 | 5f0883ee17a874e0b15b52c8f3b492c95f0e363bba41ad67239dc51a463d225a |
+| plateau_north_edge_history_kernel_declarations.txt | 7,884 | e65db078478dc38ab7496ce20d7ceffa8d056d73e786ff8b7d0523d88f3ee452 |
+| plateau_north_edge_history_kernel_identities.txt | 14,014 | 557f3aa63f709d39b488cb5b6aae4a9400eae4859ae382f48294fc9cabba3fdb |
+| plateau_north_edge_history_theorem_statements.txt | 5,713 | 93d7f1f3…bb2f20d (equal to the expected file) |
+| toolchain.txt | 106 | 20f42f897511ec814f7616bd9a193ae7504aa2f52fb05299eb752936eb77ca6e |
+
+**6. Inventory** (from dev_evidence_1)
+N = 18, P = 10, A = 6, with 2 public theorems. By defining module: ColumnHistory 10, GapThreeCriterion 8. This agrees with your count; I found no disagreement. Every record is kind thm. The stream trailer is `end 18 49 3567`.
+- Notation: [p,C,Q] = [propext, Classical.choice, Quot.sound]; [p,Q] = [propext, Quot.sound].
+- Every private name has the form `_private.TurmiteLean.Highways.PlateauNorthEdgeHistory.<Module>.0.TurmiteLean.Highways.PlateauNorthEdgeHistory.<short>`. Below I write it as `_private.<Module>…<short>`.
+
+| # | Module | Name | Dependencies | Class |
+|---|---|---|---|---|
+| 0 | ColumnHistory | TurmiteLean.Highways.PlateauNorthEdgeHistory.topRight_cell_even_and_south_history_eq_north_history | [p,C,Q] | public |
+| 1 | GapThreeCriterion | TurmiteLean.Highways.PlateauNorthEdgeHistory.topRight_cell_visit_iff_north_history_odd_of_gap_three | [p,C,Q] | public |
+| 2 | ColumnHistory | _private.ColumnHistory…column_identity_length_one | [p,C,Q] | private |
+| 3 | ColumnHistory | _private.ColumnHistory…south_history_eq_north_history_of_even | [p,C,Q] | private |
+| 4 | ColumnHistory | …south_history_eq_north_history_of_even._proof_1_1 | [p,C,Q] | auxiliary |
+| 5 | ColumnHistory | _private.ColumnHistory…topRight_cell_one_departure | [p,C,Q] | private |
+| 6 | ColumnHistory | _private.ColumnHistory…topRight_cell_symbol_even | [p,C,Q] | private |
+| 7 | ColumnHistory | _private.ColumnHistory…topRight_cell_symbol_succ | [p,C,Q] | private |
+| 8 | ColumnHistory | _private.ColumnHistory…topRight_cell_unique | [p,Q] | private |
+| 9 | ColumnHistory | …topRight_cell_unique._proof_1_1 | [p,Q] | auxiliary |
+| 10 | ColumnHistory | …topRight_cell_unique._proof_1_2 | [p,Q] | auxiliary |
+| 11 | GapThreeCriterion | _private.GapThreeCriterion…history_label_of_onGamma | [p,C,Q] | private |
+| 12 | GapThreeCriterion | _private.GapThreeCriterion…south_history_one_of_visit | [p,C,Q] | private |
+| 13 | GapThreeCriterion | …south_history_one_of_visit._proof_1_1 | [p,C,Q] | auxiliary |
+| 14 | GapThreeCriterion | _private.GapThreeCriterion…south_history_zero_of_not_visit | [p,C,Q] | private |
+| 15 | GapThreeCriterion | …south_history_zero_of_not_visit._proof_1_1 | [p,Q] | auxiliary |
+| 16 | GapThreeCriterion | …south_history_zero_of_not_visit._proof_1_2 | [p,Q] | auxiliary |
+| 17 | GapThreeCriterion | _private.GapThreeCriterion…south_off_gamma_upto | [p,C,Q] | private |
+
+The full printed names are in /private/tmp/claude-501/s/287161708042/scratchpad/neh/dev_inventory_1.txt.
+
+**7. Controls**
+41 invocations, all on copies under /private/tmp/claude-501/s/287161708042/scratchpad/neh/controls/; each command is in results.txt. Every one ended as required, and no control is a finding. Exit statuses: 0 for 6 invocations (C01, C13, C14g, C17a, C17b, C18), 2 for 2 (C15, C16), and 1 for the other 33. My copy writers reproduce the development stream, transcript and table byte for byte (check `Z_rewrite_identity`: True). Abbreviated first lines:
+
+| Control | What was changed | Exit | First diagnostic line | As required |
+|---|---|---|---|---|
+| C01 | genuine copy | 0 | "Kernel dependency audit passed for 18 …" | yes |
+| C02 | one text hex digit: record 0, 'T' became 'U' | 1 | "W5: the transcript is not, byte for byte, … first difference at byte 1" | yes |
+| C03 | propext of record 0 replaced by the identity of the constant for an unfinished proof; text and totals made consistent | 1 | "W3: record 0 depends on an identity outside propext, Classical.choice and Quot.sound: …" | yes |
+| C04a | F1 record removed from stream, transcript and table | 1 | "W4: required target missing from the audit: …topRight_cell_even_and_south_history_eq_north_history" | yes |
+| C04b | F2 record removed | 1 | "W4: … topRight_cell_visit_iff_north_history_odd_of_gap_three" | yes |
+| C05 | extra_public record added | 1 | "W9: record 18 is neither a required target, … 'TurmiteLean.Highways.PlateauNorthEdgeHistory.extra_public' …" | yes |
+| C06 | TurmiteLean.Parity.extra_outside record added | 1 | "W9: record 18 is neither …" | yes |
+| C07 | row 0 module set to …PlateauAllGapSharing.NextLapSharing | 1 | "W8: row 0 names a defining module that is not TurmiteLean.Highways.PlateauNorthEdgeHistory.<M> …" | yes |
+| C08 | row 2 kind set to opaque | 1 | "W9: record 2 has kind opaque; only thm and def are admitted: …" | yes |
+| C09 | table rows 0 and 1 swapped | 1 | "W7: row 0 carries the index '1': …" | yes |
+| C10a | signature block 1 removed | 1 | "W10: the signatures file holds 1 signature blocks, not 2: …" | yes |
+| C10b | signature block 2 removed | 1 | "W10: … holds 1 signature blocks, not 2" | yes |
+| C10c | third block appended | 1 | "W10: … holds 3 signature blocks, not 2" | yes |
+| C10d | blocks swapped | 1 | "W10: signature block 1 (line 1) does not begin with …even_and_south…" | yes |
+| C11a | one byte changed in block 1 | 1 | "W11: the signatures file is not, byte for byte, the expected statements … 5713 bytes against 5713 …" | yes |
+| C11b | one byte changed in block 2 | 1 | "W11: …" | yes |
+| C11c | checker run from a copied driver folder without the expected file | 1 | "W11: the expected statements file …/C11c_driver_copy_without_expected/expected_theorem_statements.txt is missing" | yes |
+| C12a | Extra.lean beside the two modules | 1 | "W8: the module file Extra.lean of … is the defining module of no audited declaration" | yes |
+| C12b | ColumnHistory.lean only | 1 | "W8: row 1 names a defining module that is not …" | yes |
+| C12c | GapThreeCriterion.lean only | 1 | "W8: row 0 names a defining module that is not …" | yes |
+| C13 | scan of the genuine modules and drivers | 0 | "Proof-source scan passed for 2 plateau north-edge-history Lean modules and 2 driver files." | yes |
+| C14a | comment holding the word | 1 | "scan: …/ColumnHistory.lean:231: forbidden token 'sorry' in a module file" | yes |
+| C14b | `native_decide` line | 1 | "… forbidden token 'native_decide' …" | yes |
+| C14c | `set_option` line | 1 | "… forbidden token 'set_option' …" | yes |
+| C14d | `def extra` line | 1 | "… forbidden token 'def' …" | yes |
+| C14e | third public theorem | 1 | "… forbidden token 'theorem extra_public' …" | yes |
+| C14f | `@[simp]` theorem | 1 | "… forbidden token '@[' …" | yes |
+| C14g | docstring line beginning with `instance` | 0 | "Proof-source scan passed …" | yes |
+| C14h | third public theorem in GapThreeCriterion | 1 | "…/GapThreeCriterion.lean:256: forbidden token 'theorem extra_public' …" | yes |
+| C15 | same destination as dev_evidence_1 | 2 | "verify_plateau_north_edge_history: refused (exists): the destination exists already: …" | yes |
+| C16 | dev_evidence_1/nested | 2 | "verify_plateau_north_edge_history: refused (marker): … directly holds toolchain.txt …" | yes |
+| C17a/b | the target made private (F1, F2) | 0 / 0 | "Proof-source scan passed …" | reported |
+| C17c/d | F1 / F2 signature block absent, inventory kept | 1 / 1 | "W10: … holds 1 signature blocks, not 2" | yes |
+| C17e/f | constructed copy: the target record renamed to a private name of its own module, signatures unchanged | 1 / 1 | "W4: required target missing from the audit: …" | yes |
+| C18 | public theorem with the OTHER module's target name added to ColumnHistory | 0 | "Proof-source scan passed …" | reported |
+| C19 (added) | model tag in stream and table | 1 | "W1: not the header of a plateau north-edge-history identity stream: 'turmite-lean-kernel-identities 1 plateau_all_gap_sharing 18'" | yes |
+| C20 (added) | record 2 duplicated | 1 | "W2: the declaration identity of record 18 occurs in an earlier record: …" | yes |
+| C21 (added) | text says "does not depend" while 3 dependency fields remain | 1 | "W6: the text of record 0 is not the quoted rendering …" | yes |
+
+Notes on the controls:
+- C15 and C16: standard output was 0 bytes and standard error 2 lines each. No later step of the script appeared. The listings of dev_evidence_1 before the controls, before C15, after C15 and after C16 are identical, and `nested` was not created.
+- C17 scan part: the scan passes, because rule (ii) accepts a private theorem with a well-formed name. It does not require either target to be public.
+- C17 inventory part (C17e/f): these are copies constructed by my script, not inventories regenerated by Lean from a changed module. The first check to reject them is W4, as you expected.
+- C18: rule (ii) accepts either target name in either module, so the scan alone does not exclude this. What does is Lean's rule that a full name is declared once in an environment. GapThreeCriterion imports ColumnHistory, both in the same namespace, so its genuine theorem would become a second declaration of an existing name and its build would fail; the script stops (`set -eu`) before the audit. Any common importer of two modules that declared the same name would fail its import. W11 also pins each target's full statement byte for byte, and W2 rejects duplicated identities. The Lean behaviour here is a general fact I did not test in this phase.
+
+**8. State check** (23:32:53 and 23:33:04)
+- Status: 20 lines, all untracked: step 0's 19 plus `?? scripts/plateau_north_edge_history/`. One line was added and none removed.
+- `git diff --stat`: empty. Staged: 0.
+- `shasum -a 256 -c` against B/tracked.sha256: 11,732 lines ending ": OK", 0 others.
+- The two module digests are unchanged (ab44878d…, 705758a9…).
+- The six inherited driver folders each hold their 5 entries, the names listed in steps_log.txt.
+
+**9. What the driver does not establish**
+- It audits only the constants whose defining module is one of the two new modules. The inherited modules are left to the accepted verifier.
+- KernelAudit and the checker read one environment with one toolchain, so they are not independent of each other. Independence is your exporter-and-nanoda check.
+- The scan is lexical, not a Lean parser, and W9 checks only the shape of names.
+- The expected statements are themselves Lean's output. W11 stops drift but does not show that the statements are the commission's; your comparison with the fixed targets does that.
+- It says nothing beyond what the kernel accepted. Both theorems are conditional, and nothing shows that a pair of returns with their hypotheses exists, nor (P3) or (P).
+
+**10. Failures, reruns, breaches and harness displays in Phase 2**
+- F9 (23:26:24): my first diff command failed because zsh does not split an unquoted `${pair}`. I reran it as four explicit diffs (R14).
+- F10 (23:34:4x): my first count of the control results used the pattern [0-9a-z_], which missed labels with capitals, so its numbers were wrong (33; 4, 27, 2). It was corrected at 23:34:41 (41; 6, 33, 2).
+- R15: four listings of dev_evidence_1, by design.
+- Breaches: none. Harness displays: none new.
+- Messages with more than one tool call: 0. Commands with a relative repository path: 0; the driver's own relative paths are the model's. Commands with a second `cd`: 0.
+- No compaction in this phase.
+- The driver's destination guard (the model's unchanged code) lists the names under docs/ during its discovery, in the development run and in C15 and C16. I opened nothing under docs/ myself.
+
+**11. What I did not do**
+- Run the model driver, an inherited driver, verify_parity.sh, the exporter or nanoda.
+- Create anything under docs/.
+- Change an existing file or either module.
+- Stage, commit or write anything with git.
+- Use the network, `#eval` or `#reduce`.
+- Start the next phase.
+
+The brief and the commission do not differ on any point I found.

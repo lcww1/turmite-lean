@@ -1,0 +1,263 @@
+TurmiteLean.Highways.Plateau.four_pow_pos : ∀ (n : Nat), 0 < 4 ^ n
+TurmiteLean.Highways.Plateau.zeroGap_lt : ∀ (m : Nat), 0 < m → TurmiteLean.Highways.ZeroTours.zeroGap m < 2 * m * 4 ^ m
+TurmiteLean.Highways.Plateau.Z_zero : TurmiteLean.Highways.PrefixClock.Z 0 = 0
+TurmiteLean.Highways.Plateau.succ_mul_four_pow : ∀ (n : Nat), (n + 1) * 4 ^ (n + 1) = 4 * (n * 4 ^ n) + 4 * 4 ^ n
+TurmiteLean.Highways.Plateau.three_Z_step : ∀ (z g n y x : Nat),
+  3 * z + 3 * n ≤ 8 * y → g < 2 * (4 * y + 4 * x) → 3 * (z + g) + 3 * (n + 1) ≤ 8 * (4 * y + 4 * x)
+TurmiteLean.Highways.Plateau.three_Z_add : ∀ (n : Nat),
+  3 * TurmiteLean.Highways.PrefixClock.Z n + 3 * n ≤ 8 * (n * 4 ^ n)
+TurmiteLean.Highways.Plateau.three_Z_lt : ∀ (n : Nat), 0 < n → 3 * TurmiteLean.Highways.PrefixClock.Z n < 8 * n * 4 ^ n
+TurmiteLean.Highways.Plateau.first_hits_le : ∀ (n : Nat),
+  TurmiteLean.Highways.AreaClock.H4 (n + 1) ≤ TurmiteLean.Highways.AreaClock.H8 (n + 1) ∧
+    TurmiteLean.Highways.AreaClock.H8 (n + 1) ≤ 4 * n * 4 ^ n
+TurmiteLean.Highways.Plateau.time_lt_area_exp : ∀ (t : Nat),
+  t <
+    4 * TurmiteLean.Highways.AreaClock.area TurmiteLean.Highways.llrr t *
+      4 ^ TurmiteLean.Highways.AreaClock.area TurmiteLean.Highways.llrr t
+TurmiteLean.Highways.Plateau.firstReturn : Nat → Nat
+TurmiteLean.Highways.Plateau.lastReturn : Nat → Nat
+TurmiteLean.Highways.Plateau.footprint : Nat → List TurmiteLean.Cell
+@TurmiteLean.Highways.Plateau.T_le_of_le : ∀ {i j : Nat},
+  i ≤ j → TurmiteLean.Highways.GrowthClock.T i ≤ TurmiteLean.Highways.GrowthClock.T j
+@TurmiteLean.Highways.Plateau.T_lt_iff : ∀ {i j : Nat},
+  TurmiteLean.Highways.GrowthClock.T i < TurmiteLean.Highways.GrowthClock.T j ↔ i < j
+@TurmiteLean.Highways.Plateau.T_le_iff : ∀ {i j : Nat},
+  TurmiteLean.Highways.GrowthClock.T i ≤ TurmiteLean.Highways.GrowthClock.T j ↔ i ≤ j
+TurmiteLean.Highways.Plateau.le_tour_iff : ∀ (i t : Nat),
+  i ≤ TurmiteLean.Highways.ZeroTours.tour t ↔ TurmiteLean.Highways.GrowthClock.T i ≤ t
+@TurmiteLean.Highways.Plateau.tour_mono : ∀ {t u : Nat},
+  t ≤ u → TurmiteLean.Highways.ZeroTours.tour t ≤ TurmiteLean.Highways.ZeroTours.tour u
+TurmiteLean.Highways.Plateau.area_pos : ∀ (w : TurmiteLean.Highways.Word) (t : Nat),
+  0 < TurmiteLean.Highways.AreaClock.area w t
+@TurmiteLean.Highways.Plateau.H4_le_of_le_area : ∀ {m t : Nat},
+  m ≤ TurmiteLean.Highways.AreaClock.area TurmiteLean.Highways.llrr t → TurmiteLean.Highways.AreaClock.H4 m ≤ t
+@TurmiteLean.Highways.Plateau.lt_H4_of_area_lt : ∀ {m t : Nat},
+  TurmiteLean.Highways.AreaClock.area TurmiteLean.Highways.llrr t < m → t < TurmiteLean.Highways.AreaClock.H4 m
+TurmiteLean.Highways.Plateau.H4_ne_T : ∀ (m i : Nat),
+  0 < m → 0 < i → TurmiteLean.Highways.AreaClock.H4 m ≠ TurmiteLean.Highways.GrowthClock.T i
+TurmiteLean.Highways.Plateau.presented_by_sites : ∀ (i : Nat),
+  0 < i →
+    ∀ (x : TurmiteLean.Cell),
+      TurmiteLean.Parity.visitedIter i TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited x = true ↔
+        x ∈ TurmiteLean.Highways.AreaClock.sites TurmiteLean.Highways.llrr (TurmiteLean.Highways.GrowthClock.T i)
+TurmiteLean.Highways.Plateau.finish_eq_T_firstReturn : ∀ (m : Nat),
+  TurmiteLean.Highways.ZeroTours.finish (TurmiteLean.Highways.AreaClock.H4 m) =
+    TurmiteLean.Highways.GrowthClock.T (TurmiteLean.Highways.Plateau.firstReturn m)
+TurmiteLean.Highways.Plateau.start_eq_T_lastReturn : ∀ (m : Nat),
+  TurmiteLean.Highways.ZeroTours.start (TurmiteLean.Highways.AreaClock.H4 (m + 1)) =
+    TurmiteLean.Highways.GrowthClock.T (TurmiteLean.Highways.Plateau.lastReturn m)
+TurmiteLean.Highways.Plateau.zeroGap_eq : ∀ (m : Nat),
+  TurmiteLean.Highways.ZeroTours.zeroGap m =
+    TurmiteLean.Highways.GrowthClock.T (TurmiteLean.Highways.Plateau.lastReturn m) -
+      TurmiteLean.Highways.GrowthClock.T (TurmiteLean.Highways.Plateau.firstReturn m)
+TurmiteLean.Highways.Plateau.footprint_nodup : ∀ (m : Nat), (TurmiteLean.Highways.Plateau.footprint m).Nodup
+TurmiteLean.Highways.Plateau.footprint_length : ∀ (m : Nat),
+  0 < m → (TurmiteLean.Highways.Plateau.footprint m).length = m
+TurmiteLean.Highways.Plateau.mem_footprint : ∀ (m : Nat) (x : TurmiteLean.Cell),
+  x ∈ TurmiteLean.Highways.Plateau.footprint m ↔
+    TurmiteLean.Highways.GrowthClock.Seen TurmiteLean.Highways.llrr (TurmiteLean.Highways.AreaClock.H4 m) x
+TurmiteLean.Highways.Plateau.area_of_mem_interval : ∀ (m i : Nat),
+  0 < m →
+    TurmiteLean.Highways.Plateau.firstReturn m ≤ i →
+      i ≤ TurmiteLean.Highways.Plateau.lastReturn m →
+        TurmiteLean.Highways.AreaClock.area TurmiteLean.Highways.llrr (TurmiteLean.Highways.GrowthClock.T i) = m
+TurmiteLean.Highways.Plateau.area_eq_iff_mem_interval : ∀ (m i : Nat),
+  0 < m →
+    0 < i →
+      (TurmiteLean.Highways.AreaClock.area TurmiteLean.Highways.llrr (TurmiteLean.Highways.GrowthClock.T i) = m ↔
+        TurmiteLean.Highways.Plateau.firstReturn m ≤ i ∧ i ≤ TurmiteLean.Highways.Plateau.lastReturn m)
+TurmiteLean.Highways.Plateau.area_eq_iff_presented : ∀ (m i : Nat),
+  0 < m →
+    0 < i →
+      (TurmiteLean.Highways.AreaClock.area TurmiteLean.Highways.llrr (TurmiteLean.Highways.GrowthClock.T i) = m ↔
+        ∀ (x : TurmiteLean.Cell),
+          TurmiteLean.Parity.visitedIter i TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited x = true ↔
+            x ∈ TurmiteLean.Highways.Plateau.footprint m)
+TurmiteLean.Highways.Plateau.plateau_correspondence : ∀ (m i : Nat),
+  0 < m →
+    0 < i →
+      (TurmiteLean.Highways.Plateau.firstReturn m ≤ i ∧ i ≤ TurmiteLean.Highways.Plateau.lastReturn m ↔
+          TurmiteLean.Highways.AreaClock.area TurmiteLean.Highways.llrr (TurmiteLean.Highways.GrowthClock.T i) = m) ∧
+        (TurmiteLean.Highways.AreaClock.area TurmiteLean.Highways.llrr (TurmiteLean.Highways.GrowthClock.T i) = m ↔
+            ∀ (x : TurmiteLean.Cell),
+              TurmiteLean.Parity.visitedIter i TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited x = true ↔
+                x ∈ TurmiteLean.Highways.Plateau.footprint m) ∧
+          (TurmiteLean.Highways.Plateau.firstReturn m ≤ i ∧ i ≤ TurmiteLean.Highways.Plateau.lastReturn m ↔
+            ∀ (x : TurmiteLean.Cell),
+              TurmiteLean.Parity.visitedIter i TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited x = true ↔
+                x ∈ TurmiteLean.Highways.Plateau.footprint m)
+TurmiteLean.Highways.Plateau.firstReturn_le_lastReturn_succ : ∀ (m : Nat),
+  0 < m → TurmiteLean.Highways.Plateau.firstReturn m ≤ TurmiteLean.Highways.Plateau.lastReturn m + 1
+TurmiteLean.Highways.Plateau.empty_iff_same_tour : ∀ (m : Nat),
+  0 < m →
+    (TurmiteLean.Highways.Plateau.lastReturn m < TurmiteLean.Highways.Plateau.firstReturn m ↔
+      TurmiteLean.Highways.ZeroTours.tour (TurmiteLean.Highways.AreaClock.H4 (m + 1)) =
+        TurmiteLean.Highways.ZeroTours.tour (TurmiteLean.Highways.AreaClock.H4 m))
+TurmiteLean.Highways.Plateau.empty_no_return : ∀ (m : Nat),
+  0 < m →
+    TurmiteLean.Highways.Plateau.lastReturn m < TurmiteLean.Highways.Plateau.firstReturn m →
+      ∀ (i : Nat),
+        0 < i → TurmiteLean.Highways.AreaClock.area TurmiteLean.Highways.llrr (TurmiteLean.Highways.GrowthClock.T i) ≠ m
+TurmiteLean.Highways.Plateau.singleton_return : ∀ (m : Nat),
+  0 < m →
+    TurmiteLean.Highways.Plateau.firstReturn m = TurmiteLean.Highways.Plateau.lastReturn m →
+      TurmiteLean.Highways.ZeroTours.zeroGap m = 0 ∧
+        ∀ (i : Nat),
+          0 < i →
+            (TurmiteLean.Highways.AreaClock.area TurmiteLean.Highways.llrr (TurmiteLean.Highways.GrowthClock.T i) = m ↔
+              i = TurmiteLean.Highways.Plateau.firstReturn m)
+TurmiteLean.Highways.Plateau.proper_interval : ∀ (m : Nat),
+  0 < m →
+    TurmiteLean.Highways.Plateau.firstReturn m < TurmiteLean.Highways.Plateau.lastReturn m →
+      0 < TurmiteLean.Highways.ZeroTours.zeroGap m ∧
+        TurmiteLean.Highways.GrowthClock.T (TurmiteLean.Highways.Plateau.firstReturn m) <
+            TurmiteLean.Highways.GrowthClock.T (TurmiteLean.Highways.Plateau.lastReturn m) ∧
+          TurmiteLean.Highways.AreaClock.area TurmiteLean.Highways.llrr
+                (TurmiteLean.Highways.GrowthClock.T (TurmiteLean.Highways.Plateau.firstReturn m)) =
+              m ∧
+            TurmiteLean.Highways.AreaClock.area TurmiteLean.Highways.llrr
+                  (TurmiteLean.Highways.GrowthClock.T (TurmiteLean.Highways.Plateau.lastReturn m)) =
+                m ∧
+              TurmiteLean.Parity.visitedIter (TurmiteLean.Highways.Plateau.firstReturn m) TurmiteLean.Parity.blank
+                  TurmiteLean.Parity.emptyVisited =
+                TurmiteLean.Parity.visitedIter (TurmiteLean.Highways.Plateau.lastReturn m) TurmiteLean.Parity.blank
+                  TurmiteLean.Parity.emptyVisited
+TurmiteLean.Highways.Plateau.zeroGap_eq_zero_iff : ∀ (m : Nat),
+  TurmiteLean.Highways.ZeroTours.zeroGap m = 0 ↔
+    TurmiteLean.Highways.Plateau.lastReturn m ≤ TurmiteLean.Highways.Plateau.firstReturn m
+TurmiteLean.Highways.Plateau.presenting_length : ∀ (i : Nat),
+  0 < i →
+    ∀ (D : List TurmiteLean.Cell),
+      D.Nodup →
+        (∀ (x : TurmiteLean.Cell),
+            TurmiteLean.Parity.visitedIter i TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited x = true ↔
+              x ∈ D) →
+          D.length =
+            TurmiteLean.Highways.AreaClock.area TurmiteLean.Highways.llrr (TurmiteLean.Highways.GrowthClock.T i)
+TurmiteLean.Highways.Plateau.equal_visited_same_plateau : ∀ (i j : Nat),
+  i < j →
+    TurmiteLean.Parity.visitedIter i TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited =
+        TurmiteLean.Parity.visitedIter j TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited →
+      ∃ m,
+        m = TurmiteLean.Highways.AreaClock.area TurmiteLean.Highways.llrr (TurmiteLean.Highways.GrowthClock.T i) ∧
+          0 < i ∧
+            1 ≤ m ∧
+              TurmiteLean.Highways.AreaClock.area TurmiteLean.Highways.llrr (TurmiteLean.Highways.GrowthClock.T j) = m ∧
+                TurmiteLean.Highways.Plateau.firstReturn m ≤ i ∧
+                  i ≤ TurmiteLean.Highways.Plateau.lastReturn m ∧
+                    TurmiteLean.Highways.Plateau.firstReturn m ≤ j ∧
+                      j ≤ TurmiteLean.Highways.Plateau.lastReturn m ∧
+                        (∀ (x : TurmiteLean.Cell),
+                            TurmiteLean.Parity.visitedIter i TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited
+                                  x =
+                                true ↔
+                              x ∈ TurmiteLean.Highways.Plateau.footprint m) ∧
+                          (∀ (x : TurmiteLean.Cell),
+                              TurmiteLean.Parity.visitedIter j TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited
+                                    x =
+                                  true ↔
+                                x ∈ TurmiteLean.Highways.Plateau.footprint m) ∧
+                            TurmiteLean.Highways.GrowthClock.T j - TurmiteLean.Highways.GrowthClock.T i ≤
+                              TurmiteLean.Highways.ZeroTours.zeroGap m
+TurmiteLean.Highways.Plateau.odd_collision_same_plateau : ∀ (i j : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      i ≠ j →
+        TurmiteLean.Parity.BlankReturnDataEq i j →
+          ∃ m,
+            1 ≤ m ∧
+              0 < i ∧
+                0 < j ∧
+                  TurmiteLean.Highways.AreaClock.area TurmiteLean.Highways.llrr (TurmiteLean.Highways.GrowthClock.T i) =
+                      m ∧
+                    TurmiteLean.Highways.AreaClock.area TurmiteLean.Highways.llrr
+                          (TurmiteLean.Highways.GrowthClock.T j) =
+                        m ∧
+                      TurmiteLean.Highways.Plateau.firstReturn m ≤ i ∧
+                        i ≤ TurmiteLean.Highways.Plateau.lastReturn m ∧
+                          TurmiteLean.Highways.Plateau.firstReturn m ≤ j ∧
+                            j ≤ TurmiteLean.Highways.Plateau.lastReturn m ∧
+                              (∀ (x : TurmiteLean.Cell),
+                                  TurmiteLean.Parity.visitedIter i TurmiteLean.Parity.blank
+                                        TurmiteLean.Parity.emptyVisited x =
+                                      true ↔
+                                    x ∈ TurmiteLean.Highways.Plateau.footprint m) ∧
+                                (∀ (x : TurmiteLean.Cell),
+                                    TurmiteLean.Parity.visitedIter j TurmiteLean.Parity.blank
+                                          TurmiteLean.Parity.emptyVisited x =
+                                        true ↔
+                                      x ∈ TurmiteLean.Highways.Plateau.footprint m) ∧
+                                  TurmiteLean.Highways.GrowthClock.T j - TurmiteLean.Highways.GrowthClock.T i ≤
+                                      TurmiteLean.Highways.ZeroTours.zeroGap m ∧
+                                    TurmiteLean.Highways.GrowthClock.T i - TurmiteLean.Highways.GrowthClock.T j ≤
+                                      TurmiteLean.Highways.ZeroTours.zeroGap m
+TurmiteLean.Highways.Plateau.EqualVisitedBound : Nat → Prop
+TurmiteLean.Highways.Plateau.GapBound : Nat → Prop
+TurmiteLean.Highways.Plateau.ZeroWorkBound : Nat → Prop
+TurmiteLean.Highways.Plateau.TimeAreaBound : Nat → Prop
+TurmiteLean.Highways.Plateau.Z_succ : ∀ (n : Nat),
+  TurmiteLean.Highways.PrefixClock.Z (n + 1) =
+    TurmiteLean.Highways.PrefixClock.Z n + TurmiteLean.Highways.ZeroTours.zeroGap (n + 1)
+TurmiteLean.Highways.Plateau.gap_le_Z : ∀ (m : Nat),
+  1 ≤ m → TurmiteLean.Highways.ZeroTours.zeroGap m ≤ TurmiteLean.Highways.PrefixClock.Z m
+TurmiteLean.Highways.Plateau.succ_pow_succ : ∀ (n q : Nat), (n + 1) ^ (q + 1) = (n + 1) ^ q * n + (n + 1) ^ q
+TurmiteLean.Highways.Plateau.zeroWork_sum_step : ∀ (z g C a b n : Nat),
+  z ≤ C * (b * n) → g ≤ C * a → b ≤ a → z + g ≤ C * (a * n + a)
+TurmiteLean.Highways.Plateau.absorb_linear_term : ∀ (t z n B P : Nat),
+  t < 2 * z + 2 * n → z ≤ B * P → n ≤ P → t ≤ (2 * B + 2) * P
+TurmiteLean.Highways.Plateau.area_le_pow : ∀ (t p : Nat),
+  1 ≤ p →
+    TurmiteLean.Highways.AreaClock.area TurmiteLean.Highways.llrr t ≤
+      TurmiteLean.Highways.AreaClock.area TurmiteLean.Highways.llrr t ^ p
+TurmiteLean.Highways.Plateau.gap_of_equalVisited : ∀ (q C : Nat),
+  (∀ (i j : Nat),
+      i < j →
+        TurmiteLean.Parity.visitedIter i TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited =
+            TurmiteLean.Parity.visitedIter j TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited →
+          ∀ (D : List TurmiteLean.Cell),
+            D.Nodup →
+              (∀ (x : TurmiteLean.Cell),
+                  TurmiteLean.Parity.visitedIter i TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited x = true ↔
+                    x ∈ D) →
+                TurmiteLean.Highways.GrowthClock.T j - TurmiteLean.Highways.GrowthClock.T i ≤ C * D.length ^ q) →
+    ∀ (m : Nat), 1 ≤ m → TurmiteLean.Highways.ZeroTours.zeroGap m ≤ C * m ^ q
+TurmiteLean.Highways.Plateau.equalVisited_of_gap : ∀ (q C : Nat),
+  (∀ (m : Nat), 1 ≤ m → TurmiteLean.Highways.ZeroTours.zeroGap m ≤ C * m ^ q) →
+    ∀ (i j : Nat),
+      i < j →
+        TurmiteLean.Parity.visitedIter i TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited =
+            TurmiteLean.Parity.visitedIter j TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited →
+          ∀ (D : List TurmiteLean.Cell),
+            D.Nodup →
+              (∀ (x : TurmiteLean.Cell),
+                  TurmiteLean.Parity.visitedIter i TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited x = true ↔
+                    x ∈ D) →
+                TurmiteLean.Highways.GrowthClock.T j - TurmiteLean.Highways.GrowthClock.T i ≤ C * D.length ^ q
+TurmiteLean.Highways.Plateau.zeroWork_of_gap : ∀ (q C : Nat),
+  (∀ (m : Nat), 1 ≤ m → TurmiteLean.Highways.ZeroTours.zeroGap m ≤ C * m ^ q) →
+    ∀ (n : Nat), TurmiteLean.Highways.PrefixClock.Z n ≤ C * n ^ (q + 1)
+TurmiteLean.Highways.Plateau.gap_of_zeroWork : ∀ (p B : Nat),
+  (∀ (n : Nat), TurmiteLean.Highways.PrefixClock.Z n ≤ B * n ^ p) →
+    ∀ (m : Nat), 1 ≤ m → TurmiteLean.Highways.ZeroTours.zeroGap m ≤ B * m ^ p
+TurmiteLean.Highways.Plateau.timeArea_of_zeroWork : ∀ (p B : Nat),
+  1 ≤ p →
+    (∀ (n : Nat), TurmiteLean.Highways.PrefixClock.Z n ≤ B * n ^ p) →
+      ∀ (t : Nat), t ≤ (2 * B + 2) * TurmiteLean.Highways.AreaClock.area TurmiteLean.Highways.llrr t ^ p
+TurmiteLean.Highways.Plateau.zeroWork_of_timeArea : ∀ (p K : Nat),
+  (∀ (t : Nat), t ≤ K * TurmiteLean.Highways.AreaClock.area TurmiteLean.Highways.llrr t ^ p) →
+    ∀ (n : Nat), TurmiteLean.Highways.PrefixClock.Z n ≤ K * n ^ p
+TurmiteLean.Highways.Plateau.equalVisitedBound_iff_gapBound : ∀ (q : Nat),
+  TurmiteLean.Highways.Plateau.EqualVisitedBound q ↔ TurmiteLean.Highways.Plateau.GapBound q
+TurmiteLean.Highways.Plateau.gapBound_imp_zeroWorkBound : ∀ (q : Nat),
+  TurmiteLean.Highways.Plateau.GapBound q → TurmiteLean.Highways.Plateau.ZeroWorkBound (q + 1)
+TurmiteLean.Highways.Plateau.zeroWorkBound_imp_gapBound : ∀ (p : Nat),
+  TurmiteLean.Highways.Plateau.ZeroWorkBound p → TurmiteLean.Highways.Plateau.GapBound p
+TurmiteLean.Highways.Plateau.zeroWorkBound_iff_timeAreaBound : ∀ (p : Nat),
+  1 ≤ p → (TurmiteLean.Highways.Plateau.ZeroWorkBound p ↔ TurmiteLean.Highways.Plateau.TimeAreaBound p)
+TurmiteLean.Highways.Plateau.polynomial_bounds_equivalent : ((∃ q,
+      1 ≤ q ∧ TurmiteLean.Highways.Plateau.EqualVisitedBound q) ↔
+    ∃ p, 1 ≤ p ∧ TurmiteLean.Highways.Plateau.ZeroWorkBound p) ∧
+  ((∃ p, 1 ≤ p ∧ TurmiteLean.Highways.Plateau.ZeroWorkBound p) ↔
+      ∃ p, 1 ≤ p ∧ TurmiteLean.Highways.Plateau.TimeAreaBound p) ∧
+    ((∃ q, 1 ≤ q ∧ TurmiteLean.Highways.Plateau.EqualVisitedBound q) ↔
+      ∃ p, 1 ≤ p ∧ TurmiteLean.Highways.Plateau.TimeAreaBound p)

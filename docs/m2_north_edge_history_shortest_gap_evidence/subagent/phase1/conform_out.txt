@@ -1,0 +1,104 @@
+/private/tmp/claude-501/s/287161708042/scratchpad/neh/conform.lean:18:7: error(lean.dependsOnNoncomputable): failed to compile definition, consider marking it as 'noncomputable' because it depends on 'returnTime', which is 'noncomputable'
+/private/tmp/claude-501/s/287161708042/scratchpad/neh/conform.lean:20:7: error(lean.dependsOnNoncomputable): failed to compile definition, consider marking it as 'noncomputable' because it depends on 'lapIter', which is 'noncomputable'
+/private/tmp/claude-501/s/287161708042/scratchpad/neh/conform.lean:22:7: error(lean.dependsOnNoncomputable): failed to compile definition, consider marking it as 'noncomputable' because it depends on 'σ', which is 'noncomputable'
+/private/tmp/claude-501/s/287161708042/scratchpad/neh/conform.lean:24:7: error(lean.dependsOnNoncomputable): failed to compile definition, consider marking it as 'noncomputable' because it depends on 'historyParity', which is 'noncomputable'
+/private/tmp/claude-501/s/287161708042/scratchpad/neh/conform.lean:26:7: error(lean.dependsOnNoncomputable): failed to compile definition, consider marking it as 'noncomputable' because it depends on 't', which is 'noncomputable'
+PlateauNorthEdgeHistory.topRight_cell_even_and_south_history_eq_north_history : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        BlankReturnDataEq u v →
+          ∀ (c : Cell),
+            (c ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) ∧
+                (∀ (d : Cell),
+                    d ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) →
+                      d.snd ≤ c.snd) ∧
+                  ∀ (d : Cell),
+                    d ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) →
+                      d.snd = c.snd → d.fst ≤ c.fst) →
+              parity (lapIter u Parity.blank c) = 0 ∧
+                historyParity Parity.blank blank_blockAligned u { cell := c, side := Side.south } =
+                  historyParity Parity.blank blank_blockAligned u { cell := (c.fst, c.snd + 1), side := Side.south }
+PlateauNorthEdgeHistory.topRight_cell_even_and_south_history_eq_north_history : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        BlankReturnDataEq u v →
+          ∀ (c : Cell),
+            (c ∈
+                  walkFootprint Parity.blank
+                    (returnTime Parity.blank (BlockAligned.finiteRotorSupport blank_blockAligned) u)
+                    (returnTime Parity.blank (BlockAligned.finiteRotorSupport blank_blockAligned) v) ∧
+                (∀ (d : Cell),
+                    d ∈
+                        walkFootprint Parity.blank
+                          (returnTime Parity.blank (BlockAligned.finiteRotorSupport blank_blockAligned) u)
+                          (returnTime Parity.blank (BlockAligned.finiteRotorSupport blank_blockAligned) v) →
+                      d.snd ≤ c.snd) ∧
+                  ∀ (d : Cell),
+                    d ∈
+                        walkFootprint Parity.blank
+                          (returnTime Parity.blank (BlockAligned.finiteRotorSupport blank_blockAligned) u)
+                          (returnTime Parity.blank (BlockAligned.finiteRotorSupport blank_blockAligned) v) →
+                      d.snd = c.snd → d.fst ≤ c.fst) →
+              parity (lapIter u Parity.blank c) = 0 ∧
+                historyParity Parity.blank blank_blockAligned u { cell := c, side := Side.south } =
+                  historyParity Parity.blank blank_blockAligned u { cell := (c.fst, c.snd + 1), side := Side.south }
+PlateauNorthEdgeHistory.topRight_cell_visit_iff_north_history_odd_of_gap_three : ∀ (u v ρ : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        BlankReturnDataEq u v →
+          FirstSinglePass u v ρ →
+            v = u + ρ + 3 →
+              ∀ (c : Cell),
+                (c ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) ∧
+                    (∀ (d : Cell),
+                        d ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) →
+                          d.snd ≤ c.snd) ∧
+                      ∀ (d : Cell),
+                        d ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) →
+                          d.snd = c.snd → d.fst ≤ c.fst) →
+                  ((∃ z s,
+                      (tiling (lapIter u Parity.blank)).CurveConnected { cell := c, side := Side.south }
+                          { cell := z, side := s } ∧
+                        0 < visitCount (lapIter (u + ρ) Parity.blank) z) ↔
+                    historyParity Parity.blank blank_blockAligned u { cell := (c.fst, c.snd + 1), side := Side.south } =
+                      1)
+PlateauNorthEdgeHistory.topRight_cell_visit_iff_north_history_odd_of_gap_three : ∀ (u v ρ : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        BlankReturnDataEq u v →
+          FirstSinglePass u v ρ →
+            v = u + ρ + 3 →
+              ∀ (c : Cell),
+                (c ∈
+                      walkFootprint Parity.blank
+                        (returnTime Parity.blank (BlockAligned.finiteRotorSupport blank_blockAligned) u)
+                        (returnTime Parity.blank (BlockAligned.finiteRotorSupport blank_blockAligned) v) ∧
+                    (∀ (d : Cell),
+                        d ∈
+                            walkFootprint Parity.blank
+                              (returnTime Parity.blank (BlockAligned.finiteRotorSupport blank_blockAligned) u)
+                              (returnTime Parity.blank (BlockAligned.finiteRotorSupport blank_blockAligned) v) →
+                          d.snd ≤ c.snd) ∧
+                      ∀ (d : Cell),
+                        d ∈
+                            walkFootprint Parity.blank
+                              (returnTime Parity.blank (BlockAligned.finiteRotorSupport blank_blockAligned) u)
+                              (returnTime Parity.blank (BlockAligned.finiteRotorSupport blank_blockAligned) v) →
+                          d.snd = c.snd → d.fst ≤ c.fst) →
+                  ((∃ z s,
+                      (tiling (lapIter u Parity.blank)).CurveConnected { cell := c, side := Side.south }
+                          { cell := z, side := s } ∧
+                        0 < visitCount (lapIter (u + ρ) Parity.blank) z) ↔
+                    historyParity Parity.blank blank_blockAligned u { cell := (c.fst, c.snd + 1), side := Side.south } =
+                      1)
+'TurmiteLean.Highways.PlateauNorthEdgeHistory.topRight_cell_even_and_south_history_eq_north_history' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TurmiteLean.Highways.PlateauNorthEdgeHistory.topRight_cell_visit_iff_north_history_odd_of_gap_three' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+exit=1 end=Thu Dec 10 22:55:30 UTC 2026

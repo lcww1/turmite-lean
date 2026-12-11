@@ -1,0 +1,38 @@
+∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        BlankReturnDataEq u v →
+          ∀ (c : Cell),
+            (c ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) ∧
+                (∀ (d : Cell),
+                    d ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) →
+                      d.snd ≤ c.snd) ∧
+                  ∀ (d : Cell),
+                    d ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) →
+                      d.snd = c.snd → d.fst ≤ c.fst) →
+              parity (lapIter u Parity.blank c) = 0 ∧
+                historyParity Parity.blank blank_blockAligned u { cell := c, side := Side.south } =
+                  historyParity Parity.blank blank_blockAligned u
+                    { cell := (c.fst, c.snd + 1), side := Side.south } : Prop
+∀ (u v ρ : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        BlankReturnDataEq u v →
+          FirstSinglePass u v ρ →
+            v = u + ρ + 3 →
+              ∀ (c : Cell),
+                (c ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) ∧
+                    (∀ (d : Cell),
+                        d ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) →
+                          d.snd ≤ c.snd) ∧
+                      ∀ (d : Cell),
+                        d ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) →
+                          d.snd = c.snd → d.fst ≤ c.fst) →
+                  ((∃ z s,
+                      (tiling (lapIter u Parity.blank)).CurveConnected { cell := c, side := Side.south }
+                          { cell := z, side := s } ∧
+                        0 < visitCount (lapIter (u + ρ) Parity.blank) z) ↔
+                    historyParity Parity.blank blank_blockAligned u { cell := (c.fst, c.snd + 1), side := Side.south } =
+                      1) : Prop

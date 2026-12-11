@@ -1,0 +1,43 @@
+TurmiteLean.Highways.PlateauLowerRowSeparation.topRight_cell_not_connected_lower_support : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (c : TurmiteLean.Cell),
+            (c ∈
+                  TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                    (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                      (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned) u)
+                    (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                      (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned) v) ∧
+                (∀ (d : TurmiteLean.Cell),
+                    d ∈
+                        TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                          (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                            (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+                            u)
+                          (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                            (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+                            v) →
+                      d.snd ≤ c.snd) ∧
+                  ∀ (d : TurmiteLean.Cell),
+                    d ∈
+                        TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                          (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                            (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+                            u)
+                          (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                            (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+                            v) →
+                      d.snd = c.snd → d.fst ≤ c.fst) →
+              ∀ (y : TurmiteLean.Cell),
+                y.snd ≤ -1 →
+                  ∀ (b : TurmiteLean.Side),
+                    TurmiteLean.Highways.PlateauSeparation.labelDifference u v { cell := y, side := b } = 1 →
+                      ∀ (s : TurmiteLean.Side),
+                        ¬(TurmiteLean.Parity.tiling
+                                (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank)).CurveConnected
+                            { cell := c, side := s } { cell := y, side := b }
+TurmiteLean.Highways.PlateauLowerRowSeparation.singlePass_support_side : ∀ (u v ρ : Nat) (y : TurmiteLean.Cell),
+  TurmiteLean.Highways.PlateauFirstContact.SinglePass u v ρ y →
+    ∃ b, TurmiteLean.Highways.PlateauSeparation.labelDifference u v { cell := y, side := b } = 1
