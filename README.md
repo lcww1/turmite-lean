@@ -32,6 +32,8 @@ A later result pairs visits two local reads apart. If the surviving signed pairs
 
 A further Lean result explains how four successive visits to a cell can produce two opposite failures. This cancellation alone brings all five later plateaus with excess raw failures below twice the opening area. Pairing consecutive failures on each coordinate line also covers the earlier 64-cell example. On the surrounding discovery gap, choosing the better of two starting alignments per line lowers the count from 131 to 121 against a budget of 128. [Four-visit lemma, five plateaus and the discovery-gap witness](https://github.com/lcww1/turmite-lean/blob/a3f79930319eb3a4d993cdd8231e3f0af00a1a5d/docs/llrr_paired_visit_order.md)
 
+On a later plateau of 2,538,664 cells, even the cheaper alignment on every line leaves 6,132,395 pairs, above the proposed 5,077,328. The excess persists for 194,004 consecutive corner-free laps. Full signed cancellation on the plateau leaves 527,345 pairs, so the original signed bound remains open. [Counterexample, Lean line formula and per-lap bound](https://github.com/lcww1/turmite-lean/blob/b43d004654a8a4e31c54971e5df3448f35a7946c/docs/llrr_flexible_alignment.md)
+
 ## How the tiling proof works
 
 A **Truchet tile** pairs the four sides of a square with two arcs. Following the arcs from square to square traces curves. Switch the pairing in a finite set of cells and a curve can split in two, or two curves can join. The proof cuts the old curves at the selected cells, keeps the connecting segments and pairs their ends according to the new tiles. This finite graph is the *re-gluing skeleton*. Its connected components correspond one-to-one with the curves in the new tiling that meet the switched cells.
