@@ -34,6 +34,8 @@ A further Lean result explains how four successive visits to a cell can produce 
 
 On a later plateau of 2,538,664 cells, even the cheaper alignment on every line leaves 6,132,395 pairs, above the proposed 5,077,328. The excess persists for 194,004 consecutive corner-free laps. Full signed cancellation on the plateau leaves 527,345 pairs, so the original signed bound remains open. [Counterexample, Lean line formula and per-lap bound](https://github.com/lcww1/turmite-lean/blob/b43d004654a8a4e31c54971e5df3448f35a7946c/docs/llrr_flexible_alignment.md)
 
+Across the 194,005 laps of that plateau, matching reflected paths explains much of the cancellation on column zero. The signed remainder is 38 westward pairs. Lean relates the total on all lines to crossings of adjacent lattice cuts and proves a bound for every subinterval of a discovery gap. A blank replay verifies $P\le 2m$ for every discovery-free interval through move 24,857,712,405. Proving the bound for arbitrarily late gaps remains open. [Cut identities, subinterval theorem and gap census](https://github.com/lcww1/turmite-lean/blob/e2b61e85d70aa595c5c1289c3f5d31cf576f3a04/docs/llrr_signed_cut_surplus.md)
+
 ## How the tiling proof works
 
 A **Truchet tile** pairs the four sides of a square with two arcs. Following the arcs from square to square traces curves. Switch the pairing in a finite set of cells and a curve can split in two, or two curves can join. The proof cuts the old curves at the selected cells, keeps the connecting segments and pairs their ends according to the new tiles. This finite graph is the *re-gluing skeleton*. Its connected components correspond one-to-one with the curves in the new tiling that meet the switched cells.
