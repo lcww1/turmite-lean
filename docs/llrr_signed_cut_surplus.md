@@ -67,6 +67,8 @@ The exceptional gap is $[312,1111)$ on 64 cells. Its range bound is 202 pairs ag
 
 An all-scale proof still needs a restriction from the evolving LLRR field on how far the line counts can move before the next discovery. One concrete target is to bound $s+\lfloor R/2\rfloor$ on sufficiently large, long gaps. The 64-cell gap requires its own argument, and the exact overlap identity is available when the range estimate overspends. The established conditional duration bounds remain $6m^2$ for closed intervals and $8m^2$ for arbitrary endpoints. [Duration reduction](llrr_paired_departures.md)
 
+A follow-up bounds the extra range between lap returns, isolates the contribution of singly visited sites and tests the range criterion itself through 50 billion moves. [Lap geometry and the remaining drift estimate](llrr_lap_prefix_ranges.md)
+
 ## Reproduce
 
 Run from the repository root with the pinned Lean toolchain and a fresh output directory. The earlier replay produces the direction tapes from blank. The gap scan separately walks from blank and checks each gap as it closes.

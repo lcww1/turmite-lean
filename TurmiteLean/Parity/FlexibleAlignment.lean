@@ -113,7 +113,7 @@ theorem best_budget_iff (σ : SymbolField) (a n : Nat) (L : List Cell) :
   dsimp only at h ⊢
   omega
 
-private theorem trace_at (σ : SymbolField) (a n j : Nat) (e : Event)
+theorem trace_at (σ : SymbolField) (a n j : Nat) (e : Event)
     (h : (trace σ a n)[j]? = some e) :
     ((W σ (a+j)).cell, exitSide (W σ (a+j))) = e := by
   induction n generalizing a j with

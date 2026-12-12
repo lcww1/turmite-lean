@@ -87,6 +87,8 @@ A longer blank plateau breaks the proposed flexible alignment bound. Across 194,
 
 Counting crossings of adjacent lattice cuts explains why column zero retains 38 westward pairs on that plateau. Lean proves an exact total over all lines and a bound on every subinterval from the ranges of their raw departure counts. A blank replay verifies $P\le 2m$ on every discovery-free subinterval through move 24,857,712,405. The all-scale bound remains open. [Signed surplus, proof and gap census](docs/llrr_signed_cut_surplus.md)
 
+A lap can contribute lasting directional drift only from cells it visits once. Lean bounds the additional range between returns by twice the number of touched sites, and proves the range budget outright for any gap spanning at most two lap pieces. In a 50-billion-move blank replay, the 64-cell gap was the only completed gap that exceeded the range budget. An all-scale bound on drift across returns is still open. [Lap geometry, finite thresholds and Lean proofs](docs/llrr_lap_prefix_ranges.md)
+
 From a checkout of the `lean/corner-free-duration` branch, run
 
 ```sh

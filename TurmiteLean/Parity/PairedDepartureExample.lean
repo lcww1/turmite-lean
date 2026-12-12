@@ -1,4 +1,4 @@
-import TurmiteLean.Parity.SignedCutSurplus
+import TurmiteLean.Parity.LapPrefixRanges
 
 /-! A concrete blank-walk plateau disproving the coefficient-one signed-pair bound. -/
 
@@ -231,5 +231,29 @@ theorem plateau_64_cut_balance :
   have h := numeric_cuts
   rw [events_eq 0 332 initial_rep, events_eq 332 740 (after_rep 0 332 initial_rep)] at h
   simpa [cutAudit,and_assoc] using h
+
+private def rangeAudit (opening block : List Event) : Bool :=
+  let L := (opening.map Prod.fst).eraseDups
+  (block.map Prod.fst).eraseDups.length == 64 && LapRanges.totalRange (footprintLines L) block == 276
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 8000000 in
+private theorem numeric_range :
+    rangeAudit (events 312 start) (events 799 (after 312 start)) = true := by decide +kernel
+
+/-- The range budget itself fails on this genuine discovery gap, even
+though all of its signed-pair surpluses fit in the original 128-pair budget. -/
+theorem gap_64_range_excess :
+    let L := ((trace blank 0 312).map Prod.fst).eraseDups
+    let t := trace blank 312 799
+    let s := (t.map Prod.fst).eraseDups.length
+    L.length = 64 ∧ s = 64 ∧ LapRanges.totalRange (footprintLines L) t = 276 ∧
+      2*L.length < s + LapRanges.totalRange (footprintLines L) t / 2 := by
+  have h := numeric_range
+  rw [events_eq 0 312 initial_rep,events_eq 312 799 (after_rep 0 312 initial_rep)] at h
+  have counts := gap_64_alignment.1
+  simp only [rangeAudit,Bool.and_eq_true,beq_iff_eq] at h
+  dsimp only
+  exact ⟨counts,h.1,h.2,by omega⟩
 
 end TurmiteLean.Parity.PairedDepartureBudget.Example
