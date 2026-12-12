@@ -40,3 +40,4 @@ import TurmiteLean.Parity.SignedCutWitness
 import TurmiteLean.Parity.LapRangeWitness
 import TurmiteLean.Parity.LapRotorDrift
 import TurmiteLean.Parity.SinglePassWitness
+import TurmiteLean.Parity.SpatialWitness

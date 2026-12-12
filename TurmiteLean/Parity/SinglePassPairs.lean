@@ -100,7 +100,7 @@ private theorem residual_line (σ : SymbolField) (a n : Nat) (S : List Cell) (k 
 
 /-- Extrema of a statistic on the prefixes of the remaining word, with
 `pre` already processed. -/
-private def extrema (f : List Event → Int) (pre : List Event) : List Event → Int × Int
+def extrema (f : List Event → Int) (pre : List Event) : List Event → Int × Int
   | [] => (f pre, f pre)
   | e :: es =>
     let p := extrema f (pre ++ [e]) es

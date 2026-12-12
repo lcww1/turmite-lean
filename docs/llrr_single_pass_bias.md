@@ -8,6 +8,8 @@ $$R\le 2C+2s,\qquad C\le 2(m-s)\ \Longrightarrow\ s+\lfloor R/2\rfloor\le 2m.$$
 
 The second premise held for all 2,838 measured long gaps above area 94 in the 50-billion-move census. Proving that it holds eventually on the blank orbit remains open. [Physical range theorem and transfer to the original signed surplus](../TurmiteLean/Parity/SinglePassPairs.lean) · [Measurements](llrr_lap_range_evidence/bias.csv)
 
+[The spatial follow-up](llrr_spatial_cancellation.md) proves when two receivers of the same predecessor cancel, measures the effect of their timing and tests groups of up to 16 or 32 eligible sites.
+
 ## How the lap clock reaches a single cell
 
 Each physical edge has a counter. At a return, the crossing parities agree along the entire frozen origin curve. The axis edge has been crossed exactly once per completed lap. In lap $i$, each edge on the curve is crossed once, so its counter **just before the step** is still its opening count, of parity $i\bmod 2$. Every reuse of that edge therefore has the opposite lap parity from its previous use. A first departure can only occur on an even lap, since all incident counters of a cell unvisited at the opening are zero. Thus the odd laps in a discovery gap are complete. The proof uses the existing half-edge model, its return-history certificate and the one-lap realisation. It works for block-aligned starts, which include blank. [Crossing and discovery theorems](../TurmiteLean/Parity/LapBias.lean) · [Return history](../TurmiteLean/Parity/History.lean)
