@@ -71,9 +71,12 @@ The merger saves **66,467**. Opposite changes contribute 30,920 and the loss fro
 
 ## Where should the cuts go?
 
-For one line number the eligible positions from zero. For a limit $w$ minimise the cost of covering the first $j$ slots by choosing the final cut $i$.
+Number the eligible slots on a line starting at zero. Let $D(j)$ be the minimum cost of covering the first $j$ slots with groups of at most $w$ slots. If the last group starts at $i$, its cost $W_{i,j}$ is the prefix range for slots $i$ through $j-1$. For $j$ positive, choose the cheapest final cut.
 
-$$D(0)=0,\qquad D(j)=\min_{\max(0,j-w)\le i<j}\{D(i)+W([i,j))\}.$$
+```math
+D(0) = 0, \qquad
+D(j) = \min_{\max(0,j-w) \le i < j} \bigl(D(i) + W_{i,j}\bigr).
+```
 
 [Lean proves optimality of this recurrence](../TurmiteLean/Parity/SpatialPartition.lean) over consecutive partitions. It constructs groups of that cost and bounds $C$ by the sum of the final values over lines. The program may omit leading and trailing slots with no completion. Such slots can always be covered separately at zero cost. It retains interior gaps.
 
