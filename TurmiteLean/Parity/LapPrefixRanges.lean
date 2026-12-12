@@ -14,7 +14,7 @@ def width (xs : List Int) := ((bounds xs).2 - (bounds xs).1).natAbs
 def rises (xs : List Int) := (xs.map Int.toNat).sum
 def falls (xs : List Int) := (xs.map (fun d => (-d).toNat)).sum
 
-private theorem bounds_zero (xs : List Int) : (bounds xs).1 ≤ 0 ∧ 0 ≤ (bounds xs).2 := by
+theorem bounds_zero (xs : List Int) : (bounds xs).1 ≤ 0 ∧ 0 ≤ (bounds xs).2 := by
   cases xs <;> simp [bounds] <;> omega
 
 private theorem bounds_sum (xs : List Int) :
@@ -28,7 +28,7 @@ private theorem totals (xs : List Int) : xs.sum = (rises xs : Int) - (falls xs :
   | nil => rfl
   | cons d ds ih => simp only [rises,falls,List.map_cons,List.sum_cons,Int.natCast_add] at *; omega
 
-private theorem word_bounds (xs : List Int) :
+theorem word_bounds (xs : List Int) :
     -(falls xs : Int) ≤ (bounds xs).1 ∧ (bounds xs).2 ≤ (rises xs : Int) ∧
       (bounds xs).2 - (bounds xs).1 ≤ (max (rises xs) (falls xs) : Nat) := by
   induction xs with
@@ -37,7 +37,7 @@ private theorem word_bounds (xs : List Int) :
     simp only [bounds,falls,rises,List.map_cons,List.sum_cons,Int.natCast_add] at *
     omega
 
-private theorem bounds_append (xs ys : List Int) :
+theorem bounds_append (xs ys : List Int) :
     bounds (xs++ys) =
       (min (bounds xs).1 (xs.sum+(bounds ys).1), max (bounds xs).2 (xs.sum+(bounds ys).2)) := by
   induction xs with
@@ -50,7 +50,7 @@ private theorem bounds_append (xs ys : List Int) :
 /-- The encoded increments are +1 or −1 for departures on the chosen line and zero elsewhere. -/
 def charges (k : LineKey) (t : List Event) := t.map (fun e => net k [e])
 
-private theorem charge_sum (k : LineKey) (t : List Event) : (charges k t).sum = net k t := by
+theorem charge_sum (k : LineKey) (t : List Event) : (charges k t).sum = net k t := by
   simp [charges,net]
 
 private theorem physical_bounds (k : LineKey) (t : List Event) : bounds (charges k t) = prefixExtrema k t := by
@@ -58,7 +58,7 @@ private theorem physical_bounds (k : LineKey) (t : List Event) : bounds (charges
   | nil => rfl
   | cons e t ih => simp only [charges,List.map_cons,bounds,prefixExtrema] at *; rw [ih]
 
-private theorem physical_width (k : LineKey) (t : List Event) : width (charges k t) = prefixRange k t := by
+theorem physical_width (k : LineKey) (t : List Event) : width (charges k t) = prefixRange k t := by
   simp only [width,prefixRange,physical_bounds]
 
 /-- Each block contributes its signed net once at the boundary. -/
@@ -158,7 +158,7 @@ def LapPiece (σ : SymbolField) (hb : BlockAligned σ) (b : List Event) : Prop :
   ∃ i off n, off+n ≤ (stageLap σ hb.finiteRotorSupport i).length ∧
     b = trace σ (returnTime σ hb.finiteRotorSupport i + off) n
 
-private theorem trace_length (σ : SymbolField) (a n : Nat) : (trace σ a n).length = n := by
+theorem trace_length (σ : SymbolField) (a n : Nat) : (trace σ a n).length = n := by
   induction n generalizing a with
   | zero => simp [trace]
   | succ n ih => simp [trace,ih]
@@ -186,7 +186,7 @@ theorem lap_piece_nodup (σ : SymbolField) (hb : BlockAligned σ) (b : List Even
 def siteLine (c : Cell) : LineKey :=
   if oddColour c then (.vertical,c.2) else (.horizontal,c.1)
 
-private theorem physical_key (σ : SymbolField) (a n : Nat) (e : Event) (mem : e ∈ trace σ a n) :
+theorem physical_key (σ : SymbolField) (a n : Nat) (e : Event) (mem : e ∈ trace σ a n) :
     siteLine e.1 = axisKey e := by
   obtain ⟨i,hi,eq⟩ := List.mem_iff_getElem.mp mem
   have h := VisitOrder.trace_at σ a n i _ ((List.getElem?_eq_getElem hi).trans (congrArg some eq))
@@ -217,7 +217,7 @@ private theorem direction_count (k : LineKey) (pos : Bool) (b : List Event) :
       simp [charges,rises,falls,net,selected,axisKey,bearing,directionSign,List.countP_cons] at ih ⊢ <;>
       (repeat' split) <;> simp_all <;> omega
 
-private def capacity (S : List Cell) (k : LineKey) := (S.filter (fun c => siteLine c == k)).length
+def capacity (S : List Cell) (k : LineKey) := (S.filter (fun c => siteLine c == k)).length
 
 private theorem lap_count_le (σ : SymbolField) (hb : BlockAligned σ) (b : List Event)
     (piece : LapPiece σ hb b) (S : List Cell) (inside : ∀ e ∈ b, e.1 ∈ S) (k : LineKey) (pos : Bool) :
@@ -233,7 +233,7 @@ private theorem lap_count_le (σ : SymbolField) (hb : BlockAligned σ) (b : List
     exact List.mem_map.mpr ⟨c,List.mem_filter.mpr ⟨inside _ mem,by simp [hk,key]⟩,by simp [side]⟩
   simpa [List.countP_eq_length_filter,capacity,marked] using List.Nodup.length_le_of_subset (nd.filter _) sub
 
-private theorem distinct_counts_total {α : Type} (key : α → LineKey) (S : List α) (ks : List LineKey) (nd : ks.Nodup) :
+theorem distinct_counts_total {α : Type} (key : α → LineKey) (S : List α) (ks : List LineKey) (nd : ks.Nodup) :
     (ks.map (fun k => ((S.map key).count k))).sum ≤ S.length := by
   let tally := fun (xs : List α) (k : LineKey) => (xs.map key).count k
   have add (c : α) (cs : List α) (K : List LineKey) :
@@ -254,7 +254,7 @@ private theorem distinct_counts_total {α : Type} (key : α → LineKey) (S : Li
     simp only [List.length_cons]
     split <;> omega
 
-private theorem capacity_total (S : List Cell) (ks : List LineKey) (nd : ks.Nodup) :
+theorem capacity_total (S : List Cell) (ks : List LineKey) (nd : ks.Nodup) :
     (ks.map (capacity S)).sum ≤ S.length := by
   have eq (k : LineKey) : capacity S k = (S.map siteLine).count k := by
     rw [List.count_eq_countP,List.countP_map,List.countP_eq_length_filter]
@@ -427,22 +427,23 @@ theorem lap_drift_single (σ : SymbolField) (hb : BlockAligned σ) (k : LineKey)
 def boundaryRange (ks : List LineKey) (bs : List (List Event)) :=
   (ks.map (fun k => width (drifts k bs))).sum
 
+theorem total_range_le_boundary (ks : List LineKey) (bs : List (List Event)) :
+    totalRange ks bs.flatten ≤ boundaryRange ks bs + 2*(ks.map (fun k => maxMinority k bs)).sum := by
+  induction ks with
+  | nil => simp [totalRange,boundaryRange]
+  | cons k ks ih =>
+    have := range_le_boundary k bs
+    simp only [totalRange,boundaryRange,List.map_cons,List.sum_cons] at ih ⊢
+    omega
+
 /-- For arbitrarily many physical lap pieces the price of sampling at returns
 is at most twice the size of a site cover, shared across all lines. -/
 theorem range_le_returns_add_sites (σ : SymbolField) (hb : BlockAligned σ) (ks : List LineKey)
     (nd : ks.Nodup) (S : List Cell) (bs : List (List Event))
     (pieces : ∀ b ∈ bs, LapPiece σ hb b) (inside : ∀ e ∈ bs.flatten, e.1 ∈ S) :
     totalRange ks bs.flatten ≤ boundaryRange ks bs + 2*S.length := by
-  have sum (K : List LineKey) : totalRange K bs.flatten ≤ boundaryRange K bs +
-      2*(K.map (fun k => maxMinority k bs)).sum := by
-    induction K with
-    | nil => simp [totalRange,boundaryRange]
-    | cons k ks ih =>
-      have := range_le_boundary k bs
-      simp only [totalRange,boundaryRange,List.map_cons,List.sum_cons] at ih ⊢
-      omega
   have := minority_total_le_sites σ hb ks nd S bs pieces inside
-  have := sum ks
+  have := total_range_le_boundary ks bs
   omega
 
 /-- Sites in the opening footprint that are untouched during the gap supply
@@ -456,7 +457,7 @@ theorem area_budget_of_return_drift (σ : SymbolField) (hb : BlockAligned σ) (k
   omega
 
 
-private theorem clock_in_lap (σ : SymbolField) (hb : BlockAligned σ) (a : Nat) :
+theorem clock_in_lap (σ : SymbolField) (hb : BlockAligned σ) (a : Nat) :
     ∃ i, returnTime σ hb.finiteRotorSupport i ≤ a ∧ a < returnTime σ hb.finiteRotorSupport (i+1) := by
   obtain ⟨i,hi,least⟩ := exists_least_nat (fun i => a < returnTime σ hb.finiteRotorSupport i)
     ⟨a+1,by have := returnTime_ge σ hb.finiteRotorSupport (a+1); omega⟩
@@ -464,7 +465,7 @@ private theorem clock_in_lap (σ : SymbolField) (hb : BlockAligned σ) (a : Nat)
   | zero => rw [returnTime_zero] at hi; omega
   | succ i => exact ⟨i,Nat.le_of_not_lt (least i (Nat.lt_succ_self _)),hi⟩
 
-private noncomputable def nextCut (σ : SymbolField) (hb : BlockAligned σ) (a n : Nat) :=
+noncomputable def nextCut (σ : SymbolField) (hb : BlockAligned σ) (a n : Nat) :=
   min n (returnTime σ hb.finiteRotorSupport ((clock_in_lap σ hb a).choose+1)-a)
 
 private theorem cut_decreases (σ : SymbolField) (hb : BlockAligned σ) (a n : Nat) (pos : n ≠ 0) :

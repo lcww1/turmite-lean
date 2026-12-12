@@ -4,6 +4,8 @@ In the 55,339,459-move discovery gap around the 194,005-lap plateau, the sum of 
 
 Lean proves the range budget $s+\lfloor R/2\rfloor\le 2m$ for gaps lying in at most two canonical laps, at any footprint area. For arbitrarily many laps it gives a sufficient condition involving only the drift sampled at returns. The condition holds beyond a finite set of small examples in the new replay. Proving it, or the original range bound, for all sufficiently large blank gaps remains open. [Range census](llrr_lap_range_evidence/measured.csv)
 
+A follow-up proves which single passes reinforce each other using the parity of the two lap indices. It bounds the ordinary prefix range in terms of those repeated exits. [Pair law and measurements](llrr_single_pass_bias.md)
+
 ## What can happen between returns?
 
 Here $m$ is the opening footprint area, and $s$ is the number of its cells from which the ant departs during the gap. Split the gap at every north-facing return to the origin. Include its opening and closing positions even if they lie inside laps. A segment then consists of a complete lap or a piece of one. All departures use the half-open clock convention.

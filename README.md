@@ -89,6 +89,8 @@ Counting crossings of adjacent lattice cuts explains why column zero retains 38 
 
 A lap can contribute lasting directional drift only from cells it visits once. Lean bounds the additional range between returns by twice the number of touched sites, and proves the range budget outright for any gap spanning at most two lap pieces. In a 50-billion-move blank replay, the 64-cell gap was the only completed gap that exceeded the range budget. An all-scale bound on drift across returns is still open. [Lap geometry, finite thresholds and Lean proofs](docs/llrr_lap_prefix_ranges.md)
 
+For two consecutive visits to a cell starting in LLRR phase 0 or 2, the lap indices decide the exits. Equal parity gives opposite exits. Different parity gives identical exits. Lean bounds the remaining bias using the signed range of those repeated exits, counted in pairs. The new sufficient condition held for all 2,838 measured long gaps above 94 cells. An eventual bound remains open. [Single passes, lap parity and the area bound](docs/llrr_single_pass_bias.md)
+
 From a checkout of the `lean/corner-free-duration` branch, run
 
 ```sh
