@@ -10,7 +10,7 @@ private theorem here_bounds (f : List Event → Int) (pre t : List Event) :
     (extrema f pre t).1 ≤ f pre ∧ f pre ≤ (extrema f pre t).2 := by
   cases t <;> simp [extrema] <;> omega
 
-private theorem attained (f : List Event → Int) (pre t : List Event) :
+theorem prefix_extrema_attained (f : List Event → Int) (pre t : List Event) :
     (∃ u v, u ++ v = t ∧ f (pre ++ u) = (extrema f pre t).1) ∧
     (∃ u v, u ++ v = t ∧ f (pre ++ u) = (extrema f pre t).2) := by
   induction t generalizing pre with
@@ -50,7 +50,7 @@ theorem merge_saving (start : SymbolField) (A B : List Cell) (k : LineKey) (t : 
       0 ≤ loss A ∧ 0 ≤ loss B ∧
       (completionWidth start (A++B) k t : Int) + loss A + loss B =
         (completionWidth start A k t : Int) + completionWidth start B k t := by
-  obtain ⟨⟨l,u,lu,low⟩,⟨h,v,hv,high⟩⟩ := attained (completedLine start (A++B) k) [] t
+  obtain ⟨⟨l,u,lu,low⟩,⟨h,v,hv,high⟩⟩ := prefix_extrema_attained (completedLine start (A++B) k) [] t
   refine ⟨h,l,⟨v,hv⟩,⟨u,lu⟩,?_⟩
   have cover (G : List Cell) : completedLine start G k h - completedLine start G k l ≤
       (completionWidth start G k t : Int) := by
@@ -97,7 +97,7 @@ theorem merge_components (start : SymbolField) (A B : List Cell) (k : LineKey)
   dsimp only
   omega
 
-private theorem perm_line (start : SymbolField) (k : LineKey) (t : List Event)
+theorem completedLine_perm (start : SymbolField) (k : LineKey) (t : List Event)
     {A B : List Cell} (h : A.Perm B) :
     completedLine start A k t = completedLine start B k t := by
   suffices aux : ∀ {X Y : List Int}, X.Perm Y → X.sum = Y.sum from
@@ -121,7 +121,7 @@ theorem width_le_groups (start : SymbolField) (S : List Cell) (k : LineKey) (t :
     (groups : List (List Cell)) (partition : groups.flatten.Perm S) :
     completionWidth start S k t ≤ (groups.map (fun G => completionWidth start G k t)).sum := by
   have eq : completedLine start S k = completedLine start groups.flatten k :=
-    funext (fun u => perm_line start k u partition.symm)
+    funext (fun u => completedLine_perm start k u partition.symm)
   have widthEq : completionWidth start S k t = completionWidth start groups.flatten k t := by
     unfold completionWidth
     rw [eq]

@@ -99,7 +99,7 @@ private theorem physical_ports (σ : SymbolField) (a n : Nat) (e : Event)
   rw [← h]
   exact outgoing σ _
 
-private theorem exit_update (σ : SymbolField) (t : Nat) (c : Cell) (d : Side)
+theorem exit_update (σ : SymbolField) (t : Nat) (c : Cell) (d : Side)
     (out : entryB (oddColour c) d = false) :
     (W σ (t+1)).counters ⟨c,d⟩ = (W σ t).counters ⟨c,d⟩ +
       if (W σ t).cell = c ∧ exitSide (W σ t) = d then 1 else 0 := by
@@ -439,7 +439,7 @@ private theorem exit_cases (b : Bool) (d e : Side) (hd : entryB b d = false)
     (he : entryB b e = false) : e = d ∨ e = d.opposite := by
   cases b <;> cases d <;> cases e <;> revert hd he <;> decide
 
-private theorem exit_parity (σ : SymbolField) (hb : BlockAligned σ) (t : Nat)
+theorem exit_parity (σ : SymbolField) (hb : BlockAligned σ) (t : Nat)
     (c : Cell) (d : Side) (out : entryB (oddColour c) d = false) :
     ((W σ t).counters ⟨c,d⟩ + (W σ t).counters ⟨c,d.opposite⟩) % 2 =
       ((W σ t).symbols c).val % 2 := by

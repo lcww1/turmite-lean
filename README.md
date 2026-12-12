@@ -93,6 +93,8 @@ For two consecutive visits to a cell starting in LLRR phase 0 or 2, the lap indi
 
 When a common predecessor feeds reinforcing pairs at two distinct sites, their scores cancel exactly when the two opening rotors agree. Lean proves this local rule and bounds the full line range using partitions into smaller groups. In the 50-billion-move census, 15 eligible slots was the smallest group limit that worked for all 2,838 measured long gaps above area 94 when the cuts could move. The eventual bound remains open. [Spatial cancellation and adaptive groups](docs/llrr_spatial_cancellation.md)
 
+On the row below the origin, only the site directly below it can contribute positive pairs. Lean recovers the row’s signed range to within one unit from return and visit counts. Keeping one central group per line allowed groups of at most two eligible slots outside radius 256 in all 2,838 recorded long gaps above area 94. An eventual bound on the other lines remains open. [Return geometry, the central rectangle and the exterior](docs/llrr_origin_geometry.md)
+
 From a checkout of the `lean/corner-free-duration` branch, run
 
 ```sh

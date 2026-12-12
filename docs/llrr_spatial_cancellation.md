@@ -110,6 +110,8 @@ The [original census](llrr_lap_prefix_ranges.md) covered 50 billion physical mov
 
 The new statements extend the earlier physical half-edge and lap model. They add no manuscript hypotheses. The missing step is to bound the **sum** of spatial costs by twice the untouched area, or to bound $C$ directly. A next step is to trace the two supplied receivers after a three-turn return and bound how long their signed contributions can remain unbalanced. Any estimate from those visits must control both the signs and the separation of the completion times. A universal upper bound on the cost of each individual block would require substantially more than switching.
 
+The [return geometry analysis](llrr_origin_geometry.md) separates a rectangle around the return edge from the exterior. It proves a count bound on the row below the origin and tests how much shorter the exterior groups can be.
+
 ## Reproduce
 
 From the repository root, build Lean and run the two replays in order. The first reads the existing gap clocks and pair census, checking the opening and closing discoveries, footprint, touched count, reinforcing count and whole-line range. The second walks to the selected intervals and measures the nine adaptive cases. With the remaining-15 flag it measures the other 80 gaps that need group cancellation. It infers pair alignment by equality of successive turns at each site and checks the costs against the first output. The finite guard border aborts an out-of-window walk. The final optional command uses the [independent direction tapes](llrr_flexible_alignment.md#reproduce).
