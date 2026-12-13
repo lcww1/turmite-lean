@@ -16,7 +16,7 @@ def leftover : List Side → Option Int
 def pending (s : Symbol) (xs : List Side) :=
   leftover (if parity s = 0 then xs else xs.drop 1)
 
-private theorem distinct_signs (c : Cell) (t : List Event) (nd : t.Nodup)
+theorem distinct_signs (c : Cell) (t : List Event) (nd : t.Nodup)
     (phys : ∀ e ∈ t, siteLine e.1 = axisKey e) :
     ((exits c t).map directionSign).Nodup := by
   induction t with

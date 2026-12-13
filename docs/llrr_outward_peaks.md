@@ -114,6 +114,8 @@ The estimates are sufficient choices investigated on this census. The external r
 
 **The remaining problem is dynamical.** Why should lines with long runs of outward completions start those laps with enough inward bias to absorb them? At a boundary the number of pending sites is a first upper bound. The sharper count depends on which pending sites the lap reaches first and whether their signs agree. A separate question concerns the concentration of $V$ on column zero. The 217 units in the late gap make that column a particularly informative case for studying reversals.
 
+The [analysis of cumulative bias between returns](llrr_return_bias.md) proves how much earlier inward drift a line must retain to recover its boundary peak exactly. It separates that cost from the remaining allowance for within-lap peaks and reversals.
+
 ## Reproduction
 
 The [phase scan](../scripts/outward_peaks.cpp) uses actual LLRR phases and keeps each line’s pairing clock running across returns. It calculates $J_1$ by counting adjacent inward–outward pairs. A [separate word audit](../scripts/check_peak_words.cpp) reconstructs reinforcement from consecutive equal turns and exits at a site. It deletes adjacent pairs explicitly on the [four archived direction tapes](llrr_flexible_alignment.md#reproduce), then independently walks from blank to the gap at area 1,434,966. The [comparison script](../scripts/summarize_peaks.py) checks every overlap against the published outward census and writes the tables. The full raw replay hash is in [the summary](llrr_lap_range_evidence/peak_summary.txt).

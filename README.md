@@ -103,6 +103,8 @@ An outward overflow starts a separate excursion on its cut. Both cells across th
 
 Only sites with a pending outward half-pair can raise a line’s score during a lap. Lean bounds the total peak excess by cancelling adjacent inward and outward completions in order. One cancellation round removed all three large failures of the coarser estimate in the 60-billion-step replay. The uniform square bound remains open. [Outward prefix peaks and cancellation within a lap](docs/llrr_outward_peaks.md)
 
+In the blank LLRR replay, some outward gains cancelled inward drift from more than 190,000 returns earlier. Lean gives the exact amount of inward drift a line must retain to reproduce its peak. One unit per distinct site on that line sufficed throughout the census. The general square bound remains open. [Cumulative bias between returns and the reserve needed for cancellation](docs/llrr_return_bias.md)
+
 From a checkout of the `lean/corner-free-duration` branch, run
 
 ```sh
