@@ -114,6 +114,14 @@ def main(raw, audit, ev, out):
     save(out / "record_cases.csv", [r for r in data if r["area"] in selected],
          [*data[0], "next_lap", "partial_pieces"])
     save(out / "record_windows.csv", list(windows.values()))
+    mirrors = read(audit / "record_mirrors.csv")
+    for v in mirrors:
+        require(v["upper"] > 0 and v["lower"] == -1-v["upper"], "mirror coordinates")
+        for side in ("upper", "lower"):
+            require(v["raw"] + v[side+"_correction"] - 2*v[side+"_deficit"] ==
+                    2*v[side+"_gain"] > 0, "shared record")
+    require(sum(v["area"] == 2538664 for v in mirrors) == reflected[-1], "late row pairs")
+    save(out / "record_mirrors.csv", mirrors)
     with (out / "record_summary.txt").open("w") as f:
         print(info.strip(), file=f)
         print("raw sha256", hashlib.sha256(raw.read_bytes()).hexdigest(), file=f)

@@ -52,7 +52,22 @@ The late gap had 11,494 distinct outward sources among its 13,260 outward matche
 
 Horizontal departures supplied 3,628 of the 5,192 units (69.9%) and vertical departures supplied 1,564. Pieces 90,000 through 94,999 formed the largest of the displayed time bins with 564 units. Time here counts returns, so equal-width bins can span very different numbers of physical steps.
 
-There is also a spatial coincidence worth investigating. In this gap **80 pairs of row records** occurred in the same piece on $y$ and $-1-y$, with $y\ge0$. Shifting the lower partner by one row in either direction gave zero such pairs. The [comparison](llrr_lap_range_evidence/record_summary.txt) considers opposite sides of the axis and excludes the gate row. The reflected rows need not have equal gains. This is a measurement on one interval, with no general mirror claim.
+## Why reflected rows can set records together
+
+In the late gap **80 pairs of row records** occurred in the same piece on $y$ and $-1-y$, with $y>0$. They supplied 392 units combined. Shifting the lower partner by one row in either direction gave zero such pairs in this gap. The [comparison](llrr_lap_range_evidence/record_summary.txt) excludes the gate row. It is a measurement on one interval.
+
+There is a structural reason to compare those two rows. [RecordMirror.lean](../TurmiteLean/Parity/RecordMirror.lean) proves that **their raw outward drifts are equal on every complete lap** from a block-aligned reflection-invariant start, including blank LLRR. By the [mirror clock](../TurmiteLean/Parity/OriginMirror.lean), a vertical departure on the upper row corresponds to a vertical arrival on the lower row with the same north or south sign. In a closed lap, signed vertical arrivals and departures on any row sum to zero. The north-minus-south counts on the two rows are therefore opposite. Orienting both outwards makes them equal. The statement does not require the two opening deficits to agree.
+
+Let $G$ be that common raw drift. For each row let $\Delta T$ be the change across the piece in the [inward-signed unmatched correction](llrr_outward_peaks.md#traffic-on-the-two-neighbouring-cuts), with pairing carried from the gap opening. Write $w=2d-\Delta T$ for that row. The theorem `joint_record` gives
+
+```math
+2g_{\rm upper}=(G-w_{\rm upper})_+,\qquad
+2g_{\rm lower}=(G-w_{\rm lower})_+ .
+```
+
+Both rows set records exactly when $G$ exceeds the larger of the two thresholds. On piece 43,754, rows 232 and $-233$ shared $G=6$. Their deficits were 4 and 2 and the corrections changed by 6 and 4. The resulting gains were 2 and 3.
+
+The [five-example audit](llrr_lap_range_evidence/record_mirrors.csv) checks the drift symmetry on complete interior laps. Among the 318 simultaneous record pairs it found, 261 had positive shared drift, 25 had zero drift and 32 had negative drift. In the last two cases it was the change in the unmatched corrections that allowed both scores to rise. The theorem concerns complete laps. A partial piece can have an endpoint correction.
 
 ## Two ways to break a record
 

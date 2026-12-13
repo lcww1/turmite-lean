@@ -2,6 +2,7 @@
 // turns and exits at the site. Replay the five earlier witness gaps.
 #include <algorithm>
 #include <deque>
+#include <map>
 #include <array>
 #include <cstdint>
 #include <cstdlib>
@@ -37,6 +38,9 @@ struct Audit {
     std::vector<Site> last=std::vector<Site>(W*W);
     std::vector<Line> lines=std::vector<Line>(2*W);
     std::vector<Piece> pieces{Piece{}};
+    // Outward raw vertical departures on the non-gate rows.
+    std::vector<std::vector<std::pair<int,int>>> flux =
+        std::vector<std::vector<std::pair<int,int>>>(W);
     Clock time;
     int x,y,h,r=0,sites=0;
     Audit(int x0,int y0,int h0,Clock a):time(a),x(x0),y(y0),h(h0) {pieces[0].begin=a;}
@@ -49,6 +53,11 @@ struct Audit {
         auto& prev=last[cell];
         if(!prev.code) {++sites; ++l.sites; ++pieces.back().touches;}
         bool inward=d%2 ? (d==1?x<=0:x>0) : (d==0?y< -1:y>=0);
+        if(d%2==0 && y!=-1) {
+            auto& series=flux[y+H];
+            if(series.empty() || series.back().first!=r) series.emplace_back(r,0);
+            series.back().second+=inward?-1:1;
+        }
         if(prev.code==turn*4+d && k!=W+H-1) {
             require(prev.lap<r && (r-prev.lap)%2==1);
             l.hits.push_back({r,inward?-cell:cell,prev.lap});
@@ -58,7 +67,44 @@ struct Audit {
         ++time;
         if(x==0 && y==0 && h==0) {++r; pieces.emplace_back(); pieces.back().begin=time;}
     }
-    void report(int area,std::ostream& windows,const std::string& dir="") {
+    void compare_rows(int area,const std::vector<Details>& rows,std::ostream& pairs) const {
+        std::map<std::pair<int,int>,Details> index;
+        for(auto v:rows) if(v.k>=W && v.lap>0 && v.lap<r)
+            index.emplace(std::make_pair(v.lap,v.k-W-H),v);
+        auto drift=[&](int y,int lap) {
+            const auto& seq=flux[y+H];
+            auto it=std::lower_bound(seq.begin(),seq.end(),lap,
+                [](const auto& a,int i){return a.first<i;});
+            return it!=seq.end() && it->first==lap?it->second:0;
+        };
+        // Both orientations are queried to catch a missing partner too.
+        int checked=0;
+        for(int y=-H;y<H;++y) {
+            if(y==0 || y==-1) continue;
+            for(auto [lap,value]:flux[y+H])
+                if(lap>0 && lap<r) {
+                    require(drift(-1-y,lap)==value);
+                    checked+=value!=0;
+                }
+        }
+        if(area==2538664) require(checked>0);
+        for(const auto& [key,v]:index) {
+            auto [lap,y]=key;
+            if(y<=0) continue;
+            auto it=index.find({lap,-1-y});
+            if(it==index.end()) continue;
+            const auto& other=it->second;
+            int common=drift(y,lap);
+            pairs<<area<<','<<lap<<','<<y<<','<<-1-y<<','<<common;
+            for(auto a:{v,other}) {
+                int deficit=a.bar-a.before,tail=2*(a.out-a.in)-common;
+                require(common+tail-2*deficit==2*a.gain);
+                pairs<<','<<deficit<<','<<tail<<','<<a.gain;
+            }
+            pairs<<'\n';
+        }
+    }
+    void report(int area,std::ostream& windows,std::ostream& pairs,const std::string& dir="") {
         std::array<std::int64_t,widths.size()> recent{},changes{};
         std::vector<Details> rows;
         int total=0,contributors=0,atHigh=0,opposing=0,deficit=0,sources=0,reused=0,allOld=0;
@@ -105,6 +151,7 @@ struct Audit {
                 high=value;
             }
         }
+        compare_rows(area,rows,pairs);
         std::ofstream lapFile;
         if(!dir.empty()) {
             lapFile.exceptions(std::ios::failbit|std::ios::badbit);
@@ -148,7 +195,7 @@ struct Audit {
 };
 // A fifth case outside the archived tapes. Find it by area alone on
 // an independently initialized board, using the positive-y-down layout.
-void stress(std::ostream& windows) {
+void stress(std::ostream& windows,std::ostream& pairs) {
     constexpr int target=1434966;
     std::vector<unsigned char> board(W*W);
     constexpr int jump[4]={-W,1,W,-1};
@@ -173,7 +220,7 @@ void stress(std::ostream& windows) {
             ++j;
         }
         require(j+1==9346843321ULL);
-        a.report(m,windows);
+        a.report(m,windows,pairs);
         return;
     }
 }
@@ -182,6 +229,11 @@ int main(int argc,char** argv) {
     require(argc==3);
     std::string dir=argv[1];
     std::ifstream file(dir+"/windows.txt");
+    std::ofstream pairs;
+    pairs.exceptions(std::ios::failbit|std::ios::badbit);
+    pairs.open(std::string(argv[2])+"/record_mirrors.csv");
+    pairs<<"area,piece,upper,lower,raw,upper_deficit,upper_correction,upper_gain,"
+            "lower_deficit,lower_correction,lower_gain\n";
     std::ofstream windows;
     windows.exceptions(std::ios::failbit|std::ios::badbit);
     windows.open(std::string(argv[2])+"/record_windows.csv");
@@ -197,12 +249,13 @@ int main(int argc,char** argv) {
         Audit check(x,y,h,a);
         for(Clock j=a;j<b;j++) check.read(tape.get());
         require(tape.get()==-1);
-        check.report(m,windows,m==2538664?argv[2]:"");
+        check.report(m,windows,pairs,m==2538664?argv[2]:"");
         ++n;
     }
     require(n==4);
     std::cout.flush();
-    stress(windows);
+    stress(windows,pairs);
+    pairs.close();
     windows.close();
     require(bool(std::cout.flush()));
 }
