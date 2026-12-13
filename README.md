@@ -54,6 +54,8 @@ An outward overflow starts a separate excursion on its cut. Both cells across th
 
 Only sites with a pending outward half-pair can raise a line’s score during a lap. Lean bounds the total peak excess by cancelling adjacent inward and outward completions in order. One cancellation round removed all three large failures of the coarser estimate in the 60-billion-step replay. The uniform square bound remains open. [Outward prefix peaks and cancellation within a lap](https://github.com/lcww1/turmite-lean/blob/44bee428c17cd95ebeeaa55a7790a77165b4a846/docs/llrr_outward_peaks.md)
 
+In the blank LLRR replay, some outward gains cancelled inward drift from more than 190,000 returns earlier. Lean gives the exact amount of inward drift a line must retain to reproduce its peak. One unit per distinct site on that line sufficed throughout the census. The general square bound remains open. [Cumulative bias between returns and the reserve needed for cancellation](https://github.com/lcww1/turmite-lean/blob/dbcb5eb947b828e0a0fdc55944c3dc56286f10bb/docs/llrr_return_bias.md)
+
 ## How the tiling proof works
 
 A **Truchet tile** pairs the four sides of a square with two arcs. Following the arcs from square to square traces curves. Switch the pairing in a finite set of cells and a curve can split in two, or two curves can join. The proof cuts the old curves at the selected cells, keeps the connecting segments and pairs their ends according to the new tiles. This finite graph is the *re-gluing skeleton*. Its connected components correspond one-to-one with the curves in the new tiling that meet the switched cells.
