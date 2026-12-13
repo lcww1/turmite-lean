@@ -105,6 +105,8 @@ Only sites with a pending outward half-pair can raise a line’s score during a 
 
 In the blank LLRR replay, some outward gains cancelled inward drift from more than 190,000 returns earlier. Lean gives the exact amount of inward drift a line must retain to reproduce its peak. One unit per distinct site on that line sufficed throughout the census. The general square bound remains open. [Cumulative bias between returns and the reserve needed for cancellation](docs/llrr_return_bias.md)
 
+In one gap, 847 lap pieces set 2,091 line records. Lean proves that a site cannot supply outward matches in consecutive pieces and gives the exact contribution of each record. Separate bounds for gains starting at the threshold and gains from below passed every recorded return gap. The uniform bounds remain open. [Record-setting laps and outward first exits](docs/llrr_record_laps.md)
+
 From a checkout of the `lean/corner-free-duration` branch, run
 
 ```sh

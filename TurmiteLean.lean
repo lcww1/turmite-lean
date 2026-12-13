@@ -47,3 +47,4 @@ import TurmiteLean.Parity.OverflowWitness
 import TurmiteLean.Parity.OutwardWitness
 import TurmiteLean.Parity.PeakWitness
 import TurmiteLean.Parity.ReturnBiasWitness
+import TurmiteLean.Parity.RecordExample

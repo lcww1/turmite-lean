@@ -106,6 +106,8 @@ The [per-gap table](llrr_lap_range_evidence/return_bias.csv) covers 56,598 compl
 
 **The outstanding question is why so few gains remain unmatched after using earlier inward drift and tolerance.** The shallow-dip condition explains how much history must be retained to count these gains. It cannot control a persistent outward rise. The theorem `monotone_example` gives abstract boundary scores $0,1,\ldots,h$ with zero required reserve and arbitrary peak $h$. There is no claim that this sequence occurs on the blank orbit. A useful next target is the outward first-exit matches on laps that set a fresh line record, since only those laps increase the boundary peak.
 
+The [record-lap analysis](llrr_record_laps.md) follows up on these first exits. It gives the exact gain at a return, proves a restriction on repeat contributors and checks a split bound on the two kinds of record.
+
 ## Evidence and reproduction
 
 The [phase replay](../scripts/return_bias.cpp) accumulates the actual aligned pair scores on each line, nets them at returns and tracks the largest fall before the first maximum and largest rise after it. It compares the predicted capacity threshold with seven reserve scans. Omitting zero increments leaves the scores and the repayment calculation unchanged.
