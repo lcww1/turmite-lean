@@ -101,6 +101,8 @@ For example, the short gap from clock 2,494,206,687 up to but excluding 2,494,30
 
 Across [3,826,309 completed gaps](llrr_lap_range_evidence/traffic_summary.txt), [701 had more upper contacts than the gate budget](llrr_lap_range_evidence/upper_exceptions.csv). The orphan correction resolved 693. Exactly [eight had $Q>B$](llrr_lap_range_evidence/debt_exceptions.csv). All eight were short, and the largest opening footprint was 3,511,762. The two independent counts agreed on the eight clocks, areas, return counts, gate south counts, $Q$ and $B$. The unfinished gap at the 50-billion-move cutoff is excluded.
 
+The [directional overflow analysis](llrr_overflow_growth.md) separates inward from outward charges. It gives a sufficient condition for a first touch, proves $B+E\le n-s$ and checks the untouched-area test through 60 billion physical moves.
+
 ## Evidence and reproduction
 
 The new dynamical theorems use the existing lap, reflection and physical walker definitions. They introduce no additional manuscript hypotheses. [TrafficWitness.lean](../TurmiteLean/Parity/TrafficWitness.lean) checks arithmetic on the imported long-gap table against the [return-row table](llrr_lap_range_evidence/origin.csv), including the contact identities, the sharper exception list and the three sufficient inequalities above 59,300. It also verifies that the two lists of exceptions agree after correcting for orphans and that all 701 candidates meet the duration bound. The correspondence of the numbers with the physical orbit, the C++ algorithms and the short-gap examples are external replay evidence.

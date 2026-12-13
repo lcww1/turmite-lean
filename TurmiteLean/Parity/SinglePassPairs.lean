@@ -32,10 +32,10 @@ private theorem trailing (xs : List Side) :
 
 /-- The leading orphan supplies a fixed centre for all prefixes, including
 the empty prefix before the orphan has been seen. -/
-private def centre (start : Symbol) (xs : List Side) : Int :=
+def centre (start : Symbol) (xs : List Side) : Int :=
   if parity start = 0 then 0 else (xs.head?.map directionSign).getD 0
 
-private theorem residual (start : Symbol) (xs ys : List Side) :
+theorem residual (start : Symbol) (xs ys : List Side) :
     ((xs.map directionSign).sum - 2 * completed start xs - centre start (xs++ys)).natAbs ≤ 1 := by
   by_cases even : parity start = 0
   · simpa [completed,centre,even] using trailing xs
@@ -56,7 +56,7 @@ def completedLine (start : SymbolField) (S : List Cell) (k : LineKey) (t : List 
 private def initialOffset (start : SymbolField) (S : List Cell) (k : LineKey) (t : List Event) :=
   ((S.filter (fun c => siteLine c == k)).map (fun c => centre (start c) (exits c t))).sum
 
-private theorem by_line (σ : SymbolField) (a n : Nat) (S : List Cell) (k : LineKey)
+theorem by_line (σ : SymbolField) (a n : Nat) (S : List Cell) (k : LineKey)
     (nd : S.Nodup) (pre rest : List Event) (eq : pre++rest = trace σ a n)
     (inside : ∀ e ∈ trace σ a n, e.1 ∈ S) :
     net k pre = ((S.filter (fun c => siteLine c == k)).map

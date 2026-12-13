@@ -159,7 +159,7 @@ private theorem telescope (σ : SymbolField) (a n : Nat) (L : List Cell) :
     unfold cost
     omega
 
-private theorem split_charge {α : Type} [DecidableEq α] (K : List α) (f : α → Int) (c : α) (z : Int)
+theorem split_charge {α : Type} [DecidableEq α] (K : List α) (f : α → Int) (c : α) (z : Int)
     (nd : K.Nodup) :
     (K.map (fun p => if c = p then z + f p else f p)).sum =
       (if c ∈ K then z else 0) + (K.map f).sum := by

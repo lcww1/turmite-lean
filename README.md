@@ -97,6 +97,8 @@ On the row below the origin, only the site directly below it can contribute posi
 
 For the row below the origin, Lean gives an exact count of negative pairs from reflected visits on odd laps. It bounds the other lines together by counting overflows of the signed score on each line. The combined test passed all 2,835 recorded long gaps above area 400. Eight short gaps exceeded the gate budget, and the eventual area bound remains open. [Odd laps, reflected visits and the remaining lines](docs/llrr_reflected_traffic.md)
 
+A single column accumulated 4,934 westward overflows without a first touch anywhere in that stretch of the gap. Lean explains how central visits can sustain inward overflow, gives a quantitative condition forcing new touches, and proves the untouched-area bound when the gap lasts at most as many steps as the footprint has cells. In a 60-billion-move replay the bound held above area 59,300. Its eventual validity remains open. [Directional overflow, exploration and the 60-billion-move test](docs/llrr_overflow_growth.md)
+
 From a checkout of the `lean/corner-free-duration` branch, run
 
 ```sh
