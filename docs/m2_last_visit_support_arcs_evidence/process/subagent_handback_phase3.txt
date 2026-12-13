@@ -1,0 +1,160 @@
+PHASE 3 COMPLETE: nine runs of record passed; fourteen and seven times five outputs identical to their baseline blobs; nothing staged
+
+All times are 2026-12-13 GMT. Each comes from a `date -u` output I saw. The logs are:
+- /private/tmp/claude-501/s/287161708042/scratchpad/lvs/clock.txt
+- /private/tmp/claude-501/s/287161708042/scratchpad/lvs/steps_log.txt
+- /private/tmp/claude-501/s/287161708042/scratchpad/lvs/conduct.txt
+- /private/tmp/claude-501/s/287161708042/scratchpad/lvs/failures.txt
+
+I displayed clock.txt and conduct.txt with the Read tool after their last entry (01:52:56).
+
+**0. Step 0, preflight** (01:31:09 to 01:31:11; output in /private/tmp/claude-501/s/287161708042/scratchpad/lvs/p3_preflight.txt)
+- The brief's sha256 is 2477c343…3a6f, as given.
+- HEAD is a3d09ee7552b9c49e2bb9e47fb9b5db48547c471 on lean/m2-last-visit-two-support-arcs-2026-12-12.
+- The worktree status shows the 3 expected lines. `diff --cached --stat` is 0 lines and `diff --stat` is 0 lines.
+- The 8 frozen digests (the record plus the 7 sources) equal section 1, in the worktree and in the checkout.
+- Freshness results:
+  - `ls -la` of the checkout's docs/m2_last_visit_support_arcs_parity_outputs failed: "No such file or directory" (exit 1).
+  - In the checkout's docs, exactly one name matches last_visit: m2_last_visit_support_arcs_instruction_verbatim.md. The worktree's docs shows the same one name.
+  - `ls-files` filtered for last_visit gives 0 lines.
+  - The checkout status shows the same 3 lines.
+  - /private/tmp/claude-501/s/287161708042/scratchpad/lvs_record is empty.
+  - `ls -la` failed with "No such file or directory" for each of the 8 destinations.
+
+**Step 0b** (01:31:41)
+- `git ls-tree -r` at BASE of the 49 paths plus verify_parity_output.txt: exit 0, 50 lines.
+- The blob digests were computed with `git cat-file blob | shasum -a 256`. They are in /private/tmp/claude-501/s/287161708042/scratchpad/lvs/p3_baseline_blob_sha256.txt.
+- Line 143 of the checkout's scripts/verify_parity.sh is `cd "$(dirname "$0")/.."`, as expected.
+
+**1–2. Run 1, the accepted verifier in the checkout**
+- Start 01:31:56, end 01:40:39, exit 0.
+- Last line `verify_parity: PASS`. 1267 lines. 0 lines containing warning or error.
+
+**3. The fourteen outputs**
+The destination holds exactly the 14 names, all mode -rw-r--r--. `cmp` against the worktree file exited 0 for all 14. Every row is identical to the working-tree file (yes) and to the baseline blob (yes).
+
+| name | bytes | sha256 |
+|---|---|---|
+| toolchain.txt | 159 | ee4e77fb216e7be62988aa601cff7924e9bf351fa9cc87ce3d54ce0d2784dfb2 |
+| kernel_axiom_audit.txt | 1042027 | 5233091b85b2c49ba2747f254b2f34a219b0732ec6f793ea1b4da51e8cc9eb61 |
+| theorem_statements.txt | 3757248 | 9386a68eb87ea92c6f68e602d3bf2305976705ecc9a2e1cadaa9ba13aa224ae6 |
+| highways_kernel_axiom_audit.txt | 46528 | 4fa02d75f4ae8999d9e33b984080a89ec23769186f9c59ca1c3200c47e081343 |
+| highways_theorem_statements.txt | 17897 | 134cdbf3b57a3649a9db93276443643f4bdcfbb453c2d7e75c3cda3370765eb2 |
+| plateau_kernel_axiom_audit.txt | 11663 | 00f7f87eaa3c5e7bc4905dcd1d2078ceb4af73d1c07bbb3e92582ecc8c9810a3 |
+| plateau_theorem_statements.txt | 18224 | ed43eabcee3aadf1a75ab3e644edddcbebea8c7564891e072662c70919a8df7f |
+| plateau_separation_kernel_axiom_audit.txt | 12672 | 9d54c5c4e81cdd0b5eef111ce739722f7900d61e0268274392ffd54831afb83a |
+| plateau_separation_theorem_statements.txt | 14504 | 6bdd74490b6ad88891efc2d02b3edf9b827c97e99c5310d77cc07757b343bbb2 |
+| plateau_first_contact_kernel_axiom_audit.txt | 7268 | 512b0281f4d301d332e04b04706bdd092259aa051fd1542a2f03ad80a7cd6433 |
+| plateau_first_contact_theorem_statements.txt | 21395 | 9a01f004a5cb83ec10ceeff6ed647917d78107fa697a59e7c282512c89de9c85 |
+| plateau_terminal_sliding_kernel_axiom_audit.txt | 11759 | d7bfa98f4c42a027a2df60ab69a1a016df9ed8414ed34bc56a511cbfc256eedf |
+| plateau_terminal_sliding_theorem_statements.txt | 28662 | 77287a710d92f1141024ecb8d62b403f9b34e2e0a4f6c87e0f17b1a5888d4323 |
+| plateau_terminal_sliding_kernel_identities.txt | 44441 | 1a30309b04090cae8b32ff335c2a3eb0d6a6b721d1cd7e23e7372d7e1dc04a6f |
+
+**Run output against PAR/verify_parity_output.txt**
+The new output has 1267 lines and the old one 1182. I compared them with my text script `/private/tmp/claude-501/s/287161708042/scratchpad/lvs/compare_output.py`. Every differing line, with its kind, is in /private/tmp/claude-501/s/287161708042/scratchpad/lvs/p3_run1_output_diff.txt.
+- 0 differing lines of any kind other than Lake progress.
+- Outside Lake's progress blocks there are 606 lines on each side, identical in order.
+- Inside the blocks, the 544 info and continuation lines on each side are equal as multisets.
+
+The differing lines, by kind:
+- **Compile progress, 93 lines, only in the new output.**
+  - New lines 2–85 are 84 "[i/n] Built TurmiteLean.Parity.<module>" lines. These are the checkout's first Lake build; the old output has none.
+  - The other 9 are "Built" lines for jobs that the old output shows as "Replayed" or not at all: Highways.Clock (new 330), Highways.EdgeClock (331), Plateau.Exponential (410), Plateau.Polynomial (420), PlateauSeparation.Infinitude (596), PlateauTerminalSliding.ShiftedData (1061), Witnesses (1089), Slide (1125) and Terminal (1142).
+- **Replay progress, 8 lines only in the new output and 16 only in the old.**
+  - Of the 16 old lines, 8 are the replay lines for the jobs that the new output shows as Built (old 241, 325, 335, 511, 976, 1004, 1040, 1057).
+  - The other 8 on each side are "Replayed" lines for VisitedBridge, TourStarts, EdgeClock, Plateau.Geometry and PlateauSeparation.Shadow, with another job index or position (new 325, 369, 371, 380, 502, 507, 509, 536; old 250, 284, 314, 316, 417, 444, 449, 479).
+- **Info lines printed under a progress line, 18 on each side.** These are the same messages at another position: VisitedBridge (4 lines, twice), TourStarts (1 line, twice) and EdgeClock (8 lines).
+
+**4. What run 1 changed** (01:44:24 to 01:44:27)
+- The checkout status is the 3 lines of step 0 plus `?? docs/m2_last_visit_support_arcs_parity_outputs/`. Its `diff --stat` is empty (exit 0, 0 lines).
+- The worktree status shows the 3 lines. `diff --cached --stat` and `diff --stat` are empty.
+- The 8 frozen digests are unchanged in both trees.
+
+**5. Runs 2 to 8**
+For every run: exit 0, the expected PASS last line, 0 lines containing warning or error, and a destination holding exactly the five names. Every file's `cmp` against the compare folder exited 0, and every sha256 equals the baseline blob's (35 of 35, all yes/yes).
+
+| run | start | end | lines | toolchain.txt | `_kernel_axiom_audit.txt` | `_kernel_declarations.txt` | `_kernel_identities.txt` | `_theorem_statements.txt` |
+|---|---|---|---|---|---|---|---|---|
+| 2 f2f3 (F23) | 01:44:42 | 01:45:10 | 308 | 106, 20f42f897511ec814f7616bd9a193ae7504aa2f52fb05299eb752936eb77ca6e | 2636, a2fa0f9a26b85d521c2e4fc41b6500647bac223ef11930a03cbd855d80a0b8f0 | 5859, 0e9c24588f66b9745f6550b9db3f1c7ff06ddcb040d80892e675efb31ce9296a | 10143, d117ca6641d4024cee0f1ed9566f3666eb348bf1820b8620aa2d63e13090d74e | 2406, 4510d32893ff852b720999e3bcb499572c66cd6a14d7ad5583da6da5b076b18a |
+| 3 trc (TRC) | 01:45:43 | 01:46:03 | 200 | 106, same digest | 4668, f24b46d6d03bbb7679e0c6d27ab13584d28e1e7c1c6a3e2ec0f3200f56557013 | 9847, 1e5b89f1937b276c9b4cf9ce436c218294d7abff9440c081bf9842729579d0dc | 18233, 43379a66dd105c500061cd83c608f73956c2318e2917fa3f32df36f4af90d9b5 | 3016, eb2ebc4a009932f3923557a7409496cf1f75c2fa45d2f821ce8114ef29a7d038 |
+| 4 lrs (LRS) | 01:46:27 | 01:46:46 | 206 | 106, same digest | 848, 6a8cb15b9de7a64c7c07e29a2c2996675227bf324ace7b94ba4f692fc68420f1 | 1907, 3182fc51a51b82aae1b82c2d77738ea9062c98511fc0e08d90858109657e479f | 3340, e818e44499f8d1e82cf27d818f31d5ac6360e17b1c69a9d6100809f4a3b13aa6 | 2879, 4981a0b6644f0e9155545b2ead58384c76c7b293e08bbb1a86862904c2206db8 |
+| 5 sss (SSS) | 01:47:09 | 01:47:24 | 219 | 106, same digest | 7412, 3573463d6dfcb07cd4d0e110fe464bc2e292238f79701a86462ae5240136b24e | 16043, 027aac55aa8c9d89721fb9acb1a1cd4084d6479ecaede9dc7503fde75704307c | 28870, d97589e2f517c9033043b4a2e7d20c6b0e823e38dd30c954c27cb221b4aaa684 | 5178, 4a23f8e2417d5f19ef65ff1aa199255ae8e1dff190e131f4647b4bcbbfbc9f6c |
+| 6 fcv (FCV) | 01:47:47 | 01:48:06 | 263 | 106, same digest | 12080, 8875c5f7359e67c75873bd34d3414bf22db6ba1a553a4685ccf4f51478540e1b | 26841, 5a6082b237218ad68a4d4ed82eaeee75f17cb8a5feda166fcf7176551e0b6c86 | 46899, 3fabc753e09ff0c83659813bcde6fd22b1a14bd2096b5099bbddacd756ce9f86 | 14166, 7cf81706b86fe01179ffb1f700e8b2944fde809f40f1253721907e670b1f5aeb |
+| 7 ags (AGS) | 01:48:29 | 01:48:45 | 223 | 106, same digest | 2593, fc55d401f50468c1cf66df49b28b049641a327692e23653307e6033685a0e3a6 | 5538, 8fe2581422ee2d207034eda9f39b97c6c42ba943c3c7696fb74b74032cdbdde0 | 10132, f0807f93ba883914431b5e11034a6e2aa342c866a5d2a6c59c6f91e02cc5bc76 | 5998, 78fb17a42457cb4c9268a335662ed198bcafbe8cacc61e069e95a1d37449c9ab |
+| 8 neh (NEH) | 01:49:08 | 01:49:24 | 257 | 106, same digest | 3585, 5f0883ee17a874e0b15b52c8f3b492c95f0e363bba41ad67239dc51a463d225a | 7884, e65db078478dc38ab7496ce20d7ceffa8d056d73e786ff8b7d0523d88f3ee452 | 14014, 557f3aa63f709d39b488cb5b6aae4a9400eae4859ae382f48294fc9cabba3fdb | 5713, 93d7f1f3411c30f83cf740f977646cf7f4a25c05f61570c373f7cb216bb2f20d |
+
+The tables are in /private/tmp/claude-501/s/287161708042/scratchpad/lvs/p3_run2_table.txt through p3_run8_table.txt. I also checked the worktree status after each of runs 2–8: 3 lines each time, `diff --stat` 0 lines.
+
+**6–7. Run 9, the new driver**
+- Start 01:49:48, end 01:50:09, exit 0.
+- Last line `verify_plateau_last_visit_support_arcs: PASS`. 228 lines. 0 warning or error lines.
+- The destination was absent at 01:49:42 and afterwards held exactly these five files. Each is byte-identical to the same-named file of development run 2 (/private/tmp/claude-501/s/287161708042/scratchpad/lvs/dev_evidence_2): `cmp` exit 0 and equal sha256, 5 of 5.
+
+| file | bytes | sha256 |
+|---|---|---|
+| toolchain.txt | 106 | 20f42f897511ec814f7616bd9a193ae7504aa2f52fb05299eb752936eb77ca6e |
+| plateau_last_visit_support_arcs_kernel_axiom_audit.txt | 6688 | 76b033a9733c4a012b1151f325d61e5c7229fb3415225bdbf437f1f72906e19f |
+| plateau_last_visit_support_arcs_kernel_declarations.txt | 14598 | 506c827524a31859ae8feb35efd981bc5fd7246909b6266e13143fa818fc04b4 |
+| plateau_last_visit_support_arcs_kernel_identities.txt | 26081 | b190d23c5d76e13b8c399a9e66ec77f5ac5936f9697f06b2e8eeee2f38f4cf92 |
+| plateau_last_visit_support_arcs_theorem_statements.txt | 8990 | d52aa2322a5bff0b8e2015ad7cce37a1d3f1bf90f768006d120a096a9e34b190 |
+
+**8. The repository build of record**
+- Start 01:50:46, end 01:50:47, exit 0.
+- The output is one line, "Build completed successfully (35 jobs)." 0 warning or error lines. 0 lines name PlateauLastVisitSupportArcs.
+- The explicit builds of the two new modules are therefore run 9's, in /private/tmp/claude-501/s/287161708042/scratchpad/lvs/record_lvs_run.txt:
+  - Line 500 of the driver runs `lake build` of both module targets. Output lines 194 ("[191/192] Replayed …LastVisit"), 204 ("[192/192] Replayed …SupportArcs") and 208 ("Build completed successfully (192 jobs).") show this build. Lake found both modules already built, so it replayed them rather than recompiling.
+  - Lines 508–509 of the driver compile each module file with `lake env lean`. Output lines 209–222 show this: the `#print axioms` lines at 209–217 and 219–221, then "Compiled …/LastVisit.lean" at 218 and "Compiled …/SupportArcs.lean" at 222.
+- In my own run, both module files compiled without error under the pinned Lean, whose toolchain.txt is identical to the development run's.
+
+**9. State check** (01:51:10 to 01:51:16)
+- HEAD and branch are unchanged.
+- The worktree status shows the 3 lines. `diff --cached --stat` and `diff --stat` are empty.
+- `shasum -a 256 -c` of the tracked list: exit 0, 12380 lines, 12380 OK, 0 other. Output in /private/tmp/claude-501/s/287161708042/scratchpad/lvs/p3_state_shasum.txt.
+- The 8 frozen digests are unchanged.
+- The checkout status shows the 4 lines of step 4. Its `diff --stat` is empty (exit 0, 0 lines).
+
+**Failures, breaches and harness displays**
+
+Failures:
+- No command failed and none was rerun.
+- Errors from tool calls that were not commands:
+  - One Edit of conduct.txt was refused because its anchor text occurred twice. Nothing changed, and I redid it with a unique anchor.
+  - Read calls of `record_<tag>_exit.txt` made while a run was still going returned "File does not exist". I did not count them.
+
+Breaches:
+- **Rule 2:** I sent 2 messages with more than one tool call, both during run 1 (between 01:31:56 and 01:40:39). Each held two Read calls of my own files. I logged both at once with the Edit tool. Their clock reading is 01:43:37, from my first command after the run-1 notice.
+- **Rule 14:** my context was compacted once, during run 1, between 01:31:56 and 01:40:39. At that point the run output was at line 266 and the exit file did not exist yet. I did not recognise the compaction at once; this is a failure of mine.
+  - I logged it in conduct.txt with the Edit tool before my next command, with clock reading 01:43:37.
+  - Before that command I re-read rules 1–16 (brief_lvs.md lines 24–151) and the Phase 3 brief with the Read tool.
+  - Between the compaction and that log entry I made only Read calls, of my own files and of PAR/verify_parity_output.txt, and one Write of my new script compare_output.py. I ran no command.
+  - I checked the who-did-what sentences above against my logs.
+- **Rule 1, log text:** 2 commands appended log text containing a relative form. I logged this at 01:52:56.
+  - The step 4 command (clock 01:44:24) named verify_parity_output.txt by its bare file name, twice.
+  - The following command (clock 01:44:37) quoted the git status line `?? docs/m2_last_visit_support_arcs_parity_outputs/` verbatim.
+
+Harness displays (none acted on):
+- After the compaction, logged at 01:43:37:
+  - the Turmites CLAUDE.md, an auto-memory index, Turmites' git status and an attribution reminder;
+  - a note that task bjdv01lgy was still running;
+  - the deferred-tool, agent, skill and MCP-instruction lists, an environment block and a SessionStart hook text;
+  - a task-list note addressed to the main agent;
+  - a note on stopping only processes I started.
+- Logged at 01:52:56: a "conduct.txt changed on disk" note (my own append) and a task notification for each background run.
+
+**Counts**
+- Messages with more than one tool call: 2.
+- Commands with a relative repository path:
+  - Prescribed ones only, in file operations: run 1's EVIDENCE value, relative to the checkout (step 1), and the script path of runs 2–8 (7 commands) and run 9 (1 command), the stated exceptions of steps 5 and 6.
+  - Not prescribed: the 2 log-text cases above.
+  - File names were passed to my comparison loops and to compare_run.py, which joined each to an absolute folder.
+- Commands with a second cd: 0 were executed. Two commands contain the letters "cd" as text: step 0b (a clock text and a grep pattern) and step 4 (log text quoting the verifier's line 143).
+
+**What I did NOT do**
+- I did not rerun anything. Each of the nine runs and the build ran once, and none failed.
+- I wrote nothing in the checkout myself; only run 1 wrote there.
+- I copied nothing into the repository, staged nothing, and made no commit, push, tag or amend. I used no network.
+- I changed none of the seven frozen files or the record. Among my own files, I edited compare_run.py once before its first use, so that it derives the tree path from the absolute folder.
+- I stopped no process.
+- I ran no exporter or nanoda, and no `lake update`, `lake clean` or `elan`.
+- I did not open the six closed modules, the original checkout, Turmites, vant-hunts, ~/.claude, or the harness's tasks/tool-results folders.
+- Of PAR I read only verify_parity_output.txt. The 49 named files and their blobs I only compared and hashed.

@@ -1,0 +1,165 @@
+--- /private/tmp/claude-501/s/287161708042/scratchpad/lvs_inputs_phase5/commit_message_reading_copy.txt	2026-12-13 03:13:49
++++ /Users/liamwelsh/.codex/worktrees/m2-last-visit-two-support-arcs-2026-12-12-5a5180c0/turmite-lean/docs/m2_last_visit_support_arcs_evidence/process/commit_message.txt	2026-12-13 04:07:16
+@@ -10,7 +10,7 @@
+ New modules TurmiteLean/Highways/PlateauLastVisitSupportArcs/LastVisit.lean (three
+ public theorems) and SupportArcs.lean (one public theorem); neither imports the other.
+ All four statements are about the blank walk and take odd u < v (u % 2 = 1, v % 2 = 1)
+-and BlankReturnDataEq u v. A, B and C take in addition a PRESCRIBED cell c that is
++and BlankReturnDataEq u v. A, B and C take in addition a prescribed cell c that is
+ top-right in the walk footprint of the times from the return time of u up to, and not
+ including, the return time of v (c in the footprint, no cell of it above c, none to its
+ right in its row). With
+@@ -59,11 +59,12 @@
+ 
+ The two further propositions of the commission's section 3 are checked as Lean examples
+ outside the library, in the session's conformance file and in the subagent's own; no
+-declaration of the library states them: with the accepted
++declaration of the library states them. Both are under the shortest-gap hypotheses (a ρ
++with FirstSinglePass u v ρ and v = u + ρ + 3, as in D): with the accepted
+ topRight_cell_visit_iff_north_history_odd_of_gap_three, the visit of that criterion
+ holds if and only if k % 2 = 0, for the k that A supplies and for every k with the
+ last-visit hypothesis; and returnMask u v x ↔ ∃ s : Side, labelDifference u v ⟨x, s⟩ = 1
+-at every cell x, from D and admissibility.
++at every cell x, from D and admissibility (labelDifference_admissible).
+ 
+ Section 6 of the new report supersedes three wordings of the paper audit (its lines 68,
+ 86 and 102), as the commission asks, with citations of the sources. In the commission's
+@@ -110,11 +111,12 @@
+   k with the last-visit hypothesis; the second through arc constancy from an arbitrary
+   side to its entry representative); D read as an implication between the two entry
+   sides; and that D holds at ρ = 0 and with a slide hypothesis or its negation present
+-  and unused. The subagent's own conformance file is accepted too (its first run failed
+-  on errors of the scratch file). The driver captures the elaborated signatures, which
+-  equal the expected file byte for byte, and the session's script found the four
+-  signature blocks equal, after its stated normalisation, to Lean's print of its fixed
+-  propositions;
++  and unused. The subagent's own conformance file is accepted too (by its failures list
++  its first run stopped on six code-generation errors at abbreviations of the scratch
++  file itself, and the regenerated file was accepted). The driver captures the
++  elaborated signatures, which equal the expected file byte for byte, and the session's
++  script found the four signature blocks equal, after its stated normalisation, to
++  Lean's print of its fixed propositions;
+ - the new driver's run of record: PASS; 33 constants defined by the two modules (4
+   public theorems, 15 private helpers, 14 generated auxiliaries; LastVisit 15,
+   SupportArcs 18), axiom dependencies within propext, Classical.choice and Quot.sound;
+@@ -176,29 +178,31 @@
+   record and before the staging: each time 1,514 files with the listed content and the
+   same digest; HEAD, branch, index and tracked files of that checkout were as before
+   each time. Additional untracked files there are another party's work in progress and
+-  are counted in aggregate only (151 before the work and 450 after the runs of record;
+-  the third count is filled in at staging). Creating the isolated worktree added the new
+-  branch ref and the worktree's registration to the repository's shared git directory;
+-  the session wrote nothing else there.
++  are counted in aggregate only (151 before the work, 450 after the runs of record and
++  450 before the staging). Creating the isolated worktree added the new branch ref and
++  the worktree's registration to the repository's shared git directory; the session
++  wrote nothing else there.
+ 
+ Inherited proofs: neither party verified one by reading. Both displayed parts of
+ inherited library files while writing statements, briefs and proofs: by the session's
+ listing of its own record, no Read call on an inherited Lean file, nine line ranges of
+-six such files displayed by sed or awk (79 lines in all) and 22 further commands that
++six such files displayed by sed or awk (79 lines in all) and 23 further commands that
+ name such a file in a search, a digest or a script argument; by its listing of the
+ subagent's record, 32 Read calls on 19 such files, five of them of a whole file
+ (ColumnHistory.lean, Lap.lean, Returns.lean, Symbols.lean and Transport.lean), and 26
+-commands that name such a file (grep in each, head in one). The session read the two new
+-modules in full. Mechanically, the inherited proofs in the import closure of the new
+-modules are checked by Lean's kernel in the session's fresh build of the 191-module
+-snapshot, and again by the nanoda check as far as the new constants depend on them. The
+-independent review that the commission cites was pasted into the session's chat by the
+-author and read by the session; the subagent did not see it. By the session's script, of
+-the texts it gave the subagent only item A1 of its figures for the report shares a run
+-of eight words with the review: a phrase of nine words that describes the review's
+-opening sentence. The session did not re-derive the deductions of the paper audit; what
+-is checked is the four theorems and the examples. The report's sections on the proofs
+-are prose; the kernel checks the Lean.
++commands that name such a file (grep in each, head in one); by the subagent's account,
++its citation-check script also read, without displaying them, the inherited files that
++the report cites, in Phases 4 and 5. The session read the two new modules in full.
++Mechanically, the inherited proofs in the import closure of the new modules are checked
++by Lean's kernel in the session's fresh build of the 191-module snapshot, and again by
++the nanoda check as far as the new constants depend on them. The independent review that
++the commission cites was pasted into the session's chat by the author and read by the
++session; the subagent did not see it. By the session's script, of the texts it gave the
++subagent only item A1 of its figures for the report shares a run of eight words with the
++review: a phrase of nine words that describes the review's opening sentence. The session
++did not re-derive the deductions of the paper audit; what is checked is the four
++theorems and the examples. The report's sections on the proofs are prose; the kernel
++checks the Lean.
+ 
+ Who made what: the two modules, the driver, the report, the files under subagent/ and
+ under process/subagent_staging/, and the captured outputs and the start and end files of
+@@ -217,12 +221,14 @@
+ session fixed the four statements, the names of B, C and D, the module and driver layout
+ and the form of the last-visit hypothesis (one conjunction), and its briefs prescribed
+ or proposed some wording of the module documentation, of the driver's comments and of
+-the report; the session placed the verbatim record at the start and, at placement, byte
+-copies of the staged files; by its listing of its own record it made no Write or Edit
+-call on a path inside the repository, and the one command of its that names the closed
+-modules holds their names in the text of a rule and none of their content. The
+-attribution line below is the programme's standing formula and is kept verbatim; this
+-paragraph is the division by party.
++the report; the session wrote the verbatim record at the start by a script of its own
++and, at placement, copied the staged files into the worktree with cp commands of its
++shell; by its listing of its own record it made no Write or Edit call on a path inside
++the repository, and the one command of its that names the closed modules holds their
++names in the text of a rule and none of their content. The attribution line below is the
++programme's standing formula and is kept verbatim (the session's launch call named the
++model as opus and the effort as max; the subagent's logs do not record its effort
++level); this paragraph is the division by party.
+ 
+ Failures and deviations are listed by party in section 9 of the report and in
+ process/my_failures.txt of the evidence folder. Among them:
+@@ -250,9 +256,11 @@
+   conformance file and one command that ended with status 1 on a zero count; by the
+   session's audit, one command whose appended log text names a scratch file and the new
+   module directory in relative form, where its hand-back counted none (its second
+-  hand-back accepts the finding); two scripts of its own read the paper audit to compare
+-  lines 124 to 137 with A's signature, which it reported as a possible breach and the
+-  session ruled to be within the brief;
++  hand-back accepts the finding), and, by its own audit of its logs in Phase 5, a second
++  such command (00:27:39 GMT) that neither its count nor the session's audit had found;
++  two scripts of its own read the paper audit to compare lines 124 to 137 with A's
++  signature, which it reported as a possible breach and the session ruled to be within
++  the brief;
+ - the subagent, Phase 2: by its hand-back, a diff command that failed and was redone,
+   one command that ended with status 1 on a zero count, and five commands whose appended
+   log text names files without their absolute paths;
+@@ -268,13 +276,33 @@
+   Read calls);
+ - the subagent, Phase 4: by its hand-back, one message with two Edit calls (also found
+   by the session's audit) and a first run of its staging script that stopped with status
+-  1 before it copied anything; the report's first version marked the commission's
+-  quotations with lines of the commission where the brief prescribed lines of the
+-  verbatim record (found by the session's citation check);
++  1 before it copied anything; by its own audit of its log texts in Phase 5, 13 to 16
++  commands of Phase 4 whose appended log text names scratch files without their absolute
++  paths, where its Phase 4 self-check had counted none, and one line count in its Phase
++  1 log wrong by one; the report's first version marked the commission's quotations with
++  lines of the commission where the brief prescribed lines of the verbatim record (found
++  by the session's citation check);
+ - the session, Phase 4: its message gave one line count wrong by one (found by the
+   subagent), its brief pointed the subagent to a text of which the subagent had no copy,
+   and it counted its findings on the first version as thirteen where twelve were
+   findings;
++- the subagent, Phase 5: by its hand-back, one read-only search that the shell refused
++  for its pattern (the one error-flagged result in the session's audit of that phase),
++  two builds of the report's second version replaced (the first said that no command of
++  the phase had failed, which was false; the second gave an incomplete account of Phases
++  1, 4 and 5), two reruns of its list of changes, six commands whose appended log text
++  names files without their absolute paths, two failure entries logged late, and one
++  compaction of its context, after which it re-read its rules and the brief;
++- the session, Phase 5: one of its closing checks called a mode that this round's
++  staging tool does not have, so that its first trial resolved no path from the
++  session's own map (corrected before any use); and the subagent's reading of the
++  session's evidence README, nanoda README and commit message found sentences stronger
++  than their sources or contrary to them, among them a sentence that no finding
++  concerned a line reference of the proof sections, against the session's own finding on
++  one; outputs said to be reproduced in the worktree where the runs wrote into the
++  disposable checkout and into scratch destinations; and the two contract propositions
++  stated without their shortest-gap hypotheses. They are corrected in the texts as
++  placed; items 31 and 32 of the session's list have each of them.
+ 
+ Paths, all added: the verbatim record, the report, the two modules, the five driver
+ files and the evidence folder.

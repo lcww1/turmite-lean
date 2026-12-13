@@ -1,0 +1,75 @@
+PHASE 2D COMPLETE: two descriptive comments corrected; development run 2 passed; nothing under docs; nothing staged
+
+I found no remark on the third wording, applied it to both comments, and the driver passed again with byte-identical outputs. The seven source files are frozen from 01:26:01. All times are 2026-12-13 GMT from my clock.
+
+## Step 0: what I compared with what (no remark)
+I read the Phase 2d brief and both `_v3` files in full with the Read tool, one call per message, before any command. The brief's sha256 is `3c11bf89c89c2baa4f0815910599cb4cbf741b3e273ea44dce7ff94dacf17140`, as you gave it. The OLD files in P are byte-identical to Phase 2b's.
+
+Each sentence against `expected_theorem_statements.txt`:
+- **The count sentence.** In the header it reads "The four public theorems of the two modules"; the modules are named in the sentence before. In line 4 it reads "The four theorems"; they are named in the sentence before. Against all four statements: `u % 2 = 1`, `v % 2 = 1`, `u < v`, `BlankReturnDataEq u v`.
+- **"Three of the four" and "these three".** A, B and C, with the top-right conjunction. "Last visit" is exactly the three clauses of Last(k), with nothing else assumed of k.
+- **(A)** An existence: some last visit k with the label at u of the south side of the north neighbour equal to `natParity (k + 1)`.
+- **(B)** `Exchanged` for every last visit.
+- **(C)** For every last visit, every side of c at the return u.
+- **"The fourth" and "its hypotheses".** D, with no cell c among its hypotheses.
+- **(D)** `FirstSinglePass u v rho` and `v = u + rho + 3`. "The cell" can only be the one bound by "no cell of the lattice".
+
+The source sentence against its three sources:
+- **A:** audit lines 124–137.
+- **"item (5) of section 3 of that audit":** "that audit" can only be `docs/m2_p3_north_edge_history_forcing_audit.md`. Its item (5) derives the exchange and the label of every side of c.
+- **"section 2 of the commission":** this can only be "the commission of this milestone" named earlier in the same sentence. Its section 2 states D and asks "Check this argument."
+
+## Steps 1 and 2: copies, replacements and the two diffs
+**Pre-edit copies**, made with `cp -n` in my scratch folder; both digests equal the frozen Phase 2 values:
+- `pre_2d_verify_plateau_last_visit_support_arcs.sh` (`169bd860…c8b2`)
+- `pre_2d_TheoremStatements.lean` (`e8266c3e…5329`)
+
+`apply_2d.py` checked that both files equal their copies, and that lines 2–10 of the shell driver and line 4 of the Lean file equal the OLD files byte for byte. It then wrote the bytes of the two `_v3` files and nothing else (exit 0).
+
+**Diffs** (file `diff_2d.txt`):
+- **Shell driver:** one hunk, `4,10c4,14`. The NEW header's first two lines equal the OLD lines 2 and 3, so `diff` shows old lines 4–10 replaced by new lines 4–14. The new lines 2–14 are exactly the 13 lines of `driver_header_NEW_v3.txt`. Line 1 and the `#` line after the header are unchanged.
+- **TheoremStatements.lean:** one hunk, `4c4`. The old line is `statements_line_4_OLD.txt`; the new line is `statements_line_4_NEW_v3.txt`.
+
+**Figures** (all mode 644):
+
+| File | Lines | Bytes | sha256 |
+|---|---|---|---|
+| `verify_plateau_last_visit_support_arcs.sh` | 522 (was 518) | 36,429 (was 36,031) | `9176a8fac85bf2ae429cba384148787ded1fd6af435cb0462bb0134ff1fcc087` |
+| `TheoremStatements.lean` | 12 | 1,854 (was 1,491) | `76b1093f03a899694f60a4d5036edeb98799bb2b6a3bda43f895b696c86affa6` |
+| `KernelAudit.lean` (unchanged) | 82 | 5,553 | `4f1e8dc545256177968ed9fcd1206318735f4cc10dda46ed3f7e5611cf0d9f24` |
+| `check_outputs.py` (unchanged) | 527 | 29,610 | `b1b111872a99e8ebf2c87ac89aa40763e6ecec7d279096ae5f4e0bfd95db7807` |
+| `expected_theorem_statements.txt` (unchanged) | 142 | 8,990 | `d52aa2322a5bff0b8e2015ad7cce37a1d3f1bf90f768006d120a096a9e34b190` |
+| `LastVisit.lean` (unchanged) | 295 | 22,644 | `c049bbe4db88ad0778b0199a0bea2bc3422e2339517ec0d0900db92f9c51436c` |
+| `SupportArcs.lean` (unchanged) | 270 | 18,573 | `43a31aaea0f973c5846a90d5dd1991f17ee547a7fe4b6ddd6ede2fe55d9cbe33` |
+
+## Steps 3 to 6
+- **Step 3, scan (01:24:46).** The checker's scan on the two modules and the two Lean driver files exited 0: "Proof-source scan passed for 2 plateau last-visit-support-arcs Lean modules and 2 driver files."
+- **Step 4, development run 2 (01:24:51–01:25:10).** Into `dev_evidence_2`; output `dev_run_2.txt`, 229 lines. Exit 0 and `verify_plateau_last_visit_support_arcs: PASS`. The check reported 33 declarations: 4 public theorems, 15 private declarations, 14 generated auxiliaries; LastVisit 15, SupportArcs 18. All five outputs equal those of `dev_evidence_1` byte for byte (5 of 5, same digests).
+- **Step 5, C15 and C16 rerun (01:25:34–36).** Rows are in the new file `controls/results_2d.txt`; `results.txt` is unchanged.
+
+  | Control | Destination | Exit | Refusal | Standard output | Destination listing |
+  |---|---|---|---|---|---|
+  | C15 | `dev_evidence_2` itself | 2 | `refused (exists): …` + "Nothing was created, built or written." | 0 bytes | identical before and after |
+  | C16 | `dev_evidence_2/nested` | 2 | `refused (marker): …` + the same second line | 0 bytes | identical; no `nested` created |
+
+  I see no reason against not rerunning the other 54 control rows: their programs and inputs did not change.
+- **Step 6, state check (01:25:54–01:26:01).** HEAD `a3d09ee7552b9c49e2bb9e47fb9b5db48547c471` on the new branch. The unfiltered status has 8 lines, all untracked: the two modules, the record and the five driver files. `diff --stat` is empty and there are 0 staged names. `shasum -c` of the baseline list exits 0, with 12,380 lines ending `: OK` and 0 other lines. The digests of the seven source files are as above, and the new driver folder holds exactly the five files.
+
+## Failures, reruns and breaches (Phases 2b to 2d)
+- **Failures:** none. Reruns: only C15 and C16, as the brief asked.
+- **Messages with more than one tool call:** 0 in each of 2b, 2c and 2d.
+- **Commands with a second `cd`:** 0.
+- **Relative repository paths:** 0, in file operations and in log text.
+- **Bare file names in log text:** one Phase 2d command (my steps-log entry for step 2) names files by bare name after their absolute folder. I count it as I did in Phase 2; it is not a relative path.
+- **Harness displays:** the background launch of development run 2 gave a tasks-folder path and a notification (id `bxltfdb3i`); I opened neither.
+- **Guard disclosure:** the driver's guard, which is the model's unchanged code, listed the worktree's `docs/` folder by names and file status during development run 2 and the two guard controls, as before.
+- **Context compaction:** none observed in Phases 2b to 2d.
+
+## What I did not do
+- No change to `KernelAudit.lean`, `check_outputs.py`, `expected_theorem_statements.txt` or the two modules.
+- No Lean or Lake process outside the development run.
+- Nothing under `docs/`, nothing staged, no commit, no network.
+- No access to the original checkout, Turmites, vant-hunts or the six closed modules.
+- No later phase started.
+
+My logs are in /private/tmp/claude-501/s/287161708042/scratchpad/lvs/ (clock.txt, steps_log.txt, failures.txt, conduct.txt).

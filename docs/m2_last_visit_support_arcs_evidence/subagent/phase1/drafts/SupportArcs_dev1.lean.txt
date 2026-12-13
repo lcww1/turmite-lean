@@ -1,0 +1,159 @@
+import TurmiteLean.Highways.PlateauFirstContact.Bounds
+
+namespace TurmiteLean.Highways.PlateauLastVisitSupportArcs
+open TurmiteLean.Parity PlateauSeparation PlateauFirstContact
+
+/-- Proved again (model `ShortestGap.lean` line 259, unchanged): the actual label at `m + 1` is the label at `m` plus the origin-curve indicator of the lap `m`. -/
+private theorem history_label_succ (m : Nat) (p : LatticeHalfEdge) :
+    historyParity Parity.blank blank_blockAligned (m + 1) p =
+      historyParity Parity.blank blank_blockAligned m p + gammaParity (lapIter m Parity.blank) p := by
+  have h1 : (stageCertificate Parity.blank blank_blockAligned (m + 1)).τ p =
+      historyParity Parity.blank blank_blockAligned (m + 1) p :=
+    stageCertificate_eq_history Parity.blank blank_blockAligned (m + 1) p
+  have h0 : (stageCertificate Parity.blank blank_blockAligned m).τ p =
+      historyParity Parity.blank blank_blockAligned m p :=
+    stageCertificate_eq_history Parity.blank blank_blockAligned m p
+  rw [← h1, ← h0]
+  exact stageCertificate_succ_τ Parity.blank blank_blockAligned m p
+
+/-- Proved again (model `ShortestGap.lean` lines 303 to 338, unchanged): at v = u + ρ + 3 a half-edge with δ = 1 lies on exactly one of the origin curves of the laps u + ρ + 1 and u + ρ + 2. -/
+private theorem onGamma_succ_xor_succ_succ (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1)
+    (h : BlankReturnDataEq u v) (hρ : FirstSinglePass u v ρ) (hgap : v = u + ρ + 3) (q : LatticeHalfEdge)
+    (hq : labelDifference u v q = 1) :
+    (OnGamma (lapIter (u + ρ + 1) Parity.blank) q ∧ ¬ OnGamma (lapIter (u + ρ + 2) Parity.blank) q) ∨
+      (¬ OnGamma (lapIter (u + ρ + 1) Parity.blank) q ∧ OnGamma (lapIter (u + ρ + 2) Parity.blank) q) := by
+  -- the laps u, …, u + ρ do not carry q
+  have hoff : ∀ m, m < ρ + 1 → ¬ OnGamma (lapIter (u + m) Parity.blank) q := by
+    intro m hm hg
+    have hz := labelDifference_zero_on_gamma u v ρ hu hv h hρ m (Nat.le_of_lt_succ hm) q hg
+    rw [hq] at hz
+    exact parity_one_ne_zero hz
+  -- the label of q: unchanged up to u + ρ + 1, then updated by the laps u + ρ + 1 and u + ρ + 2
+  have h1 := historyParity_blank_const_off_gamma u (ρ + 1) q hoff
+  rw [← Nat.add_assoc] at h1
+  have h2 := history_label_succ (u + ρ + 1) q
+  have h3 := history_label_succ (u + ρ + 1 + 1) q
+  have ev : v = u + ρ + 1 + 1 + 1 := by omega
+  have hd : labelDifference u v q =
+      gammaParity (lapIter (u + ρ + 1) Parity.blank) q + gammaParity (lapIter (u + ρ + 1 + 1) Parity.blank) q := by
+    show historyParity Parity.blank blank_blockAligned u q + historyParity Parity.blank blank_blockAligned v q = _
+    rw [ev, h3, h2, h1]
+    generalize historyParity Parity.blank blank_blockAligned u q = a
+    generalize gammaParity (lapIter (u + ρ + 1) Parity.blank) q = g₁
+    generalize gammaParity (lapIter (u + ρ + 1 + 1) Parity.blank) q = g₂
+    revert a g₁ g₂
+    decide
+  have e₂ : u + ρ + 2 = u + ρ + 1 + 1 := by omega
+  rw [e₂]
+  rw [hd] at hq
+  by_cases g₁ : OnGamma (lapIter (u + ρ + 1) Parity.blank) q <;>
+    by_cases g₂ : OnGamma (lapIter (u + ρ + 1 + 1) Parity.blank) q
+  · rw [gammaParity_of _ _ g₁, gammaParity_of _ _ g₂] at hq
+    exact absurd hq (by decide)
+  · exact Or.inl ⟨g₁, g₂⟩
+  · exact Or.inr ⟨g₁, g₂⟩
+  · rw [gammaParity_of_not _ _ g₁, gammaParity_of_not _ _ g₂] at hq
+    exact absurd hq (by decide)
+
+/-- Steps (i) to (iii) for one half-edge with δ = 1: no lap u, …, u + ρ carries it, and its origin-curve indicators of the laps u + ρ + 1 and u + ρ + 2 sum to 1 in `Nat`. -/
+private theorem gammaIndicator_profile_of_labelDifference_one (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1)
+    (h : BlankReturnDataEq u v) (hρ : FirstSinglePass u v ρ) (hgap : v = u + ρ + 3) (q : LatticeHalfEdge)
+    (hq : labelDifference u v q = 1) :
+    (∀ m, m ≤ ρ → gammaIndicator (lapIter (u + m) Parity.blank) q = 0) ∧
+      gammaIndicator (lapIter (u + ρ + 1) Parity.blank) q +
+        gammaIndicator (lapIter (u + ρ + 2) Parity.blank) q = 1 := by
+  constructor
+  · intro m hm
+    apply gammaIndicator_of_not
+    intro hg
+    have hz := labelDifference_zero_on_gamma u v ρ hu hv h hρ m hm q hg
+    rw [hq] at hz
+    exact parity_one_ne_zero hz
+  · rcases onGamma_succ_xor_succ_succ u v ρ hu hv h hρ hgap q hq with ⟨g₁, g₂⟩ | ⟨g₁, g₂⟩
+    · have a₁ := gammaIndicator_of _ _ g₁
+      have a₂ := gammaIndicator_of_not _ _ g₂
+      omega
+    · have a₁ := gammaIndicator_of_not _ _ g₁
+      have a₂ := gammaIndicator_of _ _ g₂
+      omega
+
+/-- Steps (iv) and (v) for the cell: δ = 1 on both entry sides of `x` gives zero visits on the laps u, …, u + ρ and visit counts with sum 2 on the laps u + ρ + 1 and u + ρ + 2. -/
+private theorem visitCounts_of_both_entry_sides (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1)
+    (h : BlankReturnDataEq u v) (hρ : FirstSinglePass u v ρ) (hgap : v = u + ρ + 3) (x : Cell)
+    (h₁ : labelDifference u v ⟨x, (entryPair (oddColour x)).1⟩ = 1)
+    (h₂ : labelDifference u v ⟨x, (entryPair (oddColour x)).2⟩ = 1) :
+    (∀ m, m ≤ ρ → visitCount (lapIter (u + m) Parity.blank) x = 0) ∧
+      visitCount (lapIter (u + ρ + 1) Parity.blank) x + visitCount (lapIter (u + ρ + 2) Parity.blank) x = 2 := by
+  obtain ⟨z₁, s₁⟩ :=
+    gammaIndicator_profile_of_labelDifference_one u v ρ hu hv h hρ hgap ⟨x, (entryPair (oddColour x)).1⟩ h₁
+  obtain ⟨z₂, s₂⟩ :=
+    gammaIndicator_profile_of_labelDifference_one u v ρ hu hv h hρ hgap ⟨x, (entryPair (oddColour x)).2⟩ h₂
+  constructor
+  · intro m hm
+    have a₁ := z₁ m hm
+    have a₂ := z₂ m hm
+    unfold visitCount
+    omega
+  · unfold visitCount
+    omega
+
+/-- One lap adds the increment of the visit count to the symbol (`lapIter_succ'`, `lapSymbols` at a variable index). -/
+private theorem symbol_succ (m : Nat) (x : Cell) :
+    lapIter (m + 1) Parity.blank x =
+      lapIter m Parity.blank x + increment (visitCount (lapIter m Parity.blank) x) :=
+  congrFun (lapIter_succ' m Parity.blank) x
+
+/-- Laps that do not visit the cell `x` keep its symbol (`iter_symbol` with `lapIter_add`). -/
+private theorem symbol_const_of_zero_visits (i n : Nat) (x : Cell)
+    (hz : ∀ m, m < n → visitCount (lapIter (i + m) Parity.blank) x = 0) :
+    lapIter (i + n) Parity.blank x = lapIter i Parity.blank x := by
+  rw [lapIter_add i n Parity.blank]
+  apply iter_symbol n x
+  intro m hm
+  show visitCount (lapIter m (lapIter i Parity.blank)) x = 0
+  rw [← lapIter_add i m Parity.blank]
+  exact hz m hm
+
+/-- A symbol table: addition of symbols is associative. -/
+private theorem symbol_add_assoc_table (a b c : Symbol) : a + b + c = a + (b + c) := by
+  revert a b c
+  decide
+
+/-- Arithmetic on visit counts: the increments of two counts add up to the increment of their sum. -/
+private theorem increment_add_increment (a b : Nat) : increment a + increment b = increment (a + b) := by
+  apply Fin.ext
+  rw [Fin.val_add]
+  show (a % 4 + b % 4) % 4 = (a + b) % 4
+  omega
+
+/-- Step (vi): with no visit on the laps u, …, u + ρ and visit counts with sum 2 on the laps u + ρ + 1 and u + ρ + 2, the symbol of `x` at u + ρ + 3 is its symbol at `u` plus `increment 2`. -/
+private theorem symbol_gap_three_of_counts (u ρ : Nat) (x : Cell)
+    (hz : ∀ m, m ≤ ρ → visitCount (lapIter (u + m) Parity.blank) x = 0)
+    (hsum : visitCount (lapIter (u + ρ + 1) Parity.blank) x +
+      visitCount (lapIter (u + ρ + 2) Parity.blank) x = 2) :
+    lapIter (u + ρ + 3) Parity.blank x = lapIter u Parity.blank x + increment 2 := by
+  have hconst := symbol_const_of_zero_visits u (ρ + 1) x (fun m hm => hz m (Nat.le_of_lt_succ hm))
+  rw [← Nat.add_assoc] at hconst
+  have s₁ := symbol_succ (u + ρ + 1) x
+  have s₂ := symbol_succ (u + ρ + 1 + 1) x
+  have e₂ : u + ρ + 2 = u + ρ + 1 + 1 := by omega
+  have e₃ : u + ρ + 3 = u + ρ + 1 + 1 + 1 := by omega
+  rw [e₂] at hsum
+  rw [e₃, s₂, s₁, hconst, symbol_add_assoc_table, increment_add_increment, hsum]
+
+theorem not_both_entry_sides_support_of_gap_three (u v ρ : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+    (h : BlankReturnDataEq u v) (hρ : FirstSinglePass u v ρ) (hgap : v = u + ρ + 3) (x : Cell) :
+    ¬ (labelDifference u v ⟨x, (entryPair (oddColour x)).1⟩ = 1 ∧
+       labelDifference u v ⟨x, (entryPair (oddColour x)).2⟩ = 1) := by
+  rintro ⟨h₁, h₂⟩
+  obtain ⟨hz, hsum⟩ := visitCounts_of_both_entry_sides u v ρ hu hv h hρ hgap x h₁ h₂
+  have hsym := symbol_gap_three_of_counts u ρ x hz hsum
+  rw [← hgap] at hsym
+  obtain ⟨-, hrot, -⟩ := (blankReturnDataEq_iff u v).mp h
+  have hr : rotorOf (lapIter v Parity.blank x) = rotorOf (lapIter u Parity.blank x) := hrot x
+  rw [hsym, rotorOf_add_two] at hr
+  exact switchRotor_ne (rotorOf (lapIter u Parity.blank x)) hr
+
+#print axioms not_both_entry_sides_support_of_gap_three
+
+end TurmiteLean.Highways.PlateauLastVisitSupportArcs

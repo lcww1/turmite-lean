@@ -1,0 +1,129 @@
+theorem TurmiteLean.Highways.PlateauLastVisitSupportArcs.topRight_cell_north_history_eq_natParity_last_pass (u v : Nat)
+  (hu : Eq (HMod.hMod u (OfNat.ofNat 2)) (OfNat.ofNat 1)) (hv : Eq (HMod.hMod v (OfNat.ofNat 2)) (OfNat.ofNat 1))
+  (huv : LT.lt u v) (h : TurmiteLean.Parity.BlankReturnDataEq u v) (c : TurmiteLean.Cell)
+  (hc :
+    And
+      (Membership.mem
+        (TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+          (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank _ u)
+          (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank _ v)) c)
+      (And
+        (forall (d : TurmiteLean.Cell),
+        Membership.mem
+            (TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank _ u)
+              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank _ v)) d →
+        LE.le (Prod.snd d) (Prod.snd c))
+        (forall (d : TurmiteLean.Cell),
+        Membership.mem
+            (TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank _ u)
+              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank _ v)) d →
+        Eq (Prod.snd d) (Prod.snd c) → LE.le (Prod.fst d) (Prod.fst c)))) :
+  Exists
+    (fun (k : Nat) =>
+    And (LT.lt k u)
+      (And
+        (LT.lt (OfNat.ofNat 0)
+          (TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter k TurmiteLean.Parity.blank) c))
+        (And
+          (forall (m : Nat),
+          LT.lt k m → LT.lt m u → Eq
+            (TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter m TurmiteLean.Parity.blank) c) (OfNat.ofNat 0))
+          (Eq
+            (TurmiteLean.Parity.historyParity TurmiteLean.Parity.blank _ u
+              (TurmiteLean.HalfEdge.mk (Prod.mk (Prod.fst c) (HAdd.hAdd (Prod.snd c) (OfNat.ofNat 1)))
+                TurmiteLean.Side.south)) (TurmiteLean.Parity.natParity (HAdd.hAdd k (OfNat.ofNat 1))))))) :=
+  _
+
+theorem TurmiteLean.Highways.PlateauLastVisitSupportArcs.topRight_cell_last_pass_exchanged (u v : Nat)
+  (hu : Eq (HMod.hMod u (OfNat.ofNat 2)) (OfNat.ofNat 1)) (hv : Eq (HMod.hMod v (OfNat.ofNat 2)) (OfNat.ofNat 1))
+  (huv : LT.lt u v) (h : TurmiteLean.Parity.BlankReturnDataEq u v) (c : TurmiteLean.Cell)
+  (hc :
+    And
+      (Membership.mem
+        (TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+          (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank _ u)
+          (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank _ v)) c)
+      (And
+        (forall (d : TurmiteLean.Cell),
+        Membership.mem
+            (TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank _ u)
+              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank _ v)) d →
+        LE.le (Prod.snd d) (Prod.snd c))
+        (forall (d : TurmiteLean.Cell),
+        Membership.mem
+            (TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank _ u)
+              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank _ v)) d →
+        Eq (Prod.snd d) (Prod.snd c) → LE.le (Prod.fst d) (Prod.fst c)))) (k : Nat)
+  (hk :
+    And (LT.lt k u)
+      (And
+        (LT.lt (OfNat.ofNat 0)
+          (TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter k TurmiteLean.Parity.blank) c))
+        (forall (m : Nat),
+        LT.lt k m → LT.lt m u → Eq
+          (TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter m TurmiteLean.Parity.blank) c) (OfNat.ofNat 0)))) :
+  TurmiteLean.Parity.Exchanged (TurmiteLean.Parity.lapIter k TurmiteLean.Parity.blank) c :=
+  _
+
+theorem TurmiteLean.Highways.PlateauLastVisitSupportArcs.topRight_cell_side_history_eq_natParity_last_pass (u v : Nat)
+  (hu : Eq (HMod.hMod u (OfNat.ofNat 2)) (OfNat.ofNat 1)) (hv : Eq (HMod.hMod v (OfNat.ofNat 2)) (OfNat.ofNat 1))
+  (huv : LT.lt u v) (h : TurmiteLean.Parity.BlankReturnDataEq u v) (c : TurmiteLean.Cell)
+  (hc :
+    And
+      (Membership.mem
+        (TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+          (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank _ u)
+          (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank _ v)) c)
+      (And
+        (forall (d : TurmiteLean.Cell),
+        Membership.mem
+            (TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank _ u)
+              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank _ v)) d →
+        LE.le (Prod.snd d) (Prod.snd c))
+        (forall (d : TurmiteLean.Cell),
+        Membership.mem
+            (TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank _ u)
+              (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank _ v)) d →
+        Eq (Prod.snd d) (Prod.snd c) → LE.le (Prod.fst d) (Prod.fst c)))) (k : Nat)
+  (hk :
+    And (LT.lt k u)
+      (And
+        (LT.lt (OfNat.ofNat 0)
+          (TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter k TurmiteLean.Parity.blank) c))
+        (forall (m : Nat),
+        LT.lt k m → LT.lt m u → Eq
+          (TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter m TurmiteLean.Parity.blank) c) (OfNat.ofNat 0)))) :
+  forall (s : TurmiteLean.Side),
+  Eq (TurmiteLean.Parity.historyParity TurmiteLean.Parity.blank _ u (TurmiteLean.HalfEdge.mk c s))
+    (TurmiteLean.Parity.natParity (HAdd.hAdd k (OfNat.ofNat 1))) :=
+  _
+
+theorem TurmiteLean.Highways.PlateauLastVisitSupportArcs.not_both_entry_sides_support_of_gap_three (u v ρ : Nat)
+  (hu : Eq (HMod.hMod u (OfNat.ofNat 2)) (OfNat.ofNat 1)) (hv : Eq (HMod.hMod v (OfNat.ofNat 2)) (OfNat.ofNat 1))
+  (_huv : LT.lt u v) (h : TurmiteLean.Parity.BlankReturnDataEq u v)
+  (hρ : TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ)
+  (hgap : Eq v (HAdd.hAdd (HAdd.hAdd u ρ) (OfNat.ofNat 3))) (x : TurmiteLean.Cell) :
+  Not
+    (And
+      (Eq
+        (TurmiteLean.Highways.PlateauSeparation.labelDifference u v
+          (TurmiteLean.HalfEdge.mk x (Prod.fst (TurmiteLean.Parity.entryPair (TurmiteLean.oddColour x)))))
+        (OfNat.ofNat 1))
+      (Eq
+        (TurmiteLean.Highways.PlateauSeparation.labelDifference u v
+          (TurmiteLean.HalfEdge.mk x (Prod.snd (TurmiteLean.Parity.entryPair (TurmiteLean.oddColour x)))))
+        (OfNat.ofNat 1))) :=
+  _
+
+axiom propext {a b : Prop} : Iff a b → Eq a b
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+

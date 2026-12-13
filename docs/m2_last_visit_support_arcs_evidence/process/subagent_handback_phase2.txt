@@ -1,0 +1,361 @@
+PHASE 2 COMPLETE: focused driver written; controls run; nothing under docs; nothing staged
+
+All times are 2026-12-13 GMT, from my logs in /private/tmp/claude-501/s/287161708042/scratchpad/lvs/ (clock.txt, steps_log.txt, failures.txt, conduct.txt). The driver passed its development run and every required control behaved as required. Two things need your judgment: the build-log differences after step 0b (STOP condition), and one added control (C23) showing the checker accepts a public generated constant under a target.
+
+**Context compaction: yes.** At the start of Phase 2 the harness showed "Instruction files were re-read after the conversation was compacted", together with the user's memory index. Before my first command I read your Phase 2 brief in full and re-read rules 1–16. My first command logged the compaction at 00:53:02. I acted on nothing in the memory index.
+
+## Step 0b: the citation correction in SupportArcs.lean
+**Count.** I read ShortestGap.lean lines 300–341 with the Read tool. The private `onGamma_succ_xor_succ_succ` runs from line 303 to line 339, 37 lines; line 339 is `    exact absurd hq (by decide)`. I agree with you.
+
+**First citation**, the docstring paragraph "Proved again, privately", old lines 83–85:
+- Old: `line 259) and \`onGamma_succ_xor_succ_succ\` (its lines 303 to 338), each with its statement and proof unchanged. The`
+- New: `line 259) and \`onGamma_succ_xor_succ_succ\` (its lines 303 to 339; the commission of this milestone cites 303–338), each`
+- The three touched lines became four (lengths 119, 118, 115, 31).
+
+**Second citation**, the helper's one-line docstring, old line 113, new line 114:
+- Old: ``/-- Proved again (`ShortestGap.lean` lines 303 to 338, unchanged): …``
+- New: ``/-- Proved again (`ShortestGap.lean` lines 303 to 339, unchanged): …``
+
+**Diff** against my pre-edit copy (`SupportArcs_before_0b.lean`): exactly two hunks, `83,85c83,86` and `113c114`. No statement, proof or other sentence changed. LastVisit.lean was not touched.
+
+**Checks after the edit (00:54:25–43):**
+
+| Check | Exit | Result |
+|---|---|---|
+| `lake build …SupportArcs` | 0 | `Build completed successfully (181 jobs).`, only SupportArcs built, no warning |
+| `lake env lean` on the module | 0 | output byte-identical to the Phase 1 run |
+| conformance file `conform_2.lean` | 0 | output byte-identical to `conform_2_out.txt` |
+| inventory | 0 | byte-identical, 33 constants, same names |
+| scan | 0 | 0 hits; every SupportArcs line number after 85 moved down by 1 |
+
+**Please judge (STOP condition):** the build log differs from Phase 1's in two places, and I did not treat either as a STOP.
+- Two Replayed lines carry different Lake job numbers (`[150/181]`→`[157/181]`, `[152/181]`→`[159/181]`).
+- The `#print axioms` message moved from `SupportArcs.lean:267:0` to `268:0`, because the paragraph gained a line.
+
+**New SupportArcs.lean:** 270 lines, 18,573 bytes, mode 644, sha256 `43a31aaea0f973c5846a90d5dd1991f17ee547a7fe4b6ddd6ede2fe55d9cbe33`. Both modules are frozen from 00:54:43. LastVisit.lean is unchanged: `c049bbe4db88ad0778b0199a0bea2bc3422e2339517ec0d0900db92f9c51436c`. `_huv` stays.
+
+## The five files
+All in `scripts/plateau_last_visit_support_arcs/` of the worktree, mode 644, no executable bit.
+
+| File | Lines | Bytes | sha256 |
+|---|---|---|---|
+| `KernelAudit.lean` | 82 | 5,553 | `4f1e8dc545256177968ed9fcd1206318735f4cc10dda46ed3f7e5611cf0d9f24` |
+| `TheoremStatements.lean` | 12 | 1,491 | `e8266c3e367f6003c38389dcf8f2b304977e9d7677797928a7b9caeee9e25329` |
+| `check_outputs.py` | 527 | 29,610 | `b1b111872a99e8ebf2c87ac89aa40763e6ecec7d279096ae5f4e0bfd95db7807` |
+| `expected_theorem_statements.txt` | 142 | 8,990 | `d52aa2322a5bff0b8e2015ad7cce37a1d3f1bf90f768006d120a096a9e34b190` |
+| `verify_plateau_last_visit_support_arcs.sh` | 518 | 36,031 | `169bd8609d0e25e58349666265d9a9764946e86d77205afec4ada34c243bc8b2` |
+
+**How they were made.** `make_driver.py` (in my scratch folder) applies the (a) name replacements first, then (b)–(e) on the result, so text that (d) inserts is never rewritten. Every count was asserted and held on the first run. The table is `driver_replacements.txt` (30 rows). The diffs are `driver_diff_2.txt`: four `diff -u` runs, each exit 1. My first diff attempt, `driver_diff.txt`, failed (see the failures section).
+
+**Applications per file and class:**
+
+| File | (a) | (b) | (c) | (d) | (e) |
+|---|---|---|---|---|---|
+| KernelAudit | 13 | 1 | – | 1 | – |
+| TheoremStatements | 5 | 1 | – | – | 2 |
+| check_outputs.py | 28 | 1 | 7 | – | – |
+| shell script | 33 | 1 | 3 | 1 | – |
+
+**Target counts in the checker's code.** I found no place where the code holds the number two for the targets. Every count comes from `TARGET_NAMES`, used at model lines 99, 204, 361, 435, 476–481, 496 and 503.
+
+**Differences that are not plainly one of (a)–(e):**
+- **Guard prefix.** The guard's `PROGRAM` constant (model line 140) became `verify_plateau_last_visit_support_arcs`. It sits inside the embedded guard program that the brief says is not touched, but it is the refusal prefix that (a) requires.
+- **Long lines.** The `TARGET_NAMES` tuple and the W4 sentence are each kept on one line, now about 200 characters. Several other lines also exceed 120 characters because of the longer (a) names; I re-wrapped none of them.
+- **Line count.** In the shell script the (d) header grew from 8 to 9 lines and the four-theorem sentence of (c) from 3 to 4. That is why it has 518 lines against the model's 516.
+
+**Expected statements file, verbatim** (Lean's own output at 01:01:16, copied once into the folder):
+```
+TurmiteLean.Highways.PlateauLastVisitSupportArcs.topRight_cell_north_history_eq_natParity_last_pass : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (c : TurmiteLean.Cell),
+            (c ∈
+                  TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                    (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                      (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned) u)
+                    (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                      (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned) v) ∧
+                (∀ (d : TurmiteLean.Cell),
+                    d ∈
+                        TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                          (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                            (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+                            u)
+                          (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                            (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+                            v) →
+                      d.snd ≤ c.snd) ∧
+                  ∀ (d : TurmiteLean.Cell),
+                    d ∈
+                        TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                          (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                            (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+                            u)
+                          (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                            (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+                            v) →
+                      d.snd = c.snd → d.fst ≤ c.fst) →
+              ∃ k,
+                k < u ∧
+                  0 < TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter k TurmiteLean.Parity.blank) c ∧
+                    (∀ (m : Nat),
+                        k < m →
+                          m < u →
+                            TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter m TurmiteLean.Parity.blank) c =
+                              0) ∧
+                      TurmiteLean.Parity.historyParity TurmiteLean.Parity.blank TurmiteLean.Parity.blank_blockAligned u
+                          { cell := (c.fst, c.snd + 1), side := TurmiteLean.Side.south } =
+                        TurmiteLean.Parity.natParity (k + 1)
+TurmiteLean.Highways.PlateauLastVisitSupportArcs.topRight_cell_last_pass_exchanged : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (c : TurmiteLean.Cell),
+            (c ∈
+                  TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                    (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                      (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned) u)
+                    (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                      (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned) v) ∧
+                (∀ (d : TurmiteLean.Cell),
+                    d ∈
+                        TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                          (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                            (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+                            u)
+                          (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                            (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+                            v) →
+                      d.snd ≤ c.snd) ∧
+                  ∀ (d : TurmiteLean.Cell),
+                    d ∈
+                        TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                          (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                            (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+                            u)
+                          (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                            (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+                            v) →
+                      d.snd = c.snd → d.fst ≤ c.fst) →
+              ∀ (k : Nat),
+                (k < u ∧
+                    0 < TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter k TurmiteLean.Parity.blank) c ∧
+                      ∀ (m : Nat),
+                        k < m →
+                          m < u →
+                            TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter m TurmiteLean.Parity.blank) c =
+                              0) →
+                  TurmiteLean.Parity.Exchanged (TurmiteLean.Parity.lapIter k TurmiteLean.Parity.blank) c
+TurmiteLean.Highways.PlateauLastVisitSupportArcs.topRight_cell_side_history_eq_natParity_last_pass : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (c : TurmiteLean.Cell),
+            (c ∈
+                  TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                    (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                      (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned) u)
+                    (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                      (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned) v) ∧
+                (∀ (d : TurmiteLean.Cell),
+                    d ∈
+                        TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                          (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                            (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+                            u)
+                          (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                            (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+                            v) →
+                      d.snd ≤ c.snd) ∧
+                  ∀ (d : TurmiteLean.Cell),
+                    d ∈
+                        TurmiteLean.Parity.walkFootprint TurmiteLean.Parity.blank
+                          (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                            (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+                            u)
+                          (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank
+                            (TurmiteLean.Parity.BlockAligned.finiteRotorSupport TurmiteLean.Parity.blank_blockAligned)
+                            v) →
+                      d.snd = c.snd → d.fst ≤ c.fst) →
+              ∀ (k : Nat),
+                (k < u ∧
+                    0 < TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter k TurmiteLean.Parity.blank) c ∧
+                      ∀ (m : Nat),
+                        k < m →
+                          m < u →
+                            TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter m TurmiteLean.Parity.blank) c =
+                              0) →
+                  ∀ (s : TurmiteLean.Side),
+                    TurmiteLean.Parity.historyParity TurmiteLean.Parity.blank TurmiteLean.Parity.blank_blockAligned u
+                        { cell := c, side := s } =
+                      TurmiteLean.Parity.natParity (k + 1)
+TurmiteLean.Highways.PlateauLastVisitSupportArcs.not_both_entry_sides_support_of_gap_three : ∀ (u v ρ : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+            v = u + ρ + 3 →
+              ∀ (x : TurmiteLean.Cell),
+                ¬(TurmiteLean.Highways.PlateauSeparation.labelDifference u v
+                        { cell := x, side := (TurmiteLean.Parity.entryPair (TurmiteLean.oddColour x)).fst } =
+                      1 ∧
+                    TurmiteLean.Highways.PlateauSeparation.labelDifference u v
+                        { cell := x, side := (TurmiteLean.Parity.entryPair (TurmiteLean.oddColour x)).snd } =
+                      1)
+```
+It equals, byte for byte, the four `pp.proofs` `#check` outputs of my Phase 1 conformance run (checked by script).
+
+## Development run
+One run, `dev_evidence_1`, 01:01:35–01:01:54: it passed, exit 0. `dev_run_1.txt` has 229 lines. Apart from Lake's replayed info lines and the modules' `#print axioms` continuation lines, it reads:
+```
+Build completed successfully (192 jobs).
+'TurmiteLean.Highways.PlateauLastVisitSupportArcs.topRight_cell_last_pass_exchanged' depends on axioms: [propext,
+'TurmiteLean.Highways.PlateauLastVisitSupportArcs.topRight_cell_side_history_eq_natParity_last_pass' depends on axioms: [propext,
+'TurmiteLean.Highways.PlateauLastVisitSupportArcs.topRight_cell_north_history_eq_natParity_last_pass' depends on axioms: [propext,
+Compiled TurmiteLean/Highways/PlateauLastVisitSupportArcs/LastVisit.lean
+'TurmiteLean.Highways.PlateauLastVisitSupportArcs.not_both_entry_sides_support_of_gap_three' depends on axioms: [propext,
+Compiled TurmiteLean/Highways/PlateauLastVisitSupportArcs/SupportArcs.lean
+Proof-source scan passed for 2 plateau last-visit-support-arcs Lean modules and 2 driver files.
+Kernel dependency audit passed for 33 plateau last-visit-support-arcs declarations: 4 public theorems, 15 private declarations, 14 generated auxiliaries.
+Declarations by defining module: LastVisit 15, SupportArcs 18.
+Only standard Lean foundations occur; no project-specific or proof-placeholder axioms.
+Signatures captured for 4 public theorems; they equal the expected statements byte for byte.
+verify_plateau_last_visit_support_arcs: PASS
+```
+
+**The five outputs:**
+
+| File | Bytes | sha256 |
+|---|---|---|
+| `toolchain.txt` | 106 | `20f42f897511ec814f7616bd9a193ae7504aa2f52fb05299eb752936eb77ca6e` |
+| `…_kernel_identities.txt` | 26,081 | `b190d23c5d76e13b8c399a9e66ec77f5ac5936f9697f06b2e8eeee2f38f4cf92` |
+| `…_kernel_axiom_audit.txt` | 6,688 | `76b033a9733c4a012b1151f325d61e5c7229fb3415225bdbf437f1f72906e19f` |
+| `…_kernel_declarations.txt` | 14,598 | `506c827524a31859ae8feb35efd981bc5fd7246909b6266e13143fa818fc04b4` |
+| `…_theorem_statements.txt` | 8,990 | `d52aa2322a5bff0b8e2015ad7cce37a1d3f1bf90f768006d120a096a9e34b190` |
+
+## Inventory (step 3)
+N = 33, P = 15, A = 14, plus 4 public: LastVisit 15, SupportArcs 18. This equals your independent inventory. All 33 are kind thm.
+
+Each line gives index, module, name and dependencies. `[pcq]` means `[propext, Classical.choice, Quot.sound]`; `[pq]` means `[propext, Quot.sound]`. Private names are written `_private.<M>.0.…<short>`, where `<M>` is the full module name `TurmiteLean.Highways.PlateauLastVisitSupportArcs.<module>` and `…` is the namespace `TurmiteLean.Highways.PlateauLastVisitSupportArcs.`.
+- 0 SupportArcs, `not_both_entry_sides_support_of_gap_three` [pcq]
+- 1 LastVisit, `topRight_cell_last_pass_exchanged` [pcq]
+- 2 LastVisit, `topRight_cell_north_history_eq_natParity_last_pass` [pcq]
+- 3 LastVisit, `topRight_cell_side_history_eq_natParity_last_pass` [pcq]
+- 4 LastVisit, `_private.<M>.0.…exchanged_of_visit_even_after` [pcq]
+- 5 LastVisit, `…exchanged_of_visit_even_after._proof_1_1` [pcq]
+- 6 LastVisit, `…exists_last_visiting_lap` [pcq]
+- 7 LastVisit, `…exists_last_visiting_lap._proof_1_1` [pcq]
+- 8 LastVisit, `…footprint_cell_visited_at_u` [pcq]
+- 9 LastVisit, `…footprint_cell_visited_at_u._proof_1_1` [pcq]
+- 10 LastVisit, `…last_interval_zero_visits` [pcq]
+- 11–13 LastVisit, `…last_interval_zero_visits._proof_1_1/2/3` [pq]
+- 14 LastVisit, `…parity_eq_one_of_add_one_eq_zero` [propext]
+- 15 LastVisit, `…symbol_const_of_zero_visits` [pcq]
+- 16 SupportArcs, `…gammaIndicator_profile_of_labelDifference_one` [pcq]
+- 17–18 SupportArcs, `…gammaIndicator_profile_of_labelDifference_one._proof_1_1/2` [pcq]
+- 19 SupportArcs, `…history_label_succ` [pcq]
+- 20 SupportArcs, `…increment_add_increment` [pq]
+- 21 SupportArcs, `…increment_add_increment._proof_1_1` [pq]
+- 22 SupportArcs, `…onGamma_succ_xor_succ_succ` [pcq]
+- 23 SupportArcs, `…onGamma_succ_xor_succ_succ._proof_1_1` [pq]
+- 24 SupportArcs, `…symbol_add_assoc_table`, does not depend on any axioms
+- 25 SupportArcs, `…symbol_const_of_zero_visits` [pcq]
+- 26 SupportArcs, `…symbol_gap_three_of_counts` [pcq]
+- 27–28 SupportArcs, `…symbol_gap_three_of_counts._proof_1_1/2` [pcq]
+- 29 SupportArcs, `…symbol_succ` [pcq]
+- 30 SupportArcs, `…visitCounts_of_both_entry_sides` [pcq]
+- 31–32 SupportArcs, `…visitCounts_of_both_entry_sides._proof_1_1/2` [pcq]
+
+The exact transcript lines are in `dev_inventory_listing.txt`.
+
+## Controls
+All controls ran on copies under `controls/` in my scratch folder, at 01:05:15–38 and 01:06:02–11. Each check used a scratch module-source folder holding copies of the two modules. Results are in `controls/results.txt`; inputs are described in `controls/prepare_notes.txt`.
+
+| Control | What was changed | Exit | First diagnostic | As required? |
+|---|---|---|---|---|
+| C1 | genuine copy | 0 | "Kernel dependency audit passed for 33 …: 4 public theorems, 15 private declarations, 14 generated auxiliaries." | yes |
+| C2 | record 0's first text byte 27→28, stream only | 1 | "W5: the transcript is not, byte for byte, …" | yes |
+| C3 | record 0's third dependency → `sorryAx`, everything consistent | 1 | "W3: record 0 depends on an identity outside propext, Classical.choice and Quot.sound: …" | yes |
+| C4a–d | each target's record removed | 1 each | "W4: required target missing from the audit: <target>" | yes ×4 |
+| C5 | record added: `…extra_public` | 1 | "W9: record 33 is neither a required target, …" | yes |
+| C6 | record added: `TurmiteLean.Parity.extra_outside` | 1 | W9, same message | yes |
+| C7 | row 0's module → `…PlateauNorthEdgeHistory.GapThreeCriterion` | 1 | "W8: row 0 names a defining module that is not …" | yes |
+| C8 | row 1's kind → opaque | 1 | "W9: record 1, a required target, has kind opaque, not thm" | yes |
+| C9 | rows 0 and 1 swapped | 1 | "W7: row 0 carries the index '1'" | yes |
+| C10a–d | one signature block removed | 1 each | "W10: … holds 3 signature blocks, not 4" | yes ×4 |
+| C10e | fifth block appended | 1 | "W10: … holds 5 signature blocks, not 4" | yes |
+| C10f | blocks 1 and 2 swapped | 1 | "W10: signature block 1 (line 1) does not begin with …" | yes |
+| C11a–d | one byte changed inside each block | 1 each | "W11: the signatures file is not, byte for byte, …" | yes ×4 |
+| C11e | checker run from a driver-folder copy without the expected file | 1 | "W11: the expected statements file … is missing" | yes |
+| C12a | module folder with an extra `Extra.lean` | 1 | "W8: the module file Extra.lean … is the defining module of no audited declaration" | yes |
+| C12b | module folder with LastVisit only | 1 | "W8: row 0 names a defining module that is not …" | yes |
+| C12c | module folder with SupportArcs only | 1 | "W8: row 1 names a defining module that is not …" | yes |
+| C13 | scan of the genuine files | 0 | "Proof-source scan passed for 2 … Lean modules and 2 driver files." | yes |
+| C14a–f | six inserted lines in a LastVisit copy | 1 each | "forbidden token" `sorry` / `native_decide` / `set_option` / `def` / `theorem extra_public` / `@[` (all at LastVisit.lean:295) | yes ×6 |
+| C14g | docstring line beginning with "instance" | 0 | scan passed | yes |
+| C14h | fifth public theorem in a SupportArcs copy | 1 | "…SupportArcs.lean:270: forbidden token 'theorem extra_public'" | yes |
+| C15 | rerun into the same destination | 2 | "verify_plateau_last_visit_support_arcs: refused (exists): …" | yes |
+| C16 | destination `dev_evidence_1/nested` | 2 | "…refused (marker): …" | yes |
+| C17 scan ×4 | each target made private | 0 each | scan passed | reported (allowed) |
+| C17 signatures ×4 | that target's block absent | 1 each | "W10: … 3 signature blocks, not 4" | yes |
+| C17 inventory ×4 | that target's record renamed to the private name of the same module | 1 each | "W4: required target missing from the audit: <target>" | matches your expectation |
+| C18 | `not_both_entry_sides_support_of_gap_three` also declared in a LastVisit copy | 0 | scan passed | reported (allowed) |
+| C19 (added) | record 0 duplicated | 1 | "W2: the declaration identity of record 1 occurs in an earlier record" | yes |
+| C20 (added) | a record's text claims no axioms while it lists three | 1 | "W6: the text of record 0 is not the quoted rendering …" | yes |
+| C21 (added) | driver copy with a bare forbidden word | 1 | "forbidden token 'sorry' in a driver file" | yes |
+| C22 (added) | TheoremStatements copy containing the word axiom | 1 | "forbidden token 'axiom' in a driver file" | yes |
+| C23 (added, informational) | a public `…topRight_cell_last_pass_exchanged._proof_1_1` record added | 0 | passed: 34 declarations, 15 generated auxiliaries | see below |
+| C24 (added) | trailer's text total +1 | 1 | "W1: the trailer does not hold the true totals: 'end 33 88 6656'" | yes |
+
+- **C15 and C16** printed nothing on standard output and no Lean or Lake line. The destination's listing, with sizes and digests, was identical before and after both runs; `nested` does not exist.
+- **C17 inventory** inputs were rewritten by my script, not regenerated by Lean from a changed module.
+- **C23 needs your attention.** The model's W9 accepts a public `_proof_` constant under a target. My Phase 1 modules had six such constants before I refactored them away, and this checker would have passed them.
+- **C18.** The scan's rule (ii) allows each target name in either module. My understanding, not tested: what excludes two modules declaring one name is Lean itself. `KernelAudit.lean` and `TheoremStatements.lean` import both modules, and importing two modules that declare the same constant fails, so the driver would stop at its kernel-audit step. W2 would also reject a duplicated identity.
+
+## State check (01:06:33–40)
+- HEAD `a3d09ee7552b9c49e2bb9e47fb9b5db48547c471` on the new branch.
+- Status shows 3 lines: the module directory, the record, and `?? scripts/plateau_last_visit_support_arcs/`.
+- `diff --stat` is empty; nothing is staged.
+- `shasum -c` of the baseline list: 12,380 lines end `: OK`, 0 other lines.
+- Module digests are as above. The new folder holds exactly the five files. Each of the seven inherited driver folders lists its five files.
+
+## What the driver does not establish
+- It audits only the constants of the two new modules. The inherited library and `scripts/verify_parity.sh` are not run.
+- The kernel audit and the signature capture run in the same Lean environment, so they are not independent of each other. The exporter and nanoda check is the independent one.
+- W9 tests the shape of names only, and it accepts public auxiliaries of a target (C23).
+- The scan is lexical. It requires no target to be present (C17 scan) and allows target names in either module (C18). The presence of the targets is enforced by W4, W10 and W11 on Lean's outputs.
+- W11 checks that the signatures still equal the file Lean produced in my run. It does not compare them with the commission's fixed propositions; my conformance examples and your own check do that.
+- It says nothing about the mathematics beyond what the kernel accepted. It makes no claim that any pair of returns satisfies the hypotheses, and none about P3.
+
+## Failures, reruns, breaches and harness displays (all 2026-12-13)
+**Failures:**
+- The first diff command (01:00:37) failed: zsh does not split `set -- $pair`, so each `diff` exited 2. I redid the diffs with explicit commands into `driver_diff_2.txt`.
+- The signatures command (01:01:15) exited 1 only because a final `grep -c` counted 0 errors; `lake env lean` itself exited 0.
+- The `ls -d …/nested` in C15/C16 exiting non-zero was an expected check, not a failure.
+
+**Reruns:** step 0b's five reruns (00:54:26–43), all requested by the brief. One development run.
+
+**Breaches:**
+- Rule 1: five commands appended log text that names files without their absolute path — bare names, abbreviations, or `docs/` written as a relative folder. All file operations were absolute. I found these at the end and logged them at 01:07:40.
+- I also accept your Phase 1 finding: my Phase 1 count of "none" relative paths was wrong. Your ruling that "possible breach 3" is not a breach is noted.
+
+**Harness displays:**
+- The compaction note and the memory index at the start of Phase 2.
+- Two output paths under the harness's tasks folder for background runs, each followed by a task notification. I opened neither file nor that folder.
+
+**Disclosure:** the driver's guard, which is the model's unchanged code, lists the tree under the worktree's `docs/` folder by name and file status (os.listdir and lstat). No file content is read. This happened in the development run and in C15 and C16, as the brief requires.
+
+**Counts for Phase 2:** messages with more than one tool call: 0. Commands with a second `cd`: 0. Commands with a relative repository path in a file operation: 0 (the driver's own files use repository-relative paths, as the brief says is right). Commands whose appended log text is not fully absolute: 5 (above).
+
+## What I did not do
+- Nothing under `docs/` and no existing file changed. The only module change was the two citation edits of step 0b.
+- No inherited driver, verifier, exporter or nanoda run, and no repository build in Phase 2.
+- Nothing staged, no commit, no network.
+- No access to the original checkout, Turmites, vant-hunts or the six closed modules.
+- No `#eval` or `#reduce`, and no process stopped.
+- No later phase started.

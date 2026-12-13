@@ -1,0 +1,74 @@
+#!/bin/zsh
+# Orchestrator (lvs, last visit and two support arcs): make the DISPOSABLE CHECKOUT for the accepted verifier's run of record, and the empty parent
+# directory for the focused runs of record. Run ONCE, after the seven new source files are frozen.
+#   - SP/lvs_checkout: a local clone made from the isolated worktree of this commission, of its ONE branch only
+#     (`--no-local --single-branch`: git's own transport between two local directories, so only the objects that
+#     this branch reaches are copied; no network), at the baseline
+#     commit, plus byte copies of the milestone's new files (the two modules, the five driver files, the record),
+#     plus a copy-on-write copy of the worktree's .lake/build (ir, lib). It holds no untracked file of the original
+#     checkout (the clone copies commits only; the worktree holds this milestone's files only).
+#   - SP/lvs_record: an empty directory.
+# It writes nothing in the worktree and nothing in the original checkout. Every check prints what it found; a failed check stops the script.
+# usage: zsh make_checkout_lvs.sh        (no arguments; refuses when a destination exists)
+set -e
+SP=/private/tmp/claude-501/s/287161708042/scratchpad
+R=/Users/liamwelsh/.codex/worktrees/m2-last-visit-two-support-arcs-2026-12-12-5a5180c0/turmite-lean
+CK=$SP/lvs_checkout
+REC=$SP/lvs_record
+BASE=a3d09ee7552b9c49e2bb9e47fb9b5db48547c471
+BRANCH=lean/m2-last-visit-two-support-arcs-2026-12-12
+MOD=TurmiteLean/Highways/PlateauLastVisitSupportArcs
+DRV=scripts/plateau_last_visit_support_arcs
+RECORD=docs/m2_last_visit_support_arcs_instruction_verbatim.md
+test ! -e $CK
+test ! -e $REC
+echo "start $(date -u '+%Y-%m-%d %H:%M:%S GMT')"
+echo "repository HEAD: $(git -C $R rev-parse HEAD)"
+test "$(git -C $R rev-parse HEAD)" = $BASE
+git clone --quiet --no-local --single-branch --branch $BRANCH -- $R $CK
+echo "clone made; its HEAD: $(git -C $CK rev-parse HEAD) | branch: $(git -C $CK branch --show-current) | branches in the clone, local and remote-tracking: $(git -C $CK branch -a | wc -l | tr -d ' ')"
+test "$(git -C $CK rev-parse HEAD)" = $BASE
+echo "clone: tracked files $(git -C $CK ls-files | wc -l | tr -d ' ') | status entries $(git -C $CK --no-optional-locks status --porcelain | wc -l | tr -d ' ')"
+test "$(git -C $CK ls-files | wc -l | tr -d ' ')" = 12380
+test "$(git -C $CK --no-optional-locks status --porcelain | wc -l | tr -d ' ')" = 0
+echo "trees equal (clone HEAD^{tree} = repository HEAD^{tree}): $(git -C $CK rev-parse 'HEAD^{tree}') $(git -C $R rev-parse 'HEAD^{tree}')"
+test "$(git -C $CK rev-parse 'HEAD^{tree}')" = "$(git -C $R rev-parse 'HEAD^{tree}')"
+# the new files, byte copies
+mkdir $CK/$MOD
+for f in $(ls $R/$MOD); do cp -p $R/$MOD/$f $CK/$MOD/$f; done
+mkdir $CK/$DRV
+for f in $(ls $R/$DRV); do cp -p $R/$DRV/$f $CK/$DRV/$f; done
+cp -p $R/$RECORD $CK/$RECORD
+echo "new files copied; names in the module directory: $(ls $CK/$MOD | tr '\n' ' ')| in the driver directory: $(ls $CK/$DRV | tr '\n' ' ')"
+n=0; bad=0
+for f in $(ls $R/$MOD | sed "s#^#$MOD/#") $(ls $R/$DRV | sed "s#^#$DRV/#") $RECORD; do
+  n=$((n+1))
+  a=$(shasum -a 256 $R/$f | cut -d' ' -f1); b=$(shasum -a 256 $CK/$f | cut -d' ' -f1)
+  if test "$a" != "$b"; then bad=$((bad+1)); echo "DIFFERS: $f"; fi
+  echo "   $a  $f  mode $(stat -f '%Lp' $CK/$f) (repository $(stat -f '%Lp' $R/$f))"
+done
+echo "new files compared by sha256: $n | differing: $bad"
+test $bad = 0
+test $n = 8
+echo "status of the clone now:"
+git -C $CK --no-optional-locks status --porcelain
+test "$(git -C $CK --no-optional-locks status --porcelain | wc -l | tr -d ' ')" = 3
+echo "diff --stat of the clone (expect nothing): $(git -C $CK --no-optional-locks diff --stat | wc -l | tr -d ' ') lines"
+# the build directory: a copy-on-write copy of .lake/build only (the repository's .lake holds other names)
+echo "top-level names of the repository's .lake/build: $(ls -A $R/.lake/build | tr '\n' ' ')"
+mkdir $CK/.lake
+cp -c -R $R/.lake/build $CK/.lake/build
+echo "build directory copied: files in the repository's $(find $R/.lake/build -type f | wc -l | tr -d ' ') | in the clone's $(find $CK/.lake/build -type f | wc -l | tr -d ' ')"
+echo "status of the clone after the copy (expect the same 3 lines; .lake is ignored): $(git -C $CK --no-optional-locks status --porcelain | wc -l | tr -d ' ')"
+echo "the verifier's destination in the clone does not exist: $(test ! -e $CK/docs/m2_last_visit_support_arcs_parity_outputs && echo yes)"
+echo "names in the clone's docs/ that hold last_visit: $(ls $CK/docs | /usr/bin/grep -i -c 'last_visit' || true)"
+# the parent of the focused runs of record
+mkdir $REC
+echo "REC made: entries $(ls -A $REC | wc -l | tr -d ' ')"
+d=$REC; while true; do
+  if test -e $d/toolchain.txt; then echo "toolchain.txt found in $d"; exit 1; fi
+  test "$d" = / && break
+  d=${d:h}
+done
+echo "no directory on the chain from REC up to / directly holds a toolchain.txt"
+echo "end $(date -u '+%Y-%m-%d %H:%M:%S GMT')"

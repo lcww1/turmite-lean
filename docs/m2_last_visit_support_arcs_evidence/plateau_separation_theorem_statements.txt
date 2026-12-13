@@ -1,0 +1,226 @@
+TurmiteLean.Highways.PlateauSeparation.same_plateau_visited_eq : ∀ (m i j : Nat),
+  0 < m →
+    TurmiteLean.Highways.Plateau.firstReturn m ≤ i →
+      i ≤ TurmiteLean.Highways.Plateau.lastReturn m →
+        TurmiteLean.Highways.Plateau.firstReturn m ≤ j →
+          j ≤ TurmiteLean.Highways.Plateau.lastReturn m →
+            TurmiteLean.Parity.visitedIter i TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited =
+              TurmiteLean.Parity.visitedIter j TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited
+TurmiteLean.Highways.PlateauSeparation.firstReturn_odd : ∀ (m : Nat),
+  0 < m → TurmiteLean.Highways.Plateau.firstReturn m % 2 = 1
+TurmiteLean.Highways.PlateauSeparation.lastReturn_even : ∀ (m : Nat), TurmiteLean.Highways.Plateau.lastReturn m % 2 = 0
+TurmiteLean.Highways.PlateauSeparation.firstReturn_ne_lastReturn : ∀ (m : Nat),
+  0 < m → TurmiteLean.Highways.Plateau.firstReturn m ≠ TurmiteLean.Highways.Plateau.lastReturn m
+TurmiteLean.Highways.PlateauSeparation.nonempty_proper : ∀ (m : Nat),
+  0 < m →
+    TurmiteLean.Highways.Plateau.firstReturn m ≤ TurmiteLean.Highways.Plateau.lastReturn m →
+      TurmiteLean.Highways.Plateau.firstReturn m < TurmiteLean.Highways.Plateau.lastReturn m
+TurmiteLean.Highways.PlateauSeparation.end_strip_records_ne : ∀ (m i j : Nat),
+  0 < m →
+    i % 2 = 1 →
+      j % 2 = 1 →
+        i < j →
+          TurmiteLean.Highways.Plateau.firstReturn m ≤ i →
+            j ≤ TurmiteLean.Highways.Plateau.lastReturn m →
+              TurmiteLean.Highways.Plateau.lastReturn m < j + 4 →
+                (∀ (x : TurmiteLean.Cell),
+                    TurmiteLean.Parity.rotorOf (TurmiteLean.Parity.lapIter j TurmiteLean.Parity.blank x) =
+                      TurmiteLean.Parity.rotorOf (TurmiteLean.Parity.lapIter i TurmiteLean.Parity.blank x)) →
+                  TurmiteLean.Parity.stageRecord (TurmiteLean.Parity.lapIter i TurmiteLean.Parity.blank)
+                      (TurmiteLean.Parity.visitedIter i TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited) ≠
+                    TurmiteLean.Parity.stageRecord (TurmiteLean.Parity.lapIter j TurmiteLean.Parity.blank)
+                      (TurmiteLean.Parity.visitedIter j TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited)
+TurmiteLean.Highways.PlateauSeparation.collision_margin : ∀ (m i j : Nat),
+  0 < m →
+    i % 2 = 1 →
+      j % 2 = 1 →
+        i < j →
+          TurmiteLean.Highways.Plateau.firstReturn m ≤ i →
+            j ≤ TurmiteLean.Highways.Plateau.lastReturn m →
+              TurmiteLean.Parity.BlankReturnDataEq i j → j + 4 ≤ TurmiteLean.Highways.Plateau.lastReturn m
+TurmiteLean.Highways.PlateauSeparation.collision_margin_odd : ∀ (m i j : Nat),
+  0 < m →
+    i % 2 = 1 →
+      j % 2 = 1 →
+        i < j →
+          TurmiteLean.Highways.Plateau.firstReturn m ≤ i →
+            j ≤ TurmiteLean.Highways.Plateau.lastReturn m →
+              TurmiteLean.Parity.BlankReturnDataEq i j →
+                j + 5 ≤ TurmiteLean.Highways.Plateau.lastReturn m ∧
+                  5 ≤ TurmiteLean.Highways.Plateau.lastReturn m ∧ j ≤ TurmiteLean.Highways.Plateau.lastReturn m - 5
+TurmiteLean.Highways.PlateauSeparation.collision_margin_exists : ∀ (i j : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      i < j →
+        TurmiteLean.Parity.BlankReturnDataEq i j →
+          ∃ m,
+            0 < m ∧ TurmiteLean.Highways.Plateau.firstReturn m ≤ i ∧ j + 5 ≤ TurmiteLean.Highways.Plateau.lastReturn m
+TurmiteLean.Highways.PlateauSeparation.equal_visited_mem_plateau : ∀ (m k l : Nat),
+  0 < m →
+    TurmiteLean.Highways.Plateau.firstReturn m ≤ k →
+      k ≤ TurmiteLean.Highways.Plateau.lastReturn m →
+        0 < l →
+          TurmiteLean.Parity.visitedIter k TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited =
+              TurmiteLean.Parity.visitedIter l TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited →
+            TurmiteLean.Highways.Plateau.firstReturn m ≤ l ∧ l ≤ TurmiteLean.Highways.Plateau.lastReturn m
+TurmiteLean.Highways.PlateauSeparation.end_strip_isolated : ∀ (m k : Nat),
+  0 < m →
+    TurmiteLean.Highways.Plateau.firstReturn m ≤ k →
+      k ≤ TurmiteLean.Highways.Plateau.lastReturn m →
+        k % 2 = 1 →
+          TurmiteLean.Highways.Plateau.lastReturn m < k + 4 →
+            ∀ (l : Nat), l % 2 = 1 → TurmiteLean.Parity.BlankReturnDataEq k l → l = k
+TurmiteLean.Highways.PlateauSeparation.last_odd_return_mem : ∀ (m : Nat),
+  0 < m →
+    TurmiteLean.Highways.Plateau.firstReturn m ≤ TurmiteLean.Highways.Plateau.lastReturn m →
+      TurmiteLean.Highways.Plateau.firstReturn m ≤ TurmiteLean.Highways.Plateau.lastReturn m - 1 ∧
+        TurmiteLean.Highways.Plateau.lastReturn m - 1 ≤ TurmiteLean.Highways.Plateau.lastReturn m ∧
+          (TurmiteLean.Highways.Plateau.lastReturn m - 1) % 2 = 1 ∧
+            TurmiteLean.Highways.Plateau.lastReturn m < TurmiteLean.Highways.Plateau.lastReturn m - 1 + 4
+TurmiteLean.Highways.PlateauSeparation.last_odd_return_isolated : ∀ (m : Nat),
+  0 < m →
+    TurmiteLean.Highways.Plateau.firstReturn m ≤ TurmiteLean.Highways.Plateau.lastReturn m →
+      ∀ (l : Nat),
+        l % 2 = 1 →
+          TurmiteLean.Parity.BlankReturnDataEq (TurmiteLean.Highways.Plateau.lastReturn m - 1) l →
+            l = TurmiteLean.Highways.Plateau.lastReturn m - 1
+TurmiteLean.Highways.PlateauSeparation.third_last_odd_return_mem : ∀ (m : Nat),
+  0 < m →
+    TurmiteLean.Highways.Plateau.firstReturn m + 3 ≤ TurmiteLean.Highways.Plateau.lastReturn m →
+      TurmiteLean.Highways.Plateau.firstReturn m ≤ TurmiteLean.Highways.Plateau.lastReturn m - 3 ∧
+        TurmiteLean.Highways.Plateau.lastReturn m - 3 ≤ TurmiteLean.Highways.Plateau.lastReturn m ∧
+          (TurmiteLean.Highways.Plateau.lastReturn m - 3) % 2 = 1 ∧
+            TurmiteLean.Highways.Plateau.lastReturn m < TurmiteLean.Highways.Plateau.lastReturn m - 3 + 4
+TurmiteLean.Highways.PlateauSeparation.third_last_odd_return_isolated : ∀ (m : Nat),
+  0 < m →
+    TurmiteLean.Highways.Plateau.firstReturn m + 3 ≤ TurmiteLean.Highways.Plateau.lastReturn m →
+      ∀ (l : Nat),
+        l % 2 = 1 →
+          TurmiteLean.Parity.BlankReturnDataEq (TurmiteLean.Highways.Plateau.lastReturn m - 3) l →
+            l = TurmiteLean.Highways.Plateau.lastReturn m - 3
+TurmiteLean.Highways.PlateauSeparation.H4_lower : ∀ (m : Nat), 0 < m → m ≤ TurmiteLean.Highways.AreaClock.H4 m + 1
+TurmiteLean.Highways.PlateauSeparation.H4_unbounded : ∀ (N : Nat), ∃ m, 0 < m ∧ N < TurmiteLean.Highways.AreaClock.H4 m
+TurmiteLean.Highways.PlateauSeparation.tour_H4_mono : ∀ (m n : Nat),
+  0 < m →
+    m ≤ n →
+      TurmiteLean.Highways.ZeroTours.tour (TurmiteLean.Highways.AreaClock.H4 m) ≤
+        TurmiteLean.Highways.ZeroTours.tour (TurmiteLean.Highways.AreaClock.H4 n)
+TurmiteLean.Highways.PlateauSeparation.tour_H4_unbounded : ∀ (N : Nat),
+  ∃ m, 0 < m ∧ N < TurmiteLean.Highways.ZeroTours.tour (TurmiteLean.Highways.AreaClock.H4 m)
+TurmiteLean.Highways.PlateauSeparation.tour_H4_flat_of_no_increase : ∀ (m₀ : Nat),
+  (∀ (k : Nat),
+      m₀ ≤ k →
+        ¬TurmiteLean.Highways.ZeroTours.tour (TurmiteLean.Highways.AreaClock.H4 k) <
+            TurmiteLean.Highways.ZeroTours.tour (TurmiteLean.Highways.AreaClock.H4 (k + 1))) →
+    ∀ (d : Nat),
+      TurmiteLean.Highways.ZeroTours.tour (TurmiteLean.Highways.AreaClock.H4 (m₀ + d)) ≤
+        TurmiteLean.Highways.ZeroTours.tour (TurmiteLean.Highways.AreaClock.H4 m₀)
+TurmiteLean.Highways.PlateauSeparation.tour_H4_strict_increase : ∀ (N : Nat),
+  ∃ m,
+    0 < m ∧
+      N < TurmiteLean.Highways.ZeroTours.tour (TurmiteLean.Highways.AreaClock.H4 m) ∧
+        TurmiteLean.Highways.ZeroTours.tour (TurmiteLean.Highways.AreaClock.H4 m) <
+          TurmiteLean.Highways.ZeroTours.tour (TurmiteLean.Highways.AreaClock.H4 (m + 1))
+TurmiteLean.Highways.PlateauSeparation.late_nonempty_plateau : ∀ (N : Nat),
+  ∃ m,
+    0 < m ∧
+      N < TurmiteLean.Highways.Plateau.firstReturn m ∧
+        TurmiteLean.Highways.Plateau.firstReturn m < TurmiteLean.Highways.Plateau.lastReturn m
+TurmiteLean.Highways.PlateauSeparation.infinitely_many_isolated_odd_returns : ∀ (N : Nat),
+  ∃ k, N < k ∧ k % 2 = 1 ∧ ∀ (l : Nat), l % 2 = 1 → TurmiteLean.Parity.BlankReturnDataEq k l → l = k
+TurmiteLean.Highways.PlateauSeparation.labelDifference : Nat → Nat → TurmiteLean.Parity.Labels
+TurmiteLean.Highways.PlateauSeparation.returnMask : Nat → Nat → TurmiteLean.Cell → Prop
+TurmiteLean.Highways.PlateauSeparation.labelDifference_admissible : ∀ (i j : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      TurmiteLean.Parity.BlankReturnDataEq i j →
+        TurmiteLean.Parity.AdmissibleChange (TurmiteLean.Parity.lapIter i TurmiteLean.Parity.blank)
+          (TurmiteLean.Parity.visitedIter i TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited)
+          (TurmiteLean.Highways.PlateauSeparation.labelDifference i j)
+TurmiteLean.Highways.PlateauSeparation.field_eq_toggle : ∀ (i j : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      TurmiteLean.Parity.BlankReturnDataEq i j →
+        TurmiteLean.Parity.lapIter j TurmiteLean.Parity.blank =
+          TurmiteLean.Parity.toggleOn (TurmiteLean.Parity.lapIter i TurmiteLean.Parity.blank)
+            (TurmiteLean.Highways.PlateauSeparation.returnMask i j)
+TurmiteLean.Highways.PlateauSeparation.returnMask_visitCount_zero : ∀ (i j : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      TurmiteLean.Parity.BlankReturnDataEq i j →
+        ∀ (x : TurmiteLean.Cell),
+          TurmiteLean.Highways.PlateauSeparation.returnMask i j x →
+            TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter i TurmiteLean.Parity.blank) x = 0
+TurmiteLean.Highways.PlateauSeparation.returnMask_visitCount_one_zero : ∀ (i j : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      TurmiteLean.Parity.BlankReturnDataEq i j →
+        ∀ (x : TurmiteLean.Cell),
+          TurmiteLean.Highways.PlateauSeparation.returnMask i j x →
+            TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter (i + 1) TurmiteLean.Parity.blank) x = 0
+TurmiteLean.Highways.PlateauSeparation.returnMask_not_companion : ∀ (i j : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      TurmiteLean.Parity.BlankReturnDataEq i j →
+        ∀ (x : TurmiteLean.Cell),
+          TurmiteLean.Parity.CompanionCell (TurmiteLean.Parity.lapIter (i + 1) TurmiteLean.Parity.blank) x →
+            ¬TurmiteLean.Highways.PlateauSeparation.returnMask i j x
+TurmiteLean.Highways.PlateauSeparation.returnMask_visitCount_two_zero : ∀ (i j : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      TurmiteLean.Parity.BlankReturnDataEq i j →
+        ∀ (x : TurmiteLean.Cell),
+          TurmiteLean.Highways.PlateauSeparation.returnMask i j x →
+            TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter (i + 2) TurmiteLean.Parity.blank) x = 0
+TurmiteLean.Highways.PlateauSeparation.returnMask_off_origin_curves : ∀ (i j : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      TurmiteLean.Parity.BlankReturnDataEq i j →
+        ∀ (x : TurmiteLean.Cell),
+          TurmiteLean.Highways.PlateauSeparation.returnMask i j x →
+            ¬TurmiteLean.Parity.GammaCell (TurmiteLean.Parity.lapIter i TurmiteLean.Parity.blank) x ∧
+              ¬TurmiteLean.Parity.GammaCell (TurmiteLean.Parity.lapIter (i + 1) TurmiteLean.Parity.blank) x ∧
+                ¬TurmiteLean.Parity.GammaCell (TurmiteLean.Parity.lapIter (i + 2) TurmiteLean.Parity.blank) x ∧
+                  ¬TurmiteLean.Parity.CompanionCell (TurmiteLean.Parity.lapIter (i + 1) TurmiteLean.Parity.blank) x
+TurmiteLean.Highways.PlateauSeparation.field_shadow_step : ∀ (i j k : Nat),
+  (∀ (x : TurmiteLean.Cell),
+      TurmiteLean.Highways.PlateauSeparation.returnMask i j x →
+        TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter (i + k) TurmiteLean.Parity.blank) x = 0) →
+    TurmiteLean.Parity.lapIter (j + k) TurmiteLean.Parity.blank =
+        TurmiteLean.Parity.toggleOn (TurmiteLean.Parity.lapIter (i + k) TurmiteLean.Parity.blank)
+          (TurmiteLean.Highways.PlateauSeparation.returnMask i j) →
+      TurmiteLean.Parity.lapIter (j + (k + 1)) TurmiteLean.Parity.blank =
+        TurmiteLean.Parity.toggleOn (TurmiteLean.Parity.lapIter (i + (k + 1)) TurmiteLean.Parity.blank)
+          (TurmiteLean.Highways.PlateauSeparation.returnMask i j)
+TurmiteLean.Highways.PlateauSeparation.field_shadow : ∀ (i j : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      TurmiteLean.Parity.BlankReturnDataEq i j →
+        ∀ (k : Nat),
+          k ≤ 3 →
+            TurmiteLean.Parity.lapIter (j + k) TurmiteLean.Parity.blank =
+              TurmiteLean.Parity.toggleOn (TurmiteLean.Parity.lapIter (i + k) TurmiteLean.Parity.blank)
+                (TurmiteLean.Highways.PlateauSeparation.returnMask i j)
+TurmiteLean.Highways.PlateauSeparation.visitCount_shadow : ∀ (i j : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      TurmiteLean.Parity.BlankReturnDataEq i j →
+        ∀ (k : Nat),
+          k ≤ 3 →
+            TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter (j + k) TurmiteLean.Parity.blank) =
+              TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter (i + k) TurmiteLean.Parity.blank)
+TurmiteLean.Highways.PlateauSeparation.visited_shadow_step : ∀ (i j k : Nat),
+  TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter (j + k) TurmiteLean.Parity.blank) =
+      TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter (i + k) TurmiteLean.Parity.blank) →
+    TurmiteLean.Parity.visitedIter (j + k) TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited =
+        TurmiteLean.Parity.visitedIter (i + k) TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited →
+      TurmiteLean.Parity.visitedIter (j + (k + 1)) TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited =
+        TurmiteLean.Parity.visitedIter (i + (k + 1)) TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited
+TurmiteLean.Highways.PlateauSeparation.visited_shadow : ∀ (i j : Nat),
+  i % 2 = 1 →
+    j % 2 = 1 →
+      TurmiteLean.Parity.BlankReturnDataEq i j →
+        ∀ (k : Nat),
+          k ≤ 4 →
+            TurmiteLean.Parity.visitedIter (j + k) TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited =
+              TurmiteLean.Parity.visitedIter (i + k) TurmiteLean.Parity.blank TurmiteLean.Parity.emptyVisited

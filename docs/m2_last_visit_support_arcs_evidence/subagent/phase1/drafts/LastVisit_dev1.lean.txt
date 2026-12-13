@@ -1,0 +1,143 @@
+import TurmiteLean.Highways.PlateauNorthEdgeHistory.ColumnHistory
+
+namespace TurmiteLean.Highways.PlateauLastVisitSupportArcs
+open TurmiteLean.Parity PlateauFirstContact
+
+/-- Step (a): a cell of the half-open footprint of the times t u, …, t v − 1 lies in the stage visited set at `u`. -/
+private theorem footprint_cell_visited_at_start (u v : Nat) (h : BlankReturnDataEq u v) (c : Cell)
+    (hmem : c ∈ walkFootprint Parity.blank
+      (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+      (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v)) :
+    visitedIter u Parity.blank emptyVisited c = true := by
+  obtain ⟨n, hn, hcell⟩ := (mem_walkFootprint Parity.blank
+    (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+    (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v) c).mp hmem
+  have hW : (W Parity.blank (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v)).visited c = true :=
+    (W_visited_iff Parity.blank (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v) c).mpr
+      ⟨returnTime Parity.blank blank_blockAligned.finiteRotorSupport u + n, by omega, hcell⟩
+  rw [W_returnTime_visited Parity.blank blank_blockAligned v] at hW
+  obtain ⟨hV, -, -⟩ := (blankReturnDataEq_iff u v).mp h
+  rw [hV]
+  exact hW
+
+/-- Step (b): a cell of the stage visited set at `u` has a last lap `k < u` that visits it. -/
+private theorem exists_last_visiting_lap (u : Nat) (c : Cell)
+    (hvis : visitedIter u Parity.blank emptyVisited c = true) :
+    ∃ k, k < u ∧ 0 < visitCount (lapIter k Parity.blank) c ∧
+      (∀ m, k < m → m < u → visitCount (lapIter m Parity.blank) c = 0) := by
+  obtain ⟨k, hk, hg, hmax⟩ :=
+    exists_greatest_below (P := fun j => GammaCells Parity.blank j c) u (visited_gammaCells Parity.blank u c hvis)
+  refine ⟨k, hk, (gammaCell_iff (lapIter k Parity.blank) c).mp hg, fun m h₁ h₂ => ?_⟩
+  have hnot : ¬ 0 < visitCount (lapIter m Parity.blank) c :=
+    fun hpos => hmax m h₁ h₂ ((gammaCell_iff (lapIter m Parity.blank) c).mpr hpos)
+  omega
+
+/-- Step (c): laps that do not visit the cell `x` keep its symbol (`iter_symbol` with `lapIter_add`). -/
+private theorem symbol_const_of_zero_visits (i n : Nat) (x : Cell)
+    (hz : ∀ m, m < n → visitCount (lapIter (i + m) Parity.blank) x = 0) :
+    lapIter (i + n) Parity.blank x = lapIter i Parity.blank x := by
+  rw [lapIter_add i n Parity.blank]
+  apply iter_symbol n x
+  intro m hm
+  show visitCount (lapIter m (lapIter i Parity.blank)) x = 0
+  rw [← lapIter_add i m Parity.blank]
+  exact hz m hm
+
+/-- Step (d), a parity table: `a + 1 = 0` forces `a = 1`. -/
+private theorem parity_eq_one_of_add_one_eq_zero (a : Parity) (h : a + 1 = 0) : a = 1 := by
+  revert a
+  decide
+
+/-- Step (d): a lap that visits `x` and leaves it an even symbol exchanges it. -/
+private theorem exchanged_of_visit_even_after (σ : SymbolField) (x : Cell) (hpos : 0 < visitCount σ x)
+    (heven : parity (lapSymbols σ x) = 0) : Exchanged σ x := by
+  rcases visitCount_cases σ x with h0 | h1 | h2
+  · exfalso
+    omega
+  · apply (exchanged_single_iff σ x h1).mpr
+    have e : parity (σ x + increment (visitCount σ x)) = 0 := heven
+    rw [h1, parity_add, parity_increment_one] at e
+    exact parity_eq_one_of_add_one_eq_zero (parity (σ x)) e
+  · exact exchanged_of_double σ x h2
+
+theorem topRight_cell_last_pass_exchanged (u v : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+    (h : BlankReturnDataEq u v) (c : Cell)
+    (hc : c ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 ≤ c.2) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 = c.2 → d.1 ≤ c.1))
+    (k : Nat)
+    (hk : k < u ∧ 0 < visitCount (lapIter k Parity.blank) c ∧
+      (∀ m, k < m → m < u → visitCount (lapIter m Parity.blank) c = 0)) :
+    Exchanged (lapIter k Parity.blank) c := by
+  obtain ⟨hku, hpos, hzero⟩ := hk
+  have heven :=
+    (PlateauNorthEdgeHistory.topRight_cell_even_and_south_history_eq_north_history u v hu hv huv h c hc).1
+  have hconst := symbol_const_of_zero_visits (k + 1) (u - (k + 1)) c
+    (fun m hm => hzero (k + 1 + m) (by omega) (by omega))
+  have e : k + 1 + (u - (k + 1)) = u := by omega
+  rw [e, lapIter_succ'] at hconst
+  rw [hconst] at heven
+  exact exchanged_of_visit_even_after (lapIter k Parity.blank) c hpos heven
+
+theorem topRight_cell_side_history_eq_natParity_last_pass (u v : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1)
+    (huv : u < v) (h : BlankReturnDataEq u v) (c : Cell)
+    (hc : c ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 ≤ c.2) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 = c.2 → d.1 ≤ c.1))
+    (k : Nat)
+    (hk : k < u ∧ 0 < visitCount (lapIter k Parity.blank) c ∧
+      (∀ m, k < m → m < u → visitCount (lapIter m Parity.blank) c = 0)) :
+    ∀ s : Side, historyParity Parity.blank blank_blockAligned u ⟨c, s⟩ = natParity (k + 1) := by
+  have hex := topRight_cell_last_pass_exchanged u v hu hv huv h c hc k hk
+  obtain ⟨hku, hpos, hzero⟩ := hk
+  intro s
+  have hg : GammaCells Parity.blank k c := (gammaCell_iff (lapIter k Parity.blank) c).mpr hpos
+  have hsucc := historyParity_succ_gammaCell Parity.blank blank_blockAligned k c hg s
+  rw [ite_cond_eq_true _ _ (eq_true (Or.inl hex))] at hsucc
+  have hoff : ∀ m, m < u - (k + 1) → ¬ OnGamma (lapIter (k + 1 + m) Parity.blank) ⟨c, s⟩ :=
+    fun m hm => (visitCount_zero_iff (lapIter (k + 1 + m) Parity.blank) c).mp
+      (hzero (k + 1 + m) (by omega) (by omega)) s
+  have hconst := historyParity_blank_const_off_gamma (k + 1) (u - (k + 1)) ⟨c, s⟩ hoff
+  have e : k + 1 + (u - (k + 1)) = u := by omega
+  rw [e] at hconst
+  exact hconst.trans hsucc
+
+theorem topRight_cell_north_history_eq_natParity_last_pass (u v : Nat) (hu : u % 2 = 1)
+    (hv : v % 2 = 1) (huv : u < v) (h : BlankReturnDataEq u v) (c : Cell)
+    (hc : c ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 ≤ c.2) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 = c.2 → d.1 ≤ c.1)) :
+    ∃ k, k < u ∧ 0 < visitCount (lapIter k Parity.blank) c ∧
+      (∀ m, k < m → m < u → visitCount (lapIter m Parity.blank) c = 0) ∧
+      historyParity Parity.blank blank_blockAligned u ⟨(c.1, c.2 + 1), Side.south⟩ = natParity (k + 1) := by
+  obtain ⟨k, hku, hpos, hzero⟩ :=
+    exists_last_visiting_lap u c (footprint_cell_visited_at_start u v h c hc.1)
+  have hS := topRight_cell_side_history_eq_natParity_last_pass u v hu hv huv h c hc k ⟨hku, hpos, hzero⟩
+    Side.south
+  have hcol :=
+    (PlateauNorthEdgeHistory.topRight_cell_even_and_south_history_eq_north_history u v hu hv huv h c hc).2
+  exact ⟨k, hku, hpos, hzero, hcol.symm.trans hS⟩
+
+#print axioms topRight_cell_last_pass_exchanged
+#print axioms topRight_cell_side_history_eq_natParity_last_pass
+#print axioms topRight_cell_north_history_eq_natParity_last_pass
+
+end TurmiteLean.Highways.PlateauLastVisitSupportArcs

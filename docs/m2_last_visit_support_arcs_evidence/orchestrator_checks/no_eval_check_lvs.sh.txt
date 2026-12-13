@@ -1,0 +1,41 @@
+#!/bin/zsh
+# Orchestrator (lvs, last visit and two support arcs): read-only search for `#eval` and
+# `#reduce`
+#  (a) in every file whose name ends in .lean under the scratch folders of this round (the subagent's, the session's
+#      review folder, the input folders handed to the subagent, the focused run destinations, the nanoda check's Lean
+#      drivers of both of its runs, and the session's staging inputs and staging trees when they exist). NOT searched here: the
+#      nanoda snapshots, which hold copies of tracked sources and of the two new modules (the check's own step 1
+#      refuses such sources), and the disposable checkout, which is a clone of the tracked tree plus byte copies of
+#      the new files (compared by digest when it was made). A scratch copy that holds such a command is an INPUT OF
+#      A TEXT SCAN (the checker's scan controls and the session's sample write such copies and hand them to the
+#      Python checker); each matching line is printed so that this can be seen file by file;
+#  (b) in the four new Lean files of the repository (the two modules, two driver files);
+#  (c) in every script (.py, .sh) of those scratch folders and in the driver's checker and shell script: each matching
+#      line is printed, so that a script that WRITES such a command into a Lean file can be told from one that only
+#      names the token.
+# Reads only; writes nothing.
+# Usage: zsh no_eval_check_lvs.sh
+set -u
+SP=/private/tmp/claude-501/s/287161708042/scratchpad
+REPO=/Users/liamwelsh/.codex/worktrees/m2-last-visit-two-support-arcs-2026-12-12-5a5180c0/turmite-lean
+PAT='^(lvs|review_lvs|lvs_inputs_[a-z0-9]+|lvs_record|lvs_orch_[a-z0-9_]+|lvs_stage_[0-9]+)$'
+echo "written $(date -u '+%Y-%m-%d %H:%M:%S GMT')"
+echo "scratch folders of this round by name (lvs*): $(ls "$SP" | grep -E '^(review_)?lvs' | tr '\n' ' ')"
+echo "== (a) scratch files ending in .lean: files searched, files with a matching line =="
+for d in $(ls "$SP" | grep -E "$PAT") lvs_nanoda_record/coverage lvs_nanoda_record/configs lvs_nanoda/coverage lvs_nanoda/configs; do
+  [ -d "$SP/$d" ] || continue
+  n=$(find "$SP/$d" -type f -name '*.lean' | wc -l | tr -d ' ')
+  m=$(find "$SP/$d" -type f -name '*.lean' -exec grep -l -E '#eval|#reduce' {} + 2>/dev/null | wc -l | tr -d ' ')
+  echo "$d: $n file(s) ending in .lean, $m with a line holding #eval or #reduce"
+  find "$SP/$d" -type f -name '*.lean' -exec grep -H -n -E '#eval|#reduce' {} + 2>/dev/null | sed "s|$SP/||" | cut -c1-220 | sed 's/^/     /'
+done
+echo "== (b) the four new Lean files of the repository =="
+for f in TurmiteLean/Highways/PlateauLastVisitSupportArcs/LastVisit.lean TurmiteLean/Highways/PlateauLastVisitSupportArcs/SupportArcs.lean scripts/plateau_last_visit_support_arcs/KernelAudit.lean scripts/plateau_last_visit_support_arcs/TheoremStatements.lean; do
+  echo "$f: $(grep -c -E '#eval|#reduce' "$REPO/$f") line(s)"
+done
+echo "== (c) scripts: every line holding #eval or #reduce =="
+for d in $(ls "$SP" | grep -E "$PAT"); do
+  find "$SP/$d" -type f \( -name '*.py' -o -name '*.sh' \) -exec grep -H -n -E '#eval|#reduce' {} + 2>/dev/null | sed "s|$SP/||" | cut -c1-230
+done
+grep -H -n -E '#eval|#reduce' "$REPO/scripts/plateau_last_visit_support_arcs/check_outputs.py" "$REPO/scripts/plateau_last_visit_support_arcs/verify_plateau_last_visit_support_arcs.sh" | sed "s|$REPO/||" | cut -c1-230
+echo "== end =="

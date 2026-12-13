@@ -1,0 +1,152 @@
+Bash commands of the record that start such a process: 31 | starts in them: 39
+----- 2026-12-13T00:04:45 | starts in the command: 1
+cd REPO && mkdir SP/lvs && { echo "step 0 preflight: start"; date -u; } >> SP/lvs/clock.txt && { echo "== date -u"; date -u; echo "== HEAD"; git -C REPO rev-parse HEAD; echo "== HEAD with parents"; git -C REPO rev-list --parents -n 1 HEAD; echo "== branch --show-current"; git -C REPO branch --show-current; echo "== status --porcelain"; git -C REPO --no-optional-locks status --porcelain; echo "== diff --cached --name-only (line count)"; git -C REPO --no-optional-locks diff --cached --name-only | wc -l; echo "== lake env lean --version"; nice -n 19 lake env lean --version; echo "exit status: $?"; date -u; } > SP/lvs/preflight.txt 2>&1; echo "command exit: $?"; cat SP/lvs/preflight.txt
+----- 2026-12-13T00:16:34 | starts in the command: 1
+cd REPO && { echo "step 2 dev compile LastVisit_dev1 start"; date -u; } >> SP/lvs/clock.txt && { nice -n 19 lake env lean SP/lvs/dev/LastVisit_dev1.lean > SP/lvs/dev/LastVisit_dev1_out.txt 2>&1; echo "exit status: $?"; date -u; } | tee -a SP/lvs/clock.txt; wc -l SP/lvs/dev/LastVisit_dev1_out.txt; head -c 6000 SP/lvs/dev/LastVisit_dev1_out.txt
+----- 2026-12-13T00:16:50 | starts in the command: 1
+cd REPO && cat >> SP/lvs/steps_log.txt <<'EOF'
+Step 2 dev compile 1 (lvs/dev/LastVisit_dev1.lean, output LastVisit_dev1_out.txt): exit 0; one warning: ite_cond_eq_true deprecated (use ite_eq_left_of_eq_true); #print axioms of the three theorems: propext, Classical.choice, Quot.sound. No unused-variable warning.
+EOF
+python3 -I -c "
+import sys
+src='SP/lvs/dev/LastVisit_dev1.lean'
+dst='SP/lvs/dev/LastVisit_dev2.lean'
+t=open(src,encoding='utf-8').read()
+old='rw [ite_cond_eq_true _ _ (eq_true (Or.inl hex))] at hsucc'
+new='rw [ite_eq_left_of_eq_true (eq_true (Or.inl hex))] at hsucc'
+assert t.count(old)==1
+open(dst,'x',encoding='utf-8').write(t.replace(old,new))
+print('written', dst)
+" && { echo "step 2 dev compile LastVisit_dev2 start"; date -u; } >> SP/lvs/clock.txt && { nice -n 19 lake env lean SP/lvs/dev/LastVisit_dev2.lean > SP/lvs/dev/LastVisit_dev2_out.txt 2>&1; echo "exit status: $?"; date -u; } | tee -a SP/lvs/clock.txt; head -c 4000 SP/lvs/dev/LastVisit_dev2_out.txt
+----- 2026-12-13T00:17:03 | starts in the command: 1
+cd REPO && cat >> SP/lvs/failures.txt <<'EOF'
+[2026-12-13, dev compile ended Sun Dec 13 00:16:51 UTC 2026 per clock.txt] development compile 2 of LastVisit (lvs/dev/LastVisit_dev2.lean): exit 1, one error: rewrite with ite_eq_left_of_eq_true (eq_true ...) did not match, because the lemma's first explicit argument is the then-branch, not the hypothesis. Counted as a failed compilation of a proof under development (LastVisit attempts so far: 2, of which 1 failed).
+EOF
+python3 -I -c "
+src='SP/lvs/dev/LastVisit_dev2.lean'
+dst='SP/lvs/dev/LastVisit_dev3.lean'
+t=open(src,encoding='utf-8').read()
+old='rw [ite_eq_left_of_eq_true (eq_true (Or.inl hex))] at hsucc'
+new='rw [ite_eq_left_of_eq_true _ _ (eq_true (Or.inl hex))] at hsucc'
+assert t.count(old)==1
+open(dst,'x',encoding='utf-8').write(t.replace(old,new))
+print('written', dst)
+" && { echo "step 2 dev compile LastVisit_dev3 start"; date -u; } >> SP/lvs/clock.txt && { nice -n 19 lake env lean SP/lvs/dev/LastVisit_dev3.lean > SP/lvs/dev/LastVisit_dev3_out.txt 2>&1; echo "exit status: $?"; date -u; } | tee -a SP/lvs/clock.txt; head -c 4000 SP/lvs/dev/LastVisit_dev3_out.txt
+----- 2026-12-13T00:17:44 | starts in the command: 1
+cd REPO && cat >> SP/lvs/steps_log.txt <<'EOF'
+Step 2 dev compile 3 (lvs/dev/LastVisit_dev3.lean, ite_eq_left_of_eq_true _ _ (eq_true ...)): exit 0, no warning, the three theorems depend on propext, Classical.choice, Quot.sound.
+Step 3 (early, development only): lvs/dev/SupportArcs_dev1.lean written.
+EOF
+{ echo "step 3 dev compile SupportArcs_dev1 start"; date -u; } >> SP/lvs/clock.txt && { nice -n 19 lake env lean SP/lvs/dev/SupportArcs_dev1.lean > SP/lvs/dev/SupportArcs_dev1_out.txt 2>&1; echo "exit status: $?"; date -u; } | tee -a SP/lvs/clock.txt; head -c 5000 SP/lvs/dev/SupportArcs_dev1_out.txt
+----- 2026-12-13T00:22:36 | starts in the command: 1
+cd REPO && python3 -I SP/lvs/scan_tool.py SP/lvs/dev/scan_LastVisit_final1.txt SP/lvs/dev/LastVisit_final1.lean; { echo "step 2 dev compile LastVisit_final1 start"; date -u; } >> SP/lvs/clock.txt && { nice -n 19 lake env lean SP/lvs/dev/LastVisit_final1.lean > SP/lvs/dev/LastVisit_final1_out.txt 2>&1; echo "exit status: $?"; date -u; } | tee -a SP/lvs/clock.txt; head -c 4000 SP/lvs/dev/LastVisit_final1_out.txt
+----- 2026-12-13T00:23:12 | starts in the command: 2
+cd REPO && { echo "step 2 lake build LastVisit start"; date -u; } >> SP/lvs/clock.txt && { nice -n 19 lake build TurmiteLean.Highways.PlateauLastVisitSupportArcs.LastVisit > SP/lvs/build_LastVisit.txt 2>&1; echo "lake build exit status: $?"; date -u; } | tee -a SP/lvs/clock.txt && { echo "step 2 lake env lean LastVisit start"; date -u; } >> SP/lvs/clock.txt && { nice -n 19 lake env lean REPO/TurmiteLean/Highways/PlateauLastVisitSupportArcs/LastVisit.lean > SP/lvs/lean_LastVisit.txt 2>&1; echo "lake env lean exit status: $?"; date -u; } | tee -a SP/lvs/clock.txt; echo "== build_LastVisit.txt"; cat SP/lvs/build_LastVisit.txt; echo "== lean_LastVisit.txt"; cat SP/lvs/lean_LastVisit.txt
+----- 2026-12-13T00:26:42 | starts in the command: 1
+cd REPO && python3 -I -c "
+src='SP/lvs/dev/SupportArcs_final1.lean'
+dst='SP/lvs/dev/SupportArcs_final2.lean'
+t=open(src,encoding='utf-8').read()
+reps=[
+('/-- Proved again (model \`ShortestGap.lean\` line 259, unchanged): the label at m + 1 is the label at m plus Γ_m\'s\nindicator. -/',
+ '/-- Proved again (model \`ShortestGap.lean\` line 259, unchanged): the one-lap update of the actual label. -/'),
+('/-- Proved again (model \`ShortestGap.lean\` lines 303 to 338, unchanged): δ q = 1 puts q on exactly one of Γ_{r+1}, Γ_{r+2}. -/',
+ '/-- Proved again (\`ShortestGap.lean\` lines 303 to 338, unchanged): δ q = 1 puts q on exactly one of Γ_{r+1}, Γ_{r+2}. -/'),
+('/-- Steps (iv) and (v): δ = 1 on both entry sides of \`x\` gives no visit at u, …, u + ρ and counts summing to 2 at r + 1, r + 2. -/',
+ '/-- Steps (iv) and (v): δ = 1 at both entry sides of \`x\`: no visit at u, …, u + ρ, counts summing to 2 at r + 1, r + 2. -/'),
+('/-- Step (vi): no visit at u, …, u + ρ and counts summing to 2 at r + 1, r + 2 give σ_{u+ρ+3} x = σ_u x + increment 2. -/',
+ '/-- Step (vi): zero visits at u, …, u + ρ and counts summing to 2 at r + 1, r + 2 give σ_{r+3} x = σ_u x + increment 2. -/'),
+]
+for a,b in reps:
+    assert t.count(a)==1, a[:60]
+    t=t.replace(a,b)
+open(dst,'x',encoding='utf-8').write(t)
+for i,l in enumerate(t.split('\n'),1):
+    if len(l)>120: print('long line', i, len(l))
+print('written', dst)
+" && python3 -I SP/lvs/scan_tool.py SP/lvs/dev/scan_SupportArcs_final2.txt SP/lvs/dev/SupportArcs_final2.lean && { echo "step 3 dev compile SupportArcs_final2 start"; date -u; } >> SP/lvs/clock.txt && { nice -n 19 lake env lean SP/lvs/dev/SupportArcs_final2.lean > SP/lvs/dev/SupportArcs_final2_out.txt 2>&1; echo "exit status: $?"; date -u; } | tee -a SP/lvs/clock.txt; head -c 4000 SP/lvs/dev/SupportArcs_final2_out.txt
+----- 2026-12-13T00:27:52 | starts in the command: 2
+cd REPO && echo "CORRECTION to the previous Step 3 line: LastVisit.lean received SIX Edit calls since its creation (not five): (1) item (4)/(5) wording and (2) 'is vacuous' [these two in one message: breach 2], (3) the inherited list, (4) re-wrap of the 'Until this module' lines, (5) re-wrap of the 'It imports' lines, (6) the core-library list. All docstring only." >> SP/lvs/steps_log.txt && { echo "step 3 lake build SupportArcs start"; date -u; } >> SP/lvs/clock.txt && { nice -n 19 lake build TurmiteLean.Highways.PlateauLastVisitSupportArcs.SupportArcs > SP/lvs/build_SupportArcs.txt 2>&1; echo "lake build exit status: $?"; date -u; } | tee -a SP/lvs/clock.txt && { echo "step 3 lake env lean SupportArcs start"; date -u; } >> SP/lvs/clock.txt && { nice -n 19 lake env lean REPO/TurmiteLean/Highways/PlateauLastVisitSupportArcs/SupportArcs.lean > SP/lvs/lean_SupportArcs.txt 2>&1; echo "lake env lean exit status: $?"; date -u; } | tee -a SP/lvs/clock.txt; echo "== build_SupportArcs.txt: Built/warning/error lines, Replayed count, last line"; /usr/bin/grep -n -E 'Built|warning|error' SP/lvs/build_SupportArcs.txt; /usr/bin/grep -c 'Replayed' SP/lvs/build_SupportArcs.txt; tail -n 4 SP/lvs/build_SupportArcs.txt; echo "== lean_SupportArcs.txt"; cat SP/lvs/lean_SupportArcs.txt
+----- 2026-12-13T00:28:06 | starts in the command: 2
+cd REPO && { echo "step 3 rebuild LastVisit (docstring edits) start"; date -u; } >> SP/lvs/clock.txt && { nice -n 19 lake build TurmiteLean.Highways.PlateauLastVisitSupportArcs.LastVisit > SP/lvs/build_LastVisit_2.txt 2>&1; echo "lake build exit status: $?"; date -u; } | tee -a SP/lvs/clock.txt && { echo "step 3 lake env lean LastVisit (2) start"; date -u; } >> SP/lvs/clock.txt && { nice -n 19 lake env lean REPO/TurmiteLean/Highways/PlateauLastVisitSupportArcs/LastVisit.lean > SP/lvs/lean_LastVisit_2.txt 2>&1; echo "lake env lean exit status: $?"; date -u; } | tee -a SP/lvs/clock.txt; echo "== build_LastVisit_2.txt: Built/warning/error lines, Replayed count, last line"; /usr/bin/grep -n -E 'Built|warning|error' SP/lvs/build_LastVisit_2.txt; /usr/bin/grep -c 'Replayed' SP/lvs/build_LastVisit_2.txt; tail -n 1 SP/lvs/build_LastVisit_2.txt; echo "== lean_LastVisit_2.txt"; cat SP/lvs/lean_LastVisit_2.txt; echo "== hashes"; shasum -a 256 REPO/TurmiteLean/Highways/PlateauLastVisitSupportArcs/LastVisit.lean REPO/TurmiteLean/Highways/PlateauLastVisitSupportArcs/SupportArcs.lean; wc -l -c REPO/TurmiteLean/Highways/PlateauLastVisitSupportArcs/LastVisit.lean REPO/TurmiteLean/Highways/PlateauLastVisitSupportArcs/SupportArcs.lean; stat -f '%Lp %N' REPO/TurmiteLean/Highways/PlateauLastVisitSupportArcs/LastVisit.lean; date -u
+----- 2026-12-13T00:28:21 | background call | starts in the command: 1
+cd REPO && cat >> SP/lvs/steps_log.txt <<'EOF'
+Step 3 FINAL (2026-12-13): lake build TurmiteLean.Highways.PlateauLastVisitSupportArcs.SupportArcs (end Sun Dec 13 00:27:53 UTC 2026): exit 0, "Build completed successfully (181 jobs).", output build_SupportArcs.txt; only Built line: SupportArcs (1.2s); 9 Replayed; no warning/error. lake env lean on SupportArcs.lean (end 00:27:54): exit 0, output lean_SupportArcs.txt; #print axioms TD: [propext, Classical.choice, Quot.sound].
+Step 3: first module changed (docstring only) while working on the second: rebuilt under new names. lake build LastVisit (end Sun Dec 13 00:28:07 UTC 2026): exit 0, "Build completed successfully (191 jobs).", output build_LastVisit_2.txt; only Built line LastVisit (795ms); 11 Replayed; no warning/error. lake env lean LastVisit (end 00:28:08): exit 0, output lean_LastVisit_2.txt; TB, TC, TA: [propext, Classical.choice, Quot.sound].
+Hashes at Sun Dec 13 00:28:08 UTC 2026: LastVisit.lean 287 lines 21893 bytes mode 644 sha256 5ce7ca53680dad2c4c3e5202b8ae8b23a788061a725b24997b298df35a110c43 (the earlier 8b5e46e2... version is superseded by docstring edits); SupportArcs.lean 269 lines 18523 bytes mode 644 sha256 82018dd2c37ce73b516a3eff8608ac8fb31a584cfccf89e7059a0586f04d894b.
+Step 4: repository build launched in the background (output build_repository.txt).
+EOF
+{ echo "step 4 repository build start"; date -u; } >> SP/lvs/clock.txt; { nice -n 19 lake build > SP/lvs/build_repository.txt 2>&1; echo "repository build exit status: $? at $(date -u)" >> SP/lvs/build_repository_status.txt; { echo "step 4 repository build end"; date -u; } >> SP/lvs/clock.txt; }
+----- 2026-12-13T00:34:51 | starts in the command: 1
+cd REPO && python3 -I SP/lvs/gen_conform.py SP/lvs_inputs_open/targets_fixed.lean SP/lvs/conform.lean && /usr/bin/grep -c -E '#eval|#reduce|native_decide|sorry|admit' SP/lvs/conform.lean; { echo "step 5 conform run 1 start"; date -u; } >> SP/lvs/clock.txt && { nice -n 19 lake env lean SP/lvs/conform.lean > SP/lvs/conform_out.txt 2>&1; echo "exit status: $?"; date -u; } | tee -a SP/lvs/clock.txt; wc -l SP/lvs/conform_out.txt; /usr/bin/grep -n -E 'error|warning' SP/lvs/conform_out.txt | head -n 30
+----- 2026-12-13T00:35:16 | starts in the command: 1
+cd REPO && cat >> SP/lvs/failures.txt <<'EOF'
+[2026-12-13, run ended Sun Dec 13 00:34:53 UTC 2026 per clock.txt] conformance run 1 (lvs/conform.lean, output lvs/conform_out.txt): exit 1; six errors, all "failed to compile definition, consider marking it as 'noncomputable'" at the scratch abbreviations t, F, sigma, T, hist, delta of Part 2 (code generation of abbreviations over noncomputable definitions); no other error or warning line. Remedy: a new generator lvs/gen_conform_2.py (copy with "noncomputable abbrev" for those six) writes lvs/conform_2.lean; conform.lean and conform_out.txt are kept unchanged.
+EOF
+python3 -I -c "
+src='SP/lvs/gen_conform.py'
+dst='SP/lvs/gen_conform_2.py'
+t=open(src,encoding='utf-8').read()
+reps=[('\nabbrev t (i : Nat)','\nnoncomputable abbrev t (i : Nat)'),
+('\nabbrev F (u v : Nat)','\nnoncomputable abbrev F (u v : Nat)'),
+('\nabbrev σ (m : Nat)','\nnoncomputable abbrev σ (m : Nat)'),
+('\nabbrev T (m : Nat)','\nnoncomputable abbrev T (m : Nat)'),
+('\nabbrev hist (m : Nat)','\nnoncomputable abbrev hist (m : Nat)'),
+('\nabbrev δ (u v : Nat)','\nnoncomputable abbrev δ (u v : Nat)'),
+('generated by lvs/gen_conform.py from','generated by lvs/gen_conform_2.py from')]
+for a,b in reps:
+    assert t.count(a)==1, a
+    t=t.replace(a,b)
+open(dst,'x',encoding='utf-8').write(t)
+print('written', dst)
+" && python3 -I SP/lvs/gen_conform_2.py SP/lvs_inputs_open/targets_fixed.lean SP/lvs/conform_2.lean && { echo "step 5 conform run 2 start"; date -u; } >> SP/lvs/clock.txt && { nice -n 19 lake env lean SP/lvs/conform_2.lean > SP/lvs/conform_2_out.txt 2>&1; echo "exit status: $?"; date -u; } | tee -a SP/lvs/clock.txt; wc -l SP/lvs/conform_2_out.txt; /usr/bin/grep -n -E 'error|warning' SP/lvs/conform_2_out.txt | head -n 30
+----- 2026-12-13T00:35:42 | starts in the command: 1
+cd REPO && { echo "step 6 inventory run start"; date -u; } >> SP/lvs/clock.txt && { nice -n 19 lake env lean SP/lvs/inventory.lean > SP/lvs/inventory_out.txt 2>&1; echo "exit status: $?"; date -u; } | tee -a SP/lvs/clock.txt; wc -l SP/lvs/inventory_out.txt; /usr/bin/grep -n -E 'error|warning|TOTAL|^[^ ].*CONSTANT' SP/lvs/inventory_out.txt | head -n 40
+----- 2026-12-13T00:37:50 | starts in the command: 2
+cd REPO && python3 -I -c "
+for p in ['REPO/TurmiteLean/Highways/PlateauLastVisitSupportArcs/LastVisit.lean','REPO/TurmiteLean/Highways/PlateauLastVisitSupportArcs/SupportArcs.lean']:
+    for i,l in enumerate(open(p,encoding='utf-8').read().split('\n'),1):
+        if len(l)>120 and i>4: print(p.split('/')[-1],'long line',i,len(l))
+" && python3 -I SP/lvs/scan_tool.py SP/lvs/dev/scan_after_refactor_check.txt REPO/TurmiteLean/Highways/PlateauLastVisitSupportArcs/LastVisit.lean && { echo "step 6 refactor: lake build LastVisit (3) start"; date -u; } >> SP/lvs/clock.txt && { nice -n 19 lake build TurmiteLean.Highways.PlateauLastVisitSupportArcs.LastVisit > SP/lvs/build_LastVisit_3.txt 2>&1; echo "lake build exit status: $?"; date -u; } | tee -a SP/lvs/clock.txt && { echo "step 6 refactor: lake env lean LastVisit (3) start"; date -u; } >> SP/lvs/clock.txt && { nice -n 19 lake env lean REPO/TurmiteLean/Highways/PlateauLastVisitSupportArcs/LastVisit.lean > SP/lvs/lean_LastVisit_3.txt 2>&1; echo "lake env lean exit status: $?"; date -u; } | tee -a SP/lvs/clock.txt; /usr/bin/grep -n -E 'Built|warning|error' SP/lvs/build_LastVisit_3.txt; /usr/bin/grep -c 'Replayed' SP/lvs/build_LastVisit_3.txt; tail -n 1 SP/lvs/build_LastVisit_3.txt; echo "== lean_LastVisit_3.txt"; cat SP/lvs/lean_LastVisit_3.txt
+----- 2026-12-13T00:38:05 | starts in the command: 2
+cd REPO && cat >> SP/lvs/failures.txt <<'EOF'
+[2026-12-13] RERUNS after the refactor of LastVisit.lean (index arithmetic of TB and TC moved to the private last_interval_zero_visits so that no generated constant is public): rebuild of LastVisit by name (output build_LastVisit_3.txt, end Sun Dec 13 00:37:52 UTC 2026, exit 0) and explicit lake env lean (lean_LastVisit_3.txt, exit 0) = rerun 2 of the first module's build and compile; conformance rerun of the unchanged lvs/conform_2.lean (output conform_2_out_rerun.txt) = rerun 1 of the conformance check; inventory rerun (output inventory_out_2.txt) = rerun 1 of the inventory; the repository build is to be rerun at the end = rerun 1 of step 4.
+EOF
+{ echo "step 6 inventory rerun start"; date -u; } >> SP/lvs/clock.txt && { nice -n 19 lake env lean SP/lvs/inventory.lean > SP/lvs/inventory_out_2.txt 2>&1; echo "inventory exit status: $?"; date -u; } | tee -a SP/lvs/clock.txt && { echo "step 5 conformance rerun start"; date -u; } >> SP/lvs/clock.txt && { nice -n 19 lake env lean SP/lvs/conform_2.lean > SP/lvs/conform_2_out_rerun.txt 2>&1; echo "conformance exit status: $?"; date -u; } | tee -a SP/lvs/clock.txt; echo "== conformance rerun: error/warning lines, identical to run 2?"; /usr/bin/grep -c -E 'error|warning' SP/lvs/conform_2_out_rerun.txt; cmp SP/lvs/conform_2_out.txt SP/lvs/conform_2_out_rerun.txt && echo "conform_2_out_rerun.txt identical to conform_2_out.txt"; echo "== inventory: CONSTANT lines and totals"; /usr/bin/grep -E '^CONSTANT|TOTAL|private: |^ +[0-9]+\)' SP/lvs/inventory_out_2.txt | paste - - | sed -E 's/  private: / | private=/' ; tail -n 3 SP/lvs/inventory_out_2.txt
+----- 2026-12-13T00:39:08 | starts in the command: 1
+cd REPO && { echo "step 4 repository build RERUN (final) start"; date -u; } >> SP/lvs/clock.txt && { nice -n 19 lake build > SP/lvs/build_repository_2.txt 2>&1; echo "repository build exit status: $?"; date -u; } | tee -a SP/lvs/clock.txt; echo "== build_repository_2.txt (whole)"; cat SP/lvs/build_repository_2.txt
+----- 2026-12-13T00:54:25 | background call | starts in the command: 4
+cd REPO && cat >> SP/lvs/steps_log.txt <<'EOF'
+Step 0b edits (Edit tool, one per message): REPO/TurmiteLean/Highways/PlateauLastVisitSupportArcs/SupportArcs.lean, (1) module docstring paragraph "Proved again, privately": "(its lines 303 to 338)" became "(its lines 303 to 339; the commission of this milestone cites 303–338)", re-wrapping the touched lines 83-85 into 83-86 (lengths 119, 118, 115, 31); (2) the one-line docstring of onGamma_succ_xor_succ_succ (old line 113, new line 114): "lines 303 to 338" became "lines 303 to 339". diff against SP/lvs/SupportArcs_before_0b.lean (output SP/lvs/SupportArcs_0b_diff.txt): hunks "83,85c83,86" and "113c114" only. New file: 270 lines, 18573 bytes, mode 644, sha256 43a31aaea0f973c5846a90d5dd1991f17ee547a7fe4b6ddd6ede2fe55d9cbe33. The paragraph gained one line, so every later line of the module moved down by one.
+Step 0b checks launched in the background (one process at a time): lake build SupportArcs, lake env lean on the module, the conformance file again, the inventory again, the scan again.
+EOF
+{ echo "step 0b checks start (background)"; date -u; } >> SP/lvs/clock.txt; { nice -n 19 lake build TurmiteLean.Highways.PlateauLastVisitSupportArcs.SupportArcs > SP/lvs/build_SupportArcs_2.txt 2>&1; echo "lake build SupportArcs exit status: $? at $(date -u)" >> SP/lvs/p2_0b_status.txt; nice -n 19 lake env lean REPO/TurmiteLean/Highways/PlateauLastVisitSupportArcs/SupportArcs.lean > SP/lvs/lean_SupportArcs_2.txt 2>&1; echo "lake env lean SupportArcs exit status: $? at $(date -u)" >> SP/lvs/p2_0b_status.txt; nice -n 19 lake env lean SP/lvs/conform_2.lean > SP/lvs/conform_2_out_after_0b.txt 2>&1; echo "conformance exit status: $? at $(date -u)" >> SP/lvs/p2_0b_status.txt; nice -n 19 lake env lean SP/lvs/inventory.lean > SP/lvs/inventory_out_3.txt 2>&1; echo "inventory exit status: $? at $(date -u)" >> SP/lvs/p2_0b_status.txt; python3 -I SP/lvs/scan_tool.py SP/lvs/scan_after_0b.txt REPO/TurmiteLean/Highways/PlateauLastVisitSupportArcs/LastVisit.lean REPO/TurmiteLean/Highways/PlateauLastVisitSupportArcs/SupportArcs.lean > SP/lvs/scan_after_0b_stdout.txt 2>&1; echo "scan exit status: $? at $(date -u)" >> SP/lvs/p2_0b_status.txt; { echo "step 0b checks end"; date -u; } >> SP/lvs/clock.txt; }
+----- 2026-12-13T01:01:15 | starts in the command: 1
+cd REPO && cat >> SP/lvs/steps_log.txt <<'EOF'
+Step 1 make_driver: python3 -I SP/lvs/make_driver.py (after mkdir of REPO/scripts/plateau_last_visit_support_arcs) exit 0 at the clock entry "step 1: make_driver.py run": every asserted count held on the first run; four files written, mode 644: KernelAudit.lean 5553 bytes, TheoremStatements.lean 1491, check_outputs.py 29610, verify_plateau_last_visit_support_arcs.sh 36031. Table: SP/lvs/driver_replacements.txt. Diffs: SP/lvs/driver_diff_2.txt (436 lines; four diff -u, each exit 1; the first attempt SP/lvs/driver_diff.txt failed, see failures.txt).
+EOF
+{ echo "step 1: signatures by lake env lean on the new TheoremStatements.lean"; date -u; } >> SP/lvs/clock.txt && { nice -n 19 lake env lean REPO/scripts/plateau_last_visit_support_arcs/TheoremStatements.lean > SP/lvs/expected_theorem_statements_lean.txt; echo "lake env lean exit status: $?"; date -u; } 2>&1 | tee -a SP/lvs/clock.txt; wc -l -c SP/lvs/expected_theorem_statements_lean.txt; shasum -a 256 SP/lvs/expected_theorem_statements_lean.txt; /usr/bin/grep -c -E 'error|warning' SP/lvs/expected_theorem_statements_lean.txt
+----- 2026-12-13T01:01:35 | background call | starts in the command: 1
+cd REPO && { echo "step 2: development run 1 start (background)"; date -u; } >> SP/lvs/clock.txt; { EVIDENCE=SP/lvs/dev_evidence_1 nice -n 19 sh REPO/scripts/plateau_last_visit_support_arcs/verify_plateau_last_visit_support_arcs.sh > SP/lvs/dev_run_1.txt 2>&1; echo "exit status: $? at $(date -u)" >> SP/lvs/dev_run_1.txt; { echo "step 2: development run 1 end"; date -u; } >> SP/lvs/clock.txt; }
+----- 2026-12-13T01:24:51 | background call | starts in the command: 1
+cd REPO && { echo "PHASE 2d step 4: development run 2 start (background)"; date -u; } >> SP/lvs/clock.txt; { EVIDENCE=SP/lvs/dev_evidence_2 nice -n 19 sh REPO/scripts/plateau_last_visit_support_arcs/verify_plateau_last_visit_support_arcs.sh > SP/lvs/dev_run_2.txt 2>&1; echo "exit status: $? at $(date -u)" >> SP/lvs/dev_run_2.txt; { echo "PHASE 2d step 4: development run 2 end"; date -u; } >> SP/lvs/clock.txt; }
+----- 2026-12-13T01:31:52 | background call | starts in the command: 1
+cd REPO && date -u > SP/lvs/record_parity_start.txt && EVIDENCE=docs/m2_last_visit_support_arcs_parity_outputs nice -n 19 sh SP/lvs_checkout/scripts/verify_parity.sh > SP/lvs/record_parity_run.txt 2>&1; echo "exit $?" > SP/lvs/record_parity_exit.txt; date -u >> SP/lvs/record_parity_exit.txt
+----- 2026-12-13T01:44:40 | background call | starts in the command: 1
+cd REPO && date -u > SP/lvs/record_f2f3_start.txt && EVIDENCE=SP/lvs_record/focused_f2_f3 nice -n 19 sh scripts/plateau_slide_failure/verify_plateau_slide_failure.sh > SP/lvs/record_f2f3_run.txt 2>&1; echo "exit $?" > SP/lvs/record_f2f3_exit.txt; date -u >> SP/lvs/record_f2f3_exit.txt
+----- 2026-12-13T01:45:41 | background call | starts in the command: 1
+cd REPO && date -u > SP/lvs/record_trc_start.txt && EVIDENCE=SP/lvs_record/focused_top_right_cell nice -n 19 sh scripts/plateau_top_right_cell/verify_plateau_top_right_cell.sh > SP/lvs/record_trc_run.txt 2>&1; echo "exit $?" > SP/lvs/record_trc_exit.txt; date -u >> SP/lvs/record_trc_exit.txt
+----- 2026-12-13T01:46:26 | background call | starts in the command: 1
+cd REPO && date -u > SP/lvs/record_lrs_start.txt && EVIDENCE=SP/lvs_record/focused_lower_row_separation nice -n 19 sh scripts/plateau_lower_row_separation/verify_plateau_lower_row_separation.sh > SP/lvs/record_lrs_run.txt 2>&1; echo "exit $?" > SP/lvs/record_lrs_exit.txt; date -u >> SP/lvs/record_lrs_exit.txt
+----- 2026-12-13T01:47:08 | background call | starts in the command: 1
+cd REPO && date -u > SP/lvs/record_sss_start.txt && EVIDENCE=SP/lvs_record/focused_south_support_side nice -n 19 sh scripts/plateau_south_support_side/verify_plateau_south_support_side.sh > SP/lvs/record_sss_run.txt 2>&1; echo "exit $?" > SP/lvs/record_sss_exit.txt; date -u >> SP/lvs/record_sss_exit.txt
+----- 2026-12-13T01:47:46 | background call | starts in the command: 1
+cd REPO && date -u > SP/lvs/record_fcv_start.txt && EVIDENCE=SP/lvs_record/focused_first_contact_visit_count nice -n 19 sh scripts/plateau_first_contact_visit_count/verify_plateau_first_contact_visit_count.sh > SP/lvs/record_fcv_run.txt 2>&1; echo "exit $?" > SP/lvs/record_fcv_exit.txt; date -u >> SP/lvs/record_fcv_exit.txt
+----- 2026-12-13T01:48:27 | background call | starts in the command: 1
+cd REPO && date -u > SP/lvs/record_ags_start.txt && EVIDENCE=SP/lvs_record/focused_all_gap_sharing nice -n 19 sh scripts/plateau_all_gap_sharing/verify_plateau_all_gap_sharing.sh > SP/lvs/record_ags_run.txt 2>&1; echo "exit $?" > SP/lvs/record_ags_exit.txt; date -u >> SP/lvs/record_ags_exit.txt
+----- 2026-12-13T01:49:06 | background call | starts in the command: 1
+cd REPO && date -u > SP/lvs/record_neh_start.txt && EVIDENCE=SP/lvs_record/focused_north_edge_history nice -n 19 sh scripts/plateau_north_edge_history/verify_plateau_north_edge_history.sh > SP/lvs/record_neh_run.txt 2>&1; echo "exit $?" > SP/lvs/record_neh_exit.txt; date -u >> SP/lvs/record_neh_exit.txt
+----- 2026-12-13T01:49:46 | background call | starts in the command: 1
+cd REPO && date -u > SP/lvs/record_lvs_start.txt && EVIDENCE=SP/lvs_record/focused_last_visit_support_arcs nice -n 19 sh scripts/plateau_last_visit_support_arcs/verify_plateau_last_visit_support_arcs.sh > SP/lvs/record_lvs_run.txt 2>&1; echo "exit $?" > SP/lvs/record_lvs_exit.txt; date -u >> SP/lvs/record_lvs_exit.txt
+----- 2026-12-13T01:50:46 | background call | starts in the command: 1
+cd REPO && date -u > SP/lvs/record_build_start.txt && nice -n 19 lake build > SP/lvs/record_build_run.txt 2>&1; echo "exit $?" > SP/lvs/record_build_exit.txt; date -u >> SP/lvs/record_build_exit.txt

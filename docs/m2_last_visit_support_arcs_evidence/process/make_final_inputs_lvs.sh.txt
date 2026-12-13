@@ -1,0 +1,113 @@
+#!/bin/zsh
+# Orchestrator (lvs, last visit and two support arcs): write the generated inputs of the placement into
+# SP/lvs_orch_stage_inputs (which must not exist). Reads scratch files, the session's own record and the last copy
+# of the subagent's record; runs the session's read-only checks (hashing of the worktree's files against the
+# baseline list and the frozen list, the no-evaluation search, the read-only check of the original checkout, the
+# comparison of the nanoda snapshot with the worktree). Writes nothing in the worktree or in the original checkout.
+# Starts no Lean, Lake, exporter or nanoda process. Modelled on the previous Lean round's make_final_inputs_neh.sh.
+# Usage: zsh make_final_inputs_lvs.sh <final README> <final commit message> <final failures list> <report text>
+#            <figures file> <the Phase 4 brief as issued> <k of the subagent's stage_<k>> <last copy of its record>
+#        AUDITS (environment, optional): the labels of the audits files in order; default "P1 P2 P2bcd P3 P4 P5".
+#        STAMPS (environment, optional): the labels of the send-stamp files in order; default "P1 P2 P2b P2c P2d P3 P4 P5".
+set -e
+SP=/private/tmp/claude-501/s/287161708042/scratchpad
+R=$SP/review_lvs
+A=$SP/lvs
+X=$SP/lvs_orch_stage_inputs
+WT=/Users/liamwelsh/.codex/worktrees/m2-last-visit-two-support-arcs-2026-12-12-5a5180c0/turmite-lean
+S=/Users/liamwelsh/.claude/projects/-Users-liamwelsh-Claude-Turmites--claude-worktrees-m2-reachability-anchors-6967ba/8c0c61ff-8ad6-4082-8493-713316c37b97.jsonl
+START=2026-12-12T23:47:24
+[ $# -eq 8 ] || { echo "usage: see the head of this script"; exit 1; }
+readme=$1; message=$2; failures=$3; report=$4; figures=$5; brief=$6; k=$7; lastcopy=$8
+for f in $readme $message $failures $report $figures $brief $lastcopy $A/stage_$k/MANIFEST.txt $A/stage_map_$k.tsv; do
+  [ -f $f ] || { echo "missing: $f"; exit 1; }
+done
+[ ! -e $X ] || { echo "exists already: $X"; exit 1; }
+AU=(${=AUDITS:-P1 P2 P2bcd P3 P4 P5})
+ST=(${=STAMPS:-P1 P2 P2b P2c P2d P3 P4 P5})
+now() { date -u '+%Y-%m-%d %H:%M:%S GMT' }
+mkdir $X
+cp $readme $X/evidence_README.md
+cp $message $X/commit_message.txt
+cp $failures $X/my_failures.txt
+
+# (1) the nanoda README: the snapshot against the worktree once more, then the values, then the text
+python3 -I $R/snapshot_vs_worktree_lvs.py $SP/lvs_nanoda_record > $X/snapshot_vs_worktree_output_before_staging.txt
+python3 -I $R/make_nanoda_values_lvs.py $lastcopy $X/snapshot_vs_worktree_output_before_staging.txt $X/nanoda_readme_values.txt > $X/make_nanoda_values_stdout.tmp
+python3 -I $R/make_nanoda_readme_lvs.py $R/nanoda_run_dev.txt $R/nanoda_run_record.txt $SP/lvs_nanoda_record $X/nanoda_readme_values.txt $X/nanoda_README.md >> $X/make_nanoda_values_stdout.tmp
+rm $X/make_nanoda_values_stdout.tmp
+
+# (2) the checks of the subagent's staging tree and of the report's text
+for f in $R/check_subagent_stage_[0-9]*_output.txt(N) $R/main_text_check_output_v[0-9]*.txt(N) $R/cite_check_output_v[0-9]*.txt(N) $R/decl_cite_check_output_v[0-9]*.txt(N); do
+  case "$(basename $f)" in
+    main_text_check_output_v${FINALV:-none}.txt|cite_check_output_v${FINALV:-none}.txt|decl_cite_check_output_v${FINALV:-none}.txt) continue;;
+  esac
+  cp $f $X/
+done
+python3 -I $R/check_subagent_stage_lvs.py $A/stage_$k $A/stage_map_$k.tsv > $X/check_subagent_stage_output.txt
+python3 -I $R/main_text_check_lvs.py $report $figures $brief > $X/main_text_check_output.txt
+python3 -I $R/cite_check_lvs.py $report > $X/cite_check_output.txt
+python3 -I $R/decl_cite_check_lvs.py $report > $X/decl_cite_check_output.txt
+python3 -I $R/readme_paths_check_lvs.py $readme $A/stage_map_$k.tsv > $X/readme_paths_check_output.txt
+python3 -I $R/readme_paths_check_lvs.py $X/nanoda_README.md $A/stage_map_$k.tsv nanoda/ > $X/readme_paths_check_nanoda_output.txt
+
+# (3) the audits of the subagent's record, joined
+{
+  echo "Script audits of the subagent's record by the orchestrating session, phase by phase, joined $(now)."
+  echo "Each part was written just after the hand-back of its phase from a copy of the record (submitted tool inputs"
+  echo "only; counts and shortened heads; SP = the session's scratchpad, REPO = the repository). The parts are joined"
+  echo "unchanged; each keeps its own head lines."
+  for p in $AU; do
+    [ -f $R/audits_$p.txt ] || { echo "missing audits: $p" >&2; exit 1; }
+    echo; echo "################ audits_$p.txt"; cat $R/audits_$p.txt
+  done
+} > $X/orchestrator_transcript_audits.txt
+
+# (4) messages and listings of both records
+python3 -I $R/extract_sent.py $S ${START}Z $X/messages_to_subagent.txt > /dev/null
+python3 -I $R/subagent_process_commands_lvs.py $lastcopy > $X/subagent_process_commands_output.txt
+python3 -I $R/subagent_process_command_lines_lvs.py $lastcopy > $X/subagent_process_command_lines_output.txt
+python3 -I $R/runs_of_record_commands_lvs.py $lastcopy $SP $WT > $X/runs_of_record_commands_at_staging_output.txt
+python3 -I $R/subagent_compaction_marks_lvs.py $lastcopy > $X/subagent_compaction_marks_output.txt
+python3 -I $R/subagent_inherited_reads_lvs.py $lastcopy > $X/subagent_inherited_reads_output.txt
+python3 -I $R/my_process_commands_lvs.py $S $START > $X/my_process_commands_output.txt
+stampfiles=(); for p in $ST; do [ -f $R/send_stamp_$p.txt ] || { echo "missing stamp: $p"; exit 1; }; stampfiles+=($R/send_stamp_$p.txt); done
+python3 -I $R/cross_overlap_lvs.py $S $START $lastcopy $stampfiles > $X/cross_overlap_output.txt
+python3 -I $R/my_closed_modules_and_writes_lvs.py $S $START > $X/my_closed_modules_and_writes_output.txt
+python3 -I $R/my_inherited_displays_lvs.py $S $START > $X/my_inherited_displays_output.txt
+python3 -I $R/original_checkout_touches_lvs.py $S $START > $X/original_checkout_touches_output.txt
+# added 2026-12-13 for Phase 5: the same search and my audit script over the WHOLE last copy of the subagent's record,
+# and my check that no text given to the subagent quotes the review
+python3 -I $R/original_checkout_touches_lvs.py $lastcopy 2026-12-13T00:03:59 > $X/extra_subagent_record_calls_naming_the_original_checkout_output.txt
+python3 -I $R/audit_phase.py $lastcopy 2026-12-13T00:03:59 > $X/extra_audit_of_the_whole_last_copy_output.txt
+python3 -I $R/review_not_quoted_lvs.py $S 2026-12-12T21:31:11.595Z 2026-12-12T23:47:24 > $X/extra_review_not_quoted_output.txt
+
+# (5) the last checks before the placement
+zsh $R/no_eval_check_lvs.sh > $X/no_eval_check_output.txt
+{
+  echo "shasum -a 256 -c of the list of the eight frozen files (frozen_eight.sha256), run from the worktree at $(now)"
+  (cd $WT && shasum -a 256 -c $R/frozen_eight.sha256)
+} > $X/frozen_eight_check_before_staging.txt
+t0=$(now); (cd $WT && shasum -a 256 -c $SP/baseline_lvs/tracked.sha256 > $R/tracked_baseline_check_before_staging.txt 2>&1) || true; t1=$(now)
+{
+  echo "Re-hashes of the worktree's tracked files against the list taken on 2026-12-12 before the work (shasum -a 256 -c of"
+  echo "that list, run from the worktree; 12,380 lines in the list). The full listings (one line per file) are not placed."
+  for pair in "after_phase3|$(TZ=UTC stat -f '%Sm' -t '%Y-%m-%d %H:%M:%S' $R/tracked_baseline_check_after_phase3.txt) GMT (the listing's file time)" "before_staging|$t0 to $t1"; do
+    lab=${pair%%|*}; when=${pair#*|}; f=$R/tracked_baseline_check_$lab.txt
+    echo "$lab: $when | lines $(wc -l < $f | tr -d ' ') | lines ending in ': OK' $(/usr/bin/grep -c ': OK$' $f || true) | other lines $(/usr/bin/grep -c -v ': OK$' $f || true) | listing: $(wc -c < $f | tr -d ' ') bytes, sha256 $(shasum -a 256 $f | cut -c1-64)"
+  done
+  echo "status of the worktree at $(now): $(git -C $WT --no-optional-locks status --porcelain | wc -l | tr -d ' ') lines | staged paths $(git -C $WT --no-optional-locks diff --cached --name-only | wc -l | tr -d ' ') | tracked files differing from the index $(git -C $WT --no-optional-locks diff --name-only | wc -l | tr -d ' ') | HEAD $(git -C $WT rev-parse HEAD) on $(git -C $WT branch --show-current)"
+} > $X/tracked_baseline_check_summary.txt
+# changed 2026-12-13: the third check of the original checkout is run by the session just BEFORE this script, because
+# the commit message and the README, which are arguments of this script, state its aggregate count
+[ -f $R/original_checkout_state_before_commit_output.txt ] || { echo "missing: the third check of the original checkout"; exit 1; }
+python3 -I $R/original_checkout_output_for_evidence_lvs.py $R/original_checkout_state_at_start_as_displayed.txt $X/original_checkout_state_at_start_output.txt > /dev/null
+python3 -I $R/original_checkout_output_for_evidence_lvs.py $R/original_checkout_state_after_phase3_output.txt $X/original_checkout_state_after_phase3_output.txt > /dev/null
+python3 -I $R/original_checkout_output_for_evidence_lvs.py $R/original_checkout_state_before_commit_output.txt $X/original_checkout_state_before_commit_output.txt > /dev/null
+
+# (6) the clock, last
+cp $SP/lvs_orchestrator_clock.txt $X/orchestrator_clock.txt
+echo "files written: $(ls $X | wc -l | tr -d ' ')"
+tail -n 4 $X/tracked_baseline_check_summary.txt | cut -c1-260
+tail -n 1 $X/original_checkout_state_before_commit_output.txt
+tail -n 3 $X/snapshot_vs_worktree_output_before_staging.txt | cut -c1-200

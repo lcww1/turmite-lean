@@ -1,0 +1,35 @@
+| # | kind | module | name | dependencies |
+|---:|---|---|---|---|
+| 0 | thm | SupportArcs | `TurmiteLean.Highways.PlateauLastVisitSupportArcs.not_both_entry_sides_support_of_gap_three` | propext, Classical.choice, Quot.sound |
+| 1 | thm | LastVisit | `TurmiteLean.Highways.PlateauLastVisitSupportArcs.topRight_cell_last_pass_exchanged` | propext, Classical.choice, Quot.sound |
+| 2 | thm | LastVisit | `TurmiteLean.Highways.PlateauLastVisitSupportArcs.topRight_cell_north_history_eq_natParity_last_pass` | propext, Classical.choice, Quot.sound |
+| 3 | thm | LastVisit | `TurmiteLean.Highways.PlateauLastVisitSupportArcs.topRight_cell_side_history_eq_natParity_last_pass` | propext, Classical.choice, Quot.sound |
+| 4 | thm | LastVisit | `_private.TurmiteLean.Highways.PlateauLastVisitSupportArcs.LastVisit.0.TurmiteLean.Highways.PlateauLastVisitSupportArcs.exchanged_of_visit_even_after` | propext, Classical.choice, Quot.sound |
+| 5 | thm | LastVisit | `_private.TurmiteLean.Highways.PlateauLastVisitSupportArcs.LastVisit.0.TurmiteLean.Highways.PlateauLastVisitSupportArcs.exchanged_of_visit_even_after._proof_1_1` | propext, Classical.choice, Quot.sound |
+| 6 | thm | LastVisit | `_private.TurmiteLean.Highways.PlateauLastVisitSupportArcs.LastVisit.0.TurmiteLean.Highways.PlateauLastVisitSupportArcs.exists_last_visiting_lap` | propext, Classical.choice, Quot.sound |
+| 7 | thm | LastVisit | `_private.TurmiteLean.Highways.PlateauLastVisitSupportArcs.LastVisit.0.TurmiteLean.Highways.PlateauLastVisitSupportArcs.exists_last_visiting_lap._proof_1_1` | propext, Classical.choice, Quot.sound |
+| 8 | thm | LastVisit | `_private.TurmiteLean.Highways.PlateauLastVisitSupportArcs.LastVisit.0.TurmiteLean.Highways.PlateauLastVisitSupportArcs.footprint_cell_visited_at_u` | propext, Classical.choice, Quot.sound |
+| 9 | thm | LastVisit | `_private.TurmiteLean.Highways.PlateauLastVisitSupportArcs.LastVisit.0.TurmiteLean.Highways.PlateauLastVisitSupportArcs.footprint_cell_visited_at_u._proof_1_1` | propext, Classical.choice, Quot.sound |
+| 10 | thm | LastVisit | `_private.TurmiteLean.Highways.PlateauLastVisitSupportArcs.LastVisit.0.TurmiteLean.Highways.PlateauLastVisitSupportArcs.last_interval_zero_visits` | propext, Classical.choice, Quot.sound |
+| 11 | thm | LastVisit | `_private.TurmiteLean.Highways.PlateauLastVisitSupportArcs.LastVisit.0.TurmiteLean.Highways.PlateauLastVisitSupportArcs.last_interval_zero_visits._proof_1_1` | propext, Quot.sound |
+| 12 | thm | LastVisit | `_private.TurmiteLean.Highways.PlateauLastVisitSupportArcs.LastVisit.0.TurmiteLean.Highways.PlateauLastVisitSupportArcs.last_interval_zero_visits._proof_1_2` | propext, Quot.sound |
+| 13 | thm | LastVisit | `_private.TurmiteLean.Highways.PlateauLastVisitSupportArcs.LastVisit.0.TurmiteLean.Highways.PlateauLastVisitSupportArcs.last_interval_zero_visits._proof_1_3` | propext, Quot.sound |
+| 14 | thm | LastVisit | `_private.TurmiteLean.Highways.PlateauLastVisitSupportArcs.LastVisit.0.TurmiteLean.Highways.PlateauLastVisitSupportArcs.parity_eq_one_of_add_one_eq_zero` | propext |
+| 15 | thm | LastVisit | `_private.TurmiteLean.Highways.PlateauLastVisitSupportArcs.LastVisit.0.TurmiteLean.Highways.PlateauLastVisitSupportArcs.symbol_const_of_zero_visits` | propext, Classical.choice, Quot.sound |
+| 16 | thm | SupportArcs | `_private.TurmiteLean.Highways.PlateauLastVisitSupportArcs.SupportArcs.0.TurmiteLean.Highways.PlateauLastVisitSupportArcs.gammaIndicator_profile_of_labelDifference_one` | propext, Classical.choice, Quot.sound |
+| 17 | thm | SupportArcs | `_private.TurmiteLean.Highways.PlateauLastVisitSupportArcs.SupportArcs.0.TurmiteLean.Highways.PlateauLastVisitSupportArcs.gammaIndicator_profile_of_labelDifference_one._proof_1_1` | propext, Classical.choice, Quot.sound |
+| 18 | thm | SupportArcs | `_private.TurmiteLean.Highways.PlateauLastVisitSupportArcs.SupportArcs.0.TurmiteLean.Highways.PlateauLastVisitSupportArcs.gammaIndicator_profile_of_labelDifference_one._proof_1_2` | propext, Classical.choice, Quot.sound |
+| 19 | thm | SupportArcs | `_private.TurmiteLean.Highways.PlateauLastVisitSupportArcs.SupportArcs.0.TurmiteLean.Highways.PlateauLastVisitSupportArcs.history_label_succ` | propext, Classical.choice, Quot.sound |
+| 20 | thm | SupportArcs | `_private.TurmiteLean.Highways.PlateauLastVisitSupportArcs.SupportArcs.0.TurmiteLean.Highways.PlateauLastVisitSupportArcs.increment_add_increment` | propext, Quot.sound |
+| 21 | thm | SupportArcs | `_private.TurmiteLean.Highways.PlateauLastVisitSupportArcs.SupportArcs.0.TurmiteLean.Highways.PlateauLastVisitSupportArcs.increment_add_increment._proof_1_1` | propext, Quot.sound |
+| 22 | thm | SupportArcs | `_private.TurmiteLean.Highways.PlateauLastVisitSupportArcs.SupportArcs.0.TurmiteLean.Highways.PlateauLastVisitSupportArcs.onGamma_succ_xor_succ_succ` | propext, Classical.choice, Quot.sound |
+| 23 | thm | SupportArcs | `_private.TurmiteLean.Highways.PlateauLastVisitSupportArcs.SupportArcs.0.TurmiteLean.Highways.PlateauLastVisitSupportArcs.onGamma_succ_xor_succ_succ._proof_1_1` | propext, Quot.sound |
+| 24 | thm | SupportArcs | `_private.TurmiteLean.Highways.PlateauLastVisitSupportArcs.SupportArcs.0.TurmiteLean.Highways.PlateauLastVisitSupportArcs.symbol_add_assoc_table` | (none) |
+| 25 | thm | SupportArcs | `_private.TurmiteLean.Highways.PlateauLastVisitSupportArcs.SupportArcs.0.TurmiteLean.Highways.PlateauLastVisitSupportArcs.symbol_const_of_zero_visits` | propext, Classical.choice, Quot.sound |
+| 26 | thm | SupportArcs | `_private.TurmiteLean.Highways.PlateauLastVisitSupportArcs.SupportArcs.0.TurmiteLean.Highways.PlateauLastVisitSupportArcs.symbol_gap_three_of_counts` | propext, Classical.choice, Quot.sound |
+| 27 | thm | SupportArcs | `_private.TurmiteLean.Highways.PlateauLastVisitSupportArcs.SupportArcs.0.TurmiteLean.Highways.PlateauLastVisitSupportArcs.symbol_gap_three_of_counts._proof_1_1` | propext, Classical.choice, Quot.sound |
+| 28 | thm | SupportArcs | `_private.TurmiteLean.Highways.PlateauLastVisitSupportArcs.SupportArcs.0.TurmiteLean.Highways.PlateauLastVisitSupportArcs.symbol_gap_three_of_counts._proof_1_2` | propext, Classical.choice, Quot.sound |
+| 29 | thm | SupportArcs | `_private.TurmiteLean.Highways.PlateauLastVisitSupportArcs.SupportArcs.0.TurmiteLean.Highways.PlateauLastVisitSupportArcs.symbol_succ` | propext, Classical.choice, Quot.sound |
+| 30 | thm | SupportArcs | `_private.TurmiteLean.Highways.PlateauLastVisitSupportArcs.SupportArcs.0.TurmiteLean.Highways.PlateauLastVisitSupportArcs.visitCounts_of_both_entry_sides` | propext, Classical.choice, Quot.sound |
+| 31 | thm | SupportArcs | `_private.TurmiteLean.Highways.PlateauLastVisitSupportArcs.SupportArcs.0.TurmiteLean.Highways.PlateauLastVisitSupportArcs.visitCounts_of_both_entry_sides._proof_1_1` | propext, Classical.choice, Quot.sound |
+| 32 | thm | SupportArcs | `_private.TurmiteLean.Highways.PlateauLastVisitSupportArcs.SupportArcs.0.TurmiteLean.Highways.PlateauLastVisitSupportArcs.visitCounts_of_both_entry_sides._proof_1_2` | propext, Classical.choice, Quot.sound |

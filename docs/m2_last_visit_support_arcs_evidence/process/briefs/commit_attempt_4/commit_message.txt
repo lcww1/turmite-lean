@@ -1,0 +1,363 @@
+M2: kernel-check last visit to the top-right cell and exclusion of two support arcs
+
+Adds kernel-checked proofs, in Lean 4.34.1, of the four statements commissioned in
+docs/m2_last_visit_support_arcs_instruction_verbatim.md (its targets A to D), on the new
+branch lean/m2-last-visit-two-support-arcs-2026-12-12, on top of a3d09ee7 (the commit of
+the paper audit docs/m2_p3_north_edge_history_forcing_audit.md), with one report and
+focused evidence. Additions only: no existing file is changed. The work was done in an
+isolated linked worktree of the repository, as the commission asks.
+
+New modules TurmiteLean/Highways/PlateauLastVisitSupportArcs/LastVisit.lean (three
+public theorems) and SupportArcs.lean (one public theorem); neither imports the other.
+All four statements are about the blank walk and take odd u < v (u % 2 = 1, v % 2 = 1)
+and BlankReturnDataEq u v. A, B and C take in addition a prescribed cell c that is
+top-right in the walk footprint of the times from the return time of u up to, and not
+including, the return time of v (c in the footprint, no cell of it above c, none to its
+right in its row). With
+  σ m for lapIter m Parity.blank,
+  h   for historyParity Parity.blank blank_blockAligned u (the history label at the
+  return u),
+  qN  for ⟨(c.1, c.2 + 1), Side.south⟩ (the south side of the cell north of c: the north
+  edge of c, read from the neighbouring cell)
+(the statements write all of this out; no definition is added):
+- topRight_cell_north_history_eq_natParity_last_pass (LastVisit.lean, the commission's
+  A):
+    ∃ k, k < u ∧ 0 < visitCount (σ k) c ∧ (∀ m, k < m → m < u → visitCount (σ m) c = 0)
+    ∧ h qN = natParity (k + 1);
+- topRight_cell_last_pass_exchanged (LastVisit.lean, its B), for every k : Nat with the
+  one hypothesis k < u ∧ 0 < visitCount (σ k) c ∧ (∀ m, k < m → m < u → visitCount (σ m)
+  c = 0):
+    Exchanged (σ k) c;
+- topRight_cell_side_history_eq_natParity_last_pass (LastVisit.lean, its C), for every k
+  with the same hypothesis:
+    ∀ s : Side, h ⟨c, s⟩ = natParity (k + 1);
+- not_both_entry_sides_support_of_gap_three (SupportArcs.lean, its D), with ρ,
+  FirstSinglePass u v ρ and v = u + ρ + 3 in place of the cell c, for every x : Cell:
+    ¬ (labelDifference u v ⟨x, (entryPair (oddColour x)).1⟩ = 1 ∧ labelDifference u v
+    ⟨x, (entryPair (oddColour x)).2⟩ = 1).
+There are two import paths: TurmiteLean.Highways.PlateauLastVisitSupportArcs.LastVisit
+gives A, B and C, and TurmiteLean.Highways.PlateauLastVisitSupportArcs.SupportArcs gives
+D. A, B and C have no ρ, no first-contact hypothesis, no gap condition, no slide
+hypothesis and no terminality; B and C assume neither exchange, nor a history value, nor
+passage through a specified side. D has no cell c, no top-right hypothesis and no
+returnMask hypothesis; its hypothesis u < v stands in the statement as commissioned and
+is not used by the proof (the source names it _huv). Fifteen helpers are private; two of
+them, in SupportArcs.lean, repeat, statement and proof unchanged, two private helpers of
+the accepted PlateauFirstContactVisitCount/ShortestGap.lean, which another module cannot
+use (history_label_succ, lines 259 to 269 there, and onGamma_succ_xor_succ_succ, lines
+303 to 339 there; the commission cites the second as 303–338). Lean generated fourteen
+auxiliaries, all with private names.
+These are conditional results: they do not say that a pair of returns with their
+hypotheses exists, nor which parity the last visiting lap has at any pair, nor which
+value a history label takes at any pair, nor that a cell with a supporting entry side
+exists at any pair. Open and deferred, in the commission's words:
+"At each shortest-gap tuple the remaining P3 question is whether admissibility forces k
+even. Neither the parity formula nor the support exclusion alone settles P3."
+and
+"Leave the full visit-count classification, longer-gap forcing, general column-count
+formalisation, base-anchor and terminal reachability audits for later."
+
+The two further propositions of the commission's section 3 are checked as Lean examples
+outside the library, in the session's conformance file and in the subagent's own; no
+declaration of the library states them. Both are under the shortest-gap hypotheses (a ρ
+with FirstSinglePass u v ρ and v = u + ρ + 3, as in D): with the accepted
+topRight_cell_visit_iff_north_history_odd_of_gap_three, the visit of that criterion
+holds if and only if k % 2 = 0, for the k that A supplies and for every k with the
+last-visit hypothesis; and returnMask u v x ↔ ∃ s : Side, labelDifference u v ⟨x, s⟩ = 1
+at every cell x, from D and admissibility (labelDifference_admissible).
+
+Section 6 of the new report supersedes three wordings of the paper audit (its lines 68,
+86 and 102), as the commission asks, with citations of the sources. In the commission's
+words:
+"Audit line 68. Under odd north-edge history, the set A of earlier laps carrying qN is
+nonempty. A carrying lap strictly before max A exists exactly when |A| ≥ 3, since |A| is
+odd. When |A| = 1, its sole element already supplies a carrying lap before u."
+"Line 86. “No derivation from the conjuncts examined here forces the parity of the
+column count.” The audit leaves logical independence unproved."
+"Line 102. The two sides of the support arc of a first-contact witness y are first
+carried on or after u by lap r + 1. Their label 1 at u already entails earlier carriage
+before u."
+This is a correction in the report: the audit and its instruction record are unchanged,
+byte for byte.
+
+New focused driver (scripts/plateau_last_visit_support_arcs/, five files): by the
+subagent's logs its script made the four program files from the files of the previous
+Lean milestone's driver (scripts/plateau_north_edge_history/) by 30 exact replacements
+with asserted counts, and the fifth file, the expected statements, is Lean's print of
+the four signatures; the descriptive comment in the shell driver's header and in line 4
+of TheoremStatements.lean was replaced afterwards (the failures below). The session
+compared each program file with its model after undoing the renames;
+orchestrator_checks/driver_vs_model_output.txt shows every remaining hunk. The accepted
+verifier and the seven inherited focused drivers are unchanged. The new driver builds
+the two modules, scans their sources, audits every constant they define by defining
+module with exact kernel identities and axiom dependencies, captures the four signatures
+and compares them byte for byte with the expected file.
+
+Verification recorded in docs/m2_last_visit_support_arcs_evidence/ and
+docs/m2_last_visit_support_arcs_report.md:
+- builds with the pinned Lean 4.34.1, all exit 0, by the subagent's hand-backs: each
+  module explicitly (lake build of the module, 191 and 181 jobs; lake env lean of each
+  file) in its first phase, SupportArcs again after the documentation correction of two
+  citations, and the repository build (35 jobs) in its first phase and again after the
+  runs of record;
+- the statements: the session fixed the four propositions and the two contract
+  propositions before the first brief; its conformance file, written from those fixed
+  targets before the subagent's first hand-back and not changed afterwards, was accepted
+  by the pinned Lean on the bytes of the first hand-back and again on the final bytes,
+  with identical output. Its thirteen examples close the four fixed propositions, each
+  by its theorem (accepted only if the types are definitionally equal), and check: B and
+  C applied with the three clauses given separately; the two contract propositions (the
+  first for the one k taken from A, with B and C applied to that k, and again for every
+  k with the last-visit hypothesis; the second through arc constancy from an arbitrary
+  side to its entry representative); D read as an implication between the two entry
+  sides; and that D holds at ρ = 0 and with a slide hypothesis or its negation present
+  and unused. The subagent's own conformance file is accepted too (by its failures list
+  its first run stopped on six code-generation errors at abbreviations of the scratch
+  file itself, and the regenerated file was accepted). The driver captures the
+  elaborated signatures, which equal the expected file byte for byte, and the session's
+  script found the four signature blocks equal, after its stated normalisation, to
+  Lean's print of its fixed propositions;
+- the new driver's run of record: PASS; 33 constants defined by the two modules (4
+  public theorems, 15 private helpers, 14 generated auxiliaries; LastVisit 15,
+  SupportArcs 18), axiom dependencies within propext, Classical.choice and Quot.sound;
+  its source scan, which rejects sorry, admit, axiom, native_decide and unsafe in the
+  modules (and further tokens, #eval and #reduce among them), passed. The subagent ran
+  56 controls on the driver (45 rejected with exit 1, 2 refused with exit 2, 9
+  accepted): of the 50 rows whose outcome the session's brief had fixed or left open,
+  none came out against the brief, and the subagent added 6. One added control shows a
+  limit: the checker's rule on generated names accepts a public generated constant under
+  a target; the two modules have none;
+- the session's exporter and nanoda check on a fresh build of a source snapshot (191
+  modules), run twice, before and after the documentation correction, with the same
+  export digest: "Checked 3638 declarations with no errors", with only propext,
+  Classical.choice and Quot.sound permitted; its 33 export roots are the 33 constants of
+  the driver's audit and of the subagent's own inventory; the session's read-back
+  matched the 3,638 records to the compiled environment; the valid fixture passed, the
+  ill-typed and the forbidden-axiom fixtures were refused (exit 101 and exit 1), and the
+  four mutation controls, one for each public theorem (the theorem given its own
+  statement as its body), were each rejected (exit 101). The check is run by the
+  session, which also fixed the statements: nanoda is independent of Lean's kernel in
+  implementation, and the check is not independent of the session, of Lean's elaborator
+  or of the exporter;
+- one run of the accepted verifier in a disposable checkout (the session's local clone
+  of the new branch at a3d09ee7, with the eight new files and a copy of the worktree's
+  Lake build directory), into the fresh directory
+  docs/m2_last_visit_support_arcs_parity_outputs there: PASS; its fourteen standard
+  outputs are byte-identical to their blobs at a3d09ee7 at the root of
+  docs/m2_north_edge_history_shortest_gap_evidence/, and byte copies of them are at the
+  root of the new evidence folder. The captured output of that run
+  (verify_parity_output.txt, which the commission leaves out of the fourteen) is not
+  identical to the previous one: by the session's comparison the difference is in Lake's
+  progress lines (this run compiled 93 modules that the fresh worktree had not yet
+  built) and in the position of 18 other lines;
+- one run each of the F2/F3, top-right-cell, lower-row-separation, south-support-side,
+  first-contact-visit-count, all-gap-sharing and north-edge-history drivers, from the
+  worktree into seven distinct fresh scratch destinations: PASS each; the five outputs
+  of each are byte-identical to their blobs at a3d09ee7 in that folder's focused_f2_f3/,
+  focused_top_right_cell/, focused_lower_row_separation/, focused_south_support_side/,
+  focused_first_contact_visit_count/, focused_all_gap_sharing/ and focused/; with the
+  verifier's fourteen that is 49 of 49 files, compared by the subagent after each run
+  and by the session's own script after all of them;
+- one repository build after them: exit 0 (35 jobs); its output is that one line;
+- these ten commands ran one after the other, each started once, each under nice -n 19:
+  by the session's listing of the subagent's record none of its 31 process-starting
+  calls starts before the end of the one before it, and none of the session's
+  process-starting calls intersects a working window of the subagent (from a message of
+  the session to the subagent's next hand-back call). Another party's builds shared the
+  machine during the round: durations say nothing about the proofs;
+- preservation: the session's lists of the worktree's 12,380 tracked files (838 Lean
+  files, 1,321 paths under docs/m6_*) and of the 11,617 files in 117 earlier archive
+  directories, taken before the work, were unchanged at each of the session's re-hashes,
+  after the runs of record and before each staging (12,380 of 12,380 files each time;
+  the archive files are among them), and the worktree's status showed no file added
+  inside an earlier archive; the comparison of this commit's tree with a3d09ee7 by path,
+  mode and blob follows the commit and is reported to the author;
+- the original checkout: the session verified the archived private list (1,514 lines,
+  sha256 e08e7b782520fbecbaf250b525ee335464e01ce64eaddb84c60a616ba02fd48c) and re-hashed
+  exactly its listed files by the content-list method before the work, after the runs of
+  record and before the first staging (04:01:31 GMT; not repeated before the later
+  stagings): each time 1,514 files with the listed content and the same digest; HEAD,
+  branch, index and tracked files of that checkout were as before each time. Additional
+  untracked files there are another party's work in progress and are counted in
+  aggregate only (151 before the work, 450 after the runs of record and 450 before the
+  first staging). Creating the isolated worktree added the new branch ref and the
+  worktree's registration to the repository's shared git directory; the session wrote
+  nothing else there.
+
+Inherited proofs: neither party verified one by reading. Both displayed parts of
+inherited library files while writing statements, briefs and proofs: by the session's
+listing of its own record, no Read call on an inherited Lean file, nine line ranges of
+six such files displayed by sed or awk (79 lines in all) and 23 further commands that
+name such a file in a search, a digest or a script argument; by its listing of the
+subagent's record, 32 Read calls on 19 such files, five of them of a whole file
+(ColumnHistory.lean, Lap.lean, Returns.lean, Symbols.lean and Transport.lean), and 26
+commands that name such a file (grep in each, head in one); by the subagent's account,
+its citation-check script also read, without displaying them, the inherited files that
+the report cites, in Phases 4 and 5. The session read the two new modules in full.
+Mechanically, the inherited proofs in the import closure of the new modules are checked
+by Lean's kernel in the session's fresh build of the 191-module snapshot, and again by
+the nanoda check as far as the new constants depend on them. The independent review that
+the commission cites was pasted into the session's chat by the author and read by the
+session; the subagent did not see it. By the session's script, of the texts it gave the
+subagent only item A1 of its figures for the report shares a run of eight words with the
+review: a phrase of nine words that describes the review's opening sentence. The session
+did not re-derive the deductions of the paper audit; what is checked is the four
+theorems and the examples. The report's sections on the proofs are prose; the kernel
+checks the Lean.
+
+Who made what: the two modules, the driver, the report, the files under subagent/ and
+under process/subagent_staging/, and the captured outputs and the start and end files of
+the nine runs and of the repository build (verify_parity_output.txt, parity_run/, the
+seven inherited focused folders with _run in their names, focused_run/,
+repository_build_run/) are the subagent's; the fourteen verifier outputs at the evidence
+folder's root are the subagent's byte copies of what the accepted verifier wrote, in the
+subagent's run, in the session's disposable checkout; the files of focused/ and of the
+seven inherited focused folders are the subagent's byte copies of what the eight focused
+drivers wrote into scratch destinations in its runs; the verbatim record is the author's
+commission under a header by the orchestrating session; the files
+process/subagent_handback_*.txt hold the subagent's hand-back texts, taken from the
+session's record by the session's script; the evidence README and manifest, the other
+files under process/ outside process/subagent_staging/, the files under
+orchestrator_checks/ and nanoda/ and this message are the orchestrating session's. The
+session fixed the four statements, the names of B, C and D, the module and driver layout
+and the form of the last-visit hypothesis (one conjunction), and its briefs prescribed
+or proposed some wording of the module documentation, of the driver's comments and of
+the report; the session wrote the verbatim record at the start by a script of its own
+and copied the staged files into the worktree with cp commands of its shell, four times:
+the evidence folder and the report at the first placement and, after each of the three
+stopped commit attempts, the corrected evidence folder over the one placed before; by
+its listing of its own record it made no Write or Edit call on a path inside the
+repository, and the one command of its that names the closed modules holds their names
+in the text of a rule and none of their content. The attribution line below is the
+programme's standing formula and is kept verbatim (the session's launch call named the
+model as opus and the effort as max; the subagent's logs do not record its effort
+level); this paragraph is the division by party.
+
+Failures and deviations are listed by party in section 9 of the report and in
+process/my_failures.txt of the evidence folder. Among them:
+- the session: the sentence that its Phase 2 brief prescribed for two descriptive
+  comments of the driver was wrong about D; the subagent wrote it as told; the session
+  found it on reading the driver, its first two corrected wordings were stopped by the
+  subagent's reading before any edit, and the third was applied before the files were
+  frozen;
+- the session: by the listing of its own record, twice after a compaction of its context
+  it ran commands before re-reading its checklist, against its own rule: seven calls
+  from 01:10:40 GMT (item 23 of its list; nothing went to the subagent, the repository
+  or the author in between) and 73 calls from 03:17:41 GMT, in which it corrected,
+  generated and placed the texts of the first placement before its next reading at
+  04:07:32 GMT (item 35); item 14 of its list records one more case, at 00:53:41 GMT,
+  which the record does not bear (the command it names is stamped before the compaction
+  entry);
+- the session: one process listing of its own displayed command lines of another party's
+  processes; it stopped none of them and afterwards looked at processes by count or by
+  its own process ids only;
+- the session: several of its own tools failed or listed too little at their first call
+  (an inventory comparison that compared two forms of the names; a controls table that
+  parsed no row; a process listing adapted from the previous round that first found 4 of
+  21 calls; file patterns without a match); each was corrected and run again, and the
+  first versions that produced an output are kept with it;
+- the session: sentences of its brief drafts and of its figures for the report were
+  ahead of their evidence or written from memory and were corrected before use; one item
+  of the figures as issued gives one stamp rounded where the others are truncated and a
+  general sentence where its copy of the subagent's record shows the fact;
+- the subagent, Phase 1: by its hand-back, two messages with two tool calls each (also
+  found by the session's audit), a failed scratch compilation, a failed first run of its
+  conformance file and one command that ended with status 1 on a zero count; by the
+  session's audit, one command whose appended log text names a scratch file and the new
+  module directory in relative form, where its hand-back counted none (its second
+  hand-back accepts the finding); by its own audit of its log texts in Phase 5, a second
+  command (00:27:39 GMT), whose clock entry names a module file by its bare name; by the
+  session's listing of its copy of the record, that command's text for the steps log
+  also names a scratch file in relative form, and two further commands of Phase 1
+  (00:27:23 and 00:28:21 GMT) append steps-log text with bare file names, so that the
+  report's two such commands in Phase 1 are not a complete count of the steps-log texts
+  (the subagent's own audit output, subagent/phase5/p5_log_text_audit_out.txt, has 40
+  lines of its steps log with a bare name or a relative path before Phase 4); two
+  scripts of its own read the paper audit to compare lines 124 to 137 with A's
+  signature, which it reported as a possible breach and the session ruled to be within
+  the brief;
+- the subagent, Phase 2: by its hand-back, a diff command that failed and was redone,
+  one command that ended with status 1 on a zero count, and five commands whose appended
+  log text names files without their absolute paths;
+- the subagent, Phases 2b to 2d: by its hand-backs, one command whose appended log text
+  names a file by its bare name;
+- the subagent, Phase 3: by its hand-back, two messages with two Read calls each during
+  run 1 (also found by the session's audit), a compaction of its context during run 1
+  that it did not recognise at once (the session's copy of its record holds one
+  compaction mark, 2026-12-13T01:37:21Z), two commands whose appended log text holds a
+  relative form, and one Edit refused for an ambiguous anchor; besides, by the session's
+  audit, 157 Read calls of an exit file that did not exist yet (its way of waiting for a
+  run; the brief forbade shell commands between a launch and its completion notice, not
+  Read calls);
+- the subagent, Phase 4: by its hand-back, one message with two Edit calls (also found
+  by the session's audit) and a first run of its staging script that stopped with status
+  1 before it copied anything; by its own audit of its log texts in Phase 5, 13 to 16
+  commands of Phase 4 whose appended log text names scratch files without their absolute
+  paths, where its Phase 4 self-check had counted none; by a line count of its own in
+  Phase 4 (02:28:31 GMT), one line count in its Phase 1 log wrong by one (384 for 383);
+  the report's first version marked the commission's quotations with lines of the
+  commission where the brief prescribed lines of the verbatim record (found by the
+  session's citation check);
+- the session, Phase 4: its message gave one line count wrong by one (found by the
+  subagent), its brief pointed the subagent to a text of which the subagent had no copy,
+  and it counted its findings on the first version as thirteen where twelve were
+  findings;
+- the subagent, Phase 5: by its hand-back, one read-only search that the shell refused
+  for its pattern (the one error-flagged result in the session's audit of that phase),
+  two builds of the report's second version replaced (the first said that no command of
+  the phase had failed, which was false; the second gave an incomplete account of Phases
+  1, 4 and 5), two reruns of its list of changes, six commands whose appended log text
+  names files without their absolute paths, two failure entries logged late, and one
+  compaction of its context, after which it re-read its rules and the brief;
+- the session, Phase 5: one of its closing checks called a mode that this round's
+  staging tool does not have, so that its first trial resolved no path from the
+  session's own map (corrected before any use); and the subagent's reading of the
+  session's evidence README, nanoda README and commit message found sentences stronger
+  than their sources or contrary to them, among them a sentence that no finding
+  concerned a line reference of the proof sections, against the session's own finding on
+  one; outputs said to be reproduced in the worktree where the runs wrote into the
+  disposable checkout and into scratch destinations; and the two contract propositions
+  stated without their shortest-gap hypotheses. They are corrected in the texts as
+  placed; item 31 of the session's list records the first and item 32 the second;
+- the session, the first commit attempt: the subagent's reading of the placed texts
+  stopped the commit before anything was staged, with four findings on the session's
+  texts: two statements of this message about the subagent's conduct that its logs do
+  not bear as they were written (what its command of 00:27:39 GMT wrote into its logs;
+  in which phase it found the line count of its Phase 1 log wrong by one), a count of
+  the evidence README (57 declaration citations of the report checked where it has 58:
+  the session's pattern accepted ASCII names only and passed over one cited name that
+  ends in a Greek letter), and one unclear phrase. The session corrected the texts and
+  its check, generated its inputs again and copied the corrected evidence folder over
+  the first-placed one before this commit (item 34 of its list; the subagent's hand-back
+  is process/subagent_handback_phase6_commit_attempt_1.txt);
+- the session, the second commit attempt: the subagent's reading stopped the commit a
+  second time before anything was staged, with one finding: the nanoda README said that
+  the session compared the snapshot with the worktree twice, where the comparison before
+  the staging was run again at every generation of the session's inputs. Looking for
+  sentences of the same kind, the session found three more of its own in this message:
+  the count of its slips after a compaction, written before item 35 of its list; its
+  re-hashes "before the staging", of which there was one before each staging; and its
+  check of the original checkout "before the staging", made once, before the first. The
+  session corrected the texts, generated its inputs again and copied the corrected
+  evidence folder over the second-placed one before this commit (item 36 of its list;
+  the subagent's hand-back is process/subagent_handback_phase7_commit_attempt_2.txt).
+- the session, the third commit attempt: the subagent's reading stopped the commit a
+  third time before anything was staged, with two points: item 36 of the session's
+  failures list gave the times of its comparisons of the snapshot with the worktree in a
+  list that ended before the last generation of its inputs, and called outputs kept that
+  are in its scratch folders and not in the evidence folder; and the lead of the nanoda
+  README said that every figure below it is the run of record's and that the folder's
+  files other than the development run's output are that run's, which the same README
+  contradicts (the sentence is in the copy that the subagent read in Phase 5,
+  process/briefs/phase5/nanoda_README_reading_copy.md, and was not changed until now).
+  The session reworded both, generated its inputs again and copied the corrected
+  evidence folder over the third-placed one before this commit (item 37 of its list; the
+  subagent's hand-back is process/subagent_handback_phase8_commit_attempt_3.txt).
+
+Paths, all added: the verbatim record, the report, the two modules, the five driver
+files and the evidence folder.
+
+Attribution: Written by a Claude Opus 5.5 subagent at max effort under a brief from, and reviewed by, the orchestrating Claude Fable 5.2 session.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>

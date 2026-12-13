@@ -1,0 +1,52 @@
+import TurmiteLean.Highways.PlateauLastVisitSupportArcs.LastVisit
+import TurmiteLean.Highways.PlateauLastVisitSupportArcs.SupportArcs
+import Lean
+
+-- Scratch inventory of the Phase 1 subagent (not a repository file). The technique of
+-- scripts/plateau_north_edge_history/KernelAudit.lean: every constant of the environment whose DEFINING MODULE
+-- (`env.getModuleIdxFor?`) is one of the two new modules, private and generated auxiliary constants included,
+-- sorted as there (Name.toString, then Name.lt); for each: kind, defining module, private or not, whether the raw
+-- name lies in the namespace TurmiteLean.Highways.PlateauLastVisitSupportArcs, the user-facing name of a private
+-- constant, the dependencies that collectAxioms returns, and the statement printed on one line.
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mods : List Name := [`TurmiteLean.Highways.PlateauLastVisitSupportArcs.LastVisit,
+    `TurmiteLean.Highways.PlateauLastVisitSupportArcs.SupportArcs]
+  let definingModule? (n : Name) : Option Name :=
+    match env.getModuleIdxFor? n with
+    | some idx => some env.header.moduleNames[idx.toNat]!
+    | none => none
+  let inNew (n : Name) : Bool :=
+    match definingModule? n with
+    | some m => mods.contains m
+    | none => false
+  let names := env.constants.toList.map Prod.fst |>.filter inNew
+  let names := names.toArray.qsort (fun a b => decide (a.toString < b.toString) || (a.toString == b.toString && Name.lt a b))
+  let ns : Name := `TurmiteLean.Highways.PlateauLastVisitSupportArcs
+  let mut perModule : Array (Name × Nat) := #[]
+  for m in mods do
+    perModule := perModule.push (m, (names.filter fun n => definingModule? n == some m).size)
+  for name in names do
+    let kind := match env.find? name with
+      | some (.thmInfo _) => "theorem"
+      | some (.defnInfo _) => "definition"
+      | some (.opaqueInfo _) => "opaque"
+      | some (.quotInfo _) => "quot"
+      | some (.inductInfo _) => "inductive"
+      | some (.ctorInfo _) => "constructor"
+      | some (.recInfo _) => "recursor"
+      | some (.axiomInfo _) => "AXIOM-LEVEL"
+      | none => "NO-DECLARATION"
+    let module := (definingModule? name).getD .anonymous
+    let priv := isPrivateName name
+    let user := (privateToUserName? name).getD name
+    let used ← collectAxioms name
+    let used := used.qsort Name.lt
+    let stmt ← match env.find? name with
+      | some ci => liftTermElabM do
+          let f ← Meta.ppExpr ci.type
+          pure ((toString f).replace "\n" " ")
+      | none => pure "?"
+    logInfo m!"CONSTANT {name}\n  kind: {kind}\n  module: {module}\n  private: {priv}\n  raw name in namespace {ns}: {ns.isPrefixOf name}\n  user name: {user}\n  user name in namespace: {ns.isPrefixOf user}\n  dependencies (collectAxioms): {used.toList}\n  statement: {stmt}"
+  logInfo m!"TOTAL constants defined in the two new modules: {names.size}; per module: {perModule.toList}"

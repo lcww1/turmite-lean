@@ -1,0 +1,29 @@
+#!/bin/zsh
+# Orchestrator (lvs, last visit and two support arcs): run my exporter-and-nanoda chain once, serially, at low
+# priority. usage: zsh run_nanoda_lvs.sh dev|record     (writes SP/review_lvs/nanoda_run_<mode>.txt; refuses to rerun)
+mode=$1
+SP=/private/tmp/claude-501/s/287161708042/scratchpad
+case $mode in
+  dev) N=$SP/review_lvs/nanoda_scripts; WS=$SP/lvs_nanoda;;
+  record) N=$SP/review_lvs/nanoda_scripts_record; WS=$SP/lvs_nanoda_record;;
+  *) echo "usage: zsh run_nanoda_lvs.sh dev|record"; exit 2;;
+esac
+O=$SP/review_lvs/nanoda_run_$mode.txt
+test ! -e $WS || { echo "workspace exists: $WS"; exit 3; }
+test ! -e $O || { echo "output exists: $O"; exit 3; }
+{
+  echo "START $(date -u '+%Y-%m-%d %H:%M:%S GMT')"
+  ok=1
+  for s in s01_snapshot s02_build s03_inventory_select s04_export_check s05_index s06_readback_controls s08_defining_modules; do
+    echo "===== $s $(date -u '+%H:%M:%S')"
+    nice -n 19 python3 -I $N/$s.py || { echo "FAILED $s status $?"; ok=0; break; }
+  done
+  if test $ok = 1 && test -e $WS/coverage/defining-modules-summary.json; then
+    for t in topRight_cell_north_history_eq_natParity_last_pass topRight_cell_last_pass_exchanged topRight_cell_side_history_eq_natParity_last_pass not_both_entry_sides_support_of_gap_three; do
+      echo "===== s07 $t $(date -u '+%H:%M:%S')"
+      nice -n 19 python3 -I $N/s07_mutation_control.py TurmiteLean.Highways.PlateauLastVisitSupportArcs.$t || echo "FAILED s07 $t status $?"
+    done
+  fi
+  echo "END $(date -u '+%Y-%m-%d %H:%M:%S GMT')"
+} > $O 2>&1
+echo "chain $mode finished: $(tail -n 1 $O) | FAILED lines: $(/usr/bin/grep -c '^FAILED' $O || true)"

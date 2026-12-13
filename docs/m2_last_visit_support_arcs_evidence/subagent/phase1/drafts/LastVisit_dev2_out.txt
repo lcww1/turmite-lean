@@ -1,0 +1,45 @@
+/private/tmp/claude-501/s/287161708042/scratchpad/lvs/dev/LastVisit_dev2.lean:108:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  if ?m.106 then eq_true (Or.inl hex) else ?b
+in the target expression
+  historyParity Parity.blank blank_blockAligned (k + 1) { cell := c, side := s } =
+    if Exchanged (lapIter k Parity.blank) c ∨ OnGamma (lapIter k Parity.blank) { cell := c, side := s } then
+      natParity (k + 1)
+    else natParity k
+
+u v : Nat
+hu : u % 2 = 1
+hv : v % 2 = 1
+huv : u < v
+h : BlankReturnDataEq u v
+c : Cell
+hc :
+  c ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) ∧
+    (∀ (d : Cell),
+        d ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) → d.snd ≤ c.snd) ∧
+      ∀ (d : Cell),
+        d ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) →
+          d.snd = c.snd → d.fst ≤ c.fst
+k : Nat
+hex : Exchanged (lapIter k Parity.blank) c
+hku : k < u
+hpos : 0 < visitCount (lapIter k Parity.blank) c
+hzero : ∀ (m : Nat), k < m → m < u → visitCount (lapIter m Parity.blank) c = 0
+s : Side
+hg : GammaCells Parity.blank k c
+hsucc :
+  historyParity Parity.blank blank_blockAligned (k + 1) { cell := c, side := s } =
+    if Exchanged (lapIter k Parity.blank) c ∨ OnGamma (lapIter k Parity.blank) { cell := c, side := s } then
+      natParity (k + 1)
+    else natParity k
+⊢ historyParity Parity.blank blank_blockAligned u { cell := c, side := s } = natParity (k + 1)
+'TurmiteLean.Highways.PlateauLastVisitSupportArcs.topRight_cell_last_pass_exchanged' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'TurmiteLean.Highways.PlateauLastVisitSupportArcs.topRight_cell_side_history_eq_natParity_last_pass' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'TurmiteLean.Highways.PlateauLastVisitSupportArcs.topRight_cell_north_history_eq_natParity_last_pass' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

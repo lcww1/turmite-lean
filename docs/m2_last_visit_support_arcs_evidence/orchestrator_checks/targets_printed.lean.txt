@@ -1,0 +1,114 @@
+import TurmiteLean.Highways.PlateauNorthEdgeHistory.GapThreeCriterion
+namespace TurmiteLean.Highways.PlateauLastVisitSupportArcs
+open TurmiteLean.Parity PlateauSeparation PlateauFirstContact
+
+-- Orchestrator: the four fixed target propositions (cut from targets_fixed.lean by script), each printed twice:
+-- first with proof terms printed, then plainly. Nothing is proved, defined or evaluated here.
+
+set_option pp.proofs true in
+#check (∀ (u v : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v →
+    ∀ c : Cell,
+      (c ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 ≤ c.2) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 = c.2 → d.1 ≤ c.1)) →
+      ∃ k, k < u ∧ 0 < visitCount (lapIter k Parity.blank) c ∧
+        (∀ m, k < m → m < u → visitCount (lapIter m Parity.blank) c = 0) ∧
+        historyParity Parity.blank blank_blockAligned u ⟨(c.1, c.2 + 1), Side.south⟩ = natParity (k + 1) : Prop)
+#check (∀ (u v : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v →
+    ∀ c : Cell,
+      (c ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 ≤ c.2) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 = c.2 → d.1 ≤ c.1)) →
+      ∃ k, k < u ∧ 0 < visitCount (lapIter k Parity.blank) c ∧
+        (∀ m, k < m → m < u → visitCount (lapIter m Parity.blank) c = 0) ∧
+        historyParity Parity.blank blank_blockAligned u ⟨(c.1, c.2 + 1), Side.south⟩ = natParity (k + 1) : Prop)
+
+set_option pp.proofs true in
+#check (∀ (u v : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v →
+    ∀ c : Cell,
+      (c ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 ≤ c.2) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 = c.2 → d.1 ≤ c.1)) →
+      ∀ k : Nat,
+        (k < u ∧ 0 < visitCount (lapIter k Parity.blank) c ∧
+          (∀ m, k < m → m < u → visitCount (lapIter m Parity.blank) c = 0)) →
+        Exchanged (lapIter k Parity.blank) c : Prop)
+#check (∀ (u v : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v →
+    ∀ c : Cell,
+      (c ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 ≤ c.2) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 = c.2 → d.1 ≤ c.1)) →
+      ∀ k : Nat,
+        (k < u ∧ 0 < visitCount (lapIter k Parity.blank) c ∧
+          (∀ m, k < m → m < u → visitCount (lapIter m Parity.blank) c = 0)) →
+        Exchanged (lapIter k Parity.blank) c : Prop)
+
+set_option pp.proofs true in
+#check (∀ (u v : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v →
+    ∀ c : Cell,
+      (c ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 ≤ c.2) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 = c.2 → d.1 ≤ c.1)) →
+      ∀ k : Nat,
+        (k < u ∧ 0 < visitCount (lapIter k Parity.blank) c ∧
+          (∀ m, k < m → m < u → visitCount (lapIter m Parity.blank) c = 0)) →
+        ∀ s : Side, historyParity Parity.blank blank_blockAligned u ⟨c, s⟩ = natParity (k + 1) : Prop)
+#check (∀ (u v : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v →
+    ∀ c : Cell,
+      (c ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 ≤ c.2) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 = c.2 → d.1 ≤ c.1)) →
+      ∀ k : Nat,
+        (k < u ∧ 0 < visitCount (lapIter k Parity.blank) c ∧
+          (∀ m, k < m → m < u → visitCount (lapIter m Parity.blank) c = 0)) →
+        ∀ s : Side, historyParity Parity.blank blank_blockAligned u ⟨c, s⟩ = natParity (k + 1) : Prop)
+
+set_option pp.proofs true in
+#check (∀ (u v ρ : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v → FirstSinglePass u v ρ →
+    v = u + ρ + 3 →
+    ∀ x : Cell,
+      ¬ (labelDifference u v ⟨x, (entryPair (oddColour x)).1⟩ = 1 ∧
+         labelDifference u v ⟨x, (entryPair (oddColour x)).2⟩ = 1) : Prop)
+#check (∀ (u v ρ : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v → FirstSinglePass u v ρ →
+    v = u + ρ + 3 →
+    ∀ x : Cell,
+      ¬ (labelDifference u v ⟨x, (entryPair (oddColour x)).1⟩ = 1 ∧
+         labelDifference u v ⟨x, (entryPair (oddColour x)).2⟩ = 1) : Prop)
+
+end TurmiteLean.Highways.PlateauLastVisitSupportArcs

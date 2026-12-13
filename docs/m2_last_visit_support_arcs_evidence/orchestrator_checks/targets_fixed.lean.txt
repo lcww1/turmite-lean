@@ -1,0 +1,123 @@
+import TurmiteLean.Highways.PlateauNorthEdgeHistory.GapThreeCriterion
+
+/-!
+Orchestrator scratch file (commission "Last visit to the top-right cell and exclusion of two support arcs"): the
+TARGET PROPOSITIONS, fixed before the brief. Nothing is proved here and nothing is defined. Each `#check (P : Prop)`
+line only asks Lean to elaborate the proposition against the baseline commit a3d09ee7 (whose Lean sources are the 838
+inherited Lean files). No concrete stage is constructed or evaluated.
+
+Abbreviations of the commission, every one written out in the propositions: σₘ is `lapIter m Parity.blank`; Tₘ is
+`tiling (lapIter m Parity.blank)`; hₘ(p) is `historyParity Parity.blank blank_blockAligned m p`; t(i) is
+`returnTime Parity.blank blank_blockAligned.finiteRotorSupport i`; F is `walkFootprint Parity.blank (t u) (t v)`; the
+prescribed cell c carries the conjunction `c ∈ F ∧ (∀ d ∈ F, d.2 ≤ c.2) ∧ (∀ d ∈ F, d.2 = c.2 → d.1 ≤ c.1)`, the one of
+`TurmiteLean/Highways/PlateauNorthEdgeHistory/ColumnHistory.lean` lines 208 to 216 at a3d09ee7; qS is the literal
+`⟨c, Side.south⟩` and qN the literal `⟨(c.1, c.2 + 1), Side.south⟩`; r is `u + ρ`; δ is `labelDifference u v`.
+
+  Last(k) is the conjunction `k < u ∧ 0 < visitCount (lapIter k Parity.blank) c ∧
+                 (∀ m, k < m → m < u → visitCount (lapIter m Parity.blank) c = 0)`, written out at every use.
+
+Targets A, B and C have the hypotheses of F1 and nothing else: the indices, `u % 2 = 1`, `v % 2 = 1`, `u < v`,
+`BlankReturnDataEq u v`, the prescribed cell with its conjunction; no ρ, no `FirstSinglePass`, no gap condition, no
+slide hypothesis, no terminality. B and C take, after the cell, a prescribed `k : Nat` with the conjunction Last(k);
+they assume neither exchange, nor a history value, nor passage through a named side. Target D has the hypotheses of the
+shortest strict gap (`FirstSinglePass u v ρ`, `v = u + ρ + 3`) and a cell `x` with NO hypothesis: no top-right
+conjunction, no `returnMask`, no slide outcome.
+-/
+
+namespace TurmiteLean.Highways.PlateauLastVisitSupportArcs
+open TurmiteLean.Parity PlateauSeparation PlateauFirstContact
+
+-- ===== A: a last lap before u that visits the prescribed top-right cell exists, and the history label of qN at the
+-- return u is the parity of its index plus one =====
+-- A topRight_cell_north_history_eq_natParity_last_pass
+#check (∀ (u v : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v →
+    ∀ c : Cell,
+      (c ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 ≤ c.2) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 = c.2 → d.1 ≤ c.1)) →
+      ∃ k, k < u ∧ 0 < visitCount (lapIter k Parity.blank) c ∧
+        (∀ m, k < m → m < u → visitCount (lapIter m Parity.blank) c = 0) ∧
+        historyParity Parity.blank blank_blockAligned u ⟨(c.1, c.2 + 1), Side.south⟩ = natParity (k + 1) : Prop)
+
+-- ===== B: every last visiting lap before u exchanges the prescribed top-right cell =====
+-- B topRight_cell_last_pass_exchanged
+#check (∀ (u v : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v →
+    ∀ c : Cell,
+      (c ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 ≤ c.2) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 = c.2 → d.1 ≤ c.1)) →
+      ∀ k : Nat,
+        (k < u ∧ 0 < visitCount (lapIter k Parity.blank) c ∧
+          (∀ m, k < m → m < u → visitCount (lapIter m Parity.blank) c = 0)) →
+        Exchanged (lapIter k Parity.blank) c : Prop)
+
+-- ===== C: at the return u all four sides of the prescribed top-right cell carry the parity of the last visiting
+-- lap's index plus one =====
+-- C topRight_cell_side_history_eq_natParity_last_pass
+#check (∀ (u v : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v →
+    ∀ c : Cell,
+      (c ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 ≤ c.2) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 = c.2 → d.1 ≤ c.1)) →
+      ∀ k : Nat,
+        (k < u ∧ 0 < visitCount (lapIter k Parity.blank) c ∧
+          (∀ m, k < m → m < u → visitCount (lapIter m Parity.blank) c = 0)) →
+        ∀ s : Side, historyParity Parity.blank blank_blockAligned u ⟨c, s⟩ = natParity (k + 1) : Prop)
+
+-- ===== D: at the shortest strict gap no cell has label difference 1 on both of its entry sides =====
+-- D not_both_entry_sides_support_of_gap_three
+#check (∀ (u v ρ : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v → FirstSinglePass u v ρ →
+    v = u + ρ + 3 →
+    ∀ x : Cell,
+      ¬ (labelDifference u v ⟨x, (entryPair (oddColour x)).1⟩ = 1 ∧
+         labelDifference u v ⟨x, (entryPair (oddColour x)).2⟩ = 1) : Prop)
+
+-- ===== The two contract propositions of the commission's section 3 (examples to be derived from the public theorems;
+-- NOT public declarations) =====
+-- E1: at the shortest strict gap, for the same c and the k that A supplies: B, C, A's value, and with the accepted F2
+-- the visit statement holds exactly when k is even
+#check (∀ (u v ρ : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v → FirstSinglePass u v ρ →
+    v = u + ρ + 3 →
+    ∀ c : Cell,
+      (c ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 ≤ c.2) ∧
+        (∀ d ∈ walkFootprint Parity.blank
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport u)
+            (returnTime Parity.blank blank_blockAligned.finiteRotorSupport v), d.2 = c.2 → d.1 ≤ c.1)) →
+      ∃ k : Nat,
+        (k < u ∧ 0 < visitCount (lapIter k Parity.blank) c ∧
+          (∀ m, k < m → m < u → visitCount (lapIter m Parity.blank) c = 0)) ∧
+        Exchanged (lapIter k Parity.blank) c ∧
+        (∀ s : Side, historyParity Parity.blank blank_blockAligned u ⟨c, s⟩ = natParity (k + 1)) ∧
+        historyParity Parity.blank blank_blockAligned u ⟨(c.1, c.2 + 1), Side.south⟩ = natParity (k + 1) ∧
+        ((∃ z : Cell, ∃ s : Side, (tiling (lapIter u Parity.blank)).CurveConnected ⟨c, Side.south⟩ ⟨z, s⟩ ∧
+            0 < visitCount (lapIter (u + ρ) Parity.blank) z) ↔ k % 2 = 0) : Prop)
+
+-- E2: at the shortest strict gap, at an arbitrary cell, the mask is exactly "some side has label difference 1"
+#check (∀ (u v ρ : Nat), u % 2 = 1 → v % 2 = 1 → u < v → BlankReturnDataEq u v → FirstSinglePass u v ρ →
+    v = u + ρ + 3 →
+    ∀ x : Cell, (returnMask u v x ↔ ∃ s : Side, labelDifference u v ⟨x, s⟩ = 1) : Prop)
+
+end TurmiteLean.Highways.PlateauLastVisitSupportArcs

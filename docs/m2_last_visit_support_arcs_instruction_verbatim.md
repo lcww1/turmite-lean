@@ -1,0 +1,106 @@
+# Commission — last visit to the top-right cell and exclusion of two support arcs (recorded verbatim)
+
+Issued 2026-12-12 23:47:24 GMT (the session record's stamp on the author's message: 23:47:24.305Z). In the session record the author's message is one string: two line breaks, then the harness's pasted-content tags enclosing 93 lines, then one line break; it holds no typed words of the author outside the tags. The 93 pasted lines are the prompt; none of them is a code-fence line. The orchestrating session (Claude Fable 5.2) extracted them from its own session record by script at 23:50:31 GMT: 93 lines, 11,382 bytes, sha256 `ddc4e60012ffb55e71eb2356243ce08d05c1f894094a2dd971b7b65cb981d8fe`. They are reproduced below the rule from that extraction by script; the session did not retype them. The session takes the author's sending of the text as its issue. Everything above the rule is the session's own header; everything below it is the author's text. Times in this header are of 2026-12-12, GMT, unless a date stands beside them.
+
+The commission's first paragraph reports an independent review: "The independent review accepts the main paper deductions at a3d09ee7552b9c49e2bb9e47fb9b5db48547c471, sole parent 757cc56e45ef3dccad6243ed64e2ae40917d91c4, with three wording corrections below." At 21:31:11 GMT, before this commission, the author had sent the session a pasted text of 62 lines, with no typed words, that begins "I accept `a3d09ee7552b9c49e2bb9e47fb9b5db48547c471` as a paper-audit milestone, subject to three wording corrections." (sha256 of the session's scripted copy: `a1e20d1791455841aa7569a17fe380dfe25825b2e7a0cff7c916bc596f8d6e2f`). The session recorded that text in its notes, looked up the three lines of the audit and the two source lines it cites and re-ran none of the reviewer's checks; the text is in no file of this repository. At 23:41:24 GMT the author answered `Carry forward` to the session's question whether to make the three wording corrections at once as a commit of their own; nothing was committed for them. The commission's section 3 states the three corrections in the author's own words ("Supersede the following three wordings in the new report, leaving the audit and its instruction record byte-for-byte intact.").
+
+The commission's last paragraph says "No push, tag or amend." Its baseline, commit `a3d09ee7552b9c49e2bb9e47fb9b5db48547c471`, and that commit's parent `757cc56e45ef3dccad6243ed64e2ae40917d91c4` are local: at 23:51:05 GMT no remote-tracking branch contained either. The author's message has no typed words, so nothing in it asks for a push; the session pushes nothing without a typed word of the author.
+
+Where this milestone is worked. The commission says "Other work is present in the original checkout.", "Use a fresh local proof branch at the exact accepted commit in an isolated linked worktree for this commission.", "A fresh directory under /Users/liamwelsh/.codex/worktrees/<unique-name>/turmite-lean is authorised for that purpose." and "Leave the original checkout, branch selection, index and build products alone." At 23:51:36 GMT (the reflog's time) the session created, by ONE command (`git worktree add -b`), the local branch `lean/m2-last-visit-two-support-arcs-2026-12-12` at the accepted commit together with a linked worktree in the new directory `/Users/liamwelsh/.codex/worktrees/m2-last-visit-two-support-arcs-2026-12-12-5a5180c0/turmite-lean` (the folder `/Users/liamwelsh/.codex/worktrees` did not exist before that command). The files of this milestone are to be written in that worktree only; in the original checkout the session reads (git queries and content hashes) and is to write nothing. A linked worktree shares the original repository's object store and reference names, so the command added the branch and the worktree's registration to the shared git directory; it did not touch the original checkout's working tree, index or current branch (checked at 23:51:58 GMT: HEAD and branch of the original checkout unchanged, nothing staged, no tracked file modified; in the new worktree HEAD `a3d09ee7552b9c49e2bb9e47fb9b5db48547c471` on the new branch, 12,380 tracked files and no other entry).
+
+Recorded 2026-12-12 23:57:58 GMT (the time this header was composed; the file was placed in the worktree by the session's next command) by the orchestrating session, before any brief for a subagent and before any line of a Lean module, of a driver or of the report was written. This chat is the one that orchestrated the two previous milestones (the Lean milestone committed at `757cc56e45ef3dccad6243ed64e2ae40917d91c4` and the paper audit committed at `a3d09ee7552b9c49e2bb9e47fb9b5db48547c471`); by its own session record its context was compacted seventy-nine times up to this commission's arrival, the last time at 23:41:24 GMT, and it works from its notes, its scratch files and the files on disk. What preceded this record, by its own account (times from its tools' own output and from the reflog). At 23:48:24 GMT: the machine an Apple M2 (its model identifier, Mac14,2, displayed later, after the builds). At 23:50:31 GMT it extracted the commission into a new scratch folder. At 23:51:05 GMT it displayed, read-only, for the ORIGINAL checkout (the commission: "Verify those commits, the tracked worktree and index, the leanprover/lean4:v4.34.1 pin and the private baseline by read-only inspection."): HEAD `a3d09ee7552b9c49e2bb9e47fb9b5db48547c471` on `lean/m2-p3-north-edge-history-forcing-audit-2026-12-12`, its one parent `757cc56e45ef3dccad6243ed64e2ae40917d91c4`, whose one parent is `0145710df90a1a7da935e727d1d2a663ade05bcd`; 27 status entries, all untracked; no staged path and no tracked path differing from the index; 12,380 paths in the tree of HEAD and 12,380 entries in the index, among the tree's paths 838 `.lean` paths and 1,321 paths under `docs/m6_*`; `lean-toolchain` reading `leanprover/lean4:v4.34.1` in the tree of HEAD, the file on disk identical; 115 local branches and 4 tags. In the same command, the private baseline: the archived list that the commission names has 1,514 lines and the SHA-256 the commission states, `e08e7b782520fbecbaf250b525ee335464e01ce64eaddb84c60a616ba02fd48c`, and its line in its archive's checksum list matches; the session then re-hashed exactly the files it lists, in its order: 1,514 files, each with the listed content, and the new list has the same SHA-256. The original checkout held 151 further untracked files at that moment (the commission: "Report extras by aggregate count only."); that count was 66 at 23:42:53 GMT and changes while the other work proceeds; the session opens, moves and stages none of them, and their names are in no file of this milestone. Between that check and the creation of the worktree it read `AGENTS.md` whole (99 lines; the commission: "Read AGENTS.md."), `lakefile.toml` and `lake-manifest.json`, each from the accepted commit's blobs, and ran `elan show` (installed toolchains, among them `leanprover/lean4:v4.34.1`). Between 23:54:30 and 23:54:50 GMT it hashed, in the new worktree, the 12,380 tracked files and the 11,617 files of the 117 evidence and archive directories under `docs` (on disk exactly the tracked ones). These counts agree with the commission's figures (12,380 inherited paths, 838 Lean files, 1,321 paths under `docs/m6_*`, 11,617 files in 117 prior archive directories, a private baseline of 1,514). Lean and Lake runs of the session before this record, ALL in the new worktree, which as a fresh checkout held no build products: from 23:52:05 to 23:53:12 GMT, after one `lean --version` for the first line of the log, the repository build `lake build` on the unchanged baseline sources (exit status 0; its last line `Build completed successfully (35 jobs).`); from 23:53:22 to 23:55:34 GMT `lake build TurmiteLean.Highways.PlateauNorthEdgeHistory.GapThreeCriterion` under `nice` (exit status 0; `Build completed successfully (197 jobs).`), which compiled that accepted module and every module it imports from their tracked sources; at 23:55:54 GMT one `lake env lean` command under `nice` on a scratch file of its own that holds its fixed target propositions (the commission's A, B, C and D and the two contract statements of its section 3, written out) as `#check (… : Prop)` lines; Lean elaborated all six against the compiled baseline modules (exit status 0, empty standard error); the file proves nothing, defines nothing and evaluates nothing (the commission: "No stage evaluation anywhere, including scratch, #eval or #reduce."). It ran no verifier, driver, exporter or nanoda command and gave no command that uses the network. Of the repository's files it displayed in that time: `AGENTS.md`, `lakefile.toml`, `lake-manifest.json` and `lean-toolchain`; the opening lines (the session's header, the rule and the commission's title line) of the verbatim records of the two previous milestones; lines 118 to 140 of `docs/m2_p3_north_edge_history_forcing_audit.md` (the proposed statement of target A); and, to fix the wording of its target propositions and to read the routes the commission proposes, passages of Lean sources outside the six closed replay modules, proofs included: `TurmiteLean/Parity/AdmissibleChange.lean` lines 40 to 125, `TurmiteLean/Parity/Lap.lean` lines 20 to 110 and 140 to 190, `TurmiteLean/Highways/PlateauSeparation/Shadow.lean` lines 44 to 75, `TurmiteLean/Parity/Companions.lean` lines 30 to 50, `TurmiteLean/Parity/ContactParity.lean` lines 118 to 150, `TurmiteLean/Parity/ContactIndex.lean` lines 40 to 112, `TurmiteLean/Highways/PlateauFirstContact/Bounds.lean` lines 60 to 112 and `TurmiteLean/Highways/PlateauFirstContactVisitCount/ShortestGap.lean` lines 252 to 340, and the first lines of declarations found by one search for declaration names over the 832 Lean files outside the six closed modules. One command of the session in that time ended with a non-zero status although nothing had failed (a count of warning lines in a build log was zero).
+
+---
+M2 Claude Code commission — Last visit to the top-right cell and exclusion of two support arcs
+
+Work on the M2 from /Users/liamwelsh/Claude/turmite-lean. Read AGENTS.md. The independent review accepts the main paper deductions at a3d09ee7552b9c49e2bb9e47fb9b5db48547c471, sole parent 757cc56e45ef3dccad6243ed64e2ae40917d91c4, with three wording corrections below. Verify those commits, the tracked worktree and index, the leanprover/lean4:v4.34.1 pin and the private baseline by read-only inspection.
+
+Other work is present in the original checkout. Use a fresh local proof branch at the exact accepted commit in an isolated linked worktree for this commission. A fresh directory under /Users/liamwelsh/.codex/worktrees/<unique-name>/turmite-lean is authorised for that purpose. Leave the original checkout, branch selection, index and build products alone. Use only tracked baseline sources and the new milestone files for the proofs and builds. Keep all other work out of the commit.
+
+1. Last visit and its consequences
+
+Use the actual blank LLRR walk. Write σₘ = lapIter m Parity.blank, Tₘ = tiling σₘ, hₘ(p) = historyParity Parity.blank blank_blockAligned m p, and t(i) = returnTime Parity.blank blank_blockAligned.finiteRotorSupport i. In fresh sibling modules give the following four targets public Lean statements with descriptive names. Read docs/m2_p3_north_edge_history_forcing_audit.md §§3 and 6. Treat its new deductions and the review argument in §2 below as proof proposals to check.
+
+For targets A–C take u v : Nat, u % 2 = 1, v % 2 = 1, u < v and BlankReturnDataEq u v. Prescribe c : Cell with exactly the F1 conjunction, writing F = walkFootprint Parity.blank (t u) (t v):
+
+  c ∈ F ∧ (∀ d ∈ F, d.2 ≤ c.2) ∧ (∀ d ∈ F, d.2 = c.2 → d.1 ≤ c.1).
+
+Write qS = ⟨c, Side.south⟩, qN = ⟨(c.1, c.2 + 1), Side.south⟩. Use the following abbreviation only to read this prompt. Write its three clauses out in the contracts.
+
+  Last(k) ≡ k < u ∧ 0 < visitCount σₖ c ∧
+    (∀ m, k < m → m < u → visitCount σₘ c = 0).
+
+A. Prove topRight_cell_north_history_eq_natParity_last_pass exactly as proposed in the audit, lines 124–137:
+
+  ∃ k : Nat, k < u ∧ 0 < visitCount σₖ c ∧
+    (∀ m, k < m → m < u → visitCount σₘ c = 0) ∧
+    hᵤ(qN) = natParity (k + 1).
+
+B. For every prescribed k : Nat satisfying Last(k), prove Exchanged σₖ c.
+
+C. For every prescribed k : Nat satisfying Last(k), prove
+
+  ∀ s : Side, hᵤ(⟨c,s⟩) = natParity (k + 1).
+
+A supplies its own witness. B and C apply to any qualifying k without assuming exchange, the history value or passage through a specified side. For all three, use F1's full scope without ρ, FirstSinglePass, a gap condition, a slide hypothesis or terminality. Last(k) concerns visits to the cell c. The existing LastContact concerns an entire component. The final lap visiting c can use the south side even if no earlier lap carried qN.
+
+One route proves B and C first. Footprint membership, W_visited_iff, W_returnTime_visited and equal visited sets put c in the visited set at u. Use visited_gammaCells and exists_greatest_below (Parity/ContactIndex.lean:64,102) with gammaCell_iff to obtain k. Zero visits on k < m < u preserve the symbol from k + 1 to u. F1 (PlateauNorthEdgeHistory/ColumnHistory.lean:206) gives evenness at u. A single pass at k must therefore start on an odd symbol, and a double pass exchanges automatically (Parity/Lap.lean:153). Use historyParity_succ_gammaCell (Parity/ContactParity.lean:137) and historyParity_blank_const_off_gamma (PlateauFirstContact/Bounds.lean:69) for all four sides. Account for the empty intervening interval k + 1 = u. Obtain A using the south instance and F1 at the same c. The formula concerns the actual counters at t(u).
+
+2. Exclude two support arcs at every cell of a shortest-gap pair
+
+D. Keep odd u and v, u < v and BlankReturnDataEq u v. Add ρ : Nat, FirstSinglePass u v ρ and v = u + ρ + 3. Write r = u + ρ and δ = labelDifference u v. For every x : Cell prove
+
+  ¬ (δ ⟨x, (entryPair (oddColour x)).1⟩ = 1 ∧
+     δ ⟨x, (entryPair (oddColour x)).2⟩ = 1).
+
+This is global over the lattice. Omit c and its top-right hypothesis entirely. Allow both slide outcomes, every admissible ρ, either history value, and both possibilities for whether the two arcs lie on the same base curve. In particular, assuming returnMask u v x would make this target trivial and would lose the case at issue.
+
+Check this argument. For any fixed half-edge with δ = 1, labelDifference_zero_on_gamma (Bounds.lean:93) excludes carriage on every lap u through r inclusive. The remaining laps before v are r + 1 and r + 2. The actual history update forces carriage on exactly one of those two. The private onGamma_succ_xor_succ_succ in PlateauFirstContactVisitCount/ShortestGap.lean:303–338 gives the general argument. Derive any required helper in the new module using accessible declarations. The public top-right specialisation alone has insufficient scope.
+
+Apply this to both fixed entry sides under the negated conclusion. They depend on the colour of x and count its two arcs in every tiling (Parity/Symbols.lean:84, Parity/Lap.lean:70). Each contributes exactly one visit across the interval, including when both contribute on one lap. Thus σᵥ x = σᵤ x + increment 2, contradicting rotor equality by rotorOf_add_two and switchRotor_ne. Keep the counts in Nat until passing to the symbol increment. The earlier not_changeMask_of_both establishes cancellation in the mask and by itself leaves the simultaneous-support case open.
+
+3. Contract checks and report
+
+Write independent Lean examples importing the public theorems. Check the exact four types. Extract k once from A and apply B and C to that witness. Under the shortest-gap hypotheses combine A with the accepted F2 (GapThreeCriterion.lean:225) to check, for the same c and k,
+
+  (∃ z : Cell, ∃ s : Side, Tᵤ.CurveConnected qS ⟨z,s⟩ ∧ 0 < visitCount σᵣ z)
+    ↔ k % 2 = 0.
+
+The visit is to z. Also derive from D and admissibility, at arbitrary x, the contract example
+
+  returnMask u v x ↔ ∃ s : Side, labelDifference u v ⟨x,s⟩ = 1.
+
+Use arc constancy to pass from an arbitrary side to its entry representative. Capture the examples, their results and the fully elaborated public signatures. Distinguish examples from public declarations in the report.
+
+Supersede the following three wordings in the new report, leaving the audit and its instruction record byte-for-byte intact. Cite the relevant sources.
+
+• Audit line 68. Under odd north-edge history, the set A of earlier laps carrying qN is nonempty. A carrying lap strictly before max A exists exactly when |A| ≥ 3, since |A| is odd. When |A| = 1, its sole element already supplies a carrying lap before u.
+• Line 86. “No derivation from the conjuncts examined here forces the parity of the column count.” The audit leaves logical independence unproved.
+• Line 102. The two sides of the support arc of a first-contact witness y are first carried on or after u by lap r + 1. Their label 1 at u already entails earlier carriage before u.
+
+Explain exactly what the results leave open. At each shortest-gap tuple the remaining P3 question is whether admissibility forces k even. Neither the parity formula nor the support exclusion alone settles P3. Leave the full visit-count classification, longer-gap forcing, general column-count formalisation, base-anchor and terminal reachability audits for later. Make no existence claim about admissible pairs.
+
+4. Verification and preservation
+
+Build each new module explicitly and run the repository build serially on the M2. Provide fresh focused verification material following the accepted north-edge milestone, including its archive guard, source scan, exact-signature and audit checks, and targeted controls. Inventory every new proof-module constant, including private and generated declarations, by exact kernel identity, kind and defining module. Compare against an independent inventory of the compiled environment. Export the complete dependency closure from an isolated snapshot of the final sources, match the export to the compiled declarations and run pinned nanoda allowing only propext, Classical.choice and Quot.sound. Include valid, ill-typed and forbidden-axiom fixtures and a rejected proof-body mutation for each public target. Preserve commands, statuses, hashes and a complete evidence manifest. Exclude sorry, admit, new axioms, native_decide and unsafe proof shortcuts.
+
+Run the eight inherited drivers serially in separate fresh destinations outside every archive. For scripts/verify_parity.sh use a fresh ordinary directory under docs/ in a disposable checkout with a destination name that does not end in _evidence. Give the seven focused drivers distinct fresh scratch destinations. Compare all 49 standard outputs byte-for-byte against the blobs at a3d09ee7 under docs/m2_north_edge_history_shortest_gap_evidence/ before copying results into the new evidence:
+
+  verify_parity                      archive root, 14 standard outputs excluding verify_parity_output.txt
+  plateau_slide_failure              focused_f2_f3/, 5
+  plateau_top_right_cell             focused_top_right_cell/, 5
+  plateau_lower_row_separation       focused_lower_row_separation/, 5
+  plateau_south_support_side         focused_south_support_side/, 5
+  plateau_first_contact_visit_count  focused_first_contact_visit_count/, 5
+  plateau_all_gap_sharing            focused_all_gap_sharing/, 5
+  plateau_north_edge_history         focused/, 5
+
+For the original checkout, verify the archived private list before using it, then re-hash exactly its listed files before and after by the established content-list method. The list is
+
+/Users/liamwelsh/.claude/projects/-Users-liamwelsh-Claude-Turmites/scratch-archive/m2-p3-north-edge-history-forcing-audit-2026-12-12/baseline_pnf/untracked.sha256
+
+Expected count 1,514 and SHA-256 e08e7b782520fbecbaf250b525ee335464e01ce64eaddb84c60a616ba02fd48c. Report only the count and digest for that baseline. Keep every additional untracked file separate and protected, including additions under the pre-existing private prefixes. Report extras by aggregate count only. The count may change while other work proceeds. Never copy the private list or file names into the hand-back, commit or evidence. Do not clean, stash, stage, overwrite or move unrelated work.
+
+Make one additions-only local commit on the new branch, limited to the new proof modules, focused verification material, one report and this commission verbatim. Verify the sole parent and compare full trees by path, mode and blob. Preserve all 12,380 inherited paths including 838 Lean files, frozen M6, 1,321 docs/m6_* paths and 11,617 files in 117 prior archive directories. Add nothing inside any prior archive. Hand back the worktree location, branch, commit, parent, changed paths, import path, exact statements, three corrections, kernel and control results, inherited comparisons, preservation totals and any unresolved obligation.
+
+No stage evaluation anywhere, including scratch, #eval or #reduce. No empirical runs, trajectory replay, simulation, Golly, M5 work or Addendum 4. Keep Turmites and vant-hunts read-only. Stop at the local commit for independent review. No push, tag or amend.

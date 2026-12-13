@@ -1,0 +1,106 @@
+∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        BlankReturnDataEq u v →
+          ∀ (c : Cell),
+            (c ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) ∧
+                (∀ (d : Cell),
+                    d ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) →
+                      d.snd ≤ c.snd) ∧
+                  ∀ (d : Cell),
+                    d ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) →
+                      d.snd = c.snd → d.fst ≤ c.fst) →
+              ∃ k,
+                k < u ∧
+                  0 < visitCount (lapIter k Parity.blank) c ∧
+                    (∀ (m : Nat), k < m → m < u → visitCount (lapIter m Parity.blank) c = 0) ∧
+                      historyParity Parity.blank blank_blockAligned u
+                          { cell := (c.fst, c.snd + 1), side := Side.south } =
+                        natParity (k + 1) : Prop
+∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        BlankReturnDataEq u v →
+          ∀ (c : Cell),
+            (c ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) ∧
+                (∀ (d : Cell),
+                    d ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) →
+                      d.snd ≤ c.snd) ∧
+                  ∀ (d : Cell),
+                    d ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) →
+                      d.snd = c.snd → d.fst ≤ c.fst) →
+              ∀ (k : Nat),
+                (k < u ∧
+                    0 < visitCount (lapIter k Parity.blank) c ∧
+                      ∀ (m : Nat), k < m → m < u → visitCount (lapIter m Parity.blank) c = 0) →
+                  Exchanged (lapIter k Parity.blank) c : Prop
+∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        BlankReturnDataEq u v →
+          ∀ (c : Cell),
+            (c ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) ∧
+                (∀ (d : Cell),
+                    d ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) →
+                      d.snd ≤ c.snd) ∧
+                  ∀ (d : Cell),
+                    d ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) →
+                      d.snd = c.snd → d.fst ≤ c.fst) →
+              ∀ (k : Nat),
+                (k < u ∧
+                    0 < visitCount (lapIter k Parity.blank) c ∧
+                      ∀ (m : Nat), k < m → m < u → visitCount (lapIter m Parity.blank) c = 0) →
+                  ∀ (s : Side),
+                    historyParity Parity.blank blank_blockAligned u { cell := c, side := s } = natParity (k + 1) : Prop
+∀ (u v ρ : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        BlankReturnDataEq u v →
+          FirstSinglePass u v ρ →
+            v = u + ρ + 3 →
+              ∀ (x : Cell),
+                ¬(labelDifference u v { cell := x, side := (entryPair (oddColour x)).fst } = 1 ∧
+                    labelDifference u v { cell := x, side := (entryPair (oddColour x)).snd } = 1) : Prop
+∀ (u v ρ : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        BlankReturnDataEq u v →
+          FirstSinglePass u v ρ →
+            v = u + ρ + 3 →
+              ∀ (c : Cell),
+                (c ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) ∧
+                    (∀ (d : Cell),
+                        d ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) →
+                          d.snd ≤ c.snd) ∧
+                      ∀ (d : Cell),
+                        d ∈ walkFootprint Parity.blank (returnTime Parity.blank ⋯ u) (returnTime Parity.blank ⋯ v) →
+                          d.snd = c.snd → d.fst ≤ c.fst) →
+                  ∃ k,
+                    (k < u ∧
+                        0 < visitCount (lapIter k Parity.blank) c ∧
+                          ∀ (m : Nat), k < m → m < u → visitCount (lapIter m Parity.blank) c = 0) ∧
+                      Exchanged (lapIter k Parity.blank) c ∧
+                        (∀ (s : Side),
+                            historyParity Parity.blank blank_blockAligned u { cell := c, side := s } =
+                              natParity (k + 1)) ∧
+                          historyParity Parity.blank blank_blockAligned u
+                                { cell := (c.fst, c.snd + 1), side := Side.south } =
+                              natParity (k + 1) ∧
+                            ((∃ z s,
+                                (tiling (lapIter u Parity.blank)).CurveConnected { cell := c, side := Side.south }
+                                    { cell := z, side := s } ∧
+                                  0 < visitCount (lapIter (u + ρ) Parity.blank) z) ↔
+                              k % 2 = 0) : Prop
+∀ (u v ρ : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        BlankReturnDataEq u v →
+          FirstSinglePass u v ρ →
+            v = u + ρ + 3 →
+              ∀ (x : Cell), returnMask u v x ↔ ∃ s, labelDifference u v { cell := x, side := s } = 1 : Prop
