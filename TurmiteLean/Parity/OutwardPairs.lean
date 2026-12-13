@@ -81,7 +81,7 @@ theorem tally_score (start : SymbolField) (S : List Cell) (k : LineKey) (t : Lis
     dsimp only [aligned]
     omega
 
-private theorem tally_mono (v : Int) (start : SymbolField) (S : List Cell) (k : LineKey)
+theorem tally_mono (v : Int) (start : SymbolField) (S : List Cell) (k : LineKey)
     (p : List Event) (e : Event) :
     tally v start S k p ≤ tally v start S k (p++[e]) := by
   unfold tally
@@ -98,7 +98,7 @@ private theorem tally_mono (v : Int) (start : SymbolField) (S : List Cell) (k : 
     · simp [exits,eq]
 
 
-private theorem tally_step (v : Int) (start : SymbolField) (S : List Cell) (nd : S.Nodup)
+theorem tally_step (v : Int) (start : SymbolField) (S : List Cell) (nd : S.Nodup)
     (k : LineKey) (p : List Event) (e : Event) :
     tally v start S k (p++[e]) ≤ tally v start S k p +
       if siteLine e.1 = k ∧ directionSign e.2 = v then 1 else 0 := by

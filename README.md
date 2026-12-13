@@ -101,6 +101,8 @@ A single column accumulated 4,934 westward overflows without a first touch anywh
 
 An outward overflow starts a separate excursion on its cut. Both cells across the cut can already have thousands of visits. Lean proves that a uniform bound on squared outward overflow per touched site would give the eventual area estimate for outward overflow. The square bound passed every completed gap in the 60-billion-step replay and remains a conjecture. [Outward excursions, site reuse and the square bound](docs/llrr_outward_excursions.md)
 
+Only sites with a pending outward half-pair can raise a line’s score during a lap. Lean bounds the total peak excess by cancelling adjacent inward and outward completions in order. One cancellation round removed all three large failures of the coarser estimate in the 60-billion-step replay. The uniform square bound remains open. [Outward prefix peaks and cancellation within a lap](docs/llrr_outward_peaks.md)
+
 From a checkout of the `lean/corner-free-duration` branch, run
 
 ```sh

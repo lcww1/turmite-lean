@@ -100,6 +100,8 @@ The blank run completed 4,254,537 gaps. The last interval was still open after 9
 
 The open problem is to control $O$ by the square root of the touched area, or more generally to show that $O/s$ becomes small. A useful next test is to separate the maximum outward prefix score above tolerance on each line from the extra charges caused by reversals. In the gap at area 2,538,664, the first component accounts for 5,460 of 5,687 units. A proof for the first component alone would still need to bound the remaining 227. Neither the square estimate nor the other conditions in the [total budget](llrr_overflow_growth.md#a-sufficient-bound-on-all-lines-together) have been established for all late gaps.
 
+The [prefix peak analysis](llrr_outward_peaks.md) gives an exact formula for the second component and bounds the first using adjacent cancellations within each lap. It tests the two costs together on the same census.
+
 ## Reproduction
 
 The [phase replay](../scripts/outward_excursions.cpp) uses the opening phases, clips balances and records returns across each cut. The [second implementation](../scripts/match_outward.cpp) starts from blank on its own board, infers alignment from equal consecutive turns at a site, and updates both overflow counters from cumulative signed scores. It allocates the deepest eligible sites first. Both abort on reaching a guard border. [The comparison](../scripts/summarize_outward.py) checks the clocks, areas, site counts, returns, outward counts and three shell ratios for every return gap, then cross-checks the overlap with the previous direction scan.
