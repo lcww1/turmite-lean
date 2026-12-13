@@ -2,6 +2,10 @@
 
 This branch gives reproducible examples of a translating highway, an expanding square and a recurrent walk. It also contains a checker for changes to a highway’s initial colours and a bound on how often a recurrent walk can visit footprint corners during a plateau. The proofs use Lean 4.34.1 and its standard library. [Project overview](https://github.com/lcww1/turmite-lean#readme)
 
+## Copying strips in four expanding squares
+
+[The shared geometry](docs/ExpandingStrips.md) proves composition, outward movement and a unique exterior source for each expanded cell. The six-, eight-, eleven- and twelve-letter plans permit different cuts on opposite sides. The [Field Atlas](https://lcww1.github.io/turmite-field-atlas/studies/short-sweep/two-trillion/#square) gives the separate dynamical checks and their scope.
+
 ## Reproduce the three behaviours
 
 All targets in the table use source revision `d3072aebb635223d27c3040cb5496767c94de14c`. Each starts with one north-facing head at the origin of an infinite square lattice. The colour field is initially zero everywhere except for the explicitly named seed edits. A move reads the current colour, turns, advances that colour modulo the literal word length and steps to a neighbour.
