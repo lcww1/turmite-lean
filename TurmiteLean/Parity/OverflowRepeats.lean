@@ -60,7 +60,7 @@ private theorem changed_site (s : SymbolField) (S : List Cell) (p : List Event) 
       · simp [exits,eq] at change
     · exact ih (by omega)
 
-private theorem prior_edge (σ : SymbolField) (a i : Nat) (start : SymbolField) (S : List Cell)
+theorem prior_edge (σ : SymbolField) (a i : Nat) (start : SymbolField) (S : List Cell)
     (k : LineKey) (change : book start S k (trace σ a (i+1)) ≠ book start S k (trace σ a i)) :
     ((W σ (a+i)).cell,exitSide (W σ (a+i))) ∈ trace σ a i := by
   let x := (W σ (a+i)).cell

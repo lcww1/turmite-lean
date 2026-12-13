@@ -129,6 +129,8 @@ The closest pass above the cutoff was at area 71,500. The largest same-direction
 
 The first 50 billion moves supplied the threshold and the tests. The [extension to 60 billion](llrr_lap_range_evidence/overflow_summary.txt) added 458 measured gaps with $n>m$, including the gap open at the earlier cutoff. The maximum observed ratio $(B+E)/u$ in this extension was 0.266 rounded to three decimal places. The 59,300 threshold is a finite observation about opening area. No estimate here rules out later exceptions.
 
+The [outward excursion analysis](llrr_outward_excursions.md) follows up on $64O\le s$. It covers the short gaps too, shows where excursions reuse heavily visited cells and proves an eventual implication from a quadratic estimate on $O$.
+
 ## Evidence and reproduction
 
 The proof statements use the existing physical departure and lap definitions. No new manuscript assumptions have been added. [OverflowWitness.lean](../TurmiteLean/Parity/OverflowWitness.lean) checks the exception list and both sufficient tests on the imported numbers. Its reader compares the original 2,842 long gaps to the previous traffic table and checks the distance identity on the recorded line totals. The trajectory, completeness of the discovery census, first-touch stamps and overflow counts are external computations.

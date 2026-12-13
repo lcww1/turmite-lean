@@ -99,6 +99,8 @@ For the row below the origin, Lean gives an exact count of negative pairs from r
 
 A single column accumulated 4,934 westward overflows without a first touch anywhere in that stretch of the gap. Lean explains how central visits can sustain inward overflow, gives a quantitative condition forcing new touches, and proves the untouched-area bound when the gap lasts at most as many steps as the footprint has cells. In a 60-billion-move replay the bound held above area 59,300. Its eventual validity remains open. [Directional overflow, exploration and the 60-billion-move test](docs/llrr_overflow_growth.md)
 
+An outward overflow starts a separate excursion on its cut. Both cells across the cut can already have thousands of visits. Lean proves that a uniform bound on squared outward overflow per touched site would give the eventual area estimate for outward overflow. The square bound passed every completed gap in the 60-billion-step replay and remains a conjecture. [Outward excursions, site reuse and the square bound](docs/llrr_outward_excursions.md)
+
 From a checkout of the `lean/corner-free-duration` branch, run
 
 ```sh

@@ -513,7 +513,7 @@ theorem quadratic_of_signed_pairs (σ : SymbolField) (a n : Nat) (L : List Cell)
 
 /-- A nearest-neighbour coordinate path must depart from each intervening
 coordinate before reaching its endpoint. The endpoint itself can be new. -/
-private theorem coordinate_travel (f : Nat → Int) (n : Nat) (K : List Int)
+theorem coordinate_travel (f : Nat → Int) (n : Nat) (K : List Int)
     (steps : ∀ i < n, (f (i+1) - f i).natAbs ≤ 1) (inK : ∀ i < n, f i ∈ K) :
     (f n - f 0).natAbs ≤ K.length := by
   have up (g : Nat → Int) (marks : List Int)

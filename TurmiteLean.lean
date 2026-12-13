@@ -44,3 +44,4 @@ import TurmiteLean.Parity.SpatialWitness
 import TurmiteLean.Parity.OriginWitness
 import TurmiteLean.Parity.TrafficWitness
 import TurmiteLean.Parity.OverflowWitness
+import TurmiteLean.Parity.OutwardWitness
