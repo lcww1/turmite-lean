@@ -48,6 +48,8 @@ For the row below the origin, Lean gives an exact count of negative pairs from r
 
 A single column accumulated 4,934 westward overflows without a first touch anywhere in that stretch of the gap. Lean explains how central visits can sustain inward overflow, gives a quantitative condition forcing new touches, and proves the untouched-area bound when the gap lasts at most as many steps as the footprint has cells. In a 60-billion-move replay the bound held above area 59,300. Its eventual validity remains open. [Directional overflow, exploration and the 60-billion-move test](https://github.com/lcww1/turmite-lean/blob/b6c28d4bbdf1820826caf2e25dd979a3f2915bbf/docs/llrr_overflow_growth.md)
 
+An outward overflow starts a separate excursion on its cut. Both cells across the cut can already have thousands of visits. Lean proves that a uniform bound on squared outward overflow per touched site would give the eventual area estimate for outward overflow. The square bound passed every completed gap in the 60-billion-step replay and remains a conjecture. [Outward excursions, site reuse and the square bound](https://github.com/lcww1/turmite-lean/blob/f732719e57eb2c171d91776987a582b83ccdd2c5/docs/llrr_outward_excursions.md)
+
 ## How the tiling proof works
 
 A **Truchet tile** pairs the four sides of a square with two arcs. Following the arcs from square to square traces curves. Switch the pairing in a finite set of cells and a curve can split in two, or two curves can join. The proof cuts the old curves at the selected cells, keeps the connecting segments and pairs their ends according to the new tiles. This finite graph is the *re-gluing skeleton*. Its connected components correspond one-to-one with the curves in the new tiling that meet the switched cells.
