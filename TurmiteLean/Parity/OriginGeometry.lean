@@ -51,7 +51,7 @@ theorem split_bound (r : Nat) (start : SymbolField) (S : List Cell)
 
 def otherLines (ks : List LineKey) := ks.filter (fun k => !(k == row))
 
-private theorem take_row (start : SymbolField) (S : List Cell)
+theorem take_row (start : SymbolField) (S : List Cell)
     (ks : List LineKey) (t : List Event) (nd : ks.Nodup) :
     completionRange start S ks t ≤ completionRange start S (otherLines ks) t +
       completionWidth start S row t := by

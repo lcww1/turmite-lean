@@ -95,6 +95,8 @@ When a common predecessor feeds reinforcing pairs at two distinct sites, their s
 
 On the row below the origin, only the site directly below it can contribute positive pairs. Lean recovers the row’s signed range to within one unit from return and visit counts. Keeping one central group per line allowed groups of at most two eligible slots outside radius 256 in all 2,838 recorded long gaps above area 94. An eventual bound on the other lines remains open. [Return geometry, the central rectangle and the exterior](docs/llrr_origin_geometry.md)
 
+For the row below the origin, Lean gives an exact count of negative pairs from reflected visits on odd laps. It bounds the other lines together by counting overflows of the signed score on each line. The combined test passed all 2,835 recorded long gaps above area 400. Eight short gaps exceeded the gate budget, and the eventual area bound remains open. [Odd laps, reflected visits and the remaining lines](docs/llrr_reflected_traffic.md)
+
 From a checkout of the `lean/corner-free-duration` branch, run
 
 ```sh

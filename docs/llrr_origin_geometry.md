@@ -87,6 +87,8 @@ For a conservative test replace only the central part of the row by $B$, retaini
 
 **Next proof target.** In gaps where the individual-site bound fails, control $Q$ by using the earlier reflected visits, then bound the remaining central and exterior costs by the unused allowance. For example, $Q\le B$ together with $A_{128}+E_{128,5}\le 2(m-s)-B$ would suffice. If the return count alone is too expensive, the one-unit comparison with the range of $H$ preserves timing information. Neither the remaining aggregate estimate nor an eventual fixed radius or group size has been proved.
 
+The [odd-lap analysis](llrr_reflected_traffic.md) now gives an exact formula for $Q$ in terms of reflected visits and initial orphans. It bounds the other lines together by counting excess signed bias on each whole line.
+
 ## Evidence and reproduction
 
 [OriginWitness.lean](../TurmiteLean/Parity/OriginWitness.lean) checks the finite arithmetic on the imported numbers. It matches the 89 gaps to the [earlier spatial table](llrr_lap_range_evidence/spatial.csv), checks the return-row inequalities, the three passing tests at radii 24, 64 and 256, the radius-23 exception and the two estimates using $B$ above area 400. These results extend the physical lap model without any new manuscript assumptions. The gap selection, trajectories and computed interval minima come from replay outside Lean.

@@ -42,3 +42,4 @@ import TurmiteLean.Parity.LapRotorDrift
 import TurmiteLean.Parity.SinglePassWitness
 import TurmiteLean.Parity.SpatialWitness
 import TurmiteLean.Parity.OriginWitness
+import TurmiteLean.Parity.TrafficWitness
