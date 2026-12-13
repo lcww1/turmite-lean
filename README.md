@@ -50,6 +50,8 @@ A single column accumulated 4,934 westward overflows without a first touch anywh
 
 An outward overflow starts a separate excursion on its cut. Both cells across the cut can already have thousands of visits. Lean proves that a uniform bound on squared outward overflow per touched site would give the eventual area estimate for outward overflow. The square bound passed every completed gap in the 60-billion-step replay and remains a conjecture. [Outward excursions, site reuse and the square bound](https://github.com/lcww1/turmite-lean/blob/f732719e57eb2c171d91776987a582b83ccdd2c5/docs/llrr_outward_excursions.md)
 
+Only sites with a pending outward half-pair can raise a line’s score during a lap. Lean bounds the total peak excess by cancelling adjacent inward and outward completions in order. One cancellation round removed all three large failures of the coarser estimate in the 60-billion-step replay. The uniform square bound remains open. [Outward prefix peaks and cancellation within a lap](https://github.com/lcww1/turmite-lean/blob/44bee428c17cd95ebeeaa55a7790a77165b4a846/docs/llrr_outward_peaks.md)
+
 ## How the tiling proof works
 
 A **Truchet tile** pairs the four sides of a square with two arcs. Following the arcs from square to square traces curves. Switch the pairing in a finite set of cells and a curve can split in two, or two curves can join. The proof cuts the old curves at the selected cells, keeps the connecting segments and pairs their ends according to the new tiles. This finite graph is the *re-gluing skeleton*. Its connected components correspond one-to-one with the curves in the new tiling that meet the switched cells.
