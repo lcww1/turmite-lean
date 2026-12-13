@@ -44,6 +44,8 @@ When two neighbouring sites receive reinforcing pairs from the same cell, their 
 
 On the row below the origin, only the site directly below it can contribute positive pairs. Lean recovers the row’s signed range to within one unit from return and visit counts. Keeping one central group per line allowed groups of at most two eligible slots outside radius 256 in all 2,838 recorded long gaps above area 94. An eventual bound on the other lines remains open. [Return geometry, the central rectangle and the exterior](https://github.com/lcww1/turmite-lean/blob/d5cfbb3b978cf2c8b2c210cd094be4f97cdf532f/docs/llrr_origin_geometry.md)
 
+For the row below the origin, Lean gives an exact count of negative pairs from reflected visits on odd laps. It bounds the other lines together by counting overflows of the signed score on each line. The combined test passed all 2,835 recorded long gaps above area 400. Eight short gaps exceeded the gate budget, and the eventual area bound remains open. [Odd laps, reflected visits and the remaining lines](https://github.com/lcww1/turmite-lean/blob/30f6df454a2486792c827ac919639b26f2efd7bf/docs/llrr_reflected_traffic.md)
+
 ## How the tiling proof works
 
 A **Truchet tile** pairs the four sides of a square with two arcs. Following the arcs from square to square traces curves. Switch the pairing in a finite set of cells and a curve can split in two, or two curves can join. The proof cuts the old curves at the selected cells, keeps the connecting segments and pairs their ends according to the new tiles. This finite graph is the *re-gluing skeleton*. Its connected components correspond one-to-one with the curves in the new tiling that meet the switched cells.
