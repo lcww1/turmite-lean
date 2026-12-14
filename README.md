@@ -68,6 +68,8 @@ A pending pair can survive thousands of returns. Lean proves that its opening la
 
 One site can contribute to older outward gains several times without any new site being touched in between. Lean proves a three-contact bound per opportunity and checks how many distinct suppliers can contribute in four detailed gaps. The eventual square bound remains open. [Older openings and repeated returns](https://github.com/lcww1/turmite-lean/blob/d3ee5e77b7b62a0e972cf82b7b5aed0b7f1a6d5c/docs/llrr_older_openings.md)
 
+A pair can span several laps without meeting a lightly visited site. Lean shows how departures at a heavily visited site force traffic through neighbouring cells, and bounds the cost of trips that reach the light boundary around the origin. One measured gap needs more area than those trips and that boundary provide together. [How heavy suppliers reach light sites](https://github.com/lcww1/turmite-lean/blob/a3e2a41db6c09d179e92f6fc628b3eb580821d42/docs/llrr_heavy_access.md)
+
 ## How the tiling proof works
 
 A **Truchet tile** pairs the four sides of a square with two arcs. Following the arcs from square to square traces curves. Switch the pairing in a finite set of cells and a curve can split in two, or two curves can join. The proof cuts the old curves at the selected cells, keeps the connecting segments and pairs their ends according to the new tiles. This finite graph is the *re-gluing skeleton*. Its connected components correspond one-to-one with the curves in the new tiling that meet the switched cells.
