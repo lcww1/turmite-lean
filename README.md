@@ -64,6 +64,8 @@ In one gap, 847 lap pieces set 2,091 line records. Lean proves that a site canno
 
 On a line at its threshold, the next positive change counts in full, even after a long pause. In the 847-piece example, delayed continuations supplied 1,664 of the 3,378 units gained at zero deficit. Lean bounds reuse across pauses and gives the least counter capacity that preserves the exact gain. The uniform square bound remains open. [Zero-deficit records and recovery between returns](https://github.com/lcww1/turmite-lean/blob/5eb5541f01b5565b1ffbee62673cfb2e59d1b46b/docs/llrr_zero_deficit.md)
 
+A pending pair can survive thousands of returns. Lean proves that its opening lap’s parity and the sites touched on its first return determine whether it reinforces. When successive contacts with a line have the same parity, a record of gain $g$ against $q$ inward matches requires at least $g+2q$ sites absent from the previous contact. [Survival of pending outward pairs](https://github.com/lcww1/turmite-lean/blob/c26d7ff7864ded26202c89f7a19dcdc520329f18/docs/llrr_pending_survival.md)
+
 ## How the tiling proof works
 
 A **Truchet tile** pairs the four sides of a square with two arcs. Following the arcs from square to square traces curves. Switch the pairing in a finite set of cells and a curve can split in two, or two curves can join. The proof cuts the old curves at the selected cells, keeps the connecting segments and pairs their ends according to the new tiles. This finite graph is the *re-gluing skeleton*. Its connected components correspond one-to-one with the curves in the new tiling that meet the switched cells.
