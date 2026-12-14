@@ -54,3 +54,4 @@ import TurmiteLean.Parity.LevelCarryWitness
 import TurmiteLean.Parity.SurvivalExample
 import TurmiteLean.Parity.OlderObstruction
 import TurmiteLean.Parity.OlderWitness
+import TurmiteLean.Parity.HeavyWitness

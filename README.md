@@ -113,6 +113,8 @@ A pending pair can survive thousands of returns. Lean proves that its opening la
 
 One site can contribute to older outward gains several times without any new site being touched in between. Lean proves a three-contact bound per opportunity and checks how many distinct suppliers can contribute in four detailed gaps. The eventual square bound remains open. [Older openings and repeated returns](docs/llrr_older_openings.md)
 
+A pair can span several laps without meeting a lightly visited site. Lean shows how departures at a heavily visited site force traffic through neighbouring cells, and bounds the cost of trips that reach the light boundary around the origin. One measured gap needs more area than those trips and that boundary provide together. [How heavy suppliers reach light sites](docs/llrr_heavy_access.md)
+
 From a checkout of the `lean/corner-free-duration` branch, run
 
 ```sh

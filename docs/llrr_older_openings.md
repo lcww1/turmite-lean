@@ -115,6 +115,8 @@ The closest original case had opening area 1,434,966, $V=681$ and $s_{32}=211{,}
 
 **What remains open.** Neither the two-site example nor the observed repetitions decide whether the blank orbit satisfies $5V^2\le11s_{32}$ eventually. The larger cost in these measurements is frequent use of a region, even when many different sites in that region can supply the gain. The 81,625 return gaps required at least 403,823 heavy selections but just 48,093 repetitions when optimising over all sites. Those minima refer to different optimisations. A sharper target is to explain how many light sites a connected lap must traverse outside the frequently visited region while reaching the heavy suppliers. That would link the two terms of the frequency test to the same spatial resource.
 
+The [follow-up on heavy suppliers](llrr_heavy_access.md) proves that trips outside the heavy component need two separate light clocks. It also measures how often a trip can stay wholly inside the component and tests how much area its boundary supplies.
+
 ## Verification and reproduction
 
 The [phase replay](../scripts/older_openings.cpp) uses the existing guarded blank walker. It scores positive older events, then finds distinct suppliers by augmenting paths. [OlderWitness.lean](../TurmiteLean/Parity/OlderWitness.lean) checks the two tests and the target on the [compact census](llrr_lap_range_evidence/older.csv). These are finite arithmetic checks. The walk, event extraction and matching sizes outside the detailed cases remain external computations.
