@@ -66,6 +66,8 @@ On a line at its threshold, the next positive change counts in full, even after 
 
 A pending pair can survive thousands of returns. Lean proves that its opening lap’s parity and the sites touched on its first return determine whether it reinforces. When successive contacts with a line have the same parity, a record of gain $g$ against $q$ inward matches requires at least $g+2q$ sites absent from the previous contact. [Survival of pending outward pairs](https://github.com/lcww1/turmite-lean/blob/c26d7ff7864ded26202c89f7a19dcdc520329f18/docs/llrr_pending_survival.md)
 
+One site can contribute to older outward gains several times without any new site being touched in between. Lean proves a three-contact bound per opportunity and checks how many distinct suppliers can contribute in four detailed gaps. The eventual square bound remains open. [Older openings and repeated returns](https://github.com/lcww1/turmite-lean/blob/d3ee5e77b7b62a0e972cf82b7b5aed0b7f1a6d5c/docs/llrr_older_openings.md)
+
 ## How the tiling proof works
 
 A **Truchet tile** pairs the four sides of a square with two arcs. Following the arcs from square to square traces curves. Switch the pairing in a finite set of cells and a curve can split in two, or two curves can join. The proof cuts the old curves at the selected cells, keeps the connecting segments and pairs their ends according to the new tiles. This finite graph is the *re-gluing skeleton*. Its connected components correspond one-to-one with the curves in the new tiling that meet the switched cells.
