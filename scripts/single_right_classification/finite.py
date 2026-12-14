@@ -29,7 +29,11 @@ def main():
     parser.add_argument('--sources-only', action='store_true')
     parser.add_argument('--grid',type=int,nargs=3,metavar=('WIDTH','OFFSET','SPAN'))
     parser.add_argument('--horizontal',action='store_true')
+    parser.add_argument('--quick', action='store_true', help='use the verified three-corner checker')
     args = parser.parse_args()
+    chunks, command, chunk, join = (('QuickChunks', 'quick_part', 8192, 'QuickChunks')
+                                     if args.quick else
+                                    ('FiniteChunks', 'finite_part', 2048, 'JoinFinite'))
     n = args.n
     stride = args.stride
     if not 7 <= n <= 689 or stride <= 0:
@@ -62,13 +66,13 @@ def main():
         name = f'srFinite{n}p{i}'
         imports.append(f'import {PREFIX}.{folder}.{part}')
         names.append(name)
-        write(parts/f'{part}.lean',f'''import {PREFIX}.FiniteChunks
+        write(parts/f'{part}.lean',f'''import {PREFIX}.{chunks}
 
 /- Entire grid, from {start} to {start+size} completed right turns. -/
 set_option maxHeartbeats 0
 set_option maxRecDepth 200000
 
-#finite_part {name} {n-2} {off} "{path}" 2048 {size}
+#{command} {name} {n-2} {off} "{path}" {chunk} {size}
 ''')
     if n in (65,143,283):
         reading = f'Compression.Ledger.row{n}'
@@ -82,14 +86,17 @@ set_option maxRecDepth 200000
         reading = 'reading'
     module = 'Horizontal' if horizontal else 'Observe'
     confirm = 'Horizontal.confirm' if horizontal else 'confirm'
-    if len(names)>1:
+    if args.quick:
+        joint = f'srWhole{n}'
+        join_code = f'#join_quick {joint} srFinite{n}p {len(names)} {off}'
+    elif len(names)>1:
         joint = f'srWhole{n}'
         join_code = f'#join_finite {joint} srFinite{n}p {len(names)}'
     else:
         joint = names[0]
         join_code = ''
     write(BASE/f'Checked{n}.lean',
-        f'import {PREFIX}.JoinFinite\nimport {PREFIX}.Ledger\nimport {PREFIX}.{module}\n'+'\n'.join(imports)+f'''
+        f'import {PREFIX}.{join}\nimport {PREFIX}.Ledger\nimport {PREFIX}.{module}\n'+'\n'.join(imports)+f'''
 
 set_option maxRecDepth 200000
 set_option maxHeartbeats 0

@@ -1,5 +1,7 @@
 # The single-right classification is down to 608 lengths
 
+**Follow-up.** [Local reuse and faster verification](single_right_reuse.md) closes another 24 lengths and reduces the outstanding list to 584. This page records the 608-length input to that investigation.
+
 14 December 2026 · Lean 4.34.1 · [Combined theorem](../TurmiteLean/Highways/SingleRight/FiniteProgress.lean) · [Audit](single_right_finite_data/audit.txt) · [Remaining lengths](single_right_finite_data/outstanding.csv)
 
 **Lean has verified 45 more blank orbits.** Every one has least translation period 56n − 52. The proof now covers 75 of the 683 lengths from 7 through 689, plus every length from 690 onwards. The three confirmed exceptions remain 65, 143 and 283, with least periods 5,132, 11,372 and 22,572 respectively.
