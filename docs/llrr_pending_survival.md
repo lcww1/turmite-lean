@@ -94,6 +94,8 @@ For the full outward overflow $O$, keep $B$ for gains from below and $E$ for the
 
 The sufficient joint test failed at areas 64, 94 and 452 only. The original overflow square test passed there. **The uniform bounds remain open.** A particularly useful next question is what limits $V$. Each of those witnesses comes from outside the previous contact’s support. One needs to control the cumulative gain from returning to older sites, including returns of odd separation.
 
+The [older-opening analysis](llrr_older_openings.md) counts how often each site can supply $V$, certifies how much reuse is forced and separates the contributions of light and frequently visited sites.
+
 ## Evidence and reproduction
 
 The [phase census](../scripts/pending_survival.cpp) replayed 60 billion physical steps from blank. It measured 56,598 completed return gaps and excluded the unfinished gap. The remaining 4,197,939 completed gaps have zero outward overflow by the previous no-return theorem. [SurvivalWitness.lean](../TurmiteLean/Parity/SurvivalWitness.lean) checks the split, both separate inequalities and the joint exceptions using the [compact table](llrr_lap_range_evidence/survival.csv) and earlier tables.

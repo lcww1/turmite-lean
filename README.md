@@ -111,6 +111,8 @@ On a line at its threshold, the next positive change counts in full, even after 
 
 A pending pair can survive thousands of returns. Lean proves that its opening lap’s parity and the sites touched on its first return determine whether it reinforces. When successive contacts with a line have the same parity, a record of gain $g$ against $q$ inward matches requires at least $g+2q$ sites absent from the previous contact. [Survival of pending outward pairs](docs/llrr_pending_survival.md)
 
+One site can contribute to older outward gains several times without any new site being touched in between. Lean proves a three-contact bound per opportunity and checks how many distinct suppliers can contribute in four detailed gaps. The eventual square bound remains open. [Older openings and repeated returns](docs/llrr_older_openings.md)
+
 From a checkout of the `lean/corner-free-duration` branch, run
 
 ```sh
