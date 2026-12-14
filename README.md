@@ -1,5 +1,7 @@
 # Three turmite dynamics proofs in Lean
 
+**[Follow-up proofs from the short-rule sweep](studies/eight-trillion/)** · Two expanding squares from blank, a cubic entrance law, long waits on 52 cells and an unbounded sequence of least highway periods from finite colourings.
+
 This branch gives reproducible examples of a translating highway, an expanding square and a recurrent walk. It also contains a checker for changes to a highway’s initial colours and a bound on how often a recurrent walk can visit footprint corners during a plateau. The proofs use Lean 4.34.1 and its standard library. [Project overview](https://github.com/lcww1/turmite-lean#readme)
 
 ## Copying strips in four expanding squares

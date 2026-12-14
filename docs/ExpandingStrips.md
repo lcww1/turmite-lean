@@ -1,5 +1,7 @@
 # Growing a square by copying exterior strips
 
+**[Follow-up · 14 December 2026](../studies/eight-trillion/)**. The new proofs carry the dynamics all the way from blank for the twelve- and sixteen-letter clockwise squares and a progression of east squares. The six-letter check starts at the published rim.
+
 [Field study](https://lcww1.github.io/turmite-field-atlas/studies/short-sweep/two-trillion/#square) · [Lean source](../TurmiteLean/Highways/GrowingStrips/StripGeometry.lean) · [Six-letter induction](https://github.com/lcww1/turmite-field-atlas/blob/main/data/short-sweep/two-trillion/squares/PROOF.md) · [Twelve-letter check](https://github.com/lcww1/turmite-field-atlas/tree/main/data/short-sweep/two-trillion/crosscheck)
 
 Opposite sides of a square walk may require different cuts. If a straight passage is lengthened by copying a strip, one original cell can have several images. To carry colour and visit information forward unambiguously, each new exterior cell must have exactly one original source.
