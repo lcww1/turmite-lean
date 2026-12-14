@@ -11,11 +11,15 @@ printf 'Logs in %s\n' "$logs"
 
 case ${1:-quick} in
   quick)
-    lake build "$p.CommonPrefix" "$p.IntervalSummary" "$p.PairFiles" "$p.BatchIndex"
-    lake env leanchecker --verbose "$p.CommonPrefix" "$p.IntervalSummary" "$p.PairFiles" "$p.BatchIndex"
+    lake build "$p.CommonPrefix" "$p.IntervalSummary" "$p.PairFiles" "$p.BatchIndex" "$p.Neighbours"
+    lake env leanchecker --verbose "$p.CommonPrefix" "$p.IntervalSummary" "$p.PairFiles" "$p.BatchIndex" "$p.Neighbours"
     python3 -B "$here/index.py" ;;
   survey)
     python3 -B "$here/study.py" ;;
+  outstanding-survey)
+    python3 -B "$here/study.py" --outstanding ;;
+  cross)
+    python3 -B "$here/cross.py" ;;
   short)
     python3 -B "$here/short.py" --jobs "$jobs" --logs "$logs/short"
     lake build "$p.BatchShort" ;;
@@ -30,7 +34,7 @@ case ${1:-quick} in
     lake build "$p.FiniteProgress"
     lake env lean "$here/Audit.lean" ;;
   *)
-    echo 'Select quick, survey, short, 293, 492, 494, 507, 533, 558, 574 or all.' >&2
+    echo 'Select quick, survey, outstanding-survey, cross, short, 293, 492, 494, 507, 533, 558, 574 or all.' >&2
     exit 2 ;;
 esac
 lake build

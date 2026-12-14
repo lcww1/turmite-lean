@@ -2,24 +2,30 @@
 """Reproduce the external search for reusable right-turn prefixes.
 
 The checksums and cost totals here are descriptive. None authorise Lean proofs.
-Run from the project root. This always scans the original 653-length baseline.
+Run from the project root. Use --outstanding to survey the 608 open lengths.
 """
 from pathlib import Path
+import argparse
 import csv
 import io
 import subprocess
 import tempfile
 from itertools import groupby, pairwise
 
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--outstanding',action='store_true')
+args=parser.parse_args()
 here = Path(__file__).resolve().parent
 data = Path('docs/single_right_blank_data')
 out = Path('docs/single_right_finite_data')
 out.mkdir(exist_ok=True)
 with (data/'entrances.csv').open() as f:
     rows={int(r['n']):r for r in csv.DictReader(f)}
-with (data/'remaining.csv').open() as f:
+input_csv = out/'outstanding.csv' if args.outstanding else data/'remaining.csv'
+output_csv = out/'outstanding-prefixes.csv' if args.outstanding else out/'prefixes.csv'
+with input_csv.open() as f:
     counts={int(r['n']):int(r['completed_rights']) for r in csv.DictReader(f)}
-assert len(counts) == 653 and list(counts)==sorted(counts)
+assert len(counts) == (608 if args.outstanding else 653) and list(counts)==sorted(counts)
 pairs=list(pairwise(counts))
 request=''.join(f'{a} {counts[a]} {b} {counts[b]}\n' for a,b in pairs)
 Path('.lake').mkdir(exist_ok=True)
@@ -64,10 +70,10 @@ for j in sorted(set(lcp)):
             check_two+=(size-1)*(j-old)
     old=j
 assert (saved_one,saved_two)==(check_one,check_two)
-(out/'prefixes.csv').write_text(text)
+output_csv.write_text(text)
 print(f'{len(pairs)} neighbouring pairs, {len(hits)} agree through the pending right')
 print('Complete adjacent pairs',hits)
-print('Baseline completed rights',total)
+print('Recorded completed rights',total)
 print('Ideal single representative savings',saved_one,f'{100*saved_one/total:.3f}%')
 print('Ideal two-endpoint savings',saved_two,f'{100*saved_two/total:.3f}%')
 print('These are counts of transitions before joining, guard and checkpoint costs.')

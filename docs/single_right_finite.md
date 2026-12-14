@@ -73,6 +73,14 @@ These estimates depend on the external prefix scan. They exclude clock bookkeepi
 
 This batch accounts for 1,047,772,544 recorded rights. The paired proofs and individual runs checked 594,691,328 rights directly, saving 453,081,216. The remaining 608 ledger targets still total **162,888,690,432** completed rights. The measured bound on prefix sharing makes the cost of a single checked transition, and reuse after branches diverge, the main questions for the next investigation.
 
+## Can any of the remaining 608 share an entire prefix?
+
+**The numerical survey finds no such pair.** Each of the [607 neighbouring pairs](single_right_finite_data/outstanding-prefixes.csv) diverged before the earlier of its recorded right counts. The new list creates 23 adjacencies absent from the baseline. A [separate colour-based walker](../scripts/single_right_finite/cross.cpp) checked the first differing corner or full agreement, both clocks and the head pose for all 675 distinct comparisons across the two lists. It scores each possible winning corner by 4d+j, using physical colours with the wrap state represented by −1. The primary scout uses two remaining-distance fields and walks around the corners in departure order.
+
+[Lean proves the neighbour reduction](../TurmiteLean/Highways/SingleRight/Neighbours.lean) for arbitrary right-turn budgets. If two endpoints agree through the earlier target, every intervening length shares that prefix. Subdivide towards the endpoint with the earlier target. The smaller pair's minimum budget cannot increase. Iterating gives a pair of neighbours with complete agreement. The proof applies to the exact outstanding list. The 607 observed divergence depths are external evidence, with no role in the kernel proof of the 45 new periods.
+
+The ideal two-endpoint calculation on the remaining list saves 12,357,630,175 of 162,888,690,432 right turns, or **7.587%**. Even with free checkpoint reconstruction, that leaves 150,531,060,257. The longest shared prefix in this survey was 121,718,574 rights for 678 and 679. No conclusion about a fourth exceptional period follows from the divergence of two transients. These bounds concern the current entrance times and exact shared prefixes only. They leave open the possibility of reusing local computations after a divergence.
+
 ## Reproduction
 
 Use the repository root, Lean 4.34.1, Python 3.10 or newer and a C++17 compiler. The index script checks the exact length columns of the two work lists against their Lean definitions. Movement counts and target periods are copied from the earlier ledger. The scout rerun is optional and independent of every theorem.
@@ -80,6 +88,8 @@ Use the repository root, Lean 4.34.1, Python 3.10 or newer and a C++17 compiler.
 ```sh
 sh scripts/single_right_finite/check.sh quick
 sh scripts/single_right_finite/check.sh survey
+sh scripts/single_right_finite/check.sh outstanding-survey
+sh scripts/single_right_finite/check.sh cross
 ```
 
 For all the long certificates, use the script so that untrusted inputs are generated before compilation and parallelism is bounded. It includes the earlier proofs. The selector `short` runs the 21 individual cases, and the first length of any pair in the table selects its interval. Allow many hours and substantial disk space. The complete local SingleRight object cache occupied about 82 GiB with a further 2.5 GiB of proposed inputs. The long runs used low-priority jobs.

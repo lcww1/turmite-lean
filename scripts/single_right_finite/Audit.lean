@@ -1,4 +1,5 @@
 import TurmiteLean.Highways.SingleRight.FiniteProgress
+import TurmiteLean.Highways.SingleRight.Neighbours
 
 open TurmiteLean.Highways.SingleRight
 
@@ -13,6 +14,7 @@ open TurmiteLean.Highways.SingleRight
 #print axioms Blank.block533
 #print axioms Blank.block558
 #print axioms Blank.block574
+#print axioms Blank.Finite.neighbours_suffice
 #print axioms Blank.different_headings
 #print axioms Blank.no_shared_492_496
 #print axioms Blank.three
@@ -26,6 +28,7 @@ open TurmiteLean.Highways.SingleRight
 #print axioms Blank.Finite.failure_location
 #print axioms Blank.Finite.classification
 #print axioms Blank.Finite.iff_exception
+#check Blank.Finite.neighbours_suffice
 #check Blank.different_headings
 #check Blank.Finite.below65
 #check Blank.Finite.count
