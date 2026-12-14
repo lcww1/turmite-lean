@@ -49,3 +49,5 @@ import TurmiteLean.Parity.PeakWitness
 import TurmiteLean.Parity.ReturnBiasWitness
 import TurmiteLean.Parity.RecordExample
 import TurmiteLean.Parity.RecordMirror
+import TurmiteLean.Parity.LevelWitness
+import TurmiteLean.Parity.LevelCarryWitness

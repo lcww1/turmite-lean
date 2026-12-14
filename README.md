@@ -107,6 +107,8 @@ In the blank LLRR replay, some outward gains cancelled inward drift from more th
 
 In one gap, 847 lap pieces set 2,091 line records. Lean proves that a site cannot supply outward matches in consecutive pieces and gives the exact contribution of each record. Separate bounds for gains starting at the threshold and gains from below passed every recorded return gap. The uniform bounds remain open. [Record-setting laps and outward first exits](docs/llrr_record_laps.md)
 
+On a line at its threshold, the next positive change counts in full, even after a long pause. In the 847-piece example, delayed continuations supplied 1,664 of the 3,378 units gained at zero deficit. Lean bounds reuse across pauses and gives the least counter capacity that preserves the exact gain. The uniform square bound remains open. [Zero-deficit records and recovery between returns](docs/llrr_zero_deficit.md)
+
 From a checkout of the `lean/corner-free-duration` branch, run
 
 ```sh

@@ -123,6 +123,8 @@ For a window of $w$ prior scores, one can keep the most recent $w$ boundaries or
 
 These [window comparisons](llrr_lap_range_evidence/record_windows.csv) cover five examples only. The remaining dynamical problem is to control how often outward matches occur when the incoming deficit is already zero. The adjacent-piece restriction forces different contributors on the very next lap. It still allows a site to make a new outward departure and supply a later record.
 
+The [follow-up on zero-deficit records](llrr_zero_deficit.md) separates exact contacts from continuing records, proves a bound on reuse across flat stretches and gives a sharp test for false gains with a capped deficit.
+
 ## Evidence and reproduction
 
 The [independent audit](../scripts/check_record_laps.cpp) infers reinforcement from consecutive equal turns and exits at each site on the [four archived tapes](llrr_flexible_alignment.md#reproduce). It also walks from blank to area 1,434,966 on a separate board. [RecordExample.lean](../TurmiteLean/Parity/RecordExample.lean) reads all 847 late pieces and 2,091 line records. The reader checks the threshold against the preceding record on that line and the kernel checks the gains, piece totals and split. The trajectory, completeness of the event list, site attribution and reflection counts are external computations.
