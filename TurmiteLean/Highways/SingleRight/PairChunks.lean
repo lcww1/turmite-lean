@@ -41,7 +41,8 @@ private def register (name : Name) (m k n : Nat) (a b : Expr) (pf : Option Expr 
   let proof := pf.getD (mkApp2 (mkConst ``Eq.refl [.succ .zero]) t b)
   addDecl (.thmDecl { name := name, levelParams := [], type := eq, value := proof })
 
-private def proveSegment (name : Name) (m k chunk n : Nat) (s : Pair) : CoreM Unit := do
+/-- Check a segment starting from a proposed pair. The final join verifies its start. -/
+def proveSegment (name : Name) (m k chunk n : Nat) (s : Pair) : CoreM Unit := do
   unless 0 < n && chunk > 0 do throwError "empty block"
   let mut z := s
   let initial := snapshotExpr z

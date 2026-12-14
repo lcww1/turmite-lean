@@ -1,6 +1,6 @@
 # A period law for one penultimate R
 
-**[13 December update](single_right_classification.md)**. Lean now proves the three exceptional periods, all lengths from 690 onwards and the interval 250–272 from blank. Excluding every additional exception still requires 653 finite cases. The report below records the earlier stage.
+**[14 December update](single_right_finite.md)**. Lean now proves all three exceptional periods, the entire range from 690 onwards and 45 additional ordinary cases beyond the initial [classification report](single_right_classification.md). Excluding every additional exception still requires 608 finite cases. This page records an earlier stage.
 
 12 December 2026 · Lean 4.34.1 · [Theorem statements](../TurmiteLean/Highways/SingleRight/Theorem.lean)
 

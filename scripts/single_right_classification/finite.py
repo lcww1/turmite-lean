@@ -27,6 +27,8 @@ def main():
     parser.add_argument('n', type=int)
     parser.add_argument('--stride', type=int, default=STRIDE)
     parser.add_argument('--sources-only', action='store_true')
+    parser.add_argument('--grid',type=int,nargs=3,metavar=('WIDTH','OFFSET','SPAN'))
+    parser.add_argument('--horizontal',action='store_true')
     args = parser.parse_args()
     n = args.n
     stride = args.stride
@@ -35,7 +37,10 @@ def main():
     with open('docs/single_right_blank_data/entrances.csv') as f:
         row = next(r for r in csv.DictReader(f) if int(r['n'])==n)
     count = int(row['completed_rights'])
-    width, off, span = SIZES.get(n,(8192,4096,8200))
+    width, off, span = args.grid or SIZES.get(n,(8192,4096,8200))
+    if not (0 < off < width <= 20000 and span >= 0):
+        parser.error('Invalid grid dimensions')
+    horizontal = args.horizontal or n in (143,283)
     folder = f'Finite{n}'
     parts = BASE/folder
     parts.mkdir(exist_ok=True)
@@ -75,8 +80,8 @@ set_option maxRecDepth 200000
             raise ValueError('Missing ledger row')
         definition = f'def reading : Compression.Reading :=\n  {item.group()}\n\n'
         reading = 'reading'
-    module = 'Horizontal' if n in (143,283) else 'Observe'
-    confirm = 'Horizontal.confirm' if n in (143,283) else 'confirm'
+    module = 'Horizontal' if horizontal else 'Observe'
+    confirm = 'Horizontal.confirm' if horizontal else 'confirm'
     if len(names)>1:
         joint = f'srWhole{n}'
         join_code = f'#join_finite {joint} srFinite{n}p {len(names)}'

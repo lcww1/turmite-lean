@@ -1,5 +1,7 @@
 # Three exceptions proved from blank in Lean
 
+**[14 December update](single_right_finite.md)**. Lean now proves all three exceptional periods, the entire range from 690 onwards and 45 additional ordinary cases beyond the initial [classification report](single_right_classification.md). Excluding every additional exception still requires 608 finite cases. This page records an earlier stage.
+
 13 December 2026 · Lean 4.34.1 · [Main theorems](../TurmiteLean/Highways/SingleRight/Three.lean) · [Axiom audit](single_right_classification_audit.txt) · [Second kernel pass](single_right_classification_replay.txt)
 
 **Lengths 65, 143 and 283 all have least period 80n − 68. Every length from 690 onwards has least period 56n − 52.** These are unconditional statements about the literal blank orbit. Lean also proves the ordinary formula throughout 250–272 and at 13, 76, 107 and 108.
