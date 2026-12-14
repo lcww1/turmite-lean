@@ -121,6 +121,8 @@ For both choices, the sufficient joint test failed at areas 64, 94 and 452 only.
 
 The remaining problem is to prove a growth estimate for the number and size of these gains along the blank orbit. The linewise restriction on reuse does not limit how many different sites can be ready together. The largest delayed contribution comes from pending signs that survive a pause with no matches. A next target is to bound how many such signs can survive together and then meet an outward first exit on the same return. Counting the length of the pause alone misses this restriction.
 
+The [follow-up on pending pairs](llrr_pending_survival.md) proves the parity test for a surviving opening, a bound on spending the original inventory across many laps and a lower bound on the change of sites required by an even separation.
+
 ## Evidence and reproduction
 
 The [phase replay](../scripts/zero_deficit.cpp) tracks the full deficit and nine capped counters. The [independent audit](../scripts/check_zero_deficit.cpp) infers matches from successive equal turns and exits on the [four archived direction tapes](llrr_flexible_alignment.md#reproduce) and locates two more gaps on a separate blank board. It reconstructs the capped totals from the minimum score since the last strictly higher boundary. The [six cases](llrr_lap_range_evidence/zero_cases.csv) agree on every shared field. The [line table](llrr_lap_range_evidence/zero_depths.csv) lists positive minimum capacities with a witnessing piece, its true entry deficit and its net rise.

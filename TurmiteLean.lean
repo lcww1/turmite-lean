@@ -51,3 +51,4 @@ import TurmiteLean.Parity.RecordExample
 import TurmiteLean.Parity.RecordMirror
 import TurmiteLean.Parity.LevelWitness
 import TurmiteLean.Parity.LevelCarryWitness
+import TurmiteLean.Parity.SurvivalExample
