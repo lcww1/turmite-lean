@@ -100,6 +100,8 @@ Using a maximum avoids double counting shared sites. The whole pieces alone suff
 
 The next question is how often the ant can turn back into the heavy component immediately after reaching its boundary. Separate these short returns from visits that reach a second ring site. Count distinct outward exits there and the number of older record intervals that share each exit. That would test whether the LLRR turn cycle can limit both repeated use of the boundary and the simultaneous claims on a crossing.
 
+The [follow-up on immediate returns](llrr_ring_turns.md) proves which local turns force a crossing. It also checks that the exceptional gap can be covered by assigning second-ring sites to distinct trips when both ends are available.
+
 ## Verification and reproduction
 
 [HeavyWitness.lean](../TurmiteLean/Parity/HeavyWitness.lean) checks the finite arithmetic on [all positive heavy rows](llrr_lap_range_evidence/heavy.csv), including the exceptional areas for the one-ring tests and the joint count at 3,830,724 from the [independent cases](llrr_lap_range_evidence/heavy_cases.csv). The [summary](llrr_lap_range_evidence/heavy_summary.txt) separates the original and extension ranges and records the input hashes. The counts of sites, turns, contacts, components and intervals come from external replays. No step of the kernel check simulates 120 billion moves.

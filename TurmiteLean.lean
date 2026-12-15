@@ -55,3 +55,5 @@ import TurmiteLean.Parity.SurvivalExample
 import TurmiteLean.Parity.OlderObstruction
 import TurmiteLean.Parity.OlderWitness
 import TurmiteLean.Parity.HeavyWitness
+import TurmiteLean.Parity.RingCapacity
+import TurmiteLean.Parity.RingWitness

@@ -115,6 +115,8 @@ One site can contribute to older outward gains several times without any new sit
 
 A pair can span several laps without meeting a lightly visited site. Lean shows how departures at a heavily visited site force traffic through neighbouring cells, and bounds the cost of trips that reach the light boundary around the origin. One measured gap needs more area than those trips and that boundary provide together. [How heavy suppliers reach light sites](docs/llrr_heavy_access.md)
 
+At one gap the square test needs 83 sites beyond the first ring. The checkerboard permits at most 75 in either direction alone. Lean checks an assignment of 89 distinct sites to 89 completed trips using both ends. The eventual bound remains open. [Immediate returns and the two ends of a trip](docs/llrr_ring_turns.md)
+
 From a checkout of the `lean/corner-free-duration` branch, run
 
 ```sh
