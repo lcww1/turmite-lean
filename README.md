@@ -74,6 +74,8 @@ One site can contribute to older outward gains several times without any new sit
 
 A pair can span several laps without meeting a lightly visited site. Lean shows how departures at a heavily visited site force traffic through neighbouring cells, and bounds the cost of trips that reach the light boundary around the origin. One measured gap needs more area than those trips and that boundary provide together. [How heavy suppliers reach light sites](https://github.com/lcww1/turmite-lean/blob/a3e2a41db6c09d179e92f6fc628b3eb580821d42/docs/llrr_heavy_access.md)
 
+At one gap the square test needs 83 sites beyond the first ring. The checkerboard permits at most 75 in either direction alone. Lean checks an assignment of 89 distinct sites to 89 completed trips using both ends. The eventual bound remains open. [Immediate returns and the two ends of a trip](https://github.com/lcww1/turmite-lean/blob/23949e62679c38ddfd8125df6734f2d72def29d6/docs/llrr_ring_turns.md)
+
 ## How the tiling proof works
 
 A **Truchet tile** pairs the four sides of a square with two arcs. Following the arcs from square to square traces curves. Switch the pairing in a finite set of cells and a curve can split in two, or two curves can join. The proof cuts the old curves at the selected cells, keeps the connecting segments and pairs their ends according to the new tiles. This finite graph is the *re-gluing skeleton*. Its connected components correspond one-to-one with the curves in the new tiling that meet the switched cells.
