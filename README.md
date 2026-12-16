@@ -78,6 +78,8 @@ At one gap the square test needs 83 sites beyond the first ring. The checkerboar
 
 On a boundary edge, both rotors can change on every retry without ever reaching the other side. Lean explains the obstruction at the reflection axis and proves when three crossings force two different destinations. In the gap needing 83 sites, the new proof assigns 83 distinct trips and reflection supplies three further sites. The eventual bound remains open. [Rotor synchronisation at adjacent boundary sites](https://github.com/lcww1/turmite-lean/blob/c9d934f21f3081c3974e751936dd04df580f473c/docs/llrr_rotor_sync.md)
 
+In blank LLRR, two reads at one site on the same lap force visits to all four neighbours. Lean proves that 70 origin departures guarantee four distinct first-ring sites and checks a stronger assignment in all 719 difficult gaps. Each heavy unit gets a different lap through its supplier, with $H$ boundary sites per lap and no site used twice. The eventual square bound remains open. [Heavy suppliers and spatially distinct boundary access](https://github.com/lcww1/turmite-lean/blob/1e84fb40a2e03cb89a27b6e22fc3bf72f2aae0db/docs/llrr_supplier_laps.md)
+
 ## How the tiling proof works
 
 A **Truchet tile** pairs the four sides of a square with two arcs. Following the arcs from square to square traces curves. Switch the pairing in a finite set of cells and a curve can split in two, or two curves can join. The proof cuts the old curves at the selected cells, keeps the connecting segments and pairs their ends according to the new tiles. This finite graph is the *re-gluing skeleton*. Its connected components correspond one-to-one with the curves in the new tiling that meet the switched cells.
