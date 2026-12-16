@@ -77,14 +77,70 @@ noncomputable def data : List Gap :=
     (include_str "../../docs/llrr_lap_range_evidence/spread_laps.csv"),
     (include_str "../../docs/llrr_lap_range_evidence/spread_sites.csv")
 
+private def clean : List Cell → Bool
+  | [] => true
+  | z::zs => !(zs.contains z) && clean zs
+
+private theorem clean_sound (zs : List Cell) (ok : clean zs = true) : zs.Nodup := by
+  induction zs with
+  | nil => simp
+  | cons z zs ih =>
+    simp [clean] at ok
+    exact List.nodup_cons.mpr ⟨ok.1,ih ok.2⟩
+
+private def splitKey (k : Nat) (z : Cell) : Bool :=
+  let v := if k%2 == 0 then z.1 else z.2
+  ((v+8192).toNat / 2^(k/2)) % 2 == 1
+
+-- Group by coordinate bits on the long lists only. The actual
+-- equality check at every leaf still compares the original cells.
+private def separate : Nat → List Cell → Bool
+  | 0,zs => clean zs
+  | k+1,zs =>
+    separate k (zs.filter (splitKey k)) &&
+    separate k (zs.filter (fun z => !splitKey k z))
+
+private theorem join (p : Cell → Bool) (xs : List Cell)
+    (l : (xs.filter p).Nodup) (r : (xs.filter fun z => !p z).Nodup) : xs.Nodup := by
+  induction xs with
+  | nil => simp
+  | cons x xs ih =>
+    cases e : p x with
+    | true =>
+      simp [e] at l r
+      exact List.nodup_cons.mpr ⟨l.1,ih l.2 r⟩
+    | false =>
+      simp [e] at l r
+      exact List.nodup_cons.mpr ⟨r.1,ih l r.2⟩
+
+private def fresh (zs : List Cell) := separate (if zs.length ≤ 40 then 0 else 5) zs
+
+private theorem fresh_sound (zs : List Cell) (ok : fresh zs = true) : zs.Nodup := by
+  suffices ∀ k xs, separate k xs = true → xs.Nodup from this _ _ ok
+  intro k
+  induction k with
+  | zero => exact clean_sound
+  | succ k ih =>
+    intro xs h
+    simp only [separate,Bool.and_eq_true] at h
+    obtain ⟨l,r⟩ := h
+    exact join (splitKey k) xs (ih _ l) (ih _ r)
+
 def valid : Gap → Bool
   | (_,a,n,h,u,rs) =>
     let ps := allBatches rs
     decide (u < h*h) && rs.all groupCheck && ps.length == h && ps.all (batchCheck a n h rs) &&
       decide (ps.map fun p => p.2.1).Nodup && decide (ps.map fun p => p.2.2.1).Nodup &&
-      decide (ps.flatMap targets).Nodup
+      fresh (ps.flatMap targets)
 
-theorem census : data.all valid = true := by decide +kernel
+-- Check the two parts in separate kernel reductions so earlier
+-- comparisons can be released before the second proof.
+private theorem first_half : (data.take 360).all valid = true := by decide +kernel
+private theorem second_half : (data.drop 360).all valid = true := by decide +kernel
+
+theorem census : data.all valid = true := by
+  rw [← List.take_append_drop 360 data,List.all_append,first_half,second_half]
+  rfl
 
 theorem counts : data.length = 719 ∧ (data.map fun r => r.2.2.2.1).sum = 1553 ∧
     (data.map fun r => r.2.2.2.1*r.2.2.2.1).sum = 6847 := by
@@ -94,7 +150,7 @@ theorem checked {m a n h u : Nat} {rs : List Record} (row : (m,a,n,h,u,rs) ∈ d
     u < h*h ∧ Checked a n h rs := by
   have ok := List.all_eq_true.mp census _ row
   simp only [valid,Bool.and_eq_true,decide_eq_true_eq,beq_iff_eq] at ok
-  exact ⟨ok.1.1.1.1.1.1,ok.1.1.1.1.1.2,ok.1.1.1.1.2,ok.1.1.1.2,ok.1.1.2,ok.1.2,ok.2⟩
+  exact ⟨ok.1.1.1.1.1.1,ok.1.1.1.1.1.2,ok.1.1.1.1.2,ok.1.1.1.2,ok.1.1.2,ok.1.2,fresh_sound _ ok.2⟩
 
 theorem physical (σ : SymbolField) (hb : BlockAligned σ)
     {m a n h u : Nat} {rs : List Record} (row : (m,a,n,h,u,rs) ∈ data)
