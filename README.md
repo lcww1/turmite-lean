@@ -119,6 +119,8 @@ At one gap the square test needs 83 sites beyond the first ring. The checkerboar
 
 On a boundary edge, both rotors can change on every retry without ever reaching the other side. Lean explains the obstruction at the reflection axis and proves when three crossings force two different destinations. In the gap needing 83 sites, the new proof assigns 83 distinct trips and reflection supplies three further sites. The eventual bound remains open. [Rotor synchronisation at adjacent boundary sites](docs/llrr_rotor_sync.md)
 
+In blank LLRR, two reads at one site on the same lap force visits to all four neighbours. Lean proves that 70 origin departures guarantee four distinct first-ring sites and checks a stronger assignment in all 719 difficult gaps. Each heavy unit gets a different lap through its supplier, with $H$ boundary sites per lap and no site used twice. The eventual square bound remains open. [Heavy suppliers and spatially distinct boundary access](docs/llrr_supplier_laps.md)
+
 From a checkout of the `lean/corner-free-duration` branch, run
 
 ```sh

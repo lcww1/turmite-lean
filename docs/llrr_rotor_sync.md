@@ -104,6 +104,8 @@ The Lean theorem `heavy_square` uses the same heavy demand computed from the wal
 
 A more specific next target is to count **distinct exposed neighbours** rather than successful crossings. Start with the union of direct sites and the destinations forced by complete grids. Keep the reflected partners of sites forced on complete laps when they pass the light and adjacency tests. Charge the remaining deficit against edges with an interior fold and staggered read ranks. The missing estimate must link the size of this union to $H$, allowing for shared neighbours, permanently folded edges and any partial laps at the gap ends. In particular, a density measured over all 719 gaps cannot substitute for a lower bound on one gap.
 
+The [follow-up on supplier laps](llrr_supplier_laps.md) connects individual heavy units to distinct laps and boundary sites. It also gives a uniform four-site bound from 70 origin departures.
+
 ## Evidence and reproduction
 
 The formal statements concern the LLRR departure walk. The trip, schedule and ring tests here extend the discovery-gap investigation. They add no hypotheses to the Truchet reconstruction theorem. The finite Lean checks take extracted tables as data. The physical conclusions in `Witness.exceptional` and `Witness.extra_area` require the recorded trip intervals, site geometry, direct legs, ranks and, where relevant, full laps to agree with the walk. The kernel does not replay the blank walk to the census horizon.

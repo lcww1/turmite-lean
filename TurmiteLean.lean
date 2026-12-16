@@ -58,3 +58,4 @@ import TurmiteLean.Parity.HeavyWitness
 import TurmiteLean.Parity.RingCapacity
 import TurmiteLean.Parity.RingWitness
 import TurmiteLean.Parity.SyncReflection
+import TurmiteLean.Parity.SupplierRange
