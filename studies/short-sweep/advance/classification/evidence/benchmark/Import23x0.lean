@@ -1,0 +1,3 @@
+import TurmiteLean.Highways.SingleRight.QuickChunks
+set_option maxHeartbeats 0
+set_option maxRecDepth 200000

@@ -1,0 +1,5 @@
+import Grouping
+set_option maxHeartbeats 0
+set_option maxRecDepth 200000
+#quick_part raw12 21 1368 "tail23/12.txt" 8192 8192
+#quick_name via12 raw12

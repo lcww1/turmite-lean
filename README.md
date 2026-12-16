@@ -1,5 +1,7 @@
 # Three turmite dynamics proofs in Lean
 
+**[16 December sweep results](studies/short-sweep/advance/)** · Blank triangle and exact length-9 onset, diagonal period families, 571 remaining single-right cases and the LLRR counterexamples.
+
 [**Short-sweep proof guide**](studies/short-sweep/) · Exponentially many prepared highways, two expanding squares from blank and a late 1,580-move highway. [Single-right ledger across both branches](studies/short-sweep/classification/)
 
 **[Follow-up proofs from the short-rule sweep](studies/eight-trillion/)** · Two expanding squares from blank, a cubic entrance law, long waits on 52 cells and an unbounded sequence of least highway periods from finite colourings.

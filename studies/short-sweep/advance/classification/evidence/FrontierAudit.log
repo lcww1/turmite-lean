@@ -1,0 +1,82 @@
+TurmiteLean.Highways.SingleRight.Blank.Frontier.mem {n : Nat} :
+  n ∈ outstanding ↔ n ∈ TurmiteLean.Highways.SingleRight.Blank.Combined.outstanding ∧ ¬n ∈ batch
+'TurmiteLean.Highways.SingleRight.Blank.Frontier.mem' depends on axioms: [propext, Quot.sound]
+TurmiteLean.Highways.SingleRight.Blank.Frontier.low_mem {n : Nat} : n ∈ low ↔ n ∈ outstanding ∧ n < 65
+'TurmiteLean.Highways.SingleRight.Blank.Frontier.low_mem' depends on axioms: [propext, Quot.sound]
+TurmiteLean.Highways.SingleRight.Blank.Frontier.nodup : outstanding.Nodup
+'TurmiteLean.Highways.SingleRight.Blank.Frontier.nodup' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.SingleRight.Blank.Frontier.low_nodup : low.Nodup
+'TurmiteLean.Highways.SingleRight.Blank.Frontier.low_nodup' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.SingleRight.Blank.Frontier.batch_spec :
+  batch = List.filter batch.contains TurmiteLean.Highways.SingleRight.Blank.Combined.low
+'TurmiteLean.Highways.SingleRight.Blank.Frontier.batch_spec' depends on axioms: [propext, Quot.sound]
+TurmiteLean.Highways.SingleRight.Blank.Frontier.low_spec :
+  low =
+    [7, 8, 9, 10, 16, 17, 18, 19, 20, 22, 23, 24, 25, 26, 28, 31, 34, 37, 38, 39, 40, 42, 43, 48, 51, 52, 54, 55, 57,
+      58, 59, 61]
+'TurmiteLean.Highways.SingleRight.Blank.Frontier.low_spec' depends on axioms: [propext, Quot.sound]
+TurmiteLean.Highways.SingleRight.Blank.Frontier.below65 : low.length = 32
+'TurmiteLean.Highways.SingleRight.Blank.Frontier.below65' depends on axioms: [propext, Quot.sound]
+TurmiteLean.Highways.SingleRight.Blank.Frontier.restrict {all done : List Nat} {P : Nat → Prop}
+  (ok : ∀ (n : Nat), n ∈ done → P n) :
+  (∀ (n : Nat), n ∈ all → P n) ↔ ∀ (n : Nat), n ∈ List.filter (fun n => !done.contains n) all → P n
+'TurmiteLean.Highways.SingleRight.Blank.Frontier.restrict' depends on axioms: [propext, Quot.sound]
+TurmiteLean.Highways.SingleRight.Blank.Frontier.count : outstanding.length = 572
+'TurmiteLean.Highways.SingleRight.Blank.Frontier.count' depends on axioms: [propext, Quot.sound]
+TurmiteLean.Highways.SingleRight.Blank.Frontier.additional (n : Nat) (h : n ∈ batch) :
+  TurmiteLean.Highways.SingleRight.Compression.HasPeriod (n - 2) (56 * n - 52)
+'TurmiteLean.Highways.SingleRight.Blank.Frontier.additional' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.SingleRight.Blank.Frontier.finite_iff :
+  (∀ (n : Nat),
+      7 ≤ n →
+        TurmiteLean.Highways.SingleRight.Compression.HasPeriod (n - 2)
+          (TurmiteLean.Highways.SingleRight.Compression.predicted n)) ↔
+    ∀ (n : Nat), n ∈ outstanding → TurmiteLean.Highways.SingleRight.Compression.HasPeriod (n - 2) (56 * n - 52)
+'TurmiteLean.Highways.SingleRight.Blank.Frontier.finite_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.SingleRight.Blank.Frontier.first_iff :
+  (¬TurmiteLean.Highways.SingleRight.Blank.StandardPath 65 ∧
+      ∀ (n : Nat), 7 ≤ n → n < 65 → TurmiteLean.Highways.SingleRight.Blank.StandardPath n) ↔
+    ∀ (n : Nat), n ∈ low → TurmiteLean.Highways.SingleRight.Blank.StandardPath n
+'TurmiteLean.Highways.SingleRight.Blank.Frontier.first_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.SingleRight.Blank.Frontier.least_first_iff :
+  (¬TurmiteLean.Highways.SingleRight.Blank.StandardPath 65 ∧
+      ∀ (n : Nat), 7 ≤ n → n < 65 → TurmiteLean.Highways.SingleRight.Compression.HasPeriod (n - 2) (56 * n - 52)) ↔
+    ∀ (n : Nat), n ∈ low → TurmiteLean.Highways.SingleRight.Compression.HasPeriod (n - 2) (56 * n - 52)
+'TurmiteLean.Highways.SingleRight.Blank.Frontier.least_first_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TurmiteLean.Highways.SingleRight.Blank.Frontier.failure_location (n : Nat) (lo : 7 ≤ n)
+  (fail :
+    ¬TurmiteLean.Highways.SingleRight.Compression.HasPeriod (n - 2)
+        (TurmiteLean.Highways.SingleRight.Compression.predicted n)) :
+  n ∈ outstanding
+'TurmiteLean.Highways.SingleRight.Blank.Frontier.failure_location' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TurmiteLean.Highways.SingleRight.Blank.Frontier.verified (n : Nat) (lo : 7 ≤ n) (done : ¬n ∈ outstanding) :
+  TurmiteLean.Highways.SingleRight.Compression.HasPeriod (n - 2)
+    (TurmiteLean.Highways.SingleRight.Compression.predicted n)
+'TurmiteLean.Highways.SingleRight.Blank.Frontier.verified' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.SingleRight.Blank.Frontier.classification (observed : observations) (n : Nat) (lo : 7 ≤ n) :
+  TurmiteLean.Highways.SingleRight.Compression.HasPeriod (n - 2)
+    (TurmiteLean.Highways.SingleRight.Compression.predicted n)
+'TurmiteLean.Highways.SingleRight.Blank.Frontier.classification' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TurmiteLean.Highways.SingleRight.Blank.Frontier.iff_exception (observed : observations) (n : Nat) (lo : 7 ≤ n) :
+  ¬TurmiteLean.Highways.SingleRight.Blank.StandardPath n ↔ n = 65 ∨ n = 143 ∨ n = 283
+'TurmiteLean.Highways.SingleRight.Blank.Frontier.iff_exception' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TurmiteLean.Highways.SingleRight.Blank.Frontier.least_first (observed : lowObservations) :
+  ¬TurmiteLean.Highways.SingleRight.Blank.StandardPath 65 ∧
+    ∀ (n : Nat), 7 ≤ n → n < 65 → TurmiteLean.Highways.SingleRight.Compression.HasPeriod (n - 2) (56 * n - 52)
+'TurmiteLean.Highways.SingleRight.Blank.Frontier.least_first' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.SingleRight.Blank.Checked41.least :
+  TurmiteLean.Highways.SingleRight.Highway
+    (fun i => TurmiteLean.Highways.orbit (TurmiteLean.Highways.SingleRight.word 39) (2982322468 + i)) 2244 (2, -2)
+'TurmiteLean.Highways.SingleRight.Blank.Checked41.least' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.SingleRight.Blank.Checked45.least :
+  TurmiteLean.Highways.SingleRight.Highway
+    (fun i => TurmiteLean.Highways.orbit (TurmiteLean.Highways.SingleRight.word 43) (3520820661 + i)) 2468 (2, 2)
+'TurmiteLean.Highways.SingleRight.Blank.Checked45.least' depends on axioms: [propext, Classical.choice, Quot.sound]

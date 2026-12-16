@@ -1,5 +1,7 @@
 # When does a turmite settle into a highway?
 
+**[Follow the new proofs](advance/)** · A permanent triangle, two families of least periods, the first translated position of the length-nine single-right walk, and two limits on the LLRR argument. The earlier evidence below is preserved.
+
 [Highway Atlas](https://lcww1.github.io/turmite-highway-atlas/sweep.html) · [Field Atlas experiment](https://lcww1.github.io/turmite-field-atlas/studies/short-sweep/replication/) · [Earlier proofs](../eight-trillion/)
 
 The proofs below distinguish three starting conditions. A prepared grid proves that a route is possible. An induction from blank proves what the specified word actually does from colour zero. A proof from an observed checkpoint depends on separately establishing that the blank walk reached it.

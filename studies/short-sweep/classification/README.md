@@ -1,6 +1,10 @@
 # Which lengths still need a blank-start proof?
 
-**34 lengths remain below 65.** For the word with n−2 copies of L followed by RL, all 58 measurements from n = 7 through 64 give least period 56n − 52. The result at 65 is 5,132. To establish 65 as the first exception by this method, the [34 outstanding rows](below65.csv) still need proofs. A simulation of a transient and a kernel proof from blank have different evidential status.
+**[The current list has 31 lengths below 65](../advance/nine/data/remaining-low.csv).** The [combined reduction](../advance/) now includes lengths 41, 45 and 9.
+
+## Earlier two-branch comparison
+
+At this stage 34 lengths remained below 65. For the word with n−2 copies of L followed by RL, all 58 measurements from n = 7 through 64 give least period 56n − 52. The result at 65 is 5,132. To establish 65 as the first exception by this method, the [34 outstanding rows](below65.csv) still needed proofs at that stage. A simulation of a transient and a kernel proof from blank have different evidential status.
 
 ## Two proof branches with a common starting point
 
