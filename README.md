@@ -76,6 +76,8 @@ A pair can span several laps without meeting a lightly visited site. Lean shows 
 
 At one gap the square test needs 83 sites beyond the first ring. The checkerboard permits at most 75 in either direction alone. Lean checks an assignment of 89 distinct sites to 89 completed trips using both ends. The eventual bound remains open. [Immediate returns and the two ends of a trip](https://github.com/lcww1/turmite-lean/blob/23949e62679c38ddfd8125df6734f2d72def29d6/docs/llrr_ring_turns.md)
 
+On a boundary edge, both rotors can change on every retry without ever reaching the other side. Lean explains the obstruction at the reflection axis and proves when three crossings force two different destinations. In the gap needing 83 sites, the new proof assigns 83 distinct trips and reflection supplies three further sites. The eventual bound remains open. [Rotor synchronisation at adjacent boundary sites](https://github.com/lcww1/turmite-lean/blob/c9d934f21f3081c3974e751936dd04df580f473c/docs/llrr_rotor_sync.md)
+
 ## How the tiling proof works
 
 A **Truchet tile** pairs the four sides of a square with two arcs. Following the arcs from square to square traces curves. Switch the pairing in a finite set of cells and a curve can split in two, or two curves can join. The proof cuts the old curves at the selected cells, keeps the connecting segments and pairs their ends according to the new tiles. This finite graph is the *re-gluing skeleton*. Its connected components correspond one-to-one with the curves in the new tiling that meet the switched cells.
