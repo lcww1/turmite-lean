@@ -117,6 +117,8 @@ A pair can span several laps without meeting a lightly visited site. Lean shows 
 
 At one gap the square test needs 83 sites beyond the first ring. The checkerboard permits at most 75 in either direction alone. Lean checks an assignment of 89 distinct sites to 89 completed trips using both ends. The eventual bound remains open. [Immediate returns and the two ends of a trip](docs/llrr_ring_turns.md)
 
+On a boundary edge, both rotors can change on every retry without ever reaching the other side. Lean explains the obstruction at the reflection axis and proves when three crossings force two different destinations. In the gap needing 83 sites, the new proof assigns 83 distinct trips and reflection supplies three further sites. The eventual bound remains open. [Rotor synchronisation at adjacent boundary sites](docs/llrr_rotor_sync.md)
+
 From a checkout of the `lean/corner-free-duration` branch, run
 
 ```sh

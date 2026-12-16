@@ -108,6 +108,8 @@ The turn and checkerboard theorems constrain the shape and timing of a successfu
 
 The next test is to follow one lateral edge between first-ring sites through successive visits. Count the times both phases permit a three-step crossing, then distinguish failure to reach that edge from failure to leave it towards a new second-ring site. The paired retry theorem gives a local way to rule out attempts with only one rotor changed. The harder step is to relate successful attempts on different edges to the growth of $H$.
 
+The [follow-up on rotor synchronisation](llrr_rotor_sync.md) proves that every southward crossing of the mirror folds, gives a visit-order test that forces two different destinations and checks a plan for the required 83 sites.
+
 ## Evidence and reproduction
 
 The [phase scan](../scripts/ring_turns.cpp) starts from blank and selects the 719 residual gaps by the earlier `heavy.csv`, plus six comparison cases. It reaches the last selected closing clock at step 119,967,399,827. The [independent audit](../scripts/check_ring_turns.cpp) reads the [archived direction tapes](llrr_flexible_alignment.md#reproduce) and uses another board implementation for six windows. Area 64 is a tape length and turn-order control. The [nine positive comparisons](llrr_lap_range_evidence/ring_cases.csv) agree on the component, ring sizes, clocks and trip counts. The [summary](llrr_lap_range_evidence/ring_summary.txt) records the input hashes and aggregates.
