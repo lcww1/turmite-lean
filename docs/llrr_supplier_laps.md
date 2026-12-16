@@ -2,7 +2,7 @@
 
 **A second read of one site in the same lap forces the ant to visit all four neighbours.** That gives a way to connect an older heavy record to positions elsewhere on the boundary. Follow its supplier on other laps, looking for laps that visit the supplier twice. A second double read, near the edge of the core on the same lap, forces a particular boundary site.
 
-In all **719 measured gaps** where the earlier whole-piece area $U$ falls short, we can make the following assignment. For $H$ units of heavy demand, select **$H$ different complete laps**. Each visits its own supplier twice. Assign each lap $H$ different sites in the two rings, with no site used on two selected laps. All the laps are outside the pieces used to compute $U$.
+In all **719 gaps through 120 billion steps** where the earlier whole-piece area $U$ falls short, we can make the following assignment. For $H$ units of heavy demand, select **$H$ different complete laps**. Each visits its own supplier twice. Assign each lap $H$ different sites in the two rings, with no site used on two selected laps. All the laps are outside the pieces used to compute $U$.
 
 Lean checks the assignments and proves the local geometry and the implication for the actual walk, subject to the extracted clocks and classifications. Proving that sufficiently large gaps always have enough such access remains open.
 
@@ -119,6 +119,8 @@ The earlier [positive-heavy census](llrr_lap_range_evidence/heavy.csv) through 1
 A single eligible lap fell short at areas 796,260, 1,640,064 and 3,830,724. In the other gaps the largest such lap had at least $H^2$ sites. That single-lap count alone would say nothing about whether each candidate gets its own lap.
 
 **The eventual bound remains open.** The missed-contact estimate forces local traffic. It does not yet explain why enough double reads at suppliers coincide with double reads near the boundary. Of 146,202 complete laps with a double read at a candidate outside the pieces counted for $U$, only 28,932 expose any site by this test. The next question is what forces these two kinds of double read to occur on the same lap, and how many of the same sites those laps can share. The three-credit test gives a quantitative target. It needs no choice of which record owns a destination.
+
+**Update through 180 billion steps.** The [three-credit follow-up](llrr_three_credit.md) gives an exact test for a double read using the single sites on the same lap. It checks another 124 gaps with $U<H^2$. The inequality passes 122 times. In the two failures even $H^2\le s_{32}$ fails. The earlier 719 assignments are unaffected.
 
 ## What Lean checks
 

@@ -59,3 +59,7 @@ import TurmiteLean.Parity.RingCapacity
 import TurmiteLean.Parity.RingWitness
 import TurmiteLean.Parity.SyncReflection
 import TurmiteLean.Parity.SupplierRange
+import TurmiteLean.Parity.CreditSlice
+import TurmiteLean.Parity.CreditOptimal
+import TurmiteLean.Parity.CreditExamples
+import TurmiteLean.Parity.CreditCensus
