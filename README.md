@@ -88,6 +88,8 @@ The [directional traffic argument](https://github.com/lcww1/turmite-lean/tree/b5
 
 The single-visit sites of an LLRR lap determine every double visit. Lean proves the pairing rule and a sharp lower bound on simultaneous supplier and boundary visits. Through 180 billion steps the three-credit inequality passed 841 of the 843 gaps where $U<H^2$. In the other two, even the entire light population was smaller than $H^2$. A later threshold remains open. [Why double visits coincide and where three credits fail](https://github.com/lcww1/turmite-lean/blob/530158c8831412fc9afe52ae721fd91f357bc2c3/docs/llrr_three_credit.md)
 
+A repeated outward edge forces a trip through the gate and back. For a landing at radius $R$, Lean proves $2s\ge 3R+2$ and reduces the eventual $64O\le s$ target to bounding shortages in dense radial bands. Through 250 billion steps, all 232,431 occupied bands above opening area 55,776 supplied at least 77 distinct sites per charge using just the two endpoint phase fields and head positions. The eventual bound remains open. [Radial expansion, endpoint reconstruction and the 64-site bound](https://github.com/lcww1/turmite-lean/blob/c7c0e4eb1bac40da45558a69d91f416e18b2c475/docs/llrr_radial_expansion.md)
+
 ## How the tiling proof works
 
 A **Truchet tile** pairs the four sides of a square with two arcs. Following the arcs from square to square traces curves. Switch the pairing in a finite set of cells and a curve can split in two, or two curves can join. The proof cuts the old curves at the selected cells, keeps the connecting segments and pairs their ends according to the new tiles. This finite graph is the *re-gluing skeleton*. Its connected components correspond one-to-one with the curves in the new tiling that meet the switched cells.
