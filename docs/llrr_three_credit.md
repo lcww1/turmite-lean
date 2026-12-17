@@ -111,6 +111,8 @@ The gap spanning the 120-billion cut has $H=0$. The gap spanning 130 billion is 
 
 For this approach to prove an eventual square bound, one must first rule out further gaps with $H^2>s_{32}$. In both failures the candidate pieces already cover most of the light sites, and even complete coincidence on every available lap would be inadequate. A more direct approach to the area problem asks whether large outward demand forces **linearly** many distinct departure sites. The [radial assignment study](https://github.com/lcww1/turmite-field-atlas/tree/4cd95bac23cceff39930fbfdaf13c739da95187b/data/short-sweep/advance/joint) tests a quota of 64 per outward unit. A proof there could avoid the failed intermediate square and use the full footprint, including the heavy sites.
 
+**Follow-up through 250 billion steps.** The [radial expansion theorem](llrr_radial_expansion.md) now gives an unconditional round-trip bound and reduces the eventual linear target to bounding the aggregate shortage in dense radial bands.
+
 ## Scope of verification
 
 The geometric theorems concern complete laps in the existing block-aligned LLRR formalism. The blank field satisfies the hypotheses. The two-ring upper bound for arbitrary [supported incidences](../TurmiteLean/Parity/SupplierOverlap.lean) also applies if witnesses from partial laps are allowed. [CreditExtension.lean](../TurmiteLean/Parity/CreditExtension.lean) proves that the measured heavy costs and light population bounds alone preclude any such assignment in the two examples. The obstruction holds for every positive cap $r$ if the target is scaled to $rH^2$.

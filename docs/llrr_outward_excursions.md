@@ -8,7 +8,9 @@ There is still a promising global bound. Write $O$ for the total outward overflo
 O^2\le 40s_{32}.
 ```
 
-**This is a conjecture.** Lean proves that any fixed constant in place of 40 would suffice for $64O\le s$ eventually. The proof works even with all $s$ touched cells in place of $s_{32}$. The reason is that any positive outward count forces a trip from the opening discovery back to the gate. Only finitely many discoveries can start close to the gate.
+**Update through 250 billion steps.** The pointwise light-site square inequality above [fails twice](llrr_three_credit.md#the-two-failures). Both gaps satisfy the linear target. The [radial expansion proof](llrr_radial_expansion.md) gives a direct lower bound on touched sites and localises the remaining shortage to dense bands. The eventual question remains open.
+
+Lean proves that any fixed constant in place of 40 would suffice for $64O\le s$ eventually. The proof works even with all $s$ touched cells in place of $s_{32}$. The reason is that any positive outward count forces a trip from the opening discovery back to the gate. Only finitely many discoveries can start close to the gate.
 
 ## What one overflow forces
 

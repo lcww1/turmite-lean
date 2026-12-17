@@ -123,6 +123,8 @@ In blank LLRR, two reads at one site on the same lap force visits to all four ne
 
 The single-visit sites of an LLRR lap determine every double visit. Lean proves the pairing rule and a sharp lower bound on simultaneous supplier and boundary visits. Through 180 billion steps the three-credit inequality passed 841 of the 843 gaps where $U<H^2$. In the other two, even the entire light population was smaller than $H^2$. A later threshold remains open. [Why double visits coincide and where three credits fail](docs/llrr_three_credit.md)
 
+A repeated outward edge forces a trip through the gate and back. For a landing at radius $R$, Lean proves $2s\ge 3R+2$ and reduces the eventual $64O\le s$ target to bounding shortages in dense radial bands. Through 250 billion steps, all 232,431 occupied bands above opening area 55,776 supplied at least 77 distinct sites per charge using just the two endpoint phase fields and head positions. The eventual bound remains open. [Radial expansion, endpoint reconstruction and the 64-site bound](docs/llrr_radial_expansion.md)
+
 From a checkout of the `lean/corner-free-duration` branch, run
 
 ```sh

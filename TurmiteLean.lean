@@ -63,3 +63,5 @@ import TurmiteLean.Parity.CreditSlice
 import TurmiteLean.Parity.CreditOptimal
 import TurmiteLean.Parity.CreditExamples
 import TurmiteLean.Parity.CreditCensus
+import TurmiteLean.Parity.RadialCensus
+import TurmiteLean.Parity.RadialSharp
