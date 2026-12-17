@@ -1,5 +1,7 @@
 # When does a turmite settle into a highway?
 
+**[Memory, expansion and five new blank-start proofs · 17 December 2026](decisions/)** · A finite-memory criterion for highways, a conditional quadratic LLRR clock, a local return loop and a reduction to 26 lengths below 65.
+
 **[Follow the new proofs](advance/)** · A permanent triangle, two families of least periods, the first translated position of the length-nine single-right walk, and two limits on the LLRR argument. The earlier evidence below is preserved.
 
 [Highway Atlas](https://lcww1.github.io/turmite-highway-atlas/sweep.html) · [Field Atlas experiment](https://lcww1.github.io/turmite-field-atlas/studies/short-sweep/replication/) · [Earlier proofs](../eight-trillion/)

@@ -1,5 +1,7 @@
 # Three turmite dynamics proofs in Lean
 
+**[Memory, expansion and five new blank-start proofs · 17 December 2026](studies/short-sweep/decisions/)** · A finite-memory criterion for highways, a conditional quadratic LLRR clock, a local return loop and a reduction to 26 lengths below 65.
+
 **[16 December sweep results](studies/short-sweep/advance/)** · Blank triangle and exact length-9 onset, diagonal period families, 571 remaining single-right cases and the LLRR counterexamples.
 
 [**Short-sweep proof guide**](studies/short-sweep/) · Exponentially many prepared highways, two expanding squares from blank and a late 1,580-move highway. [Single-right ledger across both branches](studies/short-sweep/classification/)
