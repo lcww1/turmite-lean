@@ -125,6 +125,8 @@ The single-visit sites of an LLRR lap determine every double visit. Lean proves 
 
 A repeated outward edge forces a trip through the gate and back. For a landing at radius $R$, Lean proves $2s\ge 3R+2$ and reduces the eventual $64O\le s$ target to bounding shortages in dense radial bands. Through 250 billion steps, all 232,431 occupied bands above opening area 55,776 supplied at least 77 distinct sites per charge using just the two endpoint phase fields and head positions. The eventual bound remains open. [Radial expansion, endpoint reconstruction and the 64-site bound](docs/llrr_radial_expansion.md)
 
+Near the gate, an outward charge at the same or a lower line score requires a recovery of at least $2b+1$ from an intervening low, where $b$ is the line tolerance. Lean bounds central charges by raw score rises and falls. Through 300 billion steps, 89.6% of repeated source uses set new line records. The proof gives a conditional route to $64O\le s$ allowing central demand to grow with the footprint. [Central reuse, line growth and the remaining estimates](docs/llrr_central_reuse.md)
+
 From a checkout of the `lean/corner-free-duration` branch, run
 
 ```sh

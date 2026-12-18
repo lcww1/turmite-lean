@@ -155,6 +155,8 @@ These widths and the outward limit were examined on the same trajectory. Width 5
 
 ## What remains open
 
+The [central reuse follow-up](llrr_central_reuse.md) gives a raw score bound on repeated charges, extends the census to 300 billion steps and allows the central demand to grow in an alternative sufficient condition.
+
 The data make **central reuse** a specific next question. The total number of lattice sites at radii 0–499 is only $1+2\cdot499\cdot500=499{,}001$. Even filling this whole diamond would let the zero-shortage test accommodate at most 7,677 charges in band zero. A sustained rise in central charges could break a fixed-width test even if $64O\le s$ remains true. Understanding how often a line near the gate can re-enter outward overflow as its tolerance grows would tell us whether a fixed band can suffice or must expand with the footprint.
 
 The measured inequality $O^2\le40s$ also survived the whole census. The two failures of $O^2\le40s_{32}$ are unchanged. These observations establish neither square estimate eventually. For the separate duration question, see the [directional-load and cumulative clock proofs](https://github.com/lcww1/turmite-lean/tree/b540e60e23b4f4d7cb036508c5cb5b643829d8e8/studies/short-sweep/decisions/gaps).
