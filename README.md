@@ -127,6 +127,8 @@ A repeated outward edge forces a trip through the gate and back. For a landing a
 
 Near the gate, an outward charge at the same or a lower line score requires a recovery of at least $2b+1$ from an intervening low, where $b$ is the line tolerance. Lean bounds central charges by raw score rises and falls. Through 300 billion steps, 89.6% of repeated source uses set new line records. The proof gives a conditional route to $64O\le s$ allowing central demand to grow with the footprint. [Central reuse, line growth and the remaining estimates](docs/llrr_central_reuse.md)
 
+Neighbouring cuts can reach large outward biases at different clocks without adding a site. Lean gives the exact shared-cut correction and a test for the first possible failure of $U^2\le30s$, where $U$ sums the initial central heights. Across 11,909,107 complete gaps through 350 billion steps, the tightest prefix reached 2,755 at 253,131 touched sites. One more unit would have exceeded the bound. Its eventual validity remains open. [Aggregate heights, changing clocks and the 424-step window](docs/llrr_aggregate_heights.md)
+
 From a checkout of the `lean/corner-free-duration` branch, run
 
 ```sh

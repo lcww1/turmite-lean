@@ -147,6 +147,8 @@ The extension checked the previous radial tests on fresh clocks of the same dete
 
 ## Next proof
 
+The [aggregate height follow-up](llrr_aggregate_heights.md) proves the clock correction and an exact record trigger, including a close examination of the tightest prefix through 350 billion steps.
+
 Focus first on the **sum of heights** $U=\sum H_\ell$. On the measured gaps above 55,776, $U^2/s$ peaked at 29.39 at area 1,434,966. The recovery term $V=\sum J_\ell K_\ell$ peaked in $V^2/s$ at 8.20 at 88,124. Even the weaker separate targets $U^2\le30s$ and $V^2\le9s$ would give $X^2\le72s$ by $(U+V)^2\le3U^2/2+3V^2$. The general theorem allows this change in constant.
 
 The [raw cut identity](../TurmiteLean/Parity/OutwardPeak.lean) splits twice the score into signed cut traffic and the unmatched-pair correction. For each contributing line choose the prefix attaining its opening rise or the two clocks attaining its recovery. Can large rises on adjacent cuts share the same traffic at **different** attaining clocks? A useful next lemma would bound the cost of changing the chosen clock between neighbouring cuts. A bound at one common clock would miss precisely that issue.
