@@ -81,10 +81,11 @@ A useful write leaves a nonzero colour that is next read in a later gap. Let C�
 The identity holds for arbitrary ordered clocks. The four-gap version (`four_split`) counts three nested deadlines. If Bᵢ is the useful supply in gap i, at most the untouched stock survives the next h gaps. In symbols, `waiting_room` gives Bᵢ − Xₕ(i) ≤ Sᵢ₊₁ − Eₕ(i+1).
 
 * `late_marker` justifies a test on a read after the allowed deadline. A sufficiently deep active site at the deadline forces a peak, a return to the pre-entry column, then confinement beyond it. `deep_short` and `third_source` bound a write's age from the offset at its read. `peak_pairs` counts adjacent gaps on a cycle.
+* The [stronger offset test](https://github.com/lcww1/turmite-field-atlas/tree/main/data/short-sweep/induction/seven/renewal/upper/short/beyond/) requires a nonzero first read at offset five or six in every gap reaching six. From this hypothesis `after_low` shows that after a gap falling short of six, the required read must use a write two gaps back. With A and B counting such deep reads at ages one and two, `weighted_short` gives **A + 2B ≥ D**, even at varying stock.
 * `two_credit`, `sum_credit` and `short_rates` give the conditional arithmetic for constant stock 16. With the [external thresholds](https://github.com/lcww1/turmite-field-atlas/tree/main/data/short-sweep/induction/seven/renewal/upper/short/), at least **59D/13** useful writes per period last one or two entrances combined. `consecutive_one`, `stock_slack` and `sum_pairs` handle the one-entrance count. `short_caps` takes T to be the total improvement on the nine-contact floor for two gaps. In `short_rates`, the twelve-contact floor implies at least 31D/13 exact two-entrance writes if 13U = 92D.
 * `charge_limit` gives 12U + 398D ≤ 11P from the strengthened cost hypothesis W + Q ≥ 32D and the earlier counting hypotheses. At P = 82D this permits at most 42D useful writes.
 
-The [19-declaration audit](shortlife-axioms.txt) checks implications. Numerical searches, the choice of covering lists and the identification of periodic counts on a translating walk remain external. Radius seven remains open.
+The [21-declaration audit](shortlife-axioms.txt) checks implications. Numerical searches, the choice of covering lists and the identification of periodic counts on a translating walk remain external. Radius seven remains open.
 
 ## How the finite cases are checked
 

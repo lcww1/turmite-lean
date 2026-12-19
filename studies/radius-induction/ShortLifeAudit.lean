@@ -10,6 +10,8 @@ namespace TurmiteLean.Highways.Radius
 #print axioms four_split
 #print axioms late_marker
 #print axioms deep_short
+#print axioms after_low
+#print axioms weighted_short
 #print axioms charge_limit
 #print axioms consecutive_one
 #print axioms sum_pairs

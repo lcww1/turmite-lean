@@ -127,6 +127,42 @@ theorem deep_short {m k : Int} (e : FutureFloor (columnAt w s) i m)
   have := join_floor e p f
   omega
 
+/-- If offset-five contacts exist in every high gap, a low gap
+forces a two-entrance contact in its successor. A one-entrance
+contact would require a departure six columns into the low gap. -/
+theorem after_low {m k : Int}
+    (e : FutureFloor (columnAt w s) i m) (p : TripFloor (columnAt w s) i j x)
+    (f : FutureFloor (columnAt w s) j k) (cross : m<k)
+    (cap : columnAt w s j - x ≤ 7) (depth : 5 ≤ columnAt w s j - k)
+    (same : pos w s i = pos w s j)
+    (low : m=k-1 → columnAt w s i < m+6) :
+    k=m+2 ∧ columnAt w s i=m+7 ∧ columnAt w s j=k+5 := by
+  have eq : columnAt w s i = columnAt w s j := congrArg Prod.fst same
+  have := join_floor e p f
+  rcases deep_short e p f cross cap depth with h|h <;> omega
+
+/-- Charge a high gap to a short read there and a low gap to an
+exact two in its successor. Only the latter can be charged twice. -/
+theorem weighted_short {H A B : Nat → Nat} {D : Nat}
+    (period : B D=B 0)
+    (peaks : ∀ i, i<D → 7≤H i ∨ 6≤H (i+1))
+    (high : ∀ i, 6≤H i → 1≤A i+B i)
+    (low : ∀ i, H i<6 → 6≤H (i+1) → 1≤B (i+1)) :
+    D ≤ total A 0 D + 2*total B 0 D := by
+  suffices D + B 0 ≤ total A 0 D + 2*total B 0 D + B D by omega
+  clear period
+  induction D with
+  | zero => simp [total]
+  | succ n ih =>
+    have := ih (fun i h => peaks i (by omega))
+    have := peaks n (by omega)
+    simp only [total,Nat.zero_add]
+    by_cases h : 6≤H n
+    · have := high n h
+      omega
+    · have := low n (by omega) (by omega)
+      omega
+
 theorem charge_limit {P D U Q W Z : Nat}
     (steps : P = 2*D + 4*W) (zeros : P+2*D ≤ 3*Z)
     (partition : U+Q+Z ≤ P) (cost : 32*D ≤ W+Q) :
