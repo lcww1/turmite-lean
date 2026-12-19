@@ -2,6 +2,10 @@
 
 [Check a proof](studies/verification/) · [Project overview](README.md)
 
+## Short blank starts
+
+[Five exclusions](studies/short-exclusions/) use an affine coordinate at quadratic times. Three expanding squares and a westward strip are proved from blank. For `LRLRRR`, a separate blank replay reaches the entrance to McNamara’s reflected column sweeper.
+
 ## Returns to the origin
 
 At a north-facing return of the `LLRR` ant, hold the cell colours fixed and trace the Truchet curve through the origin. One trip around that curve gives the path of the ant up to its next north-facing return. The proof accounts for every north-facing return, the colours of the cells, the visited set and the edge-crossing counts. It covers a blank grid and, more generally, grids initially zero except for finitely many cells of colour 2. [Return-induction report](docs/return_induction_report.md)

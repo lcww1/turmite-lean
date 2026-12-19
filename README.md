@@ -6,6 +6,8 @@ A **turmite** here is a single walker with a cyclic word of left and right turns
 
 ## Check the results
 
+[Five short exclusions](studies/short-exclusions/) give exact growth clocks for four eight-letter rules proved from blank and for `LRLRRR` conditional on a replayed entrance. The study includes build commands, theorems and axiom reports.
+
 From the root of a full clone with Git, elan and Python 3 installed, run the period-18 example in an isolated temporary directory.
 
 ```sh
