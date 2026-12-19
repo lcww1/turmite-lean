@@ -1,5 +1,7 @@
 # When does a turmite settle into a highway?
 
+**[How long does a read depend on the past? · 18 December 2026](mechanisms/)** Square-root lookback, the local cause of the column 135,608 failure, the eight-cell exit, a quadratic-clock criterion and an inlet obstruction.
+
 **[Memory, expansion and five new blank-start proofs · 17 December 2026](decisions/)** · A finite-memory criterion for highways, a conditional quadratic LLRR clock, a local return loop and a reduction to 26 lengths below 65.
 
 **[Follow the new proofs](advance/)** · A permanent triangle, two families of least periods, the first translated position of the length-nine single-right walk, and two limits on the LLRR argument. The earlier evidence below is preserved.
