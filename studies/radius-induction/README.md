@@ -1,0 +1,33 @@
+# Induction on the radius of an LRL return
+
+**Kernel result.** Start LRL on any finite valid colouring, from any position and heading. After every time cutoff, outside any specified finite set of base cells, there is a first return that reads a nonzero colour after reaching distance at least four from the cell. Distance is the larger absolute coordinate difference. Every exact positive power of LRL has this property from blank.
+
+The theorem `LRL_four` in [Applications.lean](Applications.lean) has no search hypothesis. The checker establishes the case r = 3 of the barrier below. The numeral r means the largest radius a putative counterexample is allowed. A barrier at r forces a return of radius at least r + 1. The [larger external calculations](https://github.com/lcww1/turmite-field-atlas/tree/main/data/short-sweep/induction) have a different verification boundary.
+
+**Open step.** The general induction reduces the all-finite-seeds problem to ruling out a family of special translating trajectories. There is no proof yet that every larger step succeeds. In particular `LRL_target` takes an explicit hypothesis.
+
+## What a counterexample would look like
+
+At clock j the head reads the old colour before writing and moving. A run is `Quiet w s r N` if, whenever a read at j is nonzero, each position since the previous departure from that cell and at or after N is within r of the cell. Positions before N are ignored. If there was no such departure in the interval, check all positions from N. A `Trip` uses two actual consecutive departures from one cell with a nonzero read at the second. It may return with a different heading.
+
+1. [Radius.lean](Radius.lean) proves that some eventual quiet radius exists exactly when some eventual age bound exists. Staying within a square bounds the duration of any segment by the [confinement theorem](../return-excursions/Wide.lean). No mixed rule can repeat a complete state.
+2. [Barrier.lean](Barrier.lean) takes an arbitrary sufficiently late **last entry** perpendicular to a positive drift component. Rotate the picture to face east and put the entry at (0,0). The future stays in x ≥ 0. Erase colours on sites the future never uses. Induction shows the head and all future reads agree at every step. At a remaining nonzero site's first future visit, quietness bounds its distance to both the entry and the preceding position (−1,0). All paint needed therefore fits in **0 ≤ x < r, −r ≤ y ≤ r**. No earlier excursion or reachable boundary state has to be guessed.
+3. `Barrier w r` says no such starting rectangle allows the ant to remain in front of the cut and remain quiet forever. [Induction.lean](Induction.lean) proves equivalence to the forced-trip statement for **all finite seeds** at that r. A failure at r + 1 after success at r gives a finite seed that translates, stays in front of its cut and has arbitrarily late first returns of radius **exactly r + 1** outside any finite set of base cells. No nonzero read on that run exceeds the same radius. We call this condition `Saturated w (r+1)`.
+4. The exact induction step is `Barrier w (r+1) ↔ Barrier w r ∧ ¬Saturated w (r+1)`. Thus excluding saturation at every larger radius is necessary and sufficient for unbounded ages on all finite seeds. It is sufficient for the blank start. A counterexample using a different seed need not be reachable from blank.
+
+## How the finite cases are checked
+
+[Search.lean](Search.lean) reduces headings to a common frame by quarter turns. At an unseen site try every legal colour if the entry rectangle and all intervening positions permit it, and otherwise try only zero. At a previously seen site use its last write. If a nonzero would violate the radius restriction, that branch has no continuation. Exit closes a branch. Exhausted fuel returns false, so a timeout provides no proof. The theorem `checked` proves that success of this computation implies the barrier.
+
+For r = 3, [split.py](split.py) suggests a partition into 1,607 subtrees. Lean checks them with `decide +kernel` and verifies 2,025 joins using [Split.lean](Split.lean). The root must have precisely the empty history and specified entry pose. The Python partitioner supplies no axiom or oracle. There are no imports from the external C++ searches.
+
+## Reproduce
+
+Use a full checkout, Python 3 and elan. The quick command checks the general proof and the smaller r = 2 base. The full run also verifies r = 3 and compares the [axioms](axioms.txt) of 15 declarations. It can take several minutes. Allow several GB of RAM per parallel job.
+
+```sh
+python3 -B studies/radius-induction/check.py --quick
+python3 -B studies/radius-induction/check.py --jobs 2
+```
+
+The build uses Lean 4.34.1 and the archived sources from [coverage](../coverage/), [short powers](../short-powers/) and [return excursions](../return-excursions/). The union of the reported axioms is `propext`, `Classical.choice` and `Quot.sound`.
