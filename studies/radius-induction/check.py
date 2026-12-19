@@ -30,11 +30,11 @@ def build(root):
     (root / "lakefile.toml").write_text((base / "lakefile.toml").read_text() + """
 [[lean_lib]]
 name = "RadiusProofs"
-roots = ["Power","Mirrors","Fork","Return","Wide","Results","Radius","Barrier","Search","Induction","Split","Parity","Gate","Moving","Cut","Supply","Renew","Budget","Prefix"]
+roots = ["Power","Mirrors","Fork","Return","Wide","Results","Radius","Barrier","Search","Induction","Split","Parity","Gate","Moving","Cut","Supply","Renew","Budget","Prefix","Ceiling","Lifetime"]
 """)
     def run(*cmd, **opts):
         return subprocess.run(cmd, cwd=root, check=True, **opts)
-    run("lake", "build", "Induction", "Split", "Moving", "Cut", "Supply", "Prefix", env={**os.environ, "LEAN_NUM_THREADS":str(args.jobs)})
+    run("lake", "build", "Induction", "Split", "Moving", "Cut", "Supply", "Prefix", "Ceiling", "Lifetime", env={**os.environ, "LEAN_NUM_THREADS":str(args.jobs)})
     audit = run("lake", "env", "lean", "Audit.lean", stdout=subprocess.PIPE)
     if audit.stdout != (here / "cut-axioms.txt").read_bytes():
         raise ValueError("unexpected moving square or charge axiom report")
@@ -47,6 +47,14 @@ roots = ["Power","Mirrors","Fork","Return","Wide","Results","Radius","Barrier","
     if renewal.stdout != (here / "renewal-axioms.txt").read_bytes():
         raise ValueError("unexpected renewal axiom report")
     print("Checked", len(renewal.stdout.splitlines()), "renewal declarations")
+    ceiling = run("lake", "env", "lean", "CeilingAudit.lean", stdout=subprocess.PIPE)
+    if ceiling.stdout != (here / "ceiling-axioms.txt").read_bytes():
+        raise ValueError("unexpected upper bound axiom report")
+    print("Checked", len(ceiling.stdout.splitlines()), "upper bound declarations")
+    life = run("lake", "env", "lean", "LifetimeAudit.lean", stdout=subprocess.PIPE)
+    if life.stdout != (here / "lifetime-axioms.txt").read_bytes():
+        raise ValueError("unexpected lifetime axiom report")
+    print("Checked", len(life.stdout.splitlines()), "lifetime declarations")
     if args.quick:
         (root / "Quick.lean").write_text("""import Split
 import Induction

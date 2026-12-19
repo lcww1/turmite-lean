@@ -50,6 +50,26 @@ Take the interval from arrival tᵢ through departure tᵢ₊₁−1. Count a si
 
 The [finite searches and application to LRL](https://github.com/lcww1/turmite-field-atlas/tree/main/data/short-sweep/induction/seven/renewal/) remain external. In particular, the six-column premise, the test exhaustion, and the passage to periodic counts in a translating tail are separate arguments. Both build modes compare the [23-declaration report](renewal-axioms.txt). The implication does not preclude replenishment at higher rates.
 
+## Upper bounds on useful replacements
+
+[Ceiling.lean](Ceiling.lean) addresses the opposite inequality. A nonzero read at clock u has a preceding departure v from the same site in column x. Let m be the minimum column on [v,u] and k the minimum column from u onwards. Write q = x−m and f = x−k.
+
+* `gap_floor` identifies the future minimum between two consecutive last crossings. `join_floor` and `renewal_iff` show that the write and the read occupy different gaps precisely when q > f. `used_from_prior` relates this test to `Used`. When q < f, `uncharged_repeat` and `unique_trip_floor` assign a same-gap repeat to one minimum column. The tie q = f contributes to neither count.
+* Every horizontal arrival in a column starts a pair of visits joined by a vertical step. Encode east and north by `true`. Given the sequence of pairs beginning and ending east, with horizontal headings reversing across each intervening absence, `column_parity` proves that the right-turn count is odd. `site_cycle` gives the counts of phases 0, 1, 2 from blank. Splitting a column's visits by checkerboard colour gives two equal totals. From these counts and the odd number of right turns, `column_zeros` and `sum_column_zeros` give **3Z ≥ P + 2D** for P visits in D complete columns, with Z zero reads.
+* For a period of P moves advancing D columns, count useful reads U, same-gap repeats with q < f as Q, and west steps W. Given P = 2D + 4W, the zero bound, U + Q + Z ≤ P and the two [external cost bounds](https://github.com/lcww1/turmite-field-atlas/tree/main/data/short-sweep/induction/seven/renewal/upper/charges/), `rate_ceiling` proves **12U + 374D ≤ 11P** and **48U + 458D ≤ 35P**. At P = 82D the first gives U ≤ 44D. This leaves a gap above the lower bound of 92D/13.
+
+These are implications with explicit hypotheses. The extraction of column pairs and their phase counts from the walk, the passage between columns and periods, and the numerical searches remain separate arguments. Both build modes check [13 declarations](ceiling-axioms.txt).
+
+## How many writes can cross five entrances?
+
+The lifetime of a useful write counts final entrances strictly after that departure and up to and including its next nonzero read. For q > f this is q−f, the increase in the index of the gap containing the head. A cap of seven bounds q by seven. A lifetime of at least five requires q ≥ 5 and f ≤ 2.
+
+[Lifetime.lean](Lifetime.lean) works in the eastward frame. In column x, `shared_interval` puts every such write before the last entrance into x−4, with no further visit to its site until at least the last entrance into x−2. The six-column test at x−2 needs a site at least as far east as x+3. The intervening trajectory therefore crosses column x, visiting two adjacent rows there by `vertical_pair`.
+
+No long-lived site occupies either row. All the sites must be within seven of both rows and within seven of each other. `compress_inj` removes the two blocked rows and encodes each remaining row by a distinct residue modulo six. A site cannot represent two long links in this common interval. `six_long_from_reuse` proves a bound of **six read clocks per column** given the quiet condition, the three last crossings and the stated deep reuse. The [axiom report](lifetime-axioms.txt) covers seven declarations.
+
+Summing over a translating period gives at most 6D useful writes lasting five or more entrances. With the earlier 92D/13 lower bound on all replacements, `short_rate` shows that **at least 14D/13 replacements, and at least 7/46 of all replacements, must last one to four entrances**. The period summation and numerical search inputs are external. The six-site bound alone cannot exclude those faster replacements.
+
 ## How the finite cases are checked
 
 [Search.lean](Search.lean) reduces headings to a common frame by quarter turns. At an unseen site try every legal colour if the entry rectangle and all intervening positions permit it, and otherwise try only zero. At a previously seen site use its last write. If a nonzero would violate the radius restriction, that branch has no continuation. Exit closes a branch. Exhausted fuel returns false, so a timeout provides no proof. The theorem `checked` proves that success of this computation implies the barrier.
