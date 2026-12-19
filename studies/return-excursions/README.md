@@ -35,3 +35,20 @@ python3 -B studies/return-excursions/check.py
 ```
 
 The [checker](check.py) builds in a fresh temporary directory using the archived [walker](../coverage/TurmiteLean/Highways/WordWalker.lean), [memory criterion](../short-powers/Memory/Criterion.lean), literal powers and rule definitions. It checks the [axiom report](axioms.txt) for 23 declarations. The union is `propext`, `Classical.choice` and `Quot.sound`. No simulation, search receipt or external executable supplies a proof premise.
+
+## Four blank walks with unbounded ages
+
+For each of **LLLLLRLL, LLLLRLLL, LRRRLLLR and LLRRLRLL** Lean proves all three statements from the blank board, with no entrance hypothesis.
+
+* For any time N, age threshold D, finite collection of base sites and finite collection of relative offsets, a first return starting at or after N takes more than D moves. It begins outside the base sites, reaches beyond the listed offsets, and ends on a nonzero read. The theorem asserts existence for every choice of these inputs.
+* No eventual uniform bound on nonzero read ages exists.
+* Arbitrarily late pairs of equally oriented paths match on arbitrarily long turn blocks and then branch.
+
+These are consequences of the [previous expansion proofs](../short-exclusions/). The new [square application](applications/SquareReads.lean) proves the two physical walkers agree by induction, including tape updates, turns and coordinates. The [west application](applications/WestReads.lean) uses the physical path directly. No new highway classification follows. This application does not use the conditional LRLRRR entrance.
+
+The optional checks rebuild all four earlier entrances in scratch space. The west run needs a C++17 compiler. Its generated checkpoints are verified in Lean. Allow several minutes or more for these checks. Compare the [square](applications/SquareReads.txt) and [west](applications/WestReads.txt) axiom reports.
+
+```sh
+python3 -B studies/return-excursions/expansions.py squares --jobs 4
+python3 -B studies/return-excursions/expansions.py west --jobs 4
+```

@@ -6,7 +6,7 @@ A **turmite** here is a single walker with a cyclic word of left and right turns
 
 ## Check the results
 
-[Return excursions](studies/return-excursions/) prove that arbitrarily wide returns are equivalent to unbounded memory ages for mixed words on finite seeds. A second test locates an old read where two matching paths diverge.
+[Return excursions](studies/return-excursions/) prove that arbitrarily wide returns are equivalent to unbounded memory ages for mixed words on finite seeds. [Four blank walks](studies/return-excursions/#four-blank-walks-with-unbounded-ages) have first returns of unbounded age and radius outside every finite set.
 
 [Short powers and the 65,536 bound](studies/short-powers/) transfer exact paths to all literal powers. For nine roots Lean excludes onset plus period at most 65,536 and checks counterexamples to mirror symmetry at north-facing returns.
 
