@@ -16,6 +16,8 @@ python3 studies/verification/check_prefix.py
 
 ## Which results are where?
 
+The [open-problem register](https://lcww1.github.io/turmite-highway-atlas/open-problems.html#questions) pairs specific questions with their current evidence and what would settle them. See the [single-right classification](https://lcww1.github.io/turmite-highway-atlas/open-problems.html#OP-02), [blank reachability](https://lcww1.github.io/turmite-highway-atlas/open-problems.html#OP-04) and [growth of LLRR](https://lcww1.github.io/turmite-highway-atlas/open-problems.html#OP-05).
+
 | Question | Result and scope |
 |---|---|
 | Why does `LLRR` keep returning? | [Return induction](TurmiteLean/Parity/History.lean) starts from the blank walk. The [later studies](RESULTS.md#returns-to-the-origin) use pinned research branches. |
