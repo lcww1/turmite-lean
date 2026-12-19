@@ -6,7 +6,7 @@ A **turmite** here is a single walker with a cyclic word of left and right turns
 
 ## Check the results
 
-[Induction on return radius](studies/radius-induction/) gives a finite entrance test at each radius. For LRL, Lean proves infinitely many first returns of radius at least four on distinct cells. The [moving square and boundary equations](studies/radius-induction/#the-moving-square-and-the-boundary-equations) justify a smaller test for every radius. The all-radius step remains open.
+[Induction on return radius](studies/radius-induction/) gives a finite entrance test at each radius. For LRL, Lean proves infinitely many first returns of radius at least four on distinct cells. The [moving square and boundary equations](studies/radius-induction/#the-moving-square-and-the-boundary-equations) justify a smaller test for every radius. The [earlier-write argument](studies/radius-induction/#earlier-writes-at-consecutive-cuts) now connects consecutive last entrances. The all-radius step remains open.
 
 [Return excursions](studies/return-excursions/) prove that arbitrarily wide returns are equivalent to unbounded memory ages for mixed words on finite seeds. [Four blank walks](studies/return-excursions/#four-blank-walks-with-unbounded-ages) have first returns of unbounded age and radius outside every finite set.
 

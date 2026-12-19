@@ -28,6 +28,18 @@ For LRL there is also a restriction on the initial colours at a distant crossing
 
 `cut_trips` gives the consequence of a successful constrained test at any r. It has an explicit `CutBarrier r` premise. The [external enumeration](https://github.com/lcww1/turmite-field-atlas/tree/main/data/short-sweep/induction) is separate from the unconditional kernel result above. Both check modes build the moving square and parity proofs and compare the [axiom report](cut-axioms.txt).
 
+## Earlier writes at consecutive cuts
+
+[Supply.lean](Supply.lean) connects the independent entrance tests to one physical history. An old site is counted only if the ant actually queries it, with nonzero colour on that first read after entry. `reuse_iff` identifies this set with the nonzero sites of the trimmed tape. `reuse_pair` bounds its pairwise diameter by the quiet radius.
+
+Let tⱼ be the clock of the last arrival from column j−1 into j. `crossings` proves existence at all sufficiently distant levels in a direction of positive displacement. `FinalCross` indexes the step by its **departure**, so the Lean variable for this crossing is tⱼ−1.
+
+* `resupply` proves that an old site more than r away from an earlier position must be visited again **before** entry. Its first read after that earlier position is zero. Its final write before entry stays in the moving square until the first read after entry.
+* `supply_fence` bounds these visits between crossings. In particular, with r = 7, reuse in column j+5 or j+6 after tⱼ forces an earlier zero read there between tⱼ₋₂ and tⱼ. By `two_intervals` either the interval beginning at tⱼ₋₂ reaches offset seven, or the interval beginning at tⱼ₋₁ reaches offset six.
+* `window_exact` and `overlap` extract a genuine first return at the upper radius. `eleven` specialises to LRL at cap seven. Its two numerical inputs are the [cap-six depth test](https://github.com/lcww1/turmite-field-atlas/tree/main/data/short-sweep/induction/six/) and [old-site restriction](https://github.com/lcww1/turmite-field-atlas/tree/main/data/short-sweep/induction/seven/). For a quiet tail and a cut beyond the initial paint at the start of that tail, those inputs force a nonzero first return of **exactly seven** on [tⱼ, tⱼ₊₁₁).
+
+Both numerical hypotheses of `eleven` remain explicit. The external searches still need their own verification. These implications do not prove the radius-seven barrier. Both build modes check the [axiom report](supply-axioms.txt).
+
 ## How the finite cases are checked
 
 [Search.lean](Search.lean) reduces headings to a common frame by quarter turns. At an unseen site try every legal colour if the entry rectangle and all intervening positions permit it, and otherwise try only zero. At a previously seen site use its last write. If a nonzero would violate the radius restriction, that branch has no continuation. Exit closes a branch. Exhausted fuel returns false, so a timeout provides no proof. The theorem `checked` proves that success of this computation implies the barrier.
