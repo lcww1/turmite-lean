@@ -4,6 +4,8 @@
 
 ## Short blank starts
 
+[Return excursions](studies/return-excursions/) prove that arbitrarily wide returns are equivalent to unbounded memory ages for mixed words on finite seeds. A second test locates an old read where two matching paths diverge.
+
 [Short powers and the 65,536 bound](studies/short-powers/) transfer exact paths to all literal powers. For nine roots Lean excludes onset plus period at most 65,536 and checks counterexamples to mirror symmetry at north-facing returns.
 
 [Five exclusions](studies/short-exclusions/) use an affine coordinate at quadratic times. Three expanding squares and a westward strip are proved from blank. For `LRLRRR`, a separate blank replay reaches the entrance to McNamara’s reflected column sweeper.
