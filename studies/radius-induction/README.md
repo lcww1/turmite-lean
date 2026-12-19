@@ -70,6 +70,22 @@ No long-lived site occupies either row. All the sites must be within seven of bo
 
 Summing over a translating period gives at most 6D useful writes lasting five or more entrances. With the earlier 92D/13 lower bound on all replacements, `short_rate` shows that **at least 14D/13 replacements, and at least 7/46 of all replacements, must last one to four entrances**. The period summation and numerical search inputs are external. The six-site bound alone cannot exclude those faster replacements.
 
+## Writes crossing one to four entrances
+
+A useful write leaves a nonzero colour that is next read in a later gap. Let Cᵢ count distinct nonzero first contacts in gap i, Eₙ(i) count them over n consecutive gaps, and Xₕ(i) count writes from gap i used during the next h gaps. The counts use a common list of cells, taken without duplicates and covering the comparison in applications.
+
+[ShortLife.lean](ShortLife.lean) identifies these writes by their consecutive visits (`brief_iff`). Splitting a block counts a site twice exactly when it carries a useful write across the split. Hence `block_split` gives
+
+    Cᵢ + Eₕ(i+1) = Eₕ₊₁(i) + Xₕ(i).
+
+The identity holds for arbitrary ordered clocks. The four-gap version (`four_split`) counts three nested deadlines. If Bᵢ is the useful supply in gap i, at most the untouched stock survives the next h gaps. In symbols, `waiting_room` gives Bᵢ − Xₕ(i) ≤ Sᵢ₊₁ − Eₕ(i+1).
+
+* `late_marker` justifies a test on a read after the allowed deadline. A sufficiently deep active site at the deadline forces a peak, a return to the pre-entry column, then confinement beyond it. `deep_short` and `third_source` bound a write's age from the offset at its read. `peak_pairs` counts adjacent gaps on a cycle.
+* `two_credit`, `sum_credit` and `short_rates` give the conditional arithmetic for constant stock 16. With the [external thresholds](https://github.com/lcww1/turmite-field-atlas/tree/main/data/short-sweep/induction/seven/renewal/upper/short/), at least **59D/13** useful writes per period last one or two entrances combined. `consecutive_one`, `stock_slack` and `sum_pairs` handle the one-entrance count. `short_caps` takes T to be the total improvement on the nine-contact floor for two gaps. In `short_rates`, the twelve-contact floor implies at least 31D/13 exact two-entrance writes if 13U = 92D.
+* `charge_limit` gives 12U + 398D ≤ 11P from the strengthened cost hypothesis W + Q ≥ 32D and the earlier counting hypotheses. At P = 82D this permits at most 42D useful writes.
+
+The [19-declaration audit](shortlife-axioms.txt) checks implications. Numerical searches, the choice of covering lists and the identification of periodic counts on a translating walk remain external. Radius seven remains open.
+
 ## How the finite cases are checked
 
 [Search.lean](Search.lean) reduces headings to a common frame by quarter turns. At an unseen site try every legal colour if the entry rectangle and all intervening positions permit it, and otherwise try only zero. At a previously seen site use its last write. If a nonzero would violate the radius restriction, that branch has no continuation. Exit closes a branch. Exhausted fuel returns false, so a timeout provides no proof. The theorem `checked` proves that success of this computation implies the barrier.

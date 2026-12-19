@@ -30,11 +30,11 @@ def build(root):
     (root / "lakefile.toml").write_text((base / "lakefile.toml").read_text() + """
 [[lean_lib]]
 name = "RadiusProofs"
-roots = ["Power","Mirrors","Fork","Return","Wide","Results","Radius","Barrier","Search","Induction","Split","Parity","Gate","Moving","Cut","Supply","Renew","Budget","Prefix","Ceiling","Lifetime"]
+roots = ["Power","Mirrors","Fork","Return","Wide","Results","Radius","Barrier","Search","Induction","Split","Parity","Gate","Moving","Cut","Supply","Renew","Budget","Prefix","Ceiling","Lifetime","ShortLife"]
 """)
     def run(*cmd, **opts):
         return subprocess.run(cmd, cwd=root, check=True, **opts)
-    run("lake", "build", "Induction", "Split", "Moving", "Cut", "Supply", "Prefix", "Ceiling", "Lifetime", env={**os.environ, "LEAN_NUM_THREADS":str(args.jobs)})
+    run("lake", "build", "Induction", "Split", "Moving", "Cut", "Supply", "Prefix", "Ceiling", "Lifetime", "ShortLife", env={**os.environ, "LEAN_NUM_THREADS":str(args.jobs)})
     audit = run("lake", "env", "lean", "Audit.lean", stdout=subprocess.PIPE)
     if audit.stdout != (here / "cut-axioms.txt").read_bytes():
         raise ValueError("unexpected moving square or charge axiom report")
@@ -55,6 +55,10 @@ roots = ["Power","Mirrors","Fork","Return","Wide","Results","Radius","Barrier","
     if life.stdout != (here / "lifetime-axioms.txt").read_bytes():
         raise ValueError("unexpected lifetime axiom report")
     print("Checked", len(life.stdout.splitlines()), "lifetime declarations")
+    brief = run("lake", "env", "lean", "ShortLifeAudit.lean", stdout=subprocess.PIPE)
+    if brief.stdout != (here / "shortlife-axioms.txt").read_bytes():
+        raise ValueError("unexpected short lifetime axiom report")
+    print("Checked", len(brief.stdout.splitlines()), "short lifetime declarations")
     if args.quick:
         (root / "Quick.lean").write_text("""import Split
 import Induction
