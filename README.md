@@ -4,49 +4,45 @@ TurmiteLean is a Lean 4 library about generalised Langton’s ants on the infini
 
 A **turmite** here is a single walker with a cyclic word of left and right turns. Each cell stores an index into that word. On each step the walker turns as directed by the current cell, advances that cell's index by one modulo the word length, and moves one square. A **blank start** means all indices are zero and the walker starts at the origin facing north. Under `LLRR`, the first two visits to any given cell turn the walker left and the next two turn it right.
 
+## Check the results
+
+[Induction on return radius](studies/radius-induction/) gives a finite entrance test at each radius. For LRL, Lean proves infinitely many first returns of radius at least four on distinct cells. The [moving square and boundary equations](studies/radius-induction/#the-moving-square-and-the-boundary-equations) justify a smaller test for every radius. The [earlier-write argument](studies/radius-induction/#earlier-writes-at-consecutive-cuts) now connects consecutive last entrances. The [replacement bound](studies/radius-induction/#replacement-between-last-crossings) converts a limit on first contacts into a required rate of new writes. The [upper bounds](studies/radius-induction/#upper-bounds-on-useful-replacements) separate useful writes from returns in the same gap. For writes surviving [five or more entrances](studies/radius-induction/#how-many-writes-can-cross-five-entrances), the limit is six per column. The [one-to-four entrance calculation](studies/radius-induction/#writes-crossing-one-to-four-entrances) gives conditional bounds on faster replacements. The radius-seven cap remains open.
+
+[Return excursions](studies/return-excursions/) prove that arbitrarily wide returns are equivalent to unbounded memory ages for mixed words on finite seeds. [Four blank walks](studies/return-excursions/#four-blank-walks-with-unbounded-ages) have first returns of unbounded age and radius outside every finite set.
+
+[Short powers and the 65,536 bound](studies/short-powers/) transfer exact paths to all literal powers. For nine roots Lean excludes onset plus period at most 65,536 and checks counterexamples to mirror symmetry at north-facing returns.
+
+[Five short exclusions](studies/short-exclusions/) give exact growth clocks for four eight-letter rules proved from blank and for `LRLRRR` conditional on a replayed entrance. The study includes build commands, theorems and axiom reports.
+
+From the root of a full clone with Git, elan and Python 3 installed, run the period-18 example in an isolated temporary directory.
+
+```sh
+python3 studies/verification/check_prefix.py
+```
+
+[Reproduction guide and source revisions](studies/verification/) · [Axiom audit for the 86 prefix entries](studies/verification/prefix-axioms.txt) · [All results and open questions](RESULTS.md)
+
 ## Which results are where?
 
-The default branch contains the tiling library and the `LLRR` return proofs through the seventh-return study. Later return results and the highway certificates live on separate research branches. Links to results on other branches point to the commit containing the proof.
+The [open-problem register](https://lcww1.github.io/turmite-highway-atlas/open-problems.html#questions) pairs specific questions with their current evidence and what would settle them. See the [single-right classification](https://lcww1.github.io/turmite-highway-atlas/open-problems.html#OP-02), [blank reachability](https://lcww1.github.io/turmite-highway-atlas/open-problems.html#OP-04) and [growth of LLRR](https://lcww1.github.io/turmite-highway-atlas/open-problems.html#OP-05).
+
+| Question | Result and scope |
+|---|---|
+| Why does `LLRR` keep returning? | [Return induction](TurmiteLean/Parity/History.lean) starts from the blank walk. The [later studies](RESULTS.md#returns-to-the-origin) use pinned research branches. |
+| What if the only `R` is the penultimate turn? | From blank, the [least highway period](docs/single_right_reuse.md) is 56n − 52 for every length n ≥ 690 and 80n − 68 at lengths 65, 143 and 283. For n ≥ 7, [the search for further exceptions](studies/verification/#single-right-classification-review) remains open. |
+| How can a proof exclude a highway? | [Rebuild an expanding square from blank](studies/coverage/) or inspect the east-square and widening-strip examples in the same isolated project. |
+| How much history does a highway need? | [The memory criterion](https://github.com/lcww1/turmite-lean/tree/b540e60e23b4f4d7cb036508c5cb5b643829d8e8/studies/short-sweep/decisions/memory) concerns mixed words on a finite initial colouring. |
+| Why can the same word have different memory requirements? | [Square-root lookback and live sites](https://github.com/lcww1/turmite-lean/tree/4b8b8e7e96eda1ac42ea5b54a083e0713ddb1173/studies/short-sweep/mechanisms) give conditional bounds for two finite starts and an exact counting identity. [Compare the six starts](https://lcww1.github.io/turmite-highway-atlas/sweep-mechanisms.html#memory). |
+| Which turn orders are reachable? | [The period-812 proof](https://github.com/lcww1/turmite-highway-atlas/blob/v1.48.0/PERIOD812.md) combines sources from both repositories. |
+| How does the visited region grow? | [Growth studies](RESULTS.md#growth-of-the-visited-region) separate limiting results from finite measurements and conjectures. |
+
+The [Highway Atlas](https://github.com/lcww1/turmite-highway-atlas) maintains the literal-rule ledger, onsets and replay data. The [Field Atlas](https://github.com/lcww1/turmite-field-atlas) records experiments and observations. This library indexes formal statements and their assumptions.
+
+The default branch contains the tiling library, the `LLRR` return proofs through the seventh-return study and the single-right proofs. These include [period 620 at length 12](TurmiteLean/Highways/SingleRight/Checked12.lean) and a [reduction to 584 remaining lengths](TurmiteLean/Highways/SingleRight/ReuseProgress.lean). [Later work](RESULTS.md#highways-and-recurrent-rules) narrows the list to 566.
+
+Later return results and other highway certificates live on separate research branches. Links to results on other branches point to the commit containing the proof.
 
 Three examples can be built from one pinned checkout. They cover a translating `LLRLLR` highway, an expanding `LRLLLRRLRLL` square and the recurrent `LLRR` walk. The same checkout decides whether a finite change of starting colours preserves a certified highway’s entire head path and, if it diverges, gives the first different move. It also proves an exact bound on departures from footprint corners between `LLRR` returns. [Build the three examples and run the seed-edit checker](https://github.com/lcww1/turmite-lean/blob/3f87fc8d87abc4e61f92ad000ad06677f0f7da45/README.md)
-
-### Returns to the origin
-
-At a north-facing return of the `LLRR` ant, hold the cell colours fixed and trace the Truchet curve through the origin. One trip around that curve gives the path of the ant up to its next north-facing return. The proof accounts for every north-facing return, the colours of the cells, the visited set and the edge-crossing counts. It covers a blank grid and, more generally, grids initially zero except for finitely many cells of colour 2. [Return-induction report](docs/return_induction_report.md)
-
-Can two returns look identical in the recorded data? At the seventh blank `LLRR` return, every odd-coloured cell lies on the origin curve. A later proof rules out a proposed alternative colour field at any odd return with the visited set of return 13. It remains open whether two distinct odd returns can share the same visited set, the same turn at every cell and the same stored record of the curves and their surroundings. [Seventh-return report](docs/m6_stage7_residual_components_report.md) · [Return 13 exclusion](https://github.com/lcww1/turmite-lean/blob/d16bdf037d935e47792cd69f7ad4be4d0413c998/docs/m6_stage13_reachability_exclusion_report.md) · [Odd-return hypotheses and status](https://github.com/lcww1/turmite-lean/blob/b6363a65edbba1b33ecfabc65a33be55ebb675a9/docs/m2_plateau_mask_arcs_slide_failure_report.md)
-
-### Highways and recurrent rules
-
-A *highway* is a path that eventually repeats a fixed block of moves, shifted by a nonzero displacement each period. For 86 specified prefixes, appending **any finite suffix** preserves the position, heading and colour read at every step from a blank start. Lean proves the repeating path, its displacement and its least period. For `LLRLLR`, positions repeat up to translation from step 38. Position, heading and the colour read repeat together from step 55. [Certificate method and atlas entries](https://github.com/lcww1/turmite-lean/blob/2dc0a68f4153b6b07f2fc59315c0f20cdb7b6393/docs/prefix_highway_certificates.md) · [Illustrated companion atlas](https://lcww1.github.io/turmite-highway-atlas/)
-
-For a length-n word made entirely of `L` except for a penultimate `R`, the blank walker has least highway period 56n − 52 for every n ≥ 690. At 65, 143 and 283 the least period is 80n − 68. Lean confines any additional exception for n ≥ 7 to a list of 584 lengths. The length-12 example has least period 620 from blank. [Faster verification, local reuse and the remaining cases](https://github.com/lcww1/turmite-lean/blob/d5c33e3e8fb45eee2cb18fa7499b3279272c2ead/docs/single_right_reuse.md)
-
-For a word starting with `LL` and made entirely of equal pairs (`LL` or `RR`), the blank-start walker returns to the origin facing north at arbitrarily late times. The colour field has mirror symmetry at those returns. Recurrence rules out a highway with nonzero drift. [Paired-turn proof and its relation to *Further Travels with My Ant*](https://github.com/lcww1/turmite-lean/blob/748bb014b8eb3cdbd3dcae10b881fa91584897d8/TurmiteLean/Highways/PairedReturns.lean)
-
-### Growth of the visited region
-
-From a blank start, `LLLLRRRR` traces each `LLRR` lap twice. This gives an exact relation between their visited regions. For either rule, the time needed to visit a given number of cells has a proved exponential upper bound. Whether a polynomial bound holds for blank `LLRR` remains open here. [Growth-clock results](https://github.com/lcww1/turmite-lean/blob/b6363a65edbba1b33ecfabc65a33be55ebb675a9/docs/m2_growth_clock_integration_report.md) · [Bounds and open growth question](https://github.com/lcww1/turmite-lean/blob/b6363a65edbba1b33ecfabc65a33be55ebb675a9/docs/m2_plateau_reduction_report.md)
-
-How long can `LLRR` keep walking before the next discovery? At any clock, the opening footprint gives a finite deadline. The proof bounds visits to each cell using its opening colour and visits to two perpendicular neighbours. In the 26,908-move blank replay, the 836 corner-free laps form 46 stretches. The longest lasted 2,448 moves, and the longest gap counting partial laps was 3,050 old-cell departures. [Duration theorem, measured stretches and limits of the bound](https://github.com/lcww1/turmite-lean/blob/5b10a6c6b959fd55f91c62d575b691071e7d6443/README.md#how-long-can-llrr-walk-before-discovering-a-cell)
-
-A later result pairs visits two local reads apart. If the surviving signed pairs on rows and columns total at most twice the opening area $m$, a closed plateau lasts at most $6m^2$ moves and an arbitrary discovery gap at most $8m^2$. The condition held across the measured 200-million-move plateau sample. Lean also verifies a 64-cell blank plateau that rules out the stronger one-pair-per-cell bound. The linear premise remains open at unbounded times. [Quadratic criterion, finite counterexample and replay](https://github.com/lcww1/turmite-lean/blob/f0da86ef42c8358e9b8482ceecfcda55f983be62/docs/llrr_paired_departures.md)
-
-A further Lean result explains how four successive visits to a cell can produce two opposite failures. This cancellation alone brings all five later plateaus with excess raw failures below twice the opening area. Pairing consecutive failures on each coordinate line also covers the earlier 64-cell example. On the surrounding discovery gap, choosing the better of two starting alignments per line lowers the count from 131 to 121 against a budget of 128. [Four-visit lemma, five plateaus and the discovery-gap witness](https://github.com/lcww1/turmite-lean/blob/a3f79930319eb3a4d993cdd8231e3f0af00a1a5d/docs/llrr_paired_visit_order.md)
-
-On a later plateau of 2,538,664 cells, even the cheaper alignment on every line leaves 6,132,395 pairs, above the proposed 5,077,328. The excess persists for 194,004 consecutive corner-free laps. Full signed cancellation on the plateau leaves 527,345 pairs, so the original signed bound remains open. [Counterexample, Lean line formula and per-lap bound](https://github.com/lcww1/turmite-lean/blob/b43d004654a8a4e31c54971e5df3448f35a7946c/docs/llrr_flexible_alignment.md)
-
-Across the 194,005 laps of that plateau, matching reflected paths explains much of the cancellation on column zero. The signed remainder is 38 westward pairs. Lean relates the total on all lines to crossings of adjacent lattice cuts and proves a bound for every subinterval of a discovery gap. A blank replay verifies $P\le 2m$ for every discovery-free interval through move 24,857,712,405. Proving the bound for arbitrarily late gaps remains open. [Cut identities, subinterval theorem and gap census](https://github.com/lcww1/turmite-lean/blob/e2b61e85d70aa595c5c1289c3f5d31cf576f3a04/docs/llrr_signed_cut_surplus.md)
-
-A cell visited twice during one lap contributes no lasting signed drift. Lean bounds the extra range between returns by twice the number of sites touched in a discovery gap. This proves the range budget for gaps spanning at most two lap pieces and reduces the many-lap question to the drift at returns. Of 3,826,309 completed gaps in a 50-billion-move blank replay, only the 64-cell gap exceeded the range budget. An eventual bound at all scales remains open. [Lap geometry, prefix ranges and proof status](https://github.com/lcww1/turmite-lean/blob/35a019f8f244582cff318ea9f26f2365502dce9f/docs/llrr_lap_prefix_ranges.md)
-
-For two consecutive visits to a cell starting in LLRR phase 0 or 2, the lap indices decide the exits. Equal parity gives opposite exits. Different parity gives identical exits. Lean bounds the remaining bias using the signed range of those repeated exits, counted in pairs. The new sufficient condition held for all 2,838 measured long gaps above 94 cells. An eventual bound remains open. [Lap parity, signed pair counts and Lean proofs](https://github.com/lcww1/turmite-lean/blob/d25a08ab676bcda9976ce7afa0f0430db5e5c02d/docs/llrr_single_pass_bias.md)
-
-When two neighbouring sites receive reinforcing pairs from the same cell, their scores cancel exactly when their opening rotors agree. Lean proves this rule and shows how the timing of the two scores affects the range. Across the 2,838 measured long gaps above area 94, the smallest limit that worked for consecutive groups with adjustable boundaries was 15 eligible slots. Proving that any fixed limit suffices eventually remains open. [Spatial cancellation, the 15-slot test and its limits](https://github.com/lcww1/turmite-lean/blob/bad948a70f2a4dc99e4d059236d607dadc403c66/docs/llrr_spatial_cancellation.md)
-
-On the row below the origin, only the site directly below it can contribute positive pairs. Lean recovers the row’s signed range to within one unit from return and visit counts. Keeping one central group per line allowed groups of at most two eligible slots outside radius 256 in all 2,838 recorded long gaps above area 94. An eventual bound on the other lines remains open. [Return geometry, the central rectangle and the exterior](https://github.com/lcww1/turmite-lean/blob/d5cfbb3b978cf2c8b2c210cd094be4f97cdf532f/docs/llrr_origin_geometry.md)
-
-For the row below the origin, Lean gives an exact count of negative pairs from reflected visits on odd laps. It bounds the other lines together by counting overflows of the signed score on each line. The combined test passed all 2,835 recorded long gaps above area 400. Eight short gaps exceeded the gate budget, and the eventual area bound remains open. [Odd laps, reflected visits and the remaining lines](https://github.com/lcww1/turmite-lean/blob/30f6df454a2486792c827ac919639b26f2efd7bf/docs/llrr_reflected_traffic.md)
 
 ## How the tiling proof works
 
@@ -88,3 +84,7 @@ The Lean files give each theorem's hypotheses and conclusion. The milestone repo
 * [C2 join–split report and dependency diagram](docs/milestone_C2_report.md)
 
 </details>
+
+## Licence and reuse
+
+Liam Welsh’s original code and Lean proofs use the [MIT licence](LICENSE). His original research text, figures and datasets use [CC BY 4.0](LICENSES/CC-BY-4.0.txt). [Scope, attribution and third-party material](REUSE.md)
