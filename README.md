@@ -23,6 +23,7 @@ The [open-problem register](https://lcww1.github.io/turmite-highway-atlas/open-p
 | Why does `LLRR` keep returning? | [Return induction](TurmiteLean/Parity/History.lean) starts from the blank walk. The [later studies](RESULTS.md#returns-to-the-origin) use pinned research branches. |
 | How can a proof exclude a highway? | [Rebuild an expanding square from blank](studies/coverage/) or inspect the east-square and widening-strip examples in the same isolated project. |
 | How much history does a highway need? | [The memory criterion](https://github.com/lcww1/turmite-lean/tree/b540e60e23b4f4d7cb036508c5cb5b643829d8e8/studies/short-sweep/decisions/memory) concerns mixed words on a finite initial colouring. |
+| Why can the same word have different memory requirements? | [Square-root lookback and live sites](https://github.com/lcww1/turmite-lean/tree/4b8b8e7e96eda1ac42ea5b54a083e0713ddb1173/studies/short-sweep/mechanisms) give conditional bounds for two finite starts and an exact counting identity. [Compare the six starts](https://lcww1.github.io/turmite-highway-atlas/sweep-mechanisms.html#memory). |
 | Which turn orders are reachable? | [The period-812 proof](https://github.com/lcww1/turmite-highway-atlas/blob/v1.48.0/PERIOD812.md) combines sources from both repositories. |
 | How does the visited region grow? | [Growth studies](RESULTS.md#growth-of-the-visited-region) separate limiting results from finite measurements and conjectures. |
 
