@@ -4,6 +4,8 @@
 
 ## Short blank starts
 
+[Short powers and the 65,536 bound](studies/short-powers/) transfer exact paths to all literal powers. For nine roots Lean excludes onset plus period at most 65,536 and checks counterexamples to mirror symmetry at north-facing returns.
+
 [Five exclusions](studies/short-exclusions/) use an affine coordinate at quadratic times. Three expanding squares and a westward strip are proved from blank. For `LRLRRR`, a separate blank replay reaches the entrance to McNamara’s reflected column sweeper.
 
 ## Returns to the origin
