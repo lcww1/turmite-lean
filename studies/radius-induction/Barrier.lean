@@ -38,7 +38,7 @@ theorem Barrier.lower {m : Nat} (b : Barrier w r) (le : m≤r) : Barrier w m := 
   obtain ⟨x,y,t⟩ := h z nz
   exact ⟨x,by omega,by omega⟩
 
-private theorem growing {p : Nat} {v : Cell} (tr : Translates w s N p v) (hp : 0<p)
+theorem growing {p : Nat} {v : Cell} (tr : Translates w s N p v) (hp : 0<p)
     (d : Side) (hd : 0<axis d v) (a : Nat) (ha : N≤a) (k : Nat) :
     ∃ T, ∀ t, T≤t → axis d (pos w s a) - (p:Int) + k ≤ axis d (pos w s t) := by
   have gain (t : Nat) (h : a≤t) :

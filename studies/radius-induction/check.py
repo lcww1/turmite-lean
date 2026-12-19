@@ -30,11 +30,15 @@ def build(root):
     (root / "lakefile.toml").write_text((base / "lakefile.toml").read_text() + """
 [[lean_lib]]
 name = "RadiusProofs"
-roots = ["Power","Mirrors","Fork","Return","Wide","Results","Radius","Barrier","Search","Induction","Split"]
+roots = ["Power","Mirrors","Fork","Return","Wide","Results","Radius","Barrier","Search","Induction","Split","Parity","Gate","Moving","Cut"]
 """)
     def run(*cmd, **opts):
         return subprocess.run(cmd, cwd=root, check=True, **opts)
-    run("lake", "build", "Induction", "Split", env={**os.environ, "LEAN_NUM_THREADS":str(args.jobs)})
+    run("lake", "build", "Induction", "Split", "Moving", "Cut", env={**os.environ, "LEAN_NUM_THREADS":str(args.jobs)})
+    audit = run("lake", "env", "lean", "Audit.lean", stdout=subprocess.PIPE)
+    if audit.stdout != (here / "cut-axioms.txt").read_bytes():
+        raise ValueError("unexpected moving square or charge axiom report")
+    print("Checked", len(audit.stdout.splitlines()), "moving square and parity declarations")
     if args.quick:
         (root / "Quick.lean").write_text("""import Split
 import Induction

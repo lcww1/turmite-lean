@@ -15,6 +15,19 @@ At clock j the head reads the old colour before writing and moving. A run is `Qu
 3. `Barrier w r` says no such starting rectangle allows the ant to remain in front of the cut and remain quiet forever. [Induction.lean](Induction.lean) proves equivalence to the forced-trip statement for **all finite seeds** at that r. A failure at r + 1 after success at r gives a finite seed that translates, stays in front of its cut and has arbitrarily late first returns of radius **exactly r + 1** outside any finite set of base cells. No nonzero read on that run exceeds the same radius. We call this condition `Saturated w (r+1)`.
 4. The exact induction step is `Barrier w (r+1) ↔ Barrier w r ∧ ¬Saturated w (r+1)`. Thus excluding saturation at every larger radius is necessary and sufficient for unbounded ages on all finite seeds. It is sufficient for the blank start. A counterexample using a different seed need not be reachable from blank.
 
+## The moving square and the boundary equations
+
+[Moving.lean](Moving.lean) implements the square with coordinate spans r, so there are (r + 1)² cells. On leaving the square the head moves the lower corner by one step. For any site still in the old square, membership after sliding is equivalent to being within r of the new head. Thus `retained_iff` checks the whole stretch from a write through its next read. Under `Quiet` any nonzero first return satisfies `quiet_retains`. Reintroducing a previously evicted site does not restore its old write.
+
+For LRL there is also a restriction on the initial colours at a distant crossing. Index a unit face by its lower left corner. Put one bit on each cell, set when the colour is 1 or 2. The bit toggles on L, and only on L.
+
+* [Parity.lean](Parity.lean) proves `right_charge`. For every face of the incoming right face's checkerboard class, sum the four corner bits and add one if this is the current right face. The sum modulo two is conserved. An R leaves that face unchanged. An L transfers the marker across the very corner whose bit toggles.
+* [Cut.lean](Cut.lean) rotates the entry direction to east by quarter turns. At a cut beyond the initial head and paint, every right face wholly ahead of the cut has even corner sum. The current right face straddles the cut.
+* [Gate.lean](Gate.lean) constructs a potential on the other class of faces. Each site is an edge joining its two diagonal left faces. Its bit is the sum modulo two of their potentials. `edge_potential` builds this assignment by integrating up and down the boundary and extending one column at a time. It applies to the entire half-plane.
+* `cut_iff` in [Cut.lean](Cut.lean) proves `CutBarrier r ↔ Barrier LRL r`. A counterexample would translate and hence admit a sufficiently distant last entrance. Use the full physical tape there to construct the potential **before** trimming. The trimmed tape need only agree on sites actually queried. This includes initial zero reads. Imposing conservation on erased sites could reject a genuine counterexample.
+
+`cut_trips` gives the consequence of a successful constrained test at any r. It has an explicit `CutBarrier r` premise. The [external enumeration](https://github.com/lcww1/turmite-field-atlas/tree/main/data/short-sweep/induction) is separate from the unconditional kernel result above. Both check modes build the moving square and parity proofs and compare the [axiom report](cut-axioms.txt).
+
 ## How the finite cases are checked
 
 [Search.lean](Search.lean) reduces headings to a common frame by quarter turns. At an unseen site try every legal colour if the entry rectangle and all intervening positions permit it, and otherwise try only zero. At a previously seen site use its last write. If a nonzero would violate the radius restriction, that branch has no continuation. Exit closes a branch. Exhausted fuel returns false, so a timeout provides no proof. The theorem `checked` proves that success of this computation implies the barrier.
