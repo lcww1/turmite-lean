@@ -29,6 +29,7 @@ The [open-problem register](https://lcww1.github.io/turmite-highway-atlas/open-p
 | Question | Result and scope |
 |---|---|
 | Why does `LLRR` keep returning? | [Return induction](TurmiteLean/Parity/History.lean) starts from the blank walk. The [later studies](RESULTS.md#returns-to-the-origin) use pinned research branches. |
+| What if the only `R` is the penultimate turn? | From blank, the [least highway period](docs/single_right_reuse.md) is 56n − 52 for every length n ≥ 690 and 80n − 68 at lengths 65, 143 and 283. For n ≥ 7, [the search for further exceptions](studies/verification/#single-right-classification-review) remains open. |
 | How can a proof exclude a highway? | [Rebuild an expanding square from blank](studies/coverage/) or inspect the east-square and widening-strip examples in the same isolated project. |
 | How much history does a highway need? | [The memory criterion](https://github.com/lcww1/turmite-lean/tree/b540e60e23b4f4d7cb036508c5cb5b643829d8e8/studies/short-sweep/decisions/memory) concerns mixed words on a finite initial colouring. |
 | Why can the same word have different memory requirements? | [Square-root lookback and live sites](https://github.com/lcww1/turmite-lean/tree/4b8b8e7e96eda1ac42ea5b54a083e0713ddb1173/studies/short-sweep/mechanisms) give conditional bounds for two finite starts and an exact counting identity. [Compare the six starts](https://lcww1.github.io/turmite-highway-atlas/sweep-mechanisms.html#memory). |
@@ -37,7 +38,9 @@ The [open-problem register](https://lcww1.github.io/turmite-highway-atlas/open-p
 
 The [Highway Atlas](https://github.com/lcww1/turmite-highway-atlas) maintains the literal-rule ledger, onsets and replay data. The [Field Atlas](https://github.com/lcww1/turmite-field-atlas) records experiments and observations. This library indexes formal statements and their assumptions.
 
-The default branch contains the tiling library and the `LLRR` return proofs through the seventh-return study. Later return results and the highway certificates live on separate research branches. Links to results on other branches point to the commit containing the proof.
+The default branch contains the tiling library, the `LLRR` return proofs through the seventh-return study and the single-right proofs. These include [period 620 at length 12](TurmiteLean/Highways/SingleRight/Checked12.lean) and a [reduction to 584 remaining lengths](TurmiteLean/Highways/SingleRight/ReuseProgress.lean). [Later work](RESULTS.md#highways-and-recurrent-rules) narrows the list to 566.
+
+Later return results and other highway certificates live on separate research branches. Links to results on other branches point to the commit containing the proof.
 
 Three examples can be built from one pinned checkout. They cover a translating `LLRLLR` highway, an expanding `LRLLLRRLRLL` square and the recurrent `LLRR` walk. The same checkout decides whether a finite change of starting colours preserves a certified highway’s entire head path and, if it diverges, gives the first different move. It also proves an exact bound on departures from footprint corners between `LLRR` returns. [Build the three examples and run the seed-edit checker](https://github.com/lcww1/turmite-lean/blob/3f87fc8d87abc4e61f92ad000ad06677f0f7da45/README.md)
 
