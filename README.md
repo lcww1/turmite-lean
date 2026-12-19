@@ -75,3 +75,7 @@ The Lean files give each theorem's hypotheses and conclusion. The milestone repo
 * [C2 join–split report and dependency diagram](docs/milestone_C2_report.md)
 
 </details>
+
+## Licence and reuse
+
+Liam Welsh’s original code and Lean proofs use the [MIT licence](LICENSE). His original research text, figures and datasets use [CC BY 4.0](LICENSES/CC-BY-4.0.txt). [Scope, attribution and third-party material](REUSE.md)
