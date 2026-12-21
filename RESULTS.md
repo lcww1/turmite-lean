@@ -12,6 +12,10 @@
 
 [Five exclusions](studies/short-exclusions/) use an affine coordinate at quadratic times. Three expanding squares and a westward strip are proved from blank. For `LRLRRR`, a separate blank replay reaches the entrance to McNamara’s reflected column sweeper.
 
+## How much memory does the column sweeper use?
+
+[Exact sweeper memory](studies/sweeper/) extends T.S. McNamara’s prepared `RLRLLL` construction. From cycle 60, Lean gives exact cycle extrema for the number and radius of live writes, and the maximum gap at every cut. In the reflected `LRLRRR` blank walk, the entrance at move 12,676,478,447 has 578 live writes. The last is used 10,434 moves later. The transfer from blank depends on a finite entrance check. An additional 241,814 matched events give the full result back to cycle 60. [Theorems](studies/sweeper/lean/MainProof.lean) · [Last use and transfer](studies/sweeper/lean/LastCarry.lean) · [Evidence and assumptions](studies/sweeper/PROOF.md)
+
 ## Returns to the origin
 
 At a north-facing return of the `LLRR` ant, hold the cell colours fixed and trace the Truchet curve through the origin. One trip around that curve gives the path of the ant up to its next north-facing return. The proof accounts for every north-facing return, the colours of the cells, the visited set and the edge-crossing counts. It covers a blank grid and, more generally, grids initially zero except for finitely many cells of colour 2. [Return-induction report](docs/return_induction_report.md)

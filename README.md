@@ -14,6 +14,8 @@ A **turmite** here is a single walker with a cyclic word of left and right turns
 
 [Five short exclusions](studies/short-exclusions/) give exact growth clocks for four eight-letter rules proved from blank and for `LRLRRR` conditional on a replayed entrance. The study includes build commands, theorems and axiom reports.
 
+[Exact sweeper memory](studies/sweeper/) builds on T.S. McNamara’s five-stage construction. Lean proves exactly how many past writes remain useful at the extremes of each cycle, how far they reach and the longest gap between writing and reading. The prepared seed is unconditional. The blank-start result uses finite replay checks. [Build separately with Lean 4.35.0](studies/sweeper/REPLAY.md)
+
 From the root of a full clone with Git, elan and Python 3 installed, run the period-18 example in an isolated temporary directory.
 
 ```sh
