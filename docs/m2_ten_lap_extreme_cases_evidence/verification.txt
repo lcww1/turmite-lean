@@ -1,0 +1,151 @@
+M2: the two excluded extreme-column cases at separation ten, focused kernel verification
+
+Base commit (the sole parent):  176c2fb7d2de33d4ab3d69437481fbea74936484
+Its parent:                     7b81c5f0a987cade6a34f6a2ceb9d35a30cc7fb4
+Its tree:                       1f2da05b2e978dce0de1c55920699f8b81aae544
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version (exit code 0):   Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version (exit code 0):   Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source: TurmiteLean/Highways/PlateauTenLap/ExtremeCases.lean
+  accepted SHA-256  9c3ff208beba78bcbf5bba9f72fd64c3eb2a67026da8a19cd163752027034af1  (9717 bytes, 174 lines)
+  copied SHA-256    9c3ff208beba78bcbf5bba9f72fd64c3eb2a67026da8a19cd163752027034af1  (9717 bytes, 174 lines)
+  cmp of the copy against the accepted file: exit code 0 (identical)
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauTenLap.ExtremeCases
+  exit code: 0
+  target job line (duration omitted): ✔ [205/205] Built TurmiteLean.Highways.PlateauTenLap.ExtremeCases
+  success line:                       Build completed successfully (205 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout are axiom reports from 10 inherited modules, none from the target.
+
+Fresh check, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (381 bytes, 10 lines, SHA-256 ccb24c82322f51aeaa03bd8be976003fa033a582387647ffdf6ef7422dc4080c), verbatim -----
+import TurmiteLean.Highways.PlateauTenLap.ExtremeCases
+open TurmiteLean.Highways.PlateauTenLap
+#check @strip_north_weight_bound
+#print axioms strip_north_weight_bound
+#check @ten_lap_no_opposite_marks
+#print axioms ten_lap_no_opposite_marks
+#check @ten_lap_nonzero_mark
+#print axioms ten_lap_nonzero_mark
+#check @ten_lap_one_sided_extremes
+#print axioms ten_lap_one_sided_extremes
+----- end stdin -----
+
+----- stdout (3921 bytes, 74 lines, SHA-256 7a1929a69d1ac1c9d43e034508d69f74c8c33999875043a8a69240716f0a7b39), verbatim -----
+strip_north_weight_bound : ∀ (u v : Nat),
+  u ≤ v →
+    ∀ (a b : Int),
+      a % 2 = 0 →
+        b % 2 = 0 →
+          a ≤ 0 →
+            0 ≤ b →
+              (∀ (k : Nat),
+                  k < v - u →
+                    ∃ j,
+                      j % 2 = 1 ∧
+                        a - 1 ≤ j ∧
+                          j ≤ b + 1 ∧
+                            ∀ (i : Int),
+                              TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter (u + k) TurmiteLean.Parity.blank)
+                                  (TurmiteLean.Parity.axisHalfEdge i) ↔
+                                i = 0 ∨ i = j) →
+                (∀ (t : Nat),
+                    u ≤ t →
+                      t < v →
+                        TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                            { cell := (a - 1, 0), side := TurmiteLean.Side.west } →
+                          TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                            { cell := (a - 1, 0), side := TurmiteLean.Side.north }) →
+                  (∀ (t : Nat),
+                      u ≤ t →
+                        t < v →
+                          TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                              { cell := (b + 1, 0), side := TurmiteLean.Side.east } →
+                            TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                              { cell := (b + 1, 0), side := TurmiteLean.Side.north }) →
+                    TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                          { cell := (a, 0), side := TurmiteLean.Side.north } +
+                        TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                          { cell := (b, 0), side := TurmiteLean.Side.north } ≤
+                      v - u +
+                          TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                            { cell := (a - 1, 0), side := TurmiteLean.Side.north } +
+                        TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                          { cell := (b + 1, 0), side := TurmiteLean.Side.north }
+'TurmiteLean.Highways.PlateauTenLap.strip_north_weight_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+ten_lap_no_opposite_marks : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 10 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ¬∃ i j,
+                TurmiteLean.Highways.PlateauEightLap.EightMarked u v i ∧
+                  TurmiteLean.Highways.PlateauEightLap.EightMarked u v j ∧ i < 0 ∧ 0 < j
+'TurmiteLean.Highways.PlateauTenLap.ten_lap_no_opposite_marks' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+ten_lap_nonzero_mark : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 10 →
+          TurmiteLean.Parity.BlankReturnDataEq u v → ∃ i, TurmiteLean.Highways.PlateauEightLap.EightMarked u v i ∧ i ≠ 0
+'TurmiteLean.Highways.PlateauTenLap.ten_lap_nonzero_mark' depends on axioms: [propext, Classical.choice, Quot.sound]
+ten_lap_one_sided_extremes : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 10 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (a b : Int),
+              TurmiteLean.Highways.PlateauEightLap.EightMarked u v a →
+                TurmiteLean.Highways.PlateauEightLap.EightMarked u v b →
+                  (∀ (i : Int), TurmiteLean.Highways.PlateauEightLap.EightMarked u v i → a ≤ i ∧ i ≤ b) →
+                    a < 0 ∧ b = 0 ∨ a = 0 ∧ 0 < b
+'TurmiteLean.Highways.PlateauTenLap.ten_lap_one_sided_extremes' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+----- end stdout -----
+
+Type review: the four printed types were compared by reading with the accepted source. Weights count the laps of [u, v)
+that use a side of a row-zero cell, each lap once. Column i is marked (EightMarked) if i = 0, or if i is even with visit
+total 8 on [u, v).
+strip_north_weight_bound (line 67)
+  Conditional, for an arbitrary window u ≤ v of the blank history and even a ≤ 0 ≤ b; no return-data equality, parity of
+  u, v or separation is assumed. Hypotheses: (1) for every k < v - u there is an odd j in [a - 1, b + 1], which may depend
+  on k, such that the lap at u + k uses the south side of (i,0) if and only if i = 0 or i = j; (2) every lap t of [u, v)
+  using the west side of (a - 1, 0) also uses its north side; (3) the same for the east and north sides of (b + 1, 0).
+  Conclusion: north(a) + north(b) ≤ (v - u) + north(a - 1) + north(b + 1).
+The other three assume odd u < v with v = u + 10 and BlankReturnDataEq u v.
+ten_lap_no_opposite_marks (line 110)
+  There are no marked columns i < 0 < j.
+ten_lap_nonzero_mark (line 138)
+  Some marked column is different from 0.
+ten_lap_one_sided_extremes (line 162)
+  For any supplied a and b, both marked, with every marked column in [a, b]: either a < 0 and b = 0, or a = 0 and 0 < b.
+Verdict: all four printed types, every binder and hypothesis included, agree with the source.
+Axioms: each of the four theorems uses exactly propext, Classical.choice and Quot.sound.
+Source scan: no sorry, admit, axiom declaration, native_decide, unsafe, extern, implemented_by, opaque, set_option,
+macro, elab, #eval or #reduce.
+
+The two excluded configurations, for the least and greatest marked columns a ≤ 0 ≤ b:
+  a < 0 < b. Both extremes have north weight 8. Each end a - 1, b + 1 has inward weight 4, so its north weight is at most
+    2 plus its outward weight, and the two outward weights add up to at most 1. The strip estimate over the ten laps would
+    give 8 + 8 = 16 ≤ 10 + 2 + 2 + 1 = 15.
+  a = b = 0. Every lap has an odd south crossing at -1 or 1, so the south weights there add up to at least 10, while each
+    is at most 4, giving 10 ≤ 8.
+Since 0 is marked, a ≤ 0 ≤ b holds for any supplied extremes, and excluding both cases leaves the stated disjunction.
+
+Scope: these are necessary conditions on a pair of returns at separation ten with equal return data. Not decided here:
+whether either remaining one-sided orientation (a < 0 = b or a = 0 < b) occurs, whether such a return pair exists, and the
+full exclusion of separation ten.

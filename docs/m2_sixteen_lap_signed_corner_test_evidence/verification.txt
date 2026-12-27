@@ -1,0 +1,148 @@
+M2: the signed corner test and the row-above exclusion, focused kernel verification
+
+Base commit (the sole parent):  12f225696a73a7d4dc87c82a1b49b8ba27d8c78a
+Its parent:                     78f0d78f473073f7d538449b7bc73c7983268812
+Its tree:                       be3e1c822e6017b1a68ebd883a7c7ed2875a85c5
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version (exit code 0):   Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version (exit code 0):   Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source: TurmiteLean/Highways/PlateauSixteenLap/SignedCornerTest.lean
+  SHA-256  dd1be8e9e97bc1a4c57b10be3c2dd81d3564f4f82f9e10cf7783ba6d2b9bd5ab  (10913 bytes, 194 lines)
+  The committed file is the reviewed and accepted trial source byte for byte (cmp), including comments, whitespace and
+  the final LF. The build and the check below were run on these bytes.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauSixteenLap.SignedCornerTest
+  exit code: 0
+  target job line (duration omitted): ✔ [13/13] Built TurmiteLean.Highways.PlateauSixteenLap.SignedCornerTest
+  success line:                       Build completed successfully (13 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 7 info messages in stdout come from one inherited module, none from the target.
+
+Fresh check in a separate process, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (391 bytes, 12 lines, SHA-256 6e9adfda8554170ca85597a300fc716c000719a3159da738c12ffd504803b386), verbatim -----
+import TurmiteLean.Highways.PlateauSixteenLap.SignedCornerTest
+open TurmiteLean.Highways.PlateauSixteenLap
+#print WestOK
+#print EastOK
+#check @corner_eligibility_iff
+#print axioms corner_eligibility_iff
+#check @signed_corner_test
+#print axioms signed_corner_test
+#check @row_above_exclusion
+#print axioms row_above_exclusion
+#check @corner_test_same_sign
+#print axioms corner_test_same_sign
+----- end stdin -----
+
+----- stdout (3503 bytes, 55 lines, SHA-256 109cce54c817f7e029d7d9a8e97ac1a822b61e6a2e4ff9f81b4f6f96a4b9ced8), verbatim -----
+def TurmiteLean.Highways.PlateauSixteenLap.WestOK : Int → Int → Prop :=
+fun a i => 0 < i ∧ 0 < a ∧ a < i ∨ i < 0 ∧ ¬(i < a ∧ a < 0)
+def TurmiteLean.Highways.PlateauSixteenLap.EastOK : Int → Int → Prop :=
+fun a i => 0 < i ∧ ¬(0 < a ∧ a < i) ∨ i < 0 ∧ i < a ∧ a < 0
+corner_eligibility_iff : ∀ (T : TurmiteLean.Configuration) (g : TurmiteLean.LatticeHalfEdge) (a : Int),
+  a % 2 = 1 →
+    (∀ (x : Int), T.CurveConnected g { cell := (x, 0), side := TurmiteLean.Side.south } ↔ x = 0 ∨ x = a) →
+      ∀ (k : TurmiteLean.Cell → Fin 2),
+        (∀ (z : TurmiteLean.LatticeHalfEdge),
+            k (TurmiteLean.Highways.PlateauFourArcReduction.cornerLow z) ≠
+                k (TurmiteLean.Highways.PlateauFourArcReduction.cornerHigh z) ↔
+              T.CurveConnected g z) →
+          ∀ (i : Int),
+            i % 2 = 0 →
+              i ≠ 0 →
+                (k (i - 1, -1) + TurmiteLean.Highways.PlateauRowZero.cornerColour (i - 1, -1) =
+                      k (TurmiteLean.Highways.PlateauFourArcReduction.cornerLow g) +
+                        TurmiteLean.Highways.PlateauRowZero.cornerColour
+                          (TurmiteLean.Highways.PlateauFourArcReduction.cornerLow g) ↔
+                    WestOK a i) ∧
+                  (k (i, -1) + TurmiteLean.Highways.PlateauRowZero.cornerColour (i, -1) =
+                      k (TurmiteLean.Highways.PlateauFourArcReduction.cornerLow g) +
+                        TurmiteLean.Highways.PlateauRowZero.cornerColour
+                          (TurmiteLean.Highways.PlateauFourArcReduction.cornerLow g) ↔
+                    EastOK a i)
+'TurmiteLean.Highways.PlateauSixteenLap.corner_eligibility_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+signed_corner_test : ∀ (T : TurmiteLean.Configuration) (g : TurmiteLean.LatticeHalfEdge) (a : Int),
+  a % 2 = 1 →
+    (∀ (x : Int), T.CurveConnected g { cell := (x, 0), side := TurmiteLean.Side.south } ↔ x = 0 ∨ x = a) →
+      ∀ (i : Int),
+        i % 2 = 0 →
+          i ≠ 0 →
+            (T.CurveConnected g { cell := (i, 0), side := TurmiteLean.Side.west } → WestOK a i) ∧
+              (T.CurveConnected g { cell := (i, 0), side := TurmiteLean.Side.east } → EastOK a i)
+'TurmiteLean.Highways.PlateauSixteenLap.signed_corner_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+row_above_exclusion : ∀ (T : TurmiteLean.Configuration) (g : TurmiteLean.LatticeHalfEdge) (a : Int),
+  a % 2 = 1 →
+    (∀ (x : Int), T.CurveConnected g { cell := (x, 0), side := TurmiteLean.Side.south } ↔ x = 0 ∨ x = a) →
+      ∀ (i : Int),
+        i % 2 = 0 →
+          i ≠ 0 →
+            (WestOK a i →
+                ¬T.CurveConnected g { cell := (i, 0), side := TurmiteLean.Side.west } →
+                  ¬T.CurveConnected g { cell := (i, 1), side := TurmiteLean.Side.west }) ∧
+              (EastOK a i →
+                ¬T.CurveConnected g { cell := (i, 0), side := TurmiteLean.Side.east } →
+                  ¬T.CurveConnected g { cell := (i, 1), side := TurmiteLean.Side.east })
+'TurmiteLean.Highways.PlateauSixteenLap.row_above_exclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+corner_test_same_sign : ∀ (a i : Int),
+  0 < a ∧ 0 < i ∨ a < 0 ∧ i < 0 → a ≠ i → (WestOK a i ↔ a < i) ∧ (EastOK a i ↔ i < a)
+'TurmiteLean.Highways.PlateauSixteenLap.corner_test_same_sign' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+----- end stdout -----
+
+Review: the two printed predicates and all four printed types were compared by reading with the source, every hypothesis
+and the scope of every quantifier included. "The curve" is the component of the half-edge g in the curve graph of T, and
+"used" means used by this curve; another curve may use the side.
+
+What each theorem assumes
+  corner_eligibility_iff (line 124)  any T and g; a odd; hs; any k with hk; i even and nonzero.
+  signed_corner_test (147)           any T and g; a odd; hs; i even and nonzero. No k.
+  row_above_exclusion (168)          the same as signed_corner_test.
+  corner_test_same_sign (188)        integers a and i, both positive or both negative, and different. No parity, no T.
+  hs: for every integer x, the south side of (x,0) is used iff x = 0 or x = a. So both of these are used and no other.
+  hk: for every half-edge z, k differs at the two ends of z iff z is used. The two theorems without k obtain one from the
+  inherited exists_component_corner_potential.
+
+Results
+  corner_eligibility_iff: the lower end (i-1,-1) of the west side of (i,0) is eligible iff WestOK a i, and the lower end
+  (i,-1) of its east side iff EastOK a i. A corner w is eligible if k w + cornerColour w has the value at the low end of g.
+  signed_corner_test: west side of (i,0) used implies WestOK a i; east side used implies EastOK a i. Eligibility is only
+  necessary for use. The converses are neither claimed nor proved.
+  row_above_exclusion: WestOK a i and west side of (i,0) not used imply west side of (i,1) not used; the same for the east
+  sides with EastOK a i. Both premises are needed in the statement, and nothing is said when the condition fails.
+  corner_test_same_sign: WestOK a i iff a < i, and EastOK a i iff i < a. Pure arithmetic, for like signs only.
+
+Points checked
+  Signs, read from the two definitions for odd a and nonzero even i (a reading, not one of the four theorems):
+    a > 0:   i < 0  WestOK only     0 < i < a  EastOK only     a < i  WestOK only
+    a < 0:   0 < i  EastOK only     a < i < 0  WestOK only     i < a  EastOK only
+  Offsets: by the inherited corner_ends_table the west side of (i,0) runs from (i-1,-1) to (i-1,0) and the east side from
+  (i,-1) to (i,0). These upper ends are the lower ends of the same sides of (i,1).
+  Line below row zero: k changes from (j-1,-1) to (j,-1) exactly at j = 0 and j = a, as does membership of j in the
+  interval from min 0 a up to, but not including, max 0 a. The corner (0,-1) is eligible, as an end of a used side.
+  Colours for even i: 0 at (i-1,-1), 1 at (i,-1) and 1 at (0,-1). So the west corner is eligible iff k differs there from
+  k (0,-1), and the east corner iff k agrees; this gives the table of signs above.
+  Directions: use implies the condition in signed_corner_test; condition and non-use below imply non-use above in
+  row_above_exclusion. The proofs use the matching directions of corner_eligibility_iff.
+  Quantifiers: a, k and i are universal, k is fixed before i, and hs ranges over all integers x.
+  No extra assumption: no finiteness, orientation, visit, walk, lap, schedule or return data, and none on W or D.
+Verdict: the predicates and all four types agree with the source and with the scope stated here.
+Axioms: each of the four theorems depends on exactly propext, Classical.choice and Quot.sound.
+Source scan: no sorry, admit, axiom declaration, native_decide, unsafe, extern, implemented_by, opaque, set_option,
+macro, elab, #eval or #reduce, and no decide +kernel. The uses of decide are finite tables over Fin 2, the inequality of
+the two colours and the parity of the corner (0,-1). No stage is evaluated.
+
+Scope: the first three results hold for general configurations in which the row-zero south crossings of the curve of g are
+exactly at the columns 0 and a, with a odd, and for a nonzero even column i. The fourth is arithmetic on a and i alone.
+All four are conditional statements. No occurrence of such a curve, no exclusion of any separation and no new bound on a
+gap is claimed or proved here.

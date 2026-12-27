@@ -1,0 +1,191 @@
+M2: large even columns and the outer crossing at separation twelve, focused kernel verification
+
+Base commit (the sole parent):  e4a83038d868a584e071a039d29974b9e2732f32
+Its parent:                     1d518ed0a7d2c0cb05aba2bc8cda776c34d535f5
+Its tree:                       f1807b87b69a65eac594f958e3f0648f2e2fa4bd
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version (exit code 0):   Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version (exit code 0):   Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source: TurmiteLean/Highways/PlateauTwelveLap/LargeColumns.lean
+  SHA-256  a3be068ffe172c0ef76fd500db23db6ef67a52b877a9ec292c2195e5feb3a587  (21729 bytes, 399 lines)
+  Byte comparison: identical to the accepted reviewed source, comments, whitespace and final newline included.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauTwelveLap.LargeColumns
+  exit code: 0
+  target job line (duration omitted): ✔ [204/204] Built TurmiteLean.Highways.PlateauTwelveLap.LargeColumns
+  success line:                       Build completed successfully (204 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the target.
+
+Fresh check, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (587 bytes, 16 lines, SHA-256 3d2aff42a3fc1eb66b494d68a617ab55833b07940076bf7cf75890adabb7155f), verbatim -----
+import TurmiteLean.Highways.PlateauTwelveLap.LargeColumns
+open TurmiteLean.Highways.PlateauTwelveLap
+#print TwelveLarge
+#print TwelveOuter
+#check @odd_no_south_horizontal_balance
+#print axioms odd_no_south_horizontal_balance
+#check @twelve_lap_large_exists
+#print axioms twelve_lap_large_exists
+#check @twelve_lap_outer_exists
+#print axioms twelve_lap_outer_exists
+#check @twelve_lap_outer_weights
+#print axioms twelve_lap_outer_weights
+#check @twelve_lap_outer_crossing
+#print axioms twelve_lap_outer_crossing
+#check @twelve_lap_neighbour_bound
+#print axioms twelve_lap_neighbour_bound
+----- end stdin -----
+
+----- stdout (5891 bytes, 108 lines, SHA-256 97755c875663f0165073458aef3f5b102d414578d6a6374709793318fc5b306c), verbatim -----
+def TurmiteLean.Highways.PlateauTwelveLap.TwelveLarge : Nat → Nat → Int → Prop :=
+fun u v i =>
+  i ≠ 0 ∧
+    i % 2 = 0 ∧
+      (TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (i, 0), side := TurmiteLean.Side.north } = 7 ∨
+        TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (i, 0), side := TurmiteLean.Side.north } = 8)
+def TurmiteLean.Highways.PlateauTwelveLap.TwelveOuter : Nat → Nat → Int → Int → Prop :=
+fun u v i z =>
+  TwelveLarge u v i ∧
+    ((i ≤ -2 ∧ z = i - 1 ∧ ∀ (j : Int), TwelveLarge u v j → i ≤ j) ∨
+      2 ≤ i ∧ z = i + 1 ∧ ∀ (j : Int), TwelveLarge u v j → j ≤ i)
+odd_no_south_horizontal_balance : ∀ (u v : Nat),
+  u ≤ v →
+    ∀ (z : Int),
+      z % 2 = 1 →
+        TurmiteLean.Parity.rotorOf (TurmiteLean.Parity.lapIter v TurmiteLean.Parity.blank (z, 0)) =
+            TurmiteLean.Parity.rotorOf (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank (z, 0)) →
+          TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (z, 0), side := TurmiteLean.Side.south } = 0 →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (z, 0), side := TurmiteLean.Side.east } ≤
+                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (z, 0), side := TurmiteLean.Side.west } +
+                  1 ∧
+              TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (z, 0), side := TurmiteLean.Side.west } ≤
+                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (z, 0), side := TurmiteLean.Side.east } + 1
+'TurmiteLean.Highways.PlateauTwelveLap.odd_no_south_horizontal_balance' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+twelve_lap_large_exists : ∀ (u v : Nat),
+  u % 2 = 1 → v % 2 = 1 → u < v → v = u + 12 → TurmiteLean.Parity.BlankReturnDataEq u v → ∃ i, TwelveLarge u v i
+'TurmiteLean.Highways.PlateauTwelveLap.twelve_lap_large_exists' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+twelve_lap_outer_exists : ∀ (u v : Nat),
+  u % 2 = 1 → v % 2 = 1 → u < v → v = u + 12 → TurmiteLean.Parity.BlankReturnDataEq u v → ∃ i z, TwelveOuter u v i z
+'TurmiteLean.Highways.PlateauTwelveLap.twelve_lap_outer_exists' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+twelve_lap_outer_weights : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 12 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (i z : Int),
+              TwelveOuter u v i z →
+                z % 2 = 1 ∧
+                  (z ≤ -3 ∨ 3 ≤ z) ∧
+                    (z = i - 1 ∧
+                        (TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                { cell := (z, 0), side := TurmiteLean.Side.east } =
+                              3 ∨
+                            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                { cell := (z, 0), side := TurmiteLean.Side.east } =
+                              4) ∧
+                          TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                              { cell := (z, 0), side := TurmiteLean.Side.west } ≤
+                            1 ∨
+                      z = i + 1 ∧
+                        (TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                { cell := (z, 0), side := TurmiteLean.Side.west } =
+                              3 ∨
+                            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                { cell := (z, 0), side := TurmiteLean.Side.west } =
+                              4) ∧
+                          TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                              { cell := (z, 0), side := TurmiteLean.Side.east } ≤
+                            1)
+'TurmiteLean.Highways.PlateauTwelveLap.twelve_lap_outer_weights' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+twelve_lap_outer_crossing : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 12 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (i z : Int),
+              TwelveOuter u v i z →
+                2 ≤
+                    TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                      { cell := (z, 0), side := TurmiteLean.Side.south } ∧
+                  ∃ a b,
+                    u ≤ a ∧
+                      a < b ∧
+                        b < v ∧
+                          TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter a TurmiteLean.Parity.blank)
+                              (TurmiteLean.Parity.axisHalfEdge z) ∧
+                            TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter b TurmiteLean.Parity.blank)
+                              (TurmiteLean.Parity.axisHalfEdge z)
+'TurmiteLean.Highways.PlateauTwelveLap.twelve_lap_outer_crossing' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+twelve_lap_neighbour_bound : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 12 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (-1, 0), side := TurmiteLean.Side.south } +
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                    { cell := (1, 0), side := TurmiteLean.Side.south } ≤
+                10 ∧
+              (TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (-1, 0), side := TurmiteLean.Side.west } =
+                  0 ∨
+                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (1, 0), side := TurmiteLean.Side.east } =
+                  0)
+'TurmiteLean.Highways.PlateauTwelveLap.twelve_lap_neighbour_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+----- end stdout -----
+
+Review: both printed definitions and all six printed types were compared by reading with the source, every hypothesis
+included. Weights count the laps of [u, v) that use a side, each lap once.
+TwelveLarge u v i (line 33)
+  i is nonzero and even, and (i,0) has north weight 7 or 8.
+TwelveOuter u v i z (line 39)
+  i is large, and either i ≤ -2, z = i - 1 and i is the least large column, or i ≥ 2, z = i + 1 and i is the greatest.
+odd_no_south_horizontal_balance (line 93)
+  For u ≤ v and odd z, with equal rotors of (z,0) at u and v and south weight 0: the east and west weights of (z,0)
+  differ by at most 1. No parity of u or v, return data or separation is assumed.
+The other five assume u and v odd, u < v, v = u + 12 and BlankReturnDataEq u v, for the blank history.
+twelve_lap_large_exists (line 288)
+  Some i is large.
+twelve_lap_outer_exists (line 315)
+  Some i and z satisfy TwelveOuter u v i z.
+The next two are for every i and z with TwelveOuter u v i z.
+twelve_lap_outer_weights (line 338)
+  z is odd, with z ≤ -3 or z ≥ 3. If z = i - 1, the east weight of (z,0) is 3 or 4 and the west weight at most 1; if
+  z = i + 1, the west weight is 3 or 4 and the east weight at most 1.
+twelve_lap_outer_crossing (line 364)
+  The south weight of (z,0) is at least 2, and there are laps a and b with u ≤ a < b < v whose curves both use
+  axisHalfEdge z, for this same z.
+twelve_lap_neighbour_bound (line 386)
+  The south weights of (-1,0) and (1,0) add up to at most 10, and the west weight of (-1,0) is 0 or the east weight of
+  (1,0) is 0.
+Verdict: both definitions and all six types agree with the source, including the least and greatest directions, the order
+of the sides, the ordered laps at the same z and the final disjunction.
+Axioms: each of the six theorems uses exactly propext, Classical.choice and Quot.sound.
+Source scan: no sorry, admit, axiom declaration, native_decide, unsafe, extern, implemented_by, opaque, set_option,
+macro, elab, #eval or #reduce.
+
+Scope: the balance lemma needs only the given window, an odd column, rotor agreement and an unused south side. The five
+results at separation twelve are conditional on such a return pair, and two of them on a chosen extreme column. Nothing
+is claimed about adjacent crossing laps, the occurrence of such a return, the exclusion of separation twelve or growth.

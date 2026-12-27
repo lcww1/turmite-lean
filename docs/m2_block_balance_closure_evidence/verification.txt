@@ -1,0 +1,170 @@
+M2: block balance at a cell and closed loops of eight ports, focused kernel verification
+
+Base commit (the sole parent):  86863f68505265f5db780a66091ecfd687417e19
+Its parent:                     a1b62549b6a60c3556efea0d5a063604c8d3fc7e
+Its tree:                       2f7351ce5e3e7855dbfe92710b86fa5dd5ee0244
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version (exit code 0):   Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version (exit code 0):   Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source: TurmiteLean/Highways/PlateauSixteenLap/BalanceAndClosure.lean
+  Reviewed SHA-256   2382dc7500a4edd6b21334b9de0de6affa66216653b1fda8407430cb098e96d2  (17656 bytes, 328 lines)
+  Committed SHA-256  09aced6690e35786ff7dddc258799d1ade9adc3a6bc95a0bf6558df10db110e7  (17697 bytes, 329 lines)
+  Comparison: the two differ only in two authorised corrections of the header comment. The first replaces the opening
+  sentence at line 6; the second rewords the end of the Route paragraph at lines 39 and 40, now lines 39 to 41.
+  Everything after the first closing -/ is byte-identical (14366 bytes), so all definitions, statements, proofs and
+  other comments are those reviewed. The build and the check below were run on the committed bytes.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauSixteenLap.BalanceAndClosure
+  exit code: 0
+  target job line (duration omitted): ✔ [215/215] Built TurmiteLean.Highways.PlateauSixteenLap.BalanceAndClosure
+  success line:                       Build completed successfully (215 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the target.
+
+Fresh check in a separate process, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (719 bytes, 23 lines, SHA-256 d2fda6d3817f12908437907c52f38c65084d7b4a9b58e598e7d8ff1ac79f997c), verbatim -----
+import TurmiteLean.Highways.PlateauSixteenLap.BalanceAndClosure
+open TurmiteLean.Highways.PlateauSixteenLap
+#print blockUnits
+#print squarePorts
+#print SquareLoop
+#check @block_units_split
+#print axioms block_units_split
+#check @block_balance
+#print axioms block_balance
+#check @closed_ports_iff
+#print axioms closed_ports_iff
+#check @square_ports_closed
+#print axioms square_ports_closed
+#check @square_component_iff
+#print axioms square_component_iff
+#check @square_above_exclusion
+#print axioms square_above_exclusion
+#check @west_loop_ports_iff
+#print axioms west_loop_ports_iff
+#check @east_loop_ports_iff
+#print axioms east_loop_ports_iff
+#check @reflected_loop_above_zero
+#print axioms reflected_loop_above_zero
+----- end stdin -----
+
+----- stdout (5078 bytes, 68 lines, SHA-256 3f05fa1439e7c6790987baa9bd3d58d8c2a1ef415efb6c0663916fda916b9ae4), verbatim -----
+def TurmiteLean.Highways.PlateauSixteenLap.blockUnits : Nat → Nat → TurmiteLean.Cell → TurmiteLean.Rotor → Nat :=
+fun u v x b =>
+  TurmiteLean.Highways.PlateauTwelveLap.lapTally u (TurmiteLean.Highways.PlateauTwelveLap.blockVisit x b) (v - u) +
+    TurmiteLean.Highways.PlateauTwelveLap.lapTally u (TurmiteLean.Highways.PlateauTwelveLap.blockDouble x b) (v - u)
+def TurmiteLean.Highways.PlateauSixteenLap.squarePorts : Int → Int → List TurmiteLean.LatticeHalfEdge :=
+fun i j =>
+  [{ cell := (i, j), side := TurmiteLean.Side.north }, { cell := (i, j), side := TurmiteLean.Side.east },
+    { cell := (i + 1, j), side := TurmiteLean.Side.west }, { cell := (i + 1, j), side := TurmiteLean.Side.north },
+    { cell := (i + 1, j + 1), side := TurmiteLean.Side.south },
+    { cell := (i + 1, j + 1), side := TurmiteLean.Side.west }, { cell := (i, j + 1), side := TurmiteLean.Side.east },
+    { cell := (i, j + 1), side := TurmiteLean.Side.south }]
+def TurmiteLean.Highways.PlateauSixteenLap.SquareLoop : TurmiteLean.Configuration → Int → Int → Prop :=
+fun T i j =>
+  (T (i, j)).mate TurmiteLean.Side.north = TurmiteLean.Side.east ∧
+    (T (i + 1, j)).mate TurmiteLean.Side.north = TurmiteLean.Side.west ∧
+      (T (i + 1, j + 1)).mate TurmiteLean.Side.south = TurmiteLean.Side.west ∧
+        (T (i, j + 1)).mate TurmiteLean.Side.south = TurmiteLean.Side.east
+block_units_split : ∀ (u v : Nat) (x : TurmiteLean.Cell) (b : TurmiteLean.Rotor),
+  blockUnits u v x b =
+    TurmiteLean.Highways.PlateauTwelveLap.lapTally u (TurmiteLean.Highways.PlateauFourteenLap.blockSingle x b) (v - u) +
+      2 *
+        TurmiteLean.Highways.PlateauTwelveLap.lapTally u (TurmiteLean.Highways.PlateauTwelveLap.blockDouble x b) (v - u)
+'TurmiteLean.Highways.PlateauSixteenLap.block_units_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+block_balance : ∀ (u v : Nat),
+  u ≤ v →
+    ∀ (x : TurmiteLean.Cell),
+      TurmiteLean.Parity.rotorOf (TurmiteLean.Parity.lapIter v TurmiteLean.Parity.blank x) =
+          TurmiteLean.Parity.rotorOf (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank x) →
+        blockUnits u v x TurmiteLean.Rotor.left ≤ blockUnits u v x TurmiteLean.Rotor.right + 1 ∧
+          blockUnits u v x TurmiteLean.Rotor.right ≤ blockUnits u v x TurmiteLean.Rotor.left + 1
+'TurmiteLean.Highways.PlateauSixteenLap.block_balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+closed_ports_iff : ∀ (T : TurmiteLean.Configuration) (P : TurmiteLean.LatticeHalfEdge → Prop),
+  (∀ (r : TurmiteLean.LatticeHalfEdge), P r → P (TurmiteLean.cross r)) →
+    (∀ (r : TurmiteLean.LatticeHalfEdge), P r → P (T.internal r)) →
+      ∀ (p q : TurmiteLean.LatticeHalfEdge), T.CurveConnected p q → (P p ↔ P q)
+'TurmiteLean.Highways.PlateauSixteenLap.closed_ports_iff' depends on axioms: [propext]
+square_ports_closed : ∀ (T : TurmiteLean.Configuration) (i j : Int),
+  SquareLoop T i j →
+    ∀ (p : TurmiteLean.LatticeHalfEdge),
+      p ∈ squarePorts i j → TurmiteLean.cross p ∈ squarePorts i j ∧ T.internal p ∈ squarePorts i j
+'TurmiteLean.Highways.PlateauSixteenLap.square_ports_closed' depends on axioms: [propext]
+square_component_iff : ∀ (T : TurmiteLean.Configuration) (i j : Int),
+  SquareLoop T i j →
+    ∀ (p : TurmiteLean.LatticeHalfEdge),
+      p ∈ squarePorts i j → ∀ (q : TurmiteLean.LatticeHalfEdge), T.CurveConnected p q ↔ q ∈ squarePorts i j
+'TurmiteLean.Highways.PlateauSixteenLap.square_component_iff' depends on axioms: [propext]
+square_above_exclusion : ∀ (σ : TurmiteLean.Parity.SymbolField) (i j : Int),
+  0 ≤ j →
+    SquareLoop (TurmiteLean.Parity.tiling σ) i j →
+      ∀ (p : TurmiteLean.LatticeHalfEdge), p ∈ squarePorts i j → ¬TurmiteLean.Parity.OnGamma σ p
+'TurmiteLean.Highways.PlateauSixteenLap.square_above_exclusion' depends on axioms: [propext, Quot.sound]
+west_loop_ports_iff : ∀ (t : Nat),
+  TurmiteLean.Highways.PlateauTenLap.WestLoopAt t →
+    ∀ (p : TurmiteLean.LatticeHalfEdge),
+      TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) p ↔ p ∈ squarePorts (-1) (-1)
+'TurmiteLean.Highways.PlateauSixteenLap.west_loop_ports_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+east_loop_ports_iff : ∀ (t : Nat),
+  TurmiteLean.Highways.PlateauTenLap.EastLoopAt t →
+    ∀ (p : TurmiteLean.LatticeHalfEdge),
+      TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) p ↔ p ∈ squarePorts 0 (-1)
+'TurmiteLean.Highways.PlateauSixteenLap.east_loop_ports_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+reflected_loop_above_zero : ∀ (t : Nat),
+  TurmiteLean.Highways.PlateauTenLap.WestLoopAt t ∨ TurmiteLean.Highways.PlateauTenLap.EastLoopAt t →
+    ∀ (x : TurmiteLean.Cell),
+      1 ≤ x.snd → TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) x = 0
+'TurmiteLean.Highways.PlateauSixteenLap.reflected_loop_above_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+----- end stdout -----
+
+Review: the three printed definitions and all nine printed types were compared by reading with the source, every
+hypothesis included. Tallies count laps t with u ≤ t < v. Γ is the component of the south port of the origin.
+Definitions
+  blockUnits (line 50): the tally of visits plus the tally of double visits to x at the rotor b.
+  squarePorts (line 139): north and east of (i,j), west and north of (i+1,j), south and west of (i+1,j+1), east and south
+  of (i,j+1). These are eight ports, two at each of the four cells.
+  SquareLoop (line 146): the tile at each of these four cells pairs its two listed sides.
+block_units_split (line 54)
+  All natural u, v, every cell and rotor: the units are the single visits plus twice the double visits.
+block_balance (line 126)
+  If u ≤ v and the rotor of x at v equals that at u, the units of left and right differ by at most one, both ways.
+closed_ports_iff (line 161)
+  For any configuration, a set of ports closed under cross and the tile pairing contains both or neither of two connected
+  ports.
+square_ports_closed (line 195), square_component_iff (line 243)
+  Under SquareLoop T i j, for any configuration and any integers i, j: the eight ports are closed under both matchings, and
+  a port is connected to one of them if and only if it is one of them.
+square_above_exclusion (line 270)
+  For every symbol field and every i, if 0 ≤ j and SquareLoop holds for its tiling, none of the eight ports is on Γ.
+west_loop_ports_iff (line 309), east_loop_ports_iff (line 314)
+  Under WestLoopAt t, a port is on Γ at lap t of the blank history if and only if it is in squarePorts (-1) (-1); under
+  EastLoopAt t, if and only if it is in squarePorts 0 (-1).
+reflected_loop_above_zero (line 319)
+  Under WestLoopAt t or EastLoopAt t, every cell with second coordinate at least 1 has visit count 0 on lap t.
+Verdict: the definitions and all nine types agree with the source, including the hypotheses, both directions of each
+equivalence, both inequalities of the balance and the coordinates and sides of the squares.
+Axioms:
+  propext only: closed_ports_iff, square_ports_closed, square_component_iff.
+  propext and Quot.sound only: square_above_exclusion.
+  propext, Classical.choice and Quot.sound: block_units_split, block_balance, west_loop_ports_iff, east_loop_ports_iff,
+  reflected_loop_above_zero.
+Source scan: no sorry, admit, axiom declaration, native_decide, unsafe, extern, implemented_by, opaque, set_option,
+macro, elab, #eval or #reduce.
+
+Scope: the balance holds at any cell of the blank history, on a return mask or off it, under the hypothesis that the
+rotors of that cell at u and v are equal. Neither a fixed separation nor BlankReturnDataEq is assumed; the symbols at the
+two ends may differ, and equality of the two totals is not claimed. The square results concern eight ports and not four
+whole cells: each of the four cells has two further ports, whose arc may be on Γ. The two reflected-loop equivalences are
+conditional on WestLoopAt t and EastLoopAt t, and the statement on positive rows is their consequence. The occurrence of
+a square loop or of a reflected loop is not shown. No exclusion of D = 16, where D = v - u, and no new bound is proved
+here.

@@ -1,0 +1,180 @@
+M2: the eight laps from the even to the odd opposite double at D = 8V + 8, s = 1, focused kernel verification
+
+Base commit (the sole parent):  b3ae4810f39bb35f606c8e95473d3b8d1da01ec2
+Its parent:                     c3248326009d95b54ae769d20bd140042dcaf3c7
+Its tree:                       7d1ec43d3fdd22803d9ea331dbd52c9547bad072
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version:                 Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version:                 Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source in this commit, mode 100644
+  TurmiteLean/Highways/PlateauBoundary/OneLevelSchedule.lean
+    742 lines, 42534 bytes, SHA-256: 184f2d838506a0da72f05b89beefc043f7586de26f3d2c7fe783d12b558f24f7
+  The committed source equals the approved reviewed copy byte for byte and by SHA-256. Nothing was edited for this commit.
+  Original trial file, same relative path, SHA-256: dc62e40abb3b047ebc8c71896770d8ed8793c0f653ab84b5977f9123991fa819
+  The approved copy differs from the original only in comments: the Route and Scope passages of the module header, the docstrings
+  of rule_other and not_double, and the comment at x0. With comments stripped and blank lines dropped the two files are equal,
+  so no statement or proof differs.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauBoundary.OneLevelSchedule
+  exit code: 0
+  target job line (duration omitted):
+    ✔ [251/251] Built TurmiteLean.Highways.PlateauBoundary.OneLevelSchedule
+  completion line: Build completed successfully (251 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the new one.
+
+Fresh check in a separate process, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (755 bytes, 11 lines, SHA-256 c7d54e650cc47e4a770183cfb34f25a3988a46b1b9fd6f9bcc335920322c42f2), verbatim -----
+import TurmiteLean.Highways.PlateauBoundary.OneLevelSchedule
+#print TurmiteLean.Highways.PlateauBoundary.oneLevelLap
+#print TurmiteLean.Highways.PlateauBoundary.oneLevelValue
+#print TurmiteLean.Highways.PlateauBoundary.OneLevelLoop
+#print TurmiteLean.Highways.PlateauBoundary.OneLevelSchedule
+#check @TurmiteLean.Highways.PlateauBoundary.one_level_schedule_of_order
+#print axioms TurmiteLean.Highways.PlateauBoundary.one_level_schedule_of_order
+#check @TurmiteLean.Highways.PlateauBoundary.eight_equality_forced_schedule
+#print axioms TurmiteLean.Highways.PlateauBoundary.eight_equality_forced_schedule
+#check @TurmiteLean.Highways.PlateauBoundary.eight_equality_one_schedule
+#print axioms TurmiteLean.Highways.PlateauBoundary.eight_equality_one_schedule
+----- end stdin -----
+
+----- stdout (6580 bytes, 105 lines, SHA-256 9e21542f71512a276e2a55922c44a76304b26c03a4c7a6684bcfb71e56d61b25), verbatim -----
+def TurmiteLean.Highways.PlateauBoundary.oneLevelLap : Nat → Nat → Nat → Nat → Nat :=
+fun u v e k => if e + k < v then e + k else u + (e + k - v)
+def TurmiteLean.Highways.PlateauBoundary.oneLevelValue : TurmiteLean.Rotor → TurmiteLean.Parity.Symbol → Nat :=
+fun b a => (↑a + if b = TurmiteLean.Rotor.left then 0 else 2) % 4
+def TurmiteLean.Highways.PlateauBoundary.OneLevelLoop : TurmiteLean.Rotor → Nat → Prop :=
+fun b t =>
+  if b = TurmiteLean.Rotor.left then TurmiteLean.Highways.PlateauTenLap.WestLoopAt t
+  else TurmiteLean.Highways.PlateauTenLap.EastLoopAt t
+def TurmiteLean.Highways.PlateauBoundary.OneLevelSchedule : Nat → Nat → TurmiteLean.Rotor → Nat → Nat → Prop :=
+fun u v b e q =>
+  q = TurmiteLean.Highways.PlateauBoundary.oneLevelLap u v e 7 ∧
+    ∀ (k : Nat),
+      k < 8 →
+        have t := TurmiteLean.Highways.PlateauBoundary.oneLevelLap u v e k;
+        have σ := TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank;
+        have X := TurmiteLean.Highways.PlateauSixteenLap.pairCell b;
+        have Y := TurmiteLean.Highways.PlateauSixteenLap.pairCell (TurmiteLean.Highways.PlateauSixteenLap.otherBlock b);
+        u ≤ t ∧
+          t < v ∧
+            t % 2 = k % 2 ∧
+              TurmiteLean.Highways.PlateauBoundary.oneLevelValue b (σ (0, 0)) = [0, 2, 3, 0, 1, 2, 3, 0].getD k 0 ∧
+                TurmiteLean.Highways.PlateauBoundary.oneLevelValue b (σ X) = [2, 3, 3, 0, 1, 2, 3, 3].getD k 0 ∧
+                  TurmiteLean.Highways.PlateauBoundary.oneLevelValue b (σ Y) = [2, 3, 0, 1, 1, 1, 2, 3].getD k 0 ∧
+                    TurmiteLean.Parity.visitCount σ (0, 0) = [2, 1, 1, 1, 1, 1, 1, 2].getD k 0 ∧
+                      TurmiteLean.Parity.visitCount σ X = [1, 0, 1, 1, 1, 1, 0, 1].getD k 0 ∧
+                        TurmiteLean.Parity.visitCount σ Y = [1, 1, 1, 0, 0, 1, 1, 1].getD k 0 ∧
+                          (TurmiteLean.Parity.OnGamma σ { cell := X, side := TurmiteLean.Side.south } ↔
+                              k ∈ [2, 3, 4, 5]) ∧
+                            (TurmiteLean.Parity.OnGamma σ { cell := Y, side := TurmiteLean.Side.south } ↔
+                                k ∈ [0, 1, 6, 7]) ∧
+                              (TurmiteLean.Highways.PlateauBoundary.OutwardUse b t ↔ k = 2 ∨ k = 5) ∧
+                                ¬TurmiteLean.Highways.PlateauBoundary.OutwardUse
+                                      (TurmiteLean.Highways.PlateauSixteenLap.otherBlock b) t ∧
+                                  (TurmiteLean.Highways.PlateauBoundary.OneLevelLoop b t ↔ k = 3 ∨ k = 4) ∧
+                                    (TurmiteLean.Highways.PlateauBoundary.OneLevelLoop
+                                        (TurmiteLean.Highways.PlateauSixteenLap.otherBlock b) t ↔
+                                      k = 1 ∨ k = 6)
+TurmiteLean.Highways.PlateauBoundary.one_level_schedule_of_order : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          u + 8 ≤ v →
+            ∀ (b : TurmiteLean.Rotor) (m e q i j : Nat),
+              TurmiteLean.Highways.PlateauBoundary.OneLevelDoubles u v b m e q →
+                TurmiteLean.Highways.PlateauBoundary.OneLevelOutwardOrder u v b m e q i j →
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                        {
+                          cell :=
+                            TurmiteLean.Highways.PlateauSixteenLap.pairCell
+                              (TurmiteLean.Highways.PlateauSixteenLap.otherBlock b),
+                          side :=
+                            TurmiteLean.Highways.PlateauSixteenLap.pairSide
+                              (TurmiteLean.Highways.PlateauSixteenLap.otherBlock b) } =
+                      0 →
+                    TurmiteLean.Highways.PlateauBoundary.OneLevelSchedule u v b e q ∧
+                      i = TurmiteLean.Highways.PlateauBoundary.oneLevelLap u v e 2 ∧
+                        j = TurmiteLean.Highways.PlateauBoundary.oneLevelLap u v e 5
+'TurmiteLean.Highways.PlateauBoundary.one_level_schedule_of_order' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.eight_equality_forced_schedule : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          v - u =
+              8 *
+                  (TurmiteLean.Highways.PlateauBoundary.rayRises u v true +
+                    TurmiteLean.Highways.PlateauBoundary.rayRises u v false) +
+                8 →
+            TurmiteLean.Highways.PlateauBoundary.columnLevel u v (-2) +
+                  TurmiteLean.Highways.PlateauBoundary.columnLevel u v 2 =
+                1 →
+              ∀ (b : TurmiteLean.Rotor) (m e q i j : Nat),
+                TurmiteLean.Highways.PlateauBoundary.OneLevelDoubles u v b m e q →
+                  TurmiteLean.Highways.PlateauBoundary.OneLevelOutwardOrder u v b m e q i j →
+                    TurmiteLean.Highways.PlateauBoundary.OneLevelSchedule u v b e q ∧
+                      i = TurmiteLean.Highways.PlateauBoundary.oneLevelLap u v e 2 ∧
+                        j = TurmiteLean.Highways.PlateauBoundary.oneLevelLap u v e 5
+'TurmiteLean.Highways.PlateauBoundary.eight_equality_forced_schedule' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.eight_equality_one_schedule : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          v - u =
+              8 *
+                  (TurmiteLean.Highways.PlateauBoundary.rayRises u v true +
+                    TurmiteLean.Highways.PlateauBoundary.rayRises u v false) +
+                8 →
+            TurmiteLean.Highways.PlateauBoundary.columnLevel u v (-2) +
+                  TurmiteLean.Highways.PlateauBoundary.columnLevel u v 2 =
+                1 →
+              ∃ b m e q i j,
+                TurmiteLean.Highways.PlateauBoundary.OneLevelDoubles u v b m e q ∧
+                  TurmiteLean.Highways.PlateauBoundary.OneLevelOutwardOrder u v b m e q i j ∧
+                    TurmiteLean.Highways.PlateauBoundary.OneLevelSchedule u v b e q ∧
+                      i = TurmiteLean.Highways.PlateauBoundary.oneLevelLap u v e 2 ∧
+                        j = TurmiteLean.Highways.PlateauBoundary.oneLevelLap u v e 5
+'TurmiteLean.Highways.PlateauBoundary.eight_equality_one_schedule' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+----- end stdout -----
+
+Comparison with the source
+  The four printed definitions and all three full printed types agree with the source in binders, hypotheses, their order, the
+  local definitions t, σ, X and Y, and the grouping of the conclusions. Lean prints the source's let bindings as have.
+  There is no other hypothesis. Each axiom report lists exactly propext, Classical.choice and Quot.sound.
+  A text scan of the source finds no sorry, admit, axiom, native_decide, bv_decide, unsafe, opaque, implemented_by, extern,
+  set_option, #eval or #reduce.
+
+Scope
+  Laps are those of the blank LLRR history. For a block b, X is the neighbour (-1,0) of the origin for left and (1,0) for right,
+  and Y is the other neighbour. The outward side of X or Y is the one pointing away from the origin, and an outward weight is its
+  edge weight over [u, v). The offset k from e is the lap oneLevelLap u v e k, read cyclically in [u, v) with u after v - 1.
+  All three results assume odd returns u < v with equal return data. D = v - u, V is the sum of the level rises on both rays, and
+  s is the sum of the levels at -2 and 2. The allocation is OneLevelDoubles and the order is OneLevelOutwardOrder.
+  one_level_schedule_of_order: given an allocation and order m, e, q, i and j, D >= 8 and outward weight zero at Y, q is at offset
+    7 from e, and i and j are at offsets 2 and 5. Within offsets 0 to 7, X uses its outward side exactly at 2 and 5 and Y never.
+    The schedule also gives the values, visit counts, south sides and reflected loops at these offsets. Neither D = 8V + 8 nor
+    s = 1 is assumed here.
+  eight_equality_forced_schedule: if D = 8V + 8 and s = 1, the same conclusion holds for every such allocation and order, with no
+    separate assumption on the length or on the outward weight of Y.
+  eight_equality_one_schedule: if D = 8V + 8 and s = 1, a block b and laps m, e, q, i and j with the allocation, the order and the
+    schedule exist for every such pair u < v.
+  These are necessary conditions only. The offsets are cyclic, and no order of e and q as natural numbers is assumed. Nothing is
+  stated about offsets above 7 beyond what the order gives. It is not shown that such a pair u < v occurs, and neither the case
+  s = 1 nor D = 8V + 8 is excluded. The build was the focused one above. The full suite was not built.

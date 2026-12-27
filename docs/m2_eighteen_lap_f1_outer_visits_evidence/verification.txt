@@ -1,0 +1,177 @@
+M2: visits at the outer cells W and E for large T in the case F1 at separation eighteen, focused kernel verification
+
+Base commit (the sole parent):  b6ce0a0a38d49757f5bd4c1150b463e38e22c034
+Its parent:                     b308cbc414997f26cbee7293e1faba5656e0fc10
+Its tree:                       ac0f328f0ef9b291263074f46b51ed18e2f663aa
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version (exit code 0):   Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version (exit code 0):   Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source, the same relative path in the accepted reviewed set and in this commit, mode 100644 here
+  TurmiteLean/Highways/PlateauEighteenLap/F1OuterVisits.lean  (41849 bytes, 749 lines)
+    accepted SHA-256: 4faaea4761cd0ba18c4e8822f93d6850b40d8021a7402a3d44c0a1c692918f25
+    copied   SHA-256: 4faaea4761cd0ba18c4e8822f93d6850b40d8021a7402a3d44c0a1c692918f25
+  Comparison: byte-for-byte identical (cmp). Nothing was edited. The build and the check below ran on these bytes.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build (LAKE_ARTIFACT_CACHE=false):
+  lake build TurmiteLean.Highways.PlateauEighteenLap.F1OuterVisits
+  exit code: 0
+  target job line (duration omitted):
+    ✔ [251/251] Built TurmiteLean.Highways.PlateauEighteenLap.F1OuterVisits
+  success line: Build completed successfully (251 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the new one.
+
+Fresh check in a separate process, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (324 bytes, 10 lines, SHA-256 dc74141a81c50897680aae8137669b2118c1148d3a19513db7f304aa7662786b), verbatim -----
+import TurmiteLean.Highways.PlateauEighteenLap.F1OuterVisits
+open TurmiteLean.Highways.PlateauEighteenLap
+#print F1OuterW18
+#print F1OuterE18
+#check @four_south_boundary
+#print axioms four_south_boundary
+#check @f1_large_outer_W
+#print axioms f1_large_outer_W
+#check @f1_large_outer_lower
+#print axioms f1_large_outer_lower
+----- end stdin -----
+
+----- stdout (5948 bytes, 106 lines, SHA-256 6fbac8d9814bb01fad5c3d7c8f8ebeccec6685effab77c7adb8e2f18b12b89ef), verbatim -----
+def TurmiteLean.Highways.PlateauEighteenLap.F1OuterW18 : Nat → Nat → Nat → TurmiteLean.Rotor → Int → Prop :=
+fun u v p b r =>
+  have i := rayCoord18 b r;
+  have z := rayCoord18 b (r + 1);
+  have m := TurmiteLean.Highways.PlateauSixteenLap.pairSide b;
+  4 ≤ r ∧
+    r % 2 = 0 ∧
+      TurmiteLean.Highways.PlateauFourteenLap.OuterLargeColumn u v i z ∧
+        F1Side18 u p (z, 0) TurmiteLean.Side.south [8, 9, 16, 17] ∧
+          (∀ (t : Nat) (a : Int),
+              u ≤ t →
+                t < v →
+                  TurmiteLean.Highways.PlateauSixteenLap.ActiveCrossing t a →
+                    3 ≤ rayCoord18 b a ∧ rayCoord18 b a ≤ r + 1) ∧
+            TurmiteLean.Highways.PlateauSixteenLap.BoundaryWeights u v z m.opposite ∧
+              TurmiteLean.Highways.PlateauSixteenLap.BoundaryDouble u v z m.opposite (lap18 u p 16) ∧
+                F1Side18 u p (i, 0) m [8, 9, 16, 17]
+def TurmiteLean.Highways.PlateauEighteenLap.F1OuterE18 : Nat → Nat → Nat → TurmiteLean.Rotor → Int → Nat → Nat → Prop :=
+fun u v p b r c d =>
+  have x := (rayCoord18 b r, 0);
+  6 ≤ r ∧
+    TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := x, side := TurmiteLean.Side.north } = 8 ∧
+      c ∈ [0, 2, 3] ∧
+        d ∈ [0, 2, 3] ∧
+          c < d ∧
+            F1Side18 u p x TurmiteLean.Side.south [] ∧
+              F1Side18 u p x (TurmiteLean.Highways.PlateauSixteenLap.pairSide b).opposite [10, 11, c, d] ∧
+                F1Side18 u p x TurmiteLean.Side.north [8, 9, 10, 11, 16, 17, c, d] ∧ relRes18 b x (lap18 u p 16) = 2
+four_south_boundary : ∀ (u v : Nat),
+  u ≤ v →
+    TurmiteLean.Parity.BlankReturnDataEq u v →
+      ∀ (z : Int) (m : TurmiteLean.Side),
+        m = TurmiteLean.Side.east ∨ m = TurmiteLean.Side.west →
+          z ≤ -3 ∨ 3 ≤ z →
+            4 ≤ TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (z, 0), side := TurmiteLean.Side.south } →
+              TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (z, 0), side := m.opposite } ≤ 1 →
+                (∀ (t : Nat),
+                    u ≤ t →
+                      t < v →
+                        TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                            { cell := (z, 0), side := m } →
+                          TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                            { cell := (z, 0), side := TurmiteLean.Side.south }) →
+                  TurmiteLean.Highways.PlateauSixteenLap.BoundaryWeights u v z m ∧
+                    ∃ d, TurmiteLean.Highways.PlateauSixteenLap.BoundaryDouble u v z m d
+'TurmiteLean.Highways.PlateauEighteenLap.four_south_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+f1_large_outer_W : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 18 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (b : TurmiteLean.Rotor) (p : Nat),
+              Heavy18 u v b →
+                CommonClock18 u v b p →
+                  ZeroOut18 u b p →
+                    w18 u v b = 4 →
+                      ∀ (slots : List Nat),
+                        F1LinksAt u p b 0 slots →
+                          TurmiteLean.Parity.visitCount
+                                (TurmiteLean.Parity.lapIter (lap18 u p 0) TurmiteLean.Parity.blank) (cellV18 b) =
+                              0 →
+                            q18 u v b = 4 →
+                              (∃ t,
+                                  u ≤ t ∧
+                                    t < v ∧
+                                      TurmiteLean.Parity.visitCount
+                                          (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) (cellJ18 b) =
+                                        2) →
+                                lap18 u p 5 = u →
+                                  7 ≤
+                                      TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                        { cell := cellT18 b, side := TurmiteLean.Side.north } →
+                                    ∃ r, F1OuterW18 u v p b r
+'TurmiteLean.Highways.PlateauEighteenLap.f1_large_outer_W' depends on axioms: [propext, Classical.choice, Quot.sound]
+f1_large_outer_lower : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 18 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (b : TurmiteLean.Rotor) (p : Nat),
+              Heavy18 u v b →
+                CommonClock18 u v b p →
+                  ZeroOut18 u b p →
+                    w18 u v b = 4 →
+                      ∀ (slots : List Nat),
+                        F1LinksAt u p b 0 slots →
+                          TurmiteLean.Parity.visitCount
+                                (TurmiteLean.Parity.lapIter (lap18 u p 0) TurmiteLean.Parity.blank) (cellV18 b) =
+                              0 →
+                            q18 u v b = 4 →
+                              (∃ t,
+                                  u ≤ t ∧
+                                    t < v ∧
+                                      TurmiteLean.Parity.visitCount
+                                          (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) (cellJ18 b) =
+                                        2) →
+                                lap18 u p 5 = u →
+                                  7 ≤
+                                      TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                        { cell := cellT18 b, side := TurmiteLean.Side.north } →
+                                    ∃ r c d, F1OuterW18 u v p b r ∧ F1OuterE18 u v p b r c d
+'TurmiteLean.Highways.PlateauEighteenLap.f1_large_outer_lower' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+----- end stdout -----
+
+Comparison with the source
+  Both printed definitions and the three full printed types were read against the accepted source, with all binders and premises.
+  Lean prints the local let bindings of the two definitions as have. four_south_boundary has no fixed separation, only u <= v.
+  In F1OuterW18 the double of W is at lap18 u p 16. f1_large_outer_lower gives one r for both cells, even by F1OuterW18 and at
+  least 6 by F1OuterE18, and some c < d from {0, 2, 3}, without choosing the pair. Each of the three axiom reports lists exactly
+  propext, Classical.choice and Quot.sound.
+  A text scan of the source finds no sorry, admit, axiom, native_decide, bv_decide, unsafe, opaque, implemented_by, extern,
+  set_option, #eval or #reduce.
+
+Scope
+  four_south_boundary: a general local result on a window u <= t < v with BlankReturnDataEq u v, at a column z of row zero with
+  z <= -3 or z >= 3, and m east or west. If south has weight at least 4, the side opposite to m has weight at most 1, and each
+  use of m comes with a south use, then BoundaryWeights holds (south 4, m 4, opposite 1, north 1, visit total 5) and there is a
+  lap d with BoundaryDouble. This d is the only lap of the window with a double visit to the column.
+  f1_large_outer_W and f1_large_outer_lower: the F1 premises for separation 18 of f1_large_outer_confinement, with T north
+  weight at least 7. E and W are the cells of row zero at the signed columns r and r + 1. Offsets k refer to lap18 u p k.
+    W: south, inward, outward and north weights 4, 4, 1, 1. South uses exactly at 8, 9, 16, 17, with the double at 16.
+    E: outward uses exactly at 8, 9, 16, 17. North weight 8, no south use, inward uses exactly at 10, 11, c, d, north uses
+       exactly at 8, 9, 10, 11, 16, 17, c, d, and relative residue 2 at the offset 16.
+
+Limits
+  None of the premises is derived here. The F1 results are necessary conditions on a hypothetical pair. The values of r, c and d
+  are not determined. Neither north weight h >= 7 at T nor the separation D = 18 is excluded here. The existence of such a pair is
+  not claimed.

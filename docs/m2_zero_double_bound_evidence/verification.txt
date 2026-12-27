@@ -1,0 +1,134 @@
+M2: the bound D >= 8V + 8 + d at s = 0, focused kernel verification
+
+Base commit (the sole parent):  3c063e10d73cc4ceb212ad61ba91fdef12d7567b
+Its parent:                     71cd53f0b6cd7957e619fc4d277cd230c7790293
+Its tree:                       cf18f8bcb5f877d6cc7a114da7d450a4fad9f7e3
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version:                 Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version:                 Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source, the same relative path in the accepted reviewed copy and in this commit, mode 100644
+  TurmiteLean/Highways/PlateauBoundary/ZeroDoubleBound.lean  (560 lines, 31608 bytes)
+    SHA-256: 96eb4af73d605a35fff791543f726132144c4bfc8f41b8d094a64b0b11ae9411
+  Byte-for-byte identical to the accepted copy (cmp and SHA-256). Nothing was edited.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauBoundary.ZeroDoubleBound
+  exit code: 0
+  target job line (duration omitted):
+    ✔ [246/246] Built TurmiteLean.Highways.PlateauBoundary.ZeroDoubleBound
+  completion line: Build completed successfully (246 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the new one.
+
+Fresh check in a separate process, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (626 bytes, 9 lines, SHA-256 3d1af729e2411277f32b7a92c4ac0cfe4fa81dc95729b25c110d12b6779142b9), verbatim -----
+import TurmiteLean.Highways.PlateauBoundary.ZeroDoubleBound
+#check @TurmiteLean.Highways.PlateauBoundary.zero_even_crossing_residue
+#print axioms TurmiteLean.Highways.PlateauBoundary.zero_even_crossing_residue
+#check @TurmiteLean.Highways.PlateauBoundary.zero_selected_surplus
+#print axioms TurmiteLean.Highways.PlateauBoundary.zero_selected_surplus
+#check @TurmiteLean.Highways.PlateauBoundary.zero_rise_gap_four
+#print axioms TurmiteLean.Highways.PlateauBoundary.zero_rise_gap_four
+#check @TurmiteLean.Highways.PlateauBoundary.zero_double_rise_bound
+#print axioms TurmiteLean.Highways.PlateauBoundary.zero_double_rise_bound
+----- end stdin -----
+
+----- stdout (4149 bytes, 72 lines, SHA-256 9b86e3c6301b5817388f80b3909277eb25023c65aee9772b45873a650205c969), verbatim -----
+TurmiteLean.Highways.PlateauBoundary.zero_even_crossing_residue : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          TurmiteLean.Highways.PlateauBoundary.columnLevel u v (-2) +
+                TurmiteLean.Highways.PlateauBoundary.columnLevel u v 2 =
+              0 →
+            ∀ (t : Nat),
+              u ≤ t →
+                t < v →
+                  t % 2 = 0 →
+                    ∀ (i : Int),
+                      TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                          { cell := (i, 0), side := TurmiteLean.Side.north } →
+                        (TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                              (TurmiteLean.Parity.axisHalfEdge (-1)) →
+                            TurmiteLean.Highways.PlateauEighteenLap.neighbourResidue TurmiteLean.Rotor.left t = 2) ∧
+                          (TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                              (TurmiteLean.Parity.axisHalfEdge 1) →
+                            TurmiteLean.Highways.PlateauEighteenLap.neighbourResidue TurmiteLean.Rotor.left t = 0)
+'TurmiteLean.Highways.PlateauBoundary.zero_even_crossing_residue' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.zero_selected_surplus : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          TurmiteLean.Highways.PlateauBoundary.columnLevel u v (-2) +
+                TurmiteLean.Highways.PlateauBoundary.columnLevel u v 2 =
+              0 →
+            ∀ (i z : Int),
+              TurmiteLean.Highways.PlateauBoundary.SelectedInterface u v i z →
+                2 * TurmiteLean.Highways.PlateauBoundary.columnLevel u v i + 2 ≤
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v (TurmiteLean.Parity.axisHalfEdge z)
+'TurmiteLean.Highways.PlateauBoundary.zero_selected_surplus' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.zero_rise_gap_four : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          TurmiteLean.Highways.PlateauBoundary.columnLevel u v (-2) +
+                TurmiteLean.Highways.PlateauBoundary.columnLevel u v 2 =
+              0 →
+            4 *
+                  (TurmiteLean.Highways.PlateauBoundary.rayRises u v true +
+                    TurmiteLean.Highways.PlateauBoundary.rayRises u v false) +
+                4 ≤
+              TurmiteLean.Highways.PlateauTwelveLap.lapTally u (TurmiteLean.Highways.PlateauBoundary.CrossesRay (-2))
+                  (v - u) +
+                TurmiteLean.Highways.PlateauTwelveLap.lapTally u (TurmiteLean.Highways.PlateauBoundary.CrossesRay 2)
+                  (v - u)
+'TurmiteLean.Highways.PlateauBoundary.zero_rise_gap_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.zero_double_rise_bound : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          TurmiteLean.Highways.PlateauBoundary.columnLevel u v (-2) +
+                TurmiteLean.Highways.PlateauBoundary.columnLevel u v 2 =
+              0 →
+            8 *
+                    (TurmiteLean.Highways.PlateauBoundary.rayRises u v true +
+                      TurmiteLean.Highways.PlateauBoundary.rayRises u v false) +
+                  8 +
+                (TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+                    (TurmiteLean.Highways.PlateauTwelveLap.blockDouble (0, 0) TurmiteLean.Rotor.left) (v - u) +
+                  TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+                    (TurmiteLean.Highways.PlateauTwelveLap.blockDouble (0, 0) TurmiteLean.Rotor.right) (v - u)) ≤
+              v - u
+'TurmiteLean.Highways.PlateauBoundary.zero_double_rise_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+----- end stdout -----
+
+Comparison with the source
+  All four full printed types agree with the source statements in binders, hypotheses, their order and the grouping of the
+  conclusions. There is no other hypothesis. Each axiom report lists exactly propext, Classical.choice and Quot.sound.
+  A text scan of the source finds no sorry, admit, axiom, native_decide, bv_decide, unsafe, opaque, implemented_by, extern,
+  set_option, #eval or #reduce.
+
+Scope
+  Every result assumes odd returns u < v of the blank LLRR history with equal return data, and s = J(-2) + J(2) = 0, where J is
+  columnLevel u v. D = v - u, V is the sum of the level rises on both rays, F is the sum of the tallies of CrossesRay (-2) and
+  CrossesRay 2, and d counts the double visits to the origin in both blocks, .left and .right.
+  zero_even_crossing_residue: on an even lap of [u, v) with a north use in row zero, neighbourResidue .left is 2 if the lap
+    crosses at -1 and 0 if it crosses at 1. The north use is an essential hypothesis. Nothing is claimed for even laps without it.
+  zero_selected_surplus: at any selected interface (i, z) the south weight of (z, 0) is at least 2 J(i) + 2.
+  zero_rise_gap_four: F >= 4V + 4.
+  zero_double_rise_bound: D >= 8V + 8 + d.
+  All of this is conditional on s = 0. It is not shown that such a pair u < v exists or that equality is attained, and equality
+  is not excluded in general. The build was the focused one above. The full suite was not built.

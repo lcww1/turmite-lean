@@ -1,0 +1,169 @@
+M2: the combined inequalities and the exclusion of separation fourteen, focused kernel verification
+
+Base commit (the sole parent):  a1b62549b6a60c3556efea0d5a063604c8d3fc7e
+Its parent:                     aeea153b34e9f9c4957b1f740cc216874f080061
+Its tree:                       de75fb05924b142a2d43fa86540b7d183619927f
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version (exit code 0):   Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version (exit code 0):   Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source: TurmiteLean/Highways/PlateauFourteenLap/FourteenLap.lean
+  SHA-256  d3ec50fc3b5db6ac828cfdbed4f342fe28fa074ef28e9576dd3c93ac0662fe20  (10909 bytes, 185 lines)
+  Byte comparison: identical to the accepted reviewed source, comments, whitespace and final newline included.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauFourteenLap.FourteenLap
+  exit code: 0
+  target job line (duration omitted): ✔ [216/216] Built TurmiteLean.Highways.PlateauFourteenLap.FourteenLap
+  success line:                       Build completed successfully (216 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the target.
+
+Fresh check in a separate process, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (568 bytes, 16 lines, SHA-256 887cca495e96204230eb0bf4df88aa5454bcbc118bfe1766c26cbc7ebd211def), verbatim -----
+import TurmiteLean.Highways.PlateauFourteenLap.FourteenLap
+open TurmiteLean.Highways.PlateauFourteenLap
+#check @north_plus_origin_bound
+#print axioms north_plus_origin_bound
+#check @three_north_bound
+#print axioms three_north_bound
+#check @fourteen_lap_origin_sum
+#print axioms fourteen_lap_origin_sum
+#check @fourteen_lap_w16_counts
+#print axioms fourteen_lap_w16_counts
+#check @fourteen_lap_w16_north_le_six
+#print axioms fourteen_lap_w16_north_le_six
+#check @fourteen_lap_exclusion
+#print axioms fourteen_lap_exclusion
+#check @gap_sixteen
+#print axioms gap_sixteen
+----- end stdin -----
+
+----- stdout (4627 bytes, 87 lines, SHA-256 7cbca2b3458ba374a28509a992b829bb4a34929130c98a23adeb9dbdbf175e0e), verbatim -----
+north_plus_origin_bound : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (i : Int),
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (i, 0), side := TurmiteLean.Side.north } +
+                  (TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                      { cell := (0, 0), side := TurmiteLean.Side.west } +
+                    TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                      { cell := (0, 0), side := TurmiteLean.Side.east }) +
+                2 ≤
+              2 * (v - u)
+'TurmiteLean.Highways.PlateauFourteenLap.north_plus_origin_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+three_north_bound : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (i : Int),
+            3 * TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (i, 0), side := TurmiteLean.Side.north } +
+                2 ≤
+              2 * (v - u)
+'TurmiteLean.Highways.PlateauFourteenLap.three_north_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+fourteen_lap_origin_sum : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 14 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } =
+              16
+'TurmiteLean.Highways.PlateauFourteenLap.fourteen_lap_origin_sum' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+fourteen_lap_w16_counts : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 14 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } =
+                16 →
+              TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } = 8 ∧
+                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } =
+                    8 ∧
+                  TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+                        (TurmiteLean.Highways.PlateauTwelveLap.blockDouble (0, 0) TurmiteLean.Rotor.right) (v - u) =
+                      1 ∧
+                    TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+                          (TurmiteLean.Highways.PlateauTwelveLap.blockDouble (0, 0) TurmiteLean.Rotor.left) (v - u) =
+                        1 ∧
+                      4 ≤
+                          TurmiteLean.Highways.PlateauTwelveLap.lapTally u (blockSingle (-1, 0) TurmiteLean.Rotor.left)
+                            (v - u) ∧
+                        4 ≤
+                          TurmiteLean.Highways.PlateauTwelveLap.lapTally u (blockSingle (1, 0) TurmiteLean.Rotor.right)
+                            (v - u)
+'TurmiteLean.Highways.PlateauFourteenLap.fourteen_lap_w16_counts' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+fourteen_lap_w16_north_le_six : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 14 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } =
+                16 →
+              ∀ (i : Int),
+                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (i, 0), side := TurmiteLean.Side.north } ≤
+                  6
+'TurmiteLean.Highways.PlateauFourteenLap.fourteen_lap_w16_north_le_six' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+fourteen_lap_exclusion : ∀ (u v : Nat),
+  u % 2 = 1 → v % 2 = 1 → u < v → v = u + 14 → ¬TurmiteLean.Parity.BlankReturnDataEq u v
+'TurmiteLean.Highways.PlateauFourteenLap.fourteen_lap_exclusion' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+gap_sixteen : ∀ (u v : Nat), u % 2 = 1 → v % 2 = 1 → u < v → TurmiteLean.Parity.BlankReturnDataEq u v → u + 16 ≤ v
+'TurmiteLean.Highways.PlateauFourteenLap.gap_sixteen' depends on axioms: [propext, Classical.choice, Quot.sound]
+----- end stdout -----
+
+Review: all seven printed types were compared by reading with the source, every hypothesis included. All seven are for
+all natural u < v, both odd, with BlankReturnDataEq u v as a hypothesis or, in the exclusion, negated in the conclusion.
+Weights and tallies count laps t with u ≤ t < v. Below, Q is the north weight of (i,0), and W is the west weight plus the
+east weight of (0,0).
+north_plus_origin_bound (line 79)
+  Any separation and every integer i: Q + W + 2 ≤ 2(v - u).
+three_north_bound (line 99)
+  Any separation and every integer i: 3Q + 2 ≤ 2(v - u).
+fourteen_lap_origin_sum (line 109)
+  If v = u + 14, then W = 16.
+fourteen_lap_w16_counts (line 134)
+  If v = u + 14 and, as an explicit premise, W = 16: the west and east weights of (0,0) are both 8; (0,0) has exactly one
+  double visit in the block right and one in the block left; (-1,0) has at least 4 single visits in the block left, and
+  (1,0) has at least 4 single visits in the block right.
+fourteen_lap_w16_north_le_six (line 159)
+  If v = u + 14 and, as an explicit premise, W = 16: Q ≤ 6 for every integer i.
+fourteen_lap_exclusion (line 168)
+  If v = u + 14, then BlankReturnDataEq u v is false. The only hypotheses are those on u and v; W = 16 is not assumed.
+gap_sixteen (line 178)
+  At any separation, BlankReturnDataEq u v implies u + 16 ≤ v.
+Verdict: all seven types agree with the source, including the coefficients, the signs, the sides, the block marked at each
+neighbour, the quantifiers, the two explicit W = 16 premises, the exact exclusion and the lower bound of sixteen laps.
+Axioms: each of the seven theorems uses exactly propext, Classical.choice and Quot.sound.
+Source scan: no sorry, admit, axiom declaration, native_decide, unsafe, extern, implemented_by, opaque, set_option,
+macro, elab, #eval or #reduce.
+
+Scope: the two general inequalities hold on the window [u, v) for any two odd returns u < v with equal blank return data,
+at any separation and at any column i of row zero. The results for v = u + 14, with W = 16 derived and then taken as a
+premise, are conditional calculations about a hypothetical pair; the exclusion shows that there is no such pair. The
+counts at each neighbour are in its marked block only, left at (-1,0) and right at (1,0). Distinct odd returns with equal
+blank data are therefore at least sixteen laps apart. This gives neither the occurrence of such a pair nor the sharpness
+of the bound, and neither a larger exclusion nor a statement about growth.

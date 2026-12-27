@@ -1,0 +1,253 @@
+M2: uses on odd laps and the parity-refined interface charges, focused kernel verification
+
+Base commit (the sole parent):  0d557f798baa9a714746bb7458fced509e426472
+Its parent:                     786016783cbf88416cce1ed64c763aa1b9662b57
+Its tree:                       9cd09fcc35fc34a184b0edd4a855133825cabc15
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version:                 Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version:                 Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source, the same relative path in the accepted reviewed copy and in this commit, mode 100644
+  TurmiteLean/Highways/PlateauBoundary/OddUses.lean  (21206 bytes, 387 lines)
+    accepted SHA-256: 53c086f2ff08c8c484bea631feadd49c44e72c81e9b28008a728178e311e11ec
+    copied   SHA-256: 53c086f2ff08c8c484bea631feadd49c44e72c81e9b28008a728178e311e11ec
+  Comparison: byte-for-byte identical (cmp). Nothing was edited. The build and the checks below ran on these bytes.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build (LAKE_ARTIFACT_CACHE=false):
+  lake build TurmiteLean.Highways.PlateauBoundary.OddUses
+  exit code: 0
+  target job line (duration omitted):
+    ✔ [233/233] Built TurmiteLean.Highways.PlateauBoundary.OddUses
+  completion line: Build completed successfully (233 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the new one.
+
+Fresh check in a separate process, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (1474 bytes, 23 lines, SHA-256 54d6edc00537d27b1d7b5042137f85e12cd010a4bb2594a3c9083d89bfd4bda5), verbatim -----
+import TurmiteLean.Highways.PlateauBoundary.OddUses
+#print TurmiteLean.Highways.PlateauBoundary.oddUses
+#print TurmiteLean.Highways.PlateauBoundary.evenUses
+#print TurmiteLean.Highways.PlateauBoundary.oddLinks
+#print TurmiteLean.Highways.PlateauBoundary.evenLinks
+#check @TurmiteLean.Highways.PlateauBoundary.odd_uses_tally
+#print axioms TurmiteLean.Highways.PlateauBoundary.odd_uses_tally
+#check @TurmiteLean.Highways.PlateauBoundary.uses_partition
+#print axioms TurmiteLean.Highways.PlateauBoundary.uses_partition
+#check @TurmiteLean.Highways.PlateauBoundary.links_partition
+#print axioms TurmiteLean.Highways.PlateauBoundary.links_partition
+#check @TurmiteLean.Highways.PlateauBoundary.horizontal_odd_uses_even
+#print axioms TurmiteLean.Highways.PlateauBoundary.horizontal_odd_uses_even
+#check @TurmiteLean.Highways.PlateauBoundary.south_use_split
+#print axioms TurmiteLean.Highways.PlateauBoundary.south_use_split
+#check @TurmiteLean.Highways.PlateauBoundary.link_use_split
+#print axioms TurmiteLean.Highways.PlateauBoundary.link_use_split
+#check @TurmiteLean.Highways.PlateauBoundary.interface_parity_bounds
+#print axioms TurmiteLean.Highways.PlateauBoundary.interface_parity_bounds
+#check @TurmiteLean.Highways.PlateauBoundary.interface_exact_charges
+#print axioms TurmiteLean.Highways.PlateauBoundary.interface_exact_charges
+#check @TurmiteLean.Highways.PlateauBoundary.tight_interface_parity
+#print axioms TurmiteLean.Highways.PlateauBoundary.tight_interface_parity
+----- end stdin -----
+
+----- stdout (9364 bytes, 143 lines, SHA-256 86b01a86591f8a6b8157a38a4327b366b79799a80530c85d6218c7beccf5a4cc), verbatim -----
+def TurmiteLean.Highways.PlateauBoundary.oddUses : Nat → Nat → TurmiteLean.LatticeHalfEdge → Nat :=
+fun u v p =>
+  TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+    (fun t => t % 2 = 1 ∧ TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) p) (v - u)
+def TurmiteLean.Highways.PlateauBoundary.evenUses : Nat → Nat → TurmiteLean.LatticeHalfEdge → Nat :=
+fun u v p =>
+  TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+    (fun t => t % 2 = 0 ∧ TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) p) (v - u)
+def TurmiteLean.Highways.PlateauBoundary.oddLinks : Nat → Nat → Int → Int → Nat :=
+fun u v i z =>
+  TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+    (fun t => t % 2 = 1 ∧ TurmiteLean.Highways.PlateauBoundary.linkAlone i z t) (v - u)
+def TurmiteLean.Highways.PlateauBoundary.evenLinks : Nat → Nat → Int → Int → Nat :=
+fun u v i z =>
+  TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+    (fun t => t % 2 = 0 ∧ TurmiteLean.Highways.PlateauBoundary.linkAlone i z t) (v - u)
+TurmiteLean.Highways.PlateauBoundary.odd_uses_tally : ∀ (u v : Nat),
+  u ≤ v →
+    ∀ (p : TurmiteLean.LatticeHalfEdge),
+      TurmiteLean.Highways.PlateauRowZero.countAt u p / 2 + TurmiteLean.Highways.PlateauBoundary.oddUses u v p =
+        TurmiteLean.Highways.PlateauRowZero.countAt v p / 2
+'TurmiteLean.Highways.PlateauBoundary.odd_uses_tally' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.uses_partition : ∀ (u v : Nat),
+  u ≤ v →
+    ∀ (p : TurmiteLean.LatticeHalfEdge),
+      TurmiteLean.Highways.PlateauBoundary.oddUses u v p + TurmiteLean.Highways.PlateauBoundary.evenUses u v p =
+        TurmiteLean.Highways.PlateauRowZero.edgeWeight u v p
+'TurmiteLean.Highways.PlateauBoundary.uses_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.links_partition : ∀ (u v : Nat) (i z : Int),
+  TurmiteLean.Highways.PlateauBoundary.oddLinks u v i z + TurmiteLean.Highways.PlateauBoundary.evenLinks u v i z =
+    TurmiteLean.Highways.PlateauBoundary.linkCount u v i z
+'TurmiteLean.Highways.PlateauBoundary.links_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.horizontal_odd_uses_even : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (i : Int) (s : TurmiteLean.Side),
+            s = TurmiteLean.Side.east ∨ s = TurmiteLean.Side.west →
+              TurmiteLean.Highways.PlateauBoundary.oddUses u v { cell := (i, 0), side := s } % 2 = 0
+'TurmiteLean.Highways.PlateauBoundary.horizontal_odd_uses_even' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.south_use_split : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (z : Int),
+            TurmiteLean.Highways.PlateauBoundary.oddUses u v (TurmiteLean.Parity.axisHalfEdge z) =
+                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v (TurmiteLean.Parity.axisHalfEdge z) / 2 ∧
+              TurmiteLean.Highways.PlateauBoundary.evenUses u v (TurmiteLean.Parity.axisHalfEdge z) =
+                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v (TurmiteLean.Parity.axisHalfEdge z) / 2
+'TurmiteLean.Highways.PlateauBoundary.south_use_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.link_use_split : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (i z : Int),
+            TurmiteLean.Highways.PlateauFourteenLap.LargeColumn u v i →
+              z = i - 1 ∨ z = i + 1 →
+                TurmiteLean.Highways.PlateauBoundary.oddUses u v
+                      { cell := (z, 0), side := TurmiteLean.Highways.PlateauBoundary.linkSide i z } =
+                    2 * TurmiteLean.Highways.PlateauBoundary.columnLevel u v i ∧
+                  TurmiteLean.Highways.PlateauBoundary.evenUses u v
+                        { cell := (z, 0), side := TurmiteLean.Highways.PlateauBoundary.linkSide i z } +
+                      2 * TurmiteLean.Highways.PlateauBoundary.columnLevel u v i =
+                    TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                      { cell := (z, 0), side := TurmiteLean.Highways.PlateauBoundary.linkSide i z }
+'TurmiteLean.Highways.PlateauBoundary.link_use_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.interface_parity_bounds : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (i z : Int),
+            TurmiteLean.Highways.PlateauFourteenLap.LargeColumn u v i →
+              z = i - 1 ∨ z = i + 1 →
+                2 * TurmiteLean.Highways.PlateauBoundary.columnLevel u v i ≤
+                    TurmiteLean.Highways.PlateauBoundary.oddLinks u v i z +
+                      TurmiteLean.Highways.PlateauRowZero.edgeWeight u v (TurmiteLean.Parity.axisHalfEdge z) / 2 ∧
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                      { cell := (z, 0), side := TurmiteLean.Highways.PlateauBoundary.linkSide i z } ≤
+                    TurmiteLean.Highways.PlateauBoundary.evenLinks u v i z +
+                        TurmiteLean.Highways.PlateauRowZero.edgeWeight u v (TurmiteLean.Parity.axisHalfEdge z) / 2 +
+                      2 * TurmiteLean.Highways.PlateauBoundary.columnLevel u v i
+'TurmiteLean.Highways.PlateauBoundary.interface_parity_bounds' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.interface_exact_charges : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (i z : Int),
+            TurmiteLean.Highways.PlateauFourteenLap.LargeColumn u v i →
+              z = i - 1 ∨ z = i + 1 →
+                z ≤ -3 ∨ 3 ≤ z →
+                  ¬TurmiteLean.Highways.PlateauFourteenLap.LargeColumn u v (2 * z - i) →
+                    TurmiteLean.Highways.PlateauRowZero.edgeWeight u v (TurmiteLean.Parity.axisHalfEdge z) =
+                        2 * TurmiteLean.Highways.PlateauBoundary.columnLevel u v i →
+                      TurmiteLean.Highways.PlateauBoundary.oddLinks u v i z =
+                          TurmiteLean.Highways.PlateauBoundary.columnLevel u v i ∧
+                        TurmiteLean.Highways.PlateauBoundary.evenLinks u v i z +
+                              3 * TurmiteLean.Highways.PlateauBoundary.columnLevel u v i =
+                            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                              { cell := (z, 0), side := TurmiteLean.Highways.PlateauBoundary.linkSide i z } ∧
+                          TurmiteLean.Highways.PlateauBoundary.linkCount u v i z +
+                              2 * TurmiteLean.Highways.PlateauBoundary.columnLevel u v i =
+                            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                              { cell := (z, 0), side := TurmiteLean.Highways.PlateauBoundary.linkSide i z }
+'TurmiteLean.Highways.PlateauBoundary.interface_exact_charges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.tight_interface_parity : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          4 *
+                (TurmiteLean.Highways.PlateauBoundary.rayRises u v true +
+                  TurmiteLean.Highways.PlateauBoundary.rayRises u v false) =
+              TurmiteLean.Highways.PlateauTwelveLap.lapTally u (TurmiteLean.Highways.PlateauBoundary.CrossesRay (-2))
+                    (v - u) +
+                  TurmiteLean.Highways.PlateauTwelveLap.lapTally u (TurmiteLean.Highways.PlateauBoundary.CrossesRay 2)
+                    (v - u) +
+                2 *
+                  (TurmiteLean.Highways.PlateauBoundary.columnLevel u v (-2) +
+                    TurmiteLean.Highways.PlateauBoundary.columnLevel u v 2) →
+            ∀ (i z : Int),
+              TurmiteLean.Highways.PlateauFourteenLap.LargeColumn u v i →
+                z = i - 1 ∨ z = i + 1 →
+                  z ≤ -3 ∨ 3 ≤ z →
+                    ¬TurmiteLean.Highways.PlateauFourteenLap.LargeColumn u v (2 * z - i) →
+                      TurmiteLean.Highways.PlateauBoundary.oddLinks u v i z =
+                          TurmiteLean.Highways.PlateauBoundary.columnLevel u v i ∧
+                        TurmiteLean.Highways.PlateauBoundary.evenLinks u v i z +
+                              3 * TurmiteLean.Highways.PlateauBoundary.columnLevel u v i =
+                            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                              { cell := (z, 0), side := TurmiteLean.Highways.PlateauBoundary.linkSide i z } ∧
+                          ∃ t, u ≤ t ∧ t < v ∧ t % 2 = 1 ∧ TurmiteLean.Highways.PlateauBoundary.linkAlone i z t
+'TurmiteLean.Highways.PlateauBoundary.tight_interface_parity' depends on axioms: [propext, Classical.choice, Quot.sound]
+----- end stdout -----
+
+Comparison with the source
+  The four printed definitions and the nine full printed types agree with the source, with all binders and hypotheses in order.
+  A further fresh lake env lean --stdin process (exit code 0, no errors) accepted each definition as equal by rfl to its source
+  body and each theorem as a proof of its source statement written out in full. Its only messages were unused-variable linter
+  warnings about hypothesis names in those restatements, none about the new module.
+  Each of the nine axiom reports lists exactly propext, Classical.choice and Quot.sound.
+  A text scan of the source finds no sorry, admit, axiom, native_decide, bv_decide, unsafe, opaque, implemented_by, extern,
+  set_option, #eval or #reduce. The kernel-checked tactic decide is used once, for a finite fact about block orientations.
+
+Notation
+  Columns are signed integers on row zero. All counts are over the laps t of [u, v) of the blank history.
+  A lap is odd or even by the parity of its absolute index t, not of its position t - u in the window.
+  oddUses and evenUses count the odd and the even laps that use a given half-edge. The weight of a half-edge is the increase
+  of its cumulative counter from u to v.
+  The link at (z, 0) is its side given by linkSide i z: west if i < z and east otherwise. If z = i - 1 or z = i + 1 it points
+  towards i. oddLinks and evenLinks count the odd and the even laps that use this side and not the south side of (z, 0).
+  linkCount counts all such laps.
+  A column is large if it is even, nonzero and has north weight at least 7. J is the level of column i (columnLevel), which is
+  (Q + 1) / 8 rounded down, with Q its north weight.
+  A is the weight of the link at (z, 0) and S the south weight of (z, 0).
+  Tight means equality in two_ray_rises_bound, the bound for the sum of the level rises over the two signed rays.
+
+The nine results
+  The first three need neither odd returns nor equal return data.
+  odd_uses_tally: for every half-edge, with no restriction on its cell or side, and all u <= v, the number of odd uses is the
+  increase from u to v of the cumulative counter halved and rounded down.
+  uses_partition: for every half-edge and all u <= v, the odd and the even uses add up to the weight.
+  links_partition: for all natural numbers u, v and all integers i, z, oddLinks + evenLinks = linkCount.
+
+  The other six assume natural numbers u < v, both odd, that are returns of the blank history with equal return data
+  (BlankReturnDataEq u v), at arbitrary separation v - u.
+  horizontal_odd_uses_even: every east or west side in row zero has an even number of odd uses.
+  south_use_split: for every column z, the odd and the even uses of the south side of (z, 0) each number S / 2.
+
+  The last four take a large column i and z = i - 1 or z = i + 1.
+  link_use_split: the link has exactly 2J odd uses, and its even uses number A - 2J.
+  interface_parity_bounds: 2J <= oddLinks + S / 2 and A <= evenLinks + S / 2 + 2J.
+  interface_exact_charges: assume also that z is at distance at least three from the origin, that the other even neighbour
+  2z - i of z is not large, and that S = 2J. Then oddLinks = J, evenLinks = A - 3J and linkCount = A - 2J.
+  tight_interface_parity: keep the distance and neighbour conditions and replace S = 2J by the tight case, a hypothesis. Then
+  oddLinks = J and evenLinks = A - 3J, and there is an odd lap t with u <= t < v that uses the link and not the south side of
+  (z, 0).
+  In Lean the equalities with a difference are stated additively, without subtraction.
+
+Limits
+  The last six results are necessary conditions on a pair of returns with equal data. Neither the existence nor the
+  reachability of such a pair is claimed, nor that S = 2J or the tight case occurs, nor that any bound is attained.
+  Equality in the separation bound for v - u is not excluded, and no value of v - u is claimed to be excluded.
+  The exact charges are not claimed at z = -1 or z = 1, nor where both even neighbours of z are large.
+  The build was the focused one above. The full suite was not built.

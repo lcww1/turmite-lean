@@ -1,0 +1,196 @@
+M2: both reflected loops and the north-weight bounds, focused kernel verification
+
+Base commit (the sole parent):  e7fabca383939915ae42dd703bb38eb02749b401
+Its parent:                     a8632e1e7120e29b8297c2c23cd8e85f838450b2
+Its tree:                       ede0bb45776b057c388d0c949fd1f02f8cbd0b36
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version (exit code 0):   Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version (exit code 0):   Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source: TurmiteLean/Highways/PlateauTwelveLap/ReflectedLoops.lean
+  SHA-256  18dfb7bd6688c9edf3600d7794ae4130c6d8bb187f20badf046a81b90568d27f  (26082 bytes, 521 lines)
+  Byte comparison: identical to the accepted trial file, comments, whitespace and final newline included.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauTwelveLap.ReflectedLoops
+  exit code: 0
+  target job line (duration omitted): ✔ [201/201] Built TurmiteLean.Highways.PlateauTwelveLap.ReflectedLoops
+  success line:                       Build completed successfully (201 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the target.
+
+Fresh check, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (725 bytes, 20 lines, SHA-256 d4d3e40380f7a793a9693701e394c378df3479f0839a9af9a7f59860fe0b09e5), verbatim -----
+import TurmiteLean.Highways.PlateauTwelveLap.ReflectedLoops
+open TurmiteLean.Highways.PlateauTwelveLap
+#check @west_paired_outward_bound
+#print axioms west_paired_outward_bound
+#check @east_paired_outward_bound
+#print axioms east_paired_outward_bound
+#check @loop_count_lower_bounds
+#print axioms loop_count_lower_bounds
+#check @north_plus_loops_le
+#print axioms north_plus_loops_le
+#check @both_reflected_loops
+#print axioms both_reflected_loops
+#check @origin_weights_strict
+#print axioms origin_weights_strict
+#check @north_weight_le_half_origin
+#print axioms north_weight_le_half_origin
+#check @north_weight_deficit
+#print axioms north_weight_deficit
+#check @north_weight_with_south
+#print axioms north_weight_with_south
+----- end stdin -----
+
+----- stdout (6227 bytes, 112 lines, SHA-256 24350f10581b45528b81518fb1a8edc1d20e4ecfd1ac01118f64f9551f03d2f8), verbatim -----
+west_paired_outward_bound : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          2 * lapTally u (blockDouble (-1, 0) TurmiteLean.Rotor.left) (v - u) ≤
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (-1, 0), side := TurmiteLean.Side.west }
+'TurmiteLean.Highways.PlateauTwelveLap.west_paired_outward_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+east_paired_outward_bound : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          2 * lapTally u (blockDouble (1, 0) TurmiteLean.Rotor.right) (v - u) ≤
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (1, 0), side := TurmiteLean.Side.east }
+'TurmiteLean.Highways.PlateauTwelveLap.east_paired_outward_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+loop_count_lower_bounds : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          2 * (v - u) ≤
+              4 * lapTally u TurmiteLean.Highways.PlateauTenLap.WestLoopAt (v - u) +
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } ∧
+            2 * (v - u) ≤
+              4 * lapTally u TurmiteLean.Highways.PlateauTenLap.EastLoopAt (v - u) +
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east }
+'TurmiteLean.Highways.PlateauTwelveLap.loop_count_lower_bounds' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+north_plus_loops_le : ∀ (u v : Nat),
+  u ≤ v →
+    ∀ (i : Int),
+      TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (i, 0), side := TurmiteLean.Side.north } +
+            lapTally u TurmiteLean.Highways.PlateauTenLap.WestLoopAt (v - u) +
+          lapTally u TurmiteLean.Highways.PlateauTenLap.EastLoopAt (v - u) ≤
+        v - u
+'TurmiteLean.Highways.PlateauTwelveLap.north_plus_loops_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+both_reflected_loops : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          (∃ t, u ≤ t ∧ t < v ∧ TurmiteLean.Highways.PlateauTenLap.WestLoopAt t) ∧
+            ∃ t, u ≤ t ∧ t < v ∧ TurmiteLean.Highways.PlateauTenLap.EastLoopAt t
+'TurmiteLean.Highways.PlateauTwelveLap.both_reflected_loops' depends on axioms: [propext, Classical.choice, Quot.sound]
+origin_weights_strict : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          (0 < TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } ∧
+              TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } <
+                v - u) ∧
+            0 < TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } ∧
+              TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } <
+                v - u
+'TurmiteLean.Highways.PlateauTwelveLap.origin_weights_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+north_weight_le_half_origin : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (i : Int),
+            2 * TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (i, 0), side := TurmiteLean.Side.north } ≤
+              TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east }
+'TurmiteLean.Highways.PlateauTwelveLap.north_weight_le_half_origin' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+north_weight_deficit : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (i : Int),
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (i, 0), side := TurmiteLean.Side.north } + 2 ≤
+                v - u ∧
+              (4 ∣ v - u →
+                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (i, 0), side := TurmiteLean.Side.north } +
+                    4 ≤
+                  v - u)
+'TurmiteLean.Highways.PlateauTwelveLap.north_weight_deficit' depends on axioms: [propext, Classical.choice, Quot.sound]
+north_weight_with_south : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (i : Int),
+            4 * TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (i, 0), side := TurmiteLean.Side.north } +
+                2 *
+                  (TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                      { cell := (-1, 0), side := TurmiteLean.Side.south } +
+                    TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                      { cell := (1, 0), side := TurmiteLean.Side.south }) ≤
+              3 *
+                    (TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                        { cell := (0, 0), side := TurmiteLean.Side.west } +
+                      TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                        { cell := (0, 0), side := TurmiteLean.Side.east }) +
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                    { cell := (-1, 0), side := TurmiteLean.Side.west } +
+                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (1, 0), side := TurmiteLean.Side.east }
+'TurmiteLean.Highways.PlateauTwelveLap.north_weight_with_south' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+----- end stdout -----
+
+Review: the nine printed types were compared by reading with the source, every binder and hypothesis included.
+Weights count the laps of [u, v) that use a side, each lap once; tallies are over the same laps. D = v - u. W and E are
+the west and east weights of (0,0). All statements are about the blank history.
+north_plus_loops_le (line 322)
+  Assumes only u ≤ v. For every i, the north weight of (i,0) plus the tallies of WestLoopAt and EastLoopAt is at most D.
+The other eight assume u and v odd, u < v and BlankReturnDataEq u v, with no upper bound on D.
+west_paired_outward_bound, east_paired_outward_bound (lines 251, 258)
+  Twice the double visits to (-1,0) at left is at most the west weight of (-1,0); twice the double visits to (1,0) at
+  right is at most the east weight of (1,0).
+loop_count_lower_bounds (line 279)
+  2 * D ≤ 4 * (tally of WestLoopAt) + W + E, and the same with EastLoopAt.
+both_reflected_loops (line 455)
+  Two separate existential statements: some t with u ≤ t < v has WestLoopAt t, and some t with u ≤ t < v has EastLoopAt t.
+origin_weights_strict (line 466)
+  0 < W < D and 0 < E < D.
+north_weight_le_half_origin (line 486)
+  For every i, twice the north weight of (i,0) is at most W + E.
+north_weight_deficit (line 496)
+  For every i, the north weight of (i,0) plus 2 is at most D; if 4 divides D, that weight plus 4 is at most D.
+north_weight_with_south (line 506)
+  For every i, 4 * (north weight of (i,0)) + 2 * (south weight of (-1,0) + south weight of (1,0)) is at most
+  3 * (W + E) + west weight of (-1,0) + east weight of (1,0).
+Verdict: all nine printed types agree with the source.
+Axioms: each of the nine theorems uses exactly propext, Classical.choice and Quot.sound.
+Source scan: no sorry, admit, axiom declaration, native_decide, unsafe, extern, implemented_by, opaque, set_option,
+macro, elab, #eval or #reduce.
+
+Scope: necessary relations only, at arbitrary positive separation for the eight statements about equal return data. Not
+shown here: that a window with equal return data exists, that separation twelve is excluded, or any new bound on v - u.
+Nothing is claimed about growth.

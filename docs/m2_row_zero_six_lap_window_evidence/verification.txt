@@ -1,0 +1,167 @@
+M2 row zero: the six-lap window (targets 8-10), focused kernel verification
+
+Base commit (the sole parent):  8c17385dad31f36b72e2aaee25333f20ab916d36
+Its parent:                     573aff8b0769e073fcc7e43d52162b0c11140610
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+Lean (lean --version):          Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+Lake (lake --version):          Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source: TurmiteLean/Highways/PlateauRowZero/SixLapWindow.lean
+  reviewed  SHA-256 f02e2c1ecfea53d08c0a662549c35d1a1b53f5cc6e15c11609b751877ffbb3bc  (16655 bytes)
+  corrected SHA-256 e7367b67a6f8b6c43afd130d9ad138a00049f5b317a8057de3a9b1b570a7d4a9  (16667 bytes)
+Header-only comparison: the reviewed source with its lines 21-23 (the old text, found exactly once) replaced by
+the three authorised lines equals the corrected source byte for byte. Lines 21, 22 and 23 are the only lines that
+differ; both files have 340 lines; the 1350 bytes before the block and the 14994 bytes after it are identical.
+The import, every declaration and every proof are unchanged. Both files are UTF-8 with LF line ends (no CR).
+
+Build, from the new worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauRowZero.SixLapWindow
+  started 2026-12-20T17:07:04Z, ended 2026-12-20T17:08:27Z (UTC, from date)
+  exit code: 0
+  target job line: ✔ [195/195] Built TurmiteLean.Highways.PlateauRowZero.SixLapWindow (2.0s)
+  success line:    Build completed successfully (195 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout or stderr matches 'warning' or 'error' (case-insensitive). The stdout
+  (371 lines) has 9 jobs marked with info messages, all in inherited modules outside PlateauRowZero; their 108 info
+  lines are all axiom reports. No PlateauRowZero job carries a message.
+
+Fresh check: one process, from the new worktree root:
+  lake env lean --stdin
+  started 2026-12-20T17:08:57Z, ended 2026-12-20T17:09:00Z (UTC, from date)
+  exit code: 0
+  stderr: empty (0 bytes)
+
+----- stdin (14 lines, SHA-256 2b82c9a9fc58f60ea3cec5f446a0cd384f663f0dfd7fce9010f07049bca951be), verbatim -----
+import TurmiteLean.Highways.PlateauRowZero.SixLapWindow
+set_option pp.proofs true
+#check @TurmiteLean.Highways.PlateauRowZero.five_visit_gap_ge_seven_core
+#print axioms TurmiteLean.Highways.PlateauRowZero.five_visit_gap_ge_seven_core
+#check @TurmiteLean.Highways.PlateauRowZero.five_visit_gap_ge_seven
+#print axioms TurmiteLean.Highways.PlateauRowZero.five_visit_gap_ge_seven
+#check @TurmiteLean.Highways.PlateauRowZero.five_visit_timetable
+#print axioms TurmiteLean.Highways.PlateauRowZero.five_visit_timetable
+#check @TurmiteLean.Highways.PlateauRowZero.five_visit_unique
+#print axioms TurmiteLean.Highways.PlateauRowZero.five_visit_unique
+#check @TurmiteLean.Highways.PlateauRowZero.first_contact_iff_five_gap_seven
+#print axioms TurmiteLean.Highways.PlateauRowZero.first_contact_iff_five_gap_seven
+#check @TurmiteLean.Highways.PlateauRowZero.five_visit_first_use
+#print axioms TurmiteLean.Highways.PlateauRowZero.five_visit_first_use
+----- end stdin -----
+
+----- stdout (95 lines, 5277 bytes, SHA-256 779077fed1518551eee50f007b1f592fc05e9ccbfbb3a34514de6f6938f6292c), verbatim -----
+TurmiteLean.Highways.PlateauRowZero.five_visit_gap_ge_seven_core : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (ρ : Nat),
+            TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+              ∀ (i : Int),
+                TurmiteLean.Highways.PlateauSeparation.returnMask u v (i, 0) ∧
+                    TurmiteLean.Highways.PlateauRowZero.visitTotal u v (i, 0) = 5 →
+                  7 ≤ v - (u + ρ)
+'TurmiteLean.Highways.PlateauRowZero.five_visit_gap_ge_seven_core' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TurmiteLean.Highways.PlateauRowZero.five_visit_gap_ge_seven : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (ρ : Nat),
+            TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+              v ≤ u + ρ + 8 →
+                ∀ (i : Int),
+                  TurmiteLean.Highways.PlateauSeparation.returnMask u v (i, 0) ∧
+                      TurmiteLean.Highways.PlateauRowZero.visitTotal u v (i, 0) = 5 →
+                    7 ≤ v - (u + ρ)
+'TurmiteLean.Highways.PlateauRowZero.five_visit_gap_ge_seven' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauRowZero.five_visit_timetable : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (ρ : Nat),
+            TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+              v ≤ u + ρ + 8 →
+                ∀ (i : Int),
+                  TurmiteLean.Highways.PlateauSeparation.returnMask u v (i, 0) ∧
+                      TurmiteLean.Highways.PlateauRowZero.visitTotal u v (i, 0) = 5 →
+                    ∀ (s : TurmiteLean.Side),
+                      s = TurmiteLean.Side.east ∨ s = TurmiteLean.Side.west →
+                        TurmiteLean.Highways.PlateauSeparation.labelDifference u v { cell := (i, 0), side := s } = 0 →
+                          ∀ (t : Nat),
+                            u ≤ t →
+                              t < v →
+                                (TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                                    { cell := (i, 0), side := s } ↔
+                                  t + 7 = v ∨ t + 6 = v ∨ t + 3 = v ∨ t + 2 = v)
+'TurmiteLean.Highways.PlateauRowZero.five_visit_timetable' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauRowZero.five_visit_unique : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (ρ : Nat),
+            TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+              v ≤ u + ρ + 8 →
+                ∀ (i j : Int),
+                  TurmiteLean.Highways.PlateauSeparation.returnMask u v (i, 0) ∧
+                      TurmiteLean.Highways.PlateauRowZero.visitTotal u v (i, 0) = 5 →
+                    TurmiteLean.Highways.PlateauSeparation.returnMask u v (j, 0) ∧
+                        TurmiteLean.Highways.PlateauRowZero.visitTotal u v (j, 0) = 5 →
+                      i = j
+'TurmiteLean.Highways.PlateauRowZero.five_visit_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauRowZero.first_contact_iff_five_gap_seven : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (ρ : Nat),
+            TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+              v = u + ρ + 7 →
+                ∀ (i : Int),
+                  TurmiteLean.Highways.PlateauFirstContact.SinglePass u v ρ (i, 0) ↔
+                    TurmiteLean.Highways.PlateauSeparation.returnMask u v (i, 0) ∧
+                      TurmiteLean.Highways.PlateauRowZero.visitTotal u v (i, 0) = 5
+'TurmiteLean.Highways.PlateauRowZero.first_contact_iff_five_gap_seven' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TurmiteLean.Highways.PlateauRowZero.five_visit_first_use : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (ρ : Nat),
+            TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+              v ≤ u + ρ + 8 →
+                ∀ (i : Int),
+                  TurmiteLean.Highways.PlateauSeparation.returnMask u v (i, 0) ∧
+                      TurmiteLean.Highways.PlateauRowZero.visitTotal u v (i, 0) = 5 →
+                    ∀ (s : TurmiteLean.Side),
+                      s = TurmiteLean.Side.east ∨ s = TurmiteLean.Side.west →
+                        TurmiteLean.Highways.PlateauSeparation.labelDifference u v { cell := (i, 0), side := s } = 0 →
+                          TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter (v - 7) TurmiteLean.Parity.blank)
+                            { cell := (i, 0), side := s }
+'TurmiteLean.Highways.PlateauRowZero.five_visit_first_use' depends on axioms: [propext, Classical.choice, Quot.sound]
+----- end stdout -----
+
+----- stderr, verbatim -----
+(empty: 0 bytes)
+----- end stderr -----
+
+Reading of the printed types (compared with the declarations at source lines 107, 118, 308, 236, 265 and 202).
+Common binders: u v : Nat, u % 2 = 1, v % 2 = 1, u < v, BlankReturnDataEq u v, ρ : Nat, FirstSinglePass u v ρ.
+A five-visit cell means returnMask u v (i, 0) and visitTotal u v (i, 0) = 5. Here g = v - (u + ρ), not v - u.
+1. five_visit_gap_ge_seven_core: no upper gap premise; every five-visit cell has 7 <= v - (u + ρ).
+2. five_visit_gap_ge_seven: premise v <= u + ρ + 8; every five-visit cell has 7 <= v - (u + ρ).
+3. five_visit_timetable: premise v <= u + ρ + 8; for a five-visit cell, a side s = east or west with
+   labelDifference 0 and every t with u <= t and t < v: OnGamma (lapIter t blank) of that side holds if and only if
+   t + 7 = v or t + 6 = v or t + 3 = v or t + 2 = v.
+4. five_visit_unique: premise v <= u + ρ + 8; two five-visit cells (i, 0) and (j, 0) have i = j (at most one).
+5. first_contact_iff_five_gap_seven: premise v = u + ρ + 7; SinglePass u v ρ (i, 0) holds if and only if (i, 0) is
+   a five-visit cell (both directions).
+6. five_visit_first_use: premise v <= u + ρ + 8; for a five-visit cell, each side s = east or west with
+   labelDifference 0 is OnGamma (lapIter (v - 7) blank).
+Each of the six axiom reports lists exactly propext, Classical.choice and Quot.sound.
+These results neither assert nor exclude the existence of a five-visit cell.

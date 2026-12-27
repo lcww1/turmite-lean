@@ -1,0 +1,188 @@
+M2: cumulative level rises on a ray, focused kernel verification
+
+Base commit (the sole parent):  5ff1a8f8a5165d66b757f7d05b7a411156cd6cf8
+Its parent:                     5338a4d84de9592fdacfc223c934c55e3bdabeb6
+Its tree:                       9df6c824ba978901f874a18429108eb7f9605d59
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version:                 Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version:                 Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source, the same relative path in the accepted reviewed copy and in this commit, mode 100644
+  TurmiteLean/Highways/PlateauBoundary/CumulativeRises.lean  (15032 bytes, 299 lines)
+    accepted SHA-256: b8cfa4ebf2a169325d2e9387a9be3c0b7ca10bd2a9bc905fbbbc2759300786d7
+    copied   SHA-256: b8cfa4ebf2a169325d2e9387a9be3c0b7ca10bd2a9bc905fbbbc2759300786d7
+  Comparison: byte-for-byte identical (cmp). Nothing was edited. The build and the checks below ran on these bytes.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build (LAKE_ARTIFACT_CACHE=false):
+  lake build TurmiteLean.Highways.PlateauBoundary.CumulativeRises
+  exit code: 0
+  target job line (duration omitted):
+    ✔ [231/231] Built TurmiteLean.Highways.PlateauBoundary.CumulativeRises
+  completion line: Build completed successfully (231 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the new one.
+
+Fresh check in a separate process, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (989 bytes, 16 lines, SHA-256 65e39fb95ec70993b6a19f146882f9acb57c80faaab548600d09f40dade516dc), verbatim -----
+import TurmiteLean.Highways.PlateauBoundary.CumulativeRises
+#print TurmiteLean.Highways.PlateauBoundary.riseColumn
+#print TurmiteLean.Highways.PlateauBoundary.riseLevel
+#print TurmiteLean.Highways.PlateauBoundary.risePrefix
+#print TurmiteLean.Highways.PlateauBoundary.riseCrossings
+#print TurmiteLean.Highways.PlateauBoundary.rayRises
+#check @TurmiteLean.Highways.PlateauBoundary.rise_prefix_bound
+#print axioms TurmiteLean.Highways.PlateauBoundary.rise_prefix_bound
+#check @TurmiteLean.Highways.PlateauBoundary.ray_rises_stable
+#print axioms TurmiteLean.Highways.PlateauBoundary.ray_rises_stable
+#check @TurmiteLean.Highways.PlateauBoundary.ray_rises_bound
+#print axioms TurmiteLean.Highways.PlateauBoundary.ray_rises_bound
+#check @TurmiteLean.Highways.PlateauBoundary.ray_rises_tight
+#print axioms TurmiteLean.Highways.PlateauBoundary.ray_rises_tight
+#check @TurmiteLean.Highways.PlateauBoundary.two_ray_rises_bound
+#print axioms TurmiteLean.Highways.PlateauBoundary.two_ray_rises_bound
+----- end stdin -----
+
+----- stdout (5538 bytes, 95 lines, SHA-256 1b95d66d8d7024f8b5bc0515cfb5f39efe6b1cd5cfc16d177e02d63b71252829), verbatim -----
+def TurmiteLean.Highways.PlateauBoundary.riseColumn : Bool → Nat → Int :=
+fun west n => if west = true then -(2 * (↑n + 1)) else 2 * (↑n + 1)
+def TurmiteLean.Highways.PlateauBoundary.riseLevel : Nat → Nat → Bool → Nat → Nat :=
+fun u v west n =>
+  TurmiteLean.Highways.PlateauBoundary.columnLevel u v (TurmiteLean.Highways.PlateauBoundary.riseColumn west n)
+def TurmiteLean.Highways.PlateauBoundary.risePrefix : Nat → Nat → Bool → Nat → Nat :=
+fun u v west x => Nat.brecOn x (TurmiteLean.Highways.PlateauBoundary.risePrefix._f u v west)
+def TurmiteLean.Highways.PlateauBoundary.riseCrossings : Nat → Nat → Bool → Nat → Nat :=
+fun u v west n =>
+  if west = true then
+    TurmiteLean.Highways.PlateauBoundary.crossingsBetween u v (TurmiteLean.Highways.PlateauBoundary.riseColumn west n)
+      (-2)
+  else
+    TurmiteLean.Highways.PlateauBoundary.crossingsBetween u v 2 (TurmiteLean.Highways.PlateauBoundary.riseColumn west n)
+def TurmiteLean.Highways.PlateauBoundary.rayRises : Nat → Nat → Bool → Nat :=
+fun u v west =>
+  if h : ∃ p N, ∀ (n : Nat), N ≤ n → TurmiteLean.Highways.PlateauBoundary.risePrefix u v west n = p then
+    Classical.choose h
+  else 0
+TurmiteLean.Highways.PlateauBoundary.rise_prefix_bound : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (west : Bool) (n : Nat),
+            4 * TurmiteLean.Highways.PlateauBoundary.risePrefix u v west n ≤
+              TurmiteLean.Highways.PlateauBoundary.riseCrossings u v west n +
+                  2 * TurmiteLean.Highways.PlateauBoundary.riseLevel u v west n +
+                2 * TurmiteLean.Highways.PlateauBoundary.riseLevel u v west 0
+'TurmiteLean.Highways.PlateauBoundary.rise_prefix_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.ray_rises_stable : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (west : Bool),
+            ∃ N,
+              ∀ (n : Nat),
+                N ≤ n →
+                  TurmiteLean.Highways.PlateauBoundary.riseLevel u v west n = 0 ∧
+                    TurmiteLean.Highways.PlateauBoundary.risePrefix u v west n =
+                      TurmiteLean.Highways.PlateauBoundary.rayRises u v west
+'TurmiteLean.Highways.PlateauBoundary.ray_rises_stable' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.ray_rises_bound : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (west : Bool),
+            4 * TurmiteLean.Highways.PlateauBoundary.rayRises u v west ≤
+              TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+                  (TurmiteLean.Highways.PlateauBoundary.CrossesRay
+                    (TurmiteLean.Highways.PlateauBoundary.riseColumn west 0))
+                  (v - u) +
+                2 * TurmiteLean.Highways.PlateauBoundary.riseLevel u v west 0
+'TurmiteLean.Highways.PlateauBoundary.ray_rises_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.ray_rises_tight : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (west : Bool),
+            4 * TurmiteLean.Highways.PlateauBoundary.rayRises u v west =
+                TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+                    (TurmiteLean.Highways.PlateauBoundary.CrossesRay
+                      (TurmiteLean.Highways.PlateauBoundary.riseColumn west 0))
+                    (v - u) +
+                  2 * TurmiteLean.Highways.PlateauBoundary.riseLevel u v west 0 →
+              ∀ (n : Nat),
+                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                    (TurmiteLean.Parity.axisHalfEdge
+                      (if west = true then TurmiteLean.Highways.PlateauBoundary.riseColumn west n - 1
+                      else TurmiteLean.Highways.PlateauBoundary.riseColumn west n + 1)) =
+                  2 *
+                    (TurmiteLean.Highways.PlateauBoundary.riseLevel u v west (n + 1) -
+                        TurmiteLean.Highways.PlateauBoundary.riseLevel u v west n +
+                      (TurmiteLean.Highways.PlateauBoundary.riseLevel u v west n -
+                        TurmiteLean.Highways.PlateauBoundary.riseLevel u v west (n + 1)))
+'TurmiteLean.Highways.PlateauBoundary.ray_rises_tight' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.two_ray_rises_bound : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          4 *
+              (TurmiteLean.Highways.PlateauBoundary.rayRises u v true +
+                TurmiteLean.Highways.PlateauBoundary.rayRises u v false) ≤
+            TurmiteLean.Highways.PlateauTwelveLap.lapTally u (TurmiteLean.Highways.PlateauBoundary.CrossesRay (-2))
+                  (v - u) +
+                TurmiteLean.Highways.PlateauTwelveLap.lapTally u (TurmiteLean.Highways.PlateauBoundary.CrossesRay 2)
+                  (v - u) +
+              2 *
+                (TurmiteLean.Highways.PlateauBoundary.columnLevel u v (-2) +
+                  TurmiteLean.Highways.PlateauBoundary.columnLevel u v 2)
+'TurmiteLean.Highways.PlateauBoundary.two_ray_rises_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+----- end stdout -----
+
+Comparison with the source
+  The five printed definitions agree with the source. risePrefix is printed as compiled recursion, so a further fresh
+  lake env lean --stdin process (exit code 0, no output on stderr) checked both of its equations by rfl:
+    risePrefix u v west 0 = riseLevel u v west 0
+    risePrefix u v west (n+1) = risePrefix u v west n + (riseLevel u v west (n+1) - riseLevel u v west n)
+  The five full printed types agree with the statements in the source, with all binders and hypotheses in order. The same
+  further process accepted each theorem as a proof of its source statement written out in full.
+  Each of the five axiom reports lists exactly propext, Classical.choice and Quot.sound.
+  A text scan of the source finds no sorry, admit, axiom, native_decide, bv_decide, unsafe, opaque, implemented_by, extern,
+  set_option, #eval or #reduce.
+
+Notation, for a fixed ray
+  Columns are signed integers on row zero. west = true is the negative ray, with columns -2, -4, -6, ..., and west = false the
+  positive ray, with columns 2, 4, 6, .... Index n is the column -2(n + 1) or 2(n + 1), so index 0 is at distance two.
+  J n (riseLevel) is the level of that column: (Q + 1) / 8 rounded down, with Q its north weight over [u, v).
+  P n (risePrefix) is the sum of the rises up to index n. The first rise is J 0, taken from a fictitious zero and not from the
+  level of the origin. Each later rise is the truncated difference J (n+1) - J n, so a fall adds nothing.
+  C n (riseCrossings) is the number of laps of [u, v) that cross row zero at an odd column strictly between the columns of
+  index 0 and n.
+  R (rayRises) is the eventual value of P n.
+  F is the number of laps of [u, v) that cross row zero at an odd column on the ray at distance at least three from the origin.
+  Neither C n nor F counts crossings at -1 or 1.
+
+The five results
+  All hold for all natural numbers u < v, both odd, that are returns of the blank history with equal return data
+  (BlankReturnDataEq u v), at arbitrary separation v - u. The first four hold on either ray.
+  rise_prefix_bound: 4 P n <= C n + 2 J n + 2 J 0 for every n.
+  ray_rises_stable: there is an N with J n = 0 and P n = R for all n >= N. So the fallback value 0 in the definition of
+  rayRises is not used under these hypotheses.
+  ray_rises_bound: 4R <= F + 2 J 0.
+  ray_rises_tight: if in addition 4R = F + 2 J 0, then for every n the south weight over [u, v) of the odd column between the
+  columns of index n and n + 1 is 2|J n - J (n+1)|. This is conditional on the equality, which is a hypothesis.
+  two_ray_rises_bound: the sum of the ray bounds for the two rays. Four times the sum of the two totals R is at most the sum
+  of the two counts F plus twice the sum of the levels of the columns -2 and 2.
+
+Limits
+  The results are necessary conditions on a pair of returns with equal data. Neither the existence nor the reachability of
+  such a pair is claimed, nor that equality is attained in any of the bounds.
+  No value of v - u is claimed to be excluded. In particular, no exclusion of D = 18 is claimed, where D = v - u.
+  Levels need not be monotone along a ray, and a ray may have level zero throughout.

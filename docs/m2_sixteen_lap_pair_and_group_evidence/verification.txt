@@ -1,0 +1,211 @@
+M2: the disjoint pair P and group R and the double visits to the origin at W = 20, focused kernel verification
+
+Base commit (the sole parent):  82be567ba0f98a25e5cf078b5167792b02c70707
+Its parent:                     9ceeeb50a4a822f6b9af9c00f0a23e14286c51c9
+Its tree:                       88ecccf40a36f4031d9fcc771a81b6f752fcfcd8
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version (exit code 0):   Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version (exit code 0):   Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source: TurmiteLean/Highways/PlateauSixteenLap/PairAndGroup.lean
+  SHA-256  d8a7280a82b8dbb0ea14e193c255446d24a0d754866cc44ef5b30860d741a0f2  (24491 bytes, 469 lines)
+  The committed file is the reviewed and accepted trial source byte for byte (cmp), including comments, whitespace and
+  the final LF. The build and the check below were run on these bytes.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauSixteenLap.PairAndGroup
+  exit code: 0
+  target job line (duration omitted): ✔ [221/221] Built TurmiteLean.Highways.PlateauSixteenLap.PairAndGroup
+  success line:                       Build completed successfully (221 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the target.
+
+Fresh check in a separate process, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (485 bytes, 16 lines, SHA-256 189c1e5450e8db11d27d7131063f4948006e017b3a6e3f3a508373ecf238b8bd), verbatim -----
+import TurmiteLean.Highways.PlateauSixteenLap.PairAndGroup
+open TurmiteLean.Highways.PlateauSixteenLap
+#print DoubleMate
+#print PRLayout
+#print OriginDoubles
+#print PRSouth
+#check @twenty_mark_roles
+#print axioms twenty_mark_roles
+#check @pair_group_disjoint
+#print axioms pair_group_disjoint
+#check @twenty_origin_doubles
+#print axioms twenty_origin_doubles
+#check @pair_group_south
+#print axioms pair_group_south
+#check @twenty_pr_decomposition
+#print axioms twenty_pr_decomposition
+----- end stdin -----
+
+----- stdout (5777 bytes, 100 lines, SHA-256 0116b9c45d06e0673a113f29f1501f01b79c7e76c76569bb5447c065bd4bd2f3), verbatim -----
+def TurmiteLean.Highways.PlateauSixteenLap.DoubleMate : Nat → Nat → TurmiteLean.Rotor → Nat → Prop :=
+fun u v b t =>
+  u ≤ t ∧
+    t < v ∧
+      TurmiteLean.Highways.PlateauTwelveLap.blockDouble (pairCell b) b t ∧
+        TurmiteLean.Highways.PlateauTwelveLap.blockDouble (0, 0) b (mirrorMate u v t)
+def TurmiteLean.Highways.PlateauSixteenLap.PRLayout : Nat → Nat → TurmiteLean.Rotor → Nat → Nat → Prop :=
+fun u v b p r =>
+  DoubleMate u v b p ∧
+    SingleMate u v b r ∧
+      GroupVisit (0, 0) (otherBlock b) 0 2 p ∧
+        GroupVisit (0, 0) b 0 2 (mirrorMate u v p) ∧
+          GroupVisit (pairCell b) b 0 2 p ∧
+            GroupVisit (pairCell b) (otherBlock b) 0 2 (mirrorMate u v p) ∧
+              FourLapGroup u b r ∧
+                [p, mirrorMate u v p, groupLap u r 0, groupLap u r 1, groupLap u r 2, groupLap u r 3].Nodup ∧
+                  ∀ (t : Nat),
+                    t ∈ [p, mirrorMate u v p, groupLap u r 0, groupLap u r 1, groupLap u r 2, groupLap u r 3] →
+                      u ≤ t ∧ t < v
+def TurmiteLean.Highways.PlateauSixteenLap.OriginDoubles : Nat → Nat → TurmiteLean.Rotor → Nat → Nat → Prop :=
+fun u v b p r =>
+  [p, mirrorMate u v p, r, extraLap u r].Nodup ∧
+    ∀ (t : Nat),
+      u ≤ t →
+        t < v →
+          (TurmiteLean.Highways.PlateauTwelveLap.blockDouble (0, 0) b t ↔ t = mirrorMate u v p) ∧
+            (TurmiteLean.Highways.PlateauTwelveLap.blockDouble (0, 0) (otherBlock b) t ↔
+                t = p ∨ t = r ∨ t = extraLap u r) ∧
+              (TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) (0, 0) = 2 ↔
+                t = p ∨ t = mirrorMate u v p ∨ t = groupLap u r 0 ∨ t = groupLap u r 3)
+def TurmiteLean.Highways.PlateauSixteenLap.PRSouth : Nat → Nat → TurmiteLean.Rotor → Nat → Nat → Prop :=
+fun u v b p r =>
+  (∀ (t : Nat),
+      t ∈ [p, mirrorMate u v p, groupLap u r 0, groupLap u r 1, groupLap u r 2, groupLap u r 3] →
+        TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+          { cell := pairCell b, side := TurmiteLean.Side.south }) ∧
+    ∀ (t : Nat),
+      u ≤ t →
+        t < v →
+          TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) (0, 0) = 2 →
+            TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+              { cell := pairCell b, side := TurmiteLean.Side.south }
+twenty_mark_roles : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 16 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } =
+                20 →
+              ∀ (b : TurmiteLean.Rotor),
+                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := pairSide b } = 12 →
+                  ∀ (i j : Nat),
+                    TwoMarks u v b i j →
+                      DoubleMate u v b i ∧ SingleMate u v b j ∨ SingleMate u v b i ∧ DoubleMate u v b j
+'TurmiteLean.Highways.PlateauSixteenLap.twenty_mark_roles' depends on axioms: [propext, Classical.choice, Quot.sound]
+pair_group_disjoint : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 16 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (b : TurmiteLean.Rotor) (p r : Nat), DoubleMate u v b p → SingleMate u v b r → PRLayout u v b p r
+'TurmiteLean.Highways.PlateauSixteenLap.pair_group_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+twenty_origin_doubles : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 16 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } =
+                20 →
+              ∀ (b : TurmiteLean.Rotor),
+                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := pairSide b } = 12 →
+                  ∀ (p r : Nat), PRLayout u v b p r → OriginDoubles u v b p r
+'TurmiteLean.Highways.PlateauSixteenLap.twenty_origin_doubles' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+pair_group_south : ∀ (u v : Nat) (b : TurmiteLean.Rotor) (p r : Nat),
+  PRLayout u v b p r → OriginDoubles u v b p r → PRSouth u v b p r
+'TurmiteLean.Highways.PlateauSixteenLap.pair_group_south' depends on axioms: [propext, Classical.choice, Quot.sound]
+twenty_pr_decomposition : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 16 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } =
+                20 →
+              ∃ b i j p r,
+                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := pairSide b } = 12 ∧
+                  TwoMarks u v b i j ∧
+                    FourUses u v b i j ∧
+                      (p = i ∧ r = j ∨ p = j ∧ r = i) ∧ PRLayout u v b p r ∧ OriginDoubles u v b p r ∧ PRSouth u v b p r
+'TurmiteLean.Highways.PlateauSixteenLap.twenty_pr_decomposition' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+----- end stdout -----
+
+Review: the four printed definitions and all five printed types were compared by reading with the source, every hypothesis
+and the scope of every quantifier included. The window is [u, v): laps t with u <= t < v, with absolute lap numbers.
+Symbols and rotors are read before the lap. O = (0,0), X = pairCell b, which is (-1,0) for b = left and (1,0) for
+b = right. A is the block b and B the other block. pairCell, pairSide, otherBlock, mirrorMate, TwoMarks and FourUses are
+inherited from MarkedPairs.lean; groupLap, extraLap, GroupVisit, SingleMate and FourLapGroup from FourLapGroup.lean.
+A mark (for b) is a lap that starts with X in A and visits X twice. A double visit is a lap with exactly two visits.
+Definitions
+  DoubleMate u v b t (line 46): t is a mark in [u, v) and its mate visits O twice from A. SingleMate differs only in the
+  negation of this last condition, so no mark has both roles.
+  PRLayout u v b p r (line 52): DoubleMate for p and SingleMate for r; the table below; the six listed laps are pairwise
+  distinct and lie in [u, v). P is p and its mate, R is groupLap u r k for k = 0, 1, 2, 3.
+          p      mate of p    R position 0   1      2      3
+    O     B0 d   A0 d         B0 d           A0 s   A1 s   B0 d
+    X     A0 d   B0 d         as in FourLapGroup u b r, by the parity of r
+  The digit is the parity of the symbol in its block; s and d are exactly one and exactly two visits. The list order is
+  not an order in time.
+  OriginDoubles u v b p r (line 64): p, its mate, r and extraLap u r are pairwise distinct, and three equivalences hold for
+  every t in [u, v): t is an A double of O iff it is the mate of p; t is a B double of O iff it is p, r or extraLap u r;
+  t visits O twice iff it is p, its mate, or position 0 or 3 of R.
+  PRSouth u v b p r (line 73): each of the six laps uses the south side of X, and so does every lap of [u, v) that visits
+  O twice. Both parts are implications.
+
+What each theorem assumes. "Base" is: u and v odd, u < v, v = u + 16 and equal return data of the blank history.
+                                 Base   W = 20   weight 12   other premises
+  twenty_mark_roles (193)        yes    yes      yes         TwoMarks u v b i j
+  pair_group_disjoint (248)      yes    no       no          DoubleMate u v b p, SingleMate u v b r
+  twenty_origin_doubles (306)    yes    yes      yes         PRLayout u v b p r
+  pair_group_south (413)         no     no       no          PRLayout u v b p r, OriginDoubles u v b p r
+  twenty_pr_decomposition (447)  yes    yes      no          none; b, i, j, p and r are conclusions
+W is the sum of the west and the east weight of O. "Weight 12" is the premise that O has weight 12 on its side pairSide b.
+In the first four theorems b is arbitrary, left or right.
+
+Results
+  twenty_mark_roles: of the two given marks i < j one has a double mate and the other a single mate, in either order.
+  pair_group_disjoint: any p and r with these roles, for the same b, have the layout PRLayout. In particular the six laps
+  are distinct. W = 20 is not used; that such p and r are present is a premise here.
+  twenty_origin_doubles: the only A double at O is at the mate of p. The B doubles at O are exactly p, r and extraLap u r.
+  pair_group_south: a consequence of the two named properties alone, with no separate premise on parity, separation, return
+  data or W. All six laps use X south, so every double visit to O in the window does, and so do both middle positions 1
+  and 2 of R, where O is visited once.
+  twenty_pr_decomposition: there are b, i, j, p and r such that O has weight 12 on pairSide b, TwoMarks and FourUses hold
+  for b, i and j, (p, r) is (i, j) or (j, i), and PRLayout, OriginDoubles and PRSouth hold for b, p and r. The same b, the
+  same two marks and the same p and r serve all these conjuncts. So the two marks give one P and one R.
+Points checked
+  Both directions: b = left has X = (-1,0) and the west side of O, b = right has X = (1,0) and the east side.
+  Both orders: p may be the earlier or the later mark. Which one, the direction and the parities of p and r are left open.
+  The join: the mate of v - 1 is u and the mate of u is v - 1; groupLap reads the window cyclically, u after u + 15. The
+  layout covers P or R across the join.
+  Endpoints of R: r and extraLap u r are positions 0 and 3 for even r, 3 and 0 for odd r. So the four laps of the third
+  equivalence are the lap of the first and the three of the second.
+Verdict: the definitions and all five types agree with the source, including the six distinct positions, the three
+equivalences, the scope of the binders and the witnesses.
+Axioms: each of the five theorems depends on exactly propext, Classical.choice and Quot.sound.
+Source scan: no sorry, admit, axiom declaration, native_decide, unsafe, extern, implemented_by, opaque, set_option,
+macro, elab, #eval or #reduce.
+
+Scope: these are conditional statements about a hypothetical pair at separation sixteen with equal return data. No
+converse of the south statement is claimed: a lap that uses X south need not visit O twice, and the six laps are not said
+to be all laps of the window that use X south. No occurrence of such a pair, no exclusion of separation sixteen or of
+W = 20 and no new gap bound is proved here.

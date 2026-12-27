@@ -1,0 +1,268 @@
+M2: row-zero weights and extreme columns at separation ten, focused kernel verification
+
+Base commit (the sole parent):  7b81c5f0a987cade6a34f6a2ceb9d35a30cc7fb4
+Its parent:                     118480320bd2aaab4cd4af33a855264d22b1d0ce
+Its tree:                       cfbc9daf9b368fd3a1afdc0e126a6df2f83f9e53
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version (exit code 0):   Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version (exit code 0):   Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source: TurmiteLean/Highways/PlateauTenLap/RowWeights.lean
+  accepted SHA-256  fe219fed21a7d29b73b1ff0f658e0de9e3b07d59c679e188d925339bd3ae327e  (32355 bytes, 559 lines)
+  copied SHA-256    fe219fed21a7d29b73b1ff0f658e0de9e3b07d59c679e188d925339bd3ae327e  (32355 bytes, 559 lines)
+  cmp of the copy against the accepted file: exit code 0 (identical)
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauTenLap.RowWeights
+  exit code: 0
+  target job line (duration omitted): ✔ [204/204] Built TurmiteLean.Highways.PlateauTenLap.RowWeights
+  success line:                       Build completed successfully (204 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout are axiom reports from 10 inherited modules, none from the target.
+
+Fresh check, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (409 bytes, 13 lines, SHA-256 d49bf6052fc5d4bcc07a8f7aad08482706fd1c71ba5090eb2c38f72f26b7d04f), verbatim -----
+import TurmiteLean.Highways.PlateauTenLap.RowWeights
+open TurmiteLean.Highways.PlateauTenLap
+#print TenEnd
+#check @ten_lap_even_weights
+#print axioms ten_lap_even_weights
+#check @ten_lap_origin_weights
+#print axioms ten_lap_origin_weights
+#check @ten_lap_odd_weights
+#print axioms ten_lap_odd_weights
+#check @ten_lap_extremes
+#print axioms ten_lap_extremes
+#check @ten_end_bounds
+#print axioms ten_end_bounds
+----- end stdin -----
+
+----- stdout (12185 bytes, 183 lines, SHA-256 8ab1ba3ad46d06f84dc677f9ac3b0e086a3e0968c68d65c892bc0f2a7de8b501), verbatim -----
+def TurmiteLean.Highways.PlateauTenLap.TenEnd : Nat → Nat → Int → TurmiteLean.Side → Prop :=
+fun u v i outward =>
+  (TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (i, 0), side := outward.opposite } = 4 ∨
+      TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (i, 0), side := outward.opposite } = 8) ∧
+    (¬TurmiteLean.Highways.PlateauSeparation.returnMask u v (i, 0) ∧
+        TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (i, 0), side := outward } = 0 ∧
+          2 * TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (i, 0), side := TurmiteLean.Side.north } =
+              TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (i, 0), side := outward.opposite } ∧
+            2 * TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (i, 0), side := TurmiteLean.Side.south } =
+              TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (i, 0), side := outward.opposite } ∨
+      TurmiteLean.Highways.PlateauSeparation.returnMask u v (i, 0) ∧
+        TurmiteLean.Highways.PlateauRowZero.visitTotal u v (i, 0) = 5 ∧
+          TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (i, 0), side := outward.opposite } = 4 ∧
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (i, 0), side := outward } = 1 ∧
+              TurmiteLean.Highways.PlateauSeparation.labelDifference u v { cell := (i, 0), side := outward } = 1 ∧
+                TurmiteLean.Highways.PlateauSeparation.labelDifference u v
+                      { cell := (i, 0), side := outward.opposite } =
+                    0 ∧
+                  (TurmiteLean.Highways.PlateauRowZero.BetaSchedule u v i outward ∧
+                      TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                            { cell := (i, 0), side := TurmiteLean.Side.north } =
+                          3 ∧
+                        TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                            { cell := (i, 0), side := TurmiteLean.Side.south } =
+                          2 ∨
+                    TurmiteLean.Highways.PlateauRowZero.DeltaSchedule u v i outward ∧
+                      TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                            { cell := (i, 0), side := TurmiteLean.Side.north } =
+                          1 ∧
+                        TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                            { cell := (i, 0), side := TurmiteLean.Side.south } =
+                          4))
+ten_lap_even_weights : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 10 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (i : Int),
+              i % 2 = 0 →
+                i ≠ 0 →
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                        { cell := (i, 0), side := TurmiteLean.Side.south } =
+                      0 ∧
+                    TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                          { cell := (i, 0), side := TurmiteLean.Side.north } =
+                        TurmiteLean.Highways.PlateauRowZero.visitTotal u v (i, 0) ∧
+                      (TurmiteLean.Highways.PlateauEightLap.EightMarked u v i ∧
+                          ¬TurmiteLean.Highways.PlateauSeparation.returnMask u v (i, 0) ∧
+                            TurmiteLean.Highways.PlateauRowZero.visitTotal u v (i, 0) = 8 ∧
+                              TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                    { cell := (i, 0), side := TurmiteLean.Side.east } =
+                                  4 ∧
+                                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                    { cell := (i, 0), side := TurmiteLean.Side.west } =
+                                  4 ∨
+                        ¬TurmiteLean.Highways.PlateauEightLap.EightMarked u v i ∧
+                          (TurmiteLean.Highways.PlateauSeparation.returnMask u v (i, 0) ∧
+                                TurmiteLean.Highways.PlateauRowZero.visitTotal u v (i, 0) = 1 ∨
+                              ¬TurmiteLean.Highways.PlateauSeparation.returnMask u v (i, 0) ∧
+                                TurmiteLean.Highways.PlateauRowZero.visitTotal u v (i, 0) = 0) ∧
+                            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                  { cell := (i, 0), side := TurmiteLean.Side.east } ≤
+                                1 ∧
+                              TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                  { cell := (i, 0), side := TurmiteLean.Side.west } ≤
+                                1)
+'TurmiteLean.Highways.PlateauTenLap.ten_lap_even_weights' depends on axioms: [propext, Classical.choice, Quot.sound]
+ten_lap_origin_weights : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 10 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ¬TurmiteLean.Highways.PlateauSeparation.returnMask u v (0, 0) ∧
+              ¬TurmiteLean.Highways.PlateauSeparation.returnMask u v (-1, 0) ∧
+                ¬TurmiteLean.Highways.PlateauSeparation.returnMask u v (1, 0) ∧
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                        { cell := (0, 0), side := TurmiteLean.Side.south } =
+                      10 ∧
+                    (TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                            { cell := (0, 0), side := TurmiteLean.Side.east } =
+                          4 ∨
+                        TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                            { cell := (0, 0), side := TurmiteLean.Side.east } =
+                          8) ∧
+                      (TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                              { cell := (0, 0), side := TurmiteLean.Side.west } =
+                            4 ∨
+                          TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                              { cell := (0, 0), side := TurmiteLean.Side.west } =
+                            8) ∧
+                        TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                              { cell := (0, 0), side := TurmiteLean.Side.east } +
+                            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                              { cell := (0, 0), side := TurmiteLean.Side.west } =
+                          10 +
+                            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                              { cell := (0, 0), side := TurmiteLean.Side.north }
+'TurmiteLean.Highways.PlateauTenLap.ten_lap_origin_weights' depends on axioms: [propext, Classical.choice, Quot.sound]
+ten_lap_odd_weights : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 10 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (i : Int),
+              i % 2 = 1 →
+                2 ∣
+                    TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                      { cell := (i, 0), side := TurmiteLean.Side.south } ∧
+                  (¬TurmiteLean.Highways.PlateauSeparation.returnMask u v (i, 0) ∧
+                      4 ∣
+                          TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                            { cell := (i, 0), side := TurmiteLean.Side.east } ∧
+                        4 ∣
+                          TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                            { cell := (i, 0), side := TurmiteLean.Side.west } ∨
+                    TurmiteLean.Highways.PlateauSeparation.returnMask u v (i, 0) ∧
+                      (TurmiteLean.Highways.PlateauRowZero.visitTotal u v (i, 0) = 1 ∧
+                          TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                { cell := (i, 0), side := TurmiteLean.Side.south } =
+                              0 ∧
+                            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                { cell := (i, 0), side := TurmiteLean.Side.north } =
+                              1 ∨
+                        TurmiteLean.Highways.PlateauRowZero.visitTotal u v (i, 0) = 5 ∧
+                          TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v 3))
+'TurmiteLean.Highways.PlateauTenLap.ten_lap_odd_weights' depends on axioms: [propext, Classical.choice, Quot.sound]
+ten_lap_extremes : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 10 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∃ a b,
+              TurmiteLean.Highways.PlateauEightLap.EightMarked u v a ∧
+                TurmiteLean.Highways.PlateauEightLap.EightMarked u v b ∧
+                  (∀ (i : Int), TurmiteLean.Highways.PlateauEightLap.EightMarked u v i → a ≤ i ∧ i ≤ b) ∧
+                    a % 2 = 0 ∧
+                      b % 2 = 0 ∧
+                        a ≤ 0 ∧
+                          0 ≤ b ∧
+                            TenEnd u v (a - 1) TurmiteLean.Side.west ∧
+                              TenEnd u v (b + 1) TurmiteLean.Side.east ∧
+                                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                        { cell := (a - 1, 0), side := TurmiteLean.Side.west } +
+                                      TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                        { cell := (b + 1, 0), side := TurmiteLean.Side.east } ≤
+                                    1 ∧
+                                  (∀ (i : Int),
+                                      i % 2 = 1 →
+                                        i < a - 1 ∨ b + 1 < i →
+                                          TurmiteLean.Highways.PlateauRowZero.visitTotal u v (i, 0) ≤ 1 ∧
+                                            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                                { cell := (i, 0), side := TurmiteLean.Side.south } =
+                                              0) ∧
+                                    ∀ (k : Nat),
+                                      k < 10 →
+                                        ∃ j,
+                                          j % 2 = 1 ∧
+                                            a - 1 ≤ j ∧
+                                              j ≤ b + 1 ∧
+                                                ∀ (i : Int),
+                                                  TurmiteLean.Parity.OnGamma
+                                                      (TurmiteLean.Parity.lapIter (u + k) TurmiteLean.Parity.blank)
+                                                      (TurmiteLean.Parity.axisHalfEdge i) ↔
+                                                    i = 0 ∨ i = j
+'TurmiteLean.Highways.PlateauTenLap.ten_lap_extremes' depends on axioms: [propext, Classical.choice, Quot.sound]
+ten_end_bounds : ∀ (u v : Nat) (i : Int) (outward : TurmiteLean.Side),
+  TenEnd u v i outward →
+    TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (i, 0), side := TurmiteLean.Side.south } ≤ 4 ∧
+      (TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (i, 0), side := outward.opposite } = 4 →
+          TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (i, 0), side := TurmiteLean.Side.north } ≤
+            2 + TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (i, 0), side := outward }) ∧
+        ∀ (t : Nat),
+          u ≤ t →
+            t < v →
+              TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                  { cell := (i, 0), side := outward } →
+                TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                  { cell := (i, 0), side := TurmiteLean.Side.north }
+'TurmiteLean.Highways.PlateauTenLap.ten_end_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+----- end stdout -----
+
+Type review: the printed definition and the five printed types were compared by reading with the accepted source.
+The first four theorems assume odd u < v with v = u + 10 and BlankReturnDataEq u v. Weights and visit totals are over the
+ten laps u, ..., u + 9. N, S, E, W are the weights of the four sides of the row-zero cell (i,0) under discussion; the mask
+is returnMask u v. Column i is marked (EightMarked) if i = 0, or if i is even with visit total 8.
+TenEnd (line 45)
+  The inward weight is 4 or 8, and one of two alternatives holds. Off the mask: outward weight 0 and 2N = 2S = inward
+  weight. On the mask: visit total 5, inward weight 4, outward weight 1, label difference 1 outward and 0 inward, and
+  either the β schedule with N = 3, S = 2 or the δ schedule with N = 1, S = 4.
+ten_lap_even_weights (line 101)
+  For even i ≠ 0: S = 0 and N is the visit total. Either i is marked and off the mask, with visit total 8 and E = W = 4;
+  or i is unmarked, with visit total 1 on the mask or 0 off it, and E ≤ 1, W ≤ 1.
+ten_lap_origin_weights (line 140)
+  Columns 0, -1 and 1 are off the mask. At the origin S = 10, E is 4 or 8, W is 4 or 8, and E + W = 10 + N.
+ten_lap_odd_weights (line 174)
+  For odd i: 2 divides S. Off the mask, 4 divides E and W. On the mask, either the visit total is 1 with S = 0 and N = 1,
+  or the visit total is 5 and FirstSinglePass u v 3 holds.
+ten_lap_extremes (line 453)
+  There are a and b, both marked and even, with a ≤ 0 ≤ b and every marked column in [a, b]. TenEnd holds at a - 1 with
+  outward side west and at b + 1 with outward side east, and the two outward weights add up to at most 1. Every odd column
+  outside [a - 1, b + 1] has visit total at most 1 and S = 0. For every k < 10 there is an odd j in [a - 1, b + 1] such
+  that the lap at u + k uses the south side of (i,0) if and only if i = 0 or i = j. The pair a, b is quantified before k,
+  so one pair serves all ten laps; j may depend on k.
+ten_end_bounds (line 539)
+  For arbitrary u, v, i and outward side, from TenEnd alone: S ≤ 4; if the inward weight is 4 then N is at most 2 plus the
+  outward weight; and every lap t with u ≤ t < v that uses the outward side also uses north. No parity, separation or
+  return-data hypothesis is assumed.
+Two separations: D = v - u = 10 is the hypothesis. The first-contact gap is g = v - (u + ρ) = 10 - ρ, with ρ the least
+single-pass offset; the source proves ρ ≥ 3, hence g ≤ 7, and uses the row-zero results in the range v ≤ u + ρ + 8. No
+public statement assumes a value of ρ; ρ = 3, that is g = 7, is a conclusion at an odd mask column with five visits.
+Verdict: the printed definition and all five printed types, every binder and hypothesis included, agree with the source.
+Axioms: each of the five theorems uses exactly propext, Classical.choice and Quot.sound.
+Source scan: no sorry, admit, axiom declaration, native_decide, unsafe, extern, implemented_by, opaque, set_option,
+macro, elab, #eval or #reduce.
+
+Scope: these are conditional bounds, necessary conditions on a pair of returns at separation ten with equal return data.
+They do not establish that such a pair, a marked column other than 0, or a masked end occurs. They do not rule out any
+configuration of signs of the extremes: a = 0 or a < 0, with b = 0 or b > 0. They do not prove the ten-lap exclusion.

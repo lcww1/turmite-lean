@@ -1,0 +1,120 @@
+M2 row zero: two timetables of the base curve at gap eight, focused kernel verification
+
+Base commit (the sole parent):  12734881d31e2b3da21ad852cac811441e854291
+Its parent:                     7bbbddee1823ddad98bbe62481252a7f27f70970
+Its tree:                       16c100b2ece1f2db5e53761bef84079b53ddf4b0
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version (exit code 0):   Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version (exit code 0):   Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source: TurmiteLean/Highways/PlateauRowZero/GapEightTwoTimetables.lean
+  accepted SHA-256  0ecb934a64f3a9e74604f3cb535628e60fb55fc0f5fcaf1fcd39e669eacba8c9  (5015 bytes, 77 lines)
+  copied SHA-256    0ecb934a64f3a9e74604f3cb535628e60fb55fc0f5fcaf1fcd39e669eacba8c9  (5015 bytes, 77 lines)
+  cmp of the copy against the accepted file: exit code 0 (identical)
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauRowZero.GapEightTwoTimetables
+  exit code: 0
+  target job line (duration omitted): ✔ [206/206] Built TurmiteLean.Highways.PlateauRowZero.GapEightTwoTimetables
+  success line:                       Build completed successfully (206 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout are from 10 inherited modules, none from the target.
+
+Fresh check, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (313 bytes, 7 lines, SHA-256 0feef4b92433dd1f19def3bf2dfb88dcadc1c132559fccb50e2087feb07a40b0), verbatim -----
+import TurmiteLean.Highways.PlateauRowZero.GapEightTwoTimetables
+open TurmiteLean.Highways.PlateauRowZero
+#print EdgeTimetable
+#check @base_curve_two_timetables_gap_eight
+#print axioms base_curve_two_timetables_gap_eight
+#check @base_curve_timetable_iff_gap_eight
+#print axioms base_curve_timetable_iff_gap_eight
+----- end stdin -----
+
+----- stdout (3426 bytes, 56 lines, SHA-256 c80e9a38b6293fe03a9ed60f947f8d2e75326a691b732f3cdcf55bf94ba3dce2), verbatim -----
+def TurmiteLean.Highways.PlateauRowZero.EdgeTimetable : Nat → Nat → TurmiteLean.LatticeHalfEdge → List Nat → Prop :=
+fun u v p offsets =>
+  ∀ (t : Nat),
+    u ≤ t →
+      t < v → (TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) p ↔ v - t ∈ offsets)
+base_curve_two_timetables_gap_eight : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (ρ : Nat),
+            TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+              v = u + ρ + 8 →
+                ∀ (i : Int),
+                  TurmiteLean.Highways.PlateauSeparation.returnMask u v (i, 0) ∧ visitTotal u v (i, 0) = 5 →
+                    ∀ (p : TurmiteLean.Side),
+                      p = TurmiteLean.Side.east ∨ p = TurmiteLean.Side.west →
+                        TurmiteLean.Highways.PlateauSeparation.labelDifference u v { cell := (i, 0), side := p } = 1 →
+                          ∀ (z : TurmiteLean.LatticeHalfEdge),
+                            (TurmiteLean.Parity.tiling
+                                    (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank)).CurveConnected
+                                { cell := (i, 0), side := p } z →
+                              TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter (v - 1) TurmiteLean.Parity.blank)
+                                  z →
+                                EdgeTimetable u v z [1] ∨ EdgeTimetable u v z [3, 2, 1]
+'TurmiteLean.Highways.PlateauRowZero.base_curve_two_timetables_gap_eight' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+base_curve_timetable_iff_gap_eight : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (ρ : Nat),
+            TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+              v = u + ρ + 8 →
+                ∀ (i : Int),
+                  TurmiteLean.Highways.PlateauSeparation.returnMask u v (i, 0) ∧ visitTotal u v (i, 0) = 5 →
+                    ∀ (p : TurmiteLean.Side),
+                      p = TurmiteLean.Side.east ∨ p = TurmiteLean.Side.west →
+                        TurmiteLean.Highways.PlateauSeparation.labelDifference u v { cell := (i, 0), side := p } = 1 →
+                          ∀ (z : TurmiteLean.LatticeHalfEdge),
+                            (TurmiteLean.Parity.tiling
+                                    (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank)).CurveConnected
+                                { cell := (i, 0), side := p } z →
+                              TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter (v - 1) TurmiteLean.Parity.blank)
+                                  z →
+                                (EdgeTimetable u v z [1] ↔
+                                    ¬TurmiteLean.Parity.OnGamma
+                                        (TurmiteLean.Parity.lapIter (v - 3) TurmiteLean.Parity.blank) z) ∧
+                                  (EdgeTimetable u v z [3, 2, 1] ↔
+                                    TurmiteLean.Parity.OnGamma
+                                      (TurmiteLean.Parity.lapIter (v - 3) TurmiteLean.Parity.blank) z)
+'TurmiteLean.Highways.PlateauRowZero.base_curve_timetable_iff_gap_eight' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+----- end stdout -----
+
+Type review: the printed definition was compared by reading with its inherited source in
+TurmiteLean/Highways/PlateauRowZero/FiveTimetables.lean (line 30), and the two printed types with the accepted statements.
+Below, T_u is the tiling of the lap at u from the blank field, and Γ_t is the origin curve of the lap at t.
+EdgeTimetable u v z l
+  for every t with u ≤ t < v: z is on Γ_t if and only if v - t is in l. The iff covers every lap of [u, v).
+Hypotheses common to the two theorems
+  u and v odd; u < v; BlankReturnDataEq u v; FirstSinglePass u v ρ; v = u + ρ + 8 (gap exactly eight);
+  returnMask u v (i,0) and visitTotal u v (i,0) = 5; p is east or west; labelDifference u v ⟨(i,0),p⟩ = 1;
+  z is any half-edge connected to ⟨(i,0),p⟩ in T_u (the fixed component K) and on Γ_(v-1).
+base_curve_two_timetables_gap_eight (line 35)
+  EdgeTimetable u v z [1] or EdgeTimetable u v z [3, 2, 1]
+base_curve_timetable_iff_gap_eight (line 57)
+  EdgeTimetable u v z [1] if and only if z is not on Γ_(v-3), and
+  EdgeTimetable u v z [3, 2, 1] if and only if z is on Γ_(v-3), for that same z
+Verdict: the printed definition and both printed types, every binder included, agree with the source.
+Axioms: each of the two reports lists exactly propext, Classical.choice and Quot.sound.
+Source scan: no sorry, admit, axiom declaration, native_decide, unsafe, extern, implemented_by, opaque, set_option,
+macro, elab, #eval or #reduce.
+
+Scope: the theorems are conditional and concern each z separately. No u, v, cell or z satisfying the hypotheses is
+asserted to exist, neither list is asserted to be attained, different z in K are not asserted to have the same list,
+and K is not claimed to remain a component of a later tiling.

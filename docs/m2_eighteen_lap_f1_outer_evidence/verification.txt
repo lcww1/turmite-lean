@@ -1,0 +1,512 @@
+M2: the outer cells R, S, T, Q in the case F1 at separation eighteen, focused kernel verification
+
+Base commit (the sole parent):  51258cc9045c422796b8451f713d4459a39d1781
+Its parent:                     6907a293996a783345f8660caa4edaa336f0a78e
+Its tree:                       2a03d85b73a1c853080b73da03c926c0f8cf0bd6
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version (exit code 0):   Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version (exit code 0):   Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Sources, the same relative paths in the accepted reviewed set and in this commit, all mode 100644 here
+  TurmiteLean/Highways/PlateauEighteenLap/F1OuterSplit.lean  (28358 bytes, 503 lines)
+    accepted SHA-256: c365d4ada8c6c9f40842611ca21c70f589905e0e73bb751ae2be4612ec2dd080
+    copied   SHA-256: c365d4ada8c6c9f40842611ca21c70f589905e0e73bb751ae2be4612ec2dd080
+  TurmiteLean/Highways/PlateauEighteenLap/F1Immediate.lean  (46810 bytes, 834 lines)
+    accepted SHA-256: 18759ba76cbe862bc8266b08b5f8e638aaa24a52c21474d690a5822b8ae17da1
+    copied   SHA-256: 18759ba76cbe862bc8266b08b5f8e638aaa24a52c21474d690a5822b8ae17da1
+  TurmiteLean/Highways/PlateauEighteenLap/F1LargeCrossings.lean  (24137 bytes, 489 lines)
+    accepted SHA-256: 967b2ca0d84e9830251c19db9503346a6c62fed08a36fc758000cf8afb1bebf2
+    copied   SHA-256: 967b2ca0d84e9830251c19db9503346a6c62fed08a36fc758000cf8afb1bebf2
+  TurmiteLean/Highways/PlateauEighteenLap/F1QSchedule.lean  (26716 bytes, 475 lines)
+    accepted SHA-256: 7ee59486d957f08892de7ebf065b17cca2a3b610bef407bebb42c547bdd3d7b1
+    copied   SHA-256: 7ee59486d957f08892de7ebf065b17cca2a3b610bef407bebb42c547bdd3d7b1
+  Comparison: all four byte-for-byte identical (cmp). Nothing was edited. The build and the check below ran on these bytes.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauEighteenLap.F1QSchedule
+  exit code: 0
+  target job lines (any duration omitted):
+    ✔ [245/248] Built TurmiteLean.Highways.PlateauEighteenLap.F1OuterSplit
+    ✔ [246/248] Built TurmiteLean.Highways.PlateauEighteenLap.F1Immediate
+    ✔ [247/248] Built TurmiteLean.Highways.PlateauEighteenLap.F1LargeCrossings
+    ✔ [248/248] Built TurmiteLean.Highways.PlateauEighteenLap.F1QSchedule
+  success line: Build completed successfully (248 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the four new ones.
+
+Fresh check in a separate process, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (909 bytes, 33 lines, SHA-256 9f0eea963d0f7a5aed1add0a4f2ecea2f1e5c10e7642bfe0c035685ca699a822), verbatim -----
+import TurmiteLean.Highways.PlateauEighteenLap.F1QSchedule
+open TurmiteLean.Highways.PlateauEighteenLap
+#print cellR18
+#print cellS18
+#print cellT18
+#print cellQ18
+#print F1Side18
+#print F1OuterLinks18
+#print F1OuterSplit18
+#check @f1_outer_links
+#print axioms f1_outer_links
+#check @f1_outer_split
+#print axioms f1_outer_split
+#print F1Immediate18
+#print F1JTwoReturn18
+#check @f1_immediate_profile
+#print axioms f1_immediate_profile
+#check @f1_no_short_immediate
+#print axioms f1_no_short_immediate
+#check @f1_long_immediate
+#print axioms f1_long_immediate
+#check @f1_short_small_double
+#print axioms f1_short_small_double
+#check @f1_immediate_word
+#print axioms f1_immediate_word
+#print F1LargeRT18
+#check @f1_large_crossings
+#print axioms f1_large_crossings
+#print F1LargeSQ18
+#check @f1_Q_four_doubles
+#print axioms f1_Q_four_doubles
+#check @f1_large_outer_schedule
+#print axioms f1_large_outer_schedule
+----- end stdin -----
+
+----- stdout (21053 bytes, 384 lines, SHA-256 5e6819bbe9691f75f0e073c2ce14abddec0d59b55432dde6b476597088c6bad0), verbatim -----
+def TurmiteLean.Highways.PlateauEighteenLap.cellR18 : TurmiteLean.Rotor → TurmiteLean.Cell :=
+fun b => if b = TurmiteLean.Rotor.left then (-3, 0) else (3, 0)
+def TurmiteLean.Highways.PlateauEighteenLap.cellS18 : TurmiteLean.Rotor → TurmiteLean.Cell :=
+fun b => above18 (cellR18 b)
+def TurmiteLean.Highways.PlateauEighteenLap.cellT18 : TurmiteLean.Rotor → TurmiteLean.Cell :=
+fun b => if b = TurmiteLean.Rotor.left then (-4, 0) else (4, 0)
+def TurmiteLean.Highways.PlateauEighteenLap.cellQ18 : TurmiteLean.Rotor → TurmiteLean.Cell :=
+fun b => above18 (cellT18 b)
+def TurmiteLean.Highways.PlateauEighteenLap.F1Side18 : Nat →
+  Nat → TurmiteLean.Cell → TurmiteLean.Side → List Nat → Prop :=
+fun u p x s ks =>
+  ∀ (k : Nat),
+    k < 18 →
+      (TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter (lap18 u p k) TurmiteLean.Parity.blank)
+          { cell := x, side := s } ↔
+        k ∈ ks)
+def TurmiteLean.Highways.PlateauEighteenLap.F1OuterLinks18 : Nat → Nat → TurmiteLean.Rotor → Prop :=
+fun u p b =>
+  have m := TurmiteLean.Highways.PlateauSixteenLap.pairSide b;
+  have σ := TurmiteLean.Parity.lapIter (lap18 u p 2) TurmiteLean.Parity.blank;
+  F1Side18 u p (cellR18 b) m.opposite [2] ∧
+    F1Side18 u p (cellS18 b) m.opposite [2] ∧
+      (TurmiteLean.Parity.tiling σ (cellP18 b)).mate m = TurmiteLean.Side.north ∧
+        (TurmiteLean.Parity.tiling σ (cellJ18 b)).mate TurmiteLean.Side.south = m.opposite ∧
+          (TurmiteLean.Parity.tiling σ (cellJ18 b)).mate m = TurmiteLean.Side.north ∧
+            (TurmiteLean.Parity.tiling σ (cellV18 b)).mate m = TurmiteLean.Side.north
+def TurmiteLean.Highways.PlateauEighteenLap.F1OuterSplit18 : Nat → Nat → TurmiteLean.Rotor → Prop :=
+fun u v b =>
+  have r := cellR18 b;
+  have x := cellT18 b;
+  have m := TurmiteLean.Highways.PlateauSixteenLap.pairSide b;
+  have W := fun y s => TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := y, side := s };
+  TurmiteLean.Parity.rotorOf (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank r) =
+      TurmiteLean.Highways.PlateauSixteenLap.otherBlock b ∧
+    W r m.opposite = 1 ∧
+      W r TurmiteLean.Side.north = 1 ∧
+        W r m = W x m.opposite ∧
+          (W x TurmiteLean.Side.north ≤ 1 ∧
+              W r m = 0 ∧ W r TurmiteLean.Side.south = 0 ∧ TurmiteLean.Highways.PlateauRowZero.visitTotal u v r = 1 ∨
+            7 ≤ W x TurmiteLean.Side.north ∧
+              W x TurmiteLean.Side.north ≤ 8 ∧
+                W r m = 4 ∧ W r TurmiteLean.Side.south = 4 ∧ TurmiteLean.Highways.PlateauRowZero.visitTotal u v r = 5)
+f1_outer_links : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 18 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (b : TurmiteLean.Rotor) (p : Nat),
+              Heavy18 u v b →
+                CommonClock18 u v b p →
+                  ZeroOut18 u b p →
+                    w18 u v b = 4 →
+                      ∀ (slots : List Nat),
+                        F1LinksAt u p b 0 slots →
+                          TurmiteLean.Parity.visitCount
+                                (TurmiteLean.Parity.lapIter (lap18 u p 0) TurmiteLean.Parity.blank) (cellV18 b) =
+                              0 →
+                            q18 u v b = 4 →
+                              (∃ t,
+                                  u ≤ t ∧
+                                    t < v ∧
+                                      TurmiteLean.Parity.visitCount
+                                          (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) (cellJ18 b) =
+                                        2) →
+                                lap18 u p 5 = u → F1OuterLinks18 u p b
+'TurmiteLean.Highways.PlateauEighteenLap.f1_outer_links' depends on axioms: [propext, Classical.choice, Quot.sound]
+f1_outer_split : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 18 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (b : TurmiteLean.Rotor) (p : Nat),
+              Heavy18 u v b →
+                CommonClock18 u v b p →
+                  ZeroOut18 u b p →
+                    w18 u v b = 4 →
+                      ∀ (slots : List Nat),
+                        F1LinksAt u p b 0 slots →
+                          TurmiteLean.Parity.visitCount
+                                (TurmiteLean.Parity.lapIter (lap18 u p 0) TurmiteLean.Parity.blank) (cellV18 b) =
+                              0 →
+                            q18 u v b = 4 →
+                              (∃ t,
+                                  u ≤ t ∧
+                                    t < v ∧
+                                      TurmiteLean.Parity.visitCount
+                                          (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) (cellJ18 b) =
+                                        2) →
+                                lap18 u p 5 = u → F1OuterSplit18 u v b
+'TurmiteLean.Highways.PlateauEighteenLap.f1_outer_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+def TurmiteLean.Highways.PlateauEighteenLap.F1Immediate18 : Nat → Nat → TurmiteLean.Rotor → Prop :=
+fun u p b =>
+  have T := TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter (lap18 u p 2) TurmiteLean.Parity.blank);
+  have i := (TurmiteLean.Highways.PlateauSixteenLap.pairSide b).opposite;
+  (T (cellR18 b)).mate i = TurmiteLean.Side.north ∧ (T (cellS18 b)).mate i = TurmiteLean.Side.south
+def TurmiteLean.Highways.PlateauEighteenLap.F1JTwoReturn18 : Nat → Nat → TurmiteLean.Rotor → Prop :=
+fun u p b =>
+  have j := above18 (cellJ18 b);
+  F1Side18 u p j (TurmiteLean.Highways.PlateauSixteenLap.pairSide b) [2] ∧
+    ∀ (k : Nat),
+      k < 18 →
+        TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter (lap18 u p k) TurmiteLean.Parity.blank) j =
+          if k = 2 then 2 else if k ∈ [16, 17, 3] then 1 else 0
+f1_immediate_profile : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 18 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (b : TurmiteLean.Rotor) (p : Nat),
+              Heavy18 u v b →
+                CommonClock18 u v b p →
+                  ZeroOut18 u b p →
+                    w18 u v b = 4 →
+                      ∀ (slots : List Nat),
+                        F1LinksAt u p b 0 slots →
+                          TurmiteLean.Parity.visitCount
+                                (TurmiteLean.Parity.lapIter (lap18 u p 0) TurmiteLean.Parity.blank) (cellV18 b) =
+                              0 →
+                            q18 u v b = 4 →
+                              (∃ t,
+                                  u ≤ t ∧
+                                    t < v ∧
+                                      TurmiteLean.Parity.visitCount
+                                          (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) (cellJ18 b) =
+                                        2) →
+                                lap18 u p 5 = u →
+                                  F1Immediate18 u p b →
+                                    TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                          { cell := cellT18 b, side := TurmiteLean.Side.north } ≤
+                                        1 ∧
+                                      TurmiteLean.Highways.PlateauRowZero.visitTotal u v (cellS18 b) = 1 ∧
+                                        F1Side18 u p (above18 (cellS18 b)) TurmiteLean.Side.south []
+'TurmiteLean.Highways.PlateauEighteenLap.f1_immediate_profile' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+f1_no_short_immediate : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 18 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (b : TurmiteLean.Rotor) (p : Nat),
+              Heavy18 u v b →
+                CommonClock18 u v b p →
+                  ZeroOut18 u b p →
+                    w18 u v b = 4 →
+                      ∀ (slots : List Nat),
+                        F1LinksAt u p b 0 slots →
+                          TurmiteLean.Parity.visitCount
+                                (TurmiteLean.Parity.lapIter (lap18 u p 0) TurmiteLean.Parity.blank) (cellV18 b) =
+                              0 →
+                            q18 u v b = 4 →
+                              (∃ t,
+                                  u ≤ t ∧
+                                    t < v ∧
+                                      TurmiteLean.Parity.visitCount
+                                          (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) (cellJ18 b) =
+                                        2) →
+                                lap18 u p 5 = u → F1BOffsets18 u p b [2, 3] → ¬F1Immediate18 u p b
+'TurmiteLean.Highways.PlateauEighteenLap.f1_no_short_immediate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+f1_long_immediate : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 18 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (b : TurmiteLean.Rotor) (p : Nat),
+              Heavy18 u v b →
+                CommonClock18 u v b p →
+                  ZeroOut18 u b p →
+                    w18 u v b = 4 →
+                      ∀ (slots : List Nat),
+                        F1LinksAt u p b 0 slots →
+                          TurmiteLean.Parity.visitCount
+                                (TurmiteLean.Parity.lapIter (lap18 u p 0) TurmiteLean.Parity.blank) (cellV18 b) =
+                              0 →
+                            q18 u v b = 4 →
+                              (∃ t,
+                                  u ≤ t ∧
+                                    t < v ∧
+                                      TurmiteLean.Parity.visitCount
+                                          (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) (cellJ18 b) =
+                                        2) →
+                                lap18 u p 5 = u →
+                                  F1BOffsets18 u p b [16, 17, 2, 3] → F1Immediate18 u p b → F1JTwoReturn18 u p b
+'TurmiteLean.Highways.PlateauEighteenLap.f1_long_immediate' depends on axioms: [propext, Classical.choice, Quot.sound]
+f1_short_small_double : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 18 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (b : TurmiteLean.Rotor) (p : Nat),
+              Heavy18 u v b →
+                CommonClock18 u v b p →
+                  ZeroOut18 u b p →
+                    w18 u v b = 4 →
+                      ∀ (slots : List Nat),
+                        F1LinksAt u p b 0 slots →
+                          TurmiteLean.Parity.visitCount
+                                (TurmiteLean.Parity.lapIter (lap18 u p 0) TurmiteLean.Parity.blank) (cellV18 b) =
+                              0 →
+                            q18 u v b = 4 →
+                              (∃ t,
+                                  u ≤ t ∧
+                                    t < v ∧
+                                      TurmiteLean.Parity.visitCount
+                                          (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) (cellJ18 b) =
+                                        2) →
+                                lap18 u p 5 = u →
+                                  F1BOffsets18 u p b [2, 3] →
+                                    TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                          { cell := cellT18 b, side := TurmiteLean.Side.north } ≤
+                                        1 →
+                                      TurmiteLean.Parity.visitCount
+                                          (TurmiteLean.Parity.lapIter (lap18 u p 2) TurmiteLean.Parity.blank)
+                                          (cellS18 b) =
+                                        2
+'TurmiteLean.Highways.PlateauEighteenLap.f1_short_small_double' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+f1_immediate_word : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 18 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (b : TurmiteLean.Rotor) (p : Nat),
+              Heavy18 u v b →
+                CommonClock18 u v b p →
+                  ZeroOut18 u b p →
+                    w18 u v b = 4 →
+                      ∀ (slots : List Nat),
+                        F1LinksAt u p b 0 slots →
+                          TurmiteLean.Parity.visitCount
+                                (TurmiteLean.Parity.lapIter (lap18 u p 0) TurmiteLean.Parity.blank) (cellV18 b) =
+                              0 →
+                            q18 u v b = 4 →
+                              (∃ t,
+                                  u ≤ t ∧
+                                    t < v ∧
+                                      TurmiteLean.Parity.visitCount
+                                          (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) (cellJ18 b) =
+                                        2) →
+                                lap18 u p 5 = u →
+                                  F1Immediate18 u p b →
+                                    F1BOffsets18 u p b [16, 17, 2, 3] ∧
+                                      F1JTwoReturn18 u p b ∧
+                                        F1Side18 u p (above18 (cellS18 b)) TurmiteLean.Side.north [2] ∧
+                                          TurmiteLean.Highways.PlateauRowZero.visitTotal u v (above18 (cellS18 b)) = 1
+'TurmiteLean.Highways.PlateauEighteenLap.f1_immediate_word' depends on axioms: [propext, Classical.choice, Quot.sound]
+def TurmiteLean.Highways.PlateauEighteenLap.F1LargeRT18 : Nat → Nat → Nat → TurmiteLean.Rotor → Nat → Prop :=
+fun u v p b D =>
+  have m := TurmiteLean.Highways.PlateauSixteenLap.pairSide b;
+  have r := cellR18 b;
+  have x := cellT18 b;
+  have h := TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := x, side := TurmiteLean.Side.north };
+  (D = 0 ∨ D = 2) ∧
+    F1Side18 u p r TurmiteLean.Side.south [10, 11, 2, 3] ∧
+      F1Side18 u p r TurmiteLean.Side.north [D] ∧
+        F1Side18 u p x m.opposite [10, 11, D, 3] ∧
+          (h = 7 ∧ F1Side18 u p x m [9, 16, 17] ∨ h = 8 ∧ F1Side18 u p x m [8, 9, 16, 17]) ∧
+            (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter (lap18 u p D) TurmiteLean.Parity.blank) r).mate
+                  TurmiteLean.Side.north =
+                m ∧
+              (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter (lap18 u p 2) TurmiteLean.Parity.blank) r).mate
+                  m.opposite =
+                TurmiteLean.Side.south
+f1_large_crossings : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 18 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (b : TurmiteLean.Rotor) (p : Nat),
+              Heavy18 u v b →
+                CommonClock18 u v b p →
+                  ZeroOut18 u b p →
+                    w18 u v b = 4 →
+                      ∀ (slots : List Nat),
+                        F1LinksAt u p b 0 slots →
+                          TurmiteLean.Parity.visitCount
+                                (TurmiteLean.Parity.lapIter (lap18 u p 0) TurmiteLean.Parity.blank) (cellV18 b) =
+                              0 →
+                            q18 u v b = 4 →
+                              (∃ t,
+                                  u ≤ t ∧
+                                    t < v ∧
+                                      TurmiteLean.Parity.visitCount
+                                          (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) (cellJ18 b) =
+                                        2) →
+                                lap18 u p 5 = u →
+                                  7 ≤
+                                      TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                        { cell := cellT18 b, side := TurmiteLean.Side.north } →
+                                    ∃ D, F1LargeRT18 u v p b D
+'TurmiteLean.Highways.PlateauEighteenLap.f1_large_crossings' depends on axioms: [propext, Classical.choice, Quot.sound]
+def TurmiteLean.Highways.PlateauEighteenLap.F1LargeSQ18 : Nat → Nat → Nat → TurmiteLean.Rotor → Nat → Prop :=
+fun u v p b D =>
+  have m := TurmiteLean.Highways.PlateauSixteenLap.pairSide b;
+  have s := cellS18 b;
+  have q := cellQ18 b;
+  have h := TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := cellT18 b, side := TurmiteLean.Side.north };
+  F1Side18 u p s TurmiteLean.Side.south [D] ∧
+    F1Side18 u p s m.opposite [2] ∧
+      F1Side18 u p s m [10, 17, D, 3] ∧
+        F1Side18 u p s TurmiteLean.Side.north [10, 17, 2, 3] ∧
+          F1Side18 u p q TurmiteLean.Side.north [10, 17, D, 3] ∧
+            F1Side18 u p q m.opposite [10, 17, D, 3] ∧
+              ∀ (k : Nat),
+                k < 18 →
+                  have σ := TurmiteLean.Parity.lapIter (lap18 u p k) TurmiteLean.Parity.blank;
+                  (TurmiteLean.Parity.visitCount σ q = 2 ↔ k ∈ [10, 17, D, 3]) ∧
+                    (TurmiteLean.Parity.visitCount σ q = 1 ↔ k = 8 ∧ h = 8 ∨ k ∈ [9, 11, 16]) ∧
+                      (0 < TurmiteLean.Parity.visitCount σ q → (TurmiteLean.Parity.rotorOf (σ q) = b ↔ k ∈ [10, 17, 3]))
+f1_Q_four_doubles : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 18 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (b : TurmiteLean.Rotor) (p : Nat),
+              Heavy18 u v b →
+                CommonClock18 u v b p →
+                  ZeroOut18 u b p →
+                    w18 u v b = 4 →
+                      ∀ (slots : List Nat),
+                        F1LinksAt u p b 0 slots →
+                          TurmiteLean.Parity.visitCount
+                                (TurmiteLean.Parity.lapIter (lap18 u p 0) TurmiteLean.Parity.blank) (cellV18 b) =
+                              0 →
+                            q18 u v b = 4 →
+                              (∃ t,
+                                  u ≤ t ∧
+                                    t < v ∧
+                                      TurmiteLean.Parity.visitCount
+                                          (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) (cellJ18 b) =
+                                        2) →
+                                lap18 u p 5 = u →
+                                  7 ≤
+                                      TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                        { cell := cellT18 b, side := TurmiteLean.Side.north } →
+                                    ∀ (D : Nat), F1LargeRT18 u v p b D → F1LargeSQ18 u v p b D
+'TurmiteLean.Highways.PlateauEighteenLap.f1_Q_four_doubles' depends on axioms: [propext, Classical.choice, Quot.sound]
+f1_large_outer_schedule : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 18 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (b : TurmiteLean.Rotor) (p : Nat),
+              Heavy18 u v b →
+                CommonClock18 u v b p →
+                  ZeroOut18 u b p →
+                    w18 u v b = 4 →
+                      ∀ (slots : List Nat),
+                        F1LinksAt u p b 0 slots →
+                          TurmiteLean.Parity.visitCount
+                                (TurmiteLean.Parity.lapIter (lap18 u p 0) TurmiteLean.Parity.blank) (cellV18 b) =
+                              0 →
+                            q18 u v b = 4 →
+                              (∃ t,
+                                  u ≤ t ∧
+                                    t < v ∧
+                                      TurmiteLean.Parity.visitCount
+                                          (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) (cellJ18 b) =
+                                        2) →
+                                lap18 u p 5 = u →
+                                  7 ≤
+                                      TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                        { cell := cellT18 b, side := TurmiteLean.Side.north } →
+                                    ∃ D,
+                                      F1LargeRT18 u v p b D ∧
+                                        F1LargeSQ18 u v p b D ∧
+                                          F1Side18 u p (above18 (cellS18 b)) TurmiteLean.Side.south [10, 17, 2, 3] ∧
+                                            F1Side18 u p (above18 (cellQ18 b)) TurmiteLean.Side.south [10, 17, D, 3]
+'TurmiteLean.Highways.PlateauEighteenLap.f1_large_outer_schedule' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+----- end stdout -----
+
+Review of the output
+  The 11 printed definitions and the 10 theorem types were read against the accepted sources, with all premises and offsets.
+  Each of the 10 axiom reports lists exactly propext, Classical.choice and Quot.sound.
+  A text scan of the four sources finds no sorry, admit, axiom, native_decide, bv_decide, unsafe, opaque, implemented_by,
+  extern, #eval or #reduce. The only set_option is maxHeartbeats 600000 for one private lemma of F1LargeCrossings.lean, a
+  resource limit for elaboration.
+
+Notation
+  O is the origin, X its neighbour on the side m = pairSide b of weight 12, P, R, T the cells two, three and four steps from O
+  towards X. U, V, J, S, Q lie above O, X, P, R, T, and U2, V2, J2, S2, Q2 above those. B is the link V2-J2. m is the outward
+  side of the cells beyond O, opposite(m) the inward side. Offsets k < 18 refer to lap18 u p k and are not stages.
+
+Common premises of all ten theorems
+  u and v = u + 18 are odd with BlankReturnDataEq u v. Heavy18, CommonClock18 and ZeroOut18 (case F1, outward weight 0 of X)
+  hold, w18 = 4, F1LinksAt with the exceptional offset E = 0, V silent at the offset 0, q18 = 4, some lap t with u <= t < v has
+  a double visit to J, and lap18 u p 5 = u.
+
+Conclusions and further premises
+  - f1_outer_links: the inward sides of R and S are used exactly at the offset 2. There P pairs m-north, J pairs
+    south-opposite(m) and m-north, and V pairs m-north.
+  - f1_outer_split: R starts at u in otherBlock b and has inward and north weight 1. Either T has north weight <= 1 and R has
+    link weight 0 to T, south weight 0 and one visit, or T has north weight 7 or 8 and R has weights 4 and 4 and five visits.
+  F1Immediate18, the immediate return, means only two mates at the offset 2: at R the inward side with north, at S the inward
+  side with south.
+  - f1_immediate_profile assumes an immediate return: T has north weight <= 1, S has one visit, S2 has no south use.
+  - f1_no_short_immediate assumes that B is used exactly at 2, 3: there is no immediate return.
+  - f1_long_immediate assumes that B is used exactly at 16, 17, 2, 3 and also an immediate return: J2 uses its outward side
+    exactly at 2, has a double visit at 2, single visits at 16, 17, 3 and no other visit. This is not derived from
+    the long schedule of B alone.
+  - f1_short_small_double assumes that B is used exactly at 2, 3 and that T has north weight <= 1: S has a double visit at 2.
+  - f1_immediate_word assumes an immediate return: B is used exactly at 16, 17, 2, 3, the statement on J2 holds, and S2 has one
+    visit, with its north side used exactly at 2.
+  The other three assume that T has north weight h >= 7. Only f1_Q_four_doubles also assumes F1LargeRT18 for a given D.
+  - f1_large_crossings: F1LargeRT18 holds for some D in {0, 2}. R uses south exactly at 10, 11, 2, 3 and north exactly at D. T
+    uses its inward side exactly at 10, 11, D, 3 and its outward side exactly at 9, 16, 17 for h = 7 or 8, 9, 16, 17 for h = 8.
+    R pairs north-m at D and opposite(m)-south at 2.
+  - f1_Q_four_doubles: F1LargeSQ18 holds for that D. S uses south exactly at D, its inward side at 2, its outward side at 10, 17,
+    D, 3 and north at 10, 17, 2, 3. Q uses north and its inward side exactly at 10, 17, D, 3 and has double visits exactly
+    there. It has single visits exactly at 9, 11, 16, and at 8 if h = 8. At its visits Q is in the block b exactly at 10, 17, 3.
+  - f1_large_outer_schedule: one common D satisfies F1LargeRT18 and F1LargeSQ18, S2 uses south exactly at 10, 17, 2, 3 and Q2
+    uses south exactly at 10, 17, D, 3.
+
+Limits
+  None of the premises is derived here. All ten results are necessary conditions on a hypothetical pair. An immediate return is
+  excluded only for the schedule 2, 3 of B. No whole schedule of B and no separation is excluded, and neither case for T is
+  excluded or shown to occur. Nothing here establishes that a pair with separation 18 exists.

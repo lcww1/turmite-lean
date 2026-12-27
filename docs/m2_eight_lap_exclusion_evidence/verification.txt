@@ -1,0 +1,132 @@
+M2: exclusion of separation eight and the ten-lap lower bound, focused kernel verification
+
+Base commit (the sole parent):  78d9412d9a5d25316bd78700bfab0ed84f748bcb
+Its parent:                     ec8451216d36ce0333376f0d8c1180f54508188f
+Its tree:                       1729e2bfee5c12b61dfee82101ecadf826344bf7
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version (exit code 0):   Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version (exit code 0):   Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source: TurmiteLean/Highways/PlateauEightLap/EightLap.lean
+  accepted SHA-256  99cab7cf8ea5749d5d9ef8ca424321355e0427a57e5a09f2650302695dd2de71  (36552 bytes, 680 lines)
+  copied SHA-256    99cab7cf8ea5749d5d9ef8ca424321355e0427a57e5a09f2650302695dd2de71  (36552 bytes, 680 lines)
+  cmp of the copy against the accepted file: exit code 0 (identical)
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauEightLap.EightLap
+  exit code: 0
+  target job line (duration omitted): ✔ [197/197] Built TurmiteLean.Highways.PlateauEightLap.EightLap
+  success line:                       Build completed successfully (197 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout are axiom reports from 10 inherited modules, none from the target.
+
+Fresh check, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (344 bytes, 11 lines, SHA-256 71f7f1cfb6b4c424998d99778ded3c900b54b5f952ede1e284a09d158622aae3), verbatim -----
+import TurmiteLean.Highways.PlateauEightLap.EightLap
+open TurmiteLean.Highways.PlateauEightLap
+#print EightMarked
+#check @reflected_loop_no_north
+#print axioms reflected_loop_no_north
+#check @eight_lap_extremes
+#print axioms eight_lap_extremes
+#check @eight_lap_exclusion
+#print axioms eight_lap_exclusion
+#check @gap_ten
+#print axioms gap_ten
+----- end stdin -----
+
+----- stdout (4194 bytes, 59 lines, SHA-256 884677e8bbcb9c62e9d69c9bd71c2584d1a942032494a748d2acf680557020e8), verbatim -----
+def TurmiteLean.Highways.PlateauEightLap.EightMarked : Nat → Nat → Int → Prop :=
+fun u v i => i = 0 ∨ i % 2 = 0 ∧ TurmiteLean.Highways.PlateauRowZero.visitTotal u v (i, 0) = 8
+reflected_loop_no_north : ∀ (σ : TurmiteLean.Parity.SymbolField),
+  TurmiteLean.Parity.ReflInvariant σ →
+    (TurmiteLean.Parity.tiling σ (0, 0)).mate TurmiteLean.Side.south = TurmiteLean.Side.west ∧
+          (TurmiteLean.Parity.tiling σ (-1, 0)).mate TurmiteLean.Side.east = TurmiteLean.Side.south ∨
+        (TurmiteLean.Parity.tiling σ (0, 0)).mate TurmiteLean.Side.south = TurmiteLean.Side.east ∧
+          (TurmiteLean.Parity.tiling σ (1, 0)).mate TurmiteLean.Side.west = TurmiteLean.Side.south →
+      ∀ (i : Int), ¬TurmiteLean.Parity.OnGamma σ { cell := (i, 0), side := TurmiteLean.Side.north }
+'TurmiteLean.Highways.PlateauEightLap.reflected_loop_no_north' depends on axioms: [propext, Quot.sound]
+eight_lap_extremes : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 8 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∃ a b,
+              EightMarked u v a ∧
+                EightMarked u v b ∧
+                  (∀ (i : Int), EightMarked u v i → a ≤ i ∧ i ≤ b) ∧
+                    a % 2 = 0 ∧
+                      b % 2 = 0 ∧
+                        a ≤ -2 ∧
+                          2 ≤ b ∧
+                            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                  { cell := (a - 1, 0), side := TurmiteLean.Side.north } =
+                                2 ∧
+                              TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                    { cell := (b + 1, 0), side := TurmiteLean.Side.north } =
+                                  2 ∧
+                                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                      { cell := (a - 1, 0), side := TurmiteLean.Side.west } =
+                                    0 ∧
+                                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                        { cell := (b + 1, 0), side := TurmiteLean.Side.east } =
+                                      0 ∧
+                                    ∀ (k : Nat),
+                                      k < 8 →
+                                        TurmiteLean.Parity.OnGamma
+                                            (TurmiteLean.Parity.lapIter (u + k) TurmiteLean.Parity.blank)
+                                            { cell := (a, 0), side := TurmiteLean.Side.north } ∧
+                                          TurmiteLean.Parity.OnGamma
+                                              (TurmiteLean.Parity.lapIter (u + k) TurmiteLean.Parity.blank)
+                                              { cell := (b, 0), side := TurmiteLean.Side.north } ∧
+                                            ∃ j,
+                                              j % 2 = 1 ∧
+                                                a - 1 ≤ j ∧
+                                                  j ≤ b + 1 ∧
+                                                    ∀ (i : Int),
+                                                      TurmiteLean.Parity.OnGamma
+                                                          (TurmiteLean.Parity.lapIter (u + k) TurmiteLean.Parity.blank)
+                                                          (TurmiteLean.Parity.axisHalfEdge i) ↔
+                                                        i = 0 ∨ i = j
+'TurmiteLean.Highways.PlateauEightLap.eight_lap_extremes' depends on axioms: [propext, Classical.choice, Quot.sound]
+eight_lap_exclusion : ∀ (u v : Nat),
+  u % 2 = 1 → v % 2 = 1 → u < v → v = u + 8 → ¬TurmiteLean.Parity.BlankReturnDataEq u v
+'TurmiteLean.Highways.PlateauEightLap.eight_lap_exclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+gap_ten : ∀ (u v : Nat), u % 2 = 1 → v % 2 = 1 → u < v → TurmiteLean.Parity.BlankReturnDataEq u v → u + 10 ≤ v
+'TurmiteLean.Highways.PlateauEightLap.gap_ten' depends on axioms: [propext, Classical.choice, Quot.sound]
+----- end stdout -----
+
+Type review: the printed definition and the four printed types were compared by reading with the accepted source.
+EightMarked (line 39)
+  Column i is marked if i = 0, or if i is even and the cell (i,0) has visit total 8 over [u, v).
+reflected_loop_no_north (line 73)
+  For an arbitrary reflection-invariant symbol field, under either of two alternatives, the distinguished curve uses no
+  north side of row zero. West: the origin pairs south with west and (-1,0) pairs east with south. East: the origin
+  pairs south with east and (1,0) pairs west with south.
+eight_lap_extremes (line 513)
+  For odd u < v with v = u + 8 and BlankReturnDataEq u v there are marked columns a and b such that every marked column
+  lies in [a, b]; both are even, a ≤ -2 and 2 ≤ b. Over [u, v) the north sides at a - 1 and b + 1 have weight 2, and
+  the west side at a - 1 and the east side at b + 1 have weight 0. On each lap u + k with k < 8 the north sides at a and
+  b are used, and there is an odd j with a - 1 ≤ j ≤ b + 1 such that the south sides of row zero used are exactly those
+  at columns 0 and j. The column j may depend on the lap.
+eight_lap_exclusion (line 653)
+  For odd u < v with v = u + 8, BlankReturnDataEq u v is false.
+gap_ten (line 674)
+  For odd u < v with BlankReturnDataEq u v, u + 10 ≤ v. There is no hypothesis on the first single-pass offset ρ.
+Verdict: the printed definition and all four printed types, every binder and hypothesis included, agree with the source.
+Axioms: reflected_loop_no_north uses exactly propext and Quot.sound; eight_lap_extremes, eight_lap_exclusion and gap_ten
+use exactly propext, Classical.choice and Quot.sound.
+Source scan: no sorry, admit, axiom declaration, native_decide, unsafe, extern, implemented_by, opaque, set_option,
+macro, elab, #eval or #reduce.
+
+Scope: the lower bound concerns the separation v - u of two odd returns with equal return data, not the offset ρ. It is a
+necessary condition only. No such pair is claimed to exist, the bound is not claimed to be sharp, and injectivity of the
+return data is not claimed. eight_lap_extremes is conditional on hypotheses that eight_lap_exclusion refutes, so it
+describes no actual pair of returns.

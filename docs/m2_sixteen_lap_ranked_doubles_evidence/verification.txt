@@ -1,0 +1,210 @@
+M2: the boundary doubles as fifth and seventh active crossing and their links in row one at W = 16, focused kernel verification
+
+Base commit (the sole parent):  76062b5d7be8e3e7ac939fc62363fffa61f79662
+Its parent:                     0365f7886eb689fbf12bee1dfbe893a193941c13
+Its tree:                       fc75940b431425f4dc60cfb5b1dd2e5282a8021b
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version (exit code 0):   Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version (exit code 0):   Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source: TurmiteLean/Highways/PlateauSixteenLap/RankedDoubles.lean
+  SHA-256: 07744faf97ef61308ffdfeb8bd73b32533d8641e89cafc0ac240cb554bef127a  (17748 bytes, 310 lines)
+  Accepted unchanged after review. The committed file equals the accepted trial file byte for byte (cmp and SHA-256). The
+  build and the check below were run on these bytes.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauSixteenLap.RankedDoubles
+  exit code: 0
+  target job line (duration omitted): ✔ [225/225] Built TurmiteLean.Highways.PlateauSixteenLap.RankedDoubles
+  success line:                       Build completed successfully (225 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the target.
+
+Fresh check in a separate process, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (450 bytes, 13 lines, SHA-256 9ac2de90f412f9308b4c8653d9a3d07a5b70d46603ddae5ccef0167c00b6aba5), verbatim -----
+import TurmiteLean.Highways.PlateauSixteenLap.RankedDoubles
+open TurmiteLean.Highways.PlateauSixteenLap
+#print AtActiveRank
+#print RankedBoundaryDouble
+#print UpperBoundaryLinks
+#check @thirds_in_crossing_order
+#print axioms thirds_in_crossing_order
+#check @ranked_boundary_doubles
+#print axioms ranked_boundary_doubles
+#check @boundary_upper_links
+#print axioms boundary_upper_links
+#check @doubles_fifth_seventh
+#print axioms doubles_fifth_seventh
+----- end stdin -----
+
+----- stdout (6360 bytes, 111 lines, SHA-256 4cc6f5fd66e3961e7052e906708a4f8c64fa74d644ae4602642b19f97bda0ff0), verbatim -----
+def TurmiteLean.Highways.PlateauSixteenLap.AtActiveRank : Nat → Nat → Nat → Prop :=
+fun u s k => ActiveLap s ∧ TurmiteLean.Highways.PlateauTwelveLap.lapTally u ActiveLap (s - u) = k
+def TurmiteLean.Highways.PlateauSixteenLap.RankedBoundaryDouble : Nat →
+  Nat → Int → TurmiteLean.Side → Nat → Nat → Prop :=
+fun u v z m d k =>
+  BoundaryDouble u v z m d ∧
+    ThirdBoundaryCrossing u v z d ∧
+      AtActiveRank u d k ∧
+        ∀ (s : Nat),
+          u ≤ s →
+            s < v →
+              (TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank) (z, 0) = 2 ↔
+                AtActiveRank u s k)
+def TurmiteLean.Highways.PlateauSixteenLap.UpperBoundaryLinks : Nat → Nat → Int → TurmiteLean.Side → Nat → Prop :=
+fun u v z m d =>
+  ∀ (s : Nat),
+    u ≤ s →
+      s < v →
+        (TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank)
+              { cell := (z, 1), side := TurmiteLean.Side.south } ↔
+            s = d) ∧
+          (TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank)
+                { cell := (z, 1), side := m.opposite } →
+              s = d) ∧
+            (s ≠ d →
+              TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank) (z, 1) = 0 ∨
+                TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank) (z, 1) = 1 ∧
+                  TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank)
+                      { cell := (z, 1), side := m } ∧
+                    TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank)
+                        { cell := (z, 1), side := TurmiteLean.Side.north } ∧
+                      (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank) (z, 1)).mate
+                          TurmiteLean.Side.south =
+                        m.opposite)
+thirds_in_crossing_order : ∀ (u v : Nat) (A B : Int) (dA dB : Nat),
+  AABBAABB u v A B →
+    ThirdBoundaryCrossing u v A dA →
+      ThirdBoundaryCrossing u v B dB → AtActiveRank u dA 4 ∧ AtActiveRank u dB 6 ∧ dA < dB
+'TurmiteLean.Highways.PlateauSixteenLap.thirds_in_crossing_order' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+ranked_boundary_doubles : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 16 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } =
+                16 →
+              ∀ (L R : Int),
+                CrossingBoundaries u v L R →
+                  ∀ (A B i : Int) (m : TurmiteLean.Side),
+                    BoundaryLayout L R A B i m →
+                      AABBAABB u v A B →
+                        ∃ dA dB,
+                          dA < dB ∧ RankedBoundaryDouble u v A m dA 4 ∧ RankedBoundaryDouble u v B m.opposite dB 6
+'TurmiteLean.Highways.PlateauSixteenLap.ranked_boundary_doubles' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+boundary_upper_links : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 16 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } =
+                16 →
+              ∀ (L R : Int),
+                CrossingBoundaries u v L R →
+                  ∀ (z : Int) (m : TurmiteLean.Side),
+                    BoundarySite L R z m → ∀ (d : Nat), BoundaryDouble u v z m d → UpperBoundaryLinks u v z m d
+'TurmiteLean.Highways.PlateauSixteenLap.boundary_upper_links' depends on axioms: [propext, Classical.choice, Quot.sound]
+doubles_fifth_seventh : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 16 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } =
+                16 →
+              ∀ (L R : Int),
+                CrossingBoundaries u v L R →
+                  ∃ t A B i m dA dB,
+                    FirstActivePair u v t A ∧
+                      BoundaryLayout L R A B i m ∧
+                        FirstColumnVisits u v i m ∧
+                          AABBAABB u v A B ∧
+                            dA < dB ∧
+                              RankedBoundaryDouble u v A m dA 4 ∧
+                                RankedBoundaryDouble u v B m.opposite dB 6 ∧
+                                  UpperBoundaryLinks u v A m dA ∧
+                                    UpperBoundaryLinks u v B m.opposite dB ∧
+                                      ∀ (s : Nat),
+                                        u ≤ s →
+                                          s < v →
+                                            (TurmiteLean.Parity.OnGamma
+                                                  (TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank)
+                                                  { cell := (i, 1), side := TurmiteLean.Side.south } ↔
+                                                ActiveLap s) ∧
+                                              (TurmiteLean.Parity.OnGamma
+                                                  (TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank)
+                                                  { cell := (A, 1), side := m } ↔
+                                                TurmiteLean.Parity.OnGamma
+                                                  (TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank)
+                                                  { cell := (i, 1), side := m.opposite })
+'TurmiteLean.Highways.PlateauSixteenLap.doubles_fifth_seventh' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+----- end stdout -----
+
+Review: the three printed definitions, all four printed types and all four axiom reports, wrapped lines included, were
+compared by reading with the source, every binder, hypothesis and quantifier included. They agree.
+
+Notation: D = v - u. W is the sum of the west and east weights of the origin over the laps of [u, v). The rank of a lap s
+is the number of active laps in [u, s). Ranks start at 0, so the active ranks 4 and 6 are the fifth and the seventh active
+crossing, even when inactive laps lie between them. At a boundary z the side m faces the adjacent large column. The outward
+side is the one opposite to m.
+Inherited: AABBAABB u v A B is the order A A B B A A B B of the eight active crossings. ThirdBoundaryCrossing u v z d says
+that lap d crosses at z after exactly two and before exactly one other lap of [u, v) crossing there. BoundaryDouble u v z m d
+says that d is the one lap of [u, v) with a double visit to the ground cell (z,0), and fixes the links of that cell.
+BoundarySite L R z m: z = L and m = east, or z = R and m = west.
+
+Definitions
+  AtActiveRank u s k (line 36): lap s is active and has rank k.
+  RankedBoundaryDouble u v z m d k (line 41): d is the double at z, the third crossing there and of active rank k, and a lap
+  of [u, v) visits (z,0) twice exactly when it has active rank k.
+  UpperBoundaryLinks u v z m d (line 49): on the laps of [u, v), (z,1) uses south exactly at d and its outward side at most
+  at d. On every other lap (z,1) is unvisited or has a single visit through north and m, its tile pairing south with the
+  outward side.
+
+Assumptions and results by theorem
+  (E): u and v odd, u < v, v = u + 16, BlankReturnDataEq u v and W = 16.
+  thirds_in_crossing_order (line 142)
+    Assumes only AABBAABB u v A B, ThirdBoundaryCrossing u v A dA and ThirdBoundaryCrossing u v B dB. (E) is not used.
+    Gives rank 4 for dA, rank 6 for dB and dA < dB.
+  ranked_boundary_doubles (line 175)
+    Assumes (E), any L, R with CrossingBoundaries u v L R, any A, B, i, m with BoundaryLayout L R A B i m, and
+    AABBAABB u v A B.
+    Gives dA < dB with RankedBoundaryDouble u v A m dA 4 and RankedBoundaryDouble u v B m.opposite dB 6.
+  boundary_upper_links (line 254)
+    Assumes (E), any L, R with CrossingBoundaries u v L R, any z, m with BoundarySite L R z m, and any d with
+    BoundaryDouble u v z m d. No crossing order and no rank is assumed.
+    Gives UpperBoundaryLinks u v z m d.
+  doubles_fifth_seventh (line 282), the main result
+    Assumes (E) and any L, R with CrossingBoundaries u v L R, nothing else.
+    Gives t, A, B, i, m, dA, dB with FirstActivePair u v t A, BoundaryLayout L R A B i m, FirstColumnVisits u v i m,
+    AABBAABB u v A B, dA < dB, the two ranked doubles as above and the upper links at A for dA and at B for dB. On every lap
+    of [u, v) the cell (i,1) uses south exactly when the lap is active, and (A,1) uses m exactly when (i,1) uses the
+    opposite side.
+
+Points checked
+  The two doubles are those at the ground boundary cells (A,0) and (B,0). No double visit to another cell is claimed.
+  At (A,1) and (B,1) the use of south is exact. The use of the outward link is only restricted to the respective double lap.
+  It is not claimed that the link is used there.
+  Both orientations and L + 1 = R - 1 are allowed. The lap offsets dA - u and dB - u are not determined.
+Axioms: each of the four theorems depends on exactly propext, Classical.choice and Quot.sound.
+Source scan: no sorry, admit, axiom declaration, native_decide, unsafe, extern, implemented_by, opaque, set_option, macro,
+elab, #eval or #reduce. The kernel-checked tactic decide occurs on one line (195), for finite cases of tiles and sides.
+
+Scope: necessary conditions on a hypothetical pair of odd returns with equal blank return data and D = W = 16. It is not
+claimed that such a pair occurs, that W = 16 is excluded or that the gap bound is improved.

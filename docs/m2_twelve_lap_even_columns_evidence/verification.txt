@@ -1,0 +1,294 @@
+M2: twelve-lap origin counts and nonzero even columns, focused kernel verification
+
+Base commit (the sole parent):  1d518ed0a7d2c0cb05aba2bc8cda776c34d535f5
+Its parent:                     e7fabca383939915ae42dd703bb38eb02749b401
+Its tree:                       145e0cdea6e5a93e6ee61141e272d10e517cfd28
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version (exit code 0):   Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version (exit code 0):   Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source: TurmiteLean/Highways/PlateauTwelveLap/EvenColumns.lean
+  SHA-256  a8d97ac26bb1a31fe0132097fdf79917890da942eea2a0c77eb5e75f84dbfeb6  (20835 bytes, 359 lines)
+  Byte comparison: identical to the accepted reviewed copy, comments, whitespace and final newline included.
+  The original trial file is a different file:
+  SHA-256  2367ae0c36c86958b0a5f8bf626824fa3b523f30ab55ec3020e0ea34c8206dce  (20812 bytes, 359 lines)
+  The two differ only in documentation, on lines 68 (laps with two visits to the origin) and 110 (horizontal sides).
+  Everything below was run on the accepted copy.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauTwelveLap.EvenColumns
+  exit code: 0
+  target job line (duration omitted): ✔ [203/203] Built TurmiteLean.Highways.PlateauTwelveLap.EvenColumns
+  success line:                       Build completed successfully (203 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the target.
+
+Fresh check, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (590 bytes, 16 lines, SHA-256 bc8c50f591500f3609bbe31175221b5dfaa882a763e11fbe339b3444db4067bd), verbatim -----
+import TurmiteLean.Highways.PlateauTwelveLap.EvenColumns
+open TurmiteLean.Highways.PlateauTwelveLap
+#check @twelve_lap_origin_counts
+#print axioms twelve_lap_origin_counts
+#check @twelve_lap_loop_bounds
+#print axioms twelve_lap_loop_bounds
+#check @twelve_lap_even_weights
+#print axioms twelve_lap_even_weights
+#check @twelve_lap_even_bounds
+#print axioms twelve_lap_even_bounds
+#check @twelve_lap_outward_weights
+#print axioms twelve_lap_outward_weights
+#check @twelve_lap_seven_north
+#print axioms twelve_lap_seven_north
+#check @twelve_lap_seven_sides
+#print axioms twelve_lap_seven_sides
+----- end stdin -----
+
+----- stdout (12449 bytes, 207 lines, SHA-256 7731122747cbf2cbae03f51ce3612cef5bfb59be17ebf231624fa2e3e26f9f46), verbatim -----
+twelve_lap_origin_counts : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 12 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } = 8 ∧
+              TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } = 8 ∧
+                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.south } =
+                    12 ∧
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                        { cell := (0, 0), side := TurmiteLean.Side.north } =
+                      4 ∧
+                    TurmiteLean.Highways.PlateauRowZero.visitTotal u v (0, 0) = 16 ∧
+                      lapTally u (blockDouble (0, 0) TurmiteLean.Rotor.left) (v - u) = 2 ∧
+                        lapTally u (blockDouble (0, 0) TurmiteLean.Rotor.right) (v - u) = 2
+'TurmiteLean.Highways.PlateauTwelveLap.twelve_lap_origin_counts' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+twelve_lap_loop_bounds : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 12 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            2 ≤ lapTally u TurmiteLean.Highways.PlateauTenLap.WestLoopAt (v - u) ∧
+              2 ≤ lapTally u TurmiteLean.Highways.PlateauTenLap.EastLoopAt (v - u) ∧
+                ∀ (i : Int),
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                      { cell := (i, 0), side := TurmiteLean.Side.north } ≤
+                    8
+'TurmiteLean.Highways.PlateauTwelveLap.twelve_lap_loop_bounds' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+twelve_lap_even_weights : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 12 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (i : Int),
+              i % 2 = 0 →
+                i ≠ 0 →
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                        { cell := (i, 0), side := TurmiteLean.Side.south } =
+                      0 ∧
+                    TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                          { cell := (i, 0), side := TurmiteLean.Side.north } =
+                        TurmiteLean.Highways.PlateauRowZero.visitTotal u v (i, 0) ∧
+                      (¬TurmiteLean.Highways.PlateauSeparation.returnMask u v (i, 0) ∧
+                          TurmiteLean.Highways.PlateauRowZero.visitTotal u v (i, 0) = 0 ∧
+                            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                  { cell := (i, 0), side := TurmiteLean.Side.east } =
+                                0 ∧
+                              TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                  { cell := (i, 0), side := TurmiteLean.Side.west } =
+                                0 ∨
+                        ¬TurmiteLean.Highways.PlateauSeparation.returnMask u v (i, 0) ∧
+                            TurmiteLean.Highways.PlateauRowZero.visitTotal u v (i, 0) = 8 ∧
+                              TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                    { cell := (i, 0), side := TurmiteLean.Side.east } =
+                                  4 ∧
+                                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                    { cell := (i, 0), side := TurmiteLean.Side.west } =
+                                  4 ∨
+                          TurmiteLean.Highways.PlateauSeparation.returnMask u v (i, 0) ∧
+                              TurmiteLean.Highways.PlateauRowZero.visitTotal u v (i, 0) = 1 ∧
+                                (↑(TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank (i, 0)) = 0 ∧
+                                    TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                          { cell := (i, 0), side := TurmiteLean.Side.east } =
+                                        1 ∧
+                                      TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                          { cell := (i, 0), side := TurmiteLean.Side.west } =
+                                        0 ∨
+                                  ↑(TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank (i, 0)) = 2 ∧
+                                    TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                          { cell := (i, 0), side := TurmiteLean.Side.east } =
+                                        0 ∧
+                                      TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                          { cell := (i, 0), side := TurmiteLean.Side.west } =
+                                        1) ∨
+                            TurmiteLean.Highways.PlateauSeparation.returnMask u v (i, 0) ∧
+                              TurmiteLean.Highways.PlateauRowZero.visitTotal u v (i, 0) = 7 ∧
+                                (↑(TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank (i, 0)) = 1 ∧
+                                    TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                          { cell := (i, 0), side := TurmiteLean.Side.east } =
+                                        3 ∧
+                                      TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                          { cell := (i, 0), side := TurmiteLean.Side.west } =
+                                        4 ∨
+                                  ↑(TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank (i, 0)) = 3 ∧
+                                    TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                          { cell := (i, 0), side := TurmiteLean.Side.east } =
+                                        4 ∧
+                                      TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                          { cell := (i, 0), side := TurmiteLean.Side.west } =
+                                        3))
+'TurmiteLean.Highways.PlateauTwelveLap.twelve_lap_even_weights' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+twelve_lap_even_bounds : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 12 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (i : Int),
+              i % 2 = 0 →
+                i ≠ 0 →
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (i, 0), side := TurmiteLean.Side.east } ≤
+                      4 ∧
+                    TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                          { cell := (i, 0), side := TurmiteLean.Side.west } ≤
+                        4 ∧
+                      (3 ≤
+                            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                              { cell := (i, 0), side := TurmiteLean.Side.east } ∧
+                          3 ≤
+                            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                              { cell := (i, 0), side := TurmiteLean.Side.west } ∨
+                        TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                              { cell := (i, 0), side := TurmiteLean.Side.east } ≤
+                            1 ∧
+                          TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                              { cell := (i, 0), side := TurmiteLean.Side.west } ≤
+                            1)
+'TurmiteLean.Highways.PlateauTwelveLap.twelve_lap_even_bounds' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+twelve_lap_outward_weights : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 12 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            (TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (-1, 0), side := TurmiteLean.Side.west } = 0 ∨
+                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (-1, 0), side := TurmiteLean.Side.west } =
+                  4) ∧
+              (TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (1, 0), side := TurmiteLean.Side.east } =
+                  0 ∨
+                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (1, 0), side := TurmiteLean.Side.east } =
+                  4)
+'TurmiteLean.Highways.PlateauTwelveLap.twelve_lap_outward_weights' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+twelve_lap_seven_north : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 12 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (i : Int),
+              i % 2 = 0 →
+                i ≠ 0 →
+                  TurmiteLean.Highways.PlateauRowZero.visitTotal u v (i, 0) = 7 →
+                    TurmiteLean.Highways.PlateauSeparation.returnMask u v (i, 0) ∧
+                      ↑(TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank (i, 0)) % 2 = 1 ∧
+                        TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v 3 ∧
+                          (∀ (ρ : Nat),
+                              TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ → ρ = 3 ∧ v = u + ρ + 9) ∧
+                            ∀ (k : Nat),
+                              k < 12 →
+                                (TurmiteLean.Parity.OnGamma
+                                      (TurmiteLean.Parity.lapIter (u + k) TurmiteLean.Parity.blank)
+                                      { cell := (i, 0), side := TurmiteLean.Side.north } ↔
+                                    4 ≤ k ∧ k ≤ 10) ∧
+                                  TurmiteLean.Parity.visitCount
+                                      (TurmiteLean.Parity.lapIter (u + k) TurmiteLean.Parity.blank) (i, 0) =
+                                    if 4 ≤ k ∧ k ≤ 10 then 1 else 0
+'TurmiteLean.Highways.PlateauTwelveLap.twelve_lap_seven_north' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+twelve_lap_seven_sides : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 12 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (i : Int),
+              i % 2 = 0 →
+                i ≠ 0 →
+                  TurmiteLean.Highways.PlateauRowZero.visitTotal u v (i, 0) = 7 →
+                    ∃ p,
+                      (p = TurmiteLean.Side.east ∧ ↑(TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank (i, 0)) = 1 ∨
+                          p = TurmiteLean.Side.west ∧
+                            ↑(TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank (i, 0)) = 3) ∧
+                        TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (i, 0), side := p } = 3 ∧
+                          TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (i, 0), side := p.opposite } =
+                              4 ∧
+                            TurmiteLean.Highways.PlateauSeparation.labelDifference u v { cell := (i, 0), side := p } =
+                                1 ∧
+                              TurmiteLean.Highways.PlateauSeparation.labelDifference u v
+                                    { cell := (i, 0), side := p.opposite } =
+                                  0 ∧
+                                ∀ (k : Nat),
+                                  k < 12 →
+                                    (TurmiteLean.Parity.OnGamma
+                                          (TurmiteLean.Parity.lapIter (u + k) TurmiteLean.Parity.blank)
+                                          { cell := (i, 0), side := p } ↔
+                                        k = 4 ∨ k = 7 ∨ k = 8) ∧
+                                      (TurmiteLean.Parity.OnGamma
+                                          (TurmiteLean.Parity.lapIter (u + k) TurmiteLean.Parity.blank)
+                                          { cell := (i, 0), side := p.opposite } ↔
+                                        k = 5 ∨ k = 6 ∨ k = 9 ∨ k = 10)
+'TurmiteLean.Highways.PlateauTwelveLap.twelve_lap_seven_sides' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+----- end stdout -----
+
+Review: the seven printed types were compared by reading with the source, every binder and hypothesis included.
+All seven assume u and v odd, u < v, v = u + 12 and BlankReturnDataEq u v, for the blank history. Weights count the laps
+of [u, v) that use a side, each lap once; offsets k are measured from u; symbols are read before the lap.
+twelve_lap_origin_counts (line 69)
+  At (0,0): west 8, east 8, south 12, north 4, 16 visits, and 2 laps with two visits at each of rotor left and right.
+twelve_lap_loop_bounds (line 96)
+  WestLoopAt and EastLoopAt each hold on at least 2 laps. For every i, the north weight of (i,0) is at most 8.
+The next two are for every even i ≠ 0.
+twelve_lap_even_weights (line 113)
+  South weight 0 and north weight equal to the visit total. Off the return mask: 0 visits, or 8 with east 4 and west 4.
+  On it: 1 visit, with (east, west) = (1,0) from symbol 0 and (0,1) from symbol 2; or 7 visits, with (3,4) from symbol 1
+  and (4,3) from symbol 3.
+twelve_lap_even_bounds (line 155)
+  East and west weights are at most 4, and either both are at least 3 or both are at most 1.
+twelve_lap_outward_weights (line 167)
+  The west weight of (-1,0) is 0 or 4, and the east weight of (1,0) is 0 or 4.
+The last two are for an even i ≠ 0 with the further hypothesis that (i,0) has exactly 7 visits.
+twelve_lap_seven_north (line 253)
+  (i,0) is on the return mask with odd symbol at u; FirstSinglePass u v 3 holds, and any ρ with FirstSinglePass u v ρ
+  has ρ = 3 and v = u + ρ + 9. For every k < 12, the north side is used iff 4 ≤ k ≤ 10, and the lap has 1 visit then and
+  0 otherwise.
+twelve_lap_seven_sides (line 279)
+  There is a side p, east if the symbol at u is 1 and west if it is 3, of weight 3 and label difference 1; the opposite
+  side has weight 4 and label difference 0. For every k < 12, p is used iff k is 4, 7 or 8, and the opposite side iff k
+  is 5, 6, 9 or 10.
+Verdict: all seven printed types agree with the source, both full timetables and the order of the sides included.
+Axioms: each of the seven theorems uses exactly propext, Classical.choice and Quot.sound.
+Source scan: no sorry, admit, axiom declaration, native_decide, unsafe, extern, implemented_by, opaque, set_option,
+macro, elab, #eval or #reduce.
+
+Scope: conditional results at separation twelve. The timetable is a conclusion from seven visits at a nonzero even column
+of row zero. Not shown here: that such a return pair or such a column exists, or that separation twelve is excluded. No
+new gap bound is claimed, and nothing is claimed about growth.

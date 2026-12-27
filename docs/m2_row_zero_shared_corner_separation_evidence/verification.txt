@@ -1,0 +1,93 @@
+M2 row zero: separation of two curves at a shared corner, focused kernel verification
+
+Base commit (the sole parent):  0cddbf0fb38fcb1a5effaacf8949e409936f2d32
+Its parent:                     4374712c743ad79f4bba766b58edff2c15086396
+Its tree:                       aeb7d4e624d9a3209d2025e4d285f5313285f37b
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version (exit code 0):   Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version (exit code 0):   Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source: TurmiteLean/Highways/PlateauRowZero/SharedCornerSeparation.lean
+  reviewed SHA-256  3e15368b8bb74c492b09f34e88b88cc917cf798a277f02b88fb9585eb3e95ec5  (9218 bytes, 168 lines)
+  copied SHA-256    3e15368b8bb74c492b09f34e88b88cc917cf798a277f02b88fb9585eb3e95ec5  (9218 bytes, 168 lines)
+  cmp of the copy against the reviewed file: exit code 0 (identical)
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauRowZero.SharedCornerSeparation
+  exit code: 0
+  target job line: ✔ [11/11] Built TurmiteLean.Highways.PlateauRowZero.SharedCornerSeparation (1.1s)
+  success line:    Build completed successfully (11 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 7 info messages in stdout are axiom reports from one inherited module, PlateauFourArcReduction.CornerPotential.
+
+Fresh check, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  warnings/errors: none
+
+----- stdin (269 bytes, 6 lines, SHA-256 f1676be3d330c500f2011553a110f68da18ee154c68f7fd3cd5b7bd80781f3c8), verbatim -----
+import TurmiteLean.Highways.PlateauRowZero.SharedCornerSeparation
+open TurmiteLean.Highways.PlateauRowZero
+#check @exists_component_corner_potential
+#print axioms exists_component_corner_potential
+#check @shared_corner_separation
+#print axioms shared_corner_separation
+----- end stdin -----
+
+----- stdout (1735 bytes, 30 lines, SHA-256 9ce17f0810d2c3864a0cd08bccccccfb4d9bd266f4c97ba6d78b2df9a93ea1ab), verbatim -----
+exists_component_corner_potential : ∀ (T : TurmiteLean.Configuration) (b : TurmiteLean.LatticeHalfEdge),
+  ∃ k,
+    ∀ (z : TurmiteLean.LatticeHalfEdge),
+      k (TurmiteLean.Highways.PlateauFourArcReduction.cornerLow z) ≠
+          k (TurmiteLean.Highways.PlateauFourArcReduction.cornerHigh z) ↔
+        T.CurveConnected b z
+'TurmiteLean.Highways.PlateauRowZero.exists_component_corner_potential' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+shared_corner_separation : ∀ (T U : TurmiteLean.Configuration) (b y : TurmiteLean.LatticeHalfEdge)
+  (k : TurmiteLean.Cell → Fin 2) (γ : Fin 2),
+  (∀ (z : TurmiteLean.LatticeHalfEdge),
+      k (TurmiteLean.Highways.PlateauFourArcReduction.cornerLow z) ≠
+          k (TurmiteLean.Highways.PlateauFourArcReduction.cornerHigh z) ↔
+        T.CurveConnected b z) →
+    (∀ (c : TurmiteLean.Cell),
+        U c ≠ T c →
+          ∃ s,
+            k (TurmiteLean.Highways.PlateauFourArcReduction.cornerLow { cell := c, side := s }) = γ ∧
+              k (TurmiteLean.Highways.PlateauFourArcReduction.cornerHigh { cell := c, side := s }) = γ) →
+      (∃ B,
+          (B = TurmiteLean.Highways.PlateauFourArcReduction.cornerLow b ∨
+              B = TurmiteLean.Highways.PlateauFourArcReduction.cornerHigh b) ∧
+            (B = TurmiteLean.Highways.PlateauFourArcReduction.cornerLow y ∨
+                B = TurmiteLean.Highways.PlateauFourArcReduction.cornerHigh y) ∧
+              k B = γ) →
+        ¬U.CurveConnected b y → ∀ (z : TurmiteLean.LatticeHalfEdge), T.CurveConnected b z → ¬U.CurveConnected y z
+'TurmiteLean.Highways.PlateauRowZero.shared_corner_separation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+----- end stdout -----
+
+----- stderr, verbatim -----
+(empty: 0 bytes)
+----- end stderr -----
+
+Type review: the two printed types were compared by reading with the reviewed statements.
+exists_component_corner_potential (line 67)
+  T : Configuration; b : LatticeHalfEdge, both arbitrary.
+  There is k (in the source, k : Cell → Fin 2) such that for every half-edge z: k differs at the two ends of z if and
+  only if z is on the T-curve of b. Both directions are present.
+shared_corner_separation (line 110)
+  T U : Configuration; b y : LatticeHalfEdge; k : Cell → Fin 2; γ : Fin 2.
+  hk      : for every z, k differs at the two ends of z if and only if z is on the T-curve of b
+  hchange : every cell c with U c ≠ T c has a side s with k = γ at both ends of ⟨c, s⟩
+  hcorner : some corner B is an end of b and an end of y, and k B = γ
+  hsep    : b and y are not connected in U
+  conclusion: for every half-edge z, if z is on the T-curve of b then z is not on the U-curve of y
+Verdict: both printed types, every binder included, agree with the reviewed statements.
+Axioms: each of the two reports lists exactly propext, Classical.choice and Quot.sound.
+Source scan: no sorry, admit, axiom declaration, native_decide, unsafe, extern, implemented_by, opaque, set_option,
+macro, elab, #eval or #reduce.
+
+Scope: the conclusion excludes common half-edges; the two curves may share cells and corners. The hypotheses are assumed,
+not derived for any schedule. This does not yet exclude first use at v - 5.

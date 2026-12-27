@@ -1,0 +1,155 @@
+M2: the directional cut at every nonzero even column, focused kernel verification
+
+Base commit (the sole parent):  8602cdd306ead2d3083fb24e1a7f0b473cfdbb63
+Its parent:                     2eb8185d8d9eda38c6c1f41f4af334d3a1f9bccb
+Its tree:                       e69a8b88db9c263c914d0ae607cc34cff7f79cd2
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version:                 Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version:                 Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source, the same relative path in the accepted reviewed copy and in this commit, mode 100644
+  TurmiteLean/Highways/PlateauBoundary/DirectionalCut.lean  (16162 bytes, 284 lines)
+    accepted SHA-256: 8ffb8e09b1d14099e48beb2d8af9cc9a224dcc885d8ccb9db92563598755c387
+    copied   SHA-256: 8ffb8e09b1d14099e48beb2d8af9cc9a224dcc885d8ccb9db92563598755c387
+  Comparison: byte-for-byte identical (cmp). Nothing was edited. The build and the check below ran on these bytes.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build (LAKE_ARTIFACT_CACHE=false):
+  lake build TurmiteLean.Highways.PlateauBoundary.DirectionalCut
+  exit code: 0
+  target job line (duration omitted):
+    ✔ [228/228] Built TurmiteLean.Highways.PlateauBoundary.DirectionalCut
+  completion line: Build completed successfully (228 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the new one.
+
+Fresh check in a separate process, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (615 bytes, 9 lines, SHA-256 53a4cac0045ab02c845a7e37b99c4f371712b6dbbac8ab684055dbecc150ad1d), verbatim -----
+import TurmiteLean.Highways.PlateauBoundary.DirectionalCut
+#check @TurmiteLean.Highways.PlateauBoundary.directional_cut_lap
+#print axioms TurmiteLean.Highways.PlateauBoundary.directional_cut_lap
+#check @TurmiteLean.Highways.PlateauBoundary.directional_cut_weight
+#print axioms TurmiteLean.Highways.PlateauBoundary.directional_cut_weight
+#check @TurmiteLean.Highways.PlateauBoundary.directional_outward_weight
+#print axioms TurmiteLean.Highways.PlateauBoundary.directional_outward_weight
+#check @TurmiteLean.Highways.PlateauBoundary.directional_cut
+#print axioms TurmiteLean.Highways.PlateauBoundary.directional_cut
+----- end stdin -----
+
+----- stdout (4681 bytes, 80 lines, SHA-256 319040e7e415cef42ccb17c991afad35989d1c1a1cc1c76a56b071e504909e64), verbatim -----
+TurmiteLean.Highways.PlateauBoundary.directional_cut_lap : ∀ (t : Nat) (i : Int),
+  i % 2 = 0 →
+    i ≠ 0 →
+      have b := TurmiteLean.Highways.PlateauBoundary.rayBlock i;
+      TurmiteLean.Highways.PlateauSixLap.ind t 0
+            { cell := (i, 0), side := (TurmiteLean.Highways.PlateauSixteenLap.pairSide b).opposite } +
+          TurmiteLean.Highways.PlateauTwelveLap.lapTally t
+            (TurmiteLean.Highways.PlateauTwelveLap.blockDouble (TurmiteLean.Highways.PlateauSixteenLap.pairCell b) b)
+            1 ≤
+        TurmiteLean.Highways.PlateauTwelveLap.lapTally t (TurmiteLean.Highways.PlateauSixteenLap.InnerCrossing i) 1 +
+            TurmiteLean.Highways.PlateauSixLap.ind t 0
+              { cell := TurmiteLean.Highways.PlateauSixteenLap.pairCell b,
+                side := TurmiteLean.Highways.PlateauSixteenLap.pairSide b } +
+          TurmiteLean.Highways.PlateauTwelveLap.lapTally t
+            (TurmiteLean.Highways.PlateauTwelveLap.blockDouble (0, 0)
+              (TurmiteLean.Highways.PlateauSixteenLap.otherBlock b))
+            1
+'TurmiteLean.Highways.PlateauBoundary.directional_cut_lap' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.directional_cut_weight : ∀ (u v : Nat),
+  u ≤ v →
+    ∀ (i : Int),
+      i % 2 = 0 →
+        i ≠ 0 →
+          have b := TurmiteLean.Highways.PlateauBoundary.rayBlock i;
+          TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                { cell := (i, 0), side := (TurmiteLean.Highways.PlateauSixteenLap.pairSide b).opposite } +
+              TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+                (TurmiteLean.Highways.PlateauTwelveLap.blockDouble (TurmiteLean.Highways.PlateauSixteenLap.pairCell b)
+                  b)
+                (v - u) ≤
+            TurmiteLean.Highways.PlateauTwelveLap.lapTally u (TurmiteLean.Highways.PlateauSixteenLap.InnerCrossing i)
+                  (v - u) +
+                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                  { cell := TurmiteLean.Highways.PlateauSixteenLap.pairCell b,
+                    side := TurmiteLean.Highways.PlateauSixteenLap.pairSide b } +
+              TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+                (TurmiteLean.Highways.PlateauTwelveLap.blockDouble (0, 0)
+                  (TurmiteLean.Highways.PlateauSixteenLap.otherBlock b))
+                (v - u)
+'TurmiteLean.Highways.PlateauBoundary.directional_cut_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.directional_outward_weight : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (i : Int),
+            i % 2 = 0 →
+              i ≠ 0 →
+                have b := TurmiteLean.Highways.PlateauBoundary.rayBlock i;
+                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                    { cell := TurmiteLean.Highways.PlateauSixteenLap.pairCell b,
+                      side := TurmiteLean.Highways.PlateauSixteenLap.pairSide b } =
+                  4 * TurmiteLean.Highways.PlateauBoundary.columnLevel u v (if i < 0 then -2 else 2)
+'TurmiteLean.Highways.PlateauBoundary.directional_outward_weight' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.directional_cut : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (i : Int),
+            i % 2 = 0 →
+              i ≠ 0 →
+                have b := TurmiteLean.Highways.PlateauBoundary.rayBlock i;
+                have a := TurmiteLean.Highways.PlateauBoundary.columnLevel u v (if i < 0 then -2 else 2);
+                6 * TurmiteLean.Highways.PlateauBoundary.columnLevel u v i +
+                    TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+                      (TurmiteLean.Highways.PlateauTwelveLap.blockDouble
+                        (TurmiteLean.Highways.PlateauSixteenLap.pairCell b) b)
+                      (v - u) ≤
+                  TurmiteLean.Highways.PlateauTwelveLap.lapTally u (TurmiteLean.Highways.PlateauBoundary.CrossesRay i)
+                          (v - u) +
+                        1 +
+                      4 * a +
+                    TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+                      (TurmiteLean.Highways.PlateauTwelveLap.blockDouble (0, 0)
+                        (TurmiteLean.Highways.PlateauSixteenLap.otherBlock b))
+                      (v - u)
+'TurmiteLean.Highways.PlateauBoundary.directional_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+----- end stdout -----
+
+Comparison with the source
+  The four full printed types were read against the accepted source, with all binders and premises, and agree. Lean prints the
+  local let bindings as have, with the same values.
+  Each of the four axiom reports lists exactly propext, Classical.choice and Quot.sound.
+  A text scan of the source finds no sorry, admit, axiom, native_decide, bv_decide, unsafe, opaque, implemented_by, extern,
+  set_option, #eval or #reduce.
+
+Scope
+  All four results take a nonzero even column i of either sign. It need not be large. The block b is left for i < 0 and right
+  for i > 0. The neighbour is the cell next to the origin on the ray of i: (-1, 0) for i < 0 and (1, 0) for i > 0. Inward at i
+  is towards the origin, and outward at the neighbour is away from it. A double visit in a block is a lap that visits the cell
+  twice, with that rotor at the cell before the lap.
+  An active crossing is a crossing of row zero at a column at distance at least 3 from the origin. An inner crossing for i is an
+  active one strictly between the origin and i. A same-ray crossing for i is an active one anywhere on the ray of i, also
+  beyond i. The first two results count inner crossings, the last one same-ray crossings.
+  directional_cut_lap: on any one blank lap, the inward use at i plus the double visit to the neighbour in the block b is at most
+  the inner crossing plus the outward use of the neighbour plus the double visit to the origin in the other block.
+  directional_cut_weight: the same inequality summed over any window [u, v) with u <= v. It assumes neither odd returns nor
+  equal return data.
+  The last two results require odd returns u < v of the blank history with equal return data, at arbitrary separation v - u. The
+  level of a column is (Q + 1) / 8 rounded down, with Q its north weight over [u, v), and a is the level of the column at
+  distance two on the ray of i.
+  directional_outward_weight: the outward weight of the neighbour is exactly 4a.
+  directional_cut: six times the level of i plus the double visits to the neighbour in the block b is at most the same-ray
+  crossings plus 1 plus 4a plus the double visits to the origin in the other block.
+
+Limits
+  The last two results are conditional on a pair of returns with equal data. Neither the existence nor the reachability of such
+  a pair is claimed. The inequality (8) is not proved, and no new threshold for v - u is.

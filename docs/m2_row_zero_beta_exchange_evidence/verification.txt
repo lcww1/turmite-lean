@@ -1,0 +1,208 @@
+M2 row zero: the β exchange witness, one docstring correction, focused kernel verification
+
+Base commit (the sole parent):  72b039db555347ec23a9d1173583fad2f6a5fe5a
+Its parent:                     b8e1f093b329e516552cdfe8bcdc249efea3fb8e
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+Lean (lean --version):          Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+Lake (lake --version):          Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+Both version queries ran from the new worktree root: exit codes 0 and 0, stderr empty (0 bytes) each.
+
+Source: TurmiteLean/Highways/PlateauRowZero/BetaExchange.lean
+  reviewed SHA-256   e7b1d7af58ce9205f23a0e49c7a784b4f8c050a32a282171630d7b412eab73e5  (16753 bytes, 327 lines)
+  corrected SHA-256  e6b12e36493b832878f3ea408b53ebeb4f60c5d0fefe07cad3fe67ddc1865890  (16759 bytes, 327 lines)
+Byte comparison: the reviewed file was copied into the new worktree and cmp against the reviewed file exited 0
+(identical) before the edit. The only change is line 104, the last line of the beta_exchange_profile docstring:
+  old: unvisited before `u + ρ`, and an earlier exchange in `[u + ρ, v − 2]`. -/
+  new: unvisited on laps `[u, u + ρ)`, and an earlier exchange in `[u + ρ, v − 2]`. -/
+The old line occurs once in the reviewed file. cmp of the corrected copy against the result of applying this single
+replacement to the reviewed bytes exits 0; diff reports the single hunk 104c104; lines 1–103 and 105–327 are
+byte-identical, so imports, declarations, helpers, proofs and local linter settings are unchanged. UTF-8 with LF
+line ends (0 CR bytes). Whole-word occurrences in the corrected source: sorry 0, admit 0, native_decide 0, axiom 0, #eval 0, #reduce 0.
+
+Build, from the new worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauRowZero.BetaExchange
+  started 2026-12-20T23:01:56Z, ended 2026-12-20T23:03:48Z (UTC, from date)
+  exit code: 0
+  target job line: ✔ [197/197] Built TurmiteLean.Highways.PlateauRowZero.BetaExchange (1.4s)
+  success line:    Build completed successfully (197 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout or stderr matches 'warning' or 'error' (case-insensitive). The stdout
+  (373 lines) has 196 job lines, [2/197] to [197/197]; 9 jobs are marked with info messages,
+  all in inherited modules outside PlateauRowZero; their 108 info lines are all axiom reports. No
+  PlateauRowZero job carries a message.
+
+Fresh check: one process, from the new worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  started 2026-12-20T23:04:25Z, ended 2026-12-20T23:04:26Z (UTC, from date)
+  exit code: 0
+  stdout: 122 lines, shown below
+  stderr: empty (0 bytes)
+
+----- stdin (10 lines, 677 bytes, SHA-256 deabe3e350f7196009d60d41729858ab9cafa4c0539d4d9416dd7b70d686ed99), verbatim -----
+import TurmiteLean.Highways.PlateauRowZero.BetaExchange
+#print TurmiteLean.Highways.PlateauRowZero.BetaExchangeWitness
+#check @TurmiteLean.Highways.PlateauRowZero.beta_exchange_exists
+#print axioms TurmiteLean.Highways.PlateauRowZero.beta_exchange_exists
+#check @TurmiteLean.Highways.PlateauRowZero.beta_exchange_profile
+#print axioms TurmiteLean.Highways.PlateauRowZero.beta_exchange_profile
+#check @TurmiteLean.Highways.PlateauRowZero.beta_exchange_gap_seven
+#print axioms TurmiteLean.Highways.PlateauRowZero.beta_exchange_gap_seven
+#check @TurmiteLean.Highways.PlateauRowZero.beta_exchange_gap_eight
+#print axioms TurmiteLean.Highways.PlateauRowZero.beta_exchange_gap_eight
+----- end stdin -----
+
+----- stdout (122 lines, 8249 bytes, SHA-256 743ca5d1a0285b5424eed458d5b3ab3ad3a447865501c0d2820cb45149164894), verbatim -----
+def TurmiteLean.Highways.PlateauRowZero.BetaExchangeWitness : Nat →
+  Nat → Int → TurmiteLean.Side → TurmiteLean.Cell → Prop :=
+fun u v i p z =>
+  (∃ s,
+      (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank)).CurveConnected
+        { cell := (i, 0), side := p } { cell := z, side := s }) ∧
+    TurmiteLean.Parity.Exchanged (TurmiteLean.Parity.lapIter (v - 1) TurmiteLean.Parity.blank) z
+TurmiteLean.Highways.PlateauRowZero.beta_exchange_exists : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (ρ : Nat),
+            TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+              v ≤ u + ρ + 8 →
+                ∀ (i : Int),
+                  TurmiteLean.Highways.PlateauSeparation.returnMask u v (i, 0) ∧
+                      TurmiteLean.Highways.PlateauRowZero.visitTotal u v (i, 0) = 5 →
+                    ∀ (p : TurmiteLean.Side),
+                      p = TurmiteLean.Side.east ∨ p = TurmiteLean.Side.west →
+                        TurmiteLean.Highways.PlateauSeparation.labelDifference u v { cell := (i, 0), side := p } = 1 →
+                          TurmiteLean.Highways.PlateauRowZero.BetaSchedule u v i p →
+                            ∃ z, TurmiteLean.Highways.PlateauRowZero.BetaExchangeWitness u v i p z
+'TurmiteLean.Highways.PlateauRowZero.beta_exchange_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauRowZero.beta_exchange_profile : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (ρ : Nat),
+            TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+              v ≤ u + ρ + 8 →
+                ∀ (i : Int),
+                  TurmiteLean.Highways.PlateauSeparation.returnMask u v (i, 0) ∧
+                      TurmiteLean.Highways.PlateauRowZero.visitTotal u v (i, 0) = 5 →
+                    ∀ (p : TurmiteLean.Side),
+                      p = TurmiteLean.Side.east ∨ p = TurmiteLean.Side.west →
+                        TurmiteLean.Highways.PlateauSeparation.labelDifference u v { cell := (i, 0), side := p } = 1 →
+                          TurmiteLean.Highways.PlateauRowZero.BetaSchedule u v i p →
+                            ∀ (z : TurmiteLean.Cell),
+                              TurmiteLean.Highways.PlateauRowZero.BetaExchangeWitness u v i p z →
+                                1 ≤ z.snd ∧
+                                  (∀ (s : TurmiteLean.Side),
+                                      TurmiteLean.Parity.historyParity TurmiteLean.Parity.blank
+                                            TurmiteLean.Parity.blank_blockAligned v { cell := z, side := s } =
+                                          1 ∧
+                                        TurmiteLean.Parity.historyParity TurmiteLean.Parity.blank
+                                            TurmiteLean.Parity.blank_blockAligned u { cell := z, side := s } =
+                                          1 +
+                                            TurmiteLean.Highways.PlateauSeparation.labelDifference u v
+                                              { cell := z, side := s }) ∧
+                                    (∀ (k : Nat),
+                                        k < ρ →
+                                          TurmiteLean.Parity.visitCount
+                                              (TurmiteLean.Parity.lapIter (u + k) TurmiteLean.Parity.blank) z =
+                                            0) ∧
+                                      ∃ t,
+                                        u + ρ ≤ t ∧
+                                          t + 2 ≤ v ∧
+                                            TurmiteLean.Parity.Exchanged
+                                              (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) z
+'TurmiteLean.Highways.PlateauRowZero.beta_exchange_profile' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauRowZero.beta_exchange_gap_seven : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (ρ : Nat),
+            TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+              v = u + ρ + 7 →
+                ∀ (i : Int),
+                  TurmiteLean.Highways.PlateauSeparation.returnMask u v (i, 0) ∧
+                      TurmiteLean.Highways.PlateauRowZero.visitTotal u v (i, 0) = 5 →
+                    ∀ (p : TurmiteLean.Side),
+                      p = TurmiteLean.Side.east ∨ p = TurmiteLean.Side.west →
+                        TurmiteLean.Highways.PlateauSeparation.labelDifference u v { cell := (i, 0), side := p } = 1 →
+                          TurmiteLean.Highways.PlateauRowZero.BetaSchedule u v i p →
+                            ∀ (z : TurmiteLean.Cell),
+                              TurmiteLean.Highways.PlateauRowZero.BetaExchangeWitness u v i p z →
+                                TurmiteLean.Parity.visitCount
+                                      (TurmiteLean.Parity.lapIter (u + ρ) TurmiteLean.Parity.blank) z =
+                                    0 ∧
+                                  ∃ t,
+                                    u + ρ + 1 ≤ t ∧
+                                      t + 2 ≤ v ∧
+                                        TurmiteLean.Parity.Exchanged
+                                          (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) z
+'TurmiteLean.Highways.PlateauRowZero.beta_exchange_gap_seven' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauRowZero.beta_exchange_gap_eight : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (ρ : Nat),
+            TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+              v = u + ρ + 8 →
+                ∀ (i : Int),
+                  TurmiteLean.Highways.PlateauSeparation.returnMask u v (i, 0) ∧
+                      TurmiteLean.Highways.PlateauRowZero.visitTotal u v (i, 0) = 5 →
+                    ∀ (p : TurmiteLean.Side),
+                      p = TurmiteLean.Side.east ∨ p = TurmiteLean.Side.west →
+                        TurmiteLean.Highways.PlateauSeparation.labelDifference u v { cell := (i, 0), side := p } = 1 →
+                          TurmiteLean.Highways.PlateauRowZero.BetaSchedule u v i p →
+                            ∀ (z : TurmiteLean.Cell),
+                              TurmiteLean.Highways.PlateauRowZero.BetaExchangeWitness u v i p z →
+                                (0 <
+                                      TurmiteLean.Parity.visitCount
+                                        (TurmiteLean.Parity.lapIter (u + ρ) TurmiteLean.Parity.blank) z ↔
+                                    TurmiteLean.Parity.Exchanged
+                                      (TurmiteLean.Parity.lapIter (u + ρ) TurmiteLean.Parity.blank) z) ∧
+                                  (TurmiteLean.Parity.Exchanged
+                                      (TurmiteLean.Parity.lapIter (u + ρ) TurmiteLean.Parity.blank) z →
+                                    TurmiteLean.Highways.PlateauFirstContact.SinglePass u v ρ z ∧
+                                      ↑(TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank z) % 2 = 1 ∧
+                                        ∀ (s : TurmiteLean.Side),
+                                          TurmiteLean.Parity.OnGamma
+                                              (TurmiteLean.Parity.lapIter (u + ρ) TurmiteLean.Parity.blank)
+                                              { cell := z, side := s } ↔
+                                            TurmiteLean.Highways.PlateauSeparation.labelDifference u v
+                                                { cell := z, side := s } =
+                                              0)
+'TurmiteLean.Highways.PlateauRowZero.beta_exchange_gap_eight' depends on axioms: [propext, Classical.choice, Quot.sound]
+----- end stdout -----
+
+----- stderr, verbatim -----
+(empty: 0 bytes)
+----- end stderr -----
+
+Reading of the printed definition and types, compared by reading with the declarations at source lines 19
+(BetaExchangeWitness), 27 (beta_exchange_exists), 105 (beta_exchange_profile), 213 (beta_exchange_gap_seven) and
+252 (beta_exchange_gap_eight). The printed forms differ from the source only in layout, name qualification,
+hypothesis names (printed as arrows), structure-instance notation, z.2 printed as z.snd, .val printed as ↑, binder
+types left out after ∃, and the fun u v i p z => form of the definition.
+Common binders of the four theorems: u v : Nat, u % 2 = 1, v % 2 = 1, u < v, BlankReturnDataEq u v, ρ : Nat,
+FirstSinglePass u v ρ, the gap hypothesis, i : Int, returnMask u v (i, 0) ∧ visitTotal u v (i, 0) = 5, p : Side,
+p = east ∨ p = west, labelDifference u v ⟨(i, 0), p⟩ = 1 and BetaSchedule u v i p. The gap hypothesis is
+v ≤ u + ρ + 8 in beta_exchange_exists and beta_exchange_profile, v = u + ρ + 7 in beta_exchange_gap_seven and
+v = u + ρ + 8 in beta_exchange_gap_eight.
+0. BetaExchangeWitness u v i p z is the conjunction of exactly two conditions: some side s with ⟨z, s⟩ curve-
+   connected to ⟨(i, 0), p⟩ in tiling (lapIter u blank), and Exchanged (lapIter (v - 1) blank) z.
+1. beta_exchange_exists: ∃ z, BetaExchangeWitness u v i p z.
+2. beta_exchange_profile: every witness z has 1 ≤ z.snd; for every side s, historyParity blank blank_blockAligned
+   at v of ⟨z, s⟩ is 1 and at u is 1 + labelDifference u v ⟨z, s⟩; visitCount (lapIter (u + k) blank) z = 0 for
+   every k < ρ, that is on laps [u, u + ρ); and some t has u + ρ ≤ t, t + 2 ≤ v and Exchanged (lapIter t blank) z.
+3. beta_exchange_gap_seven: every witness z has visitCount (lapIter (u + ρ) blank) z = 0, and some t has
+   u + ρ + 1 ≤ t, t + 2 ≤ v and Exchanged (lapIter t blank) z.
+4. beta_exchange_gap_eight: for every witness z, 0 < visitCount (lapIter (u + ρ) blank) z ↔
+   Exchanged (lapIter (u + ρ) blank) z; and Exchanged (lapIter (u + ρ) blank) z implies SinglePass u v ρ z,
+   ↑(lapIter u blank z) % 2 = 1, and for every side s, OnGamma (lapIter (u + ρ) blank) ⟨z, s⟩ ↔
+   labelDifference u v ⟨z, s⟩ = 0.
+Each of the four axiom reports lists exactly propext, Classical.choice and Quot.sound.
+The corrected docstring line names the interval of clause 2: the zero-visit guarantee starts at u.
+Whether a witness is exchanged at u + ρ when v = u + ρ + 8 is not established here.
+Verdict: the printed definition and the four printed types, binders included, agree with the source declarations.

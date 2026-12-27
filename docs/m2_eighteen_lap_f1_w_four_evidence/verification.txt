@@ -1,0 +1,252 @@
+M2: J and the links U-V and V-J for weight four of V-J (case F1) at separation eighteen, focused kernel verification
+
+Base commit (the sole parent):  30a99d030efa2fe3b82c50b5242a3a513e0da217
+Its parent:                     2ec8deb56887db6c0d4ea16cac56357d0873de06
+Its tree:                       45ee7cfbabc5bea6452238d2d5a4ea34442d8707
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version (exit code 0):   Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version (exit code 0):   Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Sources, before (the trial files) and after (the committed files)
+  TurmiteLean/Highways/PlateauEighteenLap/F1WFourProfile.lean  (32857 bytes before, 32873 bytes after, 534 lines)
+    before SHA-256: 4423fbe13987d8f86f51d53b430125082de28d6156a7ac8359786b7ac9a472b5
+    after  SHA-256: 34a62989a242d5e692e6b9d376052b0f917f865e9f6937e0fdc71ea178346881
+  TurmiteLean/Highways/PlateauEighteenLap/F1WFourSchedules.lean  (43164 bytes, 732 lines)
+    before SHA-256: f17cffc7e52ac8d0f5b5c81b13d514304cea9606632a28c2ce91535d68470162
+    after  SHA-256: f17cffc7e52ac8d0f5b5c81b13d514304cea9606632a28c2ce91535d68470162
+    Byte for byte identical.
+  F1WFourProfile.lean differs from the trial file by one literal replacement in the opening header comment, at byte offset
+  2426 (line 31). The old text occurs once. Undoing the replacement gives back the trial bytes, so every proof, definition,
+  other comment and whitespace character is unchanged.
+    old: before a lap, from u on
+    new: before a lap visiting J, counted from u
+  The build and the check below were run on the committed bytes.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauEighteenLap.F1WFourSchedules
+  exit code: 0
+  target job lines (durations omitted): ✔ [241/242] Built TurmiteLean.Highways.PlateauEighteenLap.F1WFourProfile
+                                        ✔ [242/242] Built TurmiteLean.Highways.PlateauEighteenLap.F1WFourSchedules
+  success line:                         Build completed successfully (242 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the two new ones.
+
+Fresh check in a separate process, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (533 bytes, 19 lines, SHA-256 71c392740defbaf269f88ee8d6a45e43fab6b62e8aa16e157c757f1cd9721536), verbatim -----
+import TurmiteLean.Highways.PlateauEighteenLap.F1WFourSchedules
+open TurmiteLean.Highways.PlateauEighteenLap
+#print F1WFourJ18
+#print F1JOrder18
+#print F1UVOffsets18
+#print F1VJOffsets18
+#print F1WFourLinks18
+#check @f1_w_four_j
+#print axioms f1_w_four_j
+#check @f1_w_four_order
+#print axioms f1_w_four_order
+#check @f1_w_four_profile
+#print axioms f1_w_four_profile
+#check @f1_uv_offsets
+#print axioms f1_uv_offsets
+#check @f1_w_four_links
+#print axioms f1_w_four_links
+#check @f1_w_four_schedules
+#print axioms f1_w_four_schedules
+----- end stdin -----
+
+----- stdout (8523 bytes, 160 lines, SHA-256 e67eeb2b51dc872a2a2e24ca7afe115ccaa2b794358ae0b8bfdfa17dc5be1124), verbatim -----
+def TurmiteLean.Highways.PlateauEighteenLap.F1WFourJ18 : Nat → Nat → TurmiteLean.Rotor → Prop :=
+fun u v b =>
+  have x := cellJ18 b;
+  TurmiteLean.Highways.PlateauSeparation.returnMask u v x ∧
+    TurmiteLean.Parity.rotorOf (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank x) =
+        TurmiteLean.Highways.PlateauSixteenLap.otherBlock b ∧
+      ↑(TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank x) % 2 = 0 ∧
+        o18 u v b = 1 ∧
+          TurmiteLean.Highways.PlateauRowZero.visitTotal u v x = 5 ∧
+            TurmiteLean.Highways.PlateauSixteenLap.blockUnits u v x b = 2 ∧
+              TurmiteLean.Highways.PlateauSixteenLap.blockUnits u v x
+                  (TurmiteLean.Highways.PlateauSixteenLap.otherBlock b) =
+                3
+def TurmiteLean.Highways.PlateauEighteenLap.F1JOrder18 : Nat →
+  Nat → Nat → TurmiteLean.Rotor → Nat → Nat → Nat → Nat → Nat → Nat → Prop :=
+fun u v p b E L a d n f =>
+  have x := cellJ18 b;
+  have m := TurmiteLean.Highways.PlateauSixteenLap.pairSide b;
+  u + 3 ≤ a ∧
+    a < d ∧
+      d < L ∧
+        L < f ∧
+          d < n ∧
+            n < f ∧
+              f < v ∧
+                a % 2 = 0 ∧
+                  d % 2 = 1 ∧
+                    L % 2 = 0 ∧
+                      n % 2 = 0 ∧
+                        f % 2 = 1 ∧
+                          (n = L ∨ n = lap18 u p E ∧ E = 0 ∧ n ≠ L) ∧
+                            ∀ (j : Nat),
+                              u ≤ j →
+                                j < v →
+                                  have σ := TurmiteLean.Parity.lapIter j TurmiteLean.Parity.blank;
+                                  (TurmiteLean.Parity.OnGamma σ { cell := x, side := m.opposite } ↔
+                                      j = a ∨ j = d ∨ j = L ∨ j = f) ∧
+                                    (TurmiteLean.Parity.OnGamma σ { cell := x, side := TurmiteLean.Side.north } ↔
+                                        j = a ∨ j = d ∨ j = n ∨ j = f) ∧
+                                      (TurmiteLean.Parity.OnGamma σ { cell := x, side := TurmiteLean.Side.south } ↔
+                                          j = L) ∧
+                                        (TurmiteLean.Parity.OnGamma σ { cell := x, side := m } ↔ j = n) ∧
+                                          (TurmiteLean.Parity.visitCount σ x = 2 ↔ j = L ∧ n = L) ∧
+                                            (0 < TurmiteLean.Parity.visitCount σ x →
+                                              (TurmiteLean.Parity.rotorOf (σ x) = b ↔ j = L ∨ j = n))
+def TurmiteLean.Highways.PlateauEighteenLap.F1UVOffsets18 : Nat → Prop → Nat → Prop :=
+fun E hit k =>
+  E = 0 ∧ hit ∧ k ∈ [0, 3, 16, 17] ∨
+    E = 0 ∧ ¬hit ∧ k ∈ [2, 3, 8, 9] ∨ E = 3 ∧ hit ∧ k ∈ [0, 3, 4, 5] ∨ E = 3 ∧ ¬hit ∧ k ∈ [0, 1, 12, 13]
+def TurmiteLean.Highways.PlateauEighteenLap.F1VJOffsets18 : Nat → Prop → Nat → Prop :=
+fun E hit k =>
+  E = 0 ∧ hit ∧ k ∈ [2, 3, 8, 9] ∨
+    E = 0 ∧ ¬hit ∧ k ∈ [2, 3, 16, 17] ∨ E = 3 ∧ hit ∧ k ∈ [0, 1, 12, 13] ∨ E = 3 ∧ ¬hit ∧ k ∈ [0, 1, 4, 5]
+def TurmiteLean.Highways.PlateauEighteenLap.F1WFourLinks18 : Nat → Nat → TurmiteLean.Rotor → Nat → Prop :=
+fun u p b E =>
+  have hit :=
+    0 < TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter (lap18 u p E) TurmiteLean.Parity.blank) (cellV18 b);
+  ∀ (k : Nat),
+    k < 18 →
+      have σ := TurmiteLean.Parity.lapIter (lap18 u p k) TurmiteLean.Parity.blank;
+      (TurmiteLean.Parity.OnGamma σ { cell := cellU18, side := TurmiteLean.Highways.PlateauSixteenLap.pairSide b } ↔
+          F1UVOffsets18 E hit k) ∧
+        (TurmiteLean.Parity.OnGamma σ { cell := cellV18 b, side := TurmiteLean.Highways.PlateauSixteenLap.pairSide b } ↔
+          F1VJOffsets18 E hit k)
+f1_w_four_j : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 18 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (b : TurmiteLean.Rotor) (p : Nat),
+              Heavy18 u v b → CommonClock18 u v b p → ZeroOut18 u b p → w18 u v b = 4 → F1WFourJ18 u v b
+'TurmiteLean.Highways.PlateauEighteenLap.f1_w_four_j' depends on axioms: [propext, Classical.choice, Quot.sound]
+f1_w_four_order : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 18 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (b : TurmiteLean.Rotor) (p : Nat),
+              Heavy18 u v b →
+                CommonClock18 u v b p →
+                  ZeroOut18 u b p →
+                    w18 u v b = 4 →
+                      ∀ (E : Nat) (slots : List Nat),
+                        F1LinksAt u p b E slots →
+                          ∀ (L : Nat), F1PWitness18 u v b L → ∃ a d n f, F1JOrder18 u v p b E L a d n f
+'TurmiteLean.Highways.PlateauEighteenLap.f1_w_four_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+f1_w_four_profile : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 18 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (b : TurmiteLean.Rotor) (p : Nat),
+              Heavy18 u v b →
+                CommonClock18 u v b p →
+                  ZeroOut18 u b p →
+                    w18 u v b = 4 →
+                      ∃ E slots L a d n f,
+                        F1LinksAt u p b E slots ∧
+                          F1Exceptional18 u p b E ∧
+                            F1PWitness18 u v b L ∧
+                              F1JLinks18 u v p b E L ∧
+                                F1JUnits18 u v b ∧ F1WFourJ18 u v b ∧ F1JOrder18 u v p b E L a d n f
+'TurmiteLean.Highways.PlateauEighteenLap.f1_w_four_profile' depends on axioms: [propext, Classical.choice, Quot.sound]
+f1_uv_offsets : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 18 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (b : TurmiteLean.Rotor) (p : Nat),
+              Heavy18 u v b →
+                CommonClock18 u v b p →
+                  ZeroOut18 u b p →
+                    ∀ (E : Nat) (slots : List Nat),
+                      F1LinksAt u p b E slots →
+                        have hit :=
+                          0 <
+                            TurmiteLean.Parity.visitCount
+                              (TurmiteLean.Parity.lapIter (lap18 u p E) TurmiteLean.Parity.blank) (cellV18 b);
+                        ∀ (k : Nat),
+                          k < 18 →
+                            (TurmiteLean.Parity.OnGamma
+                                (TurmiteLean.Parity.lapIter (lap18 u p k) TurmiteLean.Parity.blank)
+                                { cell := cellU18, side := TurmiteLean.Highways.PlateauSixteenLap.pairSide b } ↔
+                              F1UVOffsets18 E hit k)
+'TurmiteLean.Highways.PlateauEighteenLap.f1_uv_offsets' depends on axioms: [propext, Classical.choice, Quot.sound]
+f1_w_four_links : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 18 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (b : TurmiteLean.Rotor) (p : Nat),
+              Heavy18 u v b →
+                CommonClock18 u v b p →
+                  ZeroOut18 u b p →
+                    w18 u v b = 4 → ∀ (E : Nat) (slots : List Nat), F1LinksAt u p b E slots → F1WFourLinks18 u p b E
+'TurmiteLean.Highways.PlateauEighteenLap.f1_w_four_links' depends on axioms: [propext, Classical.choice, Quot.sound]
+f1_w_four_schedules : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 18 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (b : TurmiteLean.Rotor) (p : Nat),
+              Heavy18 u v b →
+                CommonClock18 u v b p →
+                  ZeroOut18 u b p →
+                    w18 u v b = 4 →
+                      ∃ E slots L a d n f,
+                        F1LinksAt u p b E slots ∧
+                          F1Exceptional18 u p b E ∧
+                            F1PWitness18 u v b L ∧
+                              F1JLinks18 u v p b E L ∧
+                                F1JUnits18 u v b ∧
+                                  F1WFourJ18 u v b ∧ F1JOrder18 u v p b E L a d n f ∧ F1WFourLinks18 u p b E
+'TurmiteLean.Highways.PlateauEighteenLap.f1_w_four_schedules' depends on axioms: [propext, Classical.choice, Quot.sound]
+----- end stdout -----
+
+Review of the output
+  The 5 printed definitions and the 6 theorem types were read against the sources, with all binders, hypotheses and offsets.
+  Each of the 6 axiom reports lists exactly propext, Classical.choice and Quot.sound.
+  A text scan of the two sources finds no sorry, admit, axiom, native_decide, bv_decide, unsafe, opaque, implemented_by,
+  extern, set_option, #eval or #reduce.
+
+Conclusions
+  Case F1: u and v = u + 18 are odd with BlankReturnDataEq u v, b and p satisfy Heavy18 and CommonClock18, and the outward
+  weight of X is 0 (ZeroOut18). O is the origin, X its neighbour on the side b of weight 12, P the cell two steps from O
+  towards X. U, V, J lie above O, X, P. Over [u, v), w is the weight of the link V-J, the inward side of J. L is the lap of
+  the single visit to P, and e the lap of the exceptional offset E, which is 0 or 3. Offsets count from p, not from u.
+  - f1_uv_offsets: the offsets of all uses of the link U-V, for each of the four alternatives given by E and by whether V is
+    visited at E (F1UVOffsets18). This theorem does not assume w = 4.
+  The other five theorems assume w = 4.
+  - f1_w_four_j: J is on the return mask and starts at u in the other block with an even symbol. Its outward weight is 1, and
+    it has five units, two in the block b and three in the other block.
+  - f1_w_four_order: for every such E and L there are laps a < d < L < f and n with d < n < f and a >= u + 3. The inward side
+    of J is used exactly at a, d, L, f, north at a, d, n, f, south at L and outward at n. The laps a, L, n are even, d and f
+    odd. Either n = L, the only double visit, or n = e with E = 0 and no visit to J is double.
+  - f1_w_four_profile: these statements on J with common witnesses.
+  - f1_w_four_links: the offsets of all uses of U-V and of V-J, for each of the four alternatives (F1WFourLinks18).
+  - f1_w_four_schedules: the profile and order of J and both link schedules, with common witnesses E, slots, L, a, d, n, f.
+Limits
+  These are necessary conditions on a hypothetical pair. Neither w = 3 nor w = 4 is excluded or shown to occur, and none of
+  the four alternatives is excluded or shown to occur. If n = L, E is not determined. If n differs from L, their order is left
+  open. The case of outward weight 4 of X is not treated. Nothing here establishes that a pair with separation 18 occurs, or
+  excludes one.

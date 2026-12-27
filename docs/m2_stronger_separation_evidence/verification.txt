@@ -1,0 +1,91 @@
+M2: the strengthened separation bound D >= 8V + 6, focused kernel verification
+
+Base commit (the sole parent):  c2f4fb7ab5e89ed1e65bc762d461a0fb587632d5
+Its parent:                     11fc297f479df9bcb829f63f3232325aacc2fcd1
+Its tree:                       56c6251824806c127a3dd038c1294564e2e3cbbb
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version:                 Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version:                 Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source, the same relative path in the accepted reviewed copy and in this commit, mode 100644
+  TurmiteLean/Highways/PlateauBoundary/StrongerSeparation.lean  (5176 bytes, 97 lines)
+    accepted SHA-256: 522b4ce52f87e2a6ca61622396bfab0bcfaf02ad16e2b3ac06a35fb64fe46aa8
+    copied   SHA-256: 522b4ce52f87e2a6ca61622396bfab0bcfaf02ad16e2b3ac06a35fb64fe46aa8
+  Comparison: byte-for-byte identical (cmp). Nothing was edited. The build and the check below ran on these bytes.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauBoundary.StrongerSeparation
+  exit code: 0
+  target job line (duration omitted):
+    ✔ [236/236] Built TurmiteLean.Highways.PlateauBoundary.StrongerSeparation
+  completion line: Build completed successfully (236 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the new one.
+
+Fresh check in a separate process, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (223 bytes, 3 lines, SHA-256 5c26096fa0c47166557339dbfcd9bfb3d1ff26536c0a5b236f6771f313c10dd8), verbatim -----
+import TurmiteLean.Highways.PlateauBoundary.StrongerSeparation
+#check @TurmiteLean.Highways.PlateauBoundary.strengthened_general_rise_bound
+#print axioms TurmiteLean.Highways.PlateauBoundary.strengthened_general_rise_bound
+----- end stdin -----
+
+----- stdout (526 bytes, 13 lines, SHA-256 85e58f19b8dbf87044c6b6977e7c76af130a4d58340cc790a6c66e3fca6b1368), verbatim -----
+TurmiteLean.Highways.PlateauBoundary.strengthened_general_rise_bound : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          8 *
+                (TurmiteLean.Highways.PlateauBoundary.rayRises u v true +
+                  TurmiteLean.Highways.PlateauBoundary.rayRises u v false) +
+              6 ≤
+            v - u
+'TurmiteLean.Highways.PlateauBoundary.strengthened_general_rise_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+----- end stdout -----
+
+Comparison with the source
+  The full printed type agrees with the source statement: the binders u v : Nat, the hypotheses u % 2 = 1, v % 2 = 1, u < v and
+  BlankReturnDataEq u v in this order, and the conclusion. There are no other hypotheses.
+  The axiom report lists exactly propext, Classical.choice and Quot.sound.
+  A text scan of the source finds no sorry, admit, axiom, native_decide, bv_decide, unsafe, opaque, implemented_by, extern,
+  set_option, #eval or #reduce. The kernel-checked decide is used only for closed facts about the columns -2 and 2.
+
+Notation, as in the source
+  Laps have their absolute index in the blank LLRR history. Weights and tallies cover the laps of [u, v). Columns are signed
+  coordinates on row zero.
+  D = v - u, the separation.
+  V = rayRises u v true + rayRises u v false, the sum of the level rises over the west and east rays. The level of an even column
+  i is (Q + 1) / 8, rounded down, with Q the north weight of (i, 0). On each ray the columns are read outwards from distance two,
+  the first rise is from a fictitious level zero, a fall contributes nothing and a renewed rise counts again.
+  a and b are the levels of the columns -2 and 2, and s = a + b.
+  F is the number of laps crossing the west ray at distance at least three plus the same number for the east ray.
+  x and y are the numbers of laps that visit (-1, 0) twice from the block left and (1, 0) twice from the block right, and
+  T = x + y. d is the number of double visits to the origin, from either block.
+
+The result
+  strengthened_general_rise_bound: 8V + 6 <= D for all natural numbers u < v, both odd, with equal return data at u and v
+  (BlankReturnDataEq u v: equal visited sets, equal rotor fields and equal complete stored records).
+  Nothing is assumed about the levels, contiguity of large columns, tightness, weights, the return mask or the size of D.
+  It improves the constant 4 of general_rise_bound, 8V + 4 <= D, under the same hypotheses.
+
+The two cases of the proof
+  Both use the balance 2F + d + 12s = D + 4T, and x <= s, y <= s.
+  s = 0: then T = 0. With 4V + 2 <= F from zero_rise_gap the balance gives 8V + 4 + d <= D. Adding the origin bound
+  8V + 8 <= D + d cancels d and gives 8V + 6 <= D.
+  s > 0: with 4V <= F + 2s and 2T <= d the balance gives 8V + 8s <= D + 2T. If a >= 1, then x <= s and y <= 2b give
+  D >= 8V + 6a + 2b. If b >= 1, then x <= 2a and y <= s give D >= 8V + 2a + 6b. Either is at least 8V + 6.
+  The two cases are internal to the proof. The theorem has no hypothesis on s.
+
+Limits
+  The bound is a necessary condition on a pair u < v of odd returns with equal return data. Neither the existence nor the
+  reachability of such a pair is claimed, nor that equality D = 8V + 6 is attained. No periodicity of the history is assumed or
+  claimed.
+  The build was the focused one above. The full suite was not built.

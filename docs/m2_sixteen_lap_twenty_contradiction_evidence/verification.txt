@@ -1,0 +1,205 @@
+M2: the starting symbol of X at the group R and the exclusion of W = 20 at separation sixteen, focused kernel verification
+
+Base commit (the sole parent):  78f0d78f473073f7d538449b7bc73c7983268812
+Its parent:                     2076bcd3ff826e5ccd52095c0ed46a8407e4ec1f
+Its tree:                       24be0398551e601bb2cb43dab5db150f537ecc22
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version (exit code 0):   Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version (exit code 0):   Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source: TurmiteLean/Highways/PlateauSixteenLap/TwentyContradiction.lean
+  SHA-256  7bf67180135d091f718bf968556b7000bd61f01b8108581a55452c9d23e80e0c  (18068 bytes, 348 lines)
+  The committed file is the reviewed and accepted trial source byte for byte (cmp), including comments, whitespace and
+  the final LF. The build and the check below were run on these bytes.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauSixteenLap.TwentyContradiction
+  exit code: 0
+  target job line (duration omitted): ✔ [223/223] Built TurmiteLean.Highways.PlateauSixteenLap.TwentyContradiction
+  success line:                       Build completed successfully (223 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the target.
+
+Fresh check in a separate process, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (550 bytes, 17 lines, SHA-256 50f6ac2720ab55593b47c90423e7215ebd01ecc9207edbdb8e30097acbebd242), verbatim -----
+import TurmiteLean.Highways.PlateauSixteenLap.TwentyContradiction
+open TurmiteLean.Highways.PlateauSixteenLap
+#print XFirst
+#print XOutwardOnly
+#print XBetween
+#check @x_between_pair_and_group
+#print axioms x_between_pair_and_group
+#check @x_after_even_mark
+#print axioms x_after_even_mark
+#check @x_after_odd_mark
+#print axioms x_after_odd_mark
+#check @x_starts_group_other
+#print axioms x_starts_group_other
+#check @x_group_requires_same
+#print axioms x_group_requires_same
+#check @sixteen_lap_w20_exclusion
+#print axioms sixteen_lap_w20_exclusion
+----- end stdin -----
+
+----- stdout (4614 bytes, 88 lines, SHA-256 f5e43a76eb795047503c275598ef0abb9d68c386aea763d805177753946c3c9e), verbatim -----
+def TurmiteLean.Highways.PlateauSixteenLap.XFirst : TurmiteLean.Rotor → TurmiteLean.Rotor → Nat → Prop :=
+fun b c t =>
+  TurmiteLean.Parity.rotorOf (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank (pairCell b)) = c ∧
+    ↑(TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank (pairCell b)) % 2 = 0
+def TurmiteLean.Highways.PlateauSixteenLap.XOutwardOnly : Nat → Nat → TurmiteLean.Rotor → Nat → Nat → Prop :=
+fun u v b p r =>
+  ∀ (t : Nat),
+    u ≤ t →
+      t < v →
+        TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+            { cell := pairCell b, side := pairSide b } →
+          t = p ∨ t = mirrorMate u v p ∨ t = r ∨ t = mirrorMate u v r
+def TurmiteLean.Highways.PlateauSixteenLap.XBetween : Nat → Nat → TurmiteLean.Rotor → Nat → Prop :=
+fun u v b p =>
+  ∀ (k : Nat),
+    2 ≤ k →
+      k < splitStart p + 4 →
+        have σ := TurmiteLean.Parity.lapIter (prLap u v p k) TurmiteLean.Parity.blank;
+        ¬TurmiteLean.Parity.OnGamma σ { cell := pairCell b, side := pairSide b } ∧
+          (TurmiteLean.Parity.OnGamma σ { cell := pairCell b, side := (pairSide b).opposite } ↔
+              TurmiteLean.Parity.visitCount σ (pairCell b) = 1) ∧
+            TurmiteLean.Parity.visitCount σ (pairCell b) = if k = splitStart p ∨ k = splitStart p + 1 then 0 else 1
+x_between_pair_and_group : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v = u + 16 →
+      ∀ (b : TurmiteLean.Rotor) (p : Nat),
+        u ≤ p → p < v → ∀ (r : Nat), u ≤ r → r < v → XOutwardOnly u v b p r → FiveBBlocks u v b p r → XBetween u v b p
+'TurmiteLean.Highways.PlateauSixteenLap.x_between_pair_and_group' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+x_after_even_mark : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      v = u + 16 →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (b : TurmiteLean.Rotor) (p : Nat),
+            u ≤ p →
+              p < v →
+                p % 2 = 0 →
+                  GroupVisit (pairCell b) b 0 2 p →
+                    GroupVisit (pairCell b) (otherBlock b) 0 2 (mirrorMate u v p) →
+                      XBetween u v b p → XFirst b b (prLap u v p 2) ∧ XFirst b (otherBlock b) (prLap u v p 6)
+'TurmiteLean.Highways.PlateauSixteenLap.x_after_even_mark' depends on axioms: [propext, Classical.choice, Quot.sound]
+x_after_odd_mark : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      v = u + 16 →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (b : TurmiteLean.Rotor) (p : Nat),
+            u ≤ p →
+              p < v →
+                p % 2 = 1 →
+                  GroupVisit (pairCell b) b 0 2 p →
+                    GroupVisit (pairCell b) (otherBlock b) 0 2 (mirrorMate u v p) →
+                      XBetween u v b p →
+                        XFirst b (otherBlock b) (prLap u v p 2) ∧ XFirst b (otherBlock b) (prLap u v p 8)
+'TurmiteLean.Highways.PlateauSixteenLap.x_after_odd_mark' depends on axioms: [propext, Classical.choice, Quot.sound]
+x_starts_group_other : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      v = u + 16 →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (b : TurmiteLean.Rotor) (p : Nat),
+            u ≤ p →
+              p < v →
+                ∀ (r : Nat),
+                  u ≤ r →
+                    r < v →
+                      GroupVisit (pairCell b) b 0 2 p →
+                        GroupVisit (pairCell b) (otherBlock b) 0 2 (mirrorMate u v p) →
+                          XOutwardOnly u v b p r → FiveBBlocks u v b p r → XFirst b (otherBlock b) (groupLap u r 0)
+'TurmiteLean.Highways.PlateauSixteenLap.x_starts_group_other' depends on axioms: [propext, Classical.choice, Quot.sound]
+x_group_requires_same : ∀ (u : Nat) (b : TurmiteLean.Rotor) (r : Nat), FourLapGroup u b r → XFirst b b (groupLap u r 0)
+'TurmiteLean.Highways.PlateauSixteenLap.x_group_requires_same' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+sixteen_lap_w20_exclusion : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 16 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } ≠
+              20
+'TurmiteLean.Highways.PlateauSixteenLap.sixteen_lap_w20_exclusion' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+----- end stdout -----
+
+Review: the three printed definitions and all six printed types were compared by reading with the source, every hypothesis
+and the scope of every quantifier included. The window is [u, v): laps t with u <= t < v, with absolute lap numbers.
+Symbols and rotors are read before the lap. O = (0,0), A is the block b and B the other block; the index 0 or 1 is the
+parity of the symbol in its block. X = pairCell b. P is p and its mate, R is groupLap u r j for j = 0, 1, 2, 3.
+W is the sum of the west and the east weight of O. FiveBBlocks, prLap and splitStart are inherited from YBlockOrder.lean;
+FourLapGroup, groupLap and GroupVisit from FourLapGroup.lean; pairCell, pairSide, otherBlock and mirrorMate from
+MarkedPairs.lean.
+Definitions
+  XFirst b c t (line 45): before lap t the symbol of X lies in the block c and is the first of that block.
+  XOutwardOnly u v b p r (line 50): on the window the outward side of X is used at most at p, r and their mates. That it
+  is used there is not claimed.
+  XBetween u v b p (line 57): put a = splitStart p. At every offset k with 2 <= k < a+4 the outward side of X is not used;
+  the inward side is used iff X is visited once; and X is visited 0 times if k is a or a+1 and once otherwise.
+Physical sides
+           b       X        outward side of X   inward side of X   side of O towards X
+           left    (-1,0)   west                east               west
+           right   (1,0)    east                west               east
+
+The symbols of X, by offset from the even lap of P (the digit after the symbol is the number of visits on that lap):
+    offset          0     1     2     3     4     5     6     7     8
+    p even, a = 2   A0 2  B0 2  A0 0  A0 0  A0 1  A1 1  B0                    R starts at offset 6
+    p odd,  a = 4   B0 2  A0 2  B0 1  B1 1  A0 0  A0 0  A0 1  A1 1  B0        R starts at offset 8
+  A visit advances the symbol by one in the cycle A0, A1, B0, B1. p has the offset p%2, and its mate the offset 1 - p%2.
+  Even p leaves X at A0 after P, and the counts before R are 0, 0, 1, 1. Odd p leaves X at B0 after P, and the counts
+  before R are 1, 1, 0, 0, 1, 1. In both cases X is at B0 before the first lap of R.
+
+What each theorem assumes
+  x_between_pair_and_group (155)   u odd, v = u + 16; p and r in the window; XOutwardOnly and FiveBBlocks for b, p and r.
+                                   No return data.
+  x_after_even_mark (219)          u and v odd, v = u + 16, equal return data; p in the window and even; X at A0 with a
+                                   double visit at p and at B0 with a double visit at its mate; XBetween for b and p.
+  x_after_odd_mark (256)           the same with p odd.
+  x_starts_group_other (300)       u and v odd, v = u + 16, equal return data; p and r in the window; the same two double
+                                   visits to X; XOutwardOnly and FiveBBlocks for b, p and r. No parity of p or r.
+  x_group_requires_same (321)      FourLapGroup u b r only.
+  sixteen_lap_w20_exclusion (328)  u and v odd, u < v, v = u + 16, equal return data. Nothing else.
+In the first five b is arbitrary, left or right. None of the first five has a premise on W. Return data are those of the
+blank history.
+
+Results
+  x_between_pair_and_group: XBetween for b and p.
+  x_after_even_mark: X is at A0 before the lap at offset 2 and at B0 before the lap at offset 6.
+  x_after_odd_mark: X is at B0 before the lap at offset 2 and at B0 before the lap at offset 8.
+  x_starts_group_other: X is at B0 before groupLap u r 0, the first lap of R. FourLapGroup is not a premise.
+  x_group_requires_same: FourLapGroup needs X at A0 before groupLap u r 0, for either parity of r.
+  sixteen_lap_w20_exclusion: W is not 20. The b, p and r of the inherited twenty_y_block_order satisfy the premises of the
+  two preceding theorems, so X would be at B0 and at A0 before the same lap, in two different blocks.
+Points checked
+  Both physical directions: b = left and b = right, as in the table of sides. The parity of p, not b, selects the row.
+  Both parities of p: the offsets 2 and 6 for even p, 2 and 8 for odd p, with a + 4 = 6 or 8.
+  The join: the successor of v - 1 is u, and the laps from P to R may cross it at any place. There the symbol of X at v is
+  taken to be that at u; this is proved from the equal return data, since X is off the return mask.
+  The A0 requirement is separate: it is read from the table of R alone, and the walk to B0 does not use that table.
+  Both orders of the witnesses: (p, r) = (i, j) and (p, r) = (j, i) are both treated, so p may be the earlier or the later
+  mark. XOutwardOnly follows from FourUses in either case.
+  Final hypotheses: no layout, mark, weight 12 or block is a premise of the exclusion; they are obtained from W = 20.
+Verdict: the definitions and all six types agree with the source and with the table above.
+Axioms: each of the six theorems depends on exactly propext, Classical.choice and Quot.sound.
+Source scan: no sorry, admit, axiom declaration, native_decide, unsafe, extern, implemented_by, opaque, set_option,
+macro, elab, #eval or #reduce, and no decide +kernel. The uses of decide are finite tables over the two blocks and the
+four symbols and the numeric bounds j < 4; they mention no lap, field or history. No stage is evaluated.
+
+Scope: two odd returns with equal return data of the blank history and v = u + 16 do not have W = 20. The first five
+results are conditional on the premises listed above. The case W = 16 at this separation remains open, so separation
+sixteen is not excluded here, and no stronger general bound on the separation is claimed or proved.

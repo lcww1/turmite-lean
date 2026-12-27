@@ -1,0 +1,248 @@
+M2: general boundary estimates, crossings at the ends of the large columns and a conditional threshold, focused kernel verification
+
+Base commit (the sole parent):  c8445249510439f32df86e06cfc99878f4bd9848
+Its parent:                     de41e82e652565e923bc505f3491d050266dab48
+Its tree:                       5e8bfcee5a33201d3b8b7752bf54a4aee428df61
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version:                 Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version:                 Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Sources, the same relative paths in the accepted reviewed set and in this commit, mode 100644 here
+  TurmiteLean/Highways/PlateauBoundary/LocalBounds.lean  (18297 bytes, 323 lines)
+    accepted SHA-256: c26261d0728b9ab15a648167459992868ec60bc795221b67079c76f4f54d3b36
+    copied   SHA-256: c26261d0728b9ab15a648167459992868ec60bc795221b67079c76f4f54d3b36
+  TurmiteLean/Highways/PlateauBoundary/EndCrossings.lean  (19632 bytes, 358 lines)
+    accepted SHA-256: a3883a794dcc864316513f3e7154f211a76171a2ec2009e30dfbc99f44aa4c07
+    copied   SHA-256: a3883a794dcc864316513f3e7154f211a76171a2ec2009e30dfbc99f44aa4c07
+  TurmiteLean/Highways/PlateauBoundary/Threshold.lean  (24888 bytes, 448 lines)
+    accepted SHA-256: 26167a8c9d416f5886e4e90f445e2e13bdc2df09ba90130f12ff993d4bbae27f
+    copied   SHA-256: 26167a8c9d416f5886e4e90f445e2e13bdc2df09ba90130f12ff993d4bbae27f
+  Comparison: each byte-for-byte identical (cmp). Nothing was edited. The build and the check below ran on these bytes.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build (LAKE_ARTIFACT_CACHE=false):
+  lake build TurmiteLean.Highways.PlateauBoundary.Threshold
+  exit code: 0
+  target job lines (durations omitted):
+    ✔ [224/226] Built TurmiteLean.Highways.PlateauBoundary.LocalBounds
+    ✔ [225/226] Built TurmiteLean.Highways.PlateauBoundary.EndCrossings
+    ✔ [226/226] Built TurmiteLean.Highways.PlateauBoundary.Threshold
+  success line: Build completed successfully (226 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the new ones.
+
+Fresh check in a separate process, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (663 bytes, 24 lines, SHA-256 c893f9e1b512cf60f72e48cc0dcd8c7870c6c52cc5c108e898f20ee0c3a4b356), verbatim -----
+import TurmiteLean.Highways.PlateauBoundary.Threshold
+open TurmiteLean.Highways.PlateauBoundary
+#print linkSide
+#print linkAlone
+#print linkCount
+#print NearLargeColumn
+#print RayEnd
+#print rayBlock
+#check @local_boundary_bounds
+#print axioms local_boundary_bounds
+#check @large_boundary_cost
+#print axioms large_boundary_cost
+#check @outer_link_iff
+#print axioms outer_link_iff
+#check @near_link_iff
+#print axioms near_link_iff
+#check @outer_link_charge
+#print axioms outer_link_charge
+#check @near_link_charge
+#print axioms near_link_charge
+#check @boundary_threshold
+#print axioms boundary_threshold
+#check @small_end_below_36
+#print axioms small_end_below_36
+----- end stdin -----
+
+----- stdout (8683 bytes, 157 lines, SHA-256 1876912b966a29f75c6baec13332c49fc8fe03a3a8eaa46ec472aeaf71c970c8), verbatim -----
+def TurmiteLean.Highways.PlateauBoundary.linkSide : Int → Int → TurmiteLean.Side :=
+fun i z => if i < z then TurmiteLean.Side.west else TurmiteLean.Side.east
+def TurmiteLean.Highways.PlateauBoundary.linkAlone : Int → Int → Nat → Prop :=
+fun i z t =>
+  TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+      { cell := (z, 0), side := linkSide i z } ∧
+    ¬TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+        { cell := (z, 0), side := TurmiteLean.Side.south }
+def TurmiteLean.Highways.PlateauBoundary.linkCount : Nat → Nat → Int → Int → Nat :=
+fun u v i z => TurmiteLean.Highways.PlateauTwelveLap.lapTally u (linkAlone i z) (v - u)
+def TurmiteLean.Highways.PlateauBoundary.NearLargeColumn : Nat → Nat → Int → Int → Prop :=
+fun u v i z =>
+  TurmiteLean.Highways.PlateauFourteenLap.LargeColumn u v i ∧
+    ((i ≤ -2 ∧ z = i + 1 ∧ ∀ (k : Int), TurmiteLean.Highways.PlateauFourteenLap.LargeColumn u v k → k < 0 → k ≤ i) ∨
+      2 ≤ i ∧ z = i - 1 ∧ ∀ (k : Int), TurmiteLean.Highways.PlateauFourteenLap.LargeColumn u v k → 0 < k → i ≤ k)
+def TurmiteLean.Highways.PlateauBoundary.RayEnd : Nat → Nat → Int → Prop :=
+fun u v i => ∃ z, NearLargeColumn u v i z ∨ TurmiteLean.Highways.PlateauFourteenLap.OuterLargeColumn u v i z
+def TurmiteLean.Highways.PlateauBoundary.rayBlock : Int → TurmiteLean.Rotor :=
+fun i => if i < 0 then TurmiteLean.Rotor.left else TurmiteLean.Rotor.right
+local_boundary_bounds : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (i z : Int),
+            TurmiteLean.Highways.PlateauFourteenLap.LargeColumn u v i →
+              z = i - 1 ∨ z = i + 1 →
+                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (z, 0), side := (linkSide i z).opposite } ≤
+                    1 →
+                  have L := linkCount u v i z;
+                  have A := TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (z, 0), side := linkSide i z };
+                  have B :=
+                    TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                      { cell := (z, 0), side := (linkSide i z).opposite };
+                  have S :=
+                    TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                      { cell := (z, 0), side := TurmiteLean.Side.south };
+                  have Q :=
+                    TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                      { cell := (i, 0), side := TurmiteLean.Side.north };
+                  S ≤ L + 4 ∧ A ≤ 2 * L + 3 * B + 1 ∧ A ≤ 2 * S + B + 1 ∧ Q ≤ 2 * A + 1 ∧ 4 * L ≤ Q + 3 ∧ Q ≤ 4 * L + 9
+'TurmiteLean.Highways.PlateauBoundary.local_boundary_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+large_boundary_cost : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (i z : Int),
+            TurmiteLean.Highways.PlateauFourteenLap.LargeColumn u v i →
+              z = i - 1 ∨ z = i + 1 →
+                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (z, 0), side := (linkSide i z).opposite } ≤
+                    1 →
+                  ∀ (j : Nat),
+                    8 * j ≤
+                        TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                            { cell := (i, 0), side := TurmiteLean.Side.north } +
+                          1 →
+                      2 * j ≤ linkCount u v i z + 2 ∧
+                        2 * j ≤
+                          TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                            { cell := (z, 0), side := TurmiteLean.Side.south }
+'TurmiteLean.Highways.PlateauBoundary.large_boundary_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+outer_link_iff : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (i z : Int),
+            TurmiteLean.Highways.PlateauFourteenLap.OuterLargeColumn u v i z →
+              ∀ (t : Nat),
+                u ≤ t →
+                  t < v →
+                    ∀ (a : Int),
+                      a % 2 = 1 →
+                        TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                            (TurmiteLean.Parity.axisHalfEdge a) →
+                          (linkAlone i z t ↔
+                            TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                                { cell := (i, 0), side := TurmiteLean.Side.north } ∧
+                              (i < 0 ∧ 0 < a ∨ 0 < i ∧ a < 0))
+'TurmiteLean.Highways.PlateauBoundary.outer_link_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+near_link_iff : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (i z : Int),
+            NearLargeColumn u v i z →
+              i ≤ -4 ∨ 4 ≤ i →
+                ∀ (t : Nat),
+                  u ≤ t →
+                    t < v →
+                      ∀ (a : Int),
+                        a % 2 = 1 →
+                          TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                              (TurmiteLean.Parity.axisHalfEdge a) →
+                            (linkAlone i z t ↔
+                              TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                                  { cell := (i, 0), side := TurmiteLean.Side.north } ∧
+                                (i < 0 ∧ a = -1 ∨ 0 < i ∧ a = 1))
+'TurmiteLean.Highways.PlateauBoundary.near_link_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+outer_link_charge : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (i z : Int),
+            TurmiteLean.Highways.PlateauFourteenLap.OuterLargeColumn u v i z →
+              (∀ (k : Int), TurmiteLean.Highways.PlateauFourteenLap.LargeColumn u v k → rayBlock k = rayBlock i) →
+                linkCount u v i z ≤
+                  TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+                    (TurmiteLean.Highways.PlateauTwelveLap.blockDouble (0, 0) (rayBlock i)) (v - u)
+'TurmiteLean.Highways.PlateauBoundary.outer_link_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+near_link_charge : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (i z : Int),
+            NearLargeColumn u v i z →
+              i ≤ -4 ∨ 4 ≤ i →
+                linkCount u v i z ≤
+                  TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+                    (TurmiteLean.Highways.PlateauTwelveLap.blockDouble (0, 0) (rayBlock (-i))) (v - u)
+'TurmiteLean.Highways.PlateauBoundary.near_link_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+boundary_threshold : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (j : Nat),
+            2 ≤ j →
+              (∀ (i : Int),
+                  RayEnd u v i →
+                    8 * j ≤
+                      TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                          { cell := (i, 0), side := TurmiteLean.Side.north } +
+                        1) →
+                19 * j ≤ v - u + 2
+'TurmiteLean.Highways.PlateauBoundary.boundary_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+small_end_below_36 : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          v - u < 36 →
+            ∃ i,
+              RayEnd u v i ∧
+                (TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (i, 0), side := TurmiteLean.Side.north } =
+                    7 ∨
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                        { cell := (i, 0), side := TurmiteLean.Side.north } =
+                      8 ∨
+                    TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                        { cell := (i, 0), side := TurmiteLean.Side.north } =
+                      9)
+'TurmiteLean.Highways.PlateauBoundary.small_end_below_36' depends on axioms: [propext, Classical.choice, Quot.sound]
+----- end stdout -----
+
+Comparison with the source
+  The six printed definitions and the eight full printed types were read against the accepted sources, with all binders and
+  premises, and agree. Each of the eight axiom reports lists exactly propext, Classical.choice and Quot.sound.
+  A text scan of the three sources finds no sorry, admit, axiom, native_decide, bv_decide, unsafe, opaque, implemented_by,
+  extern, set_option, #eval or #reduce.
+
+Scope
+  u < v are odd returns of the blank history with equal return data, and D = v - u is arbitrary. A, B, S and Q are the weights
+  of the link, of the other horizontal side and of the south side of (z, 0), and the north weight of (i, 0). L is the number of
+  laps that use the link and not that south side.
+  local_boundary_bounds, large_boundary_cost: estimates for a large column i and an adjacent column z, assuming B <= 1.
+  outer_link_iff, near_link_iff: the laps counted by L, by the position of their mirror crossing. The near statement assumes
+  distance at least 4 from the origin.
+  outer_link_charge, near_link_charge: L is at most a number of double visits to the origin. The outer charge assumes that all
+  large columns lie on one ray. The near charge assumes distance at least 4 and allows large columns on the other ray.
+  boundary_threshold: if j >= 2 and Q >= 8j - 1 at every near and every outer (far) end, then D >= 19j - 2.
+  small_end_below_36: if D < 36, then some near or outer end has north weight 7, 8 or 9.
+
+Limits
+  The threshold is conditional on the weights at all the ends. The result below 36 concerns some end, not every end and not
+  necessarily an outer one. No unconditional bound D >= 36 is proved. No pair of returns is excluded, and neither the existence
+  nor the reachability of such a pair is claimed.

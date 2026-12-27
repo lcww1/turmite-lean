@@ -1,0 +1,142 @@
+M2 row-zero rigidity: focused kernel checks of the two PlateauRowZero sources
+
+Base commit (sole parent of the commit adding this file): 6b393510c01d2711c928fc761a096c35c7a465f1
+Parent of the base: 373f570ea5c740ebe5db6e6e4593c0d468b116bb
+lean-toolchain: leanprover/lean4:v4.34.1
+lean --version: Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version: Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+Build directory: a fresh .lake, absent in the new worktree before the first build below.
+
+Sources (SHA-256):
+449c0d9f68e6b7d7d39bc3e02d96882f39bd92023a9fc3617bfcb18b2b68c12a  TurmiteLean/Highways/PlateauRowZero/Bits.lean
+d84b856e5dc8fafea4d62e27ade7cc596851cd3f8bb544b79ded29f501f0c409  TurmiteLean/Highways/PlateauRowZero/Rigidity.lean
+
+== Check 1: TurmiteLean.Highways.PlateauRowZero.Bits (commands run from the repository root)
+$ lake build TurmiteLean.Highways.PlateauRowZero.Bits
+exit: 0
+success line: Build completed successfully (187 jobs).
+warning and error status: no line of the build output contains "warning" or "error" (case-insensitive)
+$ lake env lean --stdin < (the input below)
+exit: 0
+-- stdin (verbatim):
+import TurmiteLean.Highways.PlateauRowZero.Bits
+#check @TurmiteLean.Highways.PlateauRowZero.second_bit_preserved
+#check @TurmiteLean.Highways.PlateauRowZero.nonsupport_four_dvd
+#check @TurmiteLean.Highways.PlateauRowZero.off_mask_four_dvd
+#print axioms TurmiteLean.Highways.PlateauRowZero.second_bit_preserved
+#print axioms TurmiteLean.Highways.PlateauRowZero.nonsupport_four_dvd
+#print axioms TurmiteLean.Highways.PlateauRowZero.off_mask_four_dvd
+#print TurmiteLean.Highways.PlateauRowZero.countAt
+#print TurmiteLean.Highways.PlateauRowZero.edgeWeight
+#print TurmiteLean.Highways.PlateauRowZero.visitTotal
+-- stdout (verbatim):
+TurmiteLean.Highways.PlateauRowZero.second_bit_preserved : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (i : Int) (s : TurmiteLean.Side),
+            s = TurmiteLean.Side.east ∨ s = TurmiteLean.Side.west →
+              TurmiteLean.Highways.PlateauRowZero.countAt u { cell := (i, 0), side := s } / 2 % 2 =
+                TurmiteLean.Highways.PlateauRowZero.countAt v { cell := (i, 0), side := s } / 2 % 2
+TurmiteLean.Highways.PlateauRowZero.nonsupport_four_dvd : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (i : Int) (s : TurmiteLean.Side),
+            s = TurmiteLean.Side.east ∨ s = TurmiteLean.Side.west →
+              TurmiteLean.Highways.PlateauSeparation.labelDifference u v { cell := (i, 0), side := s } = 0 →
+                4 ∣ TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (i, 0), side := s }
+TurmiteLean.Highways.PlateauRowZero.off_mask_four_dvd : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (i : Int),
+            ¬TurmiteLean.Highways.PlateauSeparation.returnMask u v (i, 0) →
+              4 ∣ TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (i, 0), side := TurmiteLean.Side.east } ∧
+                4 ∣ TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (i, 0), side := TurmiteLean.Side.west }
+'TurmiteLean.Highways.PlateauRowZero.second_bit_preserved' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Highways.PlateauRowZero.nonsupport_four_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Highways.PlateauRowZero.off_mask_four_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+def TurmiteLean.Highways.PlateauRowZero.countAt : Nat → TurmiteLean.LatticeHalfEdge → Nat :=
+fun t p =>
+  (TurmiteLean.Parity.W TurmiteLean.Parity.blank (TurmiteLean.Parity.returnTime TurmiteLean.Parity.blank ⋯ t)).counters
+    p
+def TurmiteLean.Highways.PlateauRowZero.edgeWeight : Nat → Nat → TurmiteLean.LatticeHalfEdge → Nat :=
+fun u v p => TurmiteLean.Highways.PlateauRowZero.countAt v p - TurmiteLean.Highways.PlateauRowZero.countAt u p
+def TurmiteLean.Highways.PlateauRowZero.visitTotal : Nat → Nat → TurmiteLean.Cell → Nat :=
+fun u v x => TurmiteLean.Parity.blankVisitTotal v x - TurmiteLean.Parity.blankVisitTotal u x
+-- stderr: empty (0 bytes)
+
+== Check 2: TurmiteLean.Highways.PlateauRowZero.Rigidity (commands run from the repository root)
+$ lake build TurmiteLean.Highways.PlateauRowZero.Rigidity
+exit: 0
+success line: Build completed successfully (190 jobs).
+warning and error status: no line of the build output contains "warning" or "error" (case-insensitive)
+$ lake env lean --stdin < (the input below)
+exit: 0
+-- stdin (verbatim):
+import TurmiteLean.Highways.PlateauRowZero.Rigidity
+#check @TurmiteLean.Highways.PlateauRowZero.mask_weights
+#check @TurmiteLean.Highways.PlateauRowZero.mask_once_even
+#check @TurmiteLean.Highways.PlateauRowZero.no_first_contact
+#print axioms TurmiteLean.Highways.PlateauRowZero.mask_weights
+#print axioms TurmiteLean.Highways.PlateauRowZero.mask_once_even
+#print axioms TurmiteLean.Highways.PlateauRowZero.no_first_contact
+-- stdout (verbatim):
+TurmiteLean.Highways.PlateauRowZero.mask_weights : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (ρ : Nat),
+            TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+              v ≤ u + ρ + 6 →
+                ∀ (i : Int),
+                  TurmiteLean.Highways.PlateauSeparation.returnMask u v (i, 0) →
+                    TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                          { cell := (i, 0), side := TurmiteLean.Side.south } =
+                        0 ∧
+                      TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                            { cell := (i, 0), side := TurmiteLean.Side.north } =
+                          1 ∧
+                        (TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                { cell := (i, 0), side := TurmiteLean.Side.east } =
+                              1 ∧
+                            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                { cell := (i, 0), side := TurmiteLean.Side.west } =
+                              0 ∨
+                          TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                { cell := (i, 0), side := TurmiteLean.Side.east } =
+                              0 ∧
+                            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                { cell := (i, 0), side := TurmiteLean.Side.west } =
+                              1)
+TurmiteLean.Highways.PlateauRowZero.mask_once_even : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (ρ : Nat),
+            TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+              v ≤ u + ρ + 6 →
+                ∀ (i : Int),
+                  TurmiteLean.Highways.PlateauSeparation.returnMask u v (i, 0) →
+                    TurmiteLean.Highways.PlateauRowZero.visitTotal u v (i, 0) = 1 ∧
+                      TurmiteLean.Parity.parity (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank (i, 0)) = 0
+TurmiteLean.Highways.PlateauRowZero.no_first_contact : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (ρ : Nat),
+            TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+              v ≤ u + ρ + 6 → ∀ (i : Int), ¬TurmiteLean.Highways.PlateauFirstContact.SinglePass u v ρ (i, 0)
+'TurmiteLean.Highways.PlateauRowZero.mask_weights' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Highways.PlateauRowZero.mask_once_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TurmiteLean.Highways.PlateauRowZero.no_first_contact' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- stderr: empty (0 bytes)
+
+Allowed axioms: propext, Classical.choice, Quot.sound; every axiom report above lists only these.

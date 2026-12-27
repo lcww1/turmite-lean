@@ -1,0 +1,166 @@
+M2: a south bound with odd free sides and both parities at a tight selected end, focused kernel verification
+
+Base commit (the sole parent):  71cd53f0b6cd7957e619fc4d277cd230c7790293
+Its parent:                     97d0b00e3daf3abe3647dc51e53a5ac261832214
+Its tree:                       092a428d227a428fc3c2dbb5c43d0af0c6f05953
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version:                 Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version:                 Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source, the same relative path in the accepted reviewed copy and in this commit, mode 100644 here
+  TurmiteLean/Highways/PlateauBoundary/TwoParity.lean  (1116 lines)
+    accepted  SHA-256: e4317d2c65e6c2ec63f832f6b56e279615473868b16a8e13e5ec87e3cffb8891  (65364 bytes)
+    corrected SHA-256: bad90864a1038d54ce3ebcf0ef989dfa825b7983bbc0ea1b523bfb4db9a84ce6  (65373 bytes)
+  The accepted bytes were copied and verified (cmp and SHA-256). Then two groups of lines of the module header, each occurring
+  once in the file, were replaced: lines 29-31 (the end of the route for the local bound) and lines 39-42 (the scope paragraph).
+  Comparison: the expected bytes were derived a second time from the accepted copy with a different tool and are byte-for-byte
+  identical to the corrected file (cmp). A line diff against the accepted copy shows lines 29-31 and 39-42 only. No statement,
+  proof or other comment was changed. The build and the check below ran on the corrected bytes.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauBoundary.TwoParity
+  exit code: 0
+  target job line (duration omitted):
+    ✔ [245/245] Built TurmiteLean.Highways.PlateauBoundary.TwoParity
+  completion line: Build completed successfully (245 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the new one.
+
+Fresh check in a separate process, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (360 bytes, 5 lines, SHA-256 498469fb5c1edefe7fca7149470bdd4016bf88554083a2bf46c67de3678565fe), verbatim -----
+import TurmiteLean.Highways.PlateauBoundary.TwoParity
+#check @TurmiteLean.Highways.PlateauBoundary.odd_free_square_south_bound
+#print axioms TurmiteLean.Highways.PlateauBoundary.odd_free_square_south_bound
+#check @TurmiteLean.Highways.PlateauBoundary.tight_interface_two_parities
+#print axioms TurmiteLean.Highways.PlateauBoundary.tight_interface_two_parities
+----- end stdin -----
+
+----- stdout (4950 bytes, 77 lines, SHA-256 652147112e8a47a4a5a399944166f37a0742e010c117ade1e852c9d1142039c4), verbatim -----
+TurmiteLean.Highways.PlateauBoundary.odd_free_square_south_bound : ∀ (u v q : Nat) (i z : Int) (m : TurmiteLean.Side),
+  u ≤ q →
+    q < v →
+      q % 2 = 1 →
+        i = z + 1 ∧ m = TurmiteLean.Side.east ∨ i = z - 1 ∧ m = TurmiteLean.Side.west →
+          TurmiteLean.Parity.rotorOf (TurmiteLean.Parity.lapIter v TurmiteLean.Parity.blank (i, 1)) =
+              TurmiteLean.Parity.rotorOf (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank (i, 1)) →
+            TurmiteLean.Parity.rotorOf (TurmiteLean.Parity.lapIter v TurmiteLean.Parity.blank (z, 1)) =
+                TurmiteLean.Parity.rotorOf (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank (z, 1)) →
+              (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter q TurmiteLean.Parity.blank) (z, 0)).mate
+                    TurmiteLean.Side.north =
+                  m →
+                (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter q TurmiteLean.Parity.blank) (i, 0)).mate
+                      TurmiteLean.Side.north =
+                    m.opposite →
+                  TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter q TurmiteLean.Parity.blank)
+                      { cell := (i, 1), side := TurmiteLean.Side.south } →
+                    (∀ (t : Nat),
+                        u ≤ t →
+                          t < q →
+                            ¬TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                                { cell := (i, 1), side := TurmiteLean.Side.south }) →
+                      (∀ (t : Nat),
+                          u ≤ t →
+                            t < v →
+                              (TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                                  { cell := (z, 1), side := TurmiteLean.Side.south } ↔
+                                t = q)) →
+                        (∀ (t : Nat),
+                            u ≤ t →
+                              t < v →
+                                TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                                    { cell := (z, 1), side := m.opposite } →
+                                  t % 2 = 1) →
+                          (∀ (t : Nat),
+                              u ≤ t →
+                                t < v →
+                                  TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                                      { cell := (i, 1), side := m } →
+                                    ¬TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                                          { cell := (i, 1), side := TurmiteLean.Side.south } →
+                                      t % 2 = 1) →
+                            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                { cell := (i, 1), side := TurmiteLean.Side.south } ≤
+                              6
+'TurmiteLean.Highways.PlateauBoundary.odd_free_square_south_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.tight_interface_two_parities : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (i z : Int),
+            TurmiteLean.Highways.PlateauBoundary.SelectedInterface u v i z →
+              z ≤ -3 ∨ 3 ≤ z →
+                ¬TurmiteLean.Highways.PlateauFourteenLap.LargeColumn u v (2 * z - i) →
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v (TurmiteLean.Parity.axisHalfEdge z) =
+                      2 * TurmiteLean.Highways.PlateauBoundary.columnLevel u v i →
+                    TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                          { cell := (i - z, 0), side := TurmiteLean.Highways.PlateauBoundary.linkSide i z } =
+                        0 →
+                      ∀ (p : Nat),
+                        p < 2 →
+                          ∃ t,
+                            u ≤ t ∧
+                              t < v ∧
+                                t % 2 = p ∧
+                                  TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                                      (TurmiteLean.Parity.axisHalfEdge (i - z)) ∧
+                                    ¬(TurmiteLean.Highways.PlateauTenLap.WestLoopAt t ∨
+                                          TurmiteLean.Highways.PlateauTenLap.EastLoopAt t) ∧
+                                      TurmiteLean.Highways.PlateauTwelveLap.blockDouble (0, 0)
+                                        (TurmiteLean.Highways.PlateauBoundary.rayBlock (z - i)) t
+'TurmiteLean.Highways.PlateauBoundary.tight_interface_two_parities' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+----- end stdout -----
+
+Comparison with the source
+  Both full printed types agree with the source statements in binders, hypotheses, their order and the grouping of the
+  conclusions. The arguments hl, hr, ho, hadj, hU, hH, hZ, hI, hq, hbefore, hS, hF, hG of the first and hu, hv, huv, h, hsel,
+  hfar, hsmall, ht, hout of the second appear in this order, and there is no other hypothesis.
+  Each of the two axiom reports lists exactly propext, Classical.choice and Quot.sound.
+  A text scan of the source finds no sorry, admit, axiom, native_decide, bv_decide, unsafe, opaque, implemented_by, extern,
+  set_option, #eval or #reduce. The kernel-checked decide is used only for finite statements about colours, sides, rotors, tiles,
+  symbols and small counters.
+
+Notation, as in the source
+  Laps have their absolute index t in the blank LLRR history, and their parity is that of t. Weights count the laps of [u, v)
+  that use a half-edge. The level of a column i is (north weight of (i, 0) + 1) / 8, rounded down. A large column is a nonzero
+  even column of row zero with north weight at least seven.
+  m is the side from z towards i. H = (z, 1) and U = (i, 1) are the cells above the interface. Their free sides are the side
+  m.opposite of H and the side m of U.
+
+The results
+  odd_free_square_south_bound. Local. Assumes
+    u <= q < v with q odd, and i = z + 1 with m east or i = z - 1 with m west;
+    the rotors of U and of H at v equal to those at u;
+    at q, (z, 0) pairs north with m and (i, 0) pairs north with m.opposite;
+    U uses south at q and on no lap of [u, q), and H uses south on [u, v) exactly at q;
+    on [u, v), H uses its free side only on odd laps, and U uses its free side without south only on odd laps.
+  Then the south weight of U is at most 6. The number of laps using a free side is not bounded in the hypotheses. Odd u and v,
+  equal return data and a selected interface are not assumed.
+  tight_interface_two_parities. The general selected end. Assumes
+    u < v odd with equal blank return data;
+    (i, z) a selected interface: i is the large column nearest to the origin on its ray and z its neighbour towards the origin,
+    or i is the outermost large column on its side, z its neighbour away from the origin, and all large columns lie on one ray;
+    z <= -3 or z >= 3, and the other even neighbour 2z - i of z is not large;
+    the south weight of (z, 0) is twice the level of i (tightness);
+    the outward weight of (i - z, 0), that is the weight of its side linkSide i z, is zero.
+  Then for each parity p in {0, 1} there is a lap t of [u, v) with t % 2 = p that crosses row zero at i - z, is not a reflected
+  loop (neither WestLoopAt t nor EastLoopAt t), and visits the origin twice with rotor rayBlock (z - i) before the lap. So there
+  are at least two such crossings, one on an even and one on an odd lap.
+  The zero outward weight is one-sided. With c = i - z, which is 1 or -1, it concerns (c, 0) only and is equivalent to level zero
+  at 2c by the inherited directional_outward_weight. Zero outward weight at (-c, 0) is not required.
+
+Limits
+  The conclusion does not say that the even lap visits i or uses the link between (z, 0) and (i, 0).
+  It is not claimed that odd returns with equal data or tight interfaces exist.
+  No bound on the separation v - u is stated, and none stronger than the inherited one is claimed.
+  The build was the focused one above. The full suite was not built.

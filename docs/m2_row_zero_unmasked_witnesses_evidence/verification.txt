@@ -1,0 +1,224 @@
+M2 row zero: two unmasked witnesses at gap eight, focused kernel verification
+
+Base commit (the sole parent):  c7ac3f79065e7a5fef8394e22c914a7e2b2d129b
+Its parent:                     d59964bd27d99a8bed4afba372623d4974b6ddfc
+Its tree:                       7716b4322e4477c230bc5f59bb2c0068d3b82e14
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+Lean (lean --version):          Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+Lake (lake --version):          Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+Both version queries ran from the new worktree root: exit codes 0 and 0, stderr empty (0 bytes) each.
+
+Source: TurmiteLean/Highways/PlateauRowZero/UnmaskedWitnesses.lean
+  reviewed SHA-256  bae3c25daef36d7fb404504d3489f73c0af298b939ddb6183d028d51876782fd  (11302 bytes, 182 lines)
+  copied SHA-256    bae3c25daef36d7fb404504d3489f73c0af298b939ddb6183d028d51876782fd  (11302 bytes, 182 lines)
+  cmp of the copy against the reviewed file: exit code 0 (identical)
+
+Build, from the new worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauRowZero.UnmaskedWitnesses
+  started 2026-12-23T09:30:34Z, ended 2026-12-23T09:31:59Z (UTC, from date)
+  exit code: 0
+  target job line: ✔ [202/202] Built TurmiteLean.Highways.PlateauRowZero.UnmaskedWitnesses (471ms)
+  success line:    Build completed successfully (202 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive). Of the 201 job lines
+  in stdout, 9 are marked with info messages, all in inherited modules outside PlateauRowZero; their
+  108 info messages are all axiom reports.
+
+Fresh check: one process, from the new worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  started 2026-12-23T09:31:59Z, ended 2026-12-23T09:32:00Z (UTC, from date)
+  exit code: 0
+  stdout: 138 lines, shown below
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (15 lines, 556 bytes, SHA-256 0de36d8d686402319863f3a506913d1d8a999b7677ce373c92ba898969be5455), verbatim -----
+import TurmiteLean.Highways.PlateauRowZero.UnmaskedWitnesses
+open TurmiteLean.Highways.PlateauRowZero
+#print FinalLapChange
+#print UnmaskedWitness
+#print IntermediaryProfile
+#check @final_lap_change_exchange
+#print axioms final_lap_change_exchange
+#check @beta_unmasked_profile
+#print axioms beta_unmasked_profile
+#check @final_lap_change_avoiding_departure
+#print axioms final_lap_change_avoiding_departure
+#check @beta_unmasked_companion
+#print axioms beta_unmasked_companion
+#check @beta_two_unmasked_witnesses
+#print axioms beta_two_unmasked_witnesses
+----- end stdin -----
+
+----- stdout (138 lines, 8553 bytes, SHA-256 f900c7420fdc67020ac1ea1d8925aff743bb78ac274a32cae59d47ea0feca6b0), verbatim -----
+def TurmiteLean.Highways.PlateauRowZero.FinalLapChange : Nat →
+  Nat → TurmiteLean.LatticeHalfEdge → TurmiteLean.LatticeHalfEdge → Prop :=
+fun u v q a =>
+  ChangingEntry (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank)) q
+    (TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter (v - 1) TurmiteLean.Parity.blank)) a
+def TurmiteLean.Highways.PlateauRowZero.UnmaskedWitness : Nat →
+  Nat → Nat → Int → TurmiteLean.Side → TurmiteLean.Cell → Prop :=
+fun u v ρ i p x =>
+  1 ≤ x.snd ∧
+    BetaExchangeWitness u v i p x ∧
+      ¬TurmiteLean.Highways.PlateauSeparation.returnMask u v x ∧
+        (∀ (d : TurmiteLean.Side),
+            TurmiteLean.Highways.PlateauSeparation.labelDifference u v { cell := x, side := d } = 1) ∧
+          IntermediaryProfile u v ρ x
+def TurmiteLean.Highways.PlateauRowZero.IntermediaryProfile : Nat → Nat → Nat → TurmiteLean.Cell → Prop :=
+fun u v ρ x =>
+  ↑(TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank x) % 2 = 0 ∧
+    (∀ (s : TurmiteLean.Side),
+        TurmiteLean.Parity.historyParity TurmiteLean.Parity.blank TurmiteLean.Parity.blank_blockAligned u
+              { cell := x, side := s } =
+            0 ∧
+          TurmiteLean.Parity.historyParity TurmiteLean.Parity.blank TurmiteLean.Parity.blank_blockAligned v
+                { cell := x, side := s } =
+              1 ∧
+            edgeWeight u v { cell := x, side := s } % 2 = 1) ∧
+      4 ≤ visitTotal u v x ∧
+        visitTotal u v x % 4 = 0 ∧
+          ∀ (k : Nat),
+            k ≤ ρ → TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter (u + k) TurmiteLean.Parity.blank) x = 0
+final_lap_change_exchange : ∀ (u v : Nat),
+  v % 2 = 1 →
+    TurmiteLean.Parity.BlankReturnDataEq u v →
+      ∀ (q a : TurmiteLean.LatticeHalfEdge),
+        FinalLapChange u v q a →
+          TurmiteLean.Parity.Exchanged (TurmiteLean.Parity.lapIter (v - 1) TurmiteLean.Parity.blank) a.cell ∧
+            TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter (v - 1) TurmiteLean.Parity.blank) a.cell = 1
+'TurmiteLean.Highways.PlateauRowZero.final_lap_change_exchange' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+beta_unmasked_profile : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (ρ : Nat),
+            TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+              v ≤ u + ρ + 8 →
+                ∀ (i : Int),
+                  TurmiteLean.Highways.PlateauSeparation.returnMask u v (i, 0) ∧ visitTotal u v (i, 0) = 5 →
+                    ∀ (p : TurmiteLean.Side),
+                      p = TurmiteLean.Side.east ∨ p = TurmiteLean.Side.west →
+                        TurmiteLean.Highways.PlateauSeparation.labelDifference u v { cell := (i, 0), side := p } = 1 →
+                          BetaSchedule u v i p →
+                            ∀ (x : TurmiteLean.Cell),
+                              BetaExchangeWitness u v i p x →
+                                ¬TurmiteLean.Highways.PlateauSeparation.returnMask u v x → UnmaskedWitness u v ρ i p x
+'TurmiteLean.Highways.PlateauRowZero.beta_unmasked_profile' depends on axioms: [propext, Classical.choice, Quot.sound]
+final_lap_change_avoiding_departure : ∀ (u v : Nat) (i : Int) (p : TurmiteLean.Side) (d : TurmiteLean.LatticeHalfEdge),
+  BetaDeparture u v i p d →
+    TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter (v - 1) TurmiteLean.Parity.blank)
+        { cell := (i, 0), side := p } →
+      (∃ b,
+          (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank)).CurveConnected
+              { cell := (i, 0), side := p } b ∧
+            ¬TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter (v - 1) TurmiteLean.Parity.blank) b) →
+        ∃ a, a.cell ≠ d.cell ∧ FinalLapChange u v { cell := (i, 0), side := p } a
+'TurmiteLean.Highways.PlateauRowZero.final_lap_change_avoiding_departure' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+beta_unmasked_companion : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (ρ : Nat),
+            TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+              v = u + ρ + 8 →
+                ∀ (i : Int),
+                  TurmiteLean.Highways.PlateauSeparation.returnMask u v (i, 0) ∧ visitTotal u v (i, 0) = 5 →
+                    ∀ (p : TurmiteLean.Side),
+                      p = TurmiteLean.Side.east ∨ p = TurmiteLean.Side.west →
+                        TurmiteLean.Highways.PlateauSeparation.labelDifference u v { cell := (i, 0), side := p } = 1 →
+                          BetaSchedule u v i p →
+                            (¬∃ x,
+                                  BetaExchangeWitness u v i p x ∧
+                                    TurmiteLean.Highways.PlateauSeparation.returnMask u v x) →
+                              (∃ b,
+                                  (TurmiteLean.Parity.tiling
+                                          (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank)).CurveConnected
+                                      { cell := (i, 0), side := p } b ∧
+                                    TurmiteLean.Parity.OnGamma
+                                      (TurmiteLean.Parity.lapIter (u + ρ + 1) TurmiteLean.Parity.blank) b) →
+                                ∀ (d : TurmiteLean.LatticeHalfEdge),
+                                  BetaDeparture u v i p d →
+                                    ∃ a,
+                                      a.cell ≠ d.cell ∧
+                                        UnmaskedWitness u v ρ i p d.cell ∧
+                                          FinalLapChange u v { cell := (i, 0), side := p } a ∧
+                                            UnmaskedWitness u v ρ i p a.cell ∧
+                                              TurmiteLean.Parity.visitCount
+                                                  (TurmiteLean.Parity.lapIter (v - 1) TurmiteLean.Parity.blank) a.cell =
+                                                1
+'TurmiteLean.Highways.PlateauRowZero.beta_unmasked_companion' depends on axioms: [propext, Classical.choice, Quot.sound]
+beta_two_unmasked_witnesses : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (ρ : Nat),
+            TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+              v = u + ρ + 8 →
+                ∀ (i : Int),
+                  TurmiteLean.Highways.PlateauSeparation.returnMask u v (i, 0) ∧ visitTotal u v (i, 0) = 5 →
+                    ∀ (p : TurmiteLean.Side),
+                      p = TurmiteLean.Side.east ∨ p = TurmiteLean.Side.west →
+                        TurmiteLean.Highways.PlateauSeparation.labelDifference u v { cell := (i, 0), side := p } = 1 →
+                          BetaSchedule u v i p →
+                            (¬∃ x,
+                                  BetaExchangeWitness u v i p x ∧
+                                    TurmiteLean.Highways.PlateauSeparation.returnMask u v x) →
+                              (∃ b,
+                                  (TurmiteLean.Parity.tiling
+                                          (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank)).CurveConnected
+                                      { cell := (i, 0), side := p } b ∧
+                                    TurmiteLean.Parity.OnGamma
+                                      (TurmiteLean.Parity.lapIter (u + ρ + 1) TurmiteLean.Parity.blank) b) →
+                                ∃ d a,
+                                  a.cell ≠ d.cell ∧
+                                    BetaDeparture u v i p d ∧
+                                      UnmaskedWitness u v ρ i p d.cell ∧
+                                        FinalLapChange u v { cell := (i, 0), side := p } a ∧
+                                          UnmaskedWitness u v ρ i p a.cell ∧
+                                            TurmiteLean.Parity.visitCount
+                                                (TurmiteLean.Parity.lapIter (v - 1) TurmiteLean.Parity.blank) a.cell =
+                                              1
+'TurmiteLean.Highways.PlateauRowZero.beta_two_unmasked_witnesses' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+----- end stdout -----
+
+----- stderr, verbatim -----
+(empty: 0 bytes)
+----- end stderr -----
+
+Comparison, by reading, of the three printed definitions and the five printed types with the pinned sources. The
+printed forms differ from the sources only in layout, name qualification, coercion and structure notation, binder
+types left implicit, declaration parameters printed as ∀ or fun binders, and hypothesis names (printed as arrows).
+Notation: r = u + ρ, s = r + 1, L = v - 1; T_u is the tiling at u, Γ_t is OnGamma at t, q = ⟨(i,0),p⟩ in 2 to 5 and
+K is the T_u-component of q.
+Definitions: FinalLapChange (line 41): a is a ChangingEntry of the T_u-component of q for membership of Γ_L.
+UnmaskedWitness (line 47): row at least 1, BetaExchangeWitness, outside the return mask, label difference 1 on all four
+sides, IntermediaryProfile. IntermediaryProfile (imported, FirstDeparture.lean line 57): even symbol at u; on every side
+history parity 0 at u and 1 at v and odd edge weight; visit total at least 4 and divisible by 4; no visit on any lap
+from u to r inclusive.
+1. final_lap_change_exchange (line 54). v odd, BlankReturnDataEq u v, any q and a with FinalLapChange u v q a.
+   Conclusion: a.cell is exchanged at L and has exactly one visit at L. No parity of u, order, gap, row or β hypothesis.
+2. beta_unmasked_profile (line 84). u and v odd, u < v, BlankReturnDataEq u v, FirstSinglePass u v ρ, v ≤ r + 8, (i,0) in
+   the return mask with visit total 5, p east or west, label difference 1 at q, BetaSchedule u v i p; any
+   BetaExchangeWitness x outside the return mask. Conclusion: UnmaskedWitness u v ρ i p x.
+3. final_lap_change_avoiding_departure (line 108). A prescribed BetaDeparture d, q on Γ_L and some half-edge of K off
+   Γ_L. Conclusion: a FinalLapChange a with a.cell ≠ d.cell. No return-data, gap or schedule hypothesis.
+4. beta_unmasked_companion (line 131). The hypotheses of 2 on u, v, ρ, i and p with v = r + 8 exactly, no
+   BetaExchangeWitness in the return mask, some half-edge of K on Γ_s (nothing assumed on Γ_L), and any prescribed
+   BetaDeparture d. Conclusion: a FinalLapChange a with a.cell ≠ d.cell, both cells UnmaskedWitness, one visit at L
+   at a.cell.
+5. beta_two_unmasked_witnesses (line 163). The hypotheses of 4 without d. Conclusion: d and a as in 4, with
+   BetaDeparture d supplied. One visit at L is concluded for a.cell only, and a is not concluded to be a departure.
+   Neither exclusion of the β schedule, nor attainment, nor the existence or absence of a masked BetaExchangeWitness
+   is concluded.
+Each of the five axiom reports lists exactly propext, Classical.choice and Quot.sound.
+Verdict: the three printed definitions and the five printed types, binders included, agree with the pinned sources.

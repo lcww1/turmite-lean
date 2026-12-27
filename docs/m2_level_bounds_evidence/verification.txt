@@ -1,0 +1,86 @@
+M2: two bounds on the levels of even columns, focused kernel verification
+
+Base commit (the sole parent):  5338a4d84de9592fdacfc223c934c55e3bdabeb6
+Its parent:                     c9faa9f465e5c68d234faa8bb7db9601354f5103
+Its tree:                       e4505764d2868b6534354f686472fbb2921fce3c
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version:                 Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version:                 Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source, the same relative path in the accepted reviewed copy and in this commit, mode 100644
+  TurmiteLean/Highways/PlateauBoundary/LevelBounds.lean  (12136 bytes, 215 lines)
+    accepted SHA-256: 336ffbf0bd1b104b7fb74c3b3d9b501adffe5e71c6a31c478b79b0e943986b4e
+    copied   SHA-256: 336ffbf0bd1b104b7fb74c3b3d9b501adffe5e71c6a31c478b79b0e943986b4e
+  Comparison: byte-for-byte identical (cmp). Nothing was edited. The build and the check below ran on these bytes.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build (LAKE_ARTIFACT_CACHE=false):
+  lake build TurmiteLean.Highways.PlateauBoundary.LevelBounds
+  exit code: 0
+  target job line (duration omitted):
+    ✔ [230/230] Built TurmiteLean.Highways.PlateauBoundary.LevelBounds
+  completion line: Build completed successfully (230 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the new one.
+
+Fresh check in a separate process, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (326 bytes, 5 lines, SHA-256 ae9d4bb74b0a06fd7cbf01e4cdba5f5613ef459f8e7c05323e0ec045ae2e0047), verbatim -----
+import TurmiteLean.Highways.PlateauBoundary.LevelBounds
+#check @TurmiteLean.Highways.PlateauBoundary.two_ray_level_bound
+#print axioms TurmiteLean.Highways.PlateauBoundary.two_ray_level_bound
+#check @TurmiteLean.Highways.PlateauBoundary.column_level_bound
+#print axioms TurmiteLean.Highways.PlateauBoundary.column_level_bound
+----- end stdin -----
+
+----- stdout (1075 bytes, 22 lines, SHA-256 53b758bd0b6b6266ca0e381c68a6ae841fcde4fc2cf51f42915585acad843991), verbatim -----
+TurmiteLean.Highways.PlateauBoundary.two_ray_level_bound : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (i j : Int),
+            i % 2 = 0 →
+              j % 2 = 0 →
+                i < 0 →
+                  0 < j →
+                    10 *
+                        (TurmiteLean.Highways.PlateauBoundary.columnLevel u v i +
+                          TurmiteLean.Highways.PlateauBoundary.columnLevel u v j) ≤
+                      v - u
+'TurmiteLean.Highways.PlateauBoundary.two_ray_level_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.column_level_bound : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (i : Int), i % 2 = 0 → i ≠ 0 → 44 * TurmiteLean.Highways.PlateauBoundary.columnLevel u v i ≤ 3 * (v - u)
+'TurmiteLean.Highways.PlateauBoundary.column_level_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+----- end stdout -----
+
+Comparison with the source
+  The two full printed types agree with the statements in the accepted source, with all binders and hypotheses in order.
+  Each of the two axiom reports lists exactly propext, Classical.choice and Quot.sound.
+  A text scan of the source finds no sorry, admit, axiom, native_decide, bv_decide, unsafe, opaque, implemented_by, extern,
+  set_option, #eval or #reduce.
+
+Notation
+  D = v - u. The level of a column i is (Q + 1) / 8 rounded down, with Q the north weight of (i, 0) over [u, v).
+
+The two results
+  Both hold for all natural numbers u < v, both odd, that are returns of the blank history with equal return data
+  (BlankReturnDataEq u v). D is arbitrary, and it is even because u and v are odd.
+  two_ray_level_bound: for all integers i and j, both even, with i < 0 < j, 10(k + l) <= D, where k and l are the levels of
+  i and j. This removes the 2 from two_ray_bound, which gives 10(k + l) <= D + 2.
+  column_level_bound: for every even integer i other than 0, of either sign, 44M <= 3D, where M is the level of i.
+  The levels may be zero and the columns unvisited. No column is assumed to be extremal.
+
+Limits
+  Both results are necessary conditions on a pair of returns with equal data. Neither the existence nor the reachability of
+  such a pair is claimed, nor that equality is attained in either bound.
+  No value of D is claimed to be excluded. In particular, no exclusion of D = 18 is claimed.
+  The first bound needs one column on each ray. Two columns on the same ray are covered only one at a time, by the second.

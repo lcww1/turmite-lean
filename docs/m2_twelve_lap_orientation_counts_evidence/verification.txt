@@ -1,0 +1,206 @@
+M2: corner implications and orientation counts at the origin and its two neighbours, focused kernel verification
+
+Base commit (the sole parent):  a8632e1e7120e29b8297c2c23cd8e85f838450b2
+Its parent:                     c24df5aaf588ede6cec43f143c937164d4c259af
+Its tree:                       e5f5a51abafbee34fd1b375d2721042847edf7f2
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version (exit code 0):   Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version (exit code 0):   Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source: TurmiteLean/Highways/PlateauTwelveLap/OrientationCounts.lean
+  SHA-256  8a728b82ac4ee2893f6e0fdd9fa7a67dfda4e0ba7fc85922e8c9306c9fd38c84  (28174 bytes, 536 lines)
+  Byte comparison: identical to the accepted trial file, comments, whitespace and final newline included.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauTwelveLap.OrientationCounts
+  exit code: 0
+  target job line (duration omitted): ✔ [200/200] Built TurmiteLean.Highways.PlateauTwelveLap.OrientationCounts
+  success line:                       Build completed successfully (200 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the target.
+
+Fresh check, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (787 bytes, 23 lines, SHA-256 60cf48ce37daeed091f5c58720c292e3a8d8872158e7ec84a97437b6ff414890), verbatim -----
+import TurmiteLean.Highways.PlateauTwelveLap.OrientationCounts
+open TurmiteLean.Highways.PlateauTwelveLap
+#print lapTally
+#print blockVisit
+#print blockDouble
+#check @west_outward_forces_south
+#print axioms west_outward_forces_south
+#check @east_outward_forces_south
+#print axioms east_outward_forces_south
+#check @origin_double_counts
+#print axioms origin_double_counts
+#check @west_neighbour_counts
+#print axioms west_neighbour_counts
+#check @east_neighbour_counts
+#print axioms east_neighbour_counts
+#check @west_orientation_bounds
+#print axioms west_orientation_bounds
+#check @east_orientation_bounds
+#print axioms east_orientation_bounds
+#check @west_paired_double_bound
+#print axioms west_paired_double_bound
+#check @east_paired_double_bound
+#print axioms east_paired_double_bound
+----- end stdin -----
+
+----- stdout (7278 bytes, 109 lines, SHA-256 b236975d3cc36569b54ca5403ce0787e682a22cecc3578f0a35249824b1e082d), verbatim -----
+def TurmiteLean.Highways.PlateauTwelveLap.lapTally : Nat → (Nat → Prop) → Nat → Nat :=
+fun u P x => Nat.brecOn x (lapTally._f u P)
+def TurmiteLean.Highways.PlateauTwelveLap.blockVisit : TurmiteLean.Cell → TurmiteLean.Rotor → Nat → Prop :=
+fun x b t =>
+  TurmiteLean.Parity.rotorOf (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank x) = b ∧
+    0 < TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) x
+def TurmiteLean.Highways.PlateauTwelveLap.blockDouble : TurmiteLean.Cell → TurmiteLean.Rotor → Nat → Prop :=
+fun x b t =>
+  TurmiteLean.Parity.rotorOf (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank x) = b ∧
+    TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) x = 2
+west_outward_forces_south : ∀ (t : Nat),
+  TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+      { cell := (-1, 0), side := TurmiteLean.Side.west } →
+    TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+      { cell := (-1, 0), side := TurmiteLean.Side.south }
+'TurmiteLean.Highways.PlateauTwelveLap.west_outward_forces_south' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+east_outward_forces_south : ∀ (t : Nat),
+  TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+      { cell := (1, 0), side := TurmiteLean.Side.east } →
+    TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+      { cell := (1, 0), side := TurmiteLean.Side.south }
+'TurmiteLean.Highways.PlateauTwelveLap.east_outward_forces_south' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+origin_double_counts : ∀ (u v : Nat),
+  u ≤ v →
+    TurmiteLean.Parity.lapIter v TurmiteLean.Parity.blank (0, 0) =
+        TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank (0, 0) →
+      4 * lapTally u (blockDouble (0, 0) TurmiteLean.Rotor.right) (v - u) + 2 * (v - u) =
+          3 * TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } ∧
+        4 * lapTally u (blockDouble (0, 0) TurmiteLean.Rotor.left) (v - u) + 2 * (v - u) =
+          TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+            3 * TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east }
+'TurmiteLean.Highways.PlateauTwelveLap.origin_double_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+west_neighbour_counts : ∀ (u v : Nat),
+  u ≤ v →
+    TurmiteLean.Parity.lapIter v TurmiteLean.Parity.blank (-1, 0) =
+        TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank (-1, 0) →
+      2 *
+            (lapTally u (blockVisit (-1, 0) TurmiteLean.Rotor.left) (v - u) +
+              lapTally u (blockDouble (-1, 0) TurmiteLean.Rotor.left) (v - u)) =
+          TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (-1, 0), side := TurmiteLean.Side.west } ∧
+        TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (-1, 0), side := TurmiteLean.Side.south } +
+            lapTally u (blockDouble (-1, 0) TurmiteLean.Rotor.left) (v - u) =
+          lapTally u (blockVisit (-1, 0) TurmiteLean.Rotor.left) (v - u) +
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (-1, 0), side := TurmiteLean.Side.west }
+'TurmiteLean.Highways.PlateauTwelveLap.west_neighbour_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+east_neighbour_counts : ∀ (u v : Nat),
+  u ≤ v →
+    TurmiteLean.Parity.lapIter v TurmiteLean.Parity.blank (1, 0) =
+        TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank (1, 0) →
+      2 *
+            (lapTally u (blockVisit (1, 0) TurmiteLean.Rotor.right) (v - u) +
+              lapTally u (blockDouble (1, 0) TurmiteLean.Rotor.right) (v - u)) =
+          TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } +
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (1, 0), side := TurmiteLean.Side.east } ∧
+        TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (1, 0), side := TurmiteLean.Side.south } +
+            lapTally u (blockDouble (1, 0) TurmiteLean.Rotor.right) (v - u) =
+          lapTally u (blockVisit (1, 0) TurmiteLean.Rotor.right) (v - u) +
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (1, 0), side := TurmiteLean.Side.east }
+'TurmiteLean.Highways.PlateauTwelveLap.east_neighbour_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+west_orientation_bounds : ∀ (u v : Nat),
+  u ≤ v →
+    lapTally u (blockDouble (-1, 0) TurmiteLean.Rotor.left) (v - u) ≤
+        TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (-1, 0), side := TurmiteLean.Side.west } ∧
+      lapTally u (blockDouble (-1, 0) TurmiteLean.Rotor.left) (v - u) ≤
+          lapTally u (blockDouble (0, 0) TurmiteLean.Rotor.right) (v - u) ∧
+        lapTally u (blockVisit (-1, 0) TurmiteLean.Rotor.left) (v - u) ≤
+          lapTally u TurmiteLean.Highways.PlateauTenLap.WestLoopAt (v - u) +
+            lapTally u (blockDouble (0, 0) TurmiteLean.Rotor.right) (v - u)
+'TurmiteLean.Highways.PlateauTwelveLap.west_orientation_bounds' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+east_orientation_bounds : ∀ (u v : Nat),
+  u ≤ v →
+    lapTally u (blockDouble (1, 0) TurmiteLean.Rotor.right) (v - u) ≤
+        TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (1, 0), side := TurmiteLean.Side.east } ∧
+      lapTally u (blockDouble (1, 0) TurmiteLean.Rotor.right) (v - u) ≤
+          lapTally u (blockDouble (0, 0) TurmiteLean.Rotor.left) (v - u) ∧
+        lapTally u (blockVisit (1, 0) TurmiteLean.Rotor.right) (v - u) ≤
+          lapTally u TurmiteLean.Highways.PlateauTenLap.EastLoopAt (v - u) +
+            lapTally u (blockDouble (0, 0) TurmiteLean.Rotor.left) (v - u)
+'TurmiteLean.Highways.PlateauTwelveLap.east_orientation_bounds' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+west_paired_double_bound : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          2 * lapTally u (blockDouble (-1, 0) TurmiteLean.Rotor.left) (v - u) ≤
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (-1, 0), side := TurmiteLean.Side.south }
+'TurmiteLean.Highways.PlateauTwelveLap.west_paired_double_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+east_paired_double_bound : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          2 * lapTally u (blockDouble (1, 0) TurmiteLean.Rotor.right) (v - u) ≤
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (1, 0), side := TurmiteLean.Side.south }
+'TurmiteLean.Highways.PlateauTwelveLap.east_paired_double_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+----- end stdout -----
+
+Review: the three printed definitions and nine printed types were compared by reading with the source.
+lapTally u P n (line 49) is the number of t with u ≤ t < u + n and P t. It is printed through its compiled recursor
+(Nat.brecOn), so only its type is compared directly; the source equations are 0 at 0 and, at n + 1, the value at n plus
+1 if P (u + n) and 0 otherwise. blockVisit x b t (line 54) and blockDouble x b t (line 58) say that the rotor of x
+before lap t is b and that the lap visits x at least once, or exactly twice. Both print as in the source.
+The rotor left is the symbol block {0, 1} and right is {2, 3}. Weights count the laps of [u, v) that use a side, each
+lap once. All tallies below are over [u, v), and all statements are about the blank history.
+west_outward_forces_south, east_outward_forces_south (lines 66, 75)
+  At every lap t, with no other assumption: if the lap uses the west side of (-1,0) it uses the south side of (-1,0);
+  the same for the east side of (1,0) and the south side of (1,0).
+origin_double_counts (line 234)
+  Assumes u ≤ v and that the symbol of (0,0) at v equals that at u. With W and E the west and east weights of (0,0):
+    4 * double visits to (0,0) at right + 2 * (v - u) = 3 * W + E
+    4 * double visits to (0,0) at left  + 2 * (v - u) = W + 3 * E.
+west_neighbour_counts (line 281)
+  Assumes u ≤ v and that the symbol of (-1,0) at v equals that at u. With U the visits and T the double visits to (-1,0)
+  at left:
+    2 * (U + T) = W + west weight of (-1,0),  and  south weight of (-1,0) + T = U + west weight of (-1,0).
+east_neighbour_counts (line 327)
+  Assumes u ≤ v and that the symbol of (1,0) at v equals that at u. With U the visits and T the double visits to (1,0)
+  at right:
+    2 * (U + T) = E + east weight of (1,0),  and  south weight of (1,0) + T = U + east weight of (1,0).
+west_orientation_bounds (line 370)
+  Assumes only u ≤ v. With U and T for (-1,0) at left: T ≤ west weight of (-1,0), T ≤ double visits to (0,0) at right,
+  and U ≤ laps with WestLoopAt + double visits to (0,0) at right.
+east_orientation_bounds (line 414)
+  Assumes only u ≤ v. With U and T for (1,0) at right: T ≤ east weight of (1,0), T ≤ double visits to (0,0) at left,
+  and U ≤ laps with EastLoopAt + double visits to (0,0) at left.
+west_paired_double_bound, east_paired_double_bound (lines 522, 530)
+  Assume odd u < v and BlankReturnDataEq u v. Then 2 * T is at most the south weight of (-1,0), with T for (-1,0) at
+  left; and at most the south weight of (1,0), with T for (1,0) at right.
+Verdict: blockVisit, blockDouble and all nine printed types, every binder and hypothesis included, agree with the
+source, and lapTally does so in the sense stated above.
+Axioms: each of the nine theorems uses exactly propext, Classical.choice and Quot.sound.
+Source scan: no sorry, admit, axiom declaration, native_decide, unsafe, extern, implemented_by, opaque, set_option,
+macro, elab, #eval or #reduce.
+
+Scope: necessary relations only. The count identities each assume one local symbol equality at the endpoints, not equal
+return data. Not shown here: that a window with equal return data exists, that a loop of either orientation occurs, that
+separation twelve is excluded, or any new bound on v - u. Nothing is claimed about growth.

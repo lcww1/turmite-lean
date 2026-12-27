@@ -1,0 +1,262 @@
+M2 row-zero mirror pairing and g <= 8: focused kernel verification
+
+Base commit:     573aff8b0769e073fcc7e43d52162b0c11140610
+Base's parent:   a794e88965d747e18c6f8f96494d04f92814ff30
+Branch (local):  lean/m2-row-zero-mirror-pairing-gap-eight-proofs-2026-12-20
+Toolchain pin:   leanprover/lean4:v4.34.1   (lean-toolchain)
+lean --version:  Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version:  Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+Build products:  the worktree's own .lake, absent before the first build below.
+
+Sources, copied byte for byte from the reviewed trial (SHA-256):
+  3dfc6a6311dcfddd10c8b6f5ef91dcfd0a9e626a70849b803cd13a0008dac1d2  TurmiteLean/Highways/PlateauRowZero/MirrorPairing.lean
+  e1edb94367856bd97e1132c34fbdd55f2487ba774bf42854253155cb9ccb1b39  TurmiteLean/Highways/PlateauRowZero/GapEight.lean
+  c1cb69538e90e5b6f372ad005dc1576df9a7b7ad913d2c13a88ff10642138627  TurmiteLean/Highways/PlateauRowZero/FiveVisit.lean
+Import chain: FiveVisit imports GapEight, which imports MirrorPairing.
+
+Builds, run separately from the worktree root in this order (UTC times from date):
+  1. lake build TurmiteLean.Highways.PlateauRowZero.MirrorPairing
+     exit code 0; started 2026-12-20T15:47:21Z, ended 2026-12-20T15:48:31Z
+     ✔ [192/192] Built TurmiteLean.Highways.PlateauRowZero.MirrorPairing (478ms)
+     Build completed successfully (192 jobs).
+  2. lake build TurmiteLean.Highways.PlateauRowZero.GapEight
+     exit code 0; started 2026-12-20T15:48:50Z, ended 2026-12-20T15:48:52Z
+     ✔ [193/193] Built TurmiteLean.Highways.PlateauRowZero.GapEight (1.8s)
+     Build completed successfully (193 jobs).
+  3. lake build TurmiteLean.Highways.PlateauRowZero.FiveVisit
+     exit code 0; started 2026-12-20T15:48:58Z, ended 2026-12-20T15:48:59Z
+     ✔ [194/194] Built TurmiteLean.Highways.PlateauRowZero.FiveVisit (482ms)
+     Build completed successfully (194 jobs).
+Warning/error status: in each of the three build logs no line contains "warning" or "error" (any case)
+and no line starts with a warning or error mark. Each log's info lines are axiom reports of base modules:
+  build 1: 108 info lines from 9 base modules, none from the PlateauRowZero modules
+  build 2: 108 info lines from 9 base modules, none from the PlateauRowZero modules
+  build 3: 108 info lines from 9 base modules, none from the PlateauRowZero modules
+
+Fresh check: one new process, `lake env lean --stdin`, from the worktree root, with the exact standard input
+below. Exit code 0; started 2026-12-20T15:49:03Z, ended 2026-12-20T15:49:04Z.
+stdout: 174 lines, 10779 bytes, verbatim below.
+stderr: EMPTY (0 bytes).
+
+----- standard input (exact) -----
+import TurmiteLean.Highways.PlateauRowZero.FiveVisit
+set_option pp.proofs true
+#check @TurmiteLean.Highways.PlateauRowZero.countAt_mod_two_on_gamma
+#print axioms TurmiteLean.Highways.PlateauRowZero.countAt_mod_two_on_gamma
+#check @TurmiteLean.Highways.PlateauRowZero.mirror_pairing
+#print axioms TurmiteLean.Highways.PlateauRowZero.mirror_pairing
+#check @TurmiteLean.Highways.PlateauRowZero.row_first_contact_odd_gap
+#print axioms TurmiteLean.Highways.PlateauRowZero.row_first_contact_odd_gap
+#check @TurmiteLean.Highways.PlateauRowZero.even_mask_rigidity_eight
+#print axioms TurmiteLean.Highways.PlateauRowZero.even_mask_rigidity_eight
+#check @TurmiteLean.Highways.PlateauRowZero.row_support_eight
+#print axioms TurmiteLean.Highways.PlateauRowZero.row_support_eight
+#check @TurmiteLean.Highways.PlateauRowZero.odd_mask_reduction_eight
+#print axioms TurmiteLean.Highways.PlateauRowZero.odd_mask_reduction_eight
+#check @TurmiteLean.Highways.PlateauRowZero.five_visit_neighbour
+#print axioms TurmiteLean.Highways.PlateauRowZero.five_visit_neighbour
+#check @TurmiteLean.Highways.PlateauRowZero.no_first_contact_gap_eight
+#print axioms TurmiteLean.Highways.PlateauRowZero.no_first_contact_gap_eight
+----- end of standard input -----
+
+----- stdout (verbatim) -----
+TurmiteLean.Highways.PlateauRowZero.countAt_mod_two_on_gamma : ∀ (t : Nat) (q : TurmiteLean.LatticeHalfEdge),
+  TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) q →
+    TurmiteLean.Highways.PlateauRowZero.countAt t q % 2 = t % 2
+'TurmiteLean.Highways.PlateauRowZero.countAt_mod_two_on_gamma' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TurmiteLean.Highways.PlateauRowZero.mirror_pairing : ∀ (t : Nat),
+  t % 2 = 0 →
+    ∀ (i : Int),
+      TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+          (TurmiteLean.Parity.axisHalfEdge i) ↔
+        TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter (t + 1) TurmiteLean.Parity.blank)
+          (TurmiteLean.Parity.axisHalfEdge i)
+'TurmiteLean.Highways.PlateauRowZero.mirror_pairing' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauRowZero.row_first_contact_odd_gap : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (ρ : Nat),
+            TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+              ∀ (i : Int), TurmiteLean.Highways.PlateauFirstContact.SinglePass u v ρ (i, 0) → (v - (u + ρ)) % 2 = 1
+'TurmiteLean.Highways.PlateauRowZero.row_first_contact_odd_gap' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TurmiteLean.Highways.PlateauRowZero.even_mask_rigidity_eight : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (ρ : Nat),
+            TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+              v ≤ u + ρ + 8 →
+                ∀ (i : Int),
+                  TurmiteLean.Highways.PlateauSeparation.returnMask u v (i, 0) →
+                    i % 2 = 0 →
+                      TurmiteLean.Highways.PlateauRowZero.visitTotal u v (i, 0) = 1 ∧
+                        ↑(TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank (i, 0)) % 2 = 0 ∧
+                          TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                { cell := (i, 0), side := TurmiteLean.Side.south } =
+                              0 ∧
+                            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                { cell := (i, 0), side := TurmiteLean.Side.north } =
+                              1
+'TurmiteLean.Highways.PlateauRowZero.even_mask_rigidity_eight' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TurmiteLean.Highways.PlateauRowZero.row_support_eight : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (ρ : Nat),
+            TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+              v ≤ u + ρ + 8 →
+                ∀ (i : Int),
+                  TurmiteLean.Highways.PlateauSeparation.returnMask u v (i, 0) →
+                    (TurmiteLean.Highways.PlateauSeparation.labelDifference u v
+                              { cell := (i, 0), side := TurmiteLean.Side.east } =
+                            1 ∧
+                          TurmiteLean.Highways.PlateauSeparation.labelDifference u v
+                                { cell := (i, 0), side := TurmiteLean.Side.west } =
+                              0 ∧
+                            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                { cell := (i, 0), side := TurmiteLean.Side.east } =
+                              1 ∨
+                        TurmiteLean.Highways.PlateauSeparation.labelDifference u v
+                              { cell := (i, 0), side := TurmiteLean.Side.east } =
+                            0 ∧
+                          TurmiteLean.Highways.PlateauSeparation.labelDifference u v
+                                { cell := (i, 0), side := TurmiteLean.Side.west } =
+                              1 ∧
+                            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                { cell := (i, 0), side := TurmiteLean.Side.west } =
+                              1) ∧
+                      (i % 2 = 1 →
+                          (TurmiteLean.Highways.PlateauSeparation.labelDifference u v
+                                  { cell := (i, 0), side := TurmiteLean.Side.east } =
+                                1 →
+                              TurmiteLean.Highways.PlateauSeparation.returnMask u v (i + 1, 0) ∧
+                                (i + 1) % 2 = 0 ∧
+                                  i + 1 ≠ 0 ∧
+                                    TurmiteLean.Highways.PlateauSeparation.labelDifference u v
+                                        { cell := (i + 1, 0), side := TurmiteLean.Side.west } =
+                                      1) ∧
+                            (TurmiteLean.Highways.PlateauSeparation.labelDifference u v
+                                  { cell := (i, 0), side := TurmiteLean.Side.west } =
+                                1 →
+                              TurmiteLean.Highways.PlateauSeparation.returnMask u v (i - 1, 0) ∧
+                                (i - 1) % 2 = 0 ∧
+                                  i - 1 ≠ 0 ∧
+                                    TurmiteLean.Highways.PlateauSeparation.labelDifference u v
+                                        { cell := (i - 1, 0), side := TurmiteLean.Side.east } =
+                                      1)) ∧
+                        (i % 2 = 0 →
+                          (TurmiteLean.Highways.PlateauSeparation.labelDifference u v
+                                  { cell := (i, 0), side := TurmiteLean.Side.east } =
+                                1 →
+                              TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                  { cell := (i, 0), side := TurmiteLean.Side.west } =
+                                0) ∧
+                            (TurmiteLean.Highways.PlateauSeparation.labelDifference u v
+                                  { cell := (i, 0), side := TurmiteLean.Side.west } =
+                                1 →
+                              TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                  { cell := (i, 0), side := TurmiteLean.Side.east } =
+                                0))
+'TurmiteLean.Highways.PlateauRowZero.row_support_eight' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauRowZero.odd_mask_reduction_eight : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (ρ : Nat),
+            TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+              v ≤ u + ρ + 8 →
+                ∀ (i : Int),
+                  TurmiteLean.Highways.PlateauSeparation.returnMask u v (i, 0) →
+                    i % 2 = 1 →
+                      (↑(TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank (i, 0)) % 2 = 0 ∧
+                          (TurmiteLean.Highways.PlateauRowZero.visitTotal u v (i, 0) = 1 ∨
+                            TurmiteLean.Highways.PlateauRowZero.visitTotal u v (i, 0) = 5)) ∧
+                        ∀ (s : TurmiteLean.Side),
+                          s = TurmiteLean.Side.east ∨ s = TurmiteLean.Side.west →
+                            TurmiteLean.Highways.PlateauSeparation.labelDifference u v { cell := (i, 0), side := s } =
+                                0 →
+                              TurmiteLean.Highways.PlateauRowZero.visitTotal u v (i, 0) =
+                                  1 + TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (i, 0), side := s } ∧
+                                (TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (i, 0), side := s } = 0 ∨
+                                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (i, 0), side := s } = 4)
+'TurmiteLean.Highways.PlateauRowZero.odd_mask_reduction_eight' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TurmiteLean.Highways.PlateauRowZero.five_visit_neighbour : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (ρ : Nat),
+            TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+              v ≤ u + ρ + 8 →
+                ∀ (i : Int),
+                  TurmiteLean.Highways.PlateauSeparation.returnMask u v (i, 0) ∧
+                      TurmiteLean.Highways.PlateauRowZero.visitTotal u v (i, 0) = 5 →
+                    i % 2 = 1 ∧
+                      ∀ (s : TurmiteLean.Side),
+                        s = TurmiteLean.Side.east ∨ s = TurmiteLean.Side.west →
+                          TurmiteLean.Highways.PlateauSeparation.labelDifference u v { cell := (i, 0), side := s } = 0 →
+                            (TurmiteLean.neighbour (i, 0) s).snd = 0 ∧
+                              (TurmiteLean.neighbour (i, 0) s).fst % 2 = 0 ∧
+                                (TurmiteLean.neighbour (i, 0) s).fst ≠ 0 ∧
+                                  ¬TurmiteLean.Highways.PlateauSeparation.returnMask u v
+                                        (TurmiteLean.neighbour (i, 0) s) ∧
+                                    TurmiteLean.Highways.PlateauRowZero.visitTotal u v
+                                          (TurmiteLean.neighbour (i, 0) s) =
+                                        8 ∧
+                                      TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                            { cell := TurmiteLean.neighbour (i, 0) s, side := TurmiteLean.Side.east } =
+                                          4 ∧
+                                        TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                            { cell := TurmiteLean.neighbour (i, 0) s, side := TurmiteLean.Side.west } =
+                                          4
+'TurmiteLean.Highways.PlateauRowZero.five_visit_neighbour' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauRowZero.no_first_contact_gap_eight : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (ρ : Nat),
+            TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+              v = u + ρ + 8 → ∀ (i : Int), ¬TurmiteLean.Highways.PlateauFirstContact.SinglePass u v ρ (i, 0)
+'TurmiteLean.Highways.PlateauRowZero.no_first_contact_gap_eight' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+----- end of stdout -----
+
+----- stderr (verbatim) -----
+(empty: 0 bytes)
+----- end of stderr -----
+
+Result. Here g = v - (u + ρ), which is not v - u. The return-pair binders are u % 2 = 1, v % 2 = 1, u < v,
+BlankReturnDataEq u v and FirstSinglePass u v ρ. Each type above was read against the statement in its
+source and matches it; each axiom report lists exactly propext, Classical.choice and Quot.sound.
+Passed (eight targets):
+   1  countAt_mod_two_on_gamma    every t: a half-edge on Γ of the lap at t has countAt t of parity t;
+                                  no return-pair premise
+   2  mirror_pairing              at every even t, axisHalfEdge i is on Γ at t iff on Γ at t + 1: both
+                                  directions, the same column i; no return-pair premise
+   3  row_first_contact_odd_gap   binders; a row-zero first contact, SinglePass u v ρ (i, 0), forces g
+                                  odd; no bound on g
+   4  even_mask_rigidity_eight    binders and v ≤ u + ρ + 8 (g ≤ 8); no bound on v - u
+   5  row_support_eight           binders and v ≤ u + ρ + 8 (g ≤ 8); no bound on v - u
+   6  odd_mask_reduction_eight    binders and v ≤ u + ρ + 8 (g ≤ 8); no bound on v - u
+   7  five_visit_neighbour        binders and v ≤ u + ρ + 8 (g ≤ 8); no bound on v - u
+  11  no_first_contact_gap_eight  binders and v = u + ρ + 8 (g = 8): no row-zero first contact,
+                                  ¬ SinglePass u v ρ (i, 0) for every i
+Open, not attempted here: 8 the full five-visit timetable, 9 uniqueness, 10 the gap-seven equivalence.
+The full milestone is not complete.
+
+Lean and Lake runs for this record: the two version queries, the three builds and the one check above.

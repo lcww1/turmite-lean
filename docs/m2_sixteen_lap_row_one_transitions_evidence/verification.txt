@@ -1,0 +1,240 @@
+M2: the cells above A and i in row one at the active ranks 4 to 7 at W = 16, focused kernel verification
+
+Base commit (the sole parent):  3434a1fd750850b9cf6b7f9df00f4825e72accbd
+Its parent:                     76062b5d7be8e3e7ac939fc62363fffa61f79662
+Its tree:                       fe1f0ae90632ed34aa8bb5f3826a39ba9fda117a
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version (exit code 0):   Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version (exit code 0):   Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source: TurmiteLean/Highways/PlateauSixteenLap/RowOneTransitions.lean
+  SHA-256: b254defad1e7fb77991655312c4384c490695f2e0ef9936659db9b5ba1bd3aac  (29692 bytes, 517 lines)
+  Accepted unchanged after review. The committed file equals the accepted trial file byte for byte (cmp and SHA-256). The
+  build and the check below were run on these bytes.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauSixteenLap.RowOneTransitions
+  exit code: 0
+  target job line (duration omitted): ✔ [226/226] Built TurmiteLean.Highways.PlateauSixteenLap.RowOneTransitions
+  success line:                       Build completed successfully (226 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the target.
+
+Fresh check in a separate process, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (412 bytes, 13 lines, SHA-256 aaa02e45f5048bb2a654b228fd5e2542b47d58cbb3b4bcb6bc95ffdf4cee2c96), verbatim -----
+import TurmiteLean.Highways.PlateauSixteenLap.RowOneTransitions
+open TurmiteLean.Highways.PlateauSixteenLap
+#print RowOneFifth
+#print RowOneSixth
+#print RowOneLast
+#check @active_rank_step_above
+#print axioms active_rank_step_above
+#check @upper_square_double
+#print axioms upper_square_double
+#check @row_one_transitions
+#print axioms row_one_transitions
+#check @row_one_schedule
+#print axioms row_one_schedule
+----- end stdin -----
+
+----- stdout (8372 bytes, 137 lines, SHA-256 16d131056094e607a9eedb8adcd7c1d3a2f88c2ad1285088b000658e5721be21), verbatim -----
+def TurmiteLean.Highways.PlateauSixteenLap.RowOneFifth : Int → Int → TurmiteLean.Side → Nat → Prop :=
+fun A i m s =>
+  TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank) (A, 1) = 2 ∧
+    (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank) (A, 1)).mate
+          TurmiteLean.Side.south =
+        m ∧
+      TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank)
+          { cell := (A, 1), side := m.opposite } ∧
+        TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank) (i, 1) = 2 ∧
+          (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank) (i, 1)).mate
+                TurmiteLean.Side.south =
+              m ∧
+            TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank)
+              { cell := (i, 1), side := m.opposite }
+def TurmiteLean.Highways.PlateauSixteenLap.RowOneSixth : Int → Int → TurmiteLean.Side → Nat → Prop :=
+fun A i m s =>
+  TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank) (A, 1) = 1 ∧
+    (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank) (A, 1)).mate
+          TurmiteLean.Side.south =
+        m.opposite ∧
+      TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank) { cell := (A, 1), side := m } ∧
+        TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank) (i, 1) = 2 ∧
+          (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank) (i, 1)).mate
+                TurmiteLean.Side.south =
+              m.opposite ∧
+            TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank)
+              { cell := (i, 1), side := m }
+def TurmiteLean.Highways.PlateauSixteenLap.RowOneLast : Int → Int → TurmiteLean.Side → Nat → Prop :=
+fun A i m s =>
+  TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank) (A, 1) = 0 ∧
+    ¬TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank)
+          { cell := (i, 1), side := m.opposite } ∧
+      TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank) (i, 1) = 1 ∧
+        (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank) (i, 1)).mate
+              TurmiteLean.Side.south =
+            m ∧
+          TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank)
+              { cell := (i, 1), side := TurmiteLean.Side.south } ∧
+            TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank)
+              { cell := (i, 1), side := m }
+active_rank_step_above : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 16 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } =
+                16 →
+              ∀ (s r k : Nat),
+                u ≤ s →
+                  s < v →
+                    u ≤ r →
+                      r < v →
+                        AtActiveRank u s k →
+                          AtActiveRank u r (k + 1) →
+                            s < r ∧
+                              ∀ (x : TurmiteLean.Cell),
+                                1 ≤ x.snd →
+                                  TurmiteLean.Parity.lapIter r TurmiteLean.Parity.blank x =
+                                    TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank x +
+                                      TurmiteLean.Parity.increment
+                                        (TurmiteLean.Parity.visitCount
+                                          (TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank) x)
+'TurmiteLean.Highways.PlateauSixteenLap.active_rank_step_above' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+upper_square_double : ∀ (s : Nat) (p q : Int) (m : TurmiteLean.Side),
+  q = p + 1 ∧ m = TurmiteLean.Side.east ∨ q = p - 1 ∧ m = TurmiteLean.Side.west →
+    (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank) (p, 0)).mate
+          TurmiteLean.Side.north =
+        m →
+      (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank) (q, 0)).mate
+            TurmiteLean.Side.north =
+          m.opposite →
+        (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank) (p, 1)).mate
+              TurmiteLean.Side.south =
+            m →
+          TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank)
+              { cell := (p, 1), side := TurmiteLean.Side.south } →
+            TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank)
+                { cell := (q, 1), side := TurmiteLean.Side.south } →
+              (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank) (q, 1)).mate
+                    TurmiteLean.Side.south =
+                  m ∧
+                TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank) (q, 1) = 2
+'TurmiteLean.Highways.PlateauSixteenLap.upper_square_double' depends on axioms: [propext, Classical.choice, Quot.sound]
+row_one_transitions : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 16 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } =
+                16 →
+              ∀ (L R : Int),
+                CrossingBoundaries u v L R →
+                  ∀ (t : Nat) (A B i : Int) (m : TurmiteLean.Side) (d : Nat),
+                    FirstActivePair u v t A →
+                      BoundaryLayout L R A B i m →
+                        RankedBoundaryDouble u v A m d 4 →
+                          ∀ (s : Nat),
+                            u ≤ s →
+                              s < v →
+                                (AtActiveRank u s 4 → RowOneFifth A i m s) ∧
+                                  (AtActiveRank u s 5 → RowOneSixth A i m s) ∧
+                                    (AtActiveRank u s 6 ∨ AtActiveRank u s 7 → RowOneLast A i m s)
+'TurmiteLean.Highways.PlateauSixteenLap.row_one_transitions' depends on axioms: [propext, Classical.choice, Quot.sound]
+row_one_schedule : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 16 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } =
+                16 →
+              ∀ (L R : Int),
+                CrossingBoundaries u v L R →
+                  ∃ t A B i m a b c d,
+                    FirstActivePair u v t A ∧
+                      BoundaryLayout L R A B i m ∧
+                        FirstColumnVisits u v i m ∧
+                          AABBAABB u v A B ∧
+                            u ≤ a ∧
+                              a < b ∧
+                                b < c ∧
+                                  c < d ∧
+                                    d < v ∧
+                                      RankedBoundaryDouble u v A m a 4 ∧
+                                        AtActiveRank u b 5 ∧
+                                          RankedBoundaryDouble u v B m.opposite c 6 ∧
+                                            AtActiveRank u d 7 ∧
+                                              RowOneFifth A i m a ∧
+                                                RowOneSixth A i m b ∧ RowOneLast A i m c ∧ RowOneLast A i m d
+'TurmiteLean.Highways.PlateauSixteenLap.row_one_schedule' depends on axioms: [propext, Classical.choice, Quot.sound]
+----- end stdout -----
+
+Review: the three printed definitions, all four printed types and all four axiom reports, wrapped lines included, were
+compared by reading with the source, every binder, hypothesis and quantifier included. They agree.
+
+Notation: D = v - u. W is the sum of the west and east weights of the origin over the laps of [u, v). The rank of a lap is
+the number of earlier active laps in [u, v). Ranks start at 0, so the ranks 4, 5, 6, 7 are the active crossings 5, 6, 7, 8.
+Inactive laps may lie between them. A is the boundary of the first two active laps, B the other one, i the large column next
+to A on the side of B, and m the side from A to i. Z = (A,1) and U = (i,1). Their shared link is the side m of Z and the side
+opposite to m of U.
+
+Visits in row one
+  rank   Z   U   links
+  4      2   2   both pair south with m
+  5      1   2   both pair south with the side opposite to m; Z is visited through north and the shared link
+  6, 7   0   1   the shared link is unused; U is visited through south and m, which it pairs
+
+Definitions
+  RowOneFifth A i m s (line 36): Z and U are double on lap s, pair south with m and use the side opposite to m.
+  RowOneSixth A i m s (line 45): Z has a single visit, U is double, both pair south with the side opposite to m and use m.
+  RowOneLast A i m s (line 54): Z is unvisited, the shared link is unused, and U has a single visit, pairs south with m and
+  uses south and m.
+
+Assumptions and results by theorem
+  (E): u and v odd, u < v, v = u + 16, BlankReturnDataEq u v and W = 16.
+  active_rank_step_above (line 106)
+    Assumes (E) and laps s, r of [u, v) of active ranks k and k + 1. No boundaries are assumed.
+    Gives s < r, and at every cell x with 1 <= x.2 the symbol at r is the symbol at s plus the increment of the visits of
+    lap s alone.
+  upper_square_double (line 177)
+    Assumes, at one lap s of the blank history, adjacent columns p, q with m the side from p to q, the tiles of (p,0), (q,0)
+    and (p,1) pairing their sides at the common corner, and south used at (p,1) and (q,1). No return data, no parity of a
+    lap and no weight is assumed.
+    Gives that (q,1) pairs south with m and is visited twice.
+  row_one_transitions (line 357)
+    Assumes (E), any L, R with CrossingBoundaries u v L R, and any t, A, B, i, m, d with FirstActivePair u v t A,
+    BoundaryLayout L R A B i m and RankedBoundaryDouble u v A m d 4.
+    Gives, for every lap s of [u, v), RowOneFifth at rank 4, RowOneSixth at rank 5 and RowOneLast at ranks 6 and 7.
+  row_one_schedule (line 490), the main result
+    Assumes (E) and any L, R with CrossingBoundaries u v L R, nothing else.
+    Gives t, A, B, i, m and laps u <= a < b < c < d < v of the active ranks 4, 5, 6, 7, with FirstActivePair u v t A,
+    BoundaryLayout L R A B i m, FirstColumnVisits u v i m, AABBAABB u v A B, the ranked doubles at (A,0) for a and at (B,0)
+    for c, RowOneFifth at a, RowOneSixth at b and RowOneLast at c and at d.
+
+Points checked
+  The row-one profiles concern Z and U only. Nothing is claimed above B or above the other large columns.
+  No visit counts in row one are stated for the ranks 0 to 3.
+  a, b, c, d need not be consecutive laps, and their offsets from u are not determined.
+  Both orientations and L + 1 = R - 1 are allowed.
+Axioms: each of the four theorems depends on exactly propext, Classical.choice and Quot.sound.
+Source scan: no sorry, admit, axiom declaration, native_decide, unsafe, extern, implemented_by, opaque, set_option, macro,
+elab, #eval or #reduce. The kernel-checked tactic decide occurs on 11 lines, for finite cases of sides, tiles, rotors and
+symbols.
+
+Scope: necessary conditions on a hypothetical pair of odd returns with equal blank return data and D = W = 16. It is not
+claimed that such a pair occurs. This module does not exclude it at the second square, does not exclude W = 16 and does not
+improve the gap bound.

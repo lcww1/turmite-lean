@@ -1,0 +1,180 @@
+M2: the arithmetic of a hypothetical pair at separation sixteen, focused kernel verification
+
+Base commit (the sole parent):  2e16c0cb6c3cb572d01ff241eaa9a6d71a021b37
+Its parent:                     86863f68505265f5db780a66091ecfd687417e19
+Its tree:                       f001da14239e0b63702f1e9e90f45b6d7d67c8ee
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version (exit code 0):   Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version (exit code 0):   Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source: TurmiteLean/Highways/PlateauSixteenLap/Arithmetic.lean
+  SHA-256  4115c9e69d99612454fa5261cdd8caa8132c11992a3ea5b0e243ad1a30060af1  (13383 bytes, 232 lines)
+  Byte-identical (cmp) to the reviewed and accepted trial source. The build and the check below were run on these bytes.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauSixteenLap.Arithmetic
+  exit code: 0
+  target job line (duration omitted): ✔ [218/218] Built TurmiteLean.Highways.PlateauSixteenLap.Arithmetic
+  success line:                       Build completed successfully (218 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the target.
+
+Fresh check in a separate process, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (495 bytes, 15 lines, SHA-256 314ecfb7fb52e171cf5be050573fa362b2c886b26c3f2d12b44244bf5abf8de3), verbatim -----
+import TurmiteLean.Highways.PlateauSixteenLap.Arithmetic
+open TurmiteLean.Highways.PlateauSixteenLap
+#print OriginCounts
+#print WestCounts
+#print EastCounts
+#check @sixteen_lap_origin_sum
+#print axioms sixteen_lap_origin_sum
+#check @sixteen_lap_w16_counts
+#print axioms sixteen_lap_w16_counts
+#check @sixteen_lap_w20_counts
+#print axioms sixteen_lap_w20_counts
+#check @sixteen_lap_cases
+#print axioms sixteen_lap_cases
+#check @sixteen_lap_north_le_eight
+#print axioms sixteen_lap_north_le_eight
+----- end stdin -----
+
+----- stdout (5358 bytes, 93 lines, SHA-256 3e523f2f184d2c3f60986dcbab620c99dc76336611f54732ab8e757be43593d5), verbatim -----
+def TurmiteLean.Highways.PlateauSixteenLap.OriginCounts : Nat → Nat → Nat → Nat → Nat → Nat → Prop :=
+fun u v w e dL dR =>
+  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } = w ∧
+    TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } = e ∧
+      TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+            (TurmiteLean.Highways.PlateauTwelveLap.blockDouble (0, 0) TurmiteLean.Rotor.left) (v - u) =
+          dL ∧
+        TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+            (TurmiteLean.Highways.PlateauTwelveLap.blockDouble (0, 0) TurmiteLean.Rotor.right) (v - u) =
+          dR
+def TurmiteLean.Highways.PlateauSixteenLap.WestCounts : Nat → Nat → Nat → Nat → Nat → Nat → Prop :=
+fun u v r s H T =>
+  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (-1, 0), side := TurmiteLean.Side.west } = r ∧
+    TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (-1, 0), side := TurmiteLean.Side.south } = s ∧
+      TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+            (TurmiteLean.Highways.PlateauFourteenLap.blockSingle (-1, 0) TurmiteLean.Rotor.left) (v - u) =
+          H ∧
+        TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+            (TurmiteLean.Highways.PlateauTwelveLap.blockDouble (-1, 0) TurmiteLean.Rotor.left) (v - u) =
+          T
+def TurmiteLean.Highways.PlateauSixteenLap.EastCounts : Nat → Nat → Nat → Nat → Nat → Nat → Prop :=
+fun u v r s H T =>
+  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (1, 0), side := TurmiteLean.Side.east } = r ∧
+    TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (1, 0), side := TurmiteLean.Side.south } = s ∧
+      TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+            (TurmiteLean.Highways.PlateauFourteenLap.blockSingle (1, 0) TurmiteLean.Rotor.right) (v - u) =
+          H ∧
+        TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+            (TurmiteLean.Highways.PlateauTwelveLap.blockDouble (1, 0) TurmiteLean.Rotor.right) (v - u) =
+          T
+sixteen_lap_origin_sum : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 16 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } =
+                16 ∨
+              TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } =
+                20
+'TurmiteLean.Highways.PlateauSixteenLap.sixteen_lap_origin_sum' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+sixteen_lap_w16_counts : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 16 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } =
+                16 →
+              OriginCounts u v 8 8 0 0 ∧ WestCounts u v 0 4 4 0 ∧ EastCounts u v 0 4 4 0
+'TurmiteLean.Highways.PlateauSixteenLap.sixteen_lap_w16_counts' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+sixteen_lap_w20_counts : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 16 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } =
+                20 →
+              OriginCounts u v 12 8 1 3 ∧ WestCounts u v 4 8 4 2 ∧ EastCounts u v 0 4 4 0 ∨
+                OriginCounts u v 8 12 3 1 ∧ WestCounts u v 0 4 4 0 ∧ EastCounts u v 4 8 4 2
+'TurmiteLean.Highways.PlateauSixteenLap.sixteen_lap_w20_counts' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+sixteen_lap_cases : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 16 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            OriginCounts u v 8 8 0 0 ∧ WestCounts u v 0 4 4 0 ∧ EastCounts u v 0 4 4 0 ∨
+              OriginCounts u v 12 8 1 3 ∧ WestCounts u v 4 8 4 2 ∧ EastCounts u v 0 4 4 0 ∨
+                OriginCounts u v 8 12 3 1 ∧ WestCounts u v 0 4 4 0 ∧ EastCounts u v 4 8 4 2
+'TurmiteLean.Highways.PlateauSixteenLap.sixteen_lap_cases' depends on axioms: [propext, Classical.choice, Quot.sound]
+sixteen_lap_north_le_eight : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 16 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (i : Int),
+              TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (i, 0), side := TurmiteLean.Side.north } ≤ 8
+'TurmiteLean.Highways.PlateauSixteenLap.sixteen_lap_north_le_eight' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+----- end stdout -----
+
+Review: the three printed definitions and all five printed types were compared by reading with the source, every
+hypothesis included. The window is [u, v): tallies count laps t with u ≤ t < v, and rotors are read before the lap.
+Weights are edge weights on this window. O = (0,0).
+Definitions, with the entries in physical order and not as heavier and lighter side
+  OriginCounts u v w e dL dR (line 34): west weight and east weight of O; double visits to O in the block left and in the
+  block right.
+  WestCounts u v r s H T (line 41): at (-1,0), the outward (west) weight, the south weight, and the single and the double
+  visits in the marked block left.
+  EastCounts u v r s H T (line 48): at (1,0), the outward (east) weight, the south weight, and the single and the double
+  visits in the marked block right.
+Common hypotheses of all five theorems: u and v odd, u < v, v = u + 16, BlankReturnDataEq u v. W is the sum of the west
+and the east weight of O.
+sixteen_lap_origin_sum (line 162): W = 16 or W = 20.
+sixteen_lap_w16_counts (line 174): with W = 16 as a further hypothesis, profile 1 below.
+sixteen_lap_w20_counts (line 189): with W = 20 as a further hypothesis, profile 2 or profile 3.
+sixteen_lap_cases (line 212): profile 1, 2 or 3. There is no hypothesis on W.
+sixteen_lap_north_le_eight (line 223): for every integer i, the north weight of (i,0) is at most 8. There is no hypothesis
+on W, on the profile or on i.
+
+The three profiles, west to east
+              (-1,0), marked block left    O = (0,0)                      (1,0), marked block right
+              west  south  single  double  west  east  dbl left  dbl right  east  south  single  double
+  profile 1      0      4       4       0     8     8         0          0     0      4       4       0    (W = 16)
+  profile 2      4      8       4       2    12     8         1          3     0      4       4       0    (W = 20)
+  profile 3      0      4       4       0     8    12         3          1     4      8       4       2    (W = 20)
+At the two neighbours, single and double are the visits in the marked block only: laps that start with the rotor left at
+(-1,0), respectively right at (1,0). They are not the total numbers of single and double visits to these cells; visits in
+the opposite block are not reported by these definitions. A double entry counts laps, not visits. At O both blocks are
+listed for double visits, and single visits are not listed.
+Verdict: the definitions and all five types agree with the source, including the sides, the marked blocks, both orders at
+W = 20, the absence of a W hypothesis in the last two theorems and the arbitrary i.
+Axioms: each of the five theorems depends on exactly propext, Classical.choice and Quot.sound.
+Source scan: no sorry, admit, axiom declaration, native_decide, unsafe, extern, implemented_by, opaque, set_option,
+macro, elab, #eval or #reduce.
+
+Scope: these are necessary conditions on a hypothetical pair at separation sixteen. The profiles are alternatives that
+such a pair would have to satisfy; none is shown to occur. No exclusion of separation sixteen, no realisation of a pair or
+of a profile and no new gap bound is proved here.

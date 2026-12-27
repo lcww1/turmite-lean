@@ -1,0 +1,281 @@
+M2: side weights, visit units and the unique double at the two boundary columns at W = 16, focused kernel verification
+
+Base commit (the sole parent):  ea1b2c30495884b69ad34f5a0cb741bdfa62cc6e
+Its parent:                     13b04b950d8dbf7e6dc0103a2518d6f8757f115d
+Its tree:                       b433dd68ed7039fb092946a575829124b268c720
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version (exit code 0):   Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version (exit code 0):   Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source: TurmiteLean/Highways/PlateauSixteenLap/BoundaryVisits.lean
+  Committed source, the reviewed and accepted copy:
+    SHA-256  c4aeb8890b080c15eba2fc9242403629ed8cc2481f7339b66f43984abfa43363  (28003 bytes, 500 lines)
+    The committed file equals the reviewed copy byte for byte (cmp), including comments, whitespace and the final LF.
+    The build and the check below were run on these bytes.
+  Original trial source, for comparison only, not committed:
+    SHA-256  f6729587ad58a3f5a0f4b09679436de10c6ac2e3700b5dc1eb13d2cae29da0db  (27965 bytes, 500 lines)
+  The two differ in lines 25 to 27 only, one paragraph inside the opening comment. All bytes after that comment are equal.
+  The paragraph now reads
+    **Route.** In the block pairing south with the side opposite to m, every visited lap uses that side. This gives at most
+    one visited lap and at most two units in this block. The other block accounts for at least three of the four south uses.
+    Block balance forces two units on one double lap in the first block and three units in the other block.
+  This clarifies the wording of the route. No definition, statement or proof is changed.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauSixteenLap.BoundaryVisits
+  exit code: 0
+  target job line (duration omitted): ✔ [222/222] Built TurmiteLean.Highways.PlateauSixteenLap.BoundaryVisits
+  success line:                       Build completed successfully (222 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the target.
+
+Fresh check in a separate process, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (488 bytes, 15 lines, SHA-256 1bb96fafefad157e25b950319f6506d823d530df207454bb87dbd372efc57d72), verbatim -----
+import TurmiteLean.Highways.PlateauSixteenLap.BoundaryVisits
+open TurmiteLean.Highways.PlateauSixteenLap
+#print BoundarySite
+#print BoundaryWeights
+#print BoundaryDouble
+#check @boundary_link_bounds
+#print axioms boundary_link_bounds
+#check @boundary_weights
+#print axioms boundary_weights
+#check @boundary_unit_counts
+#print axioms boundary_unit_counts
+#check @boundary_unique_double
+#print axioms boundary_unique_double
+#check @both_boundary_doubles
+#print axioms both_boundary_doubles
+----- end stdin -----
+
+----- stdout (9116 bytes, 156 lines, SHA-256 c0d1ab4cec6d97ec3b42cb2f4d264f9a8b82ef91f9bf41137f3a69367ac39d08), verbatim -----
+def TurmiteLean.Highways.PlateauSixteenLap.BoundarySite : Int → Int → Int → TurmiteLean.Side → Prop :=
+fun L R z m => z = L ∧ m = TurmiteLean.Side.east ∨ z = R ∧ m = TurmiteLean.Side.west
+def TurmiteLean.Highways.PlateauSixteenLap.BoundaryWeights : Nat → Nat → Int → TurmiteLean.Side → Prop :=
+fun u v z m =>
+  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (z, 0), side := TurmiteLean.Side.south } = 4 ∧
+    TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (z, 0), side := m } = 4 ∧
+      TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (z, 0), side := m.opposite } = 1 ∧
+        TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (z, 0), side := TurmiteLean.Side.north } = 1 ∧
+          TurmiteLean.Highways.PlateauRowZero.visitTotal u v (z, 0) = 5
+def TurmiteLean.Highways.PlateauSixteenLap.BoundaryDouble : Nat → Nat → Int → TurmiteLean.Side → Nat → Prop :=
+fun u v z m d =>
+  u ≤ d ∧
+    d < v ∧
+      ActiveCrossing d z ∧
+        (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter d TurmiteLean.Parity.blank) (z, 0)).mate
+              TurmiteLean.Side.south =
+            m.opposite ∧
+          (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter d TurmiteLean.Parity.blank) (z, 0)).mate
+                TurmiteLean.Side.north =
+              m ∧
+            ∀ (t : Nat),
+              u ≤ t →
+                t < v →
+                  (TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                        { cell := (z, 0), side := m } ↔
+                      ActiveCrossing t z) ∧
+                    (TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                          { cell := (z, 0), side := m.opposite } ↔
+                        t = d) ∧
+                      (TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                            { cell := (z, 0), side := TurmiteLean.Side.north } ↔
+                          t = d) ∧
+                        (TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) (z, 0) =
+                              2 ↔
+                            t = d) ∧
+                          (TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                                  (z, 0) =
+                                1 ↔
+                              ActiveCrossing t z ∧ t ≠ d) ∧
+                            (TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                                    (z, 0) =
+                                  0 ↔
+                                ¬ActiveCrossing t z) ∧
+                              (TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                                    (z, 0) =
+                                  1 →
+                                (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                                        (z, 0)).mate
+                                    TurmiteLean.Side.south =
+                                  m)
+boundary_link_bounds : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 16 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } =
+                16 →
+              ∀ (L R : Int),
+                CrossingBoundaries u v L R →
+                  ∀ (z : Int) (m : TurmiteLean.Side),
+                    BoundarySite L R z m →
+                      TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                            { cell := (z, 0), side := TurmiteLean.Side.south } =
+                          4 ∧
+                        TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (z, 0), side := m } ≤ 4 ∧
+                          TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (z, 0), side := m.opposite } ≤
+                              1 ∧
+                            ∀ (t : Nat),
+                              u ≤ t →
+                                t < v →
+                                  TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                                      { cell := (z, 0), side := m } →
+                                    ActiveCrossing t z
+'TurmiteLean.Highways.PlateauSixteenLap.boundary_link_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+boundary_weights : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 16 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } =
+                16 →
+              ∀ (L R : Int),
+                CrossingBoundaries u v L R →
+                  ∀ (z : Int) (m : TurmiteLean.Side), BoundarySite L R z m → BoundaryWeights u v z m
+'TurmiteLean.Highways.PlateauSixteenLap.boundary_weights' depends on axioms: [propext, Classical.choice, Quot.sound]
+boundary_unit_counts : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 16 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } =
+                16 →
+              ∀ (L R : Int),
+                CrossingBoundaries u v L R →
+                  ∀ (z : Int) (m : TurmiteLean.Side),
+                    BoundarySite L R z m →
+                      blockUnits u v (z, 0) (TurmiteLean.Highways.PlateauRowZero.rS (TurmiteLean.oddColour (z, 0)) m) =
+                          3 ∧
+                        blockUnits u v (z, 0)
+                              (TurmiteLean.Highways.PlateauRowZero.rS (TurmiteLean.oddColour (z, 0)) m.opposite) =
+                            2 ∧
+                          TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+                                (fun t =>
+                                  TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                                      (z, 0) =
+                                    1)
+                                (v - u) =
+                              3 ∧
+                            TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+                                (fun t =>
+                                  TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                                      (z, 0) =
+                                    2)
+                                (v - u) =
+                              1
+'TurmiteLean.Highways.PlateauSixteenLap.boundary_unit_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+boundary_unique_double : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 16 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } =
+                16 →
+              ∀ (L R : Int),
+                CrossingBoundaries u v L R →
+                  ∀ (z : Int) (m : TurmiteLean.Side), BoundarySite L R z m → ∃ d, BoundaryDouble u v z m d
+'TurmiteLean.Highways.PlateauSixteenLap.boundary_unique_double' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+both_boundary_doubles : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 16 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } =
+                16 →
+              ∀ (L R : Int),
+                CrossingBoundaries u v L R →
+                  BoundaryWeights u v L TurmiteLean.Side.east ∧
+                    BoundaryWeights u v R TurmiteLean.Side.west ∧
+                      ∃ dL dR,
+                        dL ≠ dR ∧
+                          BoundaryDouble u v L TurmiteLean.Side.east dL ∧ BoundaryDouble u v R TurmiteLean.Side.west dR
+'TurmiteLean.Highways.PlateauSixteenLap.both_boundary_doubles' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+----- end stdout -----
+
+Review: the three printed definitions and all five printed types were compared by reading with the source, every
+hypothesis and the scope of every quantifier included.
+
+Notation: lap t is the curve through the south side of the origin in the configuration before lap t of the blank history.
+Weights and tallies cover the laps of [u, v), each once; the lap at v is not counted. D = v - u. W is the sum of the west
+and east weights of the origin. South, m, m.opposite and north are the sides of the cell (z,0).
+Inherited: ActiveCrossing t z is a crossing of lap t at z with z <= -3 or 3 <= z. CrossingBoundaries u v L R says, among
+others, that L+1 and R-1 are the least and the greatest large column, and that the laps of [u, v) have active crossings
+exactly at L and R.
+visitCount is 0, 1 or 2 at each lap. Units: a single visit counts one, a double visit two. A block consists of the laps
+of [u, v) that visit the cell with one given rotor; the rotor fixes the side paired with south.
+
+Definitions
+  BoundarySite L R z m: z = L with m = east, or z = R with m = west. So m is the side facing the adjacent large column.
+  BoundaryWeights u v z m: the weights of south, m, m.opposite and north are 4, 4, 1, 1, and the visit total is 5.
+  BoundaryDouble u v z m d, all of the following:
+    u <= d < v, and lap d has an active crossing at z;
+    before lap d the tile of (z,0) pairs south with m.opposite and north with m;
+    for every t with u <= t < v:
+      lap t uses m            iff it has an active crossing at z
+      lap t uses m.opposite   iff t = d
+      lap t uses north        iff t = d
+      visit count 2           iff t = d
+      visit count 1           iff it has an active crossing at z and t is not d
+      visit count 0           iff it has no active crossing at z
+      visit count 1 implies that the tile of (z,0) before lap t pairs south with m.
+
+What each theorem assumes
+  (H): u and v odd, u < v, v = u + 16, BlankReturnDataEq u v, and W = 16. L and R are any integers with
+  CrossingBoundaries u v L R; that premise is supplied, for some pair, by the inherited crossing_boundaries_exist.
+  boundary_link_bounds (line 245)   (H), CrossingBoundaries u v L R, BoundarySite L R z m.
+  boundary_weights (411)            the same.
+  boundary_unit_counts (444)        the same.
+  boundary_unique_double (473)      the same.
+  both_boundary_doubles (483)       (H) and CrossingBoundaries u v L R. No z, m or BoundarySite.
+
+Results
+  boundary_link_bounds: south has weight 4, m at most 4 and m.opposite at most 1. For every t with u <= t < v, if lap t
+  uses m then it has an active crossing at z.
+  boundary_weights: BoundaryWeights u v z m, that is 4, 4, 1, 1 and five units in total.
+  boundary_unit_counts: the block pairing south with m has three units, the block pairing south with m.opposite two.
+  Exactly three laps of [u, v) visit (z,0) once and exactly one visits it twice. So four visited laps give five units.
+  boundary_unique_double: there is a lap d with BoundaryDouble u v z m d.
+  both_boundary_doubles: the weights hold at L with m = east and at R with m = west, and there are laps dL and dR, not
+  equal, with BoundaryDouble u v L east dL and BoundaryDouble u v R west dR.
+
+Points checked
+  Signs: L < R are ordered as integers and may both be negative or both positive. The side m depends on L or R only, not
+  on the sign: east at L, west at R. No premise fixes the ray.
+  L+1 = R-1 is allowed: a single large column between the boundaries is not excluded.
+  Endpoints: every tally has length v-u from u, and every pointwise statement has u <= t < v. Lap u is included, lap v not.
+  Uniqueness: d is determined by the pointwise equivalences, for instance visit count 2 iff t = d. The existential itself
+  is a plain one.
+  Pairings: they are statements on the actual tile of (z,0) before the lap, not only on weights.
+  No extra assumption: each hypothesis in the printed types is listed above.
+  Not claimed: which of the four laps crossing at a boundary is the double, any ordinal or order in time of the visits, or
+  any relation of dL and dR other than that they differ.
+Verdict: the definitions and all five types agree with the source and with the scope stated here.
+Axioms: each of the five theorems depends on exactly propext, Classical.choice and Quot.sound.
+Source scan: no sorry, admit, axiom declaration, native_decide, unsafe, extern, implemented_by, opaque, set_option,
+macro, elab, #eval or #reduce. The kernel-checked tactic decide occurs on seven lines (180, 185, 190, 194, 301, 317 and
+355), only for finite cases of sides, tiles, rotors and colours and for the inequality 0 < 2. No stage is evaluated.
+
+Scope: the five results are necessary conditions on a hypothetical pair of odd returns with equal blank return data and
+D = W = 16. No occurrence of such a pair, no exclusion of a separation or of W = 16, and no new bound on a gap is claimed
+or proved here.

@@ -1,0 +1,170 @@
+M2: weight eight toward the unmarked half excluded at separation ten, focused kernel verification
+
+Base commit (the sole parent):  caa58a577586c54f5af1c82c9b7fe790abd433ab
+Its parent:                     176c2fb7d2de33d4ab3d69437481fbea74936484
+Its tree:                       25d5af0aee42aebec8a8ac1cf256a72aab2472ba
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version (exit code 0):   Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version (exit code 0):   Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source: TurmiteLean/Highways/PlateauTenLap/OneSidedEight.lean
+  accepted SHA-256  b76bf7a3fc70c12b3913ea61c84e264846ceeaa5c0c9c9b0589abf1a6b6fdbc9  (15822 bytes, 265 lines)
+  copied SHA-256    b76bf7a3fc70c12b3913ea61c84e264846ceeaa5c0c9c9b0589abf1a6b6fdbc9  (15822 bytes, 265 lines)
+  cmp of the copy against the accepted file: exit code 0 (identical)
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauTenLap.OneSidedEight
+  exit code: 0
+  target job line (duration omitted): ✔ [206/206] Built TurmiteLean.Highways.PlateauTenLap.OneSidedEight
+  success line:                       Build completed successfully (206 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout are axiom reports from 10 inherited modules, none from the target.
+
+Fresh check, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (482 bytes, 12 lines, SHA-256 f7bc6dc6628c7cfb24a718bdec21c75238b1c4cac21a9e84da11dbee216a4a13), verbatim -----
+import TurmiteLean.Highways.PlateauTenLap.OneSidedEight
+open TurmiteLean.Highways.PlateauTenLap
+#check @eight_single_visit_pair
+#print axioms eight_single_visit_pair
+#check @ten_lap_delayed_omissions
+#print axioms ten_lap_delayed_omissions
+#check @ten_lap_west_eight_forces_mark
+#print axioms ten_lap_west_eight_forces_mark
+#check @ten_lap_east_eight_forces_mark
+#print axioms ten_lap_east_eight_forces_mark
+#check @ten_lap_one_sided_weights
+#print axioms ten_lap_one_sided_weights
+----- end stdin -----
+
+----- stdout (4169 bytes, 81 lines, SHA-256 d6e4a233e071dc1abd2c4800d53c5e5bdc26a1536a55e95c05345cb6b2bd4e76), verbatim -----
+eight_single_visit_pair : ∀ (u : Nat) (x : TurmiteLean.Cell),
+  (∀ (k : Nat), k < 10 → TurmiteLean.Highways.PlateauSixLap.vis u k x ≤ 1) →
+    TurmiteLean.Highways.PlateauRowZero.visitTotal u (u + 10) x = 8 →
+      ∀ (j : Nat),
+        j < 4 →
+          ∃ a b,
+            a < b ∧
+              b < 10 ∧
+                4 ≤ b - a ∧
+                  b - a ≤ 6 ∧
+                    TurmiteLean.Highways.PlateauSixLap.vis u a x = 1 ∧
+                      ↑(TurmiteLean.Parity.lapIter (u + a) TurmiteLean.Parity.blank x) = j ∧
+                        TurmiteLean.Highways.PlateauSixLap.vis u b x = 1 ∧
+                          ↑(TurmiteLean.Parity.lapIter (u + b) TurmiteLean.Parity.blank x) = j
+'TurmiteLean.Highways.PlateauTenLap.eight_single_visit_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+ten_lap_delayed_omissions : ∀ (u : Nat),
+  TurmiteLean.Parity.BlankReturnDataEq u (u + 10) →
+    ∀ (i : Int),
+      TurmiteLean.Highways.PlateauRowZero.edgeWeight u (u + 10) { cell := (i, 0), side := TurmiteLean.Side.north } = 8 →
+        ∀ (a b : Nat),
+          a < b →
+            b < 10 →
+              4 ≤ b - a →
+                b - a ≤ 6 →
+                  NoRowNorth (u + a) ∨ NoRowNorth (u + a + 1) → NoRowNorth (u + b) ∨ NoRowNorth (u + b + 1) → False
+'TurmiteLean.Highways.PlateauTenLap.ten_lap_delayed_omissions' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+ten_lap_west_eight_forces_mark : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 10 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } = 8 →
+              TurmiteLean.Highways.PlateauEightLap.EightMarked u v (-2)
+'TurmiteLean.Highways.PlateauTenLap.ten_lap_west_eight_forces_mark' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+ten_lap_east_eight_forces_mark : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 10 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } = 8 →
+              TurmiteLean.Highways.PlateauEightLap.EightMarked u v 2
+'TurmiteLean.Highways.PlateauTenLap.ten_lap_east_eight_forces_mark' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+ten_lap_one_sided_weights : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 10 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (a b : Int),
+              TurmiteLean.Highways.PlateauEightLap.EightMarked u v a →
+                TurmiteLean.Highways.PlateauEightLap.EightMarked u v b →
+                  (∀ (i : Int), TurmiteLean.Highways.PlateauEightLap.EightMarked u v i → a ≤ i ∧ i ≤ b) →
+                    a < 0 ∧
+                        b = 0 ∧
+                          TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                { cell := (0, 0), side := TurmiteLean.Side.east } =
+                              4 ∧
+                            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                  { cell := (0, 0), side := TurmiteLean.Side.west } =
+                                8 ∧
+                              TurmiteLean.Highways.PlateauEightLap.EightMarked u v (-2) ∨
+                      a = 0 ∧
+                        0 < b ∧
+                          TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                { cell := (0, 0), side := TurmiteLean.Side.west } =
+                              4 ∧
+                            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                  { cell := (0, 0), side := TurmiteLean.Side.east } =
+                                8 ∧
+                              TurmiteLean.Highways.PlateauEightLap.EightMarked u v 2
+'TurmiteLean.Highways.PlateauTenLap.ten_lap_one_sided_weights' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+----- end stdout -----
+
+Type review: the five printed types were compared by reading with the accepted source. Weights count the laps of [u, v)
+that use a side of a row-zero cell, each lap once. Column i is marked (EightMarked) if i = 0, or if i is even with visit
+total 8 on [u, v). NoRowNorth t says that the lap at t uses no north side of row zero.
+eight_single_visit_pair (line 82)
+  For any ten-lap window [u, u + 10) of the blank history and any cell x, with no parity or return-data hypothesis. If x
+  is visited at most once on each lap and eight times in all, then for every j < 4 there are offsets a < b < 10 with
+  4 ≤ b - a ≤ 6, each a single visit to x with pre-visit symbol j.
+ten_lap_delayed_omissions (line 137)
+  Assumes BlankReturnDataEq u (u + 10) and a north edge (i,0) of weight 8, for any supplied i; u need not be odd. There
+  are no offsets a < b < 10 with 4 ≤ b - a ≤ 6 such that NoRowNorth holds at u + a or u + a + 1, and at u + b or
+  u + b + 1.
+The other three assume odd u < v with v = u + 10 and BlankReturnDataEq u v.
+ten_lap_west_eight_forces_mark (line 190)
+  If the west side of (0,0) has weight 8, then column -2 is marked.
+ten_lap_east_eight_forces_mark (line 215)
+  If the east side of (0,0) has weight 8, then column 2 is marked.
+ten_lap_one_sided_weights (line 244)
+  For any supplied a and b, both marked, with every marked column in [a, b]: either a < 0 = b, the east weight of the
+  origin is 4, its west weight is 8 and column -2 is marked; or a = 0 < b, the west weight is 4, the east weight is 8 and
+  column 2 is marked.
+Verdict: all five printed types, every binder and hypothesis included, agree with the source.
+Axioms: each of the five theorems uses exactly propext, Classical.choice and Quot.sound.
+Source scan: no sorry, admit, axiom declaration, native_decide, unsafe, extern, implemented_by, opaque, set_option,
+macro, elab, #eval or #reduce.
+
+Why w = 8 is excluded, w being the weight of the horizontal side of the origin toward the half without nonzero marks:
+  Take that half to be the east one, so a < 0 = b, and suppose the east side of the origin has weight 8. Column 2 is not
+  marked, so its west side has weight at most 1. That side is the east side of (1,0), whose weight is divisible by four,
+  so it is 0. Hence (1,0) has west weight 8 and eight visits, at most one per lap.
+  Two of these visits have symbol 2 and are 4 to 6 laps apart. By the east trigger, row zero has no north use at each of
+  these laps or at the next one, which gives two such laps 3 to 7 apart. If the later one is lap u + 10, equality of the
+  tilings at u and u + 10 moves it to lap u, and the distance is still from 3 to 7.
+  But some nonzero marked column has north weight 8, and two omissions of such an edge are 1 or 9 laps apart. This is a
+  contradiction, so w is not 8.
+  The west half is treated by a separate proof, with (-1,0), column -2, symbol 0 and the west trigger.
+Why the other weight is 8, with a mark two steps that way:
+  Each horizontal weight of the origin is 4 or 8, and their sum is 10 plus the north weight. With w = 4 the other one is
+  at least 6, so it is 8. The local implication on that side then gives the mark at column -2, respectively 2. That
+  column may itself be the extreme marked column.
+
+Scope: these are necessary conditions on a pair of returns at separation ten with equal return data. Open at this commit:
+the remaining case w = 4, whether such a return pair occurs, and the full exclusion of separation ten.

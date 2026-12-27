@@ -1,0 +1,212 @@
+M2: the offset-3 obstruction and the two schedules of the link V2-J2 (case F1) at separation eighteen, focused kernel verification
+
+Base commit (the sole parent):  6907a293996a783345f8660caa4edaa336f0a78e
+Its parent:                     f44c329f47014c8614afcac1ce21c500c332bd29
+Its tree:                       b54aaa4ea52f2b4b4ee1a89d5247205b1e0d1818
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version (exit code 0):   Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version (exit code 0):   Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source, the same relative path in the trial (detached at the same base, file untracked) and in this commit
+  TurmiteLean/Highways/PlateauEighteenLap/F1BSchedules.lean  (37527 bytes, 684 lines)
+    trial SHA-256: 43267d3bddf00d7e8ab55a2b85b751f28cd5304086a04e87cf751e77cb5924a5
+    final SHA-256: 43267d3bddf00d7e8ab55a2b85b751f28cd5304086a04e87cf751e77cb5924a5
+  Comparison: byte-for-byte identical (cmp). Nothing was changed, including comments, whitespace and header.
+  The build and the check below were run on these bytes.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauEighteenLap.F1BSchedules
+  exit code: 0
+  target job line (duration omitted): ✔ [244/244] Built TurmiteLean.Highways.PlateauEighteenLap.F1BSchedules
+  success line:                       Build completed successfully (244 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the new one.
+
+Fresh check in a separate process, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (417 bytes, 12 lines, SHA-256 9f4d13941385ebf4b922344b620fc86a79b7c6ee66f205a577b1b45f90fb1e0c), verbatim -----
+import TurmiteLean.Highways.PlateauEighteenLap.F1BSchedules
+open TurmiteLean.Highways.PlateauEighteenLap
+#print offsetThreePorts18
+#check @offset_three_closed_ports
+#print axioms offset_three_closed_ports
+#check @f1_offset_three_obstruction
+#print axioms f1_offset_three_obstruction
+#print F1BOffsets18
+#check @f1_B_two_schedules
+#print axioms f1_B_two_schedules
+#check @f1_B_chronology
+#print axioms f1_B_chronology
+----- end stdin -----
+
+----- stdout (7627 bytes, 122 lines, SHA-256 72f8ffe537671d4e7f44ea7b49ee779e6101c4cf9409888b6137e646aa0b827e), verbatim -----
+def TurmiteLean.Highways.PlateauEighteenLap.offsetThreePorts18 : TurmiteLean.Rotor → List TurmiteLean.LatticeHalfEdge :=
+fun b =>
+  have m := TurmiteLean.Highways.PlateauSixteenLap.pairSide b;
+  have X := TurmiteLean.Highways.PlateauSixteenLap.pairCell b;
+  have U := cellU18;
+  have V := cellV18 b;
+  have J := cellJ18 b;
+  [{ cell := (0, 0), side := TurmiteLean.Side.north }, { cell := (0, 0), side := m }, { cell := X, side := m.opposite },
+    { cell := X, side := TurmiteLean.Side.north }, { cell := V, side := TurmiteLean.Side.south },
+    { cell := V, side := m }, { cell := J, side := m.opposite }, { cell := J, side := TurmiteLean.Side.north },
+    { cell := above18 J, side := TurmiteLean.Side.south }, { cell := above18 J, side := m.opposite },
+    { cell := above18 V, side := m }, { cell := above18 V, side := TurmiteLean.Side.south },
+    { cell := V, side := TurmiteLean.Side.north }, { cell := V, side := m.opposite }, { cell := U, side := m },
+    { cell := U, side := TurmiteLean.Side.south }]
+offset_three_closed_ports : ∀ (T : TurmiteLean.Configuration) (b : TurmiteLean.Rotor),
+  (T (0, 0)).mate TurmiteLean.Side.north = TurmiteLean.Highways.PlateauSixteenLap.pairSide b →
+    (T (TurmiteLean.Highways.PlateauSixteenLap.pairCell b)).mate TurmiteLean.Side.north =
+        (TurmiteLean.Highways.PlateauSixteenLap.pairSide b).opposite →
+      (T (cellV18 b)).mate TurmiteLean.Side.south = TurmiteLean.Highways.PlateauSixteenLap.pairSide b →
+        (T (cellV18 b)).mate TurmiteLean.Side.north = (TurmiteLean.Highways.PlateauSixteenLap.pairSide b).opposite →
+          (T (cellJ18 b)).mate TurmiteLean.Side.north = (TurmiteLean.Highways.PlateauSixteenLap.pairSide b).opposite →
+            (T (above18 (cellJ18 b))).mate TurmiteLean.Side.south =
+                (TurmiteLean.Highways.PlateauSixteenLap.pairSide b).opposite →
+              (T (above18 (cellV18 b))).mate TurmiteLean.Side.south =
+                  TurmiteLean.Highways.PlateauSixteenLap.pairSide b →
+                (T cellU18).mate TurmiteLean.Side.south = TurmiteLean.Highways.PlateauSixteenLap.pairSide b →
+                  have ports := offsetThreePorts18 b;
+                  (∀ (r : TurmiteLean.LatticeHalfEdge), r ∈ ports → TurmiteLean.cross r ∈ ports) ∧
+                    (∀ (r : TurmiteLean.LatticeHalfEdge), r ∈ ports → T.internal r ∈ ports) ∧
+                      { cell := (0, 0), side := TurmiteLean.Side.north } ∈ ports ∧
+                        ¬TurmiteLean.Parity.axisEdge ∈ ports ∧
+                          ¬T.CurveConnected TurmiteLean.Parity.axisEdge
+                              { cell := (0, 0), side := TurmiteLean.Side.north }
+'TurmiteLean.Highways.PlateauEighteenLap.offset_three_closed_ports' depends on axioms: [propext]
+f1_offset_three_obstruction : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 18 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (b : TurmiteLean.Rotor) (p : Nat),
+              Heavy18 u v b →
+                CommonClock18 u v b p →
+                  ZeroOut18 u b p →
+                    w18 u v b = 4 →
+                      ∀ (slots : List Nat),
+                        F1LinksAt u p b 0 slots →
+                          TurmiteLean.Parity.visitCount
+                                (TurmiteLean.Parity.lapIter (lap18 u p 0) TurmiteLean.Parity.blank) (cellV18 b) =
+                              0 →
+                            have σ := TurmiteLean.Parity.lapIter (lap18 u p 3) TurmiteLean.Parity.blank;
+                            ¬(TurmiteLean.Parity.rotorOf (σ (above18 (cellV18 b))) =
+                                  TurmiteLean.Highways.PlateauSixteenLap.otherBlock b ∧
+                                TurmiteLean.Parity.rotorOf (σ (above18 (cellJ18 b))) =
+                                  TurmiteLean.Highways.PlateauSixteenLap.otherBlock b)
+'TurmiteLean.Highways.PlateauEighteenLap.f1_offset_three_obstruction' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+def TurmiteLean.Highways.PlateauEighteenLap.F1BOffsets18 : Nat → Nat → TurmiteLean.Rotor → List Nat → Prop :=
+fun u p b ks =>
+  ∀ (k : Nat),
+    k < 18 →
+      (TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter (lap18 u p k) TurmiteLean.Parity.blank)
+          { cell := above18 (cellV18 b), side := TurmiteLean.Highways.PlateauSixteenLap.pairSide b } ↔
+        k ∈ ks)
+f1_B_two_schedules : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 18 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (b : TurmiteLean.Rotor) (p : Nat),
+              Heavy18 u v b →
+                CommonClock18 u v b p →
+                  ZeroOut18 u b p →
+                    w18 u v b = 4 →
+                      ∀ (slots : List Nat),
+                        F1LinksAt u p b 0 slots →
+                          TurmiteLean.Parity.visitCount
+                                (TurmiteLean.Parity.lapIter (lap18 u p 0) TurmiteLean.Parity.blank) (cellV18 b) =
+                              0 →
+                            q18 u v b = 4 →
+                              (∃ t,
+                                  u ≤ t ∧
+                                    t < v ∧
+                                      TurmiteLean.Parity.visitCount
+                                          (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) (cellJ18 b) =
+                                        2) →
+                                lap18 u p 5 = u → F1BOffsets18 u p b [2, 3] ∨ F1BOffsets18 u p b [16, 17, 2, 3]
+'TurmiteLean.Highways.PlateauEighteenLap.f1_B_two_schedules' depends on axioms: [propext, Classical.choice, Quot.sound]
+f1_B_chronology : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 18 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (b : TurmiteLean.Rotor) (p : Nat),
+              Heavy18 u v b →
+                CommonClock18 u v b p →
+                  ZeroOut18 u b p →
+                    w18 u v b = 4 →
+                      ∀ (slots : List Nat),
+                        F1LinksAt u p b 0 slots →
+                          TurmiteLean.Parity.visitCount
+                                (TurmiteLean.Parity.lapIter (lap18 u p 0) TurmiteLean.Parity.blank) (cellV18 b) =
+                              0 →
+                            q18 u v b = 4 →
+                              (∃ t,
+                                  u ≤ t ∧
+                                    t < v ∧
+                                      TurmiteLean.Parity.visitCount
+                                          (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) (cellJ18 b) =
+                                        2) →
+                                lap18 u p 5 = u →
+                                  have B := fun t =>
+                                    TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                                      { cell := above18 (cellV18 b),
+                                        side := TurmiteLean.Highways.PlateauSixteenLap.pairSide b };
+                                  (∀ (t : Nat), u ≤ t → t < v → (B t ↔ t = u + 15 ∨ t = u + 16)) ∨
+                                    ∀ (t : Nat),
+                                      u ≤ t → t < v → (B t ↔ t = u + 11 ∨ t = u + 12 ∨ t = u + 15 ∨ t = u + 16)
+'TurmiteLean.Highways.PlateauEighteenLap.f1_B_chronology' depends on axioms: [propext, Classical.choice, Quot.sound]
+----- end stdout -----
+
+Review of the output
+  The 2 printed definitions and the 4 theorem types were read against the source, with all binders, hypotheses and offsets.
+  offset_three_closed_ports depends on propext alone. The other 3 axiom reports list exactly propext, Classical.choice and
+  Quot.sound.
+  A text scan of the source finds no sorry, admit, axiom, native_decide, bv_decide, unsafe, opaque, implemented_by, extern,
+  set_option, #eval or #reduce.
+
+Notation
+  O is the origin, X its neighbour on the side m = pairSide b of weight 12, P the cell two steps from O towards X. U, V, J lie in
+  row one above O, X, P, and U2, V2, J2 in row two above U, V, J. B is the link V2-J2. K' is the symbol block otherBlock b.
+  k < 18 is an offset for lap18 u p k, not a stage.
+
+Premises
+  offset_three_closed_ports: an arbitrary configuration T and rotor b with the eight given tile pairings, and nothing else:
+    O north-m, X north-opposite(m), V south-m, V north-opposite(m), J north-opposite(m), J2 south-opposite(m), V2 south-m,
+    U south-m. No walk, lap or return is assumed.
+  The other three: u and v = u + 18 are odd with BlankReturnDataEq u v, and Heavy18, CommonClock18 and ZeroOut18 (case F1, outward
+    weight 0 of X) hold, with
+    w = 4: the weight w18 of the link V-J over [u, v) is 4,
+    pattern II: F1LinksAt with the exceptional offset E = 0, and visitCount 0 of V at the offset 0.
+  f1_offset_three_obstruction assumes no more than this: nothing on q, on a double visit to J or on the cut.
+  f1_B_two_schedules and f1_B_chronology have the same premises as each other, namely these and
+    q = 4: the weight q18 over [u, v) of the link from U away from V is 4,
+    J double: some lap t with u <= t < v has visitCount 2 at J,
+    cut 5: lap18 u p 5 = u, so u is at the offset 5.
+
+Conclusions
+  - offset_three_closed_ports: the 16 listed sides are closed under crossing and under the tile pairings of T. They contain the
+    north side of O and not its south side, and these two sides are not on the same curve of T.
+  - f1_offset_three_obstruction: at the offset 3 the symbols of V2 and J2 are not both in K'.
+  - f1_B_two_schedules: one of two alternatives holds for all k < 18:
+    B is used at the offset k if and only if k is in [2, 3], or
+    B is used at the offset k if and only if k is in [16, 17, 2, 3].
+  - f1_B_chronology: one of two alternatives holds for all laps t with u <= t < v:
+    B is used at t if and only if t is u + 15 or u + 16, or
+    B is used at t if and only if t is u + 11, u + 12, u + 15 or u + 16.
+
+Limits
+  The premises w = 4, q = 4, J double, E = 0, V silent at E and cut 5 are not derived, and none is excluded or shown to occur.
+  Neither schedule of B is excluded or shown to occur. The F1 results are necessary conditions on a hypothetical pair. Nothing
+  here establishes that a pair with separation 18 occurs, or excludes one.

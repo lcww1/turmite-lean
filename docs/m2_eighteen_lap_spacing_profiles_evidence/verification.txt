@@ -1,0 +1,223 @@
+M2: the marked spacing bounds and the neighbour profiles at separation eighteen, focused kernel verification
+
+Base commit (the sole parent):  e2a2f58b83ef7e804854526a04620cac5194dcd9
+Its parent:                     6c5e9af33760e9455064fe1aeaaaa6187a7c24d2
+Its tree:                       2e9d9b0dee7adf29dd770cf2c7183ed3653866c8
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version (exit code 0):   Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version (exit code 0):   Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Sources, before (the trial files) and after (the committed files)
+  TurmiteLean/Highways/PlateauEighteenLap/MarkedSpacing.lean  (20891 bytes, 398 lines)
+    before SHA-256: bddf0e5273716294180b567d46d05a6c2c142390ade2fb9b899be9bebe084320
+    after  SHA-256: bddf0e5273716294180b567d46d05a6c2c142390ade2fb9b899be9bebe084320
+    Byte for byte identical (cmp and SHA-256).
+  TurmiteLean/Highways/PlateauEighteenLap/Profiles.lean  (22659 bytes before, 22677 bytes after, 391 lines)
+    before SHA-256: 94e74c485934503ddcf2b66fbffe049ae5d7db7ab2e5c226e14ee6cc06e0bec9
+    after  SHA-256: 39e45b7c71eb4b93d65a9e22f482622e67fa38a4257c26b46b22ffe3f8f46372
+    Two phrases in doc comments changed, nothing else. The complete diff:
+      186c186
+      < uses fit in the window: the odd columns outside the least and the greatest large column have two south uses each. -/
+      ---
+      > uses fit in the window: the odd columns outside the least and the greatest large column have at least two south uses each. -/
+      232c232
+      < weights of the neighbours leave four laps of the window. -/
+      ---
+      > weights of the neighbours leave at least four laps of the window. -/
+  The build and the check below were run on the committed bytes.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauEighteenLap.Profiles
+  exit code: 0
+  target job lines (durations omitted): ✔ [220/221] Built TurmiteLean.Highways.PlateauEighteenLap.MarkedSpacing
+                                        ✔ [221/221] Built TurmiteLean.Highways.PlateauEighteenLap.Profiles
+  success line:                         Build completed successfully (221 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the two new ones.
+
+Fresh check in a separate process, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (661 bytes, 19 lines, SHA-256 b43502770b211c76f594c27dcbf8c1477f87c79d0b12d7f141db475ba216e1a5), verbatim -----
+import TurmiteLean.Highways.PlateauEighteenLap.Profiles
+open TurmiteLean.Highways.PlateauEighteenLap
+#print neighbourResidue
+#check @marked_pair_residue
+#print axioms marked_pair_residue
+#check @marked_double_spacing
+#print axioms marked_double_spacing
+#check @west_marked_spacing
+#print axioms west_marked_spacing
+#check @east_marked_spacing
+#print axioms east_marked_spacing
+#check @eighteen_lap_origin_splits
+#print axioms eighteen_lap_origin_splits
+#check @eighteen_lap_origin_sum
+#print axioms eighteen_lap_origin_sum
+#check @eighteen_lap_cases
+#print axioms eighteen_lap_cases
+#check @eighteen_lap_north_le_eight
+#print axioms eighteen_lap_north_le_eight
+----- end stdin -----
+
+----- stdout (5993 bytes, 113 lines, SHA-256 4f1a4032f840b9283c264d80c3e3f1352b7ad11858845a0795511fce7469e461), verbatim -----
+def TurmiteLean.Highways.PlateauEighteenLap.neighbourResidue : TurmiteLean.Rotor → Nat → Nat :=
+fun b t =>
+  (↑(TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank (-1, 0)) +
+            ↑(TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank (1, 0)) +
+          4 -
+        ↑(TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank (0, 0)) +
+      if b = TurmiteLean.Rotor.left then 0 else 2) %
+    4
+marked_pair_residue : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (b : TurmiteLean.Rotor) (t : Nat),
+            u ≤ t →
+              t < v →
+                TurmiteLean.Highways.PlateauTwelveLap.blockDouble (TurmiteLean.Highways.PlateauSixteenLap.pairCell b) b
+                    t →
+                  neighbourResidue b t = 2 + t % 2 ∧
+                    neighbourResidue b
+                        (if t % 2 = 0 then t else TurmiteLean.Highways.PlateauSixteenLap.mirrorMate u v t) =
+                      2
+'TurmiteLean.Highways.PlateauEighteenLap.marked_pair_residue' depends on axioms: [propext, Classical.choice, Quot.sound]
+marked_double_spacing : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (b : TurmiteLean.Rotor),
+            4 *
+                TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+                  (TurmiteLean.Highways.PlateauTwelveLap.blockDouble (TurmiteLean.Highways.PlateauSixteenLap.pairCell b)
+                    b)
+                  (v - u) ≤
+              TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (-1, 0), side := TurmiteLean.Side.west } +
+                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (1, 0), side := TurmiteLean.Side.east }
+'TurmiteLean.Highways.PlateauEighteenLap.marked_double_spacing' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+west_marked_spacing : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          4 *
+              TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+                (TurmiteLean.Highways.PlateauTwelveLap.blockDouble (-1, 0) TurmiteLean.Rotor.left) (v - u) ≤
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (-1, 0), side := TurmiteLean.Side.west } +
+              TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (1, 0), side := TurmiteLean.Side.east }
+'TurmiteLean.Highways.PlateauEighteenLap.west_marked_spacing' depends on axioms: [propext, Classical.choice, Quot.sound]
+east_marked_spacing : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          4 *
+              TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+                (TurmiteLean.Highways.PlateauTwelveLap.blockDouble (1, 0) TurmiteLean.Rotor.right) (v - u) ≤
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (-1, 0), side := TurmiteLean.Side.west } +
+              TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (1, 0), side := TurmiteLean.Side.east }
+'TurmiteLean.Highways.PlateauEighteenLap.east_marked_spacing' depends on axioms: [propext, Classical.choice, Quot.sound]
+eighteen_lap_origin_splits : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 18 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauSixteenLap.OriginCounts u v 12 8 0 2 ∨
+              TurmiteLean.Highways.PlateauSixteenLap.OriginCounts u v 8 12 2 0 ∨
+                TurmiteLean.Highways.PlateauSixteenLap.OriginCounts u v 16 8 1 5 ∨
+                  TurmiteLean.Highways.PlateauSixteenLap.OriginCounts u v 8 16 5 1 ∨
+                    TurmiteLean.Highways.PlateauSixteenLap.OriginCounts u v 12 12 3 3
+'TurmiteLean.Highways.PlateauEighteenLap.eighteen_lap_origin_splits' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+eighteen_lap_origin_sum : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 18 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } =
+              20
+'TurmiteLean.Highways.PlateauEighteenLap.eighteen_lap_origin_sum' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+eighteen_lap_cases : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 18 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauSixteenLap.OriginCounts u v 12 8 0 2 ∧
+                (TurmiteLean.Highways.PlateauSixteenLap.WestCounts u v 0 6 6 0 ∨
+                    TurmiteLean.Highways.PlateauSixteenLap.WestCounts u v 4 10 6 1) ∧
+                  TurmiteLean.Highways.PlateauSixteenLap.EastCounts u v 0 4 4 0 ∨
+              TurmiteLean.Highways.PlateauSixteenLap.OriginCounts u v 8 12 2 0 ∧
+                TurmiteLean.Highways.PlateauSixteenLap.WestCounts u v 0 4 4 0 ∧
+                  (TurmiteLean.Highways.PlateauSixteenLap.EastCounts u v 0 6 6 0 ∨
+                    TurmiteLean.Highways.PlateauSixteenLap.EastCounts u v 4 10 6 1)
+'TurmiteLean.Highways.PlateauEighteenLap.eighteen_lap_cases' depends on axioms: [propext, Classical.choice, Quot.sound]
+eighteen_lap_north_le_eight : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 18 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (i : Int),
+              TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (i, 0), side := TurmiteLean.Side.north } ≤ 8
+'TurmiteLean.Highways.PlateauEighteenLap.eighteen_lap_north_le_eight' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+----- end stdout -----
+
+Review: the printed definition, all eight printed types and all eight axiom reports, wrapped lines included, were compared by
+reading with the sources, every binder, hypothesis and quantifier included. They agree.
+
+Notation: u and v are stages of the blank history, D = v - u. Weights and tallies are over the laps of [u, v). O = (0,0), and W
+is the sum of the west and east weights of O. pairCell b is (-1,0) for b = left and (1,0) for b = right. A mark for b is a
+lap that starts with pairCell b in the block b and visits it twice. The two outward weights are the west weight of (-1,0) and
+the east weight of (1,0).
+  OriginCounts u v w e dL dR: west and east weight of O, double visits to O in the blocks left and right.
+  WestCounts u v r s H T at (-1,0) and EastCounts u v r s H T at (1,0): outward weight, south weight, single and double visits
+  in the marked block (left at (-1,0), right at (1,0)). These three definitions are inherited from PlateauSixteenLap.
+
+MarkedSpacing.lean. All four theorems assume u and v odd, u < v and BlankReturnDataEq u v, and nothing about D.
+  neighbourResidue b t (line 49, definition): the symbols of (-1,0) plus (1,0) minus (0,0) before the lap t, plus 0 for
+    b = left or 2 for b = right, modulo 4.
+  marked_pair_residue (line 240): at a mark t for b in [u, v) the residue is 2 + t % 2, and it is 2 at the even lap of the
+    cyclic mirror pair of t.
+  marked_double_spacing (line 374): for each b, four times the number of marks for b is at most the sum of the two outward
+    weights.
+  west_marked_spacing (line 385), east_marked_spacing (line 392): the instances b = left and b = right. These are two separate
+    bounds with the same right side. They do not bound the sum of the two numbers of marks by that right side.
+
+Profiles.lean. All four theorems assume u and v odd, u < v, v = u + 18 and BlankReturnDataEq u v.
+  eighteen_lap_origin_splits (line 304): the initial list of five possible origin counts (w, e, dL, dR):
+    (12, 8, 0, 2), (8, 12, 2, 0) with W = 20, and (16, 8, 1, 5), (8, 16, 5, 1), (12, 12, 3, 3) with W = 24.
+  eighteen_lap_origin_sum (line 336): W = 20. This removes the last three splits. Both separate spacing bounds are used.
+  eighteen_lap_cases (line 353): the remaining alternatives. The neighbour on the side of origin weight 12 has one of two
+    profiles (r, s, H, T), (0, 6, 6, 0) or (4, 10, 6, 1). The neighbour on the side of weight 8 has (0, 4, 4, 0).
+    Both physical orientations are listed, which gives four alternatives:
+      origin (12, 8, 0, 2), west (0, 6, 6, 0) or (4, 10, 6, 1), east (0, 4, 4, 0)
+      origin (8, 12, 2, 0), west (0, 4, 4, 0), east (0, 6, 6, 0) or (4, 10, 6, 1)
+    No symmetry of the history is assumed and neither orientation is excluded.
+  eighteen_lap_north_le_eight (line 382): the north weight of (i,0) is at most 8 for every integer i, a bound on row zero only.
+
+Axioms: each of the eight theorems depends on exactly propext, Classical.choice and Quot.sound.
+Source scan of both files: no sorry, admit, axiom declaration, native_decide, unsafe, extern, implemented_by, opaque,
+set_option, macro, elab, #eval or #reduce. The kernel-checked tactic decide occurs on 9 lines of MarkedSpacing.lean and on
+8 lines of Profiles.lean.
+
+Scope: the results at separation 18 are necessary conditions on a hypothetical pair. It is not shown that a pair with D = 18
+exists, separation 18 is not excluded, and none of the listed alternatives is shown to occur. The lower bound u + 18 <= v is
+inherited and is not improved here.

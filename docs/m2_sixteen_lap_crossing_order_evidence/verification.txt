@@ -1,0 +1,258 @@
+M2: eight visits at the first large neighbour and the crossing order A A B B A A B B at W = 16, focused kernel verification
+
+Base commit (the sole parent):  0365f7886eb689fbf12bee1dfbe893a193941c13
+Its parent:                     3df64a4b34da39cf98fc9f7ec51d48c80d306ed6
+Its tree:                       640747c32dd9611d122e9b3ff1dc91a587dec2c8
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version (exit code 0):   Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version (exit code 0):   Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source: TurmiteLean/Highways/PlateauSixteenLap/CrossingOrder.lean
+  SHA-256, committed:       87d7f1537a2f4de07b5dd6af97932e87538742e5257fe89b812f16be45e09de7  (23734 bytes, 428 lines)
+  SHA-256, original trial:  df3b04418bf3b99a1927d0fc258f1c97c7abf2ac02f63a2e8d2df68097c7d1e9  (23688 bytes, 428 lines)
+  The committed file equals the accepted reviewed copy byte for byte (cmp and SHA-256). The build and the check below were
+  run on these bytes. The reviewed copy differs from the original trial source in exactly five lines, all inside comments:
+  line 17
+    was: * `forced_crossing_order`: an active lap crosses only at A for the ranks 0, 1, 4, 5 and only at B for the ranks 2, 3, 6, 7.
+    now: * `forced_crossing_order` places the unique active crossing at A on ranks 0, 1, 4, 5 and at B on ranks 2, 3, 6, 7.
+  line 18
+    was: * `first_boundary_order`: the same conclusions, with the first active pair and the orientation derived.
+    now: * `first_boundary_order` derives the first active pair, its orientation, the eight visits and the active crossing order.
+  line 58
+    was: /-- The eight active laps of [u, v) cross in the order A A B B A A B B, each at no other column. -/
+    now: /-- The active crossing columns in [u, v) are A A B B A A B B. Every lap also crosses at column zero. -/
+  line 411
+    was: /-- **The order from the pair alone.** One of the two orientations holds, with its first active pair, the eight visits at the
+    now: /-- **Order for given crossing boundaries.** For any witnesses L and R, derive the first active pair, its orientation,
+  line 412
+    was: large column next to A and the order A A B B A A B B. -/
+    now: the eight visits at the large column next to A and the active crossing order A A B B A A B B. -/
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauSixteenLap.CrossingOrder
+  exit code: 0
+  target job line (duration omitted): ✔ [224/224] Built TurmiteLean.Highways.PlateauSixteenLap.CrossingOrder
+  success line:                       Build completed successfully (224 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the target.
+
+Fresh check in a separate process, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (503 bytes, 16 lines, SHA-256 67d913f90f69ef3ebd59d93f5800e19cdd99af122010fec7c10df0647475cbcb), verbatim -----
+import TurmiteLean.Highways.PlateauSixteenLap.CrossingOrder
+open TurmiteLean.Highways.PlateauSixteenLap
+#print BoundaryLayout
+#print FirstColumnVisits
+#print EightActiveSlots
+#print AABBAABB
+#check @eight_active_slots
+#print axioms eight_active_slots
+#check @first_column_visits
+#print axioms first_column_visits
+#check @first_column_phase
+#print axioms first_column_phase
+#check @forced_crossing_order
+#print axioms forced_crossing_order
+#check @first_boundary_order
+#print axioms first_boundary_order
+----- end stdin -----
+
+----- stdout (7311 bytes, 130 lines, SHA-256 e832ef64c48735d83c1efdaa27bbe477b504353761652e7480b66828b2880aad), verbatim -----
+def TurmiteLean.Highways.PlateauSixteenLap.BoundaryLayout : Int → Int → Int → Int → Int → TurmiteLean.Side → Prop :=
+fun L R A B i m =>
+  A = L ∧ B = R ∧ i = L + 1 ∧ m = TurmiteLean.Side.east ∨ A = R ∧ B = L ∧ i = R - 1 ∧ m = TurmiteLean.Side.west
+def TurmiteLean.Highways.PlateauSixteenLap.FirstColumnVisits : Nat → Nat → Int → TurmiteLean.Side → Prop :=
+fun u v i m =>
+  TurmiteLean.Highways.PlateauFourteenLap.LargeColumn u v i ∧
+    ↑(TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank (i, 0)) % 2 = 0 ∧
+      (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank) (i, 0)).mate
+            TurmiteLean.Side.north =
+          m.opposite ∧
+        TurmiteLean.Highways.PlateauRowZero.visitTotal u v (i, 0) = 8 ∧
+          TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (i, 0), side := TurmiteLean.Side.north } = 8 ∧
+            ∀ (s : Nat),
+              u ≤ s →
+                s < v →
+                  (TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank) (i, 0) = 1 ↔
+                      ActiveLap s) ∧
+                    (TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank) (i, 0) = 0 ↔
+                        ¬ActiveLap s) ∧
+                      (TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank)
+                          { cell := (i, 0), side := TurmiteLean.Side.north } ↔
+                        ActiveLap s)
+def TurmiteLean.Highways.PlateauSixteenLap.EightActiveSlots : Nat → Nat → Prop :=
+fun u v =>
+  TurmiteLean.Highways.PlateauTwelveLap.lapTally u ActiveLap (v - u) = 8 ∧
+    (∀ (k : Nat),
+        k < 8 →
+          ∃ s, u ≤ s ∧ s < v ∧ ActiveLap s ∧ TurmiteLean.Highways.PlateauTwelveLap.lapTally u ActiveLap (s - u) = k) ∧
+      (∀ (s : Nat),
+          u ≤ s → s < v → ActiveLap s → TurmiteLean.Highways.PlateauTwelveLap.lapTally u ActiveLap (s - u) < 8) ∧
+        ∀ (s r : Nat),
+          u ≤ s →
+            s < r →
+              r < v →
+                ActiveLap s →
+                  TurmiteLean.Highways.PlateauTwelveLap.lapTally u ActiveLap (s - u) <
+                    TurmiteLean.Highways.PlateauTwelveLap.lapTally u ActiveLap (r - u)
+def TurmiteLean.Highways.PlateauSixteenLap.AABBAABB : Nat → Nat → Int → Int → Prop :=
+fun u v A B =>
+  A ≠ B ∧
+    EightActiveSlots u v ∧
+      ∀ (s : Nat),
+        u ≤ s →
+          s < v →
+            ActiveLap s →
+              ∀ (z : Int),
+                ActiveCrossing s z ↔
+                  z = if TurmiteLean.Highways.PlateauTwelveLap.lapTally u ActiveLap (s - u) % 4 < 2 then A else B
+eight_active_slots : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 16 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } =
+                16 →
+              EightActiveSlots u v
+'TurmiteLean.Highways.PlateauSixteenLap.eight_active_slots' depends on axioms: [propext, Classical.choice, Quot.sound]
+first_column_visits : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 16 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } =
+                16 →
+              ∀ (L R : Int),
+                CrossingBoundaries u v L R →
+                  ∀ (t : Nat) (A B i : Int) (m : TurmiteLean.Side),
+                    FirstActivePair u v t A → BoundaryLayout L R A B i m → FirstColumnVisits u v i m
+'TurmiteLean.Highways.PlateauSixteenLap.first_column_visits' depends on axioms: [propext, Classical.choice, Quot.sound]
+first_column_phase : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 16 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } =
+                16 →
+              ∀ (L R : Int),
+                CrossingBoundaries u v L R →
+                  ∀ (t : Nat) (A B i : Int) (m : TurmiteLean.Side),
+                    FirstActivePair u v t A →
+                      BoundaryLayout L R A B i m →
+                        ∀ (s : Nat),
+                          u ≤ s →
+                            s < v →
+                              TurmiteLean.Parity.blankVisitTotal s (i, 0) =
+                                  TurmiteLean.Parity.blankVisitTotal u (i, 0) +
+                                    TurmiteLean.Highways.PlateauTwelveLap.lapTally u ActiveLap (s - u) ∧
+                                (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank)
+                                        (i, 0)).mate
+                                    TurmiteLean.Side.north =
+                                  if TurmiteLean.Highways.PlateauTwelveLap.lapTally u ActiveLap (s - u) % 4 < 2 then
+                                    m.opposite
+                                  else m
+'TurmiteLean.Highways.PlateauSixteenLap.first_column_phase' depends on axioms: [propext, Classical.choice, Quot.sound]
+forced_crossing_order : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 16 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } =
+                16 →
+              ∀ (L R : Int),
+                CrossingBoundaries u v L R →
+                  ∀ (t : Nat) (A B i : Int) (m : TurmiteLean.Side),
+                    FirstActivePair u v t A → BoundaryLayout L R A B i m → AABBAABB u v A B
+'TurmiteLean.Highways.PlateauSixteenLap.forced_crossing_order' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+first_boundary_order : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 16 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } =
+                16 →
+              ∀ (L R : Int),
+                CrossingBoundaries u v L R →
+                  ∃ t A B i m,
+                    FirstActivePair u v t A ∧ BoundaryLayout L R A B i m ∧ FirstColumnVisits u v i m ∧ AABBAABB u v A B
+'TurmiteLean.Highways.PlateauSixteenLap.first_boundary_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+----- end stdout -----
+
+Review: the four printed definitions, all five printed types and all five axiom reports, wrapped lines included, were
+compared by reading with the source, every hypothesis and the scope of every quantifier included.
+
+Notation: D = v - u. W is the sum of the west and east weights of the origin over the laps of [u, v).
+Inherited: ActiveCrossing t z is a crossing of lap t at z with z <= -3 or 3 <= z. ActiveLap t says that lap t has one.
+Every lap also crosses at column zero, which ActiveCrossing does not count. LargeColumn u v i says that i is even, nonzero
+and of north weight at least 7. CrossingBoundaries u v L R gives, among others, odd L < R that are exactly the columns with
+an active crossing of a lap of [u, v). FirstActivePair u v t A says that t is even, t >= u + 3, and laps t and t + 1 are
+the first two active laps of [u, v), both crossing at A with a single visit to (A,0).
+Rank: the rank of a lap s of [u, v) is lapTally u ActiveLap (s-u), the number of active laps in [u, s). Ranks start at 0
+and lap s itself is not counted.
+
+Definitions
+  BoundaryLayout L R A B i m (line 34): A = L, B = R, i = L + 1, m = east; or A = R, B = L, i = R - 1, m = west.
+  FirstColumnVisits u v i m (line 40): i is a large column; at u the symbol of (i,0) is even and its tile pairs north with
+  the side opposite to m, the side facing A; the visit total and the north weight of (i,0) are both 8; and a lap of [u, v)
+  visits (i,0) once exactly when it is active, not at all exactly when it is inactive, and uses north exactly when active.
+  EightActiveSlots u v (line 51): [u, v) has eight active laps, each rank 0, ..., 7 occurs on one, no active lap has a
+  larger rank, and an active lap has a smaller rank than every later lap of [u, v).
+  AABBAABB u v A B (line 59): A and B differ, EightActiveSlots u v, and an active lap of [u, v) has its active crossing at
+  A and nowhere else if its rank modulo 4 is 0 or 1, and at B and nowhere else if it is 2 or 3.
+
+What each theorem assumes
+  (E): u and v odd, u < v, v = u + 16, BlankReturnDataEq u v and W = 16.
+  (H): (E) and any integers L, R with CrossingBoundaries u v L R.
+  (F): (H), and any t, A, B, i, m with FirstActivePair u v t A and BoundaryLayout L R A B i m.
+  eight_active_slots (line 125)    (E).
+  first_column_visits (304)        (F).
+  first_column_phase (332)         (F) and any lap s with u <= s < v, active or not.
+  forced_crossing_order (376)      (F).
+  first_boundary_order (413)       (H).
+
+Results
+  eight_active_slots: EightActiveSlots u v.
+  first_column_visits: FirstColumnVisits u v i m. The large column next to the first active boundary A, on the side of B,
+  receives exactly eight single visits, all through north, one on each active lap and none on the other laps.
+  first_column_phase: the visits to (i,0) before lap s are those before lap u plus the rank of s. At s the tile of (i,0)
+  pairs north with the side opposite to m if the rank modulo 4 is 0 or 1, and with m if it is 2 or 3.
+  forced_crossing_order: AABBAABB u v A B. The active crossing columns, in the chronological order of the active laps, are
+  A A B B A A B B: A at ranks 0, 1, 4, 5 and B at ranks 2, 3, 6, 7.
+  first_boundary_order: there are t, A, B, i, m with FirstActivePair u v t A, BoundaryLayout L R A B i m,
+  FirstColumnVisits u v i m and AABBAABB u v A B. The first active pair and its orientation are derived, not assumed.
+
+Points checked
+  Both orientations are covered: A = L with m = east and A = R with m = west. L < R are ordered as integers, on either ray.
+  L + 1 = R - 1 is allowed. The two boundaries then share one large neighbour.
+  The eight visits are proved for the large neighbour of A only. For the neighbour of B nothing is stated, unless the two
+  coincide.
+  The order is one of ranks among active laps. The lap offsets s - u are not determined, and active laps of successive
+  ranks need not be consecutive laps, apart from the first pair t and t + 1.
+  It is not said which of L and R is A.
+  No extra assumption: each hypothesis in the printed types is listed above.
+Verdict: all four definitions and all five types agree with the source and with the scope stated here.
+Axioms: each of the five theorems depends on exactly propext, Classical.choice and Quot.sound.
+Source scan: no sorry, admit, axiom declaration, native_decide, unsafe, extern, implemented_by, opaque, set_option,
+macro, elab, #eval or #reduce. The kernel-checked tactic decide occurs on four lines (143, 147, 152 and 158), only for
+finite cases of symbols, rotors, colours, tiles and sides. No stage is evaluated.
+
+Scope: the five results are necessary conditions on a hypothetical pair of odd returns with equal blank return data and
+D = W = 16. No ordinary lap offsets, no choice of the first boundary, no occurrence of such a pair, no exclusion of a
+separation or of W = 16, and no stronger bound on a gap is claimed or proved here.

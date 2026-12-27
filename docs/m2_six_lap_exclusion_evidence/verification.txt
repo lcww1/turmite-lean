@@ -1,0 +1,42 @@
+M2: focused kernel check of six_lap_exclusion (S6) and gap_eight
+
+Base commit: 373f570ea5c740ebe5db6e6e4593c0d468b116bb
+Toolchain pin (lean-toolchain): leanprover/lean4:v4.34.1
+Lean used (lake env lean --version): Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+Lake used (lake --version): Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+Build directory: the worktree's own .lake, absent before the build (no inherited build products).
+
+Sources in TurmiteLean/Highways/PlateauSixLap/, copied byte-for-byte from the reviewed worktree (SHA-256):
+    a82d5a03c052cd6cdfda533f8e2e3e43aa5e5825f8b6cf2cd67dfcd513013328  Corner.lean
+    4688420d2ae915ba1118fbc92ef7d869e787ba28204a3fe8ff780761470ee7ee  MirrorCrossings.lean
+    5fffb71e1bd2e3326032cdc28951f1f813d2da1ba57be431c2cfd130090e0986  Row.lean
+    c6fda9f82439da9a7d034e7ed6949fe00aa1b374003ce678e0588b6adec9764c  SixLap.lean
+    8bff509e3c44689d8d2685f7506f2e148bd09a8fc00b71329e12398c0494b0ad  Weights.lean
+
+Command 1, at the repository root: lake build TurmiteLean.Highways.PlateauSixLap.SixLap
+  Exit code: 0 (taken from the command itself, before any filtering)
+  Success line: Build completed successfully (190 jobs).
+  Build output: no line marked as a warning or an error, and no occurrence of "warning", "error" or "sorry".
+  The five PlateauSixLap modules built with no messages; every informational message in the log is an axiom
+  report from one of nine modules of the base.
+
+Command 2, at the repository root, in a fresh process: lake env lean --stdin
+  Standard input (verbatim):
+    import TurmiteLean.Highways.PlateauSixLap.SixLap
+    #check TurmiteLean.Highways.PlateauSixLap.six_lap_exclusion
+    #print axioms TurmiteLean.Highways.PlateauSixLap.six_lap_exclusion
+    #check TurmiteLean.Highways.PlateauSixLap.gap_eight
+    #print axioms TurmiteLean.Highways.PlateauSixLap.gap_eight
+  Exit code: 0 (taken from the command itself, before any filtering)
+  Standard error: empty
+  Standard output (verbatim):
+    TurmiteLean.Highways.PlateauSixLap.six_lap_exclusion (u v : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+      (h6 : v = u + 6) : ¬TurmiteLean.Parity.BlankReturnDataEq u v
+    'TurmiteLean.Highways.PlateauSixLap.six_lap_exclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+    TurmiteLean.Highways.PlateauSixLap.gap_eight (u v : Nat) (hu : u % 2 = 1) (hv : v % 2 = 1) (huv : u < v)
+      (h : TurmiteLean.Parity.BlankReturnDataEq u v) : u + 8 ≤ v
+    'TurmiteLean.Highways.PlateauSixLap.gap_eight' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Result: both commands exited 0 with no errors or warnings. Each printed type is the type declared in SixLap.lean,
+with BlankReturnDataEq printed under its full name TurmiteLean.Parity.BlankReturnDataEq because the input opens
+no namespace. Each theorem depends on exactly propext, Classical.choice and Quot.sound.

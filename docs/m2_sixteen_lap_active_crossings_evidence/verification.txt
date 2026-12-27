@@ -1,0 +1,236 @@
+M2: paired tallies, the eight active laps and the 4-4 split at W = 16, focused kernel verification
+
+Base commit (the sole parent):  3792608f7aab9cc684cf7f68689b4f46e7fc6ecf
+Its parent:                     12f225696a73a7d4dc87c82a1b49b8ba27d8c78a
+Its tree:                       4e216713eeabacb81e22837c9e4f1414f2673785
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version (exit code 0):   Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version (exit code 0):   Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source: TurmiteLean/Highways/PlateauSixteenLap/ActiveCrossings.lean
+  SHA-256  bf665a89f8b983547e82e375eff4c200edfbe40df157012236bde0b67a0c3935  (22482 bytes, 420 lines)
+  The committed file is the reviewed and accepted trial source byte for byte (cmp), including comments, whitespace and
+  the final LF. The build and the check below were run on these bytes.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauSixteenLap.ActiveCrossings
+  exit code: 0
+  target job line (duration omitted): ✔ [220/220] Built TurmiteLean.Highways.PlateauSixteenLap.ActiveCrossings
+  success line:                       Build completed successfully (220 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the target.
+
+Fresh check in a separate process, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (589 bytes, 18 lines, SHA-256 eec6d73d3f3d4dbb51a7195e9f4e29daa3396a3cc97611b9dbda0584e21e2181), verbatim -----
+import TurmiteLean.Highways.PlateauSixteenLap.ActiveCrossings
+open TurmiteLean.Highways.PlateauSixteenLap
+#print ActiveCrossing
+#print ActiveLap
+#print InnerCrossing
+#print OuterCrossing
+#check @paired_tally_even
+#print axioms paired_tally_even
+#check @active_crossing_classes
+#print axioms active_crossing_classes
+#check @sixteen_inactive_loops
+#print axioms sixteen_inactive_loops
+#check @eight_active_laps
+#print axioms eight_active_laps
+#check @sixteen_horizontal_crossings
+#print axioms sixteen_horizontal_crossings
+#check @large_column_four_four
+#print axioms large_column_four_four
+----- end stdin -----
+
+----- stdout (7408 bytes, 129 lines, SHA-256 950e9748b978ba59f9b7d5c9124e28978dc8a58ea9f841584b6f966a5ba68c27), verbatim -----
+def TurmiteLean.Highways.PlateauSixteenLap.ActiveCrossing : Nat → Int → Prop :=
+fun t a =>
+  (a ≤ -3 ∨ 3 ≤ a) ∧
+    TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+      (TurmiteLean.Parity.axisHalfEdge a)
+def TurmiteLean.Highways.PlateauSixteenLap.ActiveLap : Nat → Prop :=
+fun t => ∃ a, ActiveCrossing t a
+def TurmiteLean.Highways.PlateauSixteenLap.InnerCrossing : Int → Nat → Prop :=
+fun i t => ∃ a, ActiveCrossing t a ∧ (0 < a ∧ a < i ∨ i < a ∧ a < 0)
+def TurmiteLean.Highways.PlateauSixteenLap.OuterCrossing : Int → Nat → Prop :=
+fun i t => ActiveLap t ∧ ¬InnerCrossing i t
+paired_tally_even : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u ≤ v →
+        ∀ (P : Nat → Prop),
+          (∀ (t : Nat), u ≤ t → t < v → t % 2 = 0 → (P t ↔ P (t + 1))) →
+            (P u ↔ P v) → TurmiteLean.Highways.PlateauTwelveLap.lapTally u P (v - u) % 2 = 0
+'TurmiteLean.Highways.PlateauSixteenLap.paired_tally_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+active_crossing_classes : ∀ (t : Nat) (a : Int),
+  a % 2 = 1 →
+    TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+        (TurmiteLean.Parity.axisHalfEdge a) →
+      (ActiveLap t ↔ a ≤ -3 ∨ 3 ≤ a) ∧
+        (∀ (z : Int), ActiveCrossing t z ↔ (a ≤ -3 ∨ 3 ≤ a) ∧ z = a) ∧
+          ∀ (i : Int),
+            (InnerCrossing i t ↔ ActiveLap t ∧ (0 < a ∧ a < i ∨ i < a ∧ a < 0)) ∧
+              (OuterCrossing i t ↔ ActiveLap t ∧ ¬(0 < a ∧ a < i ∨ i < a ∧ a < 0))
+'TurmiteLean.Highways.PlateauSixteenLap.active_crossing_classes' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+sixteen_inactive_loops : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 16 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } =
+                16 →
+              ∀ (t : Nat),
+                u ≤ t →
+                  t < v →
+                    (TurmiteLean.Highways.PlateauTenLap.WestLoopAt t ↔
+                        TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                          (TurmiteLean.Parity.axisHalfEdge (-1))) ∧
+                      (TurmiteLean.Highways.PlateauTenLap.EastLoopAt t ↔
+                          TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                            (TurmiteLean.Parity.axisHalfEdge 1)) ∧
+                        (¬ActiveLap t ↔
+                            TurmiteLean.Highways.PlateauTenLap.WestLoopAt t ∨
+                              TurmiteLean.Highways.PlateauTenLap.EastLoopAt t) ∧
+                          (¬ActiveLap t →
+                            ∀ (x : TurmiteLean.Cell),
+                              1 ≤ x.snd ∨ x.snd = 0 ∧ (x.fst ≤ -2 ∨ 2 ≤ x.fst) →
+                                TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                                    x =
+                                  0)
+'TurmiteLean.Highways.PlateauSixteenLap.sixteen_inactive_loops' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+eight_active_laps : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 16 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } =
+                16 →
+              TurmiteLean.Highways.PlateauTwelveLap.lapTally u ActiveLap (v - u) = 8 ∧
+                TurmiteLean.Highways.PlateauTwelveLap.lapTally u TurmiteLean.Highways.PlateauTenLap.WestLoopAt (v - u) =
+                    4 ∧
+                  TurmiteLean.Highways.PlateauTwelveLap.lapTally u TurmiteLean.Highways.PlateauTenLap.EastLoopAt
+                      (v - u) =
+                    4
+'TurmiteLean.Highways.PlateauSixteenLap.eight_active_laps' depends on axioms: [propext, Classical.choice, Quot.sound]
+sixteen_horizontal_crossings : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 16 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } =
+                16 →
+              ∀ (i : Int),
+                i % 2 = 0 →
+                  i ≠ 0 →
+                    ∀ (t : Nat),
+                      u ≤ t →
+                        t < v →
+                          (TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                                { cell := (i, 0), side := TurmiteLean.Side.west } →
+                              0 < i ∧ InnerCrossing i t ∨ i < 0 ∧ OuterCrossing i t) ∧
+                            (TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                                { cell := (i, 0), side := TurmiteLean.Side.east } →
+                              0 < i ∧ OuterCrossing i t ∨ i < 0 ∧ InnerCrossing i t)
+'TurmiteLean.Highways.PlateauSixteenLap.sixteen_horizontal_crossings' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+large_column_four_four : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 16 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } =
+                16 →
+              ∀ (i : Int),
+                TurmiteLean.Highways.PlateauFourteenLap.LargeColumn u v i →
+                  TurmiteLean.Highways.PlateauTwelveLap.lapTally u (InnerCrossing i) (v - u) = 4 ∧
+                    TurmiteLean.Highways.PlateauTwelveLap.lapTally u (OuterCrossing i) (v - u) = 4 ∧
+                      (3 ≤
+                            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                              { cell := (i, 0), side := TurmiteLean.Side.west } ∧
+                          TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                              { cell := (i, 0), side := TurmiteLean.Side.west } ≤
+                            4) ∧
+                        3 ≤
+                            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                              { cell := (i, 0), side := TurmiteLean.Side.east } ∧
+                          TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                              { cell := (i, 0), side := TurmiteLean.Side.east } ≤
+                            4
+'TurmiteLean.Highways.PlateauSixteenLap.large_column_four_four' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+----- end stdout -----
+
+Review: the four printed predicates and all six printed types were compared by reading with the source, every hypothesis
+and the scope of every quantifier included.
+
+Notation: lap t is the curve through the south side of the origin in the configuration before lap t of the blank history.
+"Used" means used by this curve. Tallies and weights cover the laps of [u, v), each once; the lap at v is not counted.
+D = v - u. W is the sum of the west and east weights of the origin. A crossing is a south side of row zero that is used.
+
+Predicates
+  ActiveCrossing t a: the lap crosses at a, and a <= -3 or 3 <= a.      ActiveLap t: such an a exists.
+  InnerCrossing i t: an active crossing a has 0 < a < i or i < a < 0, all strict.
+  OuterCrossing i t: active and not inner. This includes the crossings on the ray opposite to i.
+
+What each theorem assumes
+  paired_tally_even (line 178)              u, v odd, u <= v; any predicate P on Nat; the pairing P t iff P (t+1) for
+                                            every even t in [u, v); the join P u iff P v. No laps or return data.
+  active_crossing_classes (205)             any lap t and an odd a at which it crosses. No interval, W or return data.
+  sixteen_inactive_loops (280)              (H), and any t with u <= t < v.
+  eight_active_laps (314)                   (H).
+  sixteen_horizontal_crossings (338)        (H), i even and nonzero, and any t with u <= t < v.
+  large_column_four_four (385)              (H), and LargeColumn u v i: i nonzero, even, with north weight at least 7.
+  (H): u and v odd, u < v, v = u + 16, BlankReturnDataEq u v, and W = 16. Only these last four theorems assume (H).
+
+Results
+  paired_tally_even: P holds on an even number of laps of [u, v). For u = v the tally is 0.
+  active_crossing_classes: the lap is active iff a <= -3 or 3 <= a; its active crossings are then exactly a; for every
+  integer i it is inner iff active with 0 < a < i or i < a < 0, and outer iff active without this.
+  sixteen_inactive_loops: west loop iff crossing at -1; east loop iff crossing at 1; not active iff one of the two loops.
+  An inactive lap visits no cell above row zero, and no cell of row zero in a column <= -2 or >= 2.
+  eight_active_laps: 8 active laps, 4 laps with the west loop and 4 with the east loop.
+  sixteen_horizontal_crossings, for a lap that uses the side:
+    i > 0:   west side of (i,0) used implies inner     east side used implies outer
+    i < 0:   west side of (i,0) used implies outer     east side used implies inner
+    So the inward side, facing the origin, gives inner and the outward side gives outer. The converses are not claimed.
+  large_column_four_four: at every large column 4 laps are inner and 4 are outer, and the west and the east weight of
+  (i,0) are each 3 or 4. North weight exactly 7 is included. A class count is an upper bound for the weight of the
+  corresponding side; it is not claimed that every lap of the class uses it.
+
+Points checked
+  Both signs of i and of a occur in the predicates and results. They are independent, and no common ray is assumed.
+  Endpoints: lap u is counted and lap v is not. The last pair is (v-1, v), so P v occurs there and in the join only.
+  Crossings at -3 and 3 count as active, those at -1 and 1 do not.
+  Directions: equivalences in active_crossing_classes and for the loops; one-way implications for the cells not visited
+  by an inactive lap and for the horizontal sides.
+  No extra assumption: each hypothesis in the printed types is listed above. LargeColumn is an inherited definition, and
+  its i is universal, so the split holds at each large column separately. None is shown to exist.
+Verdict: the predicates and all six types agree with the source and with the scope stated here.
+Axioms: each of the six theorems depends on exactly propext, Classical.choice and Quot.sound.
+Source scan: no sorry, admit, axiom declaration, native_decide, unsafe, extern, implemented_by, opaque, set_option,
+macro, elab, #eval or #reduce, and no decide +kernel. The three uses of decide are two memberships in explicit lists of
+ports and the parity of 1. No stage is evaluated.
+
+Scope: the first result is about arbitrary predicates and the second about any lap of the blank history. The other four
+are necessary conditions on a hypothetical pair with D = W = 16 and equal blank return data. No occurrence of such a pair,
+no new exclusion of a separation or of W = 16, and no new bound on a gap is claimed or proved here.

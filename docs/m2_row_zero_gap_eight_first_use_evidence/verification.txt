@@ -1,0 +1,143 @@
+M2 row zero: first use of the base curve at gap eight, focused kernel verification
+
+Base commit (the sole parent):  7bbbddee1823ddad98bbe62481252a7f27f70970
+Its parent:                     0cddbf0fb38fcb1a5effaacf8949e409936f2d32
+Its tree:                       84478a4a12a535779ea1b7958494893b9897c453
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version (exit code 0):   Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version (exit code 0):   Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source: TurmiteLean/Highways/PlateauRowZero/GapEightFirstUse.lean
+  accepted SHA-256  71b3b487b196d5d61a35e126706e426edcc3996c07db4d7d44bf0f639342fb95  (16408 bytes, 263 lines)
+  copied SHA-256    71b3b487b196d5d61a35e126706e426edcc3996c07db4d7d44bf0f639342fb95  (16408 bytes, 263 lines)
+  cmp of the copy against the accepted file: exit code 0 (identical)
+  earlier trial SHA-256  bfe20f764e65b97910725f98f78dc2fe6a71739fbbc531846e4d12611e23668c
+  The accepted file differs from the trial only in documentation: the module header and the docstrings of the private
+  helpers six_lap_rise and neighbour_north_used. With comments removed the two texts are identical.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauRowZero.GapEightFirstUse
+  exit code: 0
+  target job line: ✔ [205/205] Built TurmiteLean.Highways.PlateauRowZero.GapEightFirstUse (1.3s)
+  success line:    Build completed successfully (205 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout are axiom reports from 10 inherited modules, none from the target.
+
+Fresh check, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  warnings/errors: none
+
+----- stdin (448 bytes, 9 lines, SHA-256 2a799769e9d91f5f5f5e193b9d3601b08afe659787c278c8b3fce2e9c92e0c0b), verbatim -----
+import TurmiteLean.Highways.PlateauRowZero.GapEightFirstUse
+open TurmiteLean.Highways.PlateauRowZero
+#print FirstBaseCurveUse
+#check @base_curve_misses_v_sub_five_gap_eight
+#print axioms base_curve_misses_v_sub_five_gap_eight
+#check @not_first_base_curve_use_v_sub_five_gap_eight
+#print axioms not_first_base_curve_use_v_sub_five_gap_eight
+#check @first_base_curve_use_v_sub_three_gap_eight
+#print axioms first_base_curve_use_v_sub_three_gap_eight
+----- end stdin -----
+
+----- stdout (3866 bytes, 70 lines, SHA-256 43aea956a9c6b4eaeeb392f8fd59a9fed7503d68588c0d6f22d8974e00d51c23), verbatim -----
+def TurmiteLean.Highways.PlateauRowZero.FirstBaseCurveUse : Nat → Nat → TurmiteLean.LatticeHalfEdge → Nat → Prop :=
+fun u v q t =>
+  u ≤ t ∧
+    t < v ∧
+      (∃ z,
+          (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank)).CurveConnected q z ∧
+            TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) z) ∧
+        ∀ (m : Nat),
+          u ≤ m →
+            m < t →
+              ¬∃ z,
+                  (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank)).CurveConnected q
+                      z ∧
+                    TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter m TurmiteLean.Parity.blank) z
+base_curve_misses_v_sub_five_gap_eight : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (ρ : Nat),
+            TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+              v = u + ρ + 8 →
+                ∀ (i : Int),
+                  TurmiteLean.Highways.PlateauSeparation.returnMask u v (i, 0) ∧ visitTotal u v (i, 0) = 5 →
+                    ∀ (p : TurmiteLean.Side),
+                      p = TurmiteLean.Side.east ∨ p = TurmiteLean.Side.west →
+                        TurmiteLean.Highways.PlateauSeparation.labelDifference u v { cell := (i, 0), side := p } = 1 →
+                          ¬∃ z,
+                              (TurmiteLean.Parity.tiling
+                                      (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank)).CurveConnected
+                                  { cell := (i, 0), side := p } z ∧
+                                TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter (v - 5) TurmiteLean.Parity.blank)
+                                  z
+'TurmiteLean.Highways.PlateauRowZero.base_curve_misses_v_sub_five_gap_eight' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+not_first_base_curve_use_v_sub_five_gap_eight : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (ρ : Nat),
+            TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+              v = u + ρ + 8 →
+                ∀ (i : Int),
+                  TurmiteLean.Highways.PlateauSeparation.returnMask u v (i, 0) ∧ visitTotal u v (i, 0) = 5 →
+                    ∀ (p : TurmiteLean.Side),
+                      p = TurmiteLean.Side.east ∨ p = TurmiteLean.Side.west →
+                        TurmiteLean.Highways.PlateauSeparation.labelDifference u v { cell := (i, 0), side := p } = 1 →
+                          ¬FirstBaseCurveUse u v { cell := (i, 0), side := p } (v - 5)
+'TurmiteLean.Highways.PlateauRowZero.not_first_base_curve_use_v_sub_five_gap_eight' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+first_base_curve_use_v_sub_three_gap_eight : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (ρ : Nat),
+            TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+              v = u + ρ + 8 →
+                ∀ (i : Int),
+                  TurmiteLean.Highways.PlateauSeparation.returnMask u v (i, 0) ∧ visitTotal u v (i, 0) = 5 →
+                    ∀ (p : TurmiteLean.Side),
+                      p = TurmiteLean.Side.east ∨ p = TurmiteLean.Side.west →
+                        TurmiteLean.Highways.PlateauSeparation.labelDifference u v { cell := (i, 0), side := p } = 1 →
+                          FirstBaseCurveUse u v { cell := (i, 0), side := p } (v - 3)
+'TurmiteLean.Highways.PlateauRowZero.first_base_curve_use_v_sub_three_gap_eight' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+----- end stdout -----
+
+----- stderr, verbatim -----
+(empty: 0 bytes)
+----- end stderr -----
+
+Type review: the printed definition was compared by reading with its inherited source in GapEightSeparation.lean (line 36),
+and the three printed types with the accepted statements.
+Below, T_u is the tiling of the lap at u from the blank field, and Γ_t is the origin curve of the lap at t.
+FirstBaseCurveUse u v q t
+  u ≤ t < v; some half-edge z connected to q in T_u is on Γ_t; for every m with u ≤ m < t, no half-edge connected to q
+  in T_u is on Γ_m. The component is taken in T_u throughout, not in the tiling at t or m.
+Hypotheses common to the three theorems
+  u and v odd; u < v; BlankReturnDataEq u v; FirstSinglePass u v ρ; v = u + ρ + 8 (gap exactly eight);
+  returnMask u v (i,0) and visitTotal u v (i,0) = 5; p is east or west; labelDifference u v ⟨(i,0),p⟩ = 1.
+base_curve_misses_v_sub_five_gap_eight (line 188)
+  no half-edge is both connected to ⟨(i,0),p⟩ in T_u and on Γ_(v-5)
+not_first_base_curve_use_v_sub_five_gap_eight (line 242)
+  not FirstBaseCurveUse u v ⟨(i,0),p⟩ (v - 5)
+first_base_curve_use_v_sub_three_gap_eight (line 253)
+  FirstBaseCurveUse u v ⟨(i,0),p⟩ (v - 3): Γ_(v-3) meets the component, and no Γ_m with u ≤ m < v - 3 does
+Verdict: the printed definition and all three printed types, every binder included, agree with the source.
+Axioms: each of the three reports lists exactly propext, Classical.choice and Quot.sound.
+Source scan: no sorry, admit, axiom declaration, native_decide, unsafe, extern, implemented_by, opaque, set_option,
+macro, elab, #eval or #reduce.
+
+Scope: the theorems are conditional. No pair u, v or cell satisfying the hypotheses is asserted to exist, neither
+schedule of the cell is asserted to occur or excluded, and the component of T_u is not claimed to remain a component of
+a later tiling.

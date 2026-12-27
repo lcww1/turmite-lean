@@ -1,0 +1,98 @@
+M2 row zero: the corner invariant of a curve and the finite strip, focused kernel verification
+
+Base commit (the sole parent):  ec8451216d36ce0333376f0d8c1180f54508188f
+Its parent:                     12734881d31e2b3da21ad852cac811441e854291
+Its tree:                       b025d13948fe3d34716f0ee6d7b18133421f9358
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version (exit code 0):   Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version (exit code 0):   Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source: TurmiteLean/Highways/PlateauRowZero/CornerStrip.lean
+  accepted SHA-256  c79ed419959912db705a3657755e6a1837a8ab98a01cdeea0d5e861e2c40c36b  (9282 bytes, 151 lines)
+  copied SHA-256    c79ed419959912db705a3657755e6a1837a8ab98a01cdeea0d5e861e2c40c36b  (9282 bytes, 151 lines)
+  cmp of the copy against the accepted file: exit code 0 (identical)
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauRowZero.CornerStrip
+  exit code: 0
+  target job line (duration omitted): ✔ [12/12] Built TurmiteLean.Highways.PlateauRowZero.CornerStrip
+  success line:                       Build completed successfully (12 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 7 info messages in stdout are axiom reports from one inherited module, none from the target.
+
+Fresh check, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (260 bytes, 7 lines, SHA-256 52169b2f45d84380ac868ef82b43816c02ba6d4676fa9db57f01546925199e00), verbatim -----
+import TurmiteLean.Highways.PlateauRowZero.CornerStrip
+open TurmiteLean.Highways.PlateauRowZero
+#print cornerColour
+#check @component_corner_invariant
+#print axioms component_corner_invariant
+#check @finite_strip_north_xor
+#print axioms finite_strip_north_xor
+----- end stdin -----
+
+----- stdout (2566 bytes, 35 lines, SHA-256 a946ae0f22b3feb955975d7f969309e2dafa8efc021a460c809bd3a2f8c8e732), verbatim -----
+def TurmiteLean.Highways.PlateauRowZero.cornerColour : TurmiteLean.Cell → Fin 2 :=
+fun w => if (w.fst + w.snd) % 2 = 0 then 0 else 1
+component_corner_invariant : ∀ (T : TurmiteLean.Configuration) (g : TurmiteLean.LatticeHalfEdge)
+  (k : TurmiteLean.Cell → Fin 2),
+  (∀ (z : TurmiteLean.LatticeHalfEdge),
+      k (TurmiteLean.Highways.PlateauFourArcReduction.cornerLow z) ≠
+          k (TurmiteLean.Highways.PlateauFourArcReduction.cornerHigh z) ↔
+        T.CurveConnected g z) →
+    ∀ (z : TurmiteLean.LatticeHalfEdge),
+      T.CurveConnected g z →
+        k (TurmiteLean.Highways.PlateauFourArcReduction.cornerLow z) +
+              cornerColour (TurmiteLean.Highways.PlateauFourArcReduction.cornerLow z) =
+            k (TurmiteLean.Highways.PlateauFourArcReduction.cornerLow g) +
+              cornerColour (TurmiteLean.Highways.PlateauFourArcReduction.cornerLow g) ∧
+          k (TurmiteLean.Highways.PlateauFourArcReduction.cornerHigh z) +
+              cornerColour (TurmiteLean.Highways.PlateauFourArcReduction.cornerHigh z) =
+            k (TurmiteLean.Highways.PlateauFourArcReduction.cornerLow g) +
+              cornerColour (TurmiteLean.Highways.PlateauFourArcReduction.cornerLow g)
+'TurmiteLean.Highways.PlateauRowZero.component_corner_invariant' depends on axioms: [propext, Quot.sound]
+finite_strip_north_xor : ∀ (T : TurmiteLean.Configuration) (g : TurmiteLean.LatticeHalfEdge) (y L R p q : Int),
+  L % 2 = R % 2 →
+    L ≤ p ∧ p ≤ R →
+      L ≤ q ∧ q ≤ R →
+        p ≠ q →
+          (∀ (i : Int),
+              L ≤ i → i ≤ R → (T.CurveConnected g { cell := (i, y), side := TurmiteLean.Side.south } ↔ i = p ∨ i = q)) →
+            ¬T.CurveConnected g { cell := (L, y), side := TurmiteLean.Side.west } →
+              ¬T.CurveConnected g { cell := (R, y), side := TurmiteLean.Side.east } →
+                T.CurveConnected g { cell := (L + 1, y), side := TurmiteLean.Side.north } →
+                  T.CurveConnected g { cell := (R - 1, y), side := TurmiteLean.Side.north } →
+                    T.CurveConnected g { cell := (L, y), side := TurmiteLean.Side.north } ∧
+                        ¬T.CurveConnected g { cell := (R, y), side := TurmiteLean.Side.north } ∨
+                      ¬T.CurveConnected g { cell := (L, y), side := TurmiteLean.Side.north } ∧
+                        T.CurveConnected g { cell := (R, y), side := TurmiteLean.Side.north }
+'TurmiteLean.Highways.PlateauRowZero.finite_strip_north_xor' depends on axioms: [propext, Classical.choice, Quot.sound]
+----- end stdout -----
+
+Type review: the printed definition and the two printed types were compared by reading with the accepted source.
+cornerColour (line 33)
+  0 if the sum of the two entries of the corner index is even, 1 if it is odd
+component_corner_invariant (line 50)
+  For arbitrary T, g and k : Cell → Fin 2, if for every side z the values of k at the two ends of z differ exactly when
+  z is on the T-curve of g, then for every z on that curve k + cornerColour takes, at the low end of z and at the high
+  end of z, its value at the low end of g.
+finite_strip_north_xor (line 112)
+  For arbitrary T and g, an arbitrary row y and integers L, R of equal parity: let the T-curve of g use exactly the south
+  sides at two different columns p, q among the cells (L,y), …, (R,y), neither the west side of (L,y) nor the east side
+  of (R,y), and the north sides of (L+1,y) and (R-1,y). Then it uses the north side of (L,y) and not that of (R,y), or
+  that of (R,y) and not that of (L,y).
+Verdict: the printed definition and both printed types, every binder included, agree with the source.
+Axioms: component_corner_invariant uses exactly propext and Quot.sound; finite_strip_north_xor uses exactly propext,
+Classical.choice and Quot.sound.
+Source scan: no sorry, admit, axiom declaration, native_decide, unsafe, extern, implemented_by, opaque, set_option,
+macro, elab, #eval or #reduce.
+
+Scope: both results are general and conditional. No curve or strip satisfying the hypotheses of the second is asserted
+to exist, and no application to a lap, a schedule or a gap is made. These two results alone do not establish any new
+bound on returns.

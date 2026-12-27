@@ -1,0 +1,180 @@
+M2: the bound for two even columns on opposite rays, focused kernel verification
+
+Base commit (the sole parent):  c9faa9f465e5c68d234faa8bb7db9601354f5103
+Its parent:                     8602cdd306ead2d3083fb24e1a7f0b473cfdbb63
+Its tree:                       9d737f4c57684d5c96c63d0901222bbb35d1a982
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version:                 Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version:                 Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source, the same relative path in the accepted reviewed copy and in this commit, mode 100644
+  TurmiteLean/Highways/PlateauBoundary/TwoRayBound.lean  (12286 bytes, 215 lines)
+    accepted SHA-256: 926dc1a2787a02fda1bd1377c6808ee3553bb079b3d3e3620b374e4bf4dc1072
+    copied   SHA-256: 926dc1a2787a02fda1bd1377c6808ee3553bb079b3d3e3620b374e4bf4dc1072
+  Comparison: byte-for-byte identical (cmp). Nothing was edited. The build and the check below ran on these bytes.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build (LAKE_ARTIFACT_CACHE=false):
+  lake build TurmiteLean.Highways.PlateauBoundary.TwoRayBound
+  exit code: 0
+  target job line (duration omitted):
+    ✔ [229/229] Built TurmiteLean.Highways.PlateauBoundary.TwoRayBound
+  completion line: Build completed successfully (229 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the new one.
+
+Fresh check in a separate process, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (734 bytes, 11 lines, SHA-256 7bb458ddb9e59948e5489bf55694ebf386f3a847ed6a9a69faa106ec0935d611), verbatim -----
+import TurmiteLean.Highways.PlateauBoundary.TwoRayBound
+#check @TurmiteLean.Highways.PlateauBoundary.ray_crossings_total
+#print axioms TurmiteLean.Highways.PlateauBoundary.ray_crossings_total
+#check @TurmiteLean.Highways.PlateauBoundary.ray_level_lower
+#print axioms TurmiteLean.Highways.PlateauBoundary.ray_level_lower
+#check @TurmiteLean.Highways.PlateauBoundary.ray_crossings_balance
+#print axioms TurmiteLean.Highways.PlateauBoundary.ray_crossings_balance
+#check @TurmiteLean.Highways.PlateauBoundary.two_ray_bound_with_deficit
+#print axioms TurmiteLean.Highways.PlateauBoundary.two_ray_bound_with_deficit
+#check @TurmiteLean.Highways.PlateauBoundary.two_ray_bound
+#print axioms TurmiteLean.Highways.PlateauBoundary.two_ray_bound
+----- end stdin -----
+
+----- stdout (5169 bytes, 94 lines, SHA-256 01e29d121e648446b1427d39031342c5189ad73ad5288395acdc659f3a022ff0), verbatim -----
+TurmiteLean.Highways.PlateauBoundary.ray_crossings_total : ∀ (u v : Nat),
+  u ≤ v →
+    ∀ (i j : Int),
+      i < 0 →
+        0 < j →
+          TurmiteLean.Highways.PlateauTwelveLap.lapTally u (TurmiteLean.Highways.PlateauBoundary.CrossesRay i) (v - u) +
+                  TurmiteLean.Highways.PlateauTwelveLap.lapTally u (TurmiteLean.Highways.PlateauBoundary.CrossesRay j)
+                    (v - u) +
+                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (-1, 0), side := TurmiteLean.Side.south } +
+              TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (1, 0), side := TurmiteLean.Side.south } =
+            v - u
+'TurmiteLean.Highways.PlateauBoundary.ray_crossings_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.ray_level_lower : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (i : Int),
+            i % 2 = 0 →
+              i ≠ 0 →
+                4 * TurmiteLean.Highways.PlateauBoundary.columnLevel u v i ≤
+                  TurmiteLean.Highways.PlateauTwelveLap.lapTally u (TurmiteLean.Highways.PlateauBoundary.CrossesRay i)
+                      (v - u) +
+                    2 * TurmiteLean.Highways.PlateauBoundary.columnLevel u v (if i < 0 then -2 else 2)
+'TurmiteLean.Highways.PlateauBoundary.ray_level_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.ray_crossings_balance : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (i j : Int),
+            i < 0 →
+              0 < j →
+                have F :=
+                  TurmiteLean.Highways.PlateauTwelveLap.lapTally u (TurmiteLean.Highways.PlateauBoundary.CrossesRay i)
+                      (v - u) +
+                    TurmiteLean.Highways.PlateauTwelveLap.lapTally u (TurmiteLean.Highways.PlateauBoundary.CrossesRay j)
+                      (v - u);
+                have d :=
+                  TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+                      (TurmiteLean.Highways.PlateauTwelveLap.blockDouble (0, 0) TurmiteLean.Rotor.left) (v - u) +
+                    TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+                      (TurmiteLean.Highways.PlateauTwelveLap.blockDouble (0, 0) TurmiteLean.Rotor.right) (v - u);
+                have s :=
+                  TurmiteLean.Highways.PlateauBoundary.columnLevel u v (-2) +
+                    TurmiteLean.Highways.PlateauBoundary.columnLevel u v 2;
+                have T :=
+                  TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+                      (TurmiteLean.Highways.PlateauTwelveLap.blockDouble (-1, 0) TurmiteLean.Rotor.left) (v - u) +
+                    TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+                      (TurmiteLean.Highways.PlateauTwelveLap.blockDouble (1, 0) TurmiteLean.Rotor.right) (v - u);
+                2 * F + d + 12 * s = v - u + 4 * T
+'TurmiteLean.Highways.PlateauBoundary.ray_crossings_balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.two_ray_bound_with_deficit : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (i j : Int),
+            i % 2 = 0 →
+              j % 2 = 0 →
+                i < 0 →
+                  0 < j →
+                    have s :=
+                      TurmiteLean.Highways.PlateauBoundary.columnLevel u v (-2) +
+                        TurmiteLean.Highways.PlateauBoundary.columnLevel u v 2;
+                    have T :=
+                      TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+                          (TurmiteLean.Highways.PlateauTwelveLap.blockDouble (-1, 0) TurmiteLean.Rotor.left) (v - u) +
+                        TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+                          (TurmiteLean.Highways.PlateauTwelveLap.blockDouble (1, 0) TurmiteLean.Rotor.right) (v - u);
+                    10 *
+                          (TurmiteLean.Highways.PlateauBoundary.columnLevel u v i +
+                            TurmiteLean.Highways.PlateauBoundary.columnLevel u v j) +
+                        6 * s ≤
+                      v - u + 2 + 3 * T
+'TurmiteLean.Highways.PlateauBoundary.two_ray_bound_with_deficit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.two_ray_bound : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (i j : Int),
+            i % 2 = 0 →
+              j % 2 = 0 →
+                i < 0 →
+                  0 < j →
+                    10 *
+                        (TurmiteLean.Highways.PlateauBoundary.columnLevel u v i +
+                          TurmiteLean.Highways.PlateauBoundary.columnLevel u v j) ≤
+                      v - u + 2
+'TurmiteLean.Highways.PlateauBoundary.two_ray_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+----- end stdout -----
+
+Comparison with the source
+  The five full printed types were read against the accepted source, with all binders and premises, and agree. Lean prints the
+  local let bindings as have, with the same values.
+  Each of the five axiom reports lists exactly propext, Classical.choice and Quot.sound.
+  A text scan of the source finds no sorry, admit, axiom, native_decide, bv_decide, unsafe, opaque, implemented_by, extern,
+  set_option, #eval or #reduce.
+
+Notation
+  D = v - u. The representatives are columns i < 0 < j, with k and l the levels of i and j. The level of a column is
+  (Q + 1) / 8 rounded down, with Q its north weight over [u, v).
+  An active crossing is a crossing of row zero at a column at distance at least 3 from the origin.
+  F is the number of laps of [u, v) with an active crossing on the ray of i plus the number with one on the ray of j.
+  s is the sum of the levels of the columns -2 and 2.
+  d is the number of double visits to the origin, in both blocks.
+  T is the number of double visits to (-1, 0) in the block left plus the number to (1, 0) in the block right.
+  A double visit in a block is a lap that visits the cell twice, with that rotor at the cell before the lap.
+
+The five results
+  ray_crossings_total: F plus the south weights of (-1, 0) and (1, 0) is exactly D.
+  ray_level_lower: for one nonzero even column i of either sign, four times its level is at most the active crossings on its ray
+  plus twice the level of the column at distance two on that ray. This is (6).
+  ray_crossings_balance: 2F + d + 12s = D + 4T.
+  two_ray_bound_with_deficit: 10(k + l) + 6s <= D + 2 + 3T. This is (8) with its deficit terms, in additive form, so that no
+  truncated subtraction of T from s occurs.
+  two_ray_bound: 10(k + l) <= D + 2. This is (8) without them. It follows from the first form because T <= 2s.
+
+Hypotheses
+  Signs only: ray_crossings_total and ray_crossings_balance use i and j only through i < 0 < j. Neither assumes that i or j is
+  even, and F is the same for every choice of representatives with these signs. No level of i or j occurs in them.
+  Even columns: ray_level_lower takes i even and nonzero. The two forms of (8) take i and j both even with i < 0 < j.
+  Returns: ray_crossings_total holds over any window [u, v) of the blank history with u <= v. It assumes neither odd returns nor
+  equal return data. The other four results require odd returns u < v of the blank history with equal return data, at arbitrary
+  separation D.
+
+Limits
+  Those four results are conditional on a pair of returns with equal data. Neither the existence nor the reachability of such a
+  pair is claimed. Nothing is claimed about sharpness, and no bound stronger than the two forms of (8) above is proved or claimed.
+  Two columns on the same ray are not covered.

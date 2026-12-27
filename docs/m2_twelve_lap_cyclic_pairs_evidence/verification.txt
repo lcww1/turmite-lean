@@ -1,0 +1,180 @@
+M2: cyclic pairs of south crossings and loop isolation at separation twelve, focused kernel verification
+
+Base commit (the sole parent):  daf8be3f15f807c060c307d37b4b3a45f816a010
+Its parent:                     e4a83038d868a584e071a039d29974b9e2732f32
+Its tree:                       cdea99ff0293841e46adcf696e8644053779c3f0
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version (exit code 0):   Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version (exit code 0):   Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source: TurmiteLean/Highways/PlateauTwelveLap/CyclicPairs.lean
+  SHA-256  d00c60fff740eccb285ad8cefc0bb2148d9e84d6171fb98da13acf18b8bdd64c  (31839 bytes, 538 lines)
+  Byte comparison: identical to the accepted reviewed source, comments, whitespace and final newline included.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauTwelveLap.CyclicPairs
+  exit code: 0
+  target job line (duration omitted): ✔ [205/205] Built TurmiteLean.Highways.PlateauTwelveLap.CyclicPairs
+  success line:                       Build completed successfully (205 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the target.
+
+Fresh check, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (505 bytes, 14 lines, SHA-256 b95482a26e6a25adfc0e115a1f3ccbd796ca94f49beafdfbddf77fa84c1e96c4), verbatim -----
+import TurmiteLean.Highways.PlateauTwelveLap.CyclicPairs
+open TurmiteLean.Highways.PlateauTwelveLap
+#print TwelveUnusedOutward
+#print TwelveSouthPairs
+#print TwelveLoopIsolated
+#print TwelveLoopPair
+#check @twelve_lap_south_pairs
+#print axioms twelve_lap_south_pairs
+#check @twelve_lap_loop_isolation
+#print axioms twelve_lap_loop_isolation
+#check @twelve_pair_neighbourhoods_disjoint
+#print axioms twelve_pair_neighbourhoods_disjoint
+#check @twelve_lap_cyclic_pairs
+#print axioms twelve_lap_cyclic_pairs
+----- end stdin -----
+
+----- stdout (4890 bytes, 98 lines, SHA-256 5035830bdeca9699ea9f0596ba9c7a172c0b207436516076b76e70e56d0f3f2f), verbatim -----
+def TurmiteLean.Highways.PlateauTwelveLap.TwelveUnusedOutward : Nat → Nat → Int → (Nat → Prop) → Prop :=
+fun u v i L =>
+  i = -1 ∧
+      L = TurmiteLean.Highways.PlateauTenLap.WestLoopAt ∧
+        TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (-1, 0), side := TurmiteLean.Side.west } = 0 ∨
+    i = 1 ∧
+      L = TurmiteLean.Highways.PlateauTenLap.EastLoopAt ∧
+        TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (1, 0), side := TurmiteLean.Side.east } = 0
+def TurmiteLean.Highways.PlateauTwelveLap.TwelveSouthPairs : Nat → Int → Nat → Nat → Prop :=
+fun u i a b =>
+  a < b ∧
+    b < 12 ∧
+      a % 2 = 1 ∧
+        b % 2 = 1 ∧
+          a + 4 ≤ b ∧
+            b ≤ a + 8 ∧
+              ∀ (k : Nat),
+                k < 12 →
+                  (TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter (u + k) TurmiteLean.Parity.blank)
+                      { cell := (i, 0), side := TurmiteLean.Side.south } ↔
+                    k = a ∨ k = (a + 1) % 12 ∨ k = b ∨ k = (b + 1) % 12)
+def TurmiteLean.Highways.PlateauTwelveLap.TwelveLoopIsolated : Nat → Nat → Prop :=
+fun u k =>
+  ¬(TurmiteLean.Highways.PlateauTenLap.WestLoopAt (u + (k + 11) % 12) ∨
+        TurmiteLean.Highways.PlateauTenLap.EastLoopAt (u + (k + 11) % 12)) ∧
+    ¬(TurmiteLean.Highways.PlateauTenLap.WestLoopAt (u + (k + 1) % 12) ∨
+        TurmiteLean.Highways.PlateauTenLap.EastLoopAt (u + (k + 1) % 12))
+def TurmiteLean.Highways.PlateauTwelveLap.TwelveLoopPair : Nat → (Nat → Prop) → Nat → Prop :=
+fun u L a =>
+  L (u + a) ∧ L (u + (a + 1) % 12) ∨
+    L (u + a) ∧ ¬L (u + (a + 1) % 12) ∧ TwelveLoopIsolated u a ∨
+      ¬L (u + a) ∧ L (u + (a + 1) % 12) ∧ TwelveLoopIsolated u ((a + 1) % 12)
+twelve_lap_south_pairs : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 12 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (i : Int) (L : Nat → Prop),
+              TwelveUnusedOutward u v i L →
+                TurmiteLean.Highways.PlateauRowZero.visitTotal u v (i, 0) = 8 ∧
+                  (∀ (k : Nat),
+                      k < 12 →
+                        TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter (u + k) TurmiteLean.Parity.blank)
+                            (i, 0) ≤
+                          1) ∧
+                    TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                          { cell := (i, 0), side := TurmiteLean.Side.south } =
+                        4 ∧
+                      (∀ (k : Nat),
+                          k < 12 →
+                            L (u + k) →
+                              TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter (u + k) TurmiteLean.Parity.blank)
+                                { cell := (i, 0), side := TurmiteLean.Side.south }) ∧
+                        ∃ a b, TwelveSouthPairs u i a b
+'TurmiteLean.Highways.PlateauTwelveLap.twelve_lap_south_pairs' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+twelve_lap_loop_isolation : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 12 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (i : Int) (L : Nat → Prop),
+              TwelveUnusedOutward u v i L →
+                ∀ (a : Nat),
+                  a < 12 →
+                    a % 2 = 1 →
+                      TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter (u + a) TurmiteLean.Parity.blank)
+                          { cell := (i, 0), side := TurmiteLean.Side.south } →
+                        TwelveLoopPair u L a
+'TurmiteLean.Highways.PlateauTwelveLap.twelve_lap_loop_isolation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+twelve_pair_neighbourhoods_disjoint : ∀ (u : Nat) (i : Int) (a b : Nat),
+  TwelveSouthPairs u i a b → ∀ (r s : Nat), r < 4 → s < 4 → (a + 11 + r) % 12 ≠ (b + 11 + s) % 12
+'TurmiteLean.Highways.PlateauTwelveLap.twelve_pair_neighbourhoods_disjoint' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+twelve_lap_cyclic_pairs : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 12 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∃ i L a b,
+              TwelveUnusedOutward u v i L ∧
+                TwelveSouthPairs u i a b ∧
+                  (∀ (k : Nat),
+                      k < 12 →
+                        L (u + k) →
+                          TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter (u + k) TurmiteLean.Parity.blank)
+                            { cell := (i, 0), side := TurmiteLean.Side.south }) ∧
+                    TwelveLoopPair u L a ∧ TwelveLoopPair u L b
+'TurmiteLean.Highways.PlateauTwelveLap.twelve_lap_cyclic_pairs' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+----- end stdout -----
+
+Review: all four printed definitions and all four printed types were compared by reading with the source, every
+hypothesis included. A slot k < 12 is the lap u + k. Cyclic neighbours are taken on the offset, modulo 12.
+TwelveUnusedOutward u v i L (line 40)
+  Either i = -1, L is the west loop and the west weight of (-1,0) is 0, or i = 1, L is the east loop and the east weight
+  of (1,0) is 0.
+TwelveSouthPairs u i a b (line 46)
+  a < b < 12, both odd, with a + 4 ≤ b ≤ a + 8, and for every slot k the south side of (i,0) is used if and only if k is
+  a, (a+1) % 12, b or (b+1) % 12.
+TwelveLoopIsolated u k (line 53)
+  Neither the slot (k+11) % 12 nor the slot (k+1) % 12 has a west or an east loop.
+TwelveLoopPair u L a (line 58)
+  L holds at a and at (a+1) % 12, or only at a with a isolated, or only at (a+1) % 12 with that slot isolated.
+Three of the theorems assume u and v odd, u < v, v = u + 12 and BlankReturnDataEq u v, for the blank history.
+twelve_lap_south_pairs (line 415)
+  For every i and L with TwelveUnusedOutward u v i L: (i,0) has 8 visits, at most one on each slot, and south weight 4;
+  every slot with L uses the south side of (i,0); and TwelveSouthPairs u i a b holds for some a and b.
+twelve_lap_loop_isolation (line 447)
+  For every such i and L and every odd a < 12 whose slot uses the south side of (i,0): TwelveLoopPair u L a.
+twelve_lap_cyclic_pairs (line 513)
+  There are i, L, a and b with TwelveUnusedOutward u v i L and TwelveSouthPairs u i a b, such that every slot with L uses
+  the south side of (i,0), and TwelveLoopPair u L holds at a and at b.
+The fourth has no hypothesis on returns.
+twelve_pair_neighbourhoods_disjoint (line 505)
+  If TwelveSouthPairs u i a b, then (a+11+r) % 12 and (b+11+s) % 12 differ for all r, s < 4.
+Verdict: all four definitions and all four types agree with the source, including both orientations, the cyclic indices,
+the exact coverage of the twelve slots, the disjoint neighbourhoods and the three loop alternatives.
+Axioms: each of the four theorems uses exactly propext, Classical.choice and Quot.sound.
+Source scan: no sorry, admit, axiom declaration, native_decide, unsafe, extern, implemented_by, opaque, set_option,
+macro, elab, #eval or #reduce.
+
+Scope: the disjointness result is arithmetic given the pair predicate. The other three are conditional on such a return
+pair, and cover both orientations. If exactly one slot of a pair has the loop on the side of (i,0), neither cyclic
+neighbour of that slot has a loop of either orientation. Two such loops in one pair are allowed by the statement. Nothing
+is claimed about the occurrence of such a return, the exclusion of separation twelve or growth.

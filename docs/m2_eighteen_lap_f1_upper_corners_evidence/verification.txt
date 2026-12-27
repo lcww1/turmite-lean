@@ -1,0 +1,315 @@
+M2: upper corners of row one and row two (case F1) at separation eighteen, focused kernel verification
+
+Base commit (the sole parent):  f44c329f47014c8614afcac1ce21c500c332bd29
+Its parent:                     9acc0cae1d599eb513559b6ed32ef08977cd117c
+Its tree:                       a03df0071738abb24384dccf72d838ef0d22d930
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version (exit code 0):   Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version (exit code 0):   Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source, before (the trial file) and after (the committed file)
+  TurmiteLean/Highways/PlateauEighteenLap/F1UpperCorners.lean  (27007 bytes before, 27003 bytes after, 448 lines)
+    before SHA-256: 419449950b814aa19bb6888ed39eaf3d8e3359a9a87495e18dce6a8309ae73ac
+    after  SHA-256: 70db793218f522b1d8474b39eab0379ab5695b223808296312f934275fc095c9
+  The two differ by two literal replacements in the opening header comment, at byte offsets 1006 (line 14) and 2821 (line 34)
+  of the trial file. Each old text occurs once. Undoing both gives back the trial bytes, so every proof, definition, other
+  comment and whitespace character is unchanged.
+    old: the same actual visit to V at E throughout
+    new: the same visit count at V at E throughout
+    old: This happens only at E and on a reflected loop, which does not reach row one.
+    new: Away from E such a crossing forces a reflected loop, which misses row one.
+  The build and the check below were run on the committed bytes.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauEighteenLap.F1UpperCorners
+  exit code: 0
+  target job line (duration omitted): ✔ [243/243] Built TurmiteLean.Highways.PlateauEighteenLap.F1UpperCorners
+  success line:                       Build completed successfully (243 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the new one.
+
+Fresh check in a separate process, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (604 bytes, 19 lines, SHA-256 d42409a7f7ccd8a0bd177d1ac32a267a006790bbc102b97730fd3464059b1fc2), verbatim -----
+import TurmiteLean.Highways.PlateauEighteenLap.F1UpperCorners
+open TurmiteLean.Highways.PlateauEighteenLap
+#print CornerEligible18
+#print above18
+#print UpperUse18
+#check @corner_eligibility_step
+#print axioms corner_eligibility_step
+#check @upper_corner_forces_side
+#print axioms upper_corner_forces_side
+#check @f1_upper_corner_restrictions
+#print axioms f1_upper_corner_restrictions
+#check @f1_row_two_A
+#print axioms f1_row_two_A
+#check @f1_row_two_B
+#print axioms f1_row_two_B
+#check @f1_row_two_south
+#print axioms f1_row_two_south
+#check @f1_row_two_pattern_II
+#print axioms f1_row_two_pattern_II
+----- end stdin -----
+
+----- stdout (12600 bytes, 208 lines, SHA-256 d19ec5f7f64477a6fab7248bd60d54f524bc81f7c5f5d9d4a4839e07703ef4b6), verbatim -----
+def TurmiteLean.Highways.PlateauEighteenLap.CornerEligible18 : TurmiteLean.LatticeHalfEdge →
+  (TurmiteLean.Cell → Fin 2) → TurmiteLean.Cell → Prop :=
+fun g k x =>
+  k x + TurmiteLean.Highways.PlateauRowZero.cornerColour x =
+    k (TurmiteLean.Highways.PlateauFourArcReduction.cornerLow g) +
+      TurmiteLean.Highways.PlateauRowZero.cornerColour (TurmiteLean.Highways.PlateauFourArcReduction.cornerLow g)
+def TurmiteLean.Highways.PlateauEighteenLap.above18 : TurmiteLean.Cell → TurmiteLean.Cell :=
+fun x => (x.fst, x.snd + 1)
+def TurmiteLean.Highways.PlateauEighteenLap.UpperUse18 : TurmiteLean.Parity.SymbolField →
+  TurmiteLean.Cell → TurmiteLean.Cell → TurmiteLean.Side → Prop :=
+fun σ x y m =>
+  TurmiteLean.Parity.OnGamma σ { cell := above18 x, side := m } ∨
+    TurmiteLean.Parity.OnGamma σ { cell := x, side := TurmiteLean.Side.north } ∨
+      TurmiteLean.Parity.OnGamma σ { cell := y, side := TurmiteLean.Side.north }
+corner_eligibility_step : ∀ (T : TurmiteLean.Configuration) (g : TurmiteLean.LatticeHalfEdge)
+  (k : TurmiteLean.Cell → Fin 2),
+  (∀ (z : TurmiteLean.LatticeHalfEdge),
+      k (TurmiteLean.Highways.PlateauFourArcReduction.cornerLow z) ≠
+          k (TurmiteLean.Highways.PlateauFourArcReduction.cornerHigh z) ↔
+        T.CurveConnected g z) →
+    ∀ (z : TurmiteLean.LatticeHalfEdge),
+      (T.CurveConnected g z →
+          CornerEligible18 g k (TurmiteLean.Highways.PlateauFourArcReduction.cornerLow z) ∧
+            CornerEligible18 g k (TurmiteLean.Highways.PlateauFourArcReduction.cornerHigh z)) ∧
+        (¬T.CurveConnected g z →
+          (CornerEligible18 g k (TurmiteLean.Highways.PlateauFourArcReduction.cornerHigh z) ↔
+            ¬CornerEligible18 g k (TurmiteLean.Highways.PlateauFourArcReduction.cornerLow z)))
+'TurmiteLean.Highways.PlateauEighteenLap.corner_eligibility_step' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+upper_corner_forces_side : ∀ (T : TurmiteLean.Configuration) (g : TurmiteLean.LatticeHalfEdge)
+  (k : TurmiteLean.Cell → Fin 2),
+  (∀ (z : TurmiteLean.LatticeHalfEdge),
+      k (TurmiteLean.Highways.PlateauFourArcReduction.cornerLow z) ≠
+          k (TurmiteLean.Highways.PlateauFourArcReduction.cornerHigh z) ↔
+        T.CurveConnected g z) →
+    ∀ (z r : TurmiteLean.LatticeHalfEdge),
+      CornerEligible18 g k (TurmiteLean.Highways.PlateauFourArcReduction.cornerLow z) →
+        TurmiteLean.Highways.PlateauFourArcReduction.cornerHigh z =
+              TurmiteLean.Highways.PlateauFourArcReduction.cornerLow r ∨
+            TurmiteLean.Highways.PlateauFourArcReduction.cornerHigh z =
+              TurmiteLean.Highways.PlateauFourArcReduction.cornerHigh r →
+          T.CurveConnected g r → T.CurveConnected g z
+'TurmiteLean.Highways.PlateauEighteenLap.upper_corner_forces_side' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+f1_upper_corner_restrictions : ∀ (u v : Nat) (b : TurmiteLean.Rotor) (p : Nat),
+  CommonClock18 u v b p →
+    ∀ (E : Nat) (slots : List Nat),
+      F1LinksAt u p b E slots →
+        ∀ (k : Nat),
+          k < 18 →
+            have σ := TurmiteLean.Parity.lapIter (lap18 u p k) TurmiteLean.Parity.blank;
+            have m := TurmiteLean.Highways.PlateauSixteenLap.pairSide b;
+            have U := cellU18;
+            have V := cellV18 b;
+            have J := cellJ18 b;
+            (UpperUse18 σ U V m → TurmiteLean.Parity.OnGamma σ { cell := U, side := m } ∨ k = 10 ∨ k = 11) ∧
+              (UpperUse18 σ V J m → TurmiteLean.Parity.OnGamma σ { cell := V, side := m } ∨ k = E) ∧
+                (TurmiteLean.Parity.OnGamma σ { cell := U, side := m } →
+                    TurmiteLean.Parity.OnGamma σ { cell := above18 U, side := TurmiteLean.Side.north } ∨
+                        TurmiteLean.Parity.OnGamma σ { cell := above18 V, side := TurmiteLean.Side.north } →
+                      TurmiteLean.Parity.OnGamma σ { cell := above18 U, side := m }) ∧
+                  (TurmiteLean.Parity.OnGamma σ { cell := V, side := m } →
+                      TurmiteLean.Parity.OnGamma σ { cell := above18 V, side := TurmiteLean.Side.north } ∨
+                          TurmiteLean.Parity.OnGamma σ { cell := above18 J, side := TurmiteLean.Side.north } →
+                        TurmiteLean.Parity.OnGamma σ { cell := above18 V, side := m }) ∧
+                    (k = E →
+                      TurmiteLean.Parity.OnGamma σ { cell := above18 J, side := m } →
+                        TurmiteLean.Parity.OnGamma σ { cell := J, side := m })
+'TurmiteLean.Highways.PlateauEighteenLap.f1_upper_corner_restrictions' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+f1_row_two_A : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 18 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (b : TurmiteLean.Rotor) (p : Nat),
+              Heavy18 u v b →
+                CommonClock18 u v b p →
+                  ZeroOut18 u b p →
+                    ∀ (E : Nat) (slots : List Nat),
+                      F1LinksAt u p b E slots →
+                        have hit :=
+                          0 <
+                            TurmiteLean.Parity.visitCount
+                              (TurmiteLean.Parity.lapIter (lap18 u p E) TurmiteLean.Parity.blank) (cellV18 b);
+                        ∀ (k : Nat),
+                          k < 18 →
+                            TurmiteLean.Parity.OnGamma
+                                (TurmiteLean.Parity.lapIter (lap18 u p k) TurmiteLean.Parity.blank)
+                                { cell := above18 cellU18, side := TurmiteLean.Highways.PlateauSixteenLap.pairSide b } →
+                              F1UVOffsets18 E hit k ∨ k = 10 ∨ k = 11
+'TurmiteLean.Highways.PlateauEighteenLap.f1_row_two_A' depends on axioms: [propext, Classical.choice, Quot.sound]
+f1_row_two_B : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 18 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (b : TurmiteLean.Rotor) (p : Nat),
+              Heavy18 u v b →
+                CommonClock18 u v b p →
+                  ZeroOut18 u b p →
+                    w18 u v b = 4 →
+                      ∀ (E : Nat) (slots : List Nat),
+                        F1LinksAt u p b E slots →
+                          have hit :=
+                            0 <
+                              TurmiteLean.Parity.visitCount
+                                (TurmiteLean.Parity.lapIter (lap18 u p E) TurmiteLean.Parity.blank) (cellV18 b);
+                          ∀ (k : Nat),
+                            k < 18 →
+                              TurmiteLean.Parity.OnGamma
+                                  (TurmiteLean.Parity.lapIter (lap18 u p k) TurmiteLean.Parity.blank)
+                                  { cell := above18 (cellV18 b),
+                                    side := TurmiteLean.Highways.PlateauSixteenLap.pairSide b } →
+                                F1VJOffsets18 E hit k ∨ k = E
+'TurmiteLean.Highways.PlateauEighteenLap.f1_row_two_B' depends on axioms: [propext, Classical.choice, Quot.sound]
+f1_row_two_south : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 18 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (b : TurmiteLean.Rotor) (p : Nat),
+              Heavy18 u v b →
+                CommonClock18 u v b p →
+                  ZeroOut18 u b p →
+                    w18 u v b = 4 →
+                      ∀ (E : Nat) (slots : List Nat),
+                        F1LinksAt u p b E slots →
+                          have hit :=
+                            0 <
+                              TurmiteLean.Parity.visitCount
+                                (TurmiteLean.Parity.lapIter (lap18 u p E) TurmiteLean.Parity.blank) (cellV18 b);
+                          ∀ (k : Nat),
+                            k < 18 →
+                              have σ := TurmiteLean.Parity.lapIter (lap18 u p k) TurmiteLean.Parity.blank;
+                              (q18 u v b = 4 →
+                                  (TurmiteLean.Parity.OnGamma σ
+                                      { cell := above18 cellU18, side := TurmiteLean.Side.south } ↔
+                                    F1UVOffsets18 E hit k ∨ k = 10 ∨ k = 11)) ∧
+                                (TurmiteLean.Parity.OnGamma σ
+                                      { cell := above18 (cellV18 b), side := TurmiteLean.Side.south } ↔
+                                    F1UVOffsets18 E hit k ∧ F1VJOffsets18 E hit k ∨ k = E ∧ hit) ∧
+                                  ((∃ t,
+                                      u ≤ t ∧
+                                        t < v ∧
+                                          TurmiteLean.Parity.visitCount
+                                              (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) (cellJ18 b) =
+                                            2) →
+                                    (TurmiteLean.Parity.OnGamma σ
+                                        { cell := above18 (cellJ18 b), side := TurmiteLean.Side.south } ↔
+                                      F1VJOffsets18 E hit k))
+'TurmiteLean.Highways.PlateauEighteenLap.f1_row_two_south' depends on axioms: [propext, Classical.choice, Quot.sound]
+f1_row_two_pattern_II : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 18 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (b : TurmiteLean.Rotor) (p : Nat),
+              Heavy18 u v b →
+                CommonClock18 u v b p →
+                  ZeroOut18 u b p →
+                    w18 u v b = 4 →
+                      ∀ (slots : List Nat),
+                        F1LinksAt u p b 0 slots →
+                          TurmiteLean.Parity.visitCount
+                                (TurmiteLean.Parity.lapIter (lap18 u p 0) TurmiteLean.Parity.blank) (cellV18 b) =
+                              0 →
+                            q18 u v b = 4 →
+                              (∃ t,
+                                  u ≤ t ∧
+                                    t < v ∧
+                                      TurmiteLean.Parity.visitCount
+                                          (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) (cellJ18 b) =
+                                        2) →
+                                ∀ (k : Nat),
+                                  k < 18 →
+                                    have σ := TurmiteLean.Parity.lapIter (lap18 u p k) TurmiteLean.Parity.blank;
+                                    (TurmiteLean.Parity.OnGamma σ
+                                          { cell := above18 cellU18,
+                                            side := TurmiteLean.Highways.PlateauSixteenLap.pairSide b } →
+                                        k ∈ [2, 3, 8, 9, 10, 11]) ∧
+                                      (TurmiteLean.Parity.OnGamma σ
+                                            { cell := above18 (cellV18 b),
+                                              side := TurmiteLean.Highways.PlateauSixteenLap.pairSide b } →
+                                          k ∈ [0, 2, 3, 16, 17]) ∧
+                                        (TurmiteLean.Parity.OnGamma σ
+                                              { cell := above18 cellU18, side := TurmiteLean.Side.south } ↔
+                                            k ∈ [2, 3, 8, 9, 10, 11]) ∧
+                                          (TurmiteLean.Parity.OnGamma σ
+                                                { cell := above18 (cellV18 b), side := TurmiteLean.Side.south } ↔
+                                              k ∈ [2, 3]) ∧
+                                            (TurmiteLean.Parity.OnGamma σ
+                                                  { cell := above18 (cellJ18 b), side := TurmiteLean.Side.south } ↔
+                                                k ∈ [2, 3, 16, 17]) ∧
+                                              (k = 0 →
+                                                ¬TurmiteLean.Parity.OnGamma σ
+                                                    { cell := above18 (cellJ18 b),
+                                                      side := TurmiteLean.Highways.PlateauSixteenLap.pairSide b })
+'TurmiteLean.Highways.PlateauEighteenLap.f1_row_two_pattern_II' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+----- end stdout -----
+
+Review of the output
+  The 3 printed definitions and the 7 theorem types were read against the source, with all binders, hypotheses and offsets.
+  Each of the 7 axiom reports lists exactly propext, Classical.choice and Quot.sound.
+  A text scan of the source finds no sorry, admit, axiom, native_decide, bv_decide, unsafe, opaque, implemented_by, extern,
+  set_option, #eval or #reduce.
+
+Notation
+  O is the origin, X its neighbour on the side b of weight 12, Y the other neighbour, P the cell two steps from O towards X.
+  U, V, J, Z lie in row one above O, X, P, Y, and U2, V2, J2 in row two above U, V, J. Outward means away from O along the row.
+  k < 18 is an offset for lap18 u p k, not a stage. E is the exceptional offset, 0 or 3, and hit says that V is visited at E.
+  UV and VJ are the inherited offset lists F1UVOffsets18 E hit and F1VJOffsets18 E hit.
+
+Premises
+  General: corner_eligibility_step and upper_corner_forces_side hold for every configuration T, half-edge g and potential k of
+    the curve of g (k differs at the two ends of a side exactly when the curve of g uses it).
+  Clock and links only: f1_upper_corner_restrictions assumes CommonClock18 and F1LinksAt and nothing else. It has no premise
+    on return data, ZeroOut18, w, q or J.
+  Case F1, the other four: u and v = u + 18 are odd with BlankReturnDataEq u v, and Heavy18, CommonClock18, ZeroOut18 (outward
+    weight 0 of X) and F1LinksAt hold. The further premises are, where stated:
+    w = 4: the weight w18 of the link V-J over [u, v) is 4. Used by B, south and pattern II, not by A.
+    q = 4: the weight q18 of the link U-Z over [u, v) is 4. Used by the U2 part of south and by pattern II.
+    J double: some lap t with u <= t < v has visitCount 2 at J. Used by the J2 part of south and by pattern II.
+
+Conclusions
+  - corner_eligibility_step: both ends of a used side are eligible. For an unused side exactly one end is.
+  - upper_corner_forces_side: if the low end of z is eligible and a used side ends at the high end of z, then z is used.
+  - f1_upper_corner_restrictions: a use of another side at the upper corner of U-V forces U-V except at 10 and 11, and one at the
+    upper corner of V-J forces V-J except at E. If U-V is used, a north use of U2 or V2 forces U2-V2. If V-J is used, a north use
+    of V2 or J2 forces V2-J2. At E a use of the outward side of J2 forces the outward side of J.
+  One-way bounds for links of row two (inclusions, no use is asserted):
+  - f1_row_two_A: U2-V2 is used only at offsets in UV or at 10, 11.
+  - f1_row_two_B, for w = 4: V2-J2 is used only at offsets in VJ or at E.
+  Exact schedules of south sides of row two (equivalences):
+  - f1_row_two_south, for w = 4: V2 south is used exactly at the offsets in both UV and VJ, and at E if hit. If also q = 4, U2 south
+    is used exactly at UV and 10, 11. If also J is double, J2 south is used exactly at VJ. This last part does not need q = 4.
+  - f1_row_two_pattern_II, for E = 0 and visitCount 0 of V at the offset 0, with w = 4, q = 4 and J double:
+    bounds: U2-V2 only at 2, 3, 8, 9, 10, 11, and V2-J2 only at 0, 2, 3, 16, 17.
+    exact: U2 south at 2, 3, 8, 9, 10, 11, V2 south at 2, 3, and J2 south at 2, 3, 16, 17.
+    At the offset 0 the outward side of J2 is not used.
+
+Limits
+  A use of V2-J2 at the offset 0 in pattern II is left undecided by these bounds. The premises w = 4, q = 4, J double, E = 0 and V
+  silent at E are not derived, and none is excluded or shown to occur. The F1 results are necessary conditions on a hypothetical
+  pair. The case of outward weight 4 of X is not treated. Nothing here establishes that a pair with separation 18 occurs, or
+  excludes one.

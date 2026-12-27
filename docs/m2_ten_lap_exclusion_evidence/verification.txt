@@ -1,0 +1,166 @@
+M2: separation ten excluded and the twelve-lap lower bound, focused kernel verification
+
+Base commit (the sole parent):  c24df5aaf588ede6cec43f143c937164d4c259af
+Its parent:                     caa58a577586c54f5af1c82c9b7fe790abd433ab
+Its tree:                       a23f31d2ba01790f1e05140b98defeca7f6625ae
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version (exit code 0):   Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version (exit code 0):   Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source: TurmiteLean/Highways/PlateauTenLap/TenLap.lean
+  accepted SHA-256   9686e01293f6a65e4edaf4df1eb560acb336e54f18efc12b212c39f1f007c0c5  (19373 bytes, 347 lines)
+  corrected SHA-256  eff964e10e6321d306ae933b51cc077254968b3fc266a8f48d872f88a241cecf  (19374 bytes, 347 lines)
+  Header-only comparison: the copy was first checked to be identical to the accepted file. The corrected file equals the
+  accepted bytes with one substitution, of a substring that occurs once, on line 31 of the header comment:
+    accepted:   In the first block O pairs south
+    corrected:  In the block for A, O pairs south
+  No other line differs. Every byte after the closing line of the header (line 36) is unchanged.
+  The build and the check below used the corrected file.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauTenLap.TenLap
+  exit code: 0
+  target job line (duration omitted): ✔ [207/207] Built TurmiteLean.Highways.PlateauTenLap.TenLap
+  success line:                       Build completed successfully (207 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the target.
+
+Fresh check, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (487 bytes, 14 lines, SHA-256 da3ba74416c2a76590bcf07f8a8ecfcbf5abda77d3dfe42d1d64090460162ab1), verbatim -----
+import TurmiteLean.Highways.PlateauTenLap.TenLap
+open TurmiteLean.Highways.PlateauTenLap
+#check @west_loop_window_bound
+#print axioms west_loop_window_bound
+#check @east_loop_window_bound
+#print axioms east_loop_window_bound
+#check @ten_lap_west_four_impossible
+#print axioms ten_lap_west_four_impossible
+#check @ten_lap_east_four_impossible
+#print axioms ten_lap_east_four_impossible
+#check @ten_lap_exclusion
+#print axioms ten_lap_exclusion
+#check @gap_twelve
+#print axioms gap_twelve
+----- end stdin -----
+
+----- stdout (4284 bytes, 69 lines, SHA-256 32a430c361e22e8f83d7f8e398a2f44ad96cd0d4950898a821281ca60cd8fbe0), verbatim -----
+west_loop_window_bound : ∀ (u v : Nat),
+  u ≤ v →
+    TurmiteLean.Parity.lapIter v TurmiteLean.Parity.blank (0, 0) =
+        TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank (0, 0) →
+      TurmiteLean.Parity.lapIter v TurmiteLean.Parity.blank (1, 0) =
+          TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank (1, 0) →
+        TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (-1, 0), side := TurmiteLean.Side.west } = 0 →
+          ∀ (i : Int),
+            v - u +
+                  4 *
+                    TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                      { cell := (-1, 0), side := TurmiteLean.Side.south } +
+                2 *
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                    { cell := (i, 0), side := TurmiteLean.Side.north } ≤
+              6 * TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east }
+'TurmiteLean.Highways.PlateauTenLap.west_loop_window_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+east_loop_window_bound : ∀ (u v : Nat),
+  u ≤ v →
+    TurmiteLean.Parity.lapIter v TurmiteLean.Parity.blank (0, 0) =
+        TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank (0, 0) →
+      TurmiteLean.Parity.lapIter v TurmiteLean.Parity.blank (-1, 0) =
+          TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank (-1, 0) →
+        TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (1, 0), side := TurmiteLean.Side.east } = 0 →
+          ∀ (i : Int),
+            v - u +
+                  4 *
+                    TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                      { cell := (1, 0), side := TurmiteLean.Side.south } +
+                2 *
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                    { cell := (i, 0), side := TurmiteLean.Side.north } ≤
+              6 * TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } +
+                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west }
+'TurmiteLean.Highways.PlateauTenLap.east_loop_window_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+ten_lap_west_four_impossible : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 10 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TenEnd u v (-1) TurmiteLean.Side.west →
+              TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } = 4 →
+                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } =
+                    8 →
+                  TurmiteLean.Highways.PlateauEightLap.EightMarked u v 2 → False
+'TurmiteLean.Highways.PlateauTenLap.ten_lap_west_four_impossible' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+ten_lap_east_four_impossible : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 10 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TenEnd u v 1 TurmiteLean.Side.east →
+              TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } = 4 →
+                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } =
+                    8 →
+                  TurmiteLean.Highways.PlateauEightLap.EightMarked u v (-2) → False
+'TurmiteLean.Highways.PlateauTenLap.ten_lap_east_four_impossible' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+ten_lap_exclusion : ∀ (u v : Nat),
+  u % 2 = 1 → v % 2 = 1 → u < v → v = u + 10 → ¬TurmiteLean.Parity.BlankReturnDataEq u v
+'TurmiteLean.Highways.PlateauTenLap.ten_lap_exclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+gap_twelve : ∀ (u v : Nat), u % 2 = 1 → v % 2 = 1 → u < v → TurmiteLean.Parity.BlankReturnDataEq u v → u + 12 ≤ v
+'TurmiteLean.Highways.PlateauTenLap.gap_twelve' depends on axioms: [propext, Classical.choice, Quot.sound]
+----- end stdout -----
+
+Type review: the six printed types were compared by reading with the source. Weights count the laps of [u, v) that use a
+side of a row-zero cell, each lap once. Column i is marked (EightMarked) if i = 0, or if i is even with visit total 8 on
+[u, v). TenEnd is the predicate on extreme columns defined in RowWeights.lean.
+west_loop_window_bound (line 247)
+  For any u ≤ v of the blank history. Assumes that the symbols of (0,0) and of (1,0) at v equal those at u, and that the
+  west side of (-1,0) has weight 0. Then for every column i
+    (v - u) + 4 * south weight of (-1,0) + 2 * north weight of (i,0) ≤ 6 * west weight + east weight of (0,0).
+east_loop_window_bound (line 263)
+  For any u ≤ v of the blank history. Assumes that the symbols of (0,0) and of (-1,0) at v equal those at u, and that the
+  east side of (1,0) has weight 0. Then for every column i
+    (v - u) + 4 * south weight of (1,0) + 2 * north weight of (i,0) ≤ 6 * east weight + west weight of (0,0).
+  Neither window bound assumes a parity of u or v, equal return data or a mask condition.
+The next two assume odd u < v with v = u + 10 and BlankReturnDataEq u v.
+ten_lap_west_four_impossible (line 292)
+  TenEnd at column -1 with outward side west, west weight 4 and east weight 8 at the origin, and column 2 marked are
+  contradictory.
+ten_lap_east_four_impossible (line 310)
+  TenEnd at column 1 with outward side east, east weight 4 and west weight 8 at the origin, and column -2 marked are
+  contradictory.
+ten_lap_exclusion (line 329)
+  For odd u < v with v = u + 10, BlankReturnDataEq u v is false.
+gap_twelve (line 340)
+  For odd u < v with BlankReturnDataEq u v, u + 12 ≤ v.
+Verdict: all six printed types, every binder and hypothesis included, agree with the source.
+Axioms: each of the six theorems uses exactly propext, Classical.choice and Quot.sound.
+Source scan: no sorry, admit, axiom declaration, native_decide, unsafe, extern, implemented_by, opaque, set_option,
+macro, elab, #eval or #reduce.
+
+Why the two weight-four cases are contradictory:
+  West: column -1 is off the mask, so TenEnd gives (-1,0) west weight 0 and south weight 2, half of its east weight 4.
+  The cells (0,0) and (1,0) are off the mask too, so their symbols at u and v agree, and the west window bound applies.
+  Column 2 is marked, so its north weight is 8. With i = 2 the bound reads 10 + 4 * 2 + 2 * 8 ≤ 6 * 4 + 8, that is
+  34 ≤ 32, which is false.
+  East: the same numbers, from the separately proved east bound, with (1,0), (-1,0) and i = -2.
+Why separation ten is excluded:
+  By ten_lap_extremes and ten_lap_one_sided_weights, equal return data at odd u and v = u + 10 would give one of these
+  two cases. Neither is possible.
+Why the lower bound is twelve:
+  gap_ten gives u + 10 ≤ v. Equality is excluded, and v - u is even, so u + 12 ≤ v.
+
+Scope: gap_twelve is a necessary condition on two odd returns u < v with equal return data. Not decided here: whether
+such a pair exists, whether separation twelve occurs or is excluded, and whether the bound is sharp. Nothing is claimed
+about growth.

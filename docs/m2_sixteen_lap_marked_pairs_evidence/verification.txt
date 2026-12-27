@@ -1,0 +1,215 @@
+M2: marked double visits and their cyclic mirror pairs, focused kernel verification
+
+Base commit (the sole parent):  693731ac78d722243333fd052db2c25c2fbd7514
+Its parent:                     2e16c0cb6c3cb572d01ff241eaa9a6d71a021b37
+Its tree:                       f420af162df2648ba2d14778fafc58c706506f6a
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version (exit code 0):   Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version (exit code 0):   Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source: TurmiteLean/Highways/PlateauSixteenLap/MarkedPairs.lean
+  reviewed   SHA-256  6ab87ba2b6521db0a7da9e1415cbdc2031f9f6affb1ad09fc933e5ae572857ad  (26032 bytes, 505 lines)
+  committed  SHA-256  d5557febbf03b5466fbd2844a4b96b94b2d1b225e767276b50992d151f76f35a  (26044 bytes, 505 lines)
+  The committed file is the reviewed and accepted trial source with line 27, in the opening module documentation, replaced:
+  - * `twenty_marked_pairs`: W = 20 alone gives one of the two physical alternatives, each with its own p and q.
+  + * At v = u + 16 and W = 20, `twenty_marked_pairs` gives one of the two physical alternatives, each with its own p and q.
+  Every other byte is identical, including whitespace and the final LF. In particular everything after the header is
+  unchanged. The build and the check below were run on the committed bytes.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauSixteenLap.MarkedPairs
+  exit code: 0
+  target job line (duration omitted): ✔ [219/219] Built TurmiteLean.Highways.PlateauSixteenLap.MarkedPairs
+  success line:                       Build completed successfully (219 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the target.
+
+Fresh check in a separate process, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (504 bytes, 18 lines, SHA-256 d493327b22840c80147738632d5f29c4a3bc50e3f751ca1774426d3a8b0931a4), verbatim -----
+import TurmiteLean.Highways.PlateauSixteenLap.MarkedPairs
+open TurmiteLean.Highways.PlateauSixteenLap
+#print pairCell
+#print pairSide
+#print otherBlock
+#print mirrorMate
+#print TwoMarks
+#print FourUses
+#check @mirrorMate_window
+#print axioms mirrorMate_window
+#check @marked_double_pair
+#print axioms marked_double_pair
+#check @twenty_marked_doubles
+#print axioms twenty_marked_doubles
+#check @twenty_four_uses
+#print axioms twenty_four_uses
+#check @twenty_marked_pairs
+#print axioms twenty_marked_pairs
+----- end stdin -----
+
+----- stdout (6691 bytes, 109 lines, SHA-256 1e2352d276a2ab706668f06d5937d8e3f39d8c6717510c74fa0f86d41b34eee1), verbatim -----
+def TurmiteLean.Highways.PlateauSixteenLap.pairCell : TurmiteLean.Rotor → TurmiteLean.Cell :=
+fun b => if b = TurmiteLean.Rotor.left then (-1, 0) else (1, 0)
+def TurmiteLean.Highways.PlateauSixteenLap.pairSide : TurmiteLean.Rotor → TurmiteLean.Side :=
+fun b => if b = TurmiteLean.Rotor.left then TurmiteLean.Side.west else TurmiteLean.Side.east
+def TurmiteLean.Highways.PlateauSixteenLap.otherBlock : TurmiteLean.Rotor → TurmiteLean.Rotor :=
+fun b => if b = TurmiteLean.Rotor.left then TurmiteLean.Rotor.right else TurmiteLean.Rotor.left
+def TurmiteLean.Highways.PlateauSixteenLap.mirrorMate : Nat → Nat → Nat → Nat :=
+fun u v t => if t % 2 = 0 then if t + 1 = v then u else t + 1 else if t = u then v - 1 else t - 1
+def TurmiteLean.Highways.PlateauSixteenLap.TwoMarks : Nat → Nat → TurmiteLean.Rotor → Nat → Nat → Prop :=
+fun u v b p q =>
+  u ≤ p ∧
+    p < q ∧
+      q < v ∧
+        p ≠ mirrorMate u v p ∧
+          q ≠ mirrorMate u v q ∧
+            p ≠ mirrorMate u v q ∧
+              q ≠ mirrorMate u v p ∧
+                mirrorMate u v p ≠ mirrorMate u v q ∧
+                  ∀ (t : Nat),
+                    u ≤ t → t < v → (TurmiteLean.Highways.PlateauTwelveLap.blockDouble (pairCell b) b t ↔ t = p ∨ t = q)
+def TurmiteLean.Highways.PlateauSixteenLap.FourUses : Nat → Nat → TurmiteLean.Rotor → Nat → Nat → Prop :=
+fun u v b p q =>
+  ∀ (t : Nat),
+    u ≤ t →
+      t < v →
+        (TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+              { cell := pairCell b, side := pairSide b } ↔
+            t = p ∨ t = mirrorMate u v p ∨ t = q ∨ t = mirrorMate u v q) ∧
+          (TurmiteLean.Highways.PlateauTwelveLap.blockDouble (pairCell b) (otherBlock b) t ↔
+              t = mirrorMate u v p ∨ t = mirrorMate u v q) ∧
+            (¬TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                  { cell := pairCell b, side := pairSide b } →
+              0 < TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) (pairCell b) →
+                TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) (pairCell b) = 1 ∧
+                  TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                    { cell := pairCell b, side := (pairSide b).opposite })
+mirrorMate_window : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        ∀ (t : Nat),
+          u ≤ t →
+            t < v →
+              u ≤ mirrorMate u v t ∧
+                mirrorMate u v t < v ∧
+                  mirrorMate u v t ≠ t ∧ mirrorMate u v (mirrorMate u v t) = t ∧ (t % 2 = 0 ↔ mirrorMate u v t % 2 = 1)
+'TurmiteLean.Highways.PlateauSixteenLap.mirrorMate_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+marked_double_pair : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (b : TurmiteLean.Rotor) (t : Nat),
+            u ≤ t →
+              t < v →
+                TurmiteLean.Highways.PlateauTwelveLap.blockDouble (pairCell b) b t →
+                  TurmiteLean.Highways.PlateauTwelveLap.blockDouble (0, 0) (otherBlock b) t ∧
+                    TurmiteLean.Highways.PlateauTwelveLap.blockDouble (pairCell b) (otherBlock b) (mirrorMate u v t) ∧
+                      TurmiteLean.Highways.PlateauTwelveLap.blockVisit (0, 0) b (mirrorMate u v t) ∧
+                        TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                            { cell := pairCell b, side := pairSide b } ∧
+                          TurmiteLean.Parity.OnGamma
+                            (TurmiteLean.Parity.lapIter (mirrorMate u v t) TurmiteLean.Parity.blank)
+                            { cell := pairCell b, side := pairSide b }
+'TurmiteLean.Highways.PlateauSixteenLap.marked_double_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+twenty_marked_doubles : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 16 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } =
+                20 →
+              ∀ (b : TurmiteLean.Rotor),
+                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := pairSide b } = 12 →
+                  ∃ p q, TwoMarks u v b p q
+'TurmiteLean.Highways.PlateauSixteenLap.twenty_marked_doubles' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+twenty_four_uses : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 16 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } =
+                20 →
+              ∀ (b : TurmiteLean.Rotor),
+                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := pairSide b } = 12 →
+                  ∀ (p q : Nat), TwoMarks u v b p q → FourUses u v b p q
+'TurmiteLean.Highways.PlateauSixteenLap.twenty_four_uses' depends on axioms: [propext, Classical.choice, Quot.sound]
+twenty_marked_pairs : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 16 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } =
+                20 →
+              (TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } =
+                    12 ∧
+                  ∃ p q, TwoMarks u v TurmiteLean.Rotor.left p q ∧ FourUses u v TurmiteLean.Rotor.left p q) ∨
+                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } =
+                    12 ∧
+                  ∃ p q, TwoMarks u v TurmiteLean.Rotor.right p q ∧ FourUses u v TurmiteLean.Rotor.right p q
+'TurmiteLean.Highways.PlateauSixteenLap.twenty_marked_pairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+----- end stdout -----
+
+Review: the six printed definitions and all five printed types were compared by reading with the source, every hypothesis
+and the scope of every quantifier included. The window is [u, v): laps t with u <= t < v, with absolute lap numbers.
+Symbols and rotors are read before the lap. O = (0,0), X = pairCell b.
+Definitions
+  pairCell b (line 42): (-1,0) for b = left, (1,0) for b = right.
+  pairSide b (line 45): west for b = left, east for b = right. It is the side of O towards X and the outward side of X.
+  otherBlock b (line 48): the other rotor.
+  mirrorMate u v t (line 51): t + 1 for even t and t - 1 for odd t, except that v - 1 and u are paired at the join.
+  TwoMarks u v b p q (line 56): u <= p < q < v; p, q and their mates are four distinct laps; and a lap t of the window is a
+  mark exactly if t = p or t = q. A mark is a lap that starts with X in the block b and visits X twice.
+  FourUses u v b p q (line 64): for every lap t of the window,
+    X is used through its outward side exactly if t is one of p, mate of p, q, mate of q;
+    X is visited twice from the other block exactly if t is the mate of p or the mate of q;
+    if t does not use the outward side but visits X, it visits X once, through the inward side.
+
+What each theorem assumes. All five have u and v odd and u < v.
+                                  return data  separation  W = 20  weight 12 on pairSide b  laps
+  mirrorMate_window (90)          no           any         no      no                       every t in [u, v)
+  marked_double_pair (359)        equal        any         no      no                       every mark t in [u, v), any b
+  twenty_marked_doubles (405)     equal        v = u + 16  yes     yes, for the given b     gives p and q
+  twenty_four_uses (429)          equal        v = u + 16  yes     yes, for the given b     any p, q with TwoMarks u v b p q
+  twenty_marked_pairs (490)       equal        v = u + 16  yes     no, it is a conclusion   gives p and q in each case
+Return data are those of the blank history (BlankReturnDataEq u v). W is the sum of the west and the east weight of O.
+
+Window lemma, a fact about lap numbers only
+  mirrorMate_window: the mate of t lies in [u, v), differs from t, has the mate t and has the other parity.
+General pointwise statement, at any separation and with no count of marks
+  marked_double_pair: at a mark t, O is visited twice from the other block. At the mate of t, X is visited twice from the
+  other block and O is visited at least once from the block b. Both laps use the outward side of X.
+  The visit of O at the mate is a blockVisit, that is a positive number of visits. As far as these results go the mate may
+  visit O once or twice.
+Counting, only at separation D = v - u = 16 and with W = 20
+  twenty_marked_doubles: if the side pairSide b of O has weight 12, there are p and q with TwoMarks u v b p q: exactly two
+  marks, in two distinct mirror pairs.
+  twenty_four_uses: for any such p and q, FourUses u v b p q. There are two marks and four outward uses. Each of the two
+  pairs has one mark and one mate, and both laps of a pair use the outward side of X once; only p and q are marks.
+  twenty_marked_pairs: either O has west weight 12 and there are p and q with TwoMarks and FourUses for b = left, or O has
+  east weight 12 and there are p and q with both for b = right. The witnesses are bound separately in each alternative, and
+  in each the same p and q serve both predicates.
+Verdict: the definitions and all five types agree with the source, including the sides, the blocks, the directions of the
+equivalences and implications, the join and the scope of the witnesses.
+Axioms: each of the five theorems depends on exactly propext, Classical.choice and Quot.sound.
+Source scan: no sorry, admit, axiom declaration, native_decide, unsafe, extern, implemented_by, opaque, set_option,
+macro, elab, #eval or #reduce.
+
+Scope: the three counting theorems are necessary conditions on a hypothetical pair at separation sixteen with W = 20. The
+history is not assumed periodic; only the step from lap v - 1 to lap v is transferred to lap u. No occurrence is proved, of
+such a pair or of either alternative, and no exclusion: neither separation sixteen nor the case W = 20 is ruled out, and
+no new gap bound is proved here.

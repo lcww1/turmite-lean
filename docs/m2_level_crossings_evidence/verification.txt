@@ -1,0 +1,178 @@
+M2: levels of even columns and the crossings between them, focused kernel verification
+
+Base commit (the sole parent):  2eb8185d8d9eda38c6c1f41f4af334d3a1f9bccb
+Its parent:                     c8445249510439f32df86e06cfc99878f4bd9848
+Its tree:                       5c4692f4cd5eeb90ca9c43559dde887e62ccabcb
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version:                 Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version:                 Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source, the same relative path in the accepted reviewed copy and in this commit, mode 100644
+  TurmiteLean/Highways/PlateauBoundary/LevelCrossings.lean  (20298 bytes, 374 lines)
+    accepted SHA-256: 05b00b98e4f9d5e4f686eef084d2e1d9eb17f51e0a688d52e112df064a9a365e
+    copied   SHA-256: 05b00b98e4f9d5e4f686eef084d2e1d9eb17f51e0a688d52e112df064a9a365e
+  Comparison: byte-for-byte identical (cmp). Nothing was edited. The build and the check below ran on these bytes.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build (LAKE_ARTIFACT_CACHE=false):
+  lake build TurmiteLean.Highways.PlateauBoundary.LevelCrossings
+  exit code: 0
+  target job line (duration omitted):
+    ✔ [227/227] Built TurmiteLean.Highways.PlateauBoundary.LevelCrossings
+  completion line: Build completed successfully (227 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the new one.
+
+Fresh check in a separate process, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (1194 bytes, 18 lines, SHA-256 37e2ca520b16ca32819fa6169d83b0e5f1379dc04c9fce575d58f474a44f77bd), verbatim -----
+import TurmiteLean.Highways.PlateauBoundary.LevelCrossings
+#print TurmiteLean.Highways.PlateauBoundary.columnLevel
+#print TurmiteLean.Highways.PlateauBoundary.CrossesBetween
+#print TurmiteLean.Highways.PlateauBoundary.crossingsBetween
+#print TurmiteLean.Highways.PlateauBoundary.BeyondOnRay
+#print TurmiteLean.Highways.PlateauBoundary.CrossesRay
+#check @TurmiteLean.Highways.PlateauBoundary.adjacent_level_bound
+#print axioms TurmiteLean.Highways.PlateauBoundary.adjacent_level_bound
+#check @TurmiteLean.Highways.PlateauBoundary.crossings_between_adjacent
+#print axioms TurmiteLean.Highways.PlateauBoundary.crossings_between_adjacent
+#check @TurmiteLean.Highways.PlateauBoundary.crossings_between_add
+#print axioms TurmiteLean.Highways.PlateauBoundary.crossings_between_add
+#check @TurmiteLean.Highways.PlateauBoundary.crossings_between_levels
+#print axioms TurmiteLean.Highways.PlateauBoundary.crossings_between_levels
+#check @TurmiteLean.Highways.PlateauBoundary.ray_crossings_split
+#print axioms TurmiteLean.Highways.PlateauBoundary.ray_crossings_split
+#check @TurmiteLean.Highways.PlateauBoundary.ray_crossings_levels
+#print axioms TurmiteLean.Highways.PlateauBoundary.ray_crossings_levels
+----- end stdin -----
+
+----- stdout (5782 bytes, 96 lines, SHA-256 655e5b6fceed1149ae4bdb54469961ee5db8b75b4d910d5165464c1e4dfa8d28), verbatim -----
+def TurmiteLean.Highways.PlateauBoundary.columnLevel : Nat → Nat → Int → Nat :=
+fun u v i =>
+  (TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (i, 0), side := TurmiteLean.Side.north } + 1) / 8
+def TurmiteLean.Highways.PlateauBoundary.CrossesBetween : Int → Int → Nat → Prop :=
+fun i j t =>
+  ∃ c,
+    c % 2 = 1 ∧
+      i < c ∧
+        c < j ∧
+          TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+            (TurmiteLean.Parity.axisHalfEdge c)
+def TurmiteLean.Highways.PlateauBoundary.crossingsBetween : Nat → Nat → Int → Int → Nat :=
+fun u v i j =>
+  TurmiteLean.Highways.PlateauTwelveLap.lapTally u (TurmiteLean.Highways.PlateauBoundary.CrossesBetween i j) (v - u)
+def TurmiteLean.Highways.PlateauBoundary.BeyondOnRay : Int → Nat → Prop :=
+fun i t => ∃ c, TurmiteLean.Highways.PlateauSixteenLap.ActiveCrossing t c ∧ (0 < i ∧ i < c ∨ c < i ∧ i < 0)
+def TurmiteLean.Highways.PlateauBoundary.CrossesRay : Int → Nat → Prop :=
+fun i t => ∃ c, TurmiteLean.Highways.PlateauSixteenLap.ActiveCrossing t c ∧ (0 < i ∧ 0 < c ∨ c < 0 ∧ i < 0)
+TurmiteLean.Highways.PlateauBoundary.adjacent_level_bound : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (i : Int),
+            i % 2 = 0 →
+              2 * TurmiteLean.Highways.PlateauBoundary.columnLevel u v i ≤
+                  2 * TurmiteLean.Highways.PlateauBoundary.columnLevel u v (i + 2) +
+                    TurmiteLean.Highways.PlateauRowZero.edgeWeight u v (TurmiteLean.Parity.axisHalfEdge (i + 1)) ∧
+                2 * TurmiteLean.Highways.PlateauBoundary.columnLevel u v (i + 2) ≤
+                  2 * TurmiteLean.Highways.PlateauBoundary.columnLevel u v i +
+                    TurmiteLean.Highways.PlateauRowZero.edgeWeight u v (TurmiteLean.Parity.axisHalfEdge (i + 1))
+'TurmiteLean.Highways.PlateauBoundary.adjacent_level_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.crossings_between_adjacent : ∀ (u v : Nat),
+  u ≤ v →
+    ∀ (i : Int),
+      i % 2 = 0 →
+        TurmiteLean.Highways.PlateauBoundary.crossingsBetween u v i (i + 2) =
+          TurmiteLean.Highways.PlateauRowZero.edgeWeight u v (TurmiteLean.Parity.axisHalfEdge (i + 1))
+'TurmiteLean.Highways.PlateauBoundary.crossings_between_adjacent' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.crossings_between_add : ∀ (u v : Nat) (i j k : Int),
+  i ≤ j →
+    j ≤ k →
+      j % 2 = 0 →
+        TurmiteLean.Highways.PlateauBoundary.crossingsBetween u v i k =
+          TurmiteLean.Highways.PlateauBoundary.crossingsBetween u v i j +
+            TurmiteLean.Highways.PlateauBoundary.crossingsBetween u v j k
+'TurmiteLean.Highways.PlateauBoundary.crossings_between_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.crossings_between_levels : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (i j : Int),
+            i % 2 = 0 →
+              j % 2 = 0 →
+                i ≤ j →
+                  2 * TurmiteLean.Highways.PlateauBoundary.columnLevel u v i ≤
+                      2 * TurmiteLean.Highways.PlateauBoundary.columnLevel u v j +
+                        TurmiteLean.Highways.PlateauBoundary.crossingsBetween u v i j ∧
+                    2 * TurmiteLean.Highways.PlateauBoundary.columnLevel u v j ≤
+                      2 * TurmiteLean.Highways.PlateauBoundary.columnLevel u v i +
+                        TurmiteLean.Highways.PlateauBoundary.crossingsBetween u v i j
+'TurmiteLean.Highways.PlateauBoundary.crossings_between_levels' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.ray_crossings_split : ∀ (u v : Nat) (i : Int),
+  i % 2 = 0 →
+    i ≠ 0 →
+      TurmiteLean.Highways.PlateauTwelveLap.lapTally u (TurmiteLean.Highways.PlateauBoundary.CrossesRay i) (v - u) =
+        TurmiteLean.Highways.PlateauTwelveLap.lapTally u (TurmiteLean.Highways.PlateauSixteenLap.InnerCrossing i)
+            (v - u) +
+          TurmiteLean.Highways.PlateauTwelveLap.lapTally u (TurmiteLean.Highways.PlateauBoundary.BeyondOnRay i) (v - u)
+'TurmiteLean.Highways.PlateauBoundary.ray_crossings_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.ray_crossings_levels : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (i : Int),
+            i % 2 = 0 →
+              i ≠ 0 →
+                have a := TurmiteLean.Highways.PlateauBoundary.columnLevel u v (if i < 0 then -2 else 2);
+                (2 * TurmiteLean.Highways.PlateauBoundary.columnLevel u v i ≤
+                      2 * a +
+                        TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+                          (TurmiteLean.Highways.PlateauSixteenLap.InnerCrossing i) (v - u) ∧
+                    2 * a ≤
+                      2 * TurmiteLean.Highways.PlateauBoundary.columnLevel u v i +
+                        TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+                          (TurmiteLean.Highways.PlateauSixteenLap.InnerCrossing i) (v - u)) ∧
+                  2 * TurmiteLean.Highways.PlateauBoundary.columnLevel u v i ≤
+                    TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+                      (TurmiteLean.Highways.PlateauBoundary.BeyondOnRay i) (v - u)
+'TurmiteLean.Highways.PlateauBoundary.ray_crossings_levels' depends on axioms: [propext, Classical.choice, Quot.sound]
+----- end stdout -----
+
+Comparison with the source
+  The five printed definitions and the six full printed types were read against the accepted source, with all binders and
+  premises, and agree. Lean prints the local let binding in the type of ray_crossings_levels as have, with the same value.
+  Each of the six axiom reports lists exactly propext, Classical.choice and Quot.sound.
+  A text scan of the source finds no sorry, admit, axiom, native_decide, bv_decide, unsafe, opaque, implemented_by, extern,
+  set_option, #eval or #reduce.
+
+Scope
+  The level of a column i over the laps [u, v) is (Q + 1) / 8 rounded down, with Q the north weight of (i, 0).
+  An active crossing is a crossing of row zero at a column at distance at least 3 from the origin.
+  Level bounds, for odd returns u < v of the blank history with equal return data and arbitrary separation v - u:
+  adjacent_level_bound: for every even i, twice the difference of the levels of i and i + 2, in either order, is at most the
+  south weight of (i + 1, 0). Either column may be the origin.
+  crossings_between_levels: for even i <= j, twice the difference of the levels, in either order, is at most the number of laps
+  that cross row zero at an odd column strictly between them. The interval may contain the origin.
+  ray_crossings_levels: for a nonzero even i, which need not be large, twice the difference of the levels of i and of the
+  column at distance two on its ray is at most the number of inner active crossings (inner estimate), and twice the level of i
+  is at most the number of active crossings beyond i on the same ray (tail estimate).
+  Counting identities, which assume neither odd returns nor equal return data:
+  crossings_between_adjacent: for u <= v and even i, the crossings between i and i + 2 number the south weight of (i + 1, 0).
+  crossings_between_add: for i <= j <= k with j even, the crossings between i and k are those between i and j plus those
+  between j and k.
+  ray_crossings_split: for a nonzero even i, the active crossings on its ray are the inner ones plus those beyond i.
+
+Limits
+  The level bounds are conditional on a pair of returns with equal data. Neither the existence nor the reachability of such a
+  pair is claimed, and no directional cut and no later threshold is proved.

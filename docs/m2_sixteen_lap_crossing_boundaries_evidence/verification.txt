@@ -1,0 +1,230 @@
+M2: one occupied ray and the two boundary columns of the active crossings at W = 16, focused kernel verification
+
+Base commit (the sole parent):  13b04b950d8dbf7e6dc0103a2518d6f8757f115d
+Its parent:                     3792608f7aab9cc684cf7f68689b4f46e7fc6ecf
+Its tree:                       9dbd101619ed8ae63f30c0cc0d6f827f3de2d64e
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version (exit code 0):   Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version (exit code 0):   Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source: TurmiteLean/Highways/PlateauSixteenLap/CrossingBoundaries.lean
+  Committed source, the reviewed and accepted copy:
+    SHA-256  d6d0e9e354fca07e1a2518d99aa0e8b321e6d5c5cef88045fbeb963190ec7449  (24081 bytes, 455 lines)
+    The committed file equals the reviewed copy byte for byte (cmp), including comments, whitespace and the final LF.
+    The build and the check below were run on these bytes.
+  Original trial source, for comparison only, not committed:
+    SHA-256  d3621c780234607b5c12bab861fb97668b085a9f3f850d0c57f5e95dabc9a0a4  (24091 bytes, 455 lines)
+  The two differ in line 25 only, inside the opening comment. All bytes after that comment are equal. Line 25 now reads
+    **Route.** An odd column with two small even neighbours has no south use. The inner and outer classes of a large
+  This clarifies the wording of the route. No definition, statement or proof is changed.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauSixteenLap.CrossingBoundaries
+  exit code: 0
+  target job line (duration omitted): ✔ [221/221] Built TurmiteLean.Highways.PlateauSixteenLap.CrossingBoundaries
+  success line:                       Build completed successfully (221 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the target.
+
+Fresh check in a separate process, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (598 bytes, 16 lines, SHA-256 40b09ac9a80622d1645372cc7be5102de53b38d1c2244a38a241b14bebb3edd9), verbatim -----
+import TurmiteLean.Highways.PlateauSixteenLap.CrossingBoundaries
+open TurmiteLean.Highways.PlateauSixteenLap
+#print SmallEvenColumn
+#print CrossingBoundaries
+#check @active_crossing_adjacent_large
+#print axioms active_crossing_adjacent_large
+#check @large_columns_one_ray
+#print axioms large_columns_one_ray
+#check @active_crossings_one_ray
+#print axioms active_crossings_one_ray
+#check @active_crossing_extreme
+#print axioms active_crossing_extreme
+#check @crossing_boundaries_exist
+#print axioms crossing_boundaries_exist
+#check @boundary_crossing_classes
+#print axioms boundary_crossing_classes
+----- end stdin -----
+
+----- stdout (6176 bytes, 116 lines, SHA-256 7894ca7ef4b3efb2c69459f892cec414860bf6e1179638c5afbcbe898e92fbd6), verbatim -----
+def TurmiteLean.Highways.PlateauSixteenLap.SmallEvenColumn : Nat → Nat → Int → Prop :=
+fun u v i =>
+  i ≠ 0 ∧
+    i % 2 = 0 ∧
+      TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (i, 0), side := TurmiteLean.Side.north } ≤ 1
+def TurmiteLean.Highways.PlateauSixteenLap.CrossingBoundaries : Nat → Nat → Int → Int → Prop :=
+fun u v L R =>
+  L % 2 = 1 ∧
+    R % 2 = 1 ∧
+      L + 1 ≤ R - 1 ∧
+        (R ≤ -3 ∨ 3 ≤ L) ∧
+          TurmiteLean.Highways.PlateauFourteenLap.LargeColumn u v (L + 1) ∧
+            TurmiteLean.Highways.PlateauFourteenLap.LargeColumn u v (R - 1) ∧
+              (∀ (i : Int), TurmiteLean.Highways.PlateauFourteenLap.LargeColumn u v i → L + 1 ≤ i ∧ i ≤ R - 1) ∧
+                SmallEvenColumn u v (L - 1) ∧
+                  SmallEvenColumn u v (R + 1) ∧
+                    (∀ (a : Int), (∃ t, u ≤ t ∧ t < v ∧ ActiveCrossing t a) ↔ a = L ∨ a = R) ∧
+                      TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                            { cell := (L, 0), side := TurmiteLean.Side.south } =
+                          4 ∧
+                        TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                            { cell := (R, 0), side := TurmiteLean.Side.south } =
+                          4
+active_crossing_adjacent_large : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (t : Nat),
+            u ≤ t →
+              t < v →
+                ∀ (a : Int),
+                  ActiveCrossing t a →
+                    TurmiteLean.Highways.PlateauFourteenLap.LargeColumn u v (a - 1) ∨
+                      TurmiteLean.Highways.PlateauFourteenLap.LargeColumn u v (a + 1)
+'TurmiteLean.Highways.PlateauSixteenLap.active_crossing_adjacent_large' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+large_columns_one_ray : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 16 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } =
+                16 →
+              (∀ (i : Int), TurmiteLean.Highways.PlateauFourteenLap.LargeColumn u v i → i < 0) ∨
+                ∀ (i : Int), TurmiteLean.Highways.PlateauFourteenLap.LargeColumn u v i → 0 < i
+'TurmiteLean.Highways.PlateauSixteenLap.large_columns_one_ray' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+active_crossings_one_ray : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 16 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } =
+                16 →
+              ((∀ (i : Int), TurmiteLean.Highways.PlateauFourteenLap.LargeColumn u v i → i < 0) ∧
+                  ∀ (t : Nat), u ≤ t → t < v → ∀ (a : Int), ActiveCrossing t a → a < 0) ∨
+                (∀ (i : Int), TurmiteLean.Highways.PlateauFourteenLap.LargeColumn u v i → 0 < i) ∧
+                  ∀ (t : Nat), u ≤ t → t < v → ∀ (a : Int), ActiveCrossing t a → 0 < a
+'TurmiteLean.Highways.PlateauSixteenLap.active_crossings_one_ray' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+active_crossing_extreme : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 16 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } =
+                16 →
+              ∀ (t : Nat),
+                u ≤ t →
+                  t < v →
+                    ∀ (a : Int),
+                      ActiveCrossing t a →
+                        (TurmiteLean.Highways.PlateauFourteenLap.LargeColumn u v (a + 1) ∧
+                            ∀ (i : Int), TurmiteLean.Highways.PlateauFourteenLap.LargeColumn u v i → a + 1 ≤ i) ∨
+                          TurmiteLean.Highways.PlateauFourteenLap.LargeColumn u v (a - 1) ∧
+                            ∀ (i : Int), TurmiteLean.Highways.PlateauFourteenLap.LargeColumn u v i → i ≤ a - 1
+'TurmiteLean.Highways.PlateauSixteenLap.active_crossing_extreme' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+crossing_boundaries_exist : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 16 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } =
+                16 →
+              ∃ L R, CrossingBoundaries u v L R
+'TurmiteLean.Highways.PlateauSixteenLap.crossing_boundaries_exist' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+boundary_crossing_classes : ∀ (u v : Nat) (L R : Int),
+  CrossingBoundaries u v L R →
+    ∀ (i : Int),
+      TurmiteLean.Highways.PlateauFourteenLap.LargeColumn u v i →
+        ∀ (t : Nat),
+          u ≤ t →
+            t < v →
+              (ActiveLap t ↔ ActiveCrossing t L ∨ ActiveCrossing t R) ∧
+                ¬(ActiveCrossing t L ∧ ActiveCrossing t R) ∧
+                  (0 < i → (InnerCrossing i t ↔ ActiveCrossing t L) ∧ (OuterCrossing i t ↔ ActiveCrossing t R)) ∧
+                    (i < 0 → (InnerCrossing i t ↔ ActiveCrossing t R) ∧ (OuterCrossing i t ↔ ActiveCrossing t L))
+'TurmiteLean.Highways.PlateauSixteenLap.boundary_crossing_classes' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+----- end stdout -----
+
+Review: the two printed definitions and all six printed types were compared by reading with the source, every hypothesis
+and the scope of every quantifier included.
+
+Notation: lap t is the curve through the south side of the origin in the configuration before lap t of the blank history.
+Weights and tallies cover the laps of [u, v), each once; the lap at v is not counted. D = v - u. W is the sum of the west
+and east weights of the origin. Columns are compared as integers, on either ray.
+Inherited: ActiveCrossing t a is a crossing of lap t at a with a <= -3 or 3 <= a, and ActiveLap t says that one exists.
+InnerCrossing i t: an active crossing strictly between the origin and i. OuterCrossing i t: active and not inner.
+LargeColumn u v i: i nonzero, even, with north weight at least 7.
+
+Definitions
+  SmallEvenColumn u v i: i nonzero, even, with north weight at most 1. The origin is never a small even column.
+  CrossingBoundaries u v L R, all of the following:
+    L and R odd, L+1 <= R-1, and R <= -3 or 3 <= L, so both lie on one ray and L < R;
+    L+1 and R-1 are large columns, and every large column i has L+1 <= i <= R-1;
+    L-1 and R+1 are small even columns, hence nonzero;
+    for every integer a: some lap t with u <= t < v has an active crossing at a iff a = L or a = R;
+    the south weights of (L,0) and (R,0) are each 4.
+
+What each theorem assumes
+  active_crossing_adjacent_large (line 186)  u and v odd, u < v, BlankReturnDataEq u v, u <= t < v, ActiveCrossing t a.
+                                            Any separation D; no condition on W.
+  large_columns_one_ray (216)               (H).
+  active_crossings_one_ray (250)            (H).
+  active_crossing_extreme (293)             (H), u <= t < v, and ActiveCrossing t a.
+  crossing_boundaries_exist (422)           (H).
+  boundary_crossing_classes (443)           CrossingBoundaries u v L R, LargeColumn u v i, and u <= t < v. Nothing else:
+                                            no parity of u or v, return data, D or W is a separate premise.
+  (H): u and v odd, u < v, v = u + 16, BlankReturnDataEq u v, and W = 16. Only the middle four theorems assume (H).
+
+Results
+  active_crossing_adjacent_large: a-1 or a+1 is a large column.
+  large_columns_one_ray: all large columns are negative, or all are positive.
+  active_crossings_one_ray: the large columns and the active crossings of the laps of [u, v) are all negative, or all
+  positive. It is one common ray for both.
+  active_crossing_extreme: a+1 is the least of all large columns, or a-1 is the greatest of all.
+  crossing_boundaries_exist: there are L and R with CrossingBoundaries u v L R. Uniqueness is not a separate claim.
+  boundary_crossing_classes: the lap is active iff it crosses at L or at R, and never at both. Moreover
+    i > 0:   inner iff crossing at L     outer iff crossing at R
+    i < 0:   inner iff crossing at R     outer iff crossing at L
+
+Points checked
+  Signs: on the positive ray L is the boundary nearer to the origin, on the negative ray R is. The roles of inner and
+  outer are exchanged accordingly, and both cases are stated.
+  Endpoints: lap u is included and lap v is not. L and R are the odd columns just outside the extreme large columns.
+  L+1 = R-1 is allowed by the statement: the case of a single large column is not excluded.
+  Exact support: the equivalence for a covers the active crossings only. The crossings at -1 and 1 are not active.
+  No extra assumption: each hypothesis in the printed types is listed above.
+  Not claimed: that the large columns are contiguous, or any order in time of the crossings at L and at R.
+Verdict: the definitions and all six types agree with the source and with the scope stated here.
+Axioms: each of the six theorems depends on exactly propext, Classical.choice and Quot.sound.
+Source scan: no sorry, admit, axiom declaration, native_decide, decide, unsafe, extern, implemented_by, opaque,
+set_option, macro, elab, #eval or #reduce. No stage is evaluated.
+
+Scope: the first five results are necessary conditions on a hypothetical pair of odd returns with equal blank return data,
+the middle four with D = W = 16; the last concerns any window and columns that satisfy CrossingBoundaries. No occurrence
+of such a pair, no exclusion of a separation or of W = 16, and no new bound on a gap is claimed or proved here.

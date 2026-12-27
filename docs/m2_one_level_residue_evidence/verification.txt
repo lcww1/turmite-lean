@@ -1,0 +1,216 @@
+M2: the residue and the cyclic order of the four outward uses at D = 8V + 8, s = 1, focused kernel verification
+
+Base commit (the sole parent):  c3248326009d95b54ae769d20bd140042dcaf3c7
+Its parent:                     152a6ce6555b7eee24d61f5c2b166d062ee718b8
+Its tree:                       4c99587ef872b2613ed64d550fecf991f6426929
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version:                 Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version:                 Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source in this commit, mode 100644
+  TurmiteLean/Highways/PlateauBoundary/OneLevelResidue.lean
+    682 lines, 37740 bytes, SHA-256: fc361b1840f556ab5aba881675528e86e0668762f2425b8085f907e4195d5471
+  The committed source equals the approved reviewed copy byte for byte and by SHA-256. Nothing was edited for this commit.
+  Original trial file, same relative path, SHA-256: 281e28a72e02b95a6860983d122d957fde3103c8588353cba7c8d9ffd4708096
+  The approved copy differs from the original only in the Results and Route passages of the module header. The bytes before
+  Results, the Scope passage and all bytes from the end of the module header onwards agree, so no statement or proof differs.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauBoundary.OneLevelResidue
+  exit code: 0
+  target job line (duration omitted):
+    ✔ [250/250] Built TurmiteLean.Highways.PlateauBoundary.OneLevelResidue
+  completion line: Build completed successfully (250 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the new one.
+
+Fresh check in a separate process, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (993 bytes, 14 lines, SHA-256 6f56598ee70a56b9882536f0255f8ff87144defba388dfd2ad7464942b62d4f7), verbatim -----
+import TurmiteLean.Highways.PlateauBoundary.OneLevelResidue
+#print TurmiteLean.Highways.PlateauBoundary.OpenLapArc
+#print TurmiteLean.Highways.PlateauBoundary.OutwardUse
+#print TurmiteLean.Highways.PlateauBoundary.OneLevelOutwardOrder
+#check @TurmiteLean.Highways.PlateauBoundary.neighbour_residue_interval
+#print axioms TurmiteLean.Highways.PlateauBoundary.neighbour_residue_interval
+#check @TurmiteLean.Highways.PlateauBoundary.opposite_double_residue
+#print axioms TurmiteLean.Highways.PlateauBoundary.opposite_double_residue
+#check @TurmiteLean.Highways.PlateauBoundary.eight_equality_outward_residues
+#print axioms TurmiteLean.Highways.PlateauBoundary.eight_equality_outward_residues
+#check @TurmiteLean.Highways.PlateauBoundary.eight_equality_outward_order
+#print axioms TurmiteLean.Highways.PlateauBoundary.eight_equality_outward_order
+#check @TurmiteLean.Highways.PlateauBoundary.eight_equality_one_outward
+#print axioms TurmiteLean.Highways.PlateauBoundary.eight_equality_one_outward
+----- end stdin -----
+
+----- stdout (7869 bytes, 136 lines, SHA-256 1f78f5672b54a8b76ff3f2a1ee998f6745006c7f6428b8a377b22bf75b99d16b), verbatim -----
+def TurmiteLean.Highways.PlateauBoundary.OpenLapArc : Nat → Nat → Nat → Nat → Nat → Prop :=
+fun u v a z t => u ≤ a ∧ a < v ∧ u ≤ z ∧ z < v ∧ u ≤ t ∧ t < v ∧ (a < t ∧ t < z ∨ z < a ∧ (a < t ∨ t < z))
+def TurmiteLean.Highways.PlateauBoundary.OutwardUse : TurmiteLean.Rotor → Nat → Prop :=
+fun b t =>
+  TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+    { cell := TurmiteLean.Highways.PlateauSixteenLap.pairCell b,
+      side := TurmiteLean.Highways.PlateauSixteenLap.pairSide b }
+def TurmiteLean.Highways.PlateauBoundary.OneLevelOutwardOrder : Nat →
+  Nat → TurmiteLean.Rotor → Nat → Nat → Nat → Nat → Nat → Prop :=
+fun u v b m e q i j =>
+  have r := TurmiteLean.Highways.PlateauSixteenLap.mirrorMate u v m;
+  TurmiteLean.Highways.PlateauBoundary.OpenLapArc u v e q i ∧
+    TurmiteLean.Highways.PlateauBoundary.OpenLapArc u v e q j ∧
+      TurmiteLean.Highways.PlateauBoundary.OpenLapArc u v e j i ∧
+        TurmiteLean.Highways.PlateauBoundary.OpenLapArc u v q e m ∧
+          TurmiteLean.Highways.PlateauBoundary.OpenLapArc u v q e r ∧
+            [m, r, e, q, i, j].Nodup ∧
+              TurmiteLean.Highways.PlateauEighteenLap.neighbourResidue b i = 0 ∧
+                TurmiteLean.Highways.PlateauEighteenLap.neighbourResidue b j = 1 ∧
+                  ∀ (t : Nat),
+                    u ≤ t →
+                      t < v →
+                        (TurmiteLean.Highways.PlateauBoundary.OutwardUse b t ↔ t = m ∨ t = r ∨ t = i ∨ t = j) ∧
+                          (TurmiteLean.Highways.PlateauBoundary.OutwardUse b t ∧
+                                TurmiteLean.Highways.PlateauBoundary.OpenLapArc u v e q t ↔
+                              t = i ∨ t = j) ∧
+                            (TurmiteLean.Highways.PlateauBoundary.OutwardUse b t ∧
+                                TurmiteLean.Highways.PlateauBoundary.OpenLapArc u v q e t ↔
+                              t = m ∨ t = r)
+TurmiteLean.Highways.PlateauBoundary.neighbour_residue_interval : ∀ (b : TurmiteLean.Rotor) (a z : Nat),
+  a ≤ z →
+    TurmiteLean.Highways.PlateauEighteenLap.neighbourResidue b z =
+      (TurmiteLean.Highways.PlateauEighteenLap.neighbourResidue b a +
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight a z { cell := (-1, 0), side := TurmiteLean.Side.west } +
+          TurmiteLean.Highways.PlateauRowZero.edgeWeight a z { cell := (1, 0), side := TurmiteLean.Side.east }) %
+        4
+'TurmiteLean.Highways.PlateauBoundary.neighbour_residue_interval' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.opposite_double_residue : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (b : TurmiteLean.Rotor) (p t : Nat),
+            TurmiteLean.Highways.PlateauBoundary.OppositeDouble u v b p t →
+              TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                    {
+                      cell :=
+                        TurmiteLean.Highways.PlateauSixteenLap.pairCell
+                          (TurmiteLean.Highways.PlateauSixteenLap.otherBlock b),
+                      side :=
+                        TurmiteLean.Highways.PlateauSixteenLap.pairSide
+                          (TurmiteLean.Highways.PlateauSixteenLap.otherBlock b) } =
+                  0 →
+                TurmiteLean.Highways.PlateauEighteenLap.neighbourResidue b t = 2 * p ∧
+                  ¬TurmiteLean.Highways.PlateauBoundary.OutwardUse b t
+'TurmiteLean.Highways.PlateauBoundary.opposite_double_residue' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.eight_equality_outward_residues : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          v - u =
+              8 *
+                  (TurmiteLean.Highways.PlateauBoundary.rayRises u v true +
+                    TurmiteLean.Highways.PlateauBoundary.rayRises u v false) +
+                8 →
+            TurmiteLean.Highways.PlateauBoundary.columnLevel u v (-2) +
+                  TurmiteLean.Highways.PlateauBoundary.columnLevel u v 2 =
+                1 →
+              ∀ (b : TurmiteLean.Rotor) (m e q : Nat),
+                TurmiteLean.Highways.PlateauBoundary.OneLevelDoubles u v b m e q →
+                  have r := TurmiteLean.Highways.PlateauSixteenLap.mirrorMate u v m;
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                        { cell := TurmiteLean.Highways.PlateauSixteenLap.pairCell b,
+                          side := TurmiteLean.Highways.PlateauSixteenLap.pairSide b } =
+                      4 ∧
+                    TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                          {
+                            cell :=
+                              TurmiteLean.Highways.PlateauSixteenLap.pairCell
+                                (TurmiteLean.Highways.PlateauSixteenLap.otherBlock b),
+                            side :=
+                              TurmiteLean.Highways.PlateauSixteenLap.pairSide
+                                (TurmiteLean.Highways.PlateauSixteenLap.otherBlock b) } =
+                        0 ∧
+                      TurmiteLean.Highways.PlateauEighteenLap.neighbourResidue b e = 0 ∧
+                        TurmiteLean.Highways.PlateauEighteenLap.neighbourResidue b q = 2 ∧
+                          ¬TurmiteLean.Highways.PlateauBoundary.OutwardUse b e ∧
+                            ¬TurmiteLean.Highways.PlateauBoundary.OutwardUse b q ∧
+                              TurmiteLean.Highways.PlateauEighteenLap.neighbourResidue b m = 2 + m % 2 ∧
+                                TurmiteLean.Highways.PlateauEighteenLap.neighbourResidue b r = 2 + r % 2
+'TurmiteLean.Highways.PlateauBoundary.eight_equality_outward_residues' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.eight_equality_outward_order : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          v - u =
+              8 *
+                  (TurmiteLean.Highways.PlateauBoundary.rayRises u v true +
+                    TurmiteLean.Highways.PlateauBoundary.rayRises u v false) +
+                8 →
+            TurmiteLean.Highways.PlateauBoundary.columnLevel u v (-2) +
+                  TurmiteLean.Highways.PlateauBoundary.columnLevel u v 2 =
+                1 →
+              ∀ (b : TurmiteLean.Rotor) (m e q : Nat),
+                TurmiteLean.Highways.PlateauBoundary.OneLevelDoubles u v b m e q →
+                  ∃ i j, TurmiteLean.Highways.PlateauBoundary.OneLevelOutwardOrder u v b m e q i j
+'TurmiteLean.Highways.PlateauBoundary.eight_equality_outward_order' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.eight_equality_one_outward : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          v - u =
+              8 *
+                  (TurmiteLean.Highways.PlateauBoundary.rayRises u v true +
+                    TurmiteLean.Highways.PlateauBoundary.rayRises u v false) +
+                8 →
+            TurmiteLean.Highways.PlateauBoundary.columnLevel u v (-2) +
+                  TurmiteLean.Highways.PlateauBoundary.columnLevel u v 2 =
+                1 →
+              ∃ b m e q i j,
+                TurmiteLean.Highways.PlateauBoundary.OneLevelDoubles u v b m e q ∧
+                  TurmiteLean.Highways.PlateauBoundary.OneLevelOutwardOrder u v b m e q i j
+'TurmiteLean.Highways.PlateauBoundary.eight_equality_one_outward' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+----- end stdout -----
+
+Comparison with the source
+  The three printed definitions and all five full printed types agree with the source in binders, hypotheses, their order, the
+  local definition r = mirrorMate u v m, and the grouping of the conclusions. Lean prints the source's let bindings as have.
+  There is no other hypothesis. Each axiom report lists exactly propext, Classical.choice and Quot.sound.
+  A text scan of the source finds no sorry, admit, axiom, native_decide, bv_decide, unsafe, opaque, implemented_by, extern,
+  set_option, #eval or #reduce.
+
+Scope
+  Laps are those of the blank LLRR history. For a block b, X is the neighbour (-1,0) of the origin for left and (1,0) for right,
+  and Y is the other neighbour. An outward use for b is a lap that uses the side of X pointing away from the origin. The residue
+  is neighbourResidue b, and an outward weight is the edge weight of the outward side of X or Y.
+  neighbour_residue_interval: for all a <= z the residue at z is the residue at a plus the outward weights of (-1,0) and (1,0)
+    over [a, z), modulo 4. It has no return hypothesis.
+  The other four results assume odd returns u < v with equal return data. D = v - u, V is the sum of the level rises on both
+  rays, and s is the sum of the levels at -2 and 2.
+  opposite_double_residue: if the outward weight of Y over [u, v) is zero, an OppositeDouble of parity p has residue 2p and is not
+    an outward use for b. Neither D nor s is fixed.
+  The last three results assume D = 8V + 8 and s = 1. The laps m, e and q are those of OneLevelDoubles, and r = mirrorMate u v m is
+  the cyclic mate of the mark m.
+  eight_equality_outward_residues: the outward weights of X and Y are 4 and 0. The residue is 0 at e and 2 at q, neither of which is
+    an outward use, and it is 2 + t % 2 at t = m and at t = r.
+  eight_equality_outward_order: the outward uses in [u, v) are exactly m, r and two further laps i and j, with residues 0 and 1.
+    Read cyclically forward from e, the order is i, then j, then q. The laps m and r lie on the complementary open arc from q to e.
+  eight_equality_one_outward: such b, m, e, q, i and j exist for every such pair u < v, with no schedule supplied.
+  These are necessary conditions only. The order is cyclic. No order of the laps as natural numbers is prescribed, the order of m
+  and r between themselves is not stated, and no exact offsets are claimed. It is not shown that such a pair u < v occurs, and
+  neither the case s = 1 nor D = 8V + 8 is excluded. The build was the focused one above. The full suite was not built.

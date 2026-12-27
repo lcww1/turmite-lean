@@ -1,0 +1,208 @@
+M2: a tight selected interface at D = 8V + 6 and its first visit, focused kernel verification
+
+Base commit (the sole parent):  61688a4e9c37d3acd45030bc2523c0e538ec46b6
+Its parent:                     9e51254545773d12cac03b5adefc2feb7449113a
+Its tree:                       121232160eca939179bbaecffee50bcecc4aff74
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version:                 Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version:                 Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source, the same relative path in the accepted reviewed copy and in this commit, mode 100644
+  TurmiteLean/Highways/PlateauBoundary/TightInterface.lean  (37893 bytes, 693 lines)
+    accepted SHA-256: 2ac5a57e19a033555065c16351fc4a0632147ae523debff9a1618ea7c9cd8838
+    copied   SHA-256: 2ac5a57e19a033555065c16351fc4a0632147ae523debff9a1618ea7c9cd8838
+  Comparison: byte-for-byte identical (cmp). Nothing was edited. The build and the check below ran on these bytes.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauBoundary.TightInterface
+  exit code: 0
+  target job line (duration omitted):
+    ✔ [238/238] Built TurmiteLean.Highways.PlateauBoundary.TightInterface
+  completion line: Build completed successfully (238 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the new one.
+
+Fresh check in a separate process, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (519 bytes, 7 lines, SHA-256 db23c2ec6bb14dd4ba8f6ba1400bfafecc5a9fe188d5401ae9a11dcb26a32624), verbatim -----
+import TurmiteLean.Highways.PlateauBoundary.TightInterface
+#check @TurmiteLean.Highways.PlateauBoundary.six_equality_tight_interface
+#print axioms TurmiteLean.Highways.PlateauBoundary.six_equality_tight_interface
+#check @TurmiteLean.Highways.PlateauBoundary.six_tight_interface_visits
+#print axioms TurmiteLean.Highways.PlateauBoundary.six_tight_interface_visits
+#check @TurmiteLean.Highways.PlateauBoundary.six_tight_interface_first_lap
+#print axioms TurmiteLean.Highways.PlateauBoundary.six_tight_interface_first_lap
+----- end stdin -----
+
+----- stdout (8167 bytes, 126 lines, SHA-256 fc0a1f44a745fb07976b4e1170d820c92ec6884a4c711c0dde01933cac9a260b), verbatim -----
+TurmiteLean.Highways.PlateauBoundary.six_equality_tight_interface : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          v - u =
+              8 *
+                  (TurmiteLean.Highways.PlateauBoundary.rayRises u v true +
+                    TurmiteLean.Highways.PlateauBoundary.rayRises u v false) +
+                6 →
+            ∃ i z,
+              TurmiteLean.Highways.PlateauBoundary.SelectedInterface u v i z ∧
+                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v (TurmiteLean.Parity.axisHalfEdge z) =
+                  2 * TurmiteLean.Highways.PlateauBoundary.columnLevel u v i
+'TurmiteLean.Highways.PlateauBoundary.six_equality_tight_interface' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.six_tight_interface_visits : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          v - u =
+              8 *
+                  (TurmiteLean.Highways.PlateauBoundary.rayRises u v true +
+                    TurmiteLean.Highways.PlateauBoundary.rayRises u v false) +
+                6 →
+            ∀ (i z : Int),
+              TurmiteLean.Highways.PlateauBoundary.SelectedInterface u v i z →
+                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v (TurmiteLean.Parity.axisHalfEdge z) =
+                    2 * TurmiteLean.Highways.PlateauBoundary.columnLevel u v i →
+                  have m := TurmiteLean.Highways.PlateauBoundary.linkSide i z;
+                  TurmiteLean.Highways.PlateauBoundary.columnLevel u v i = 1 ∧
+                    TurmiteLean.Highways.PlateauBoundary.linkCount u v i z = 1 ∧
+                      TurmiteLean.Highways.PlateauBoundary.oddLinks u v i z = 1 ∧
+                        TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                              { cell := (i, 0), side := TurmiteLean.Side.north } =
+                            7 ∧
+                          TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                { cell := (i, 0), side := TurmiteLean.Side.south } =
+                              0 ∧
+                            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (i, 0), side := m.opposite } =
+                                3 ∧
+                              TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (i, 0), side := m } = 4 ∧
+                                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                      { cell := (z, 0), side := TurmiteLean.Side.north } =
+                                    1 ∧
+                                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                        { cell := (z, 0), side := TurmiteLean.Side.south } =
+                                      2 ∧
+                                    TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (z, 0), side := m } =
+                                        3 ∧
+                                      TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                            { cell := (z, 0), side := m.opposite } =
+                                          0 ∧
+                                        TurmiteLean.Highways.PlateauRowZero.visitTotal u v (i, 0) = 7 ∧
+                                          TurmiteLean.Highways.PlateauRowZero.visitTotal u v (z, 0) = 3 ∧
+                                            ∀ (t : Nat),
+                                              u ≤ t →
+                                                t < v →
+                                                  TurmiteLean.Parity.visitCount
+                                                        (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) (i, 0) ≤
+                                                      1 ∧
+                                                    TurmiteLean.Parity.visitCount
+                                                        (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) (z, 0) ≤
+                                                      1
+'TurmiteLean.Highways.PlateauBoundary.six_tight_interface_visits' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.six_tight_interface_first_lap : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          v - u =
+              8 *
+                  (TurmiteLean.Highways.PlateauBoundary.rayRises u v true +
+                    TurmiteLean.Highways.PlateauBoundary.rayRises u v false) +
+                6 →
+            ∀ (i z : Int),
+              TurmiteLean.Highways.PlateauBoundary.SelectedInterface u v i z →
+                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v (TurmiteLean.Parity.axisHalfEdge z) =
+                    2 * TurmiteLean.Highways.PlateauBoundary.columnLevel u v i →
+                  have m := TurmiteLean.Highways.PlateauBoundary.linkSide i z;
+                  ∃ q,
+                    u ≤ q ∧
+                      q < v ∧
+                        q % 2 = 1 ∧
+                          (∀ (t : Nat),
+                              u ≤ t →
+                                t < q →
+                                  TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                                        (i, 0) =
+                                      0 ∧
+                                    TurmiteLean.Parity.visitCount
+                                        (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) (z, 0) =
+                                      0) ∧
+                            TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter q TurmiteLean.Parity.blank)
+                                  (i, 0) =
+                                1 ∧
+                              TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter q TurmiteLean.Parity.blank)
+                                    (z, 0) =
+                                  1 ∧
+                                TurmiteLean.Highways.PlateauBoundary.linkAlone i z q ∧
+                                  (∀ (t : Nat),
+                                      u ≤ t → t < v → (TurmiteLean.Highways.PlateauBoundary.linkAlone i z t ↔ t = q)) ∧
+                                    TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter q TurmiteLean.Parity.blank)
+                                        { cell := (i, 0), side := TurmiteLean.Side.north } ∧
+                                      TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter q TurmiteLean.Parity.blank)
+                                          { cell := (z, 0), side := TurmiteLean.Side.north } ∧
+                                        (TurmiteLean.Parity.tiling
+                                                  (TurmiteLean.Parity.lapIter q TurmiteLean.Parity.blank) (i, 0)).mate
+                                              TurmiteLean.Side.north =
+                                            m.opposite ∧
+                                          (TurmiteLean.Parity.tiling
+                                                    (TurmiteLean.Parity.lapIter q TurmiteLean.Parity.blank) (z, 0)).mate
+                                                TurmiteLean.Side.north =
+                                              m ∧
+                                            TurmiteLean.Parity.OnGamma
+                                                (TurmiteLean.Parity.lapIter q TurmiteLean.Parity.blank)
+                                                (TurmiteLean.Parity.axisHalfEdge (i - z)) ∧
+                                              TurmiteLean.Highways.PlateauTwelveLap.blockDouble (0, 0)
+                                                (TurmiteLean.Highways.PlateauBoundary.rayBlock (z - i)) q
+'TurmiteLean.Highways.PlateauBoundary.six_tight_interface_first_lap' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+----- end stdout -----
+
+Comparison with the source
+  The three full printed types agree with the source statements: the binders u v : Nat, the hypotheses u % 2 = 1, v % 2 = 1,
+  u < v, BlankReturnDataEq u v and v - u = 8 * (rayRises u v true + rayRises u v false) + 6 in this order, and the conclusions
+  with their grouping. The first type then asserts the existence of i and z. The other two are for all i z : Int with the two
+  further hypotheses SelectedInterface u v i z and edgeWeight u v (axisHalfEdge z) = 2 * columnLevel u v i, and define
+  m = linkSide i z. There are no other hypotheses. The let bindings of the source are printed as have.
+  Each of the three axiom reports lists exactly propext, Classical.choice and Quot.sound.
+  A text scan of the source finds no sorry, admit, axiom, native_decide, bv_decide, unsafe, opaque, implemented_by, extern,
+  set_option, #eval or #reduce. The kernel-checked decide is used only in four private lemmas, for finite tables over colours,
+  sides, rotors and tiles.
+
+Notation, as in the source
+  Laps have their absolute index in the blank LLRR history. Weights, visits and tallies cover the laps of [u, v). Columns are
+  signed coordinates on row zero.
+  D = v - u, the separation.
+  V = rayRises u v true + rayRises u v false, the sum of the cumulative level rises on the west and east rays.
+  A selected interface is a pair of columns (i, z), with cells I = (i, 0) and Z = (z, 0). Either i is the large column nearest
+  to the origin on its ray and z is the next column towards the origin, or i is the outermost large column on its side, all large
+  columns lie on that ray and z is the next column away from the origin.
+  It is tight if the south weight of Z is twice the level of i. This is a condition on one interface.
+  The link is the common edge of I and Z. It is the side m of Z and the side m.opposite of I.
+  linkAlone i z t: the lap t uses the link and does not use the south edge of Z.
+
+The results, for all natural numbers u < v, both odd, with equal blank return data (BlankReturnDataEq u v) and D = 8V + 6
+  six_equality_tight_interface: at least one selected interface is tight.
+  six_tight_interface_visits: at any tight selected interface the level of i is one, I has seven visits and Z has three, and
+  each cell is visited at most once per lap. The weights of I are 7 north, 0 south, 3 at the link and 4 on the opposite side.
+  Those of Z are 1 north, 2 south, 3 at the link and 0 on the opposite side. Exactly one lap of [u, v) satisfies linkAlone, and
+  it is odd.
+  six_tight_interface_first_lap: at any tight selected interface the first visit to either cell in [u, v) is on one odd lap q,
+  which visits both cells once. On q the north edge of each cell is used and is paired with the link. The lap q crosses row zero
+  at i - z and visits the origin twice from the block rayBlock (z - i). It is the unique lap of [u, v) that satisfies linkAlone.
+
+Limits
+  The uniqueness of q concerns linkAlone only. It is not claimed that q is the only lap visiting both cells: later laps may use
+  the link together with the south edge of Z.
+  These are necessary conditions on a pair with D = 8V + 6. It is not claimed that such a pair exists, nor that none exists.
+  The build was the focused one above. The full suite was not built.

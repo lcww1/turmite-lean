@@ -1,0 +1,152 @@
+M2: omissions in a ten-lap window and triggers of the reflected loop, focused kernel verification
+
+Base commit (the sole parent):  118480320bd2aaab4cd4af33a855264d22b1d0ce
+Its parent:                     78d9412d9a5d25316bd78700bfab0ed84f748bcb
+Its tree:                       77c672c8305b9f3dda9b07b1990f246e01b81502
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version (exit code 0):   Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version (exit code 0):   Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source: TurmiteLean/Highways/PlateauTenLap/OmissionsAndLoops.lean
+  accepted SHA-256  56b5af6da50b8ac83727879b454140f7da2c6ed4620a946a3b9050649d8eb699  (15028 bytes, 304 lines)
+  copied SHA-256    56b5af6da50b8ac83727879b454140f7da2c6ed4620a946a3b9050649d8eb699  (15028 bytes, 304 lines)
+  cmp of the copy against the accepted file: exit code 0 (identical)
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauTenLap.OmissionsAndLoops
+  exit code: 0
+  target job line (duration omitted): ✔ [199/199] Built TurmiteLean.Highways.PlateauTenLap.OmissionsAndLoops
+  success line:                       Build completed successfully (199 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout are axiom reports from 10 inherited modules, none from the target.
+
+Fresh check, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (472 bytes, 15 lines, SHA-256 5ff6de50ed57568500b477a7cafa99627cd9426d832763f3975689992fdd3360), verbatim -----
+import TurmiteLean.Highways.PlateauTenLap.OmissionsAndLoops
+open TurmiteLean.Highways.PlateauTenLap
+#print NoRowNorth
+#print WestLoopAt
+#print EastLoopAt
+#check @successive_uses_odd
+#print axioms successive_uses_odd
+#check @ten_lap_two_omissions
+#print axioms ten_lap_two_omissions
+#check @ten_lap_omission_distance
+#print axioms ten_lap_omission_distance
+#check @west_loop_trigger
+#print axioms west_loop_trigger
+#check @east_loop_trigger
+#print axioms east_loop_trigger
+----- end stdin -----
+
+----- stdout (3960 bytes, 67 lines, SHA-256 bacb4309b522f7c60332d7a21cf82c344769ed83fec17cd9281268de0384fbd0), verbatim -----
+def TurmiteLean.Highways.PlateauTenLap.NoRowNorth : Nat → Prop :=
+fun t =>
+  ∀ (i : Int),
+    ¬TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+        { cell := (i, 0), side := TurmiteLean.Side.north }
+def TurmiteLean.Highways.PlateauTenLap.WestLoopAt : Nat → Prop :=
+fun t =>
+  (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) (0, 0)).mate
+        TurmiteLean.Side.south =
+      TurmiteLean.Side.west ∧
+    (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) (-1, 0)).mate
+        TurmiteLean.Side.east =
+      TurmiteLean.Side.south
+def TurmiteLean.Highways.PlateauTenLap.EastLoopAt : Nat → Prop :=
+fun t =>
+  (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) (0, 0)).mate
+        TurmiteLean.Side.south =
+      TurmiteLean.Side.east ∧
+    (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) (1, 0)).mate
+        TurmiteLean.Side.west =
+      TurmiteLean.Side.south
+successive_uses_odd : ∀ (q : TurmiteLean.LatticeHalfEdge) (s t : Nat),
+  s < t →
+    TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank) q →
+      TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) q →
+        (∀ (r : Nat),
+            s < r → r < t → ¬TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter r TurmiteLean.Parity.blank) q) →
+          (t - s) % 2 = 1
+'TurmiteLean.Highways.PlateauTenLap.successive_uses_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+ten_lap_two_omissions : ∀ (u : Nat) (q : TurmiteLean.LatticeHalfEdge),
+  TurmiteLean.Highways.PlateauRowZero.edgeWeight u (u + 10) q = 8 →
+    ∃ a b,
+      a < b ∧
+        b < 10 ∧
+          (b = a + 1 ∨ a = 0 ∧ b = 9) ∧
+            ∀ (k : Nat),
+              k < 10 →
+                (¬TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter (u + k) TurmiteLean.Parity.blank) q ↔
+                  k = a ∨ k = b)
+'TurmiteLean.Highways.PlateauTenLap.ten_lap_two_omissions' depends on axioms: [propext, Classical.choice, Quot.sound]
+ten_lap_omission_distance : ∀ (u : Nat) (q : TurmiteLean.LatticeHalfEdge),
+  TurmiteLean.Highways.PlateauRowZero.edgeWeight u (u + 10) q = 8 →
+    ∀ (a b : Nat),
+      a < b →
+        b < 10 →
+          ¬TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter (u + a) TurmiteLean.Parity.blank) q →
+            ¬TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter (u + b) TurmiteLean.Parity.blank) q →
+              b - a = 1 ∨ b - a = 9
+'TurmiteLean.Highways.PlateauTenLap.ten_lap_omission_distance' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+west_loop_trigger : ∀ (t : Nat),
+  TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+      { cell := (-1, 0), side := TurmiteLean.Side.east } →
+    ¬TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+          { cell := (-1, 0), side := TurmiteLean.Side.west } →
+      TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank (-1, 0) = 0 →
+        WestLoopAt t ∧ NoRowNorth t ∨ WestLoopAt (t + 1) ∧ NoRowNorth (t + 1)
+'TurmiteLean.Highways.PlateauTenLap.west_loop_trigger' depends on axioms: [propext, Classical.choice, Quot.sound]
+east_loop_trigger : ∀ (t : Nat),
+  TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+      { cell := (1, 0), side := TurmiteLean.Side.west } →
+    ¬TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+          { cell := (1, 0), side := TurmiteLean.Side.east } →
+      TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank (1, 0) = 2 →
+        EastLoopAt t ∧ NoRowNorth t ∨ EastLoopAt (t + 1) ∧ NoRowNorth (t + 1)
+'TurmiteLean.Highways.PlateauTenLap.east_loop_trigger' depends on axioms: [propext, Classical.choice, Quot.sound]
+----- end stdout -----
+
+Type review: the three printed definitions and the five printed types were compared by reading with the accepted source.
+"The lap at t" is the lap of the blank history from its return t. A lap uses a half-edge when the half-edge is on the
+distinguished curve of that lap, and omits it otherwise.
+NoRowNorth (line 43)
+  The lap at t uses no north side of row zero, at any integer column.
+WestLoopAt (line 47)
+  At t the origin tile pairs south with west and the tile at (-1,0) pairs east with south.
+EastLoopAt (line 52)
+  At t the origin tile pairs south with east and the tile at (1,0) pairs west with south.
+successive_uses_odd (line 73)
+  For an arbitrary half-edge q and arbitrary laps s < t of the blank history that both use q, with every lap strictly
+  between them omitting q, t - s is odd. No parity of s or t and no bound on t - s is assumed.
+ten_lap_two_omissions (line 169)
+  For any u and any half-edge q of weight 8 over [u, u + 10) there are offsets a < b < 10, with b = a + 1 or
+  (a, b) = (0, 9), such that for every k < 10 the lap at u + k omits q if and only if k = a or k = b.
+ten_lap_omission_distance (line 203)
+  Under the same weight hypothesis, any supplied offsets a < b < 10 at which q is omitted satisfy b - a = 1 or b - a = 9.
+west_loop_trigger (line 267)
+  If the lap at t uses the east side of (-1,0), does not use its west side, and the symbol at (-1,0) is 0, then
+  WestLoopAt and NoRowNorth both hold at t, or both hold at t + 1.
+east_loop_trigger (line 287)
+  If the lap at t uses the west side of (1,0), does not use its east side, and the symbol at (1,0) is 2, then
+  EastLoopAt and NoRowNorth both hold at t, or both hold at t + 1.
+  In each trigger the side used is the inward one, facing the origin, and the loop and the absence of row-zero north
+  sides hold at one common lap.
+Verdict: the three printed definitions and all five printed types, every binder and hypothesis included, agree with the
+source.
+Axioms: each of the five theorems uses exactly propext, Classical.choice and Quot.sound.
+Source scan: no sorry, admit, axiom declaration, native_decide, unsafe, extern, implemented_by, opaque, set_option,
+macro, elab, #eval or #reduce.
+
+Scope: these are local implications about laps of the blank history. The omission results concern one half-edge over one
+window of ten laps and assume its weight is 8; the triggers concern one lap and its successor and assume the stated
+sides and symbol. Nothing here proves that any of these hypotheses occurs. No pair of returns with equal return data is
+assumed or considered, and separation ten of such a pair is not excluded.

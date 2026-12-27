@@ -1,0 +1,108 @@
+M2: outer confinement for large T in the case F1 at separation eighteen, focused kernel verification
+
+Base commit (the sole parent):  b308cbc414997f26cbee7293e1faba5656e0fc10
+Its parent:                     22e62e3e37349ebf91a792e291a62cb479758d71
+Its tree:                       a30f8827adc3662c57610f7014866298582d149a
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version (exit code 0):   Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version (exit code 0):   Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source, the same relative path in the accepted reviewed set and in this commit, mode 100644 here
+  TurmiteLean/Highways/PlateauEighteenLap/F1OuterConfinement.lean  (20369 bytes, 375 lines)
+    accepted SHA-256: f1399e30eacc21b75f5efa637894a2ba45e508ef2181b9048bf264bfc0bfb541
+    copied   SHA-256: f1399e30eacc21b75f5efa637894a2ba45e508ef2181b9048bf264bfc0bfb541
+  Comparison: byte-for-byte identical (cmp). Nothing was edited. The build and the check below ran on these bytes.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauEighteenLap.F1OuterConfinement
+  exit code: 0
+  target job line (duration omitted):
+    ✔ [250/250] Built TurmiteLean.Highways.PlateauEighteenLap.F1OuterConfinement
+  success line: Build completed successfully (250 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the new one.
+
+Fresh check in a separate process, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (205 bytes, 5 lines, SHA-256 edb73a6086d725a8ab5b7fae431bb1c1bbe3aab81a49206ae535a473f9d7a103), verbatim -----
+import TurmiteLean.Highways.PlateauEighteenLap.F1OuterConfinement
+open TurmiteLean.Highways.PlateauEighteenLap
+#print rayCoord18
+#check @f1_large_outer_confinement
+#print axioms f1_large_outer_confinement
+----- end stdin -----
+
+----- stdout (2563 bytes, 44 lines, SHA-256 810eacb88e32037cd40dfe4778380b1eedc23c5829c41d729b59572764c5e768), verbatim -----
+def TurmiteLean.Highways.PlateauEighteenLap.rayCoord18 : TurmiteLean.Rotor → Int → Int :=
+fun b i => if b = TurmiteLean.Rotor.left then -i else i
+f1_large_outer_confinement : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 18 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (b : TurmiteLean.Rotor) (p : Nat),
+              Heavy18 u v b →
+                CommonClock18 u v b p →
+                  ZeroOut18 u b p →
+                    w18 u v b = 4 →
+                      ∀ (slots : List Nat),
+                        F1LinksAt u p b 0 slots →
+                          TurmiteLean.Parity.visitCount
+                                (TurmiteLean.Parity.lapIter (lap18 u p 0) TurmiteLean.Parity.blank) (cellV18 b) =
+                              0 →
+                            q18 u v b = 4 →
+                              (∃ t,
+                                  u ≤ t ∧
+                                    t < v ∧
+                                      TurmiteLean.Parity.visitCount
+                                          (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) (cellJ18 b) =
+                                        2) →
+                                lap18 u p 5 = u →
+                                  7 ≤
+                                      TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                        { cell := cellT18 b, side := TurmiteLean.Side.north } →
+                                    ∃ r,
+                                      4 ≤ r ∧
+                                        r % 2 = 0 ∧
+                                          TurmiteLean.Highways.PlateauFourteenLap.OuterLargeColumn u v (rayCoord18 b r)
+                                              (rayCoord18 b (r + 1)) ∧
+                                            F1Side18 u p (rayCoord18 b (r + 1), 0) TurmiteLean.Side.south
+                                                [8, 9, 16, 17] ∧
+                                              ∀ (t : Nat) (a : Int),
+                                                u ≤ t →
+                                                  t < v →
+                                                    TurmiteLean.Highways.PlateauSixteenLap.ActiveCrossing t a →
+                                                      3 ≤ rayCoord18 b a ∧ rayCoord18 b a ≤ r + 1
+'TurmiteLean.Highways.PlateauEighteenLap.f1_large_outer_confinement' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+----- end stdout -----
+
+Comparison with the source
+  The printed definition of rayCoord18 and the full printed type were read against the accepted source, with all binders and
+  premises. The premises are those of f1_large_north_seven, with T north weight at least 7. There is no premise on the schedule
+  of B = V2-J2 (V2, J2 the cells above V, J) and none on a sign. One even r >= 4 serves the outer column, the south schedule at
+  the signed column r + 1 and the bounds on the crossings. The axiom report lists exactly propext, Classical.choice and
+  Quot.sound.
+  A text scan of the source finds no sorry, admit, axiom, native_decide, bv_decide, unsafe, opaque, implemented_by, extern,
+  set_option, #eval or #reduce.
+
+Scope
+  f1_large_outer_confinement: the common F1 hypotheses for separation 18 are assumed, with T north weight at least 7. These are:
+  u and v = u + 18 are odd with BlankReturnDataEq u v. Heavy18, CommonClock18 and ZeroOut18 hold, w18 = 4, F1LinksAt with the
+  exceptional offset 0, V silent at the offset 0, q18 = 4, some lap t with u <= t < v has a double visit to J, and
+  lap18 u p 5 = u.
+  Signed distance from the origin is positive on the ray of T (rayCoord18). There is one even r >= 4 such that the signed column
+  r is the outermost large column on T's ray. Its outward neighbour r + 1 has south uses exactly at the offsets 8, 9, 16, 17.
+  Every active crossing of a lap t with u <= t < v has signed distance from 3 to r + 1 inclusive.
+
+Limits
+  None of the premises is derived here. The result is a necessary condition on a hypothetical pair. The value of r is not
+  determined. Neither schedule of B, nor the north weight h = 7 of T, nor the separation 18 is excluded here. The existence of
+  such a pair is not claimed.

@@ -1,0 +1,243 @@
+M2: the visits to the light neighbour Y and the order of the five B blocks at W = 20, focused kernel verification
+
+Base commit (the sole parent):  2076bcd3ff826e5ccd52095c0ed46a8407e4ec1f
+Its parent:                     82be567ba0f98a25e5cf078b5167792b02c70707
+Its tree:                       ee23671d24b2c860bc426e7ac9d7d1c73df444a4
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version (exit code 0):   Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version (exit code 0):   Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source: TurmiteLean/Highways/PlateauSixteenLap/YBlockOrder.lean
+  SHA-256  2ba35e51755117cf8d01f48b6dacd8f27b41fe10367644d1ac3e69133cadd76d  (36031 bytes, 640 lines)
+  The committed file is the reviewed and accepted trial source byte for byte (cmp), including comments, whitespace and
+  the final LF. The build and the check below were run on these bytes.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauSixteenLap.YBlockOrder
+  exit code: 0
+  target job line (duration omitted): ✔ [222/222] Built TurmiteLean.Highways.PlateauSixteenLap.YBlockOrder
+  success line:                       Build completed successfully (222 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the target.
+
+Fresh check in a separate process, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (422 bytes, 15 lines, SHA-256 252a652a765246869faf0d344195ed80d758bfd9f9f45605451e39db911739eb), verbatim -----
+import TurmiteLean.Highways.PlateauSixteenLap.YBlockOrder
+open TurmiteLean.Highways.PlateauSixteenLap
+#print prLap
+#print splitStart
+#print lightCell
+#print FiveBBlocks
+#print YVisitPattern
+#check @prLap_window
+#print axioms prLap_window
+#check @twenty_y_lap
+#print axioms twenty_y_lap
+#check @twenty_y_order_of_layout
+#print axioms twenty_y_order_of_layout
+#check @twenty_y_block_order
+#print axioms twenty_y_block_order
+----- end stdin -----
+
+----- stdout (7580 bytes, 122 lines, SHA-256 449d18af686c81597f2b831127e216106d1c7b2a6c0514ad170b1c6818fb916c), verbatim -----
+def TurmiteLean.Highways.PlateauSixteenLap.prLap : Nat → Nat → Nat → Nat → Nat :=
+fun u v p k => u + ((if p % 2 = 0 then p else mirrorMate u v p) - u + k) % 16
+def TurmiteLean.Highways.PlateauSixteenLap.splitStart : Nat → Nat :=
+fun p => 2 + 2 * (p % 2)
+def TurmiteLean.Highways.PlateauSixteenLap.lightCell : TurmiteLean.Rotor → TurmiteLean.Cell :=
+fun b => pairCell (otherBlock b)
+def TurmiteLean.Highways.PlateauSixteenLap.FiveBBlocks : Nat → Nat → TurmiteLean.Rotor → Nat → Nat → Prop :=
+fun u v b p r =>
+  have L := prLap u v p;
+  have a := splitStart p;
+  (∀ (j : Nat), j < 4 → groupLap u r j = L (a + 4 + j)) ∧
+    GroupVisit (0, 0) (otherBlock b) 0 2 (L (p % 2)) ∧
+      GroupVisit (0, 0) (otherBlock b) 0 1 (L a) ∧
+        GroupVisit (0, 0) (otherBlock b) 1 1 (L (a + 1)) ∧
+          GroupVisit (0, 0) (otherBlock b) 0 2 (L (a + 4)) ∧
+            GroupVisit (0, 0) (otherBlock b) 0 2 (L (a + 7)) ∧
+              GroupVisit (0, 0) (otherBlock b) 0 1 (L (a + 10)) ∧
+                GroupVisit (0, 0) (otherBlock b) 1 1 (L (a + 11)) ∧
+                  ∀ (k : Nat),
+                    k < 16 →
+                      (TurmiteLean.Parity.rotorOf (TurmiteLean.Parity.lapIter (L k) TurmiteLean.Parity.blank (0, 0)) =
+                            otherBlock b ↔
+                          k = p % 2 ∨ k = a ∨ k = a + 1 ∨ k = a + 4 ∨ k = a + 7 ∨ k = a + 10 ∨ k = a + 11) ∧
+                        (TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter (L k) TurmiteLean.Parity.blank)
+                              (0, 0) =
+                            2 ↔
+                          k = 0 ∨ k = 1 ∨ k = a + 4 ∨ k = a + 7)
+def TurmiteLean.Highways.PlateauSixteenLap.YVisitPattern : Nat → Nat → TurmiteLean.Rotor → Nat → Prop :=
+fun u v b p =>
+  have L := prLap u v p;
+  have a := splitStart p;
+  ∀ (k : Nat),
+    k < 16 →
+      have σ := TurmiteLean.Parity.lapIter (L k) TurmiteLean.Parity.blank;
+      have y := lightCell b;
+      TurmiteLean.Parity.visitCount σ y ≤ 1 ∧
+        ¬TurmiteLean.Parity.OnGamma σ { cell := y, side := pairSide (otherBlock b) } ∧
+          (TurmiteLean.Parity.OnGamma σ { cell := y, side := (pairSide (otherBlock b)).opposite } ↔
+              TurmiteLean.Parity.visitCount σ y = 1) ∧
+            (TurmiteLean.Parity.OnGamma σ { cell := y, side := TurmiteLean.Side.north } ↔
+                k = 0 ∨ k = 1 ∨ k = a + 4 ∨ k = a + 7) ∧
+              (TurmiteLean.Parity.OnGamma σ { cell := y, side := TurmiteLean.Side.south } ↔
+                  k = a ∨ k = a + 1 ∨ k = a + 10 ∨ k = a + 11) ∧
+                (TurmiteLean.Parity.OnGamma σ { cell := y, side := TurmiteLean.Side.north } ↔
+                    TurmiteLean.Parity.visitCount σ (0, 0) = 2) ∧
+                  (TurmiteLean.Parity.OnGamma σ { cell := y, side := TurmiteLean.Side.south } ↔
+                    TurmiteLean.Parity.rotorOf (σ (0, 0)) = otherBlock b ∧ TurmiteLean.Parity.visitCount σ (0, 0) = 1)
+prLap_window : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v = u + 16 →
+      ∀ (p : Nat),
+        u ≤ p →
+          p < v →
+            (∀ (k : Nat), u ≤ prLap u v p k ∧ prLap u v p k < v) ∧
+              (∀ (i j : Nat), i < 16 → j < 16 → prLap u v p i = prLap u v p j → i = j) ∧
+                (∀ (t : Nat), u ≤ t → t < v → ∃ k, k < 16 ∧ prLap u v p k = t) ∧
+                  (∀ (k : Nat), prLap u v p (k + 1) = if prLap u v p k + 1 = v then u else prLap u v p k + 1) ∧
+                    prLap u v p (p % 2) = p ∧ prLap u v p (1 - p % 2) = mirrorMate u v p
+'TurmiteLean.Highways.PlateauSixteenLap.prLap_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+twenty_y_lap : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 16 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } =
+                20 →
+              ∀ (b : TurmiteLean.Rotor),
+                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := pairSide b } = 12 →
+                  ∀ (p r : Nat),
+                    PRSouth u v b p r →
+                      ∀ (t : Nat),
+                        u ≤ t →
+                          t < v →
+                            have σ := TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank;
+                            have y := lightCell b;
+                            TurmiteLean.Parity.visitCount σ y ≤ 1 ∧
+                              ¬TurmiteLean.Parity.OnGamma σ { cell := y, side := pairSide (otherBlock b) } ∧
+                                (TurmiteLean.Parity.OnGamma σ
+                                      { cell := y, side := (pairSide (otherBlock b)).opposite } ↔
+                                    TurmiteLean.Parity.visitCount σ y = 1) ∧
+                                  (TurmiteLean.Parity.visitCount σ y = 1 ↔
+                                      TurmiteLean.Parity.rotorOf (σ (0, 0)) = otherBlock b ∨
+                                        TurmiteLean.Parity.visitCount σ (0, 0) = 2) ∧
+                                    (TurmiteLean.Parity.visitCount σ (0, 0) = 2 →
+                                      TurmiteLean.Parity.OnGamma σ { cell := y, side := TurmiteLean.Side.north })
+'TurmiteLean.Highways.PlateauSixteenLap.twenty_y_lap' depends on axioms: [propext, Classical.choice, Quot.sound]
+twenty_y_order_of_layout : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 16 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } =
+                20 →
+              ∀ (b : TurmiteLean.Rotor),
+                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := pairSide b } = 12 →
+                  ∀ (p r : Nat),
+                    PRLayout u v b p r →
+                      OriginDoubles u v b p r → PRSouth u v b p r → YVisitPattern u v b p ∧ FiveBBlocks u v b p r
+'TurmiteLean.Highways.PlateauSixteenLap.twenty_y_order_of_layout' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+twenty_y_block_order : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 16 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } =
+                20 →
+              ∃ b i j p r,
+                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := pairSide b } = 12 ∧
+                  TwoMarks u v b i j ∧
+                    FourUses u v b i j ∧
+                      (p = i ∧ r = j ∨ p = j ∧ r = i) ∧
+                        PRLayout u v b p r ∧
+                          OriginDoubles u v b p r ∧ PRSouth u v b p r ∧ YVisitPattern u v b p ∧ FiveBBlocks u v b p r
+'TurmiteLean.Highways.PlateauSixteenLap.twenty_y_block_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+----- end stdout -----
+
+Review: the five printed definitions and all four printed types were compared by reading with the source, every hypothesis
+and the scope of every quantifier included. The window is [u, v): laps t with u <= t < v, with absolute lap numbers.
+Symbols and rotors are read before the lap. O = (0,0). A is the block b and B the other block. X = pairCell b is the
+neighbour on the side of weight 12 and Y = lightCell b the opposite one. P is p and its mate, R is groupLap u r j for
+j = 0, 1, 2, 3. PRLayout, OriginDoubles and PRSouth are inherited from PairAndGroup.lean; groupLap and GroupVisit from
+FourLapGroup.lean; pairCell, pairSide, otherBlock, mirrorMate, TwoMarks and FourUses from MarkedPairs.lean.
+Definitions
+  prLap u v p k (line 45): the lap k places after the even lap of P in the cyclic order of [u, v), where u follows v - 1.
+  splitStart p (line 49): a = 2 for even p and a = 4 for odd p.
+  lightCell b (line 52): Y = pairCell (otherBlock b).
+           b       X        Y        inward side of Y   outward side of Y
+           left    (-1,0)   (1,0)    west               east
+           right   (1,0)    (-1,0)   east               west
+  FiveBBlocks u v b p r (line 56): lap j of R has the offset a+4+j for j < 4; the seven visits in the table below, each
+  with its symbol and visit count; and for every offset k < 16, O starts in B iff k is one of these seven, and O is
+  visited twice iff k is 0, 1, a+4 or a+7.
+  YVisitPattern u v b p (line 75): for every offset k < 16, Y is visited at most once; its outward side is not used; its
+  inward side is used iff Y is visited once; its north side is used iff k is 0, 1, a+4 or a+7, and iff O is visited
+  twice; its south side is used iff k is a, a+1, a+10 or a+11, and iff O starts in B and is visited once.
+
+The schedule, with north and south the physical sides of Y:
+    offset              p%2     a      a+1    a+4    a+7    a+10   a+11
+    O                   B0 d    B0 s   B1 s   B0 d   B0 d   B0 s   B1 s
+    Y                   N       S      S      N      N      S      S
+    offset, p even      0       2      3      6      9      12     13
+    offset, p odd       1       4      5      8      11     14     15
+  The digit is the parity of the symbol in its block; s and d are exactly one and exactly two visits. The mate of p has
+  the offset 1 - p%2: there O is visited twice from A and Y once through N. At the other eight offsets O starts in A and
+  is not visited twice, and Y is not visited (twenty_y_lap).
+
+What each theorem assumes. "Base" is: u and v odd, u < v, v = u + 16 and equal return data of the blank history.
+                                  Base   W = 20   weight 12   other premises
+  prLap_window (102)              no     no       no          u odd, v = u + 16, u <= p < v; no return data
+  twenty_y_lap (278)              yes    yes      yes         PRSouth u v b p r, u <= t < v
+  twenty_y_order_of_layout (570)  yes    yes      yes         PRLayout, OriginDoubles and PRSouth for u v b p r
+  twenty_y_block_order (628)      yes    yes      no          none; b, i, j, p and r are conclusions
+W is the sum of the west and the east weight of O. "Weight 12" is the premise that O has weight 12 on its side pairSide b.
+In the second and third theorems b is arbitrary, left or right.
+
+Results
+  prLap_window: every prLap lies in [u, v); the offsets 0, ..., 15 give each lap of the window exactly once; the next
+  offset is the next lap, with u after v - 1; p has the offset p%2 and its mate the offset 1 - p%2. Pure arithmetic.
+  twenty_y_lap: on each lap of the window Y is visited at most once and never through its outward side; it is visited
+  exactly when O starts in B or is visited twice; if O is visited twice, Y is used on its north side.
+  twenty_y_order_of_layout: YVisitPattern for b and p, and FiveBBlocks for b, p and r.
+  twenty_y_block_order: there are b, i, j, p and r such that O has weight 12 on pairSide b, TwoMarks and FourUses hold for
+  b, i and j, (p, r) is (i, j) or (j, i), and PRLayout, OriginDoubles, PRSouth, YVisitPattern and FiveBBlocks hold.
+The reading at separation D = v - u = 16 and W = 20
+  Y has eight visits, all single and inward: N N S S N N S S from the even lap of P, and S S N N S S N N from the first S
+  after P. This is the cyclic order of the visits; consecutive visits need not be consecutive laps.
+  The five B blocks at O are, in cyclic order from P: the double at p, the two singles a, a+1, the first double of R, the
+  last double of R, and the two singles a+10, a+11.
+  R starts at offset 6 for even p and at offset 8 for odd p.
+Points checked
+  The index: offsets count from the even lap of P, not from u or from p.
+  The join: the successor of v - 1 is u, so the schedule may cross the join at any place. All offsets used are at most 15.
+  All offsets of Y: the two lists of four are disjoint for both parities of p, and both equivalences cover every k < 16.
+  Physical sides: both values of b, as in the table of sides; north and south do not depend on b.
+  Both mark orders: p may be the earlier or the later mark. The parities of p and r are not restricted. r is the first
+  lap of R if it is even and the last if it is odd.
+  Same witnesses: the b, i, j, p and r of twenty_pr_decomposition serve all conjuncts of twenty_y_block_order, the two new
+  ones included.
+Verdict: the definitions and all four types agree with the source and with the schedule above.
+Axioms: each of the four theorems depends on exactly propext, Classical.choice and Quot.sound.
+Source scan: no sorry, admit, axiom declaration, native_decide, unsafe, extern, implemented_by, opaque, set_option,
+macro, elab, #eval or #reduce. The two uses of decide +kernel (lines 321 and 333) are finite tables of pure arithmetic on
+the residues oRes and yRes; they mention no lap, field or history. No stage is evaluated.
+
+Scope: these are conditional statements about a hypothetical pair of odd returns at separation sixteen with equal return
+data and W = 20. They are necessary conditions. No occurrence of such a pair, no exclusion of separation sixteen or of
+W = 20 and no stronger gap bound is claimed or proved here.

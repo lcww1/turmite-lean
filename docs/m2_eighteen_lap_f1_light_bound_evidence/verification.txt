@@ -1,0 +1,146 @@
+M2: the light side of row one (case F1) at separation eighteen, focused kernel verification
+
+Base commit (the sole parent):  9acc0cae1d599eb513559b6ed32ef08977cd117c
+Its parent:                     30a99d030efa2fe3b82c50b5242a3a513e0da217
+Its tree:                       b05a078c24c3fe5ceb0b9bbc4384db19f8a62acf
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version (exit code 0):   Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version (exit code 0):   Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source, before (the trial file) and after (the committed file)
+  TurmiteLean/Highways/PlateauEighteenLap/F1LightBound.lean  (29820 bytes before, 29823 bytes after, 523 lines)
+    before SHA-256: e03690affa219b76fbb563f511f35fb4b111b8c1ff105bb28d6705a97e012706
+    after  SHA-256: ddad0109e8c81d75a216e0c5f7a7ac6cb491296178fbf0df300167be0b8084c4
+  The two differ by one literal replacement in the opening header comment, at byte offset 3182 (line 38). The old text
+  occurs once. Undoing the replacement gives back the trial bytes, so every proof, definition, other comment and whitespace
+  character is unchanged.
+    old: leave only z = 4 below the bound.
+    new: force equality in the bound z ≤ 4.
+  The build and the check below were run on the committed bytes.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauEighteenLap.F1LightBound
+  exit code: 0
+  target job line (duration omitted): ✔ [240/240] Built TurmiteLean.Highways.PlateauEighteenLap.F1LightBound
+  success line:                       Build completed successfully (240 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the new one.
+
+Fresh check in a separate process, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (342 bytes, 11 lines, SHA-256 4404dac4ff93ef9716fd00094c6a1a4f39355ba630536b810568813cf158740d), verbatim -----
+import TurmiteLean.Highways.PlateauEighteenLap.F1LightBound
+open TurmiteLean.Highways.PlateauEighteenLap
+#print z18
+#check @f1_light_outward
+#print axioms f1_light_outward
+#check @f1_light_bound
+#print axioms f1_light_bound
+#check @f1_q_three_initial
+#print axioms f1_q_three_initial
+#check @f1_q_three_z_four
+#print axioms f1_q_three_z_four
+----- end stdin -----
+
+----- stdout (4159 bytes, 71 lines, SHA-256 159f7dd4d1b5449a4d90bc3d46cca33ff64cf1428ca437426620da708a5e2cc3), verbatim -----
+def TurmiteLean.Highways.PlateauEighteenLap.z18 : Nat → Nat → TurmiteLean.Rotor → Nat :=
+fun u v b =>
+  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+    { cell := cellZ18 b, side := (TurmiteLean.Highways.PlateauSixteenLap.pairSide b).opposite }
+f1_light_outward : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 18 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (b : TurmiteLean.Rotor) (p : Nat),
+              Heavy18 u v b →
+                CommonClock18 u v b p →
+                  ZeroOut18 u b p →
+                    ∀ (t : Nat),
+                      u ≤ t →
+                        t < v →
+                          TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                              { cell := cellJ18 (TurmiteLean.Highways.PlateauSixteenLap.otherBlock b),
+                                side := (TurmiteLean.Highways.PlateauSixteenLap.pairSide b).opposite } →
+                            TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                              { cell := cellP18 (TurmiteLean.Highways.PlateauSixteenLap.otherBlock b),
+                                side := (TurmiteLean.Highways.PlateauSixteenLap.pairSide b).opposite }
+'TurmiteLean.Highways.PlateauEighteenLap.f1_light_outward' depends on axioms: [propext, Classical.choice, Quot.sound]
+f1_light_bound : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 18 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (b : TurmiteLean.Rotor) (p : Nat),
+              Heavy18 u v b →
+                CommonClock18 u v b p →
+                  ZeroOut18 u b p →
+                    have s :=
+                      TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                        { cell := cellP18 (TurmiteLean.Highways.PlateauSixteenLap.otherBlock b),
+                          side := TurmiteLean.Side.north };
+                    have a := o18 u v (TurmiteLean.Highways.PlateauSixteenLap.otherBlock b);
+                    s ≤ 1 ∧ a ≤ s ∧ z18 u v b + a ≤ 2 * (s + a) + 1 ∧ z18 u v b ≤ 4 ∧ (z18 u v b = 4 → s = 1 ∧ a = 1)
+'TurmiteLean.Highways.PlateauEighteenLap.f1_light_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+f1_q_three_initial : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 18 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (b : TurmiteLean.Rotor) (p : Nat),
+              Heavy18 u v b →
+                CommonClock18 u v b p →
+                  ZeroOut18 u b p →
+                    q18 u v b = 3 →
+                      TurmiteLean.Highways.PlateauSeparation.returnMask u v cellU18 ∧
+                        TurmiteLean.Highways.PlateauSeparation.returnMask u v (cellZ18 b) ∧
+                          TurmiteLean.Parity.rotorOf (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank cellU18) =
+                              TurmiteLean.Highways.PlateauSixteenLap.otherBlock b ∧
+                            TurmiteLean.Parity.rotorOf
+                                  (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank (cellZ18 b)) =
+                                TurmiteLean.Highways.PlateauSixteenLap.otherBlock b ∧
+                              ↑(TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank cellU18) % 2 = 1 ∧
+                                ↑(TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank (cellZ18 b)) % 2 = 1
+'TurmiteLean.Highways.PlateauEighteenLap.f1_q_three_initial' depends on axioms: [propext, Classical.choice, Quot.sound]
+f1_q_three_z_four : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 18 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (b : TurmiteLean.Rotor) (p : Nat),
+              Heavy18 u v b → CommonClock18 u v b p → ZeroOut18 u b p → q18 u v b = 3 → z18 u v b = 4
+'TurmiteLean.Highways.PlateauEighteenLap.f1_q_three_z_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+----- end stdout -----
+
+Review of the output
+  The printed definition and the 4 theorem types were read against the source, with all binders, hypotheses and the offset 18.
+  Each of the 4 axiom reports lists exactly propext, Classical.choice and Quot.sound.
+  A text scan of the source finds no sorry, admit, axiom, native_decide, bv_decide, unsafe, opaque, implemented_by, extern,
+  set_option, #eval or #reduce.
+
+Conclusions
+  Case F1: u and v = u + 18 are odd with BlankReturnDataEq u v, b and p satisfy Heavy18 and CommonClock18, and the outward
+  weight of X, the neighbour of the origin O on the side b of weight 12, is 0 (ZeroOut18). Y is the other neighbour of O and
+  P' the cell two steps from O towards Y. U, Z, J' lie above O, Y, P'. Outward means away from O along the row. Over [u, v),
+  q is the weight of the link U-Z, z (z18) that of the link Z-J', s the north weight of P' and a the outward weight of J'.
+  On the other side V lies above X and J above the cell two steps from O towards X, and w is the weight of the link V-J. None
+  of the four theorems assumes w = 4 or anything else about w.
+  - f1_light_outward: for every lap t with u <= t < v, if t uses the outward side of J', then t uses the outward side of P'.
+    This holds lap by lap and in this direction only.
+  - f1_light_bound: s <= 1, a <= s, z + a <= 2 (s + a) + 1 and z <= 4. If z = 4, then s = 1 and a = 1.
+  The other two theorems assume q = 3.
+  - f1_q_three_initial: U and Z are on the return mask, and both start at u in the block otherBlock b with odd symbols.
+  - f1_q_three_z_four: z = 4.
+Limits
+  These are necessary conditions on a hypothetical pair. Neither q = 3 nor q = 4 is excluded or shown to occur. No
+  active lap at P' is asserted, and nothing is stated about row two. The case of outward weight 4 of X is not treated. Nothing
+  here establishes that a pair with separation 18 occurs, or excludes one.

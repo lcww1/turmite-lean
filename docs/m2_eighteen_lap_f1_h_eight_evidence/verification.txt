@@ -1,0 +1,91 @@
+M2: the north weight of T in the case F1 at separation eighteen, focused kernel verification
+
+Base commit (the sole parent):  22e62e3e37349ebf91a792e291a62cb479758d71
+Its parent:                     b7ae502aa18ae9060dbcb81ec3553f1331b34d36
+Its tree:                       ca69d75c6735bc1ff266f3168410a70fbbf273ba
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version (exit code 0):   Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version (exit code 0):   Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source, the same relative path in the accepted reviewed set and in this commit, mode 100644 here
+  TurmiteLean/Highways/PlateauEighteenLap/F1NorthSeven.lean  (21812 bytes, 384 lines)
+    accepted SHA-256: 1fbe74d94ca6ea080aed4566af4639cd4778652404565bb9c35a3300faf8c630
+    copied   SHA-256: 1fbe74d94ca6ea080aed4566af4639cd4778652404565bb9c35a3300faf8c630
+  Comparison: byte-for-byte identical (cmp). Nothing was edited. The build and the check below ran on these bytes.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauEighteenLap.F1NorthSeven
+  exit code: 0
+  target job line (duration omitted):
+    ✔ [249/249] Built TurmiteLean.Highways.PlateauEighteenLap.F1NorthSeven
+  success line: Build completed successfully (249 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the new one.
+
+Fresh check in a separate process, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (169 bytes, 4 lines, SHA-256 d3048c6dfe4b7f8886a379de82ee668df7334e2fccb31390f88766f3e8779bf5), verbatim -----
+import TurmiteLean.Highways.PlateauEighteenLap.F1NorthSeven
+open TurmiteLean.Highways.PlateauEighteenLap
+#check @f1_large_north_seven
+#print axioms f1_large_north_seven
+----- end stdin -----
+
+----- stdout (1702 bytes, 33 lines, SHA-256 81901aeff7d102f98775540414f95665aec2bacb9271206e9cf56898d57fc65c), verbatim -----
+f1_large_north_seven : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 18 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (b : TurmiteLean.Rotor) (p : Nat),
+              Heavy18 u v b →
+                CommonClock18 u v b p →
+                  ZeroOut18 u b p →
+                    w18 u v b = 4 →
+                      ∀ (slots : List Nat),
+                        F1LinksAt u p b 0 slots →
+                          TurmiteLean.Parity.visitCount
+                                (TurmiteLean.Parity.lapIter (lap18 u p 0) TurmiteLean.Parity.blank) (cellV18 b) =
+                              0 →
+                            q18 u v b = 4 →
+                              (∃ t,
+                                  u ≤ t ∧
+                                    t < v ∧
+                                      TurmiteLean.Parity.visitCount
+                                          (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) (cellJ18 b) =
+                                        2) →
+                                lap18 u p 5 = u →
+                                  7 ≤
+                                      TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                        { cell := cellT18 b, side := TurmiteLean.Side.north } →
+                                    TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                        { cell := cellT18 b, side := TurmiteLean.Side.north } =
+                                      7
+'TurmiteLean.Highways.PlateauEighteenLap.f1_large_north_seven' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+----- end stdout -----
+
+Comparison with the source
+  The printed type was read against the accepted source, with all binders and premises. It has the premise that the north weight
+  of T is at least 7, no premise on the schedule of V2-J2, and the conclusion that this weight equals 7. The axiom report lists
+  exactly propext, Classical.choice and Quot.sound.
+  A text scan of the source finds no sorry, admit, axiom, native_decide, bv_decide, unsafe, opaque, implemented_by, extern,
+  set_option, #eval or #reduce.
+
+Scope
+  f1_large_north_seven: under the common large-T hypotheses of case F1 at separation 18, the north weight of T is 7. These are:
+  u and v = u + 18 are odd with BlankReturnDataEq u v. Heavy18, CommonClock18 and ZeroOut18 hold, w18 = 4, F1LinksAt with the
+  exceptional offset 0, V silent at the offset 0, q18 = 4, some lap t with u <= t < v has a double visit to J, lap18 u p 5 = u,
+  and T has north weight at least 7.
+  This excludes the weight 8 for both schedules of B = V2-J2 (V2, J2 the cells above V, J).
+
+Limits
+  None of the premises is derived here. The result is a necessary condition on a hypothetical pair. Neither schedule of B is
+  excluded, and the separation 18 itself is not excluded. The existence of such a pair is not claimed.

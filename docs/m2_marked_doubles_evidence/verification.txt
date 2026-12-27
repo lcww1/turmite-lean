@@ -1,0 +1,157 @@
+M2: the marked-double inequality 2T <= d for arbitrary separations, focused kernel verification
+
+Base commit (the sole parent):  11fc297f479df9bcb829f63f3232325aacc2fcd1
+Its parent:                     7568a081494038a6ff444f6b2367e2e9f1dd0ec7
+Its tree:                       0ab91edd8c318fc75345cd8ee943cffd37409bc7
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version:                 Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version:                 Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source, the same relative path in the accepted reviewed copy and in this commit, mode 100644
+  TurmiteLean/Highways/PlateauBoundary/MarkedDoubles.lean  (35480 bytes, 645 lines)
+    accepted SHA-256: f6e003c6dd942fa0a24de95a84e56e251c83fe5b50886087c8828df6e0207e5a
+    copied   SHA-256: f6e003c6dd942fa0a24de95a84e56e251c83fe5b50886087c8828df6e0207e5a
+  Comparison: byte-for-byte identical (cmp). Nothing was edited. The build and the checks below ran on these bytes.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build (LAKE_ARTIFACT_CACHE=false):
+  lake build TurmiteLean.Highways.PlateauBoundary.MarkedDoubles
+  exit code: 0
+  target job line (duration omitted):
+    ✔ [235/235] Built TurmiteLean.Highways.PlateauBoundary.MarkedDoubles
+  completion line: Build completed successfully (235 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the new one.
+
+Fresh check in a separate process, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (673 bytes, 10 lines, SHA-256 845b18bf8d1524d681f86ca58772de9a3da074d60aaaafbdca49dbbcae81face), verbatim -----
+import TurmiteLean.Highways.PlateauBoundary.MarkedDoubles
+#print TurmiteLean.Highways.PlateauBoundary.tripleMate
+#check @TurmiteLean.Highways.PlateauBoundary.tripleMate_window
+#print axioms TurmiteLean.Highways.PlateauBoundary.tripleMate_window
+#check @TurmiteLean.Highways.PlateauBoundary.tripleMate_tally
+#print axioms TurmiteLean.Highways.PlateauBoundary.tripleMate_tally
+#check @TurmiteLean.Highways.PlateauBoundary.single_mate_extra_double
+#print axioms TurmiteLean.Highways.PlateauBoundary.single_mate_extra_double
+#check @TurmiteLean.Highways.PlateauBoundary.general_marked_double_bound
+#print axioms TurmiteLean.Highways.PlateauBoundary.general_marked_double_bound
+----- end stdin -----
+
+----- stdout (4131 bytes, 71 lines, SHA-256 4b3aa1e443b3f49c7e352adfb4979c3605883e576622352d6afe160f26b360f0), verbatim -----
+def TurmiteLean.Highways.PlateauBoundary.tripleMate : Nat → Nat → Nat → Nat :=
+fun u v t =>
+  have r := TurmiteLean.Highways.PlateauSixteenLap.mirrorMate u v t;
+  TurmiteLean.Highways.PlateauSixteenLap.mirrorMate u v (if r % 2 = 0 then r - 1 else r + 1)
+TurmiteLean.Highways.PlateauBoundary.tripleMate_window : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        ∀ (t : Nat),
+          u ≤ t →
+            t < v →
+              u ≤ TurmiteLean.Highways.PlateauBoundary.tripleMate u v t ∧
+                TurmiteLean.Highways.PlateauBoundary.tripleMate u v t < v ∧
+                  TurmiteLean.Highways.PlateauBoundary.tripleMate u v
+                        (TurmiteLean.Highways.PlateauBoundary.tripleMate u v t) =
+                      t ∧
+                    t % 2 ≠ TurmiteLean.Highways.PlateauBoundary.tripleMate u v t % 2
+'TurmiteLean.Highways.PlateauBoundary.tripleMate_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.tripleMate_tally : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        ∀ (P : Nat → Prop),
+          TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+              (fun t => P (TurmiteLean.Highways.PlateauBoundary.tripleMate u v t)) (v - u) =
+            TurmiteLean.Highways.PlateauTwelveLap.lapTally u P (v - u)
+'TurmiteLean.Highways.PlateauBoundary.tripleMate_tally' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.single_mate_extra_double : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (b : TurmiteLean.Rotor) (t : Nat),
+            u ≤ t →
+              t < v →
+                TurmiteLean.Highways.PlateauTwelveLap.blockDouble (TurmiteLean.Highways.PlateauSixteenLap.pairCell b) b
+                    t →
+                  ¬TurmiteLean.Highways.PlateauTwelveLap.blockDouble (0, 0) b
+                        (TurmiteLean.Highways.PlateauSixteenLap.mirrorMate u v t) →
+                    TurmiteLean.Highways.PlateauTwelveLap.blockDouble (0, 0)
+                        (TurmiteLean.Highways.PlateauSixteenLap.otherBlock b)
+                        (TurmiteLean.Highways.PlateauBoundary.tripleMate u v t) ∧
+                      TurmiteLean.Parity.visitCount
+                            (TurmiteLean.Parity.lapIter (TurmiteLean.Highways.PlateauBoundary.tripleMate u v t)
+                              TurmiteLean.Parity.blank)
+                            (TurmiteLean.Highways.PlateauSixteenLap.pairCell b) =
+                          1 ∧
+                        TurmiteLean.Parity.OnGamma
+                          (TurmiteLean.Parity.lapIter (TurmiteLean.Highways.PlateauBoundary.tripleMate u v t)
+                            TurmiteLean.Parity.blank)
+                          { cell := TurmiteLean.Highways.PlateauSixteenLap.pairCell b, side := TurmiteLean.Side.south }
+'TurmiteLean.Highways.PlateauBoundary.single_mate_extra_double' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.general_marked_double_bound : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          2 *
+              (TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+                  (TurmiteLean.Highways.PlateauTwelveLap.blockDouble (-1, 0) TurmiteLean.Rotor.left) (v - u) +
+                TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+                  (TurmiteLean.Highways.PlateauTwelveLap.blockDouble (1, 0) TurmiteLean.Rotor.right) (v - u)) ≤
+            TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+                (TurmiteLean.Highways.PlateauTwelveLap.blockDouble (0, 0) TurmiteLean.Rotor.left) (v - u) +
+              TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+                (TurmiteLean.Highways.PlateauTwelveLap.blockDouble (0, 0) TurmiteLean.Rotor.right) (v - u)
+'TurmiteLean.Highways.PlateauBoundary.general_marked_double_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+----- end stdout -----
+
+Comparison with the source
+  The printed definition and the four full printed types agree with the source, with all binders and hypotheses in order. The
+  local 'let r' of the source definition is printed as 'have r', with the same value and body.
+  A further fresh lake env lean --stdin process (exit code 0, no output) accepted the definition as equal by rfl to its source
+  body with r written out, and each theorem as a proof of its source statement written out in full.
+  Each of the four axiom reports lists exactly propext, Classical.choice and Quot.sound.
+  A text scan of the source finds no sorry, admit, axiom, native_decide, bv_decide, unsafe, opaque, implemented_by, extern,
+  set_option, #eval or #reduce. The kernel-checked decide is used only for finite facts about symbols, blocks, sides and
+  tiles and for closed numerical facts.
+
+Notation
+  Laps t have their absolute index in the blank LLRR history, and tallies are over [u, v). O is the origin (0, 0).
+  For a block b the neighbour pairCell b is (-1, 0) for left and (1, 0) for right. otherBlock b is the other block.
+  blockDouble x b t: before the lap t the rotor of x is b, and the lap t visits x twice.
+  A mark for b is a lap t with blockDouble (pairCell b) b t.
+  T is the number of west marks plus the number of east marks: the tallies for (-1, 0) from left and for (1, 0) from right.
+  d is the number of double visits to O: the tallies for O from left and from right.
+  M is mirrorMate u v: t + 1 for even t and t - 1 for odd t, with v - 1 and u paired at the join.
+  N is tripleMate u v: M, then the exchange r -> r - 1 for even r and r -> r + 1 for odd r, then M again.
+
+The four results
+  tripleMate_window and tripleMate_tally are arithmetic. They assume only natural numbers u < v, both odd. They use neither the
+  history nor equal return data, and they include windows of length two, where M and N coincide.
+  tripleMate_window: for u <= t < v the lap N(t) is in [u, v), N(N(t)) = t, and N(t) and t have different parity.
+  tripleMate_tally: for any predicate P the tally of P(N(t)) over [u, v) equals that of P(t).
+  single_mate_extra_double and general_marked_double_bound also assume equal return data at u and v (BlankReturnDataEq u v).
+  single_mate_extra_double: let t in [u, v) be a mark for b such that M(t) does not visit O twice from b. Then N(t) visits O
+  twice from the other block, and visits pairCell b exactly once, using its south side. It holds for either neighbour.
+  general_marked_double_bound: 2T <= d. T counts the marks of both neighbours together, and d counts the double visits to O from
+  both blocks.
+  No fixed value of the separation v - u is assumed, and no weight, tightness or level condition.
+
+Limits
+  2T <= d compares two counts over the same window. It is not a bound on the separation v - u: no new separation bound is
+  stated, and no value of v - u is claimed to be excluded.
+  The last two results are necessary conditions on a pair u < v with equal return data. Neither the existence nor the
+  reachability of such a pair is claimed, nor that marks occur or that 2T = d is attained. No periodicity of the history is
+  assumed or claimed.
+  The build was the focused one above. The full suite was not built.

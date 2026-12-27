@@ -1,0 +1,242 @@
+M2: boundary charges, origin weights and the rise separation bound, focused kernel verification
+
+Base commit (the sole parent):  786016783cbf88416cce1ed64c763aa1b9662b57
+Its parent:                     5ff1a8f8a5165d66b757f7d05b7a411156cd6cf8
+Its tree:                       919693f63c5fd0db8849f2188174a0bd6250d006
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version:                 Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version:                 Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source, the same relative path in the accepted reviewed copy and in this commit, mode 100644
+  TurmiteLean/Highways/PlateauBoundary/RiseSeparation.lean  (19696 bytes, 360 lines)
+    accepted SHA-256: 39d02a1280b0fc8b4e9abec933576c8edd528fcd271a2a418baa30134d0cce32
+    copied   SHA-256: 39d02a1280b0fc8b4e9abec933576c8edd528fcd271a2a418baa30134d0cce32
+  Comparison: byte-for-byte identical (cmp). Nothing was edited. The build and the checks below ran on these bytes.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build (LAKE_ARTIFACT_CACHE=false):
+  lake build TurmiteLean.Highways.PlateauBoundary.RiseSeparation
+  exit code: 0
+  target job line (duration omitted):
+    ✔ [232/232] Built TurmiteLean.Highways.PlateauBoundary.RiseSeparation
+  completion line: Build completed successfully (232 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the new one.
+
+Fresh check in a separate process, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (1017 bytes, 15 lines, SHA-256 d575fd20f94d123ee22e784e3da21d533871ba03ceedfef3898f3507fbe1ac0e), verbatim -----
+import TurmiteLean.Highways.PlateauBoundary.RiseSeparation
+#check @TurmiteLean.Highways.PlateauBoundary.link_le_alone_add_south
+#print axioms TurmiteLean.Highways.PlateauBoundary.link_le_alone_add_south
+#check @TurmiteLean.Highways.PlateauBoundary.tight_interface_charge
+#print axioms TurmiteLean.Highways.PlateauBoundary.tight_interface_charge
+#check @TurmiteLean.Highways.PlateauBoundary.tight_near_charge
+#print axioms TurmiteLean.Highways.PlateauBoundary.tight_near_charge
+#check @TurmiteLean.Highways.PlateauBoundary.tight_outer_charge
+#print axioms TurmiteLean.Highways.PlateauBoundary.tight_outer_charge
+#check @TurmiteLean.Highways.PlateauBoundary.tight_origin_charges
+#print axioms TurmiteLean.Highways.PlateauBoundary.tight_origin_charges
+#check @TurmiteLean.Highways.PlateauBoundary.origin_rise_bounds
+#print axioms TurmiteLean.Highways.PlateauBoundary.origin_rise_bounds
+#check @TurmiteLean.Highways.PlateauBoundary.general_rise_bound
+#print axioms TurmiteLean.Highways.PlateauBoundary.general_rise_bound
+----- end stdin -----
+
+----- stdout (8276 bytes, 140 lines, SHA-256 ff73d78ca3a9da9f45ceda029b9999fce882e2b9d5e71ca48aa9048846c76d0c), verbatim -----
+TurmiteLean.Highways.PlateauBoundary.link_le_alone_add_south : ∀ (u v : Nat),
+  u ≤ v →
+    ∀ (i z : Int),
+      TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+          { cell := (z, 0), side := TurmiteLean.Highways.PlateauBoundary.linkSide i z } ≤
+        TurmiteLean.Highways.PlateauBoundary.linkCount u v i z +
+          TurmiteLean.Highways.PlateauRowZero.edgeWeight u v (TurmiteLean.Parity.axisHalfEdge z)
+'TurmiteLean.Highways.PlateauBoundary.link_le_alone_add_south' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.tight_interface_charge : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          4 *
+                (TurmiteLean.Highways.PlateauBoundary.rayRises u v true +
+                  TurmiteLean.Highways.PlateauBoundary.rayRises u v false) =
+              TurmiteLean.Highways.PlateauTwelveLap.lapTally u (TurmiteLean.Highways.PlateauBoundary.CrossesRay (-2))
+                    (v - u) +
+                  TurmiteLean.Highways.PlateauTwelveLap.lapTally u (TurmiteLean.Highways.PlateauBoundary.CrossesRay 2)
+                    (v - u) +
+                2 *
+                  (TurmiteLean.Highways.PlateauBoundary.columnLevel u v (-2) +
+                    TurmiteLean.Highways.PlateauBoundary.columnLevel u v 2) →
+            ∀ (i z : Int),
+              TurmiteLean.Highways.PlateauFourteenLap.LargeColumn u v i →
+                z = i - 1 ∨ z = i + 1 →
+                  z ≤ -3 ∨ 3 ≤ z →
+                    ¬TurmiteLean.Highways.PlateauFourteenLap.LargeColumn u v (2 * z - i) →
+                      2 * TurmiteLean.Highways.PlateauBoundary.columnLevel u v i ≤
+                        TurmiteLean.Highways.PlateauBoundary.linkCount u v i z + 1
+'TurmiteLean.Highways.PlateauBoundary.tight_interface_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.tight_near_charge : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          4 *
+                (TurmiteLean.Highways.PlateauBoundary.rayRises u v true +
+                  TurmiteLean.Highways.PlateauBoundary.rayRises u v false) =
+              TurmiteLean.Highways.PlateauTwelveLap.lapTally u (TurmiteLean.Highways.PlateauBoundary.CrossesRay (-2))
+                    (v - u) +
+                  TurmiteLean.Highways.PlateauTwelveLap.lapTally u (TurmiteLean.Highways.PlateauBoundary.CrossesRay 2)
+                    (v - u) +
+                2 *
+                  (TurmiteLean.Highways.PlateauBoundary.columnLevel u v (-2) +
+                    TurmiteLean.Highways.PlateauBoundary.columnLevel u v 2) →
+            ∀ (i z : Int),
+              TurmiteLean.Highways.PlateauBoundary.NearLargeColumn u v i z →
+                i ≤ -4 ∨ 4 ≤ i →
+                  2 * TurmiteLean.Highways.PlateauBoundary.columnLevel u v i ≤
+                      TurmiteLean.Highways.PlateauBoundary.linkCount u v i z + 1 ∧
+                    TurmiteLean.Highways.PlateauBoundary.linkCount u v i z ≤
+                      TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+                        (TurmiteLean.Highways.PlateauTwelveLap.blockDouble (0, 0)
+                          (TurmiteLean.Highways.PlateauBoundary.rayBlock (-i)))
+                        (v - u)
+'TurmiteLean.Highways.PlateauBoundary.tight_near_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.tight_outer_charge : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          4 *
+                (TurmiteLean.Highways.PlateauBoundary.rayRises u v true +
+                  TurmiteLean.Highways.PlateauBoundary.rayRises u v false) =
+              TurmiteLean.Highways.PlateauTwelveLap.lapTally u (TurmiteLean.Highways.PlateauBoundary.CrossesRay (-2))
+                    (v - u) +
+                  TurmiteLean.Highways.PlateauTwelveLap.lapTally u (TurmiteLean.Highways.PlateauBoundary.CrossesRay 2)
+                    (v - u) +
+                2 *
+                  (TurmiteLean.Highways.PlateauBoundary.columnLevel u v (-2) +
+                    TurmiteLean.Highways.PlateauBoundary.columnLevel u v 2) →
+            ∀ (i z : Int),
+              TurmiteLean.Highways.PlateauFourteenLap.OuterLargeColumn u v i z →
+                (∀ (k : Int),
+                    TurmiteLean.Highways.PlateauFourteenLap.LargeColumn u v k →
+                      TurmiteLean.Highways.PlateauBoundary.rayBlock k =
+                        TurmiteLean.Highways.PlateauBoundary.rayBlock i) →
+                  2 * TurmiteLean.Highways.PlateauBoundary.columnLevel u v i ≤
+                      TurmiteLean.Highways.PlateauBoundary.linkCount u v i z + 1 ∧
+                    TurmiteLean.Highways.PlateauBoundary.linkCount u v i z ≤
+                      TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+                        (TurmiteLean.Highways.PlateauTwelveLap.blockDouble (0, 0)
+                          (TurmiteLean.Highways.PlateauBoundary.rayBlock i))
+                        (v - u)
+'TurmiteLean.Highways.PlateauBoundary.tight_outer_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.tight_origin_charges : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          4 *
+                (TurmiteLean.Highways.PlateauBoundary.rayRises u v true +
+                  TurmiteLean.Highways.PlateauBoundary.rayRises u v false) =
+              TurmiteLean.Highways.PlateauTwelveLap.lapTally u (TurmiteLean.Highways.PlateauBoundary.CrossesRay (-2))
+                    (v - u) +
+                  TurmiteLean.Highways.PlateauTwelveLap.lapTally u (TurmiteLean.Highways.PlateauBoundary.CrossesRay 2)
+                    (v - u) +
+                2 *
+                  (TurmiteLean.Highways.PlateauBoundary.columnLevel u v (-2) +
+                    TurmiteLean.Highways.PlateauBoundary.columnLevel u v 2) →
+            TurmiteLean.Highways.PlateauBoundary.columnLevel u v (-2) +
+                  TurmiteLean.Highways.PlateauBoundary.columnLevel u v 2 =
+                0 →
+              0 <
+                  TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+                    (TurmiteLean.Highways.PlateauTwelveLap.blockDouble (0, 0) TurmiteLean.Rotor.left) (v - u) ∧
+                0 <
+                  TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+                    (TurmiteLean.Highways.PlateauTwelveLap.blockDouble (0, 0) TurmiteLean.Rotor.right) (v - u)
+'TurmiteLean.Highways.PlateauBoundary.tight_origin_charges' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.origin_rise_bounds : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          4 *
+                (TurmiteLean.Highways.PlateauBoundary.rayRises u v true +
+                    TurmiteLean.Highways.PlateauBoundary.rayRises u v false +
+                  1) ≤
+              TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } ∧
+            4 *
+                (TurmiteLean.Highways.PlateauBoundary.rayRises u v true +
+                    TurmiteLean.Highways.PlateauBoundary.rayRises u v false +
+                  1) ≤
+              TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east }
+'TurmiteLean.Highways.PlateauBoundary.origin_rise_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.general_rise_bound : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          8 *
+                (TurmiteLean.Highways.PlateauBoundary.rayRises u v true +
+                  TurmiteLean.Highways.PlateauBoundary.rayRises u v false) +
+              4 ≤
+            v - u
+'TurmiteLean.Highways.PlateauBoundary.general_rise_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+----- end stdout -----
+
+Comparison with the source
+  The seven full printed types agree with the statements in the source, with all binders and hypotheses in order. A further
+  fresh lake env lean --stdin process (exit code 0, no output) accepted each theorem as a proof of its source statement
+  written out in full.
+  Each of the seven axiom reports lists exactly propext, Classical.choice and Quot.sound.
+  A text scan of the source finds no sorry, admit, axiom, native_decide, bv_decide, unsafe, opaque, implemented_by, extern,
+  set_option, #eval or #reduce. The kernel-checked tactic decide is used only for closed facts about the columns -2 and 2.
+
+Notation
+  Columns are signed integers on row zero. The negative (west) ray has the even columns -2, -4, -6, ..., and the positive
+  (east) ray has 2, 4, 6, .... In rayRises the argument true is the negative ray and false the positive ray.
+  All weights and counts are over the laps of [u, v), and D = v - u.
+  J i (columnLevel) is the level of column i: (Q + 1) / 8 rounded down, with Q its north weight.
+  A column is large if it is even, nonzero and has north weight at least 7. Its level is then at least 1.
+  V is the sum of rayRises over the two rays. On each ray the level rises are summed outwards from distance two. The first
+  rise is J (-2) or J 2, taken from an artificial zero and not from the level of the origin. A fall adds nothing.
+  F is the sum over the two rays of the number of laps that cross row zero at an odd column of that ray at distance at least
+  three from the origin. Crossings at -1 and 1 are not counted.
+  s = J (-2) + J 2.
+  L(i, z) (linkCount) is the number of laps that use the side of the cell (z, 0) towards i and not the south side of (z, 0).
+  A double visit in the left or right block is a lap that visits the origin twice when its rotor before the lap is left or
+  right. The block pointing towards i is the left one for i < 0 and the right one for i > 0.
+  Tight means 4V = F + 2s, that is, equality in two_ray_rises_bound.
+
+The seven results
+  link_le_alone_add_south holds for all natural numbers u <= v and all integers i and z. It assumes neither odd returns nor
+  equal return data. The weight of the side of (z, 0) towards i is at most L(i, z) plus the south weight of (z, 0).
+
+  The other six assume natural numbers u < v, both odd, that are returns of the blank history with equal return data
+  (BlankReturnDataEq u v), at arbitrary separation D. The next four also assume the tight case, which is a hypothesis.
+  tight_interface_charge: let i be a large column and z = i - 1 or z = i + 1, with z at distance at least three from the
+  origin, and let the other even neighbour 2z - i of z not be large. Then 2 J i <= L(i, z) + 1.
+  tight_near_charge: let i be the large column nearest to the origin on its ray, at distance at least four, and z the adjacent
+  column towards the origin. Then 2 J i <= L(i, z) + 1, and L(i, z) is at most the number of double visits to the origin in
+  the block pointing away from i. Large columns on the other ray are allowed.
+  tight_outer_charge: let all large columns be on one ray, i the outermost of them and z the adjacent column away from the
+  origin. Then 2 J i <= L(i, z) + 1, and L(i, z) is at most the number of double visits to the origin in the block pointing
+  towards i. Here i may be at distance two.
+  tight_origin_charges: if in addition s = 0, the origin has at least one double visit in each of its two blocks.
+
+  The last two are unrestricted: they need neither the tight case nor any condition on s.
+  origin_rise_bounds: the west weight and the east weight of the origin are each at least 4(V + 1).
+  general_rise_bound: 8V + 4 <= D.
+
+Limits
+  The results are necessary conditions on a pair of returns with equal data. Neither the existence nor the reachability of
+  such a pair is claimed, nor that the tight case occurs, nor that equality is attained in any of the bounds.
+  No value of D is claimed to be excluded. In particular, no exclusion of D = 18 is claimed.
+  The upper bounds on L(i, z) are stated only at near and outer ends, not at an arbitrary interior interface. Levels need not
+  be monotone along a ray, and the large columns need not be contiguous.

@@ -1,0 +1,164 @@
+M2 row zero: the positive-row mask exchange on the final lap, focused kernel verification
+
+Base commit (the sole parent):  58830ce3ca40da83a4ec0d311700255e871453fc
+Its parent:                     72b039db555347ec23a9d1173583fad2f6a5fe5a
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+Lean (lean --version):          Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+Lake (lake --version):          Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+Both version queries ran from the new worktree root: exit codes 0 and 0, stderr empty (0 bytes) each.
+
+Source: TurmiteLean/Highways/PlateauRowZero/MaskExchange.lean
+  reviewed SHA-256   84c83961bb03e7419c6b7d79ebffc79d1f5862c284a09aca614c1a4594f28c24  (12751 bytes, 234 lines)
+  this copy SHA-256  84c83961bb03e7419c6b7d79ebffc79d1f5862c284a09aca614c1a4594f28c24
+Byte comparison: cmp of the copy against the reviewed file exited 0 (identical). No byte was edited.
+
+Build, from the new worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauRowZero.MaskExchange
+  started 2026-12-21T19:15:24Z, ended 2026-12-21T19:16:48Z (UTC, from date)
+  exit code: 0
+  target job line: ✔ [198/198] Built TurmiteLean.Highways.PlateauRowZero.MaskExchange (606ms)
+  success line:    Build completed successfully (198 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout or stderr matches 'warning' or 'error' (case-insensitive). Of the
+  197 job lines in stdout, [2/198] to [198/198], 9 are marked with info messages, all in inherited modules outside
+  PlateauRowZero; their 108 info messages are all axiom reports.
+
+Fresh check: one process, from the new worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  started 2026-12-21T19:17:00Z, ended 2026-12-21T19:17:00Z (UTC, from date)
+  exit code: 0
+  stdout: 89 lines, shown below
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (13 lines, 944 bytes, SHA-256 1d91060e288c2fbf1b7bc5e9405c7c3b6c503d3203f532140e6d4b202e0d131f), verbatim -----
+import TurmiteLean.Highways.PlateauRowZero.MaskExchange
+#check @TurmiteLean.Highways.PlateauRowZero.final_exchange_history_even
+#print axioms TurmiteLean.Highways.PlateauRowZero.final_exchange_history_even
+#check @TurmiteLean.Highways.PlateauRowZero.positive_mask_exchange_of_onGamma
+#print axioms TurmiteLean.Highways.PlateauRowZero.positive_mask_exchange_of_onGamma
+#check @TurmiteLean.Highways.PlateauRowZero.beta_positive_mask_exchange
+#print axioms TurmiteLean.Highways.PlateauRowZero.beta_positive_mask_exchange
+#check @TurmiteLean.Highways.PlateauRowZero.final_exchange_parity
+#print axioms TurmiteLean.Highways.PlateauRowZero.final_exchange_parity
+#check @TurmiteLean.Highways.PlateauRowZero.final_exchange_mod_four
+#print axioms TurmiteLean.Highways.PlateauRowZero.final_exchange_mod_four
+#check @TurmiteLean.Highways.PlateauRowZero.final_exchange_min_visits
+#print axioms TurmiteLean.Highways.PlateauRowZero.final_exchange_min_visits
+----- end stdin -----
+
+----- stdout (89 lines, 5172 bytes, SHA-256 4661a9c77d36468b22456521d57794bad5fec2985aa7b82f63074a32c0763bba), verbatim -----
+TurmiteLean.Highways.PlateauRowZero.final_exchange_history_even : ∀ (v : Nat),
+  v % 2 = 1 →
+    ∀ (z : TurmiteLean.Cell),
+      TurmiteLean.Parity.Exchanged (TurmiteLean.Parity.lapIter (v - 1) TurmiteLean.Parity.blank) z →
+        (∀ (s : TurmiteLean.Side),
+            TurmiteLean.Parity.historyParity TurmiteLean.Parity.blank TurmiteLean.Parity.blank_blockAligned v
+                { cell := z, side := s } =
+              1) ∧
+          ↑(TurmiteLean.Parity.lapIter v TurmiteLean.Parity.blank z) % 2 = 0
+'TurmiteLean.Highways.PlateauRowZero.final_exchange_history_even' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TurmiteLean.Highways.PlateauRowZero.positive_mask_exchange_of_onGamma : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (q : TurmiteLean.LatticeHalfEdge),
+            TurmiteLean.Parity.AboveLine q →
+              TurmiteLean.Highways.PlateauSeparation.labelDifference u v q = 1 →
+                TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter (v - 1) TurmiteLean.Parity.blank) q →
+                  ∃ z,
+                    1 ≤ z.snd ∧
+                      TurmiteLean.Highways.PlateauSeparation.returnMask u v z ∧
+                        TurmiteLean.Parity.Exchanged (TurmiteLean.Parity.lapIter (v - 1) TurmiteLean.Parity.blank) z
+'TurmiteLean.Highways.PlateauRowZero.positive_mask_exchange_of_onGamma' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TurmiteLean.Highways.PlateauRowZero.beta_positive_mask_exchange : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (ρ : Nat),
+            TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+              v ≤ u + ρ + 8 →
+                ∀ (i : Int),
+                  TurmiteLean.Highways.PlateauSeparation.returnMask u v (i, 0) ∧
+                      TurmiteLean.Highways.PlateauRowZero.visitTotal u v (i, 0) = 5 →
+                    ∀ (p : TurmiteLean.Side),
+                      p = TurmiteLean.Side.east ∨ p = TurmiteLean.Side.west →
+                        TurmiteLean.Highways.PlateauSeparation.labelDifference u v { cell := (i, 0), side := p } = 1 →
+                          TurmiteLean.Highways.PlateauRowZero.BetaSchedule u v i p →
+                            ∃ z,
+                              1 ≤ z.snd ∧
+                                TurmiteLean.Highways.PlateauSeparation.returnMask u v z ∧
+                                  TurmiteLean.Parity.Exchanged
+                                    (TurmiteLean.Parity.lapIter (v - 1) TurmiteLean.Parity.blank) z
+'TurmiteLean.Highways.PlateauRowZero.beta_positive_mask_exchange' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TurmiteLean.Highways.PlateauRowZero.final_exchange_parity : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (z : TurmiteLean.Cell),
+            TurmiteLean.Parity.Exchanged (TurmiteLean.Parity.lapIter (v - 1) TurmiteLean.Parity.blank) z →
+              (TurmiteLean.Highways.PlateauSeparation.returnMask u v z ↔
+                  ↑(TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank z) % 2 = 1) ∧
+                (¬TurmiteLean.Highways.PlateauSeparation.returnMask u v z ↔
+                  ↑(TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank z) % 2 = 0)
+'TurmiteLean.Highways.PlateauRowZero.final_exchange_parity' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauRowZero.final_exchange_mod_four : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (z : TurmiteLean.Cell),
+            TurmiteLean.Parity.Exchanged (TurmiteLean.Parity.lapIter (v - 1) TurmiteLean.Parity.blank) z →
+              (TurmiteLean.Highways.PlateauSeparation.returnMask u v z →
+                  TurmiteLean.Highways.PlateauRowZero.visitTotal u v z % 4 = 3) ∧
+                (¬TurmiteLean.Highways.PlateauSeparation.returnMask u v z →
+                  TurmiteLean.Highways.PlateauRowZero.visitTotal u v z % 4 = 0)
+'TurmiteLean.Highways.PlateauRowZero.final_exchange_mod_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauRowZero.final_exchange_min_visits : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (z : TurmiteLean.Cell),
+            TurmiteLean.Parity.Exchanged (TurmiteLean.Parity.lapIter (v - 1) TurmiteLean.Parity.blank) z →
+              (TurmiteLean.Highways.PlateauSeparation.returnMask u v z →
+                  3 ≤ TurmiteLean.Highways.PlateauRowZero.visitTotal u v z) ∧
+                (¬TurmiteLean.Highways.PlateauSeparation.returnMask u v z →
+                  4 ≤ TurmiteLean.Highways.PlateauRowZero.visitTotal u v z)
+'TurmiteLean.Highways.PlateauRowZero.final_exchange_min_visits' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+----- end stdout -----
+
+----- stderr, verbatim -----
+(empty: 0 bytes)
+----- end stderr -----
+
+Comparison, by reading, of the six printed types with the source declarations. The printed forms differ from the
+source only in layout, name qualification, hypothesis names (printed as arrows), structure-instance notation, z.2
+printed as z.snd, .val printed as ↑ and the binder type left out after ∃.
+1. final_exchange_history_even (line 35). Binders: v, v % 2 = 1, z, Exchanged at v - 1; no u, return-data or mask
+   premise. Conclusion: history parity 1 at v on every side of z, and an even symbol of z at v.
+2. positive_mask_exchange_of_onGamma (line 108). Binders: u v odd, u < v, BlankReturnDataEq u v, and any half-edge q
+   with AboveLine q, labelDifference u v q = 1 and OnGamma at v - 1; no β or gap premise. Conclusion: some z
+   satisfies all of 1 ≤ z.snd, returnMask u v z and Exchanged at v - 1.
+3. beta_positive_mask_exchange (line 156, Target B). Binders: u v odd, u < v, BlankReturnDataEq u v, ρ,
+   FirstSinglePass u v ρ, v ≤ u + ρ + 8, i, returnMask u v (i, 0) ∧ visitTotal u v (i, 0) = 5, p,
+   p = east ∨ p = west, labelDifference u v ⟨(i, 0), p⟩ = 1, BetaSchedule u v i p. Conclusion: as in 2.
+   Incidence of z with the original base component is not asserted and remains open (Target A).
+4-6 share the binders u v odd, u < v, BlankReturnDataEq u v, z and Exchanged at v - 1, with no condition on the row.
+4. final_exchange_parity (line 179): returnMask u v z ↔ the symbol of z at u is odd; ¬ returnMask u v z ↔ it is even.
+5. final_exchange_mod_four (line 195): returnMask u v z → visitTotal u v z % 4 = 3; ¬ returnMask u v z → visitTotal u v z % 4 = 0.
+6. final_exchange_min_visits (line 213): returnMask u v z → 3 ≤ visitTotal u v z; ¬ returnMask u v z → 4 ≤ visitTotal u v z.
+   visitTotal u v z counts visits with multiplicity over [u, v). Attainability of 3 or 4 is not claimed.
+Each of the six axiom reports lists exactly propext, Classical.choice and Quot.sound.
+Verdict: all six printed types, binders included, agree with the source declarations.

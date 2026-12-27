@@ -1,0 +1,99 @@
+M2 row zero: cyclic variation along a finite curve, focused kernel verification
+
+Base commit (the sole parent):  3f80f5e289d77ca5d06600783918ecd9c9f4a1df
+Its parent:                     f186816670037094651a46f78f95d9db07ccae42
+Its tree:                       cef3114c7da3344227416f0085eddc107c2e63ad
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+Lean (lean --version):          Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+Lake (lake --version):          Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+Both version queries ran from the new worktree root: exit codes 0 and 0, stderr empty (0 bytes) each.
+
+Source: TurmiteLean/Highways/PlateauRowZero/CyclicVariation.lean
+  reviewed SHA-256  18a9d1dc7bbdee534e2ad705ecb77ecf5612e09201d276b874a8ca5951c8d40c  (8255 bytes, 151 lines)
+  copied SHA-256    18a9d1dc7bbdee534e2ad705ecb77ecf5612e09201d276b874a8ca5951c8d40c  (8255 bytes, 151 lines)
+  cmp of the copy against the reviewed file: exit code 0 (identical)
+
+Build, from the new worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauRowZero.CyclicVariation
+  started 2026-12-23T00:10:42Z, ended 2026-12-23T00:10:57Z (UTC, from date)
+  exit code: 0
+  target job line: ✔ [36/36] Built TurmiteLean.Highways.PlateauRowZero.CyclicVariation (594ms)
+  success line:    Build completed successfully (36 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive). All 35 job lines in
+  stdout, [2/36] to [36/36], are marked ✔ Built.
+
+Fresh check: one process, from the new worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  started 2026-12-23T00:11:04Z, ended 2026-12-23T00:11:05Z (UTC, from date)
+  exit code: 0
+  stdout: 30 lines, shown below
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (11 lines, 412 bytes, SHA-256 96fb1ce57107ec60d61a9d42f11f470dc083dd82a49906327fc8235b25614451), verbatim -----
+import TurmiteLean.Highways.PlateauRowZero.CyclicVariation
+open TurmiteLean.Highways.PlateauRowZero
+#print ComponentEntry
+#print ChangingEntry
+#print AtMostOneComponentArc
+#check @two_changing_arcs
+#print axioms two_changing_arcs
+#check @changing_arc_avoiding_cell
+#print axioms changing_arc_avoiding_cell
+#check @at_most_one_component_arc_of_missing_side
+#print axioms at_most_one_component_arc_of_missing_side
+----- end stdin -----
+
+----- stdout (30 lines, 2371 bytes, SHA-256 e9c27f43ceebe867321a3a953af5a1f6f92d9ddcdf818161788a2ff9bc9410ff), verbatim -----
+def TurmiteLean.Highways.PlateauRowZero.ComponentEntry : TurmiteLean.Configuration →
+  TurmiteLean.LatticeHalfEdge → TurmiteLean.LatticeHalfEdge → Prop :=
+fun T q a => T.CurveConnected q a ∧ TurmiteLean.TruchetOrientation.isEntry a = true
+def TurmiteLean.Highways.PlateauRowZero.ChangingEntry : TurmiteLean.Configuration →
+  TurmiteLean.LatticeHalfEdge → (TurmiteLean.LatticeHalfEdge → Prop) → TurmiteLean.LatticeHalfEdge → Prop :=
+fun T q P a => ComponentEntry T q a ∧ ¬(P a ↔ P (T.internal a))
+def TurmiteLean.Highways.PlateauRowZero.AtMostOneComponentArc : TurmiteLean.Configuration →
+  TurmiteLean.LatticeHalfEdge → TurmiteLean.Cell → Prop :=
+fun T q x =>
+  ∀ (a b : TurmiteLean.LatticeHalfEdge), ComponentEntry T q a → ComponentEntry T q b → a.cell = x → b.cell = x → a = b
+two_changing_arcs : ∀ (T : TurmiteLean.Configuration) (q : TurmiteLean.LatticeHalfEdge),
+  TurmiteLean.FinitePorts { a // T.CurveConnected q a } →
+    ∀ (P : TurmiteLean.LatticeHalfEdge → Prop),
+      (∀ (a : TurmiteLean.LatticeHalfEdge), T.CurveConnected q a → (P (TurmiteLean.cross a) ↔ P a)) →
+        (∃ h, T.CurveConnected q h ∧ ¬(P h ↔ P q)) → ∃ a b, ChangingEntry T q P a ∧ ChangingEntry T q P b ∧ a ≠ b
+'TurmiteLean.Highways.PlateauRowZero.two_changing_arcs' depends on axioms: [propext, Classical.choice, Quot.sound]
+changing_arc_avoiding_cell : ∀ (T : TurmiteLean.Configuration) (q : TurmiteLean.LatticeHalfEdge),
+  TurmiteLean.FinitePorts { a // T.CurveConnected q a } →
+    ∀ (P : TurmiteLean.LatticeHalfEdge → Prop),
+      (∀ (a : TurmiteLean.LatticeHalfEdge), T.CurveConnected q a → (P (TurmiteLean.cross a) ↔ P a)) →
+        (∃ h, T.CurveConnected q h ∧ ¬(P h ↔ P q)) →
+          ∀ (x : TurmiteLean.Cell), AtMostOneComponentArc T q x → ∃ a, ChangingEntry T q P a ∧ a.cell ≠ x
+'TurmiteLean.Highways.PlateauRowZero.changing_arc_avoiding_cell' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+at_most_one_component_arc_of_missing_side : ∀ (T : TurmiteLean.Configuration) (q : TurmiteLean.LatticeHalfEdge)
+  (x : TurmiteLean.Cell), (∃ s, ¬T.CurveConnected q { cell := x, side := s }) → AtMostOneComponentArc T q x
+'TurmiteLean.Highways.PlateauRowZero.at_most_one_component_arc_of_missing_side' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+----- end stdout -----
+
+----- stderr, verbatim -----
+(empty: 0 bytes)
+----- end stderr -----
+
+Comparison, by reading, of the three printed definitions and the three printed types with the reviewed source. The
+printed forms differ from the source only in layout, name qualification, binder types left implicit, structure
+notation, declaration parameters printed as ∀ or fun binders, and hypothesis names (printed as arrows).
+Definitions: ComponentEntry (line 32): a is on the component of q and is an entry. ChangingEntry (line 36): a
+ComponentEntry with ¬(P a ↔ P (T.internal a)). AtMostOneComponentArc (line 41): any two ComponentEntry half-edges
+whose cell is x are equal; the cell may carry none.
+1. two_changing_arcs (line 71). T is any configuration and q any half-edge. The only finiteness hypothesis is that of
+   q's component. P is cross-invariant on that component, and P h ↔ P q fails for some h on it. Conclusion: two
+   ChangingEntry half-edges a and b with a ≠ b. Nothing is stated about their cells, which may coincide.
+2. changing_arc_avoiding_cell (line 113). The hypotheses of 1, any cell x and AtMostOneComponentArc T q x. Conclusion:
+   a ChangingEntry whose cell is not x. No hypothesis requires x to meet the component.
+3. at_most_one_component_arc_of_missing_side (line 131). For any T, q and x, one side of x outside the component of q
+   gives AtMostOneComponentArc T q x. There is no finiteness hypothesis and no predicate P.
+Each of the three axiom reports lists exactly propext, Classical.choice and Quot.sound.
+Verdict: the three printed definitions and the three printed types, binders included, agree with the reviewed source.

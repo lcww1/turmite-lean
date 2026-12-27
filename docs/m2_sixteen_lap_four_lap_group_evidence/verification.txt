@@ -1,0 +1,202 @@
+M2: the forced four-lap group of a mark with a single mate, focused kernel verification
+
+Base commit (the sole parent):  9ceeeb50a4a822f6b9af9c00f0a23e14286c51c9
+Its parent:                     693731ac78d722243333fd052db2c25c2fbd7514
+Its tree:                       826cf8494b5ffcff53acf8c885d06814c99d9b92
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version (exit code 0):   Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version (exit code 0):   Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source: TurmiteLean/Highways/PlateauSixteenLap/FourLapGroup.lean
+  SHA-256  ff0c98271cd7017867a06a20ae46c8cf7cdb77369a3d108a7abb7fb5f7f48a33  (28516 bytes, 509 lines)
+  The committed file is the reviewed and accepted trial source byte for byte (cmp), including comments, whitespace and
+  the final LF. The build and the check below were run on these bytes.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauSixteenLap.FourLapGroup
+  exit code: 0
+  target job line (duration omitted): ✔ [220/220] Built TurmiteLean.Highways.PlateauSixteenLap.FourLapGroup
+  success line:                       Build completed successfully (220 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the target.
+
+Fresh check in a separate process, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (517 bytes, 17 lines, SHA-256 81999f1dd954a2eb50562bb09e6f77ed64eecf182ea447c8778982a8ccee1356), verbatim -----
+import TurmiteLean.Highways.PlateauSixteenLap.FourLapGroup
+open TurmiteLean.Highways.PlateauSixteenLap
+#print groupLap
+#print extraLap
+#print GroupVisit
+#print SingleMate
+#print FourLapGroup
+#check @groupLap_window
+#print axioms groupLap_window
+#check @forced_four_lap_group
+#print axioms forced_four_lap_group
+#check @extra_origin_double
+#print axioms extra_origin_double
+#check @extra_origin_doubles_distinct
+#print axioms extra_origin_doubles_distinct
+#check @twenty_forced_group
+#print axioms twenty_forced_group
+----- end stdin -----
+
+----- stdout (5293 bytes, 94 lines, SHA-256 7cdb91e108f6a14d07b5c4b09304ecb7a1731743936ab581753a79585635a99f), verbatim -----
+def TurmiteLean.Highways.PlateauSixteenLap.groupLap : Nat → Nat → Nat → Nat :=
+fun u t k => u + ((t - u + if t % 2 = 0 then 0 else 13) + k) % 16
+def TurmiteLean.Highways.PlateauSixteenLap.extraLap : Nat → Nat → Nat :=
+fun u t => if t % 2 = 0 then groupLap u t 3 else groupLap u t 0
+def TurmiteLean.Highways.PlateauSixteenLap.GroupVisit : TurmiteLean.Cell → TurmiteLean.Rotor → Nat → Nat → Nat → Prop :=
+fun x b j n t =>
+  TurmiteLean.Parity.rotorOf (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank x) = b ∧
+    ↑(TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank x) % 2 = j ∧
+      TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) x = n
+def TurmiteLean.Highways.PlateauSixteenLap.SingleMate : Nat → Nat → TurmiteLean.Rotor → Nat → Prop :=
+fun u v b t =>
+  u ≤ t ∧
+    t < v ∧
+      TurmiteLean.Highways.PlateauTwelveLap.blockDouble (pairCell b) b t ∧
+        ¬TurmiteLean.Highways.PlateauTwelveLap.blockDouble (0, 0) b (mirrorMate u v t)
+def TurmiteLean.Highways.PlateauSixteenLap.FourLapGroup : Nat → TurmiteLean.Rotor → Nat → Prop :=
+fun u b t =>
+  GroupVisit (0, 0) (otherBlock b) 0 2 (groupLap u t 0) ∧
+    GroupVisit (0, 0) b 0 1 (groupLap u t 1) ∧
+      GroupVisit (0, 0) b 1 1 (groupLap u t 2) ∧
+        GroupVisit (0, 0) (otherBlock b) 0 2 (groupLap u t 3) ∧
+          (t % 2 = 0 ∧
+              GroupVisit (pairCell b) b 0 2 (groupLap u t 0) ∧
+                GroupVisit (pairCell b) (otherBlock b) 0 2 (groupLap u t 1) ∧
+                  GroupVisit (pairCell b) b 0 1 (groupLap u t 2) ∧ GroupVisit (pairCell b) b 1 1 (groupLap u t 3) ∨
+            t % 2 = 1 ∧
+              GroupVisit (pairCell b) b 0 1 (groupLap u t 0) ∧
+                GroupVisit (pairCell b) b 1 1 (groupLap u t 1) ∧
+                  GroupVisit (pairCell b) (otherBlock b) 0 2 (groupLap u t 2) ∧
+                    GroupVisit (pairCell b) b 0 2 (groupLap u t 3))
+groupLap_window : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v = u + 16 →
+      ∀ (t : Nat),
+        u ≤ t →
+          t < v →
+            (∀ (k : Nat), k < 4 → u ≤ groupLap u t k ∧ groupLap u t k < v) ∧
+              (∀ (i j : Nat), i < 4 → j < 4 → groupLap u t i = groupLap u t j → i = j) ∧
+                groupLap u t 0 % 2 = 0 ∧
+                  mirrorMate u v (groupLap u t 0) = groupLap u t 1 ∧
+                    mirrorMate u v (groupLap u t 2) = groupLap u t 3 ∧
+                      (t % 2 = 0 → groupLap u t 0 = t ∧ groupLap u t 1 = mirrorMate u v t) ∧
+                        (t % 2 = 1 → groupLap u t 3 = t ∧ groupLap u t 2 = mirrorMate u v t)
+'TurmiteLean.Highways.PlateauSixteenLap.groupLap_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+forced_four_lap_group : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 16 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (b : TurmiteLean.Rotor) (t : Nat), SingleMate u v b t → FourLapGroup u b t
+'TurmiteLean.Highways.PlateauSixteenLap.forced_four_lap_group' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+extra_origin_double : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 16 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (b : TurmiteLean.Rotor) (t : Nat),
+              SingleMate u v b t →
+                u ≤ extraLap u t ∧
+                  extraLap u t < v ∧
+                    TurmiteLean.Highways.PlateauTwelveLap.blockDouble (0, 0) (otherBlock b) (extraLap u t) ∧
+                      GroupVisit (pairCell b) b (if t % 2 = 0 then 1 else 0) 1 (extraLap u t) ∧
+                        ∀ (r : Nat),
+                          TurmiteLean.Highways.PlateauTwelveLap.blockDouble (pairCell b) b r → extraLap u t ≠ r
+'TurmiteLean.Highways.PlateauSixteenLap.extra_origin_double' depends on axioms: [propext, Classical.choice, Quot.sound]
+extra_origin_doubles_distinct : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 16 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (b : TurmiteLean.Rotor) (p q : Nat),
+              SingleMate u v b p → SingleMate u v b q → p ≠ q → extraLap u p ≠ extraLap u q
+'TurmiteLean.Highways.PlateauSixteenLap.extra_origin_doubles_distinct' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+twenty_forced_group : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 16 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } =
+                20 →
+              ∃ b p q,
+                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := pairSide b } = 12 ∧
+                  TwoMarks u v b p q ∧
+                    FourUses u v b p q ∧ ∃ t, (t = p ∨ t = q) ∧ SingleMate u v b t ∧ FourLapGroup u b t
+'TurmiteLean.Highways.PlateauSixteenLap.twenty_forced_group' depends on axioms: [propext, Classical.choice, Quot.sound]
+----- end stdout -----
+
+Review: the five printed definitions and all five printed types were compared by reading with the source, every hypothesis
+and the scope of every quantifier included. The window is [u, v): laps t with u <= t < v, with absolute lap numbers.
+Symbols and rotors are read before the lap. O = (0,0), X = pairCell b, which is (-1,0) for b = left and (1,0) for
+b = right. pairCell, pairSide, otherBlock, mirrorMate, TwoMarks and FourUses are inherited from MarkedPairs.lean.
+A mark (for b) is a lap that starts with X in the block b and visits X twice.
+Definitions
+  groupLap u t k (line 45): u + ((t - u + c + k) mod 16), with c = 0 for even t and c = 13 for odd t. For k = 0, 1, 2, 3
+  these are four cyclically consecutive laps of [u, u + 16), so u follows u + 15.
+  extraLap u t (line 49): position 3 of the group for even t, position 0 for odd t.
+  GroupVisit x c j n t (line 53): before lap t the symbol of x lies in the block c with parity j, and lap t visits x
+  exactly n times.
+  SingleMate u v b t (line 59): t is a mark in [u, v) and its mate does not visit O twice from the block b.
+  FourLapGroup u b t (line 64): the following table, with A = b, B = the other block, the parity of the symbol in the
+  block, and s, d for exactly one and exactly two visits.
+                    position 0  position 1  position 2  position 3
+    O, either order    B0 d        A0 s        A1 s        B0 d
+    X, t even          A0 d        B0 d        A0 s        A1 s      mark at 0, mate at 1, extra lap at 3
+    X, t odd           A0 s        A1 s        B0 d        A0 d      mark at 3, mate at 2, extra lap at 0
+  Exactly one of the two rows of X applies, by the parity of t.
+
+What each theorem assumes. All five have u odd and v = u + 16.
+                                       v odd, u < v  return data  W = 20  marks
+  groupLap_window (88)                 not stated    no           no      none; every t in [u, v)
+  forced_four_lap_group (337)          yes           equal        no      any b, any t with SingleMate u v b t
+  extra_origin_double (389)            yes           equal        no      any b, any t with SingleMate u v b t
+  extra_origin_doubles_distinct (412)  yes           equal        no      one b, any p /= q with SingleMate for that b
+  twenty_forced_group (485)            yes           equal        yes     none; b, p, q and t are conclusions
+Return data are those of the blank history (BlankReturnDataEq u v). W is the sum of the west and the east weight of O.
+
+The window, a fact about lap numbers only
+  groupLap_window: the four positions are distinct laps of [u, v), position 0 is even, positions 0 and 1 are mates and so
+  are positions 2 and 3. An even t is at position 0 with its mate at 1; an odd t is at position 3 with its mate at 2.
+  Across the join v - 1 is followed by u, and these two are mates.
+Implications at separation 16, without W = 20
+  forced_four_lap_group: SingleMate u v b t implies the table FourLapGroup u b t, for either b and either parity of t. In
+  particular the mate of t visits O exactly once.
+  extra_origin_double: the extra lap lies in [u, v). O is visited twice there from the other block. X is visited once, from
+  the block b, with parity 1 for even t and 0 for odd t. The extra lap differs from every mark r for the same b; here r
+  ranges over all laps, not only those of the window.
+  extra_origin_doubles_distinct: two different marks for the same b, both with SingleMate, have different extra laps. Nothing
+  is said about marks for different b.
+The result with W = 20
+  twenty_forced_group: there are b, p and q such that O has weight 12 on its side pairSide b (west for left, east for
+  right), and TwoMarks and FourUses hold for b, p and q; and there is t equal to p or q with SingleMate u v b t and
+  FourLapGroup u b t. The same b, p and q serve all these conjuncts, and t is one of these same two marks. So at least one
+  of the two marks has a group. Which b, which mark, its parity, and whether the other mark has one too are left open.
+Verdict: the definitions and all five types agree with the source, including both orders of the four positions, the join,
+the physical sides, the extra laps, the scope of the binders and the witnesses.
+Axioms: each of the five theorems depends on exactly propext, Classical.choice and Quot.sound.
+Source scan: no sorry, admit, axiom declaration, native_decide, unsafe, extern, implemented_by, opaque, set_option,
+macro, elab, #eval or #reduce.
+
+Scope: apart from the window lemma these are conditional statements about a hypothetical pair at separation sixteen with
+equal return data. The history is not assumed periodic; only the step from lap v - 1 to lap v is transferred to lap u.
+No occurrence of such a pair, no exclusion of separation sixteen or of W = 20, no unique group and no new gap bound is
+proved here.

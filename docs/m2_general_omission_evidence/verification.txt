@@ -1,0 +1,110 @@
+M2: the general omission inequality, focused kernel verification
+
+Base commit (the sole parent):  115f4aa7874d3445e617930115add8934fe5759b
+Its parent:                     f145496c49b37cbef71e96ba31ca94e5ed074d6a
+Its tree:                       5f070ddafee4e371b2db60405b448c6c82e0aba6
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version (exit code 0):   Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version (exit code 0):   Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source: TurmiteLean/Highways/PlateauFourteenLap/GeneralOmission.lean
+  SHA-256  7125e9d5e8d41b19f03fba5f27e31966d6b68d4109775a7807188c30944bea88  (29596 bytes, 574 lines)
+  Byte comparison: identical to the accepted reviewed source, comments, whitespace and final newline included.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauFourteenLap.GeneralOmission
+  exit code: 0
+  target job line (duration omitted): ✔ [214/214] Built TurmiteLean.Highways.PlateauFourteenLap.GeneralOmission
+  success line:                       Build completed successfully (214 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the target.
+
+Fresh check, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (339 bytes, 9 lines, SHA-256 ba9d0b1eba41716eeadf6c701b369b15ef7079838ff7d9fdadca858e3179b5f7), verbatim -----
+import TurmiteLean.Highways.PlateauFourteenLap.GeneralOmission
+open TurmiteLean.Highways.PlateauFourteenLap
+#print blockSingle
+#check @blockVisit_tally_split
+#print axioms blockVisit_tally_split
+#check @north_plus_singles_le
+#print axioms north_plus_singles_le
+#check @general_omission_inequality
+#print axioms general_omission_inequality
+----- end stdin -----
+
+----- stdout (2496 bytes, 42 lines, SHA-256 aae3754fd4c50a9f6fb5fcbfb4874d77c79a29483d33411929d2be0c2627d57d), verbatim -----
+def TurmiteLean.Highways.PlateauFourteenLap.blockSingle : TurmiteLean.Cell → TurmiteLean.Rotor → Nat → Prop :=
+fun x b t =>
+  TurmiteLean.Parity.rotorOf (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank x) = b ∧
+    TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) x = 1
+blockVisit_tally_split : ∀ (u n : Nat) (x : TurmiteLean.Cell) (b : TurmiteLean.Rotor),
+  TurmiteLean.Highways.PlateauTwelveLap.lapTally u (TurmiteLean.Highways.PlateauTwelveLap.blockVisit x b) n =
+    TurmiteLean.Highways.PlateauTwelveLap.lapTally u (blockSingle x b) n +
+      TurmiteLean.Highways.PlateauTwelveLap.lapTally u (TurmiteLean.Highways.PlateauTwelveLap.blockDouble x b) n
+'TurmiteLean.Highways.PlateauFourteenLap.blockVisit_tally_split' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+north_plus_singles_le : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (i : Int),
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (i, 0), side := TurmiteLean.Side.north } +
+                  TurmiteLean.Highways.PlateauTwelveLap.lapTally u (blockSingle (-1, 0) TurmiteLean.Rotor.left)
+                    (v - u) +
+                TurmiteLean.Highways.PlateauTwelveLap.lapTally u (blockSingle (1, 0) TurmiteLean.Rotor.right) (v - u) ≤
+              v - u
+'TurmiteLean.Highways.PlateauFourteenLap.north_plus_singles_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+general_omission_inequality : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (i : Int),
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (i, 0), side := TurmiteLean.Side.north } +
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                    { cell := (-1, 0), side := TurmiteLean.Side.south } +
+                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (1, 0), side := TurmiteLean.Side.south } ≤
+              v - u +
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                    { cell := (-1, 0), side := TurmiteLean.Side.west } +
+                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (1, 0), side := TurmiteLean.Side.east }
+'TurmiteLean.Highways.PlateauFourteenLap.general_omission_inequality' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+----- end stdout -----
+
+Review: the printed definition and all three printed types were compared by reading with the source, every argument and
+hypothesis included.
+blockSingle (line 40)
+  For a cell x, a rotor b and a lap t of the blank history: the rotor of x before the lap is b, and the lap visits x
+  exactly once.
+blockVisit_tally_split (line 77)
+  For all u, n, x and b, the tally of blockVisit over the n laps from u is the tally of blockSingle plus that of
+  blockDouble. No hypothesis on parity or on returns.
+north_plus_singles_le (line 513)
+  For odd u < v with BlankReturnDataEq u v and every integer i: the north weight of (i,0), plus the tally of single visits
+  to (-1,0) in the block left, plus that of single visits to (1,0) in the block right, is at most v - u.
+general_omission_inequality (line 559)
+  Under the same hypotheses: the north weight of (i,0) plus the south weights of (-1,0) and (1,0) is at most v - u plus
+  the west weight of (-1,0) and the east weight of (1,0).
+Verdict: the definition and all three types agree with the source, including the cells, blocks and sides, the common
+window [u, v) of length v - u and the direction of both inequalities.
+Axioms: each of the three theorems uses exactly propext, Classical.choice and Quot.sound.
+Source scan: no sorry, admit, axiom declaration, native_decide, unsafe, extern, implemented_by, opaque, set_option,
+macro, elab, #eval or #reduce.
+
+Scope: the tally split holds on arbitrary windows. The two inequalities hold for odd u < v with equal blank return data
+and for every column of row zero. They are equivalent forms, since at each of the two neighbours the south weight is the
+number of marked single visits plus the outward weight; the source proves the marked form first and derives the other.
+No specific separation, zero outward weight or first-contact hypothesis is assumed. Nothing is claimed about the
+exclusion of a separation, the occurrence of such a return pair or growth.

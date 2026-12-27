@@ -1,0 +1,239 @@
+M2: the four origin doubles in the one-level case of D = 8V + 8, focused kernel verification
+
+Base commit (the sole parent):  152a6ce6555b7eee24d61f5c2b166d062ee718b8
+Its parent:                     aa962e03ac80e6b2b4cb585719ab4367c703f549
+Its tree:                       f00dd897620a6a1db445d8556f20a466b88a0782
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version:                 Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version:                 Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source in this commit, mode 100644
+  TurmiteLean/Highways/PlateauBoundary/OneLevelDoubles.lean
+    360 lines, 19408 bytes, SHA-256: 7757b6d277bcccfdf70b76790ec9a31b9875c9d8354c17a46558b32181025d4f
+  The committed source equals the approved reviewed copy byte for byte and by SHA-256. Nothing was edited for this commit.
+  Original trial file, same relative path, SHA-256: 21fdb09bfa4003b022959e21dee67fd0c956848eea999954865d3081a80fbe2e
+  The approved copy differs from the original only in the Route paragraph of the module header. The bytes before that paragraph,
+  the Scope paragraph and all bytes from the end of the module header onwards agree, so no statement or proof differs.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauBoundary.OneLevelDoubles
+  exit code: 0
+  target job line (duration omitted):
+    ✔ [249/249] Built TurmiteLean.Highways.PlateauBoundary.OneLevelDoubles
+  completion line: Build completed successfully (249 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the new one.
+
+Fresh check in a separate process, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (848 bytes, 12 lines, SHA-256 3c3e46754e8e35fd7e33bd6da93a1fd7cf0d6dae882f30f84104fbefbab57ce3), verbatim -----
+import TurmiteLean.Highways.PlateauBoundary.OneLevelDoubles
+#print TurmiteLean.Highways.PlateauBoundary.OneLevelPair
+#print TurmiteLean.Highways.PlateauBoundary.OppositeDouble
+#print TurmiteLean.Highways.PlateauBoundary.OneLevelDoubles
+#check @TurmiteLean.Highways.PlateauBoundary.marked_mate_double_of_le_one
+#print axioms TurmiteLean.Highways.PlateauBoundary.marked_mate_double_of_le_one
+#check @TurmiteLean.Highways.PlateauBoundary.eight_equality_marked_pair
+#print axioms TurmiteLean.Highways.PlateauBoundary.eight_equality_marked_pair
+#check @TurmiteLean.Highways.PlateauBoundary.eight_equality_opposite_double
+#print axioms TurmiteLean.Highways.PlateauBoundary.eight_equality_opposite_double
+#check @TurmiteLean.Highways.PlateauBoundary.eight_equality_one_doubles
+#print axioms TurmiteLean.Highways.PlateauBoundary.eight_equality_one_doubles
+----- end stdin -----
+
+----- stdout (9490 bytes, 163 lines, SHA-256 89bfe511c2156482916a754817ba2af8429acb6675018b1f9c3cd26420e01235), verbatim -----
+def TurmiteLean.Highways.PlateauBoundary.OneLevelPair : Nat → Nat → TurmiteLean.Rotor → Nat → Prop :=
+fun u v b m =>
+  have r := TurmiteLean.Highways.PlateauSixteenLap.mirrorMate u v m;
+  u ≤ m ∧
+    m < v ∧
+      u ≤ r ∧
+        r < v ∧
+          m ≠ r ∧
+            m % 2 ≠ r % 2 ∧
+              TurmiteLean.Highways.PlateauSixteenLap.mirrorMate u v r = m ∧
+                TurmiteLean.Highways.PlateauTwelveLap.blockDouble (TurmiteLean.Highways.PlateauSixteenLap.pairCell b) b
+                    m ∧
+                  TurmiteLean.Highways.PlateauTwelveLap.blockDouble (TurmiteLean.Highways.PlateauSixteenLap.pairCell b)
+                      (TurmiteLean.Highways.PlateauSixteenLap.otherBlock b) r ∧
+                    TurmiteLean.Highways.PlateauTwelveLap.blockDouble (0, 0)
+                        (TurmiteLean.Highways.PlateauSixteenLap.otherBlock b) m ∧
+                      TurmiteLean.Highways.PlateauTwelveLap.blockDouble (0, 0) b r ∧
+                        TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter m TurmiteLean.Parity.blank)
+                            { cell := TurmiteLean.Highways.PlateauSixteenLap.pairCell b,
+                              side := TurmiteLean.Side.south } ∧
+                          TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter r TurmiteLean.Parity.blank)
+                              { cell := TurmiteLean.Highways.PlateauSixteenLap.pairCell b,
+                                side := TurmiteLean.Side.south } ∧
+                            TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter m TurmiteLean.Parity.blank)
+                                { cell := TurmiteLean.Highways.PlateauSixteenLap.pairCell b,
+                                  side := TurmiteLean.Highways.PlateauSixteenLap.pairSide b } ∧
+                              TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter r TurmiteLean.Parity.blank)
+                                  { cell := TurmiteLean.Highways.PlateauSixteenLap.pairCell b,
+                                    side := TurmiteLean.Highways.PlateauSixteenLap.pairSide b } ∧
+                                ∀ (c : TurmiteLean.Rotor) (t : Nat),
+                                  u ≤ t →
+                                    t < v →
+                                      (TurmiteLean.Highways.PlateauTwelveLap.blockDouble
+                                          (TurmiteLean.Highways.PlateauSixteenLap.pairCell c) c t ↔
+                                        c = b ∧ t = m)
+def TurmiteLean.Highways.PlateauBoundary.OppositeDouble : Nat → Nat → TurmiteLean.Rotor → Nat → Nat → Prop :=
+fun u v b p t =>
+  u ≤ t ∧
+    t < v ∧
+      t % 2 = p ∧
+        TurmiteLean.Highways.PlateauTwelveLap.blockDouble (0, 0) b t ∧
+          TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+              {
+                cell :=
+                  TurmiteLean.Highways.PlateauSixteenLap.pairCell (TurmiteLean.Highways.PlateauSixteenLap.otherBlock b),
+                side := TurmiteLean.Side.south } ∧
+            ¬(TurmiteLean.Highways.PlateauTenLap.WestLoopAt t ∨ TurmiteLean.Highways.PlateauTenLap.EastLoopAt t)
+def TurmiteLean.Highways.PlateauBoundary.OneLevelDoubles : Nat → Nat → TurmiteLean.Rotor → Nat → Nat → Nat → Prop :=
+fun u v b m e q =>
+  have r := TurmiteLean.Highways.PlateauSixteenLap.mirrorMate u v m;
+  TurmiteLean.Highways.PlateauBoundary.OneLevelPair u v b m ∧
+    TurmiteLean.Highways.PlateauBoundary.OppositeDouble u v b 0 e ∧
+      TurmiteLean.Highways.PlateauBoundary.OppositeDouble u v b 1 q ∧
+        [m, r, e, q].Nodup ∧
+          ∀ (t : Nat),
+            u ≤ t →
+              t < v →
+                (TurmiteLean.Highways.PlateauTwelveLap.blockDouble (0, 0)
+                      (TurmiteLean.Highways.PlateauSixteenLap.otherBlock b) t ↔
+                    t = m) ∧
+                  (TurmiteLean.Highways.PlateauTwelveLap.blockDouble (0, 0) b t ↔ t = r ∨ t = e ∨ t = q) ∧
+                    (TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) (0, 0) = 2 ↔
+                        t = m ∨ t = r ∨ t = e ∨ t = q) ∧
+                      (TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) (0, 0) =
+                              2 ∧
+                            TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                              { cell := TurmiteLean.Highways.PlateauSixteenLap.pairCell b,
+                                side := TurmiteLean.Side.south } ↔
+                          t = m ∨ t = r) ∧
+                        (TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) (0, 0) =
+                              2 ∧
+                            TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                              {
+                                cell :=
+                                  TurmiteLean.Highways.PlateauSixteenLap.pairCell
+                                    (TurmiteLean.Highways.PlateauSixteenLap.otherBlock b),
+                                side := TurmiteLean.Side.south } ↔
+                          t = e ∨ t = q)
+TurmiteLean.Highways.PlateauBoundary.marked_mate_double_of_le_one : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (b : TurmiteLean.Rotor) (m : Nat),
+            u ≤ m →
+              m < v →
+                TurmiteLean.Highways.PlateauTwelveLap.blockDouble (TurmiteLean.Highways.PlateauSixteenLap.pairCell b) b
+                    m →
+                  TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+                        (TurmiteLean.Highways.PlateauTwelveLap.blockDouble (0, 0)
+                          (TurmiteLean.Highways.PlateauSixteenLap.otherBlock b))
+                        (v - u) ≤
+                      1 →
+                    TurmiteLean.Highways.PlateauTwelveLap.blockDouble (0, 0) b
+                      (TurmiteLean.Highways.PlateauSixteenLap.mirrorMate u v m)
+'TurmiteLean.Highways.PlateauBoundary.marked_mate_double_of_le_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.eight_equality_marked_pair : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          v - u =
+              8 *
+                  (TurmiteLean.Highways.PlateauBoundary.rayRises u v true +
+                    TurmiteLean.Highways.PlateauBoundary.rayRises u v false) +
+                8 →
+            TurmiteLean.Highways.PlateauBoundary.columnLevel u v (-2) +
+                  TurmiteLean.Highways.PlateauBoundary.columnLevel u v 2 =
+                1 →
+              ∃ b m,
+                TurmiteLean.Highways.PlateauBoundary.OneLevelPair u v b m ∧
+                  TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+                        (TurmiteLean.Highways.PlateauTwelveLap.blockDouble (0, 0) b) (v - u) =
+                      3 ∧
+                    TurmiteLean.Highways.PlateauTwelveLap.lapTally u
+                        (TurmiteLean.Highways.PlateauTwelveLap.blockDouble (0, 0)
+                          (TurmiteLean.Highways.PlateauSixteenLap.otherBlock b))
+                        (v - u) =
+                      1
+'TurmiteLean.Highways.PlateauBoundary.eight_equality_marked_pair' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.eight_equality_opposite_double : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          v - u =
+              8 *
+                  (TurmiteLean.Highways.PlateauBoundary.rayRises u v true +
+                    TurmiteLean.Highways.PlateauBoundary.rayRises u v false) +
+                8 →
+            TurmiteLean.Highways.PlateauBoundary.columnLevel u v (-2) +
+                  TurmiteLean.Highways.PlateauBoundary.columnLevel u v 2 =
+                1 →
+              ∀ (b : TurmiteLean.Rotor) (m : Nat),
+                u ≤ m →
+                  m < v →
+                    TurmiteLean.Highways.PlateauTwelveLap.blockDouble
+                        (TurmiteLean.Highways.PlateauSixteenLap.pairCell b) b m →
+                      ∀ (p : Nat), p < 2 → ∃ t, TurmiteLean.Highways.PlateauBoundary.OppositeDouble u v b p t
+'TurmiteLean.Highways.PlateauBoundary.eight_equality_opposite_double' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.eight_equality_one_doubles : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          v - u =
+              8 *
+                  (TurmiteLean.Highways.PlateauBoundary.rayRises u v true +
+                    TurmiteLean.Highways.PlateauBoundary.rayRises u v false) +
+                8 →
+            TurmiteLean.Highways.PlateauBoundary.columnLevel u v (-2) +
+                  TurmiteLean.Highways.PlateauBoundary.columnLevel u v 2 =
+                1 →
+              ∃ b m e q, TurmiteLean.Highways.PlateauBoundary.OneLevelDoubles u v b m e q
+'TurmiteLean.Highways.PlateauBoundary.eight_equality_one_doubles' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+----- end stdout -----
+
+Comparison with the source
+  The three printed definitions and all four full printed types agree with the source in binders, hypotheses, their order, the
+  local definition r = mirrorMate u v m, and the grouping of the conclusions. Lean prints the source's let bindings as have.
+  There is no other hypothesis. Each axiom report lists exactly propext, Classical.choice and Quot.sound.
+  A text scan of the source finds no sorry, admit, axiom, native_decide, bv_decide, unsafe, opaque, implemented_by, extern,
+  set_option, #eval or #reduce.
+
+Scope
+  Every result assumes odd returns u < v of the blank LLRR history with equal return data. D = v - u, V is the sum of the level
+  rises on both rays, and s is the sum of the levels at -2 and 2. Laps lie in [u, v), and r = mirrorMate u v m is the cyclic
+  mate of m. For a block b, X is the neighbour (-1,0) for left and (1,0) for right, and Y is the other neighbour. A mark for b is
+  a lap that visits X twice from b. A lap crosses at a neighbour if it uses its south side.
+  marked_mate_double_of_le_one: if the origin has at most one double visit from otherBlock b, the mate of a mark for b visits the
+    origin twice from b. Neither D nor s is fixed.
+  The other three results assume D = 8V + 8 and s = 1.
+  eight_equality_marked_pair: for some b there is exactly one mark m of either side, and m and r form the pair described by
+    OneLevelPair. The origin has three double visits from b and one from otherBlock b.
+  eight_equality_opposite_double: given a mark for b, for each parity some lap of that parity visits the origin twice from b,
+    crosses at Y and is not a reflected loop.
+  eight_equality_one_doubles: the double visits to the origin are exactly four distinct laps m, r, e and q. The mark m is the one
+    from otherBlock b, and the other three are from b. The laps m and r cross at X. The laps e (even) and q (odd) cross at Y and
+    are not reflected loops.
+  These are necessary conditions only. No chronological order of the four laps is claimed, nor that e and q are mirror mates.
+  It is not shown that the case s = 1 or such a pair u < v occurs, and neither that case nor D = 8V + 8 is excluded. The build
+  was the focused one above. The full suite was not built.

@@ -1,0 +1,227 @@
+M2: the conserved residue at s = 0, incompatible odd charges and the crossing gap, focused kernel verification
+
+Base commit (the sole parent):  7568a081494038a6ff444f6b2367e2e9f1dd0ec7
+Its parent:                     0d557f798baa9a714746bb7458fced509e426472
+Its tree:                       c8f8dcb0d31241715234660e80217e30a6570d2e
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version:                 Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version:                 Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source, the same relative path in the accepted reviewed copy and in this commit, mode 100644
+  TurmiteLean/Highways/PlateauBoundary/OddCharges.lean  (28864 bytes, 501 lines)
+    accepted SHA-256: f475b996531cac45f737b41fca851e6c415fc093ec820ca330ad20453fedbc5e
+    copied   SHA-256: f475b996531cac45f737b41fca851e6c415fc093ec820ca330ad20453fedbc5e
+  Comparison: byte-for-byte identical (cmp). Nothing was edited. The build and the checks below ran on these bytes.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build (LAKE_ARTIFACT_CACHE=false):
+  lake build TurmiteLean.Highways.PlateauBoundary.OddCharges
+  exit code: 0
+  target job line (duration omitted):
+    ✔ [234/234] Built TurmiteLean.Highways.PlateauBoundary.OddCharges
+  completion line: Build completed successfully (234 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the new one.
+
+Fresh check in a separate process, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (1121 bytes, 16 lines, SHA-256 27880f7620fae10badae603221db6685ac285b91843c550aca96e12489c55a93), verbatim -----
+import TurmiteLean.Highways.PlateauBoundary.OddCharges
+#print TurmiteLean.Highways.PlateauBoundary.SelectedInterface
+#check @TurmiteLean.Highways.PlateauBoundary.zero_neighbour_residue
+#print axioms TurmiteLean.Highways.PlateauBoundary.zero_neighbour_residue
+#check @TurmiteLean.Highways.PlateauBoundary.zero_odd_crossing_residue
+#print axioms TurmiteLean.Highways.PlateauBoundary.zero_odd_crossing_residue
+#check @TurmiteLean.Highways.PlateauBoundary.zero_selected_geometry
+#print axioms TurmiteLean.Highways.PlateauBoundary.zero_selected_geometry
+#check @TurmiteLean.Highways.PlateauBoundary.zero_selected_interfaces
+#print axioms TurmiteLean.Highways.PlateauBoundary.zero_selected_interfaces
+#check @TurmiteLean.Highways.PlateauBoundary.zero_selected_odd_charge
+#print axioms TurmiteLean.Highways.PlateauBoundary.zero_selected_odd_charge
+#check @TurmiteLean.Highways.PlateauBoundary.zero_odd_charges_incompatible
+#print axioms TurmiteLean.Highways.PlateauBoundary.zero_odd_charges_incompatible
+#check @TurmiteLean.Highways.PlateauBoundary.zero_rise_gap
+#print axioms TurmiteLean.Highways.PlateauBoundary.zero_rise_gap
+----- end stdin -----
+
+----- stdout (7268 bytes, 128 lines, SHA-256 ed84a53886bcde5c79e8ed72b265a49515ce1d5739144b0eb5d2e1679d8643e7), verbatim -----
+def TurmiteLean.Highways.PlateauBoundary.SelectedInterface : Nat → Nat → Int → Int → Prop :=
+fun u v i z =>
+  TurmiteLean.Highways.PlateauBoundary.NearLargeColumn u v i z ∨
+    TurmiteLean.Highways.PlateauFourteenLap.OuterLargeColumn u v i z ∧
+      ∀ (k : Int),
+        TurmiteLean.Highways.PlateauFourteenLap.LargeColumn u v k →
+          TurmiteLean.Highways.PlateauBoundary.rayBlock k = TurmiteLean.Highways.PlateauBoundary.rayBlock i
+TurmiteLean.Highways.PlateauBoundary.zero_neighbour_residue : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          TurmiteLean.Highways.PlateauBoundary.columnLevel u v (-2) +
+                TurmiteLean.Highways.PlateauBoundary.columnLevel u v 2 =
+              0 →
+            ∀ (t : Nat),
+              u ≤ t →
+                t ≤ v →
+                  TurmiteLean.Highways.PlateauEighteenLap.neighbourResidue TurmiteLean.Rotor.left t =
+                    TurmiteLean.Highways.PlateauEighteenLap.neighbourResidue TurmiteLean.Rotor.left u
+'TurmiteLean.Highways.PlateauBoundary.zero_neighbour_residue' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.zero_odd_crossing_residue : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          TurmiteLean.Highways.PlateauBoundary.columnLevel u v (-2) +
+                TurmiteLean.Highways.PlateauBoundary.columnLevel u v 2 =
+              0 →
+            ∀ (t : Nat),
+              u ≤ t →
+                t < v →
+                  t % 2 = 1 →
+                    ∀ (i : Int),
+                      TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                          { cell := (i, 0), side := TurmiteLean.Side.north } →
+                        (TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                              (TurmiteLean.Parity.axisHalfEdge (-1)) →
+                            TurmiteLean.Highways.PlateauEighteenLap.neighbourResidue TurmiteLean.Rotor.left t = 0) ∧
+                          (TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                              (TurmiteLean.Parity.axisHalfEdge 1) →
+                            TurmiteLean.Highways.PlateauEighteenLap.neighbourResidue TurmiteLean.Rotor.left t = 2)
+'TurmiteLean.Highways.PlateauBoundary.zero_odd_crossing_residue' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.zero_selected_geometry : ∀ (u v : Nat),
+  TurmiteLean.Highways.PlateauBoundary.columnLevel u v (-2) + TurmiteLean.Highways.PlateauBoundary.columnLevel u v 2 =
+      0 →
+    ∀ (i z : Int),
+      TurmiteLean.Highways.PlateauBoundary.SelectedInterface u v i z →
+        TurmiteLean.Highways.PlateauFourteenLap.LargeColumn u v i ∧
+          (z = i - 1 ∨ z = i + 1) ∧
+            (z ≤ -3 ∨ 3 ≤ z) ∧ ¬TurmiteLean.Highways.PlateauFourteenLap.LargeColumn u v (2 * z - i)
+'TurmiteLean.Highways.PlateauBoundary.zero_selected_geometry' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.zero_selected_interfaces : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          TurmiteLean.Highways.PlateauBoundary.columnLevel u v (-2) +
+                TurmiteLean.Highways.PlateauBoundary.columnLevel u v 2 =
+              0 →
+            ∃ i k,
+              TurmiteLean.Highways.PlateauBoundary.SelectedInterface u v i (i + 1) ∧
+                TurmiteLean.Highways.PlateauBoundary.SelectedInterface u v k (k - 1) ∧ i + 1 ≠ k - 1
+'TurmiteLean.Highways.PlateauBoundary.zero_selected_interfaces' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.zero_selected_odd_charge : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          TurmiteLean.Highways.PlateauBoundary.columnLevel u v (-2) +
+                TurmiteLean.Highways.PlateauBoundary.columnLevel u v 2 =
+              0 →
+            ∀ (i z : Int),
+              TurmiteLean.Highways.PlateauBoundary.SelectedInterface u v i z →
+                ∀ (t : Nat),
+                  u ≤ t →
+                    t < v →
+                      t % 2 = 1 →
+                        TurmiteLean.Highways.PlateauBoundary.linkAlone i z t →
+                          TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                              (TurmiteLean.Parity.axisHalfEdge (i - z)) ∧
+                            TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                                { cell := (i, 0), side := TurmiteLean.Side.north } ∧
+                              (z = i + 1 ∧
+                                  TurmiteLean.Highways.PlateauEighteenLap.neighbourResidue TurmiteLean.Rotor.left u =
+                                    0 ∨
+                                z = i - 1 ∧
+                                  TurmiteLean.Highways.PlateauEighteenLap.neighbourResidue TurmiteLean.Rotor.left u = 2)
+'TurmiteLean.Highways.PlateauBoundary.zero_selected_odd_charge' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.zero_odd_charges_incompatible : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          TurmiteLean.Highways.PlateauBoundary.columnLevel u v (-2) +
+                TurmiteLean.Highways.PlateauBoundary.columnLevel u v 2 =
+              0 →
+            ∀ (i k : Int),
+              TurmiteLean.Highways.PlateauBoundary.SelectedInterface u v i (i + 1) →
+                TurmiteLean.Highways.PlateauBoundary.SelectedInterface u v k (k - 1) →
+                  TurmiteLean.Highways.PlateauBoundary.oddLinks u v i (i + 1) = 0 ∨
+                    TurmiteLean.Highways.PlateauBoundary.oddLinks u v k (k - 1) = 0
+'TurmiteLean.Highways.PlateauBoundary.zero_odd_charges_incompatible' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.zero_rise_gap : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          TurmiteLean.Highways.PlateauBoundary.columnLevel u v (-2) +
+                TurmiteLean.Highways.PlateauBoundary.columnLevel u v 2 =
+              0 →
+            4 *
+                  (TurmiteLean.Highways.PlateauBoundary.rayRises u v true +
+                    TurmiteLean.Highways.PlateauBoundary.rayRises u v false) +
+                2 ≤
+              TurmiteLean.Highways.PlateauTwelveLap.lapTally u (TurmiteLean.Highways.PlateauBoundary.CrossesRay (-2))
+                  (v - u) +
+                TurmiteLean.Highways.PlateauTwelveLap.lapTally u (TurmiteLean.Highways.PlateauBoundary.CrossesRay 2)
+                  (v - u)
+'TurmiteLean.Highways.PlateauBoundary.zero_rise_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+----- end stdout -----
+
+Comparison with the source
+  The printed definition and the seven full printed types agree with the source, with all binders and hypotheses in order.
+  A further fresh lake env lean --stdin process (exit code 0, no output) accepted the definition as equal by rfl to its source
+  body and each theorem, applied to its arguments in order, as a proof of its source statement written out in full.
+  Each of the seven axiom reports lists exactly propext, Classical.choice and Quot.sound.
+  A text scan of the source finds no sorry, admit, axiom, native_decide, bv_decide, unsafe, opaque, implemented_by, extern,
+  set_option, #eval or #reduce. The kernel-checked decide is used only for finite facts about symbols, blocks and tiles and
+  for closed numerical facts.
+
+Notation
+  Columns are signed integers on row zero. Laps t have their absolute index in the blank history, and counts are over [u, v).
+  J(i) is the level of column i (columnLevel), and s = J(-2) + J(2).
+  Z(t) is neighbourResidue .left t: X + Y - O modulo 4 for the symbols X, Y, O of (-1, 0), (1, 0), (0, 0) before the lap t.
+  A lap crosses at a if it uses the south side of (a, 0) (axisHalfEdge a). It has a north use in row zero if it uses the north
+  side of some (i, 0).
+  A column is large if it is even, nonzero and has north weight at least 7.
+  SelectedInterface u v i z: either i is the large column nearest to the origin on its ray and z is next to it towards the
+  origin, or all large columns lie on the ray of i, i is the outermost one and z is next to it away from the origin.
+  A link lap at (i, z) uses the side of (z, 0) towards (i, 0) and not the south side of (z, 0). oddLinks counts the odd ones.
+  V is the sum of rayRises over the two signed rays, the level rises summed outwards from distance two, the first from zero.
+  F is the sum of the tallies of CrossesRay (-2) and CrossesRay 2: the laps of [u, v) crossing at a column a with |a| >= 3.
+
+The seven results
+  All assume s = 0. All except zero_selected_geometry also assume natural numbers u < v, both odd, that are returns of the
+  blank history with equal return data (BlankReturnDataEq u v), at arbitrary separation v - u.
+  zero_neighbour_residue: Z(t) = Z(u) for all u <= t <= v, both ends included.
+  zero_odd_crossing_residue: let t be an odd lap with u <= t < v and a north use in row zero. Then Z(t) = 0 if t crosses at -1
+  and Z(t) = 2 if t crosses at 1. Without the north use nothing is claimed.
+  The endpoint join: the proof compares t with the lap t - 1 before it. For t = u it uses the lap v - 1 instead, and equal
+  return data carry the crossing and the symbol of the crossed neighbour from v to u. So t = u is included.
+  zero_selected_geometry: at a selected interface i is large, z = i - 1 or z = i + 1, z is at distance at least three from the
+  origin, and the other even neighbour 2z - i of z is not large.
+  zero_selected_interfaces: there are two selected interfaces of opposite directions, (i, i + 1) and (k, k - 1), at different
+  odd columns i + 1 and k - 1. The large columns i and k may coincide.
+  zero_selected_odd_charge: an odd link lap at a selected interface crosses at i - z and uses the north side of (i, 0). Hence
+  Z(u) = 0 if z = i + 1, and Z(u) = 2 if z = i - 1.
+  zero_odd_charges_incompatible: of two selected interfaces (i, i + 1) and (k, k - 1), at least one has no odd link lap.
+  zero_rise_gap: F >= 4V + 2. So at s = 0 equality in two_ray_rises_bound does not occur. Tightness is not a hypothesis.
+
+Limits
+  Only s = 0 is treated. Nothing is claimed for s > 0.
+  F >= 4V + 2 bounds the number of crossings F. It is distinct from a bound on the separation v - u: no new separation bound is
+  stated, and no value of v - u is claimed to be excluded.
+  The results are necessary conditions. Neither the existence nor the reachability of such a pair u < v is claimed, nor that
+  s = 0 occurs or that F = 4V + 2 is attained.
+  The build was the focused one above. The full suite was not built.

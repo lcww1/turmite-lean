@@ -1,0 +1,215 @@
+M2 row zero: the first departure from the base component and first-visit bounds, focused kernel verification
+
+Base commit (the sole parent):  1651774bb6906ec8983b5d65b9eb9e69defe1ae2
+Its parent:                     58830ce3ca40da83a4ec0d311700255e871453fc
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+Lean (lean --version):          Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+Lake (lake --version):          Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+Both version queries ran from the new worktree root: exit codes 0 and 0, stderr empty (0 bytes) each.
+
+Source: TurmiteLean/Highways/PlateauRowZero/FirstDeparture.lean
+  reviewed SHA-256   fd51fdb901cb712f26c2a360ed97218ec5a01ac46c0e96b6e6e7c2cd4f488ef7  (14930 bytes, 266 lines)
+  this copy SHA-256  fd51fdb901cb712f26c2a360ed97218ec5a01ac46c0e96b6e6e7c2cd4f488ef7
+Byte comparison: cmp of the copy against the reviewed file exited 0 (identical). No byte was edited.
+
+Build, from the new worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauRowZero.FirstDeparture
+  started 2026-12-21T23:44:37Z, ended 2026-12-21T23:46:01Z (UTC, from date)
+  exit code: 0
+  target job line: ✔ [199/199] Built TurmiteLean.Highways.PlateauRowZero.FirstDeparture (719ms)
+  success line:    Build completed successfully (199 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive). Of the 198 job lines
+  in stdout, [2/199] to [199/199], 9 are marked with info messages, all in inherited modules outside
+  PlateauRowZero; their 108 info messages are all axiom reports.
+
+Fresh check: one process, from the new worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  started 2026-12-21T23:46:09Z, ended 2026-12-21T23:46:10Z (UTC, from date)
+  exit code: 0
+  stdout: 132 lines, shown below
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (14 lines, 478 bytes, SHA-256 131ce87538bc9745ff5d3b9031574e19f649d5e727a51a2a03ea5137b9c36de5), verbatim -----
+import TurmiteLean.Highways.PlateauRowZero.FirstDeparture
+open TurmiteLean.Highways.PlateauRowZero
+#print DeparturePrefix
+#print BetaDeparture
+#print IntermediaryProfile
+#print IntermediaryFirstVisit
+#check @beta_first_departure
+#print axioms beta_first_departure
+#check @intermediary_profile
+#print axioms intermediary_profile
+#check @intermediary_first_visit
+#print axioms intermediary_first_visit
+#check @beta_first_departure_window
+#print axioms beta_first_departure_window
+----- end stdin -----
+
+----- stdout (132 lines, 7719 bytes, SHA-256 38fe15d34542aff2effe41d3edab9c8a6900210b2e90159f8b64635da8b41cd6), verbatim -----
+inductive TurmiteLean.Highways.PlateauRowZero.DeparturePrefix : Nat →
+  Nat → TurmiteLean.LatticeHalfEdge → TurmiteLean.LatticeHalfEdge → Prop
+number of parameters: 3
+constructors:
+TurmiteLean.Highways.PlateauRowZero.DeparturePrefix.refl : ∀ {u v : Nat} {q : TurmiteLean.LatticeHalfEdge},
+  DeparturePrefix u v q q
+TurmiteLean.Highways.PlateauRowZero.DeparturePrefix.segment : ∀ {u v : Nat} {q a : TurmiteLean.LatticeHalfEdge},
+  DeparturePrefix u v q a →
+    (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank)).CurveConnected q
+        (TurmiteLean.cross a) →
+      DeparturePrefix u v q (TurmiteLean.cross a)
+TurmiteLean.Highways.PlateauRowZero.DeparturePrefix.repairing : ∀ {u v : Nat} {q a : TurmiteLean.LatticeHalfEdge},
+  DeparturePrefix u v q a →
+    (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank)).CurveConnected q
+        ((TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter (v - 1) TurmiteLean.Parity.blank)).internal a) →
+      DeparturePrefix u v q
+        ((TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter (v - 1) TurmiteLean.Parity.blank)).internal a)
+def TurmiteLean.Highways.PlateauRowZero.BetaDeparture : Nat →
+  Nat → Int → TurmiteLean.Side → TurmiteLean.LatticeHalfEdge → Prop :=
+fun u v i p a =>
+  have q := { cell := (i, 0), side := p };
+  have T := TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank);
+  have L := TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter (v - 1) TurmiteLean.Parity.blank);
+  have b := L.internal a;
+  DeparturePrefix u v q a ∧
+    T.CurveConnected q a ∧
+      ¬T.CurveConnected q b ∧
+        ¬T.CurveConnected a b ∧
+          L.CurveConnected b TurmiteLean.Parity.axisEdge ∧
+            BetaExchangeWitness u v i p a.cell ∧
+              ¬TurmiteLean.Highways.PlateauSeparation.returnMask u v a.cell ∧
+                ∀ (s : TurmiteLean.Side),
+                  TurmiteLean.Highways.PlateauSeparation.labelDifference u v { cell := a.cell, side := s } = 1
+def TurmiteLean.Highways.PlateauRowZero.IntermediaryProfile : Nat → Nat → Nat → TurmiteLean.Cell → Prop :=
+fun u v ρ x =>
+  ↑(TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank x) % 2 = 0 ∧
+    (∀ (s : TurmiteLean.Side),
+        TurmiteLean.Parity.historyParity TurmiteLean.Parity.blank TurmiteLean.Parity.blank_blockAligned u
+              { cell := x, side := s } =
+            0 ∧
+          TurmiteLean.Parity.historyParity TurmiteLean.Parity.blank TurmiteLean.Parity.blank_blockAligned v
+                { cell := x, side := s } =
+              1 ∧
+            edgeWeight u v { cell := x, side := s } % 2 = 1) ∧
+      4 ≤ visitTotal u v x ∧
+        visitTotal u v x % 4 = 0 ∧
+          ∀ (k : Nat),
+            k ≤ ρ → TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter (u + k) TurmiteLean.Parity.blank) x = 0
+def TurmiteLean.Highways.PlateauRowZero.IntermediaryFirstVisit : Nat → Nat → Nat → TurmiteLean.Cell → Nat → Prop :=
+fun u v ρ x t =>
+  u + ρ < t ∧
+    t + 3 ≤ v ∧
+      t % 2 = 0 ∧
+        0 < TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) x ∧
+          ∀ (j : Nat),
+            u ≤ j → j < t → TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter j TurmiteLean.Parity.blank) x = 0
+beta_first_departure : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (ρ : Nat),
+            TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+              v ≤ u + ρ + 8 →
+                ∀ (i : Int),
+                  TurmiteLean.Highways.PlateauSeparation.returnMask u v (i, 0) ∧ visitTotal u v (i, 0) = 5 →
+                    ∀ (p : TurmiteLean.Side),
+                      p = TurmiteLean.Side.east ∨ p = TurmiteLean.Side.west →
+                        TurmiteLean.Highways.PlateauSeparation.labelDifference u v { cell := (i, 0), side := p } = 1 →
+                          BetaSchedule u v i p →
+                            (¬∃ x,
+                                  BetaExchangeWitness u v i p x ∧
+                                    TurmiteLean.Highways.PlateauSeparation.returnMask u v x) →
+                              ∃ a, BetaDeparture u v i p a
+'TurmiteLean.Highways.PlateauRowZero.beta_first_departure' depends on axioms: [propext, Classical.choice, Quot.sound]
+intermediary_profile : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (ρ : Nat),
+            TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+              ∀ (x : TurmiteLean.Cell),
+                ¬TurmiteLean.Highways.PlateauSeparation.returnMask u v x →
+                  TurmiteLean.Parity.Exchanged (TurmiteLean.Parity.lapIter (v - 1) TurmiteLean.Parity.blank) x →
+                    (∀ (s : TurmiteLean.Side),
+                        TurmiteLean.Highways.PlateauSeparation.labelDifference u v { cell := x, side := s } = 1) →
+                      IntermediaryProfile u v ρ x
+'TurmiteLean.Highways.PlateauRowZero.intermediary_profile' depends on axioms: [propext, Classical.choice, Quot.sound]
+intermediary_first_visit : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (ρ : Nat),
+            TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+              ∀ (x : TurmiteLean.Cell),
+                ¬TurmiteLean.Highways.PlateauSeparation.returnMask u v x →
+                  TurmiteLean.Parity.Exchanged (TurmiteLean.Parity.lapIter (v - 1) TurmiteLean.Parity.blank) x →
+                    (∀ (s : TurmiteLean.Side),
+                        TurmiteLean.Highways.PlateauSeparation.labelDifference u v { cell := x, side := s } = 1) →
+                      ∃ t, IntermediaryFirstVisit u v ρ x t
+'TurmiteLean.Highways.PlateauRowZero.intermediary_first_visit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+beta_first_departure_window : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (ρ : Nat),
+            TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+              v ≤ u + ρ + 8 →
+                ∀ (i : Int),
+                  TurmiteLean.Highways.PlateauSeparation.returnMask u v (i, 0) ∧ visitTotal u v (i, 0) = 5 →
+                    ∀ (p : TurmiteLean.Side),
+                      p = TurmiteLean.Side.east ∨ p = TurmiteLean.Side.west →
+                        TurmiteLean.Highways.PlateauSeparation.labelDifference u v { cell := (i, 0), side := p } = 1 →
+                          BetaSchedule u v i p →
+                            (¬∃ x,
+                                  BetaExchangeWitness u v i p x ∧
+                                    TurmiteLean.Highways.PlateauSeparation.returnMask u v x) →
+                              ∃ a t,
+                                BetaDeparture u v i p a ∧
+                                  1 ≤ a.cell.snd ∧
+                                    IntermediaryProfile u v ρ a.cell ∧
+                                      IntermediaryFirstVisit u v ρ a.cell t ∧
+                                        (v = u + ρ + 7 ∧ (t + 5 = v ∨ t + 3 = v) ∨
+                                          v = u + ρ + 8 ∧ (t + 7 = v ∨ t + 5 = v ∨ t + 3 = v))
+'TurmiteLean.Highways.PlateauRowZero.beta_first_departure_window' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+----- end stdout -----
+
+----- stderr, verbatim -----
+(empty: 0 bytes)
+----- end stderr -----
+
+Comparison, by reading, of the four printed definitions and the four printed types with the source declarations. The
+printed forms differ from the source only in layout, name qualification, declaration parameters printed as ∀ or fun
+binders, hypothesis names (printed as arrows), structure-instance notation, .2 printed as .snd, .val printed as ↑,
+binder types left out after ∃, and the four local let bindings of BetaDeparture, which print as have with the same
+values and the same body.
+Below, T_t is the tiling of the field at t, and q = ⟨(i, 0), p⟩.
+Definitions: DeparturePrefix (line 33), BetaDeparture (line 45), IntermediaryProfile (line 57), IntermediaryFirstVisit (line 66).
+All four theorems share the binders u v odd, u < v, BlankReturnDataEq u v, ρ and FirstSinglePass u v ρ.
+1. beta_first_departure (line 96). Further binders: v ≤ u + ρ + 8, i, returnMask u v (i, 0) ∧ visitTotal u v (i, 0) = 5,
+   p = east ∨ p = west, labelDifference u v q = 1, BetaSchedule u v i p, and the exact negation of Target A:
+   ¬ ∃ x, BetaExchangeWitness u v i p x ∧ returnMask u v x. Conclusion: some a with BetaDeparture u v i p a. Every
+   half-edge of the prefix from q to a is in the T_u-component of q; the T_(v-1)-arc from a to b leaves it; a and b are
+   not connected in T_u; b is connected to axisEdge in T_(v-1); and a.cell is an unmasked BetaExchangeWitness with label
+   difference 1 on all four sides.
+2. intermediary_profile (line 156). Further binders: any cell x, in any row, with ¬ returnMask u v x, Exchanged at v - 1,
+   and label difference 1 on every side. Conclusion: an even symbol at u; on every side history 0 at u, history 1 at v
+   and an odd edge increment; visitTotal at least 4 and divisible by 4; no visit at u + k for every k ≤ ρ.
+3. intermediary_first_visit (line 199). Binders as in 2. Conclusion: some t with u + ρ < t, t + 3 ≤ v, t even, a positive
+   visit count at t and zero visits at every lap j with u ≤ j < t.
+   Neither 2 nor 3 has a β, ¬A, base-incidence or gap-cap premise.
+4. beta_first_departure_window (line 245). Binders as in 1. Conclusion: one a and one t satisfy every clause:
+   BetaDeparture at a, 1 ≤ a.cell.snd, the profile of 2 and the first visit of 3 at a.cell, and either v = u + ρ + 7 with
+   t = v - 5 or v - 3, or v = u + ρ + 8 with t = v - 7, v - 5 or v - 3. These are necessary alternatives; attainability
+   is not claimed. Target A remains open.
+Each of the four axiom reports lists exactly propext, Classical.choice and Quot.sound.
+Verdict: the four printed definitions and all four printed types, binders included, agree with the source declarations.

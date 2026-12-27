@@ -1,0 +1,301 @@
+M2: the common clock and the schedules of the heavy neighbour at separation eighteen, focused kernel verification
+
+Base commit (the sole parent):  af7a7c5363cde9c8a07968a25dffbbf01c6991dd
+Its parent:                     e2a2f58b83ef7e804854526a04620cac5194dcd9
+Its tree:                       eef62460fa68bf44044303429a63349be43c57f2
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version (exit code 0):   Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version (exit code 0):   Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Sources, before (the trial files) and after (the committed files)
+  TurmiteLean/Highways/PlateauEighteenLap/CommonClock.lean  (30811 bytes, 609 lines)
+    before SHA-256: eb426301306f47d557c0898f20dc6a14d3cb161bc85ce7826fc929d060cbc8da
+    after  SHA-256: eb426301306f47d557c0898f20dc6a14d3cb161bc85ce7826fc929d060cbc8da
+    Byte for byte identical (cmp and SHA-256).
+  TurmiteLean/Highways/PlateauEighteenLap/NeighbourSchedules.lean  (53002 bytes, 952 lines)
+    before SHA-256: 9c15f55e7361fad88194ec6528b4e0456e5f0fb821f4f610a77bfd3fedf998e8
+    after  SHA-256: 9c15f55e7361fad88194ec6528b4e0456e5f0fb821f4f610a77bfd3fedf998e8
+    Byte for byte identical (cmp and SHA-256).
+  The build and the check below were run on the committed bytes.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauEighteenLap.NeighbourSchedules
+  exit code: 0
+  target job lines (durations omitted): ✔ [227/228] Built TurmiteLean.Highways.PlateauEighteenLap.CommonClock
+                                        ✔ [228/228] Built TurmiteLean.Highways.PlateauEighteenLap.NeighbourSchedules
+  success line:                         Build completed successfully (228 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the two new ones.
+
+Fresh check in a separate process, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (733 bytes, 27 lines, SHA-256 14cce6f65c0f5d113426b95daa076794067919369d5cb4fbeafba887a7aaf917), verbatim -----
+import TurmiteLean.Highways.PlateauEighteenLap.NeighbourSchedules
+open TurmiteLean.Highways.PlateauEighteenLap
+#print lap18
+#print Heavy18
+#print CommonClock18
+#check @north_only_parity
+#print axioms north_only_parity
+#check @lap18_window
+#print axioms lap18_window
+#check @lap18_succ
+#print axioms lap18_succ
+#check @lap18_symbol_step
+#print axioms lap18_symbol_step
+#check @lap18_south_pair
+#print axioms lap18_south_pair
+#check @eighteen_lap_clock
+#print axioms eighteen_lap_clock
+#print Loop18
+#print XLayout18
+#print ZeroOut18
+#print OneMark18
+#check @zero_out_schedule
+#print axioms zero_out_schedule
+#check @one_mark_schedule
+#print axioms one_mark_schedule
+#check @eighteen_lap_schedules
+#print axioms eighteen_lap_schedules
+----- end stdin -----
+
+----- stdout (10546 bytes, 177 lines, SHA-256 b3ae7edacc12c613f8cf3e3c84d1f2d87343cb6cfb41fda68796e729e251b235), verbatim -----
+def TurmiteLean.Highways.PlateauEighteenLap.lap18 : Nat → Nat → Nat → Nat :=
+fun u p k => u + (p - u + k) % 18
+def TurmiteLean.Highways.PlateauEighteenLap.Heavy18 : Nat → Nat → TurmiteLean.Rotor → Prop :=
+fun u v b =>
+  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+      { cell := (0, 0), side := TurmiteLean.Highways.PlateauSixteenLap.pairSide b } =
+    12
+def TurmiteLean.Highways.PlateauEighteenLap.CommonClock18 : Nat → Nat → TurmiteLean.Rotor → Nat → Prop :=
+fun u v b p =>
+  u ≤ p ∧
+    p < v ∧
+      p % 2 = 0 ∧
+        ∀ (k : Nat),
+          k < 18 →
+            have σ := TurmiteLean.Parity.lapIter (lap18 u p k) TurmiteLean.Parity.blank;
+            have y := TurmiteLean.Highways.PlateauSixteenLap.lightCell b;
+            (TurmiteLean.Parity.rotorOf (σ (0, 0)) = TurmiteLean.Highways.PlateauSixteenLap.otherBlock b ↔
+                k ∈ [0, 3, 6, 7, 10, 11, 14, 15]) ∧
+              (TurmiteLean.Parity.visitCount σ (0, 0) = 2 ↔ k = 0 ∨ k = 3) ∧
+                (TurmiteLean.Parity.visitCount σ (0, 0) = 1 ↔ k ≠ 0 ∧ k ≠ 3) ∧
+                  (TurmiteLean.Parity.OnGamma σ
+                        { cell := TurmiteLean.Highways.PlateauSixteenLap.pairCell b,
+                          side := (TurmiteLean.Highways.PlateauSixteenLap.pairSide b).opposite } ↔
+                      k ∈ [0, 1, 2, 3, 4, 5, 8, 9, 12, 13, 16, 17]) ∧
+                    TurmiteLean.Parity.visitCount σ y ≤ 1 ∧
+                      ¬TurmiteLean.Parity.OnGamma σ
+                            { cell := y,
+                              side :=
+                                TurmiteLean.Highways.PlateauSixteenLap.pairSide
+                                  (TurmiteLean.Highways.PlateauSixteenLap.otherBlock b) } ∧
+                        (TurmiteLean.Parity.OnGamma σ
+                              { cell := y,
+                                side :=
+                                  (TurmiteLean.Highways.PlateauSixteenLap.pairSide
+                                      (TurmiteLean.Highways.PlateauSixteenLap.otherBlock b)).opposite } ↔
+                            TurmiteLean.Parity.visitCount σ y = 1) ∧
+                          (TurmiteLean.Parity.OnGamma σ { cell := y, side := TurmiteLean.Side.north } ↔
+                              k ∈ [0, 3, 10, 11]) ∧
+                            (TurmiteLean.Parity.OnGamma σ { cell := y, side := TurmiteLean.Side.south } ↔
+                              k ∈ [6, 7, 14, 15])
+north_only_parity : ∀ (t : Nat) (i : Int),
+  TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+      { cell := (i, 0), side := TurmiteLean.Side.north } →
+    ¬TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+          { cell := (i, 0), side := TurmiteLean.Side.south } →
+      ↑(TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank (i, 0)) % 2 = t % 2
+'TurmiteLean.Highways.PlateauEighteenLap.north_only_parity' depends on axioms: [propext, Classical.choice, Quot.sound]
+lap18_window : ∀ (u v p : Nat),
+  v = u + 18 →
+    u ≤ p →
+      p < v →
+        p % 2 = 0 →
+          lap18 u p 0 = p ∧
+            (∀ (k : Nat), k < 18 → u ≤ lap18 u p k ∧ lap18 u p k < v ∧ lap18 u p k % 2 = k % 2) ∧
+              ∀ (t : Nat), u ≤ t → t < v → ∃ k, k < 18 ∧ lap18 u p k = t ∧ ∀ (j : Nat), j < 18 → lap18 u p j = t → j = k
+'TurmiteLean.Highways.PlateauEighteenLap.lap18_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+lap18_succ : ∀ (u v p k : Nat), v = u + 18 → lap18 u p (k + 1) = if lap18 u p k + 1 = v then u else lap18 u p k + 1
+'TurmiteLean.Highways.PlateauEighteenLap.lap18_succ' depends on axioms: [propext, Quot.sound]
+lap18_symbol_step : ∀ (u v p : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      v = u + 18 →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (i : Int),
+            i = 0 ∨ i = 1 ∨ i = -1 →
+              ∀ (k : Nat),
+                TurmiteLean.Parity.lapIter (lap18 u p (k + 1)) TurmiteLean.Parity.blank (i, 0) =
+                  TurmiteLean.Parity.lapIter (lap18 u p k) TurmiteLean.Parity.blank (i, 0) +
+                    TurmiteLean.Parity.increment
+                      (TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter (lap18 u p k) TurmiteLean.Parity.blank)
+                        (i, 0))
+'TurmiteLean.Highways.PlateauEighteenLap.lap18_symbol_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+lap18_south_pair : ∀ (u v p : Nat),
+  v = u + 18 →
+    TurmiteLean.Parity.BlankReturnDataEq u v →
+      u ≤ p →
+        p % 2 = 0 →
+          ∀ (k : Nat),
+            k % 2 = 0 →
+              ∀ (i : Int),
+                TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter (lap18 u p k) TurmiteLean.Parity.blank)
+                    { cell := (i, 0), side := TurmiteLean.Side.south } ↔
+                  TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter (lap18 u p (k + 1)) TurmiteLean.Parity.blank)
+                    { cell := (i, 0), side := TurmiteLean.Side.south }
+'TurmiteLean.Highways.PlateauEighteenLap.lap18_south_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+eighteen_lap_clock : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v → v = u + 18 → TurmiteLean.Parity.BlankReturnDataEq u v → ∃ b p, Heavy18 u v b ∧ CommonClock18 u v b p
+'TurmiteLean.Highways.PlateauEighteenLap.eighteen_lap_clock' depends on axioms: [propext, Classical.choice, Quot.sound]
+def TurmiteLean.Highways.PlateauEighteenLap.Loop18 : TurmiteLean.Rotor → Nat → Prop :=
+fun b t =>
+  if b = TurmiteLean.Rotor.left then TurmiteLean.Highways.PlateauTenLap.WestLoopAt t
+  else TurmiteLean.Highways.PlateauTenLap.EastLoopAt t
+def TurmiteLean.Highways.PlateauEighteenLap.XLayout18 : Nat →
+  TurmiteLean.Rotor → Nat → List Nat → List Nat → List Nat → List Nat → List Nat → List Nat → List Nat → Prop :=
+fun u b p outs souths norths doubles marks loops active =>
+  ∀ (k : Nat),
+    k < 18 →
+      have t := lap18 u p k;
+      have σ := TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank;
+      have x := TurmiteLean.Highways.PlateauSixteenLap.pairCell b;
+      (TurmiteLean.Parity.OnGamma σ { cell := x, side := TurmiteLean.Highways.PlateauSixteenLap.pairSide b } ↔
+          k ∈ outs) ∧
+        (TurmiteLean.Parity.OnGamma σ { cell := x, side := TurmiteLean.Side.south } ↔ k ∈ souths) ∧
+          (TurmiteLean.Parity.OnGamma σ { cell := x, side := TurmiteLean.Side.north } ↔ k ∈ norths) ∧
+            (TurmiteLean.Parity.visitCount σ x = 2 ↔ k ∈ doubles) ∧
+              (TurmiteLean.Highways.PlateauTwelveLap.blockDouble x b t ↔ k ∈ marks) ∧
+                (Loop18 b t ↔ k ∈ loops) ∧
+                  (Loop18 (TurmiteLean.Highways.PlateauSixteenLap.otherBlock b) t ↔ k ∈ [6, 7, 14, 15]) ∧
+                    (TurmiteLean.Highways.PlateauSixteenLap.ActiveLap t ↔ k ∈ active)
+def TurmiteLean.Highways.PlateauEighteenLap.ZeroOut18 : Nat → TurmiteLean.Rotor → Nat → Prop :=
+fun u b p =>
+  TurmiteLean.Highways.PlateauSixteenLap.GroupVisit (TurmiteLean.Highways.PlateauSixteenLap.pairCell b) b 0 1 p ∧
+      XLayout18 u b p [] [0, 1, 4, 5, 12, 13] [2, 3, 8, 9, 16, 17] [] [] [1, 4, 5, 12, 13]
+        [2, 3, 8, 9, 10, 11, 16, 17] ∨
+    TurmiteLean.Highways.PlateauSixteenLap.GroupVisit (TurmiteLean.Highways.PlateauSixteenLap.pairCell b)
+        (TurmiteLean.Highways.PlateauSixteenLap.otherBlock b) 0 1 p ∧
+      XLayout18 u b p [] [2, 3, 8, 9, 16, 17] [0, 1, 4, 5, 12, 13] [] [] [2, 8, 9, 16, 17] [0, 1, 4, 5, 10, 11, 12, 13]
+def TurmiteLean.Highways.PlateauEighteenLap.OneMark18 : Nat → TurmiteLean.Rotor → Nat → Prop :=
+fun u b p =>
+  XLayout18 u b p [0, 1, 10, 11] [0, 1, 2, 3, 8, 9, 10, 11, 12, 13] [0, 1, 4, 5, 16, 17] [0, 1] [0] [2, 8, 9, 12, 13]
+      [4, 5, 16, 17] ∨
+    XLayout18 u b p [2, 3, 10, 11] [0, 1, 2, 3, 8, 9, 10, 11, 12, 13] [2, 3, 4, 5, 16, 17] [2, 3] [3] [1, 8, 9, 12, 13]
+      [4, 5, 16, 17]
+zero_out_schedule : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 18 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (b : TurmiteLean.Rotor) (p : Nat),
+              Heavy18 u v b →
+                CommonClock18 u v b p →
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                        { cell := TurmiteLean.Highways.PlateauSixteenLap.pairCell b,
+                          side := TurmiteLean.Highways.PlateauSixteenLap.pairSide b } =
+                      0 →
+                    ZeroOut18 u b p
+'TurmiteLean.Highways.PlateauEighteenLap.zero_out_schedule' depends on axioms: [propext, Classical.choice, Quot.sound]
+one_mark_schedule : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 18 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (b : TurmiteLean.Rotor) (p : Nat),
+              Heavy18 u v b →
+                CommonClock18 u v b p →
+                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                        { cell := TurmiteLean.Highways.PlateauSixteenLap.pairCell b,
+                          side := TurmiteLean.Highways.PlateauSixteenLap.pairSide b } =
+                      4 →
+                    OneMark18 u b p
+'TurmiteLean.Highways.PlateauEighteenLap.one_mark_schedule' depends on axioms: [propext, Classical.choice, Quot.sound]
+eighteen_lap_schedules : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 18 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∃ b p,
+              Heavy18 u v b ∧
+                CommonClock18 u v b p ∧
+                  (TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                          { cell := TurmiteLean.Highways.PlateauSixteenLap.pairCell b,
+                            side := TurmiteLean.Highways.PlateauSixteenLap.pairSide b } =
+                        0 ∧
+                      ZeroOut18 u b p ∨
+                    TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                          { cell := TurmiteLean.Highways.PlateauSixteenLap.pairCell b,
+                            side := TurmiteLean.Highways.PlateauSixteenLap.pairSide b } =
+                        4 ∧
+                      OneMark18 u b p)
+'TurmiteLean.Highways.PlateauEighteenLap.eighteen_lap_schedules' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+----- end stdout -----
+
+Review: the seven printed definitions with all offset lists, the nine printed types and the nine axiom reports, wrapped lines
+included, were compared by reading with the sources, every binder, hypothesis and quantifier included. They agree.
+
+Notation: u and v = u + 18 are stages of the blank history, O = (0,0). Weights are over the laps of [u, v). b is a side of O of
+weight 12, left for west and right for east. X = pairCell b is the neighbour of O on that side and Y = lightCell b the other one.
+A is the symbol block b and B is otherBlock b. At X and Y, inward is the side towards O and outward the opposite side. p is an
+even lap in [u, v) with a double visit to O.
+Offsets: lap18 u p k = u + ((p - u + k) mod 18) is the lap k places after p in the cyclic order of [u, v), where u follows
+v - 1. The offsets count from p and not from u (p is even, u is odd). They are neither stages nor ranks.
+
+CommonClock.lean
+  lap18 (line 45), Heavy18 (line 48, the side b of O has weight 12), CommonClock18 (line 52, the clock below): definitions.
+  north_only_parity (line 71): for every stage t and column i, if the lap at t uses north and not south of (i,0), the symbol
+    there has the parity of t. No pair u, v is assumed.
+  lap18_window (line 85): for v = u + 18 and p even in [u, v), offset 0 is p, offsets keep the parity, and 0, ..., 17
+    enumerate [u, v), each lap once. This is arithmetic only.
+  Public helpers: lap18_succ (line 98), the cyclic successor. lap18_symbol_step (line 114), at (0,0), (1,0) and (-1,0) the
+    symbol advances by the visit count from each offset to the next, also from v - 1 to u. lap18_south_pair (line 125), an
+    even offset and the next one use the same south sides of row zero.
+  eighteen_lap_clock (line 485): for u and v odd, u < v, v = u + 18 and BlankReturnDataEq u v there are b and p with Heavy18
+    and CommonClock18. For the offsets k < 18:
+      O is in B exactly at 0,3,6,7,10,11,14,15, with two visits exactly at 0,3 and one visit at all others.
+      X uses its inward side exactly at 0,1,2,3,4,5,8,9,12,13,16,17.
+      Y has at most one visit, never uses its outward side, and uses its inward side exactly when it is visited.
+      Y uses north exactly at 0,3,10,11 and south exactly at 6,7,14,15.
+
+NeighbourSchedules.lean
+  Loop18 (line 45): WestLoopAt for left, EastLoopAt for right, the reflected loop through O and its neighbour on that side.
+  XLayout18 (line 49): for the 18 offsets, the outward, south and north uses of X, its double visits, its marks (double visits
+    from A), the loops through X and the active laps (a crossing of row zero at a column a with |a| >= 3), each by a list. The
+    loops through Y are at 6,7,14,15 in every layout.
+  ZeroOut18 (line 65), two alternatives, both without outward uses, double visits or marks at X:
+      X starts at p in A, even symbol, one visit:  south 0,1,4,5,12,13   north 2,3,8,9,16,17
+        loops through X 1,4,5,12,13    active 2,3,8,9,10,11,16,17
+      X starts at p in B, even symbol, one visit:  south 2,3,8,9,16,17   north 0,1,4,5,12,13
+        loops through X 2,8,9,16,17    active 0,1,4,5,10,11,12,13
+  OneMark18 (line 74), two alternatives, both with south 0,1,2,3,8,9,10,11,12,13 and active 4,5,16,17:
+      mark at 0:  outward 0,1,10,11   north 0,1,4,5,16,17   double visits 0,1   loops through X 2,8,9,12,13
+      mark at 3:  outward 2,3,10,11   north 2,3,4,5,16,17   double visits 2,3   loops through X 1,8,9,12,13
+  The three theorems assume u and v odd, u < v, v = u + 18 and BlankReturnDataEq u v.
+  zero_out_schedule (line 870): for any b and p with Heavy18 and CommonClock18, outward weight 0 of X gives ZeroOut18.
+  one_mark_schedule (line 908): for any such b and p, outward weight 4 of X gives OneMark18.
+  eighteen_lap_schedules (line 942): there are b and p with Heavy18 and CommonClock18 such that the outward weight of X is 0
+    with ZeroOut18, or 4 with OneMark18. The same b and p witness the clock and the schedule.
+  So the two neighbour profiles have two alternatives each.
+
+Axioms: eight of the nine theorems depend on exactly propext, Classical.choice and Quot.sound, and lap18_succ on propext and
+Quot.sound only.
+Source scan of both files: no sorry, admit, axiom declaration, native_decide, unsafe, extern, implemented_by, opaque,
+set_option, macro, elab, #eval or #reduce. The kernel-checked tactic decide occurs on 15 lines of CommonClock.lean and on 113
+lines of NeighbourSchedules.lean.
+
+Scope: all results on a pair at separation 18 are necessary conditions on a hypothetical pair. It is not shown that a pair with
+D = v - u = 18 exists, separation 18 is not excluded, and none of the four alternatives is shown to occur or excluded. No
+periodicity of the history is assumed. The lower bound u + 18 <= v is inherited and is not improved here.

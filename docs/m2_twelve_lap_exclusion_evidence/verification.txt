@@ -1,0 +1,102 @@
+M2: no isolated omission and the exclusion of separation twelve, focused kernel verification
+
+Base commit (the sole parent):  f145496c49b37cbef71e96ba31ca94e5ed074d6a
+Its parent:                     daf8be3f15f807c060c307d37b4b3a45f816a010
+Its tree:                       f62ed0ce8bfc320104d0b455b4c2127d7bac308b
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version (exit code 0):   Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version (exit code 0):   Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source: TurmiteLean/Highways/PlateauTwelveLap/TwelveLap.lean
+  SHA-256  025d1635d0d2d2e12b9dc569d59fdba0e436d734befdd53a0326d199822b82b6  (16320 bytes, 311 lines)
+  Byte comparison: identical to the accepted reviewed source, comments, whitespace and final newline included.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauTwelveLap.TwelveLap
+  exit code: 0
+  target job line (duration omitted): ✔ [213/213] Built TurmiteLean.Highways.PlateauTwelveLap.TwelveLap
+  success line:                       Build completed successfully (213 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the target.
+
+Fresh check, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (364 bytes, 10 lines, SHA-256 c1d45349ad016c70e2c0ccc3259ff465c5c6e57c156c310d024b425efeaf5473), verbatim -----
+import TurmiteLean.Highways.PlateauTwelveLap.TwelveLap
+open TurmiteLean.Highways.PlateauTwelveLap
+#check @no_isolated_row_north_omission
+#print axioms no_isolated_row_north_omission
+#check @twelve_lap_north_le_six
+#print axioms twelve_lap_north_le_six
+#check @twelve_lap_exclusion
+#print axioms twelve_lap_exclusion
+#check @gap_fourteen
+#print axioms gap_fourteen
+----- end stdin -----
+
+----- stdout (1961 bytes, 35 lines, SHA-256 3a39691374ea5969ee2b661e3c8481919cbd318356d59137545ed0233f7159f0), verbatim -----
+no_isolated_row_north_omission : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (i : Int) (t : Nat),
+            u ≤ t →
+              t < v →
+                ¬TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                      { cell := (i, 0), side := TurmiteLean.Side.north } →
+                  ¬TurmiteLean.Parity.OnGamma
+                        (TurmiteLean.Parity.lapIter (if t = u then v - 1 else t - 1) TurmiteLean.Parity.blank)
+                        { cell := (i, 0), side := TurmiteLean.Side.north } ∨
+                    ¬TurmiteLean.Parity.OnGamma
+                        (TurmiteLean.Parity.lapIter (if t + 1 = v then u else t + 1) TurmiteLean.Parity.blank)
+                        { cell := (i, 0), side := TurmiteLean.Side.north }
+'TurmiteLean.Highways.PlateauTwelveLap.no_isolated_row_north_omission' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+twelve_lap_north_le_six : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 12 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            ∀ (i : Int),
+              TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (i, 0), side := TurmiteLean.Side.north } ≤ 6
+'TurmiteLean.Highways.PlateauTwelveLap.twelve_lap_north_le_six' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+twelve_lap_exclusion : ∀ (u v : Nat),
+  u % 2 = 1 → v % 2 = 1 → u < v → v = u + 12 → ¬TurmiteLean.Parity.BlankReturnDataEq u v
+'TurmiteLean.Highways.PlateauTwelveLap.twelve_lap_exclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+gap_fourteen : ∀ (u v : Nat), u % 2 = 1 → v % 2 = 1 → u < v → TurmiteLean.Parity.BlankReturnDataEq u v → u + 14 ≤ v
+'TurmiteLean.Highways.PlateauTwelveLap.gap_fourteen' depends on axioms: [propext, Classical.choice, Quot.sound]
+----- end stdout -----
+
+Review: all four printed types were compared by reading with the source, every hypothesis included. All four assume u and
+v odd, u < v and, as a hypothesis or in the negated conclusion, BlankReturnDataEq u v, for the blank history.
+no_isolated_row_north_omission (line 96)
+  Any separation, every integer i and every lap t with u ≤ t < v. If the north side of (i,0) is omitted at t, it is
+  omitted at the cyclic predecessor or at the cyclic successor. The predecessor is v - 1 if t = u and t - 1 otherwise;
+  the successor is u if t + 1 = v and t + 1 otherwise. Both boundary cases are in the printed type.
+twelve_lap_north_le_six (line 266)
+  If v = u + 12, the north side of (i,0) has edge weight at most 6, for every integer i.
+twelve_lap_exclusion (line 295)
+  If v = u + 12, then BlankReturnDataEq u v is false.
+gap_fourteen (line 304)
+  At any separation, BlankReturnDataEq u v implies u + 14 ≤ v.
+Verdict: all four types agree with the source, including the omission result at both boundaries, the bound for all
+columns, the exact exclusion and the lower bound of fourteen laps.
+Axioms: each of the four theorems uses exactly propext, Classical.choice and Quot.sound.
+Source scan: no sorry, admit, axiom declaration, native_decide, unsafe, extern, implemented_by, opaque, set_option,
+macro, elab, #eval or #reduce.
+
+Scope: the window [u, v) lies between the two returns and is not measured from a first contact. The omission result holds
+for all separations of odd returns u < v with equal blank return data. Under v = u + 12 each north side in row zero has
+at most six uses, which contradicts the large column (north weight 7 or 8) of the earlier result. The exclusion and the
+previous bound u + 12 ≤ v give u + 14 ≤ v by parity. Nothing is claimed about the occurrence of such a return pair, the
+sharpness of the bound or growth.

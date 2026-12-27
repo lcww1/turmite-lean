@@ -1,0 +1,169 @@
+M2: the second square, the exclusion of separation sixteen and the eighteen-lap lower bound, focused kernel verification
+
+Base commit (the sole parent):  6c5e9af33760e9455064fe1aeaaaa6187a7c24d2
+Its parent:                     3434a1fd750850b9cf6b7f9df00f4825e72accbd
+Its tree:                       b523039325bcd04ef7100764641955b9c256cce0
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version (exit code 0):   Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version (exit code 0):   Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source: TurmiteLean/Highways/PlateauSixteenLap/SixteenLap.lean
+  SHA-256: c0f979085c9967eecc0c5ecff0734481c783f1c920daa800db496a19394ed77c  (12026 bytes, 209 lines)
+  Accepted unchanged after review. The committed file equals the accepted trial file byte for byte (cmp and SHA-256). The
+  build and the check below were run on these bytes.
+
+Build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauSixteenLap.SixteenLap
+  exit code: 0
+  target job line (duration omitted): ✔ [232/232] Built TurmiteLean.Highways.PlateauSixteenLap.SixteenLap
+  success line:                       Build completed successfully (232 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the target.
+
+Fresh check in a separate process, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (499 bytes, 15 lines, SHA-256 ae1cc51abd0429f7cda385d0093888cb92e6a8842f67c2c5500618acfd24b7ca), verbatim -----
+import TurmiteLean.Highways.PlateauSixteenLap.SixteenLap
+open TurmiteLean.Highways.PlateauSixteenLap
+#print LastSquareInputs
+#check @final_square_at_v
+#print axioms final_square_at_v
+#check @final_square_shared
+#print axioms final_square_shared
+#check @final_square_interior
+#print axioms final_square_interior
+#check @sixteen_lap_w16_exclusion
+#print axioms sixteen_lap_w16_exclusion
+#check @sixteen_lap_exclusion
+#print axioms sixteen_lap_exclusion
+#check @gap_eighteen
+#print axioms gap_eighteen
+----- end stdin -----
+
+----- stdout (4211 bytes, 68 lines, SHA-256 c73379ac7387029a99db1ce00c8bd35a9dafd7b74ee0097e5dfcf20b93bd6cf8), verbatim -----
+def TurmiteLean.Highways.PlateauSixteenLap.LastSquareInputs : Nat → Nat → Int → Int → TurmiteLean.Side → Prop :=
+fun c d i w m =>
+  (w = i + 1 ∧ m = TurmiteLean.Side.east ∨ w = i - 1 ∧ m = TurmiteLean.Side.west) ∧
+    TurmiteLean.Parity.lapIter d TurmiteLean.Parity.blank (w, 1) =
+        TurmiteLean.Parity.lapIter c TurmiteLean.Parity.blank (w, 1) +
+          TurmiteLean.Parity.increment
+            (TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter c TurmiteLean.Parity.blank) (w, 1)) ∧
+      ∀ (s : Nat),
+        s = c ∨ s = d →
+          (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank) (i, 0)).mate
+                TurmiteLean.Side.north =
+              m ∧
+            (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank) (i, 1)).mate
+                  TurmiteLean.Side.south =
+                m ∧
+              TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank)
+                { cell := (i, 1), side := TurmiteLean.Side.south }
+final_square_at_v : ∀ (c d : Nat) (i w : Int) (m : TurmiteLean.Side),
+  LastSquareInputs c d i w m →
+    (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter c TurmiteLean.Parity.blank) (w, 0)).mate
+          TurmiteLean.Side.north =
+        m.opposite →
+      TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter c TurmiteLean.Parity.blank)
+          { cell := (w, 0), side := TurmiteLean.Side.north } →
+        (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter c TurmiteLean.Parity.blank) (w, 1)).mate
+              TurmiteLean.Side.south =
+            m ∧
+          TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter c TurmiteLean.Parity.blank) (w, 1) = 2 ∧
+            (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter d TurmiteLean.Parity.blank) (w, 1)).mate
+                  TurmiteLean.Side.south =
+                m.opposite ∧
+              TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter d TurmiteLean.Parity.blank)
+                  { cell := (w, 1), side := TurmiteLean.Side.south } ∧
+                TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter d TurmiteLean.Parity.blank)
+                  { cell := (w, 0), side := TurmiteLean.Side.north }
+'TurmiteLean.Highways.PlateauSixteenLap.final_square_at_v' depends on axioms: [propext, Classical.choice, Quot.sound]
+final_square_shared : ∀ (u v c d : Nat) (i w : Int) (m : TurmiteLean.Side),
+  LastSquareInputs c d i w m → BoundaryDouble u v w m.opposite c → c < d → d < v → False
+'TurmiteLean.Highways.PlateauSixteenLap.final_square_shared' depends on axioms: [propext, Classical.choice, Quot.sound]
+final_square_interior : ∀ (c d : Nat) (i w : Int) (m : TurmiteLean.Side),
+  LastSquareInputs c d i w m →
+    (∀ (s : Nat),
+        s = c ∨ s = d →
+          ¬TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter s TurmiteLean.Parity.blank)
+              { cell := (w, 0), side := TurmiteLean.Side.south }) →
+      False
+'TurmiteLean.Highways.PlateauSixteenLap.final_square_interior' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+sixteen_lap_w16_exclusion : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        v = u + 16 →
+          TurmiteLean.Parity.BlankReturnDataEq u v →
+            TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.west } +
+                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v { cell := (0, 0), side := TurmiteLean.Side.east } ≠
+              16
+'TurmiteLean.Highways.PlateauSixteenLap.sixteen_lap_w16_exclusion' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+sixteen_lap_exclusion : ∀ (u v : Nat),
+  u % 2 = 1 → v % 2 = 1 → u < v → v = u + 16 → ¬TurmiteLean.Parity.BlankReturnDataEq u v
+'TurmiteLean.Highways.PlateauSixteenLap.sixteen_lap_exclusion' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+gap_eighteen : ∀ (u v : Nat), u % 2 = 1 → v % 2 = 1 → u < v → TurmiteLean.Parity.BlankReturnDataEq u v → u + 18 ≤ v
+'TurmiteLean.Highways.PlateauSixteenLap.gap_eighteen' depends on axioms: [propext, Classical.choice, Quot.sound]
+----- end stdout -----
+
+Review: the printed definition, all six printed types and all six axiom reports, wrapped lines included, were compared by
+reading with the source, every binder, hypothesis and quantifier included. They agree.
+
+Notation: D = v - u. W is the sum of the west and east weights of the origin over the laps of [u, v). A is the boundary of
+the first two active laps, B the other one, i the large column next to A on the side of B, m the side from A to i, and w the
+column next to i on the side m. U = (i,1) and V = (w,1). A side is used if it lies in the origin component at that lap.
+In the application c < d are the active laps of ranks 6 and 7, the seventh and eighth active crossings. Inactive laps may
+lie between them.
+
+Definition
+  LastSquareInputs c d i w m (line 41): w is next to i on the side m; the symbol of V at d is its symbol at c plus the
+  increment of the visits of lap c; at both laps (i,0) pairs north with m, and U pairs south with m and uses south.
+
+The local square
+  final_square_at_v (line 88)
+    Assumes LastSquareInputs c d i w m and, at c only, that (w,0) pairs north with the side opposite to m and uses north.
+    Gives that V pairs south with m at c and is visited twice there, that V pairs south with the side opposite to m at d, and
+    that the south side of V and the north side of (w,0) are used at d.
+    It is a statement about two laps of the blank history. No return data, window, weight, boundary or order of c and d is
+    assumed, and it is not a contradiction by itself.
+
+Its two applications, each of which ends in a contradiction
+  final_square_shared (line 113), the shared neighbour
+    Assumes LastSquareInputs c d i w m, BoundaryDouble u v w m.opposite c, c < d and d < v.
+    The boundary profile allows the north side of (w,0) only at the double lap c. The local square uses it at d.
+  final_square_interior (line 124), the interior neighbour
+    Assumes LastSquareInputs c d i w m and that (w,0) does not use south at c or at d. No boundary and no order is assumed.
+    The path from U through (i,0) then gives the pairing and the use of the north side of (w,0) at both laps. The square at d
+    pairs south of V with m, whereas the local square pairs it with the side opposite to m.
+
+The exclusions and the lower bound
+  sixteen_lap_w16_exclusion (line 153)
+    Assumes u and v odd, u < v, v = u + 16 and BlankReturnDataEq u v. Gives W ≠ 16.
+    If W = 16, the inherited row_one_schedule, first_column_phase and active_rank_step_above supply LastSquareInputs at the
+    ranks 6 and 7. Either w = B, the shared case, or w is strictly between the boundaries, the interior case, where (w,0) has
+    no active crossing in the window and so no south use. Both applications are needed for the exclusion of W = 16 at D = 16.
+  sixteen_lap_exclusion (line 193)
+    Assumes u and v odd, u < v and v = u + 16. Gives that BlankReturnDataEq u v is false.
+    The inherited sixteen_lap_origin_sum leaves W = 16 or W = 20. The first is excluded by sixteen_lap_w16_exclusion, the
+    second by the inherited sixteen_lap_w20_exclusion.
+  gap_eighteen (line 202)
+    Assumes u and v odd, u < v and BlankReturnDataEq u v. Gives u + 18 <= v.
+    It combines the inherited gap_sixteen, sixteen_lap_exclusion and parity.
+
+Axioms: each of the six theorems depends on exactly propext, Classical.choice and Quot.sound.
+Source scan: no sorry, admit, axiom declaration, native_decide, unsafe, extern, implemented_by, opaque, set_option, macro,
+elab, #eval or #reduce. The kernel-checked tactic decide occurs on 2 lines, for finite cases of orientations, symbols, sides
+and tiles.
+
+Scope: the lower bound holds only for odd u < v with BlankReturnDataEq u v. It does not establish that such a pair exists at
+separation 18, and it does not exclude separation 18.

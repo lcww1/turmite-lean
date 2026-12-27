@@ -1,0 +1,69 @@
+M2 row zero: the general separation lemma, focused kernel verification
+
+Base commit (the sole parent):  cef465047bb40c8ee761ff8c19e60af2541451f7
+Its parent:                     41a200fc1c444783491c8163aa2a0ae83b02ee00
+Its tree:                       f5dc166ae0d2ea7037fc1df903b885f543e60270
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+Lean (lean --version):          Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+Lake (lake --version):          Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+Both version queries ran from the new worktree root: exit codes 0 and 0, stderr empty (0 bytes) each.
+
+Source: TurmiteLean/Highways/PlateauRowZero/GeneralSeparation.lean
+  reviewed SHA-256  7d8ef638b835dbe19d253dd94fc1babb29e32ea3ed324eb099614fc79a91ea39  (13812 bytes, 239 lines)
+  copied SHA-256    7d8ef638b835dbe19d253dd94fc1babb29e32ea3ed324eb099614fc79a91ea39  (13812 bytes, 239 lines)
+  cmp of the copy against the reviewed file: exit code 0 (identical)
+
+Build, from the new worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauRowZero.GeneralSeparation
+  exit code: 0
+  target job line: ✔ [88/88] Built TurmiteLean.Highways.PlateauRowZero.GeneralSeparation (1.2s)
+  success line:    Build completed successfully (88 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  Of the 87 job lines in stdout, 1 is marked with info messages, in an inherited module outside PlateauRowZero; its
+  7 info messages are all axiom reports.
+
+Fresh check: one process, from the new worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stdout: 796 bytes, 10 lines, shown below
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (193 bytes, 3 lines, SHA-256 48112509b0ea5486234cce9f47dc06f561eb990f7aacf2b3f67a983284db66ab), verbatim -----
+import TurmiteLean.Highways.PlateauRowZero.GeneralSeparation
+#check @TurmiteLean.Highways.PlateauRowZero.general_separation
+#print axioms TurmiteLean.Highways.PlateauRowZero.general_separation
+----- end stdin -----
+
+----- stdout (796 bytes, 10 lines, SHA-256 96766ee1f932c100d0c4e89572cb87b63e903197b2d4c43268fd465139165283), verbatim -----
+TurmiteLean.Highways.PlateauRowZero.general_separation : ∀ (T U : TurmiteLean.Configuration)
+  (g : TurmiteLean.LatticeHalfEdge) (x : TurmiteLean.Cell) (a b : TurmiteLean.Side),
+  (∀ (c : TurmiteLean.Cell), U c ≠ T c → ∃ s, T.CurveConnected g { cell := c, side := s }) →
+    U x = T x →
+      ¬T.CurveConnected g { cell := x, side := b } →
+        ¬T.CurveConnected { cell := x, side := a } { cell := x, side := b } →
+          ¬U.CurveConnected { cell := x, side := a } { cell := x, side := b } →
+            ∀ (z : TurmiteLean.LatticeHalfEdge),
+              T.CurveConnected { cell := x, side := b } z → ¬U.CurveConnected { cell := x, side := a } z
+'TurmiteLean.Highways.PlateauRowZero.general_separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+----- end stdout -----
+
+----- stderr, verbatim -----
+(empty: 0 bytes)
+----- end stderr -----
+
+Comparison, by reading, of the printed type with the reviewed statement (GeneralSeparation.lean, line 152). The two
+differ only in layout, name qualification, structure notation, the type of the bound s left implicit, and the theorem
+binders printed as ∀ binders and arrows. In order:
+  T U : Configuration; g : LatticeHalfEdge; x : Cell; a b : Side
+  hloc : every cell c with U c ≠ T c has a side s with ⟨c, s⟩ on the T-component of g
+  hx   : U x = T x
+  hbg  : ⟨x, b⟩ is not on the T-component of g
+  hab  : ⟨x, a⟩ and ⟨x, b⟩ are not connected in T
+  hU   : ⟨x, a⟩ and ⟨x, b⟩ are not connected in U
+  conclusion: for every half-edge z, if z is on the T-component of ⟨x, b⟩ then z is not on the U-component of ⟨x, a⟩
+The reference component, through g, is an arbitrary component of the old tiling T. The conclusion separates half-edges;
+disjointness of cells is not asserted. No finiteness is assumed, and no axis, schedule or gap-eight application is made.
+The axiom report lists exactly propext, Classical.choice and Quot.sound.
+Verdict: the printed type, every binder included, agrees with the reviewed statement.

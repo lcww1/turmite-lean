@@ -1,0 +1,132 @@
+M2 row zero: the five timetables of a general half-edge, focused kernel verification
+
+Base commit (the sole parent):  f186816670037094651a46f78f95d9db07ccae42
+Its parent:                     1651774bb6906ec8983b5d65b9eb9e69defe1ae2
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+Lean (lean --version):          Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+Lake (lake --version):          Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+Both version queries ran from the new worktree root: exit codes 0 and 0, stderr empty (0 bytes) each.
+
+Source: TurmiteLean/Highways/PlateauRowZero/FiveTimetables.lean
+  reviewed SHA-256   281b185fd8fd2ea5c7c7d48c4007cdb7377ea48521f6da0d4137818c5496ce49  (10686 bytes, 201 lines)
+  corrected SHA-256  07478daffa2f616d92880e147bf345640702e024f7635e1eb7b4153dff792711  (10687 bytes, 201 lines)
+Before the edit, cmp of the copy against the reviewed file exited 0 (identical).
+Header comparison: the corrected file is byte-for-byte the reviewed file with one substitution, made once, on line 15
+of the opening module comment. Every other byte is unchanged.
+  old phrase: no lap before `v − 6` uses `p`
+  new phrase: no lap in `[u, v − 6)` uses `p`
+  reviewed line 15:
+**Route.** The counter of `p` is even at `u`, is unchanged up to `v − 6` because no lap before `v − 6` uses `p`, and is
+  corrected line 15:
+**Route.** The counter of `p` is even at `u`, is unchanged up to `v − 6` because no lap in `[u, v − 6)` uses `p`, and is
+
+Build, from the new worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauRowZero.FiveTimetables
+  started 2026-12-22T23:22:15Z, ended 2026-12-22T23:23:41Z (UTC, from date)
+  exit code: 0
+  target job line: ✔ [200/200] Built TurmiteLean.Highways.PlateauRowZero.FiveTimetables (1.3s)
+  success line:    Build completed successfully (200 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive). Of the 199 job lines
+  in stdout, [2/200] to [200/200], 9 are marked with info messages, all in inherited modules outside
+  PlateauRowZero; their 108 info messages are all axiom reports.
+
+Fresh check: one process, from the new worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  started 2026-12-22T23:23:47Z, ended 2026-12-22T23:23:48Z (UTC, from date)
+  exit code: 0
+  stdout: 56 lines, shown below
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- stdin (10 lines, 352 bytes, SHA-256 576f59754d65d97345566a6d7c7d0d40dd1a578c964606103f441dd435060050), verbatim -----
+import TurmiteLean.Highways.PlateauRowZero.FiveTimetables
+open TurmiteLean.Highways.PlateauRowZero
+#print EdgeTimetable
+#print FiveTimetables
+#check @five_timetables
+#print axioms five_timetables
+#check @five_timetables_gap_seven
+#print axioms five_timetables_gap_seven
+#check @five_timetables_gap_eight_iff
+#print axioms five_timetables_gap_eight_iff
+----- end stdin -----
+
+----- stdout (56 lines, 3023 bytes, SHA-256 7c2383ac8b282e3404eb2a0dea1b051440ecae6f4b8a7c4bf2944a29f8c93f72), verbatim -----
+def TurmiteLean.Highways.PlateauRowZero.EdgeTimetable : Nat → Nat → TurmiteLean.LatticeHalfEdge → List Nat → Prop :=
+fun u v p offsets =>
+  ∀ (t : Nat),
+    u ≤ t →
+      t < v → (TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) p ↔ v - t ∈ offsets)
+def TurmiteLean.Highways.PlateauRowZero.FiveTimetables : Nat → Nat → TurmiteLean.LatticeHalfEdge → Prop :=
+fun u v p =>
+  EdgeTimetable u v p [1] ∨
+    EdgeTimetable u v p [5, 4, 1] ∨
+      EdgeTimetable u v p [5, 2, 1] ∨ EdgeTimetable u v p [3, 2, 1] ∨ EdgeTimetable u v p [5, 4, 3, 2, 1]
+five_timetables : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (ρ : Nat),
+            TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+              v ≤ u + ρ + 8 →
+                ∀ (p : TurmiteLean.LatticeHalfEdge),
+                  TurmiteLean.Highways.PlateauSeparation.labelDifference u v p = 1 →
+                    TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter (v - 1) TurmiteLean.Parity.blank) p →
+                      (v = u + ρ + 8 →
+                          ¬TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter (v - 7) TurmiteLean.Parity.blank) p) →
+                        FiveTimetables u v p
+'TurmiteLean.Highways.PlateauRowZero.five_timetables' depends on axioms: [propext, Classical.choice, Quot.sound]
+five_timetables_gap_seven : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (ρ : Nat),
+            TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+              v = u + ρ + 7 →
+                ∀ (p : TurmiteLean.LatticeHalfEdge),
+                  TurmiteLean.Highways.PlateauSeparation.labelDifference u v p = 1 →
+                    TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter (v - 1) TurmiteLean.Parity.blank) p →
+                      FiveTimetables u v p
+'TurmiteLean.Highways.PlateauRowZero.five_timetables_gap_seven' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+five_timetables_gap_eight_iff : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          ∀ (ρ : Nat),
+            TurmiteLean.Highways.PlateauFirstContact.FirstSinglePass u v ρ →
+              v = u + ρ + 8 →
+                ∀ (p : TurmiteLean.LatticeHalfEdge),
+                  TurmiteLean.Highways.PlateauSeparation.labelDifference u v p = 1 →
+                    TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter (v - 1) TurmiteLean.Parity.blank) p →
+                      (FiveTimetables u v p ↔
+                        ¬TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter (v - 7) TurmiteLean.Parity.blank) p)
+'TurmiteLean.Highways.PlateauRowZero.five_timetables_gap_eight_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+----- end stdout -----
+
+----- stderr, verbatim -----
+(empty: 0 bytes)
+----- end stderr -----
+
+Comparison, by reading, of the two printed definitions and the three printed types with the reviewed source, whose
+declarations the header correction leaves unchanged. The printed forms differ from the source only in layout, name
+qualification, declaration parameters printed as ∀ or fun binders, and hypothesis names (printed as arrows).
+Definitions: EdgeTimetable (line 30): one list governs the whole interval, for every t with u ≤ t < v, p is on the origin
+curve of lap t ↔ v - t ∈ offsets. FiveTimetables (line 35): the disjunction of EdgeTimetable u v p over the five lists
+[1], [5, 4, 1], [5, 2, 1], [3, 2, 1] and [5, 4, 3, 2, 1].
+All three theorems share the binders u v odd, u < v, BlankReturnDataEq u v, ρ, FirstSinglePass u v ρ, any lattice
+half-edge p, labelDifference u v p = 1 and OnGamma for p at lap v - 1. Each adds one gap hypothesis.
+1. five_timetables (line 128). Gap: v ≤ u + ρ + 8. One further binder: v = u + ρ + 8 → p is not on the origin curve of lap
+   v - 7, so the absence is required only at gap eight. Conclusion: FiveTimetables u v p.
+2. five_timetables_gap_seven (line 174). Gap: v = u + ρ + 7. No absence hypothesis. Conclusion: FiveTimetables u v p.
+3. five_timetables_gap_eight_iff (line 185). Gap: v = u + ρ + 8. Conclusion: FiveTimetables u v p ↔ p is not on the
+   origin curve of lap v - 7. Neither that absence nor the occurrence of any timetable is claimed unconditionally.
+Each of the three axiom reports lists exactly propext, Classical.choice and Quot.sound.
+Verdict: both printed definitions and all three printed types, binders included, agree with the reviewed source.
