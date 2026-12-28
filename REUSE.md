@@ -13,6 +13,8 @@ A suggested credit is “Liam Welsh, [TurmiteLean](https://github.com/lcww1/turm
 
 ## Other sources
 
+The [logarithmic growth study](studies/logarithmic/) adapts [Josh Miller’s RRRLL proof](https://github.com/josh150/rrrll-logarithmic-growth/tree/a113641a1e73fc54e25b547cce4722e2f3e37c6a). It retains his [MIT licence](studies/logarithmic/LICENSE) and [notice](studies/logarithmic/NOTICE). Welsh’s contributions are covered by the terms above.
+
 Lean, its libraries and external tools remain subject to their own terms. The [sweeper check](studies/short-exclusions/sweeper/check.py) fetches T. S. McNamara’s pinned model separately. The [memory study](studies/sweeper/ATTRIBUTION.md) also fetches the model and join proofs separately and preserves the [upstream MIT notice](studies/sweeper/UPSTREAM-LICENSE-MIT). Welsh’s proof extensions are covered here. This grant does not extend to McNamara’s model or any other imported proof, quotation or source archive.
 
 The grants do not restrict reuse of unprotected facts or mathematical ideas. Existing permissions, public-domain dedications and third-party notices remain in effect. For material from [turmite-autoresearch](https://github.com/lcww1/turmite-autoresearch/blob/9f933d66bcbdf405a81095a7c95a655773cf95b4/LICENSE.md), follow the upstream terms applicable to its content and revision. Where third-party rights are unclear, this notice supplies no additional permission.

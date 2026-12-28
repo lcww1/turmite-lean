@@ -8,6 +8,8 @@ A **turmite** here is a single walker with a cyclic word of left and right turns
 
 [One face layer across five phases](studies/llrrl-layers/) gives a sufficient visit threshold for logarithmic growth. The LLRRL extension through 2³⁸ moves also found a 5×5 patch at radius 34 that forces a colour payment beyond two hops under the specified radial constraint. Lean verifies the layer bound and the obstruction. The uniform visit hypothesis remains open for the shifted starts.
 
+[Logarithmic growth for 167 blank walks](studies/logarithmic/) gives a separate Lean proof for each [literal spelling](studies/logarithmic/theorems.csv). The maximum coordinate distance through move T grows as Θ(log T). No translating highway is possible. Arbitrarily late first returns ending on a nonzero read can be arbitrarily long and wide together. The study extends [Josh Miller’s blank RRRLL proof](https://github.com/josh150/rrrll-logarithmic-growth/tree/a113641a1e73fc54e25b547cce4722e2f3e37c6a).
+
 [LLRRL on the blank board](studies/llrrl/) reflects to phase one of Josh Miller’s RRRLL. Lean proves the logarithmic lower bound and a sufficient board-colour test for the upper bound. All 272 tests at the first 32 distance records passed through 2³⁶ moves. The upper bound remains open. The study builds on Tim McNamara’s work on shifted starts.
 
 [LLLRR from every finite seed](studies/lllrr/) connects Josh Miller’s RRRLL theorem to our walker by reflection. Lean proves logarithmic growth of the maximum distance, excludes a translating tail and gives arbitrarily late first returns of unbounded duration and radius. All positive literal powers inherit the blank path.

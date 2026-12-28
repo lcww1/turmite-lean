@@ -1,6 +1,27 @@
 # Reproduce a result
 
-The project uses Lean 4.34.1. The default checkout covers the tiling library and earlier return results. Each other study has a source revision. Use a fresh checkout for a study, since some scripts copy generated sources into it.
+The core uses Lean 4.34.1. The [sweeper](../sweeper/REPLAY.md) uses 4.35.0. The logarithmic, LLLRR, LLRRL and five-phase studies use 4.37.0. The default checkout covers the tiling library and earlier return results. Each other study has a source revision. Use a fresh checkout for a study, since some scripts copy generated sources into it.
+
+## Logarithmic growth and first returns
+
+The [revision table](studies.csv) pins the [complete proof](https://github.com/lcww1/turmite-lean/tree/a2ec3f22dec2ddf660233f50b3d5594142f13136/studies/logarithmic) and its upstream source. The proof is self-contained within the pinned TurmiteLean checkout. From its root with elan, Lean 4.37.0 and Python 3.10+ run
+
+```sh
+python3 -B studies/logarithmic/check.py
+```
+
+The 28 December replay checked 67 modules, both theorem types for each exact spelling and 338 axiom reports. The accepted dependencies were propext, Classical.choice and Quot.sound. The [growth reports](../logarithmic/axioms.txt) and [bridge and return reports](../logarithmic/return-axioms.txt) record them by declaration. The optional [source comparison](../logarithmic/make_ledger.py) in this index revision also reconstructs both ledgers byte for byte with `python3 -B studies/logarithmic/make_ledger.py`.
+
+| Field | Reading the [theorem index](../logarithmic/theorems.csv) |
+|---|---|
+| Identity and phase | Use the exact `word` as written, index zero first. Each fully qualified theorem name is a stable claim identifier. |
+| Initial state | All cells zero, head at (0,0) facing north. East and north positive. |
+| `growth` | [Ledger](../logarithmic/Ledger.lean) proves [Growth](../logarithmic/Atlas.lean), including logarithmic maximum coordinate distance, a home-face time bound and no nonzero translating tail. |
+| `first_returns` | [ReturnLedger](../logarithmic/ReturnLedger.lean) proves no highway and arbitrarily late, long and wide first returns on the shared walker. Their bases can avoid any specified finite set. |
+| Premises | Each listed theorem is closed. The proof requires no external entrance replay. The arbitrary-length extension is open. |
+| Atlas records | Join the literal to [claims](https://github.com/lcww1/turmite-highway-atlas/blob/main/data/claims.csv) and then by claim ID to [evidence](https://github.com/lcww1/turmite-highway-atlas/blob/main/data/evidence.csv). A previous exclusion can have a different primary proof. |
+
+For LLLRR the [finite-seed theorem](../lllrr/) is stronger. Run `python3 -B studies/lllrr/check.py` independently. The Atlas retains that evidence and distinguishes the extra blank growth claim. A phase shift such as LLRRL changes the all-zero start.
 
 ## Five uniform phases and the radius-34 patch
 

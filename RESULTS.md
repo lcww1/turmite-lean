@@ -2,6 +2,16 @@
 
 [Check a proof](studies/verification/) · [Project overview](README.md)
 
+## Logarithmic growth through length 16
+
+[Logarithmic growth for 167 blank walks](studies/logarithmic/) gives a separate Lean proof for each [literal spelling](studies/logarithmic/theorems.csv). The maximum coordinate distance through move T grows as Θ(log T). No translating highway is possible. Arbitrarily late first returns ending on a nonzero read can be arbitrarily long and wide together. The study extends [Josh Miller’s blank RRRLL proof](https://github.com/josh150/rrrll-logarithmic-growth/tree/a113641a1e73fc54e25b547cce4722e2f3e37c6a).
+
+These words match `(?:L{3,}RR)+L*` in full. Of the 167, 123 end in L. The first letter is the turn read at a blank cell. Neither cyclic shifts nor arbitrary initial paint are covered by this enumeration. [One-step and trajectory equivalence](studies/logarithmic/Bridge.lean) connect the literal walker to the return theorems. [Reproduction and pinned revisions](studies/verification/#logarithmic-growth-and-first-returns)
+
+Against the [28 December Atlas baseline](https://github.com/lcww1/turmite-highway-atlas/tree/5c219840e7d23e0bc91d53ec78410300558a0f4f), 102 spellings across 99 primitive roots gain a highway exclusion. The 62 even-run exclusions and the stronger LLLRR result with its two exact powers keep their existing proofs. The three new [OP-01](https://lcww1.github.io/turmite-highway-atlas/open-problems.html#OP-01) decisions are `LLLLLRR`, `LLLLRRL` and `LLLRRLL`. Of 157 original short starts, 148 remain open across 144 roots. The four five-letter phases in [OP-08](https://lcww1.github.io/turmite-highway-atlas/open-problems.html#OP-08) remain open.
+
+**Next question.** Can a word-dependent counter bound replace the finite certificate limit to cover unbounded lengths? The question for arbitrary finite paint is separate. For the blank shifted phase LLRRL the [board criterion](studies/llrrl/study/Board.lean) remains a hypothesis.
+
 ## Short blank starts
 
 [One face layer across five phases](studies/llrrl-layers/) gives a sufficient visit threshold for logarithmic growth. The LLRRL extension through 2³⁸ moves also found a 5×5 patch at radius 34 that forces a colour payment beyond two hops under the specified radial constraint. Lean verifies the layer bound and the obstruction. The uniform visit hypothesis remains open for the shifted starts.
