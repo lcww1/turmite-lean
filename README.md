@@ -6,6 +6,8 @@ A **turmite** here is a single walker with a cyclic word of left and right turns
 
 ## Check the results
 
+[Velocity and highways](studies/velocity/) proves that every nonempty L/R word has a rational limiting velocity from every valid finite seed and every initial pose. The velocity is nonzero exactly on translating highways. Otherwise even the running maximum displacement is sublinear. This formalises the square-lattice ant case of [Tim McNamara’s record argument](https://github.com/timClicks/turmite-autoresearch/blob/5bb9d76c815394e5b94321d708c6b95d2f9eec30/experiments/active/2026-12-record-speed/PROOF.md).
+
 [LRRRRRRLLLLLRRLR](studies/four-edges/) sets a new record on each of the four sides in every circuit after move 99,998,249,179. Each circuit takes 16 additional moves. Every fixed finite set is eventually abandoned and no translating highway is possible. This computer-assisted proof uses a [compiled Lean replay](studies/four-edges/run-verified/computed.txt) of 99,999,040,109 moves from blank. The kernel checks the [implication](studies/four-edges/Conclusions.lean) from its result. Kernel evaluation of the full entrance remains open.
 
 [An infinite family with logarithmic growth](studies/delayed/) covers every full match of `(?:L{3,}RR)+L*` and its reflection `(?:R{3,}LL)+R*`. From any valid finite seed and any pose, maximum coordinate displacement is Θ(log T). Some fixed site recurs, no translating highway is possible, and arbitrarily late first returns can be arbitrarily long and wide together. Literal powers allow paint in every phase of the larger alphabet. The [Lean theorem](studies/delayed/Family.lean) generalises the 167 blank cases using Josh Miller’s finite-start and mixed-word results.

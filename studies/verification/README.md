@@ -2,6 +2,10 @@
 
 The core uses Lean 4.34.1. The [sweeper](../sweeper/REPLAY.md) uses 4.35.0. The two logarithmic studies, LLLRR, LLRRL and the five-phase study use 4.37.0. The default checkout covers the tiling library and earlier return results. Each other study has a source revision. Use a fresh checkout for a study, since some scripts copy generated sources into it.
 
+## Velocity and highways
+
+From the root of the [registered checkout](https://github.com/lcww1/turmite-lean/tree/f9eddbeaf94b57abd921d1290a3f8c5d08e03e64/studies/velocity) run `python3 -B studies/velocity/check.py` with Python 3.10+, Git and elan. This [study](../velocity/) uses Lean 4.37.0 and pinned Mathlib. Its separate build checks 58 axiom reports and replays 62 local modules, including the original walker, the record argument and two applications. McNamara’s proof is the mathematical reference. All local Lean inputs are in this checkout.
+
 ## Five phases and the west edge of LRRLL
 
 From the [pinned study](https://github.com/lcww1/turmite-lean/tree/41c63d555c02fd9a36d413032c216eb57f8af5b6/studies/five-phases) run `python3 -B src/verify.py` for the short witnesses and comparison tables. Run `python3 -B src/rebuild.py` for the Lean 4.37.0 rebuild with pinned dependencies and 22 new axiom reports. The [full numerical replay](../five-phases/REPLAY.md) requires Apple Silicon and Metal. The trillion-move observation is computational.

@@ -2,6 +2,12 @@
 
 [Check a proof](studies/verification/) · [Project overview](README.md)
 
+## Velocity and highways
+
+[Every literal ant has a rational limiting velocity](studies/velocity/). On the infinite square lattice, start from any pose on a valid finite seed. The velocity is nonzero exactly when the head eventually repeats up to a nonzero translation. In every other case the greatest Chebyshev displacement through move T is o(T). The [main theorem](studies/velocity/Velocity.lean) and [proof guide](studies/velocity/#proof-guide) formalise the two-dimensional ant case of [Tim McNamara’s §§1–2](https://github.com/timClicks/turmite-autoresearch/blob/5bb9d76c815394e5b94321d708c6b95d2f9eec30/experiments/active/2026-12-record-speed/PROOF.md).
+
+The [applications](studies/velocity/Applications.lean) give velocity (−1/18, −1/18) for the blank opening LLRLLR with any finite suffix and zero for the expanding LRLLLRRLRLL square. The general result does not decide which words enter highways or give a logarithmic growth bound.
+
 ## Four expanding sides from blank
 
 [LRRRRRRLLLLLRRLR](studies/four-edges/) sets a new record on each of the four sides in every circuit after move 99,998,249,179. Each circuit takes 16 additional moves. Every fixed finite set is eventually abandoned and no translating highway is possible. This computer-assisted proof uses a [compiled Lean replay](studies/four-edges/run-verified/computed.txt) of 99,999,040,109 moves from blank. The kernel checks the [implication](studies/four-edges/Conclusions.lean) from its result. Kernel evaluation of the full entrance remains open.
