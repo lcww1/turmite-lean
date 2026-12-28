@@ -2,6 +2,10 @@
 
 The core uses Lean 4.34.1. The [sweeper](../sweeper/REPLAY.md) uses 4.35.0. The two logarithmic studies, LLLRR, LLRRL and the five-phase study use 4.37.0. The default checkout covers the tiling library and earlier return results. Each other study has a source revision. Use a fresh checkout for a study, since some scripts copy generated sources into it.
 
+## LLRRL landing squares and origin cuts
+
+At the [registered revision](https://github.com/lcww1/turmite-lean/tree/35ee7d2741331060240090089ec14d24d19c6b0f/studies/llrrl-crossings) run `python3 -B studies/llrrl-crossings/verify.py` from the repository root for the comparison. Run `python3 -B studies/llrrl-crossings/check.py` for the Lean 4.37.0 proof replay with pinned Miller sources and 59 axiom reports. Python 3.10+, Git and elan are required for the full check. The [proof](../llrrl-crossings/) gives a characterisation, a conditional asymptotic conclusion and a finite implication from the measured layer counts. The scripts do not regenerate the trillion moves.
+
 ## Four-sided expansion
 
 The [four-sided study](https://github.com/lcww1/turmite-lean/tree/5d1dc1056e7c6d98a103063cb20bda9dca50b14c/studies/four-edges) uses Lean 4.34.1 and no Mathlib. From `studies/four-edges`, run `python3 -B check.py` for the proof of the implication. Use `python3 -B check.py --full` to also run the compiled entrance from blank. The full run needs about 10 GB of available memory plus system overhead. Its Boolean result is external to the kernel. The earlier 10-billion-move observation by itself does not establish expansion.

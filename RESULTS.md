@@ -24,6 +24,8 @@ Against the [28 December Atlas baseline](https://github.com/lcww1/turmite-highwa
 
 ## Short blank starts
 
+[LLRRL landing squares and origin cuts](studies/llrrl-crossings/) connects the two counts and characterises logarithmic growth using cuts observed at different times. Given the saved trillion-move face counts at radius 36, Lean guarantees good inner-half cuts at the first arrivals at radii 37–50. The all-time upper bound remains open. The [record table](studies/llrrl-crossings/comparison.csv) gives exact site-based counts through radius 34 and lower bounds at 35–36. The [forward implication](studies/llrrl-crossings/Forward.lean) has explicit clock inputs. No later motion is assumed.
+
 [Layer visits and home excursions](studies/layer-visits/) proves that logarithmic growth is equivalent to finding a sufficiently visited face layer at a fixed fraction of each large record radius, for any of the five uniform starts. Whether the four shifted starts satisfy this condition remains open. The study includes a trillion-move LLRRL run, an LRRLL layer-20 forecast and a [record explorer](studies/layer-visits/VIEW.html).
 
 [One face layer across five phases](studies/llrrl-layers/) gives a sufficient visit threshold for logarithmic growth. The LLRRL extension through 2³⁸ moves also found a 5×5 patch at radius 34 that forces a colour payment beyond two hops under the specified radial constraint. Lean verifies the layer bound and the obstruction. The uniform visit hypothesis remains open for the shifted starts.
