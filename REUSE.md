@@ -13,6 +13,8 @@ A suggested credit is “Liam Welsh, [TurmiteLean](https://github.com/lcww1/turm
 
 ## Other sources
 
+The [arbitrary-length study](studies/delayed/) adapts the window and distance arguments from [Josh Miller’s finite-start project](https://github.com/josh150/rrrll-finite-starts/tree/281f753996d91165139c4d9750fe4defdf0fe660). The [unmodified model, lower-bound sources, MIT licence and notice](studies/delayed/upstream/) are included. The maintainer information in that notice applies only to the original project.
+
 The [logarithmic growth study](studies/logarithmic/) adapts [Josh Miller’s RRRLL proof](https://github.com/josh150/rrrll-logarithmic-growth/tree/a113641a1e73fc54e25b547cce4722e2f3e37c6a). It retains his [MIT licence](studies/logarithmic/LICENSE) and [notice](studies/logarithmic/NOTICE). Welsh’s contributions are covered by the terms above.
 
 Lean, its libraries and external tools remain subject to their own terms. The [sweeper check](studies/short-exclusions/sweeper/check.py) fetches T. S. McNamara’s pinned model separately. The [memory study](studies/sweeper/ATTRIBUTION.md) also fetches the model and join proofs separately and preserves the [upstream MIT notice](studies/sweeper/UPSTREAM-LICENSE-MIT). Welsh’s proof extensions are covered here. This grant does not extend to McNamara’s model or any other imported proof, quotation or source archive.

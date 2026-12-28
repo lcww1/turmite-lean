@@ -4,7 +4,7 @@
 
 The maximum distance grows as Θ(log T) for each listed spelling, including `LLLLLRR`, `LLLLRRL` and `LLLRRLL`. None can enter a translating highway. For any time cutoff, duration and radius, there is a later first return lasting longer and travelling farther, ending on a nonzero read. Its base can avoid any prescribed finite set. Different trips may have different bases.
 
-These are 167 individual blank-start theorems. Through length 16 the L-first words in the list are exactly the full matches of `(?:L{3,}RR)+L*`. The proof checker independently enumerates all 65,535 L-first spellings. The phase at the beginning matters. For example, LLLRR is included and LLRRL is outside the list. See the separate [finite-seed result for LLLRR](../lllrr/) and [conditional reduction for LLRRL](../llrrl/).
+The [arbitrary-length theorem](../delayed/) now covers the whole language and its reflection from any valid finite seed. This earlier study retains 167 individual blank-start theorems and their explicit constants. Through length 16 the L-first words in the list are exactly the full matches of `(?:L{3,}RR)+L*`. The proof checker independently enumerates all 65,535 L-first spellings. The phase at the beginning matters. For example, LLLRR is included and LLRRL is outside the list. See the separate [finite-seed result for LLLRR](../lllrr/) and [conditional reduction for LLRRL](../llrrl/).
 
 ## Origin and scope
 

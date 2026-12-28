@@ -2,6 +2,12 @@
 
 [Check a proof](studies/verification/) · [Project overview](README.md)
 
+## Logarithmic growth for arbitrary lengths
+
+[An infinite family with logarithmic growth](studies/delayed/) covers every full match of `(?:L{3,}RR)+L*` and its reflection `(?:R{3,}LL)+R*`. From any valid finite seed and any pose, maximum coordinate displacement is Θ(log T). Some fixed site recurs, no translating highway is possible, and arbitrarily late first returns can be arbitrarily long and wide together. Literal powers allow paint in every phase of the larger alphabet. The [Lean theorem](studies/delayed/Family.lean) generalises the 167 blank cases using Josh Miller’s finite-start and mixed-word results.
+
+The [clock construction](studies/delayed/Syntax.lean) covers unequal runs and any final padding. The [physical reflection](studies/delayed/Reflection.lean) interchanges L and R without rotating the word. For finite paint the radius is bounded above by log(T)/log(50/49) plus a start-dependent constant. The lower bound works even for infinite valid paint. The [blank pose](studies/delayed/Corollaries.lean) also has the explicit binary logarithm and home-face estimates. [Replay and assumptions](studies/verification/#the-arbitrary-length-family)
+
 ## Logarithmic growth through length 16
 
 [Logarithmic growth for 167 blank walks](studies/logarithmic/) gives a separate Lean proof for each [literal spelling](studies/logarithmic/theorems.csv). The maximum coordinate distance through move T grows as Θ(log T). No translating highway is possible. Arbitrarily late first returns ending on a nonzero read can be arbitrarily long and wide together. The study extends [Josh Miller’s blank RRRLL proof](https://github.com/josh150/rrrll-logarithmic-growth/tree/a113641a1e73fc54e25b547cce4722e2f3e37c6a).
@@ -10,7 +16,7 @@ These words match `(?:L{3,}RR)+L*` in full. Of the 167, 123 end in L. The first 
 
 Against the [28 December Atlas baseline](https://github.com/lcww1/turmite-highway-atlas/tree/5c219840e7d23e0bc91d53ec78410300558a0f4f), 102 spellings across 99 primitive roots gain a highway exclusion. The 62 even-run exclusions and the stronger LLLRR result with its two exact powers keep their existing proofs. The three new [OP-01](https://lcww1.github.io/turmite-highway-atlas/open-problems.html#OP-01) decisions are `LLLLLRR`, `LLLLRRL` and `LLLRRLL`. Of 157 original short starts, 148 remain open across 144 roots. The four five-letter phases in [OP-08](https://lcww1.github.io/turmite-highway-atlas/open-problems.html#OP-08) remain open.
 
-**Next question.** Can a word-dependent counter bound replace the finite certificate limit to cover unbounded lengths? The question for arbitrary finite paint is separate. For the blank shifted phase LLRRL the [board criterion](studies/llrrl/study/Board.lean) remains a hypothesis.
+**Remaining question.** The start with a different uniform background is separate. For LLRRL the [board criterion](studies/llrrl/study/Board.lean) and [layer threshold](studies/llrrl-layers/) are sufficient conditions. The unconditional upper bound remains open.
 
 ## Short blank starts
 

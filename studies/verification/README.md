@@ -1,6 +1,10 @@
 # Reproduce a result
 
-The core uses Lean 4.34.1. The [sweeper](../sweeper/REPLAY.md) uses 4.35.0. The logarithmic, LLLRR, LLRRL and five-phase studies use 4.37.0. The default checkout covers the tiling library and earlier return results. Each other study has a source revision. Use a fresh checkout for a study, since some scripts copy generated sources into it.
+The core uses Lean 4.34.1. The [sweeper](../sweeper/REPLAY.md) uses 4.35.0. The two logarithmic studies, LLLRR, LLRRL and the five-phase study use 4.37.0. The default checkout covers the tiling library and earlier return results. Each other study has a source revision. Use a fresh checkout for a study, since some scripts copy generated sources into it.
+
+## The arbitrary-length family
+
+From the repository root run `python3 -B studies/delayed/check.py` with Python 3.10+, Git and elan. The [study](../delayed/) uses Lean 4.37.0 and pinned Mathlib. The [proof revision](https://github.com/lcww1/turmite-lean/tree/a6182cffaedc56688d76156540d62d51bbbc6fb7/studies/delayed) includes the four required files from Josh Miller’s finite-start repository. The checker builds a new project, checks the original catalogue and its reflections, checks six longer cases, compares [33 axiom reports](../delayed/axioms.txt) and runs leanchecker. `TurmiteLean.Highways.Delayed.finite_start` applies to both orientations, arbitrary valid finite paint and any pose. Its exact spelling hypothesis uses an initial parameter, a list of further run parameters and a trailing length. Each run has three turns plus its parameter. A cyclic shift needs its own proof.
 
 ## Logarithmic growth and first returns
 
@@ -18,7 +22,7 @@ The 28 December replay checked 67 modules, both theorem types for each exact spe
 | Initial state | All cells zero, head at (0,0) facing north. East and north positive. |
 | `growth` | [Ledger](../logarithmic/Ledger.lean) proves [Growth](../logarithmic/Atlas.lean), including logarithmic maximum coordinate distance, a home-face time bound and no nonzero translating tail. |
 | `first_returns` | [ReturnLedger](../logarithmic/ReturnLedger.lean) proves no highway and arbitrarily late, long and wide first returns on the shared walker. Their bases can avoid any specified finite set. |
-| Premises | Each listed theorem is closed. The proof requires no external entrance replay. The arbitrary-length extension is open. |
+| Premises | Each listed theorem is closed. The proof requires no external entrance replay. The [general theorem](../delayed/) uses a separate mixed-word lower bound. |
 | Atlas records | Join the literal to [claims](https://github.com/lcww1/turmite-highway-atlas/blob/main/data/claims.csv) and then by claim ID to [evidence](https://github.com/lcww1/turmite-highway-atlas/blob/main/data/evidence.csv). A previous exclusion can have a different primary proof. |
 
 For LLLRR the [finite-seed theorem](../lllrr/) is stronger. Run `python3 -B studies/lllrr/check.py` independently. The Atlas retains that evidence and distinguishes the extra blank growth claim. A phase shift such as LLRRL changes the all-zero start.
