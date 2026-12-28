@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The trips between reads · Liam Welsh</title>
+<style>
+:root{--ink:#122d35;--sea:#056651;--orange:#b3401f;--line:#d8dfdc;--mist:#def3ea}
+*{box-sizing:border-box}body{margin:0;background:#f7f6f0;color:var(--ink);font:16px/1.55 system-ui,sans-serif}main{max-width:980px;padding:3vw 22px 48px;margin:auto}
+h1,h2{font:normal 2.2em/1.08 Georgia,serif;margin:10px 0 16px;letter-spacing:-.028em}h1{font-size:clamp(36px,5.4vw,64px)}h3{margin:0 0 10px;font-size:17px}
+.intro{font:21px/1.45 Georgia,serif;max-width:760px}
+.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.13em;font-weight:720;color:var(--sea)}
+section{margin:34px 0;border-top:1px solid #97a9a3;padding-top:22px}a{color:var(--sea)}p{max-width:78ch}button,select{font:inherit;font-weight:620;cursor:pointer;border:1px solid var(--sea);border-radius:4px;background:#fff;color:var(--sea);padding:7px 12px}button[aria-pressed=true]{background:var(--sea);color:white}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.card{padding:18px;background:white;border:1px solid var(--line);border-radius:8px;margin-top:17px}.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;white-space:nowrap}td,th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}th{font-size:13px}
+.grid{display:grid;gap:4px;font-variant-numeric:tabular-nums;align-items:stretch;margin:15px 0}
+.cell{padding:5px 1px;text-align:center;border:1px solid transparent;background:#f0f1ed;border-radius:3px;font-size:14px;min-height:32px}
+.head{background:white;font-size:13px;font-weight:700}.label{text-align:left;padding-left:0}.open{background:var(--mist);color:var(--sea)}.chosen{background:var(--sea);color:white;font-weight:800}.bad{color:var(--orange)}
+#outcome{font-weight:650;padding-top:8px}#example{font-variant-numeric:tabular-nums;color:#425660}.muted,footer{color:#405962;font-size:14px}
+@media(max-width:540px){.grid{min-width:467px}.card{padding:12px}main{padding:26px 14px}body{font-size:15px}}
+</style>
+<main>
+<div class="eyebrow">Turmite field notes &nbsp; / &nbsp; 28 December 2026 &nbsp; / &nbsp; Liam Welsh</div>
+<h1>The trips between reads</h1>
+<p class="intro">A short test on the blank LLRRL walk explains why remembering the first read helps. A longer test asks whether the same rule keeps working when the path reaches new faces.</p>
+<section>
+<div class="eyebrow">01 &nbsp; / &nbsp; LLRRL &nbsp; / &nbsp; one trip per face</div>
+<h2>When does the clock start?</h2>
+<p>Each exterior face can own up to two sites. Take the first of these sites to switch faces, on its third read. Give the face a trip that starts and finishes between reads one and three. Two faces on the same boundary must use different trips.</p>
+<div class="card">
+<div class="row"><label for="data">Example</label><select id="data"><option value="0">Home ring · move 114</option><option value="1">Ring 34 · later test</option></select></div>
+<p class="muted">Choose when a trip can start. Each column is one trip.</p>
+<div class="row"><button id="one" aria-pressed="true">After read 1</button><button id="two" aria-pressed="false">After read 2</button></div>
+<div class="scroll"><div id="mat" class="grid"></div></div>
+<div class="row muted"><span class="cell open"> + eligible </span><span class="cell chosen"> ✓ assigned </span><span>Grey cells are outside the interval.</span></div>
+<div id="outcome" aria-live="polite"></div>
+<p id="example"></p>
+</div>
+<p>The kernel checks the move-114 comparison directly. In a separate test on 500 billion fresh moves we assigned 2,646 more trips without changing any earlier assignments. The two later faces shown above have only three trips available between them. Requiring two per face fails.</p>
+<h3>What the test established</h3>
+<div class="scroll"><table><thead><tr><th>Through</th><th>Active rings</th><th>Face assignments</th><th>Unpaid</th><th>After read 2, unpaid</th></tr></thead><tbody><tr><td>1 trillion</td><td>34</td><td>42,565</td><td>0</td><td>1,386</td></tr><tr><td>1.5 trillion</td><td>35</td><td>45,211</td><td>0</td><td>1,747</td></tr></tbody></table></div>
+<p>Each assignment uses two actual boundary crossings. No crossing is reused. A face may appear at several boundaries. The assigned trip need not visit the site. The most crowded interval had eight claims in nine trips, in the home example.</p>
+<p><strong>The theorem is conditional.</strong> Lean shows that success on a fixed positive fraction of boundaries at all radius records, up to a fixed additive allowance, would give logarithmic growth. Establishing that long-term condition remains open.</p>
+</section>
+<section>
+<div class="eyebrow">02 &nbsp; / &nbsp; LRRLL &nbsp; / &nbsp; six trillion moves</div>
+<h2>When did layer 24 qualify?</h2>
+<p>Its 1,881,951st visit came at move <strong id="actual"></strong>. Visits count the face before turning. A separate CPU replay covered the threshold block and compared its full board and pose.</p>
+<div class="card scroll"><table><thead><tr><th>Forecast source</th><th>Move, rounded</th><th>Actual − forecast</th><th>Relative error</th></tr></thead><tbody id="pred"></tbody></table></div>
+<p class="muted">All estimates were frozen at three trillion moves. Negative differences mean an early arrival. The comparison band was ±1%.</p>
+<h3>West-column prediction</h3><p id="west"></p><p id="next"></p>
+</section>
+<footer>Prepared by Liam Welsh (lcww1) with OpenAI Codex. The work builds on Josh Miller’s <a href="https://github.com/josh150/rrrll-finite-starts/tree/281f753996d91165139c4d9750fe4defdf0fe660">RRRLL framework</a> and Tim McNamara’s <a href="https://github.com/timClicks/turmite-autoresearch">shifted-phase and crossing studies</a>. See the <a href="https://github.com/lcww1/turmite-lean/tree/396e1322c87e13c38cc2fb4b1e0bc19c77a313e3/studies/return-costs">public three-trillion study</a> and the accompanying archive for the newer evidence.</footer></main>
+<script>
+const D=__PAYLOAD__;
+const by=id=>document.getElementById(id), fmt=n=>Math.round(n).toLocaleString("en-US");
+let start=1;
+function show(which){
+ start=which;
+ const late=Number(by("data").value), rows=D.sets[late], lo=late?171:2, hi=late?173:10;
+ const g=by("mat");g.replaceChildren();g.style.gridTemplateColumns="94px repeat("+(hi-lo+1)+",minmax(31px,1fr))";
+ function cell(v,c){let a=document.createElement("div");a.textContent=v;a.className="cell "+c;g.appendChild(a)}
+ by("one").setAttribute("aria-pressed",which===1);by("two").setAttribute("aria-pressed",which===2);
+ cell("Face","head label");for(let i=lo;i<=hi;i++)cell(i,"head");
+ const used=new Set();
+ for(let [x,y,a,b,c] of rows){
+    cell("("+x+", "+y+")","head label");
+    let assigned=false;
+    for(let j=lo;j<=hi;j++){
+       const yes=(which===1?a:b)<j&&j<c;
+       const win=yes&&!assigned&&!used.has(j);
+       if(win){used.add(j);assigned=true}
+       cell(win?"✓":yes?"+":"",""+(win?"chosen":yes?"open":""));
+    }
+ }
+ const due=rows.length-used.size;
+ by("outcome").className=due?"bad":"";
+ by("outcome").textContent=used.size+" of "+rows.length+" faces covered. "+(due?(due+" cannot be assigned."):"Every face has its own completed trip.");
+ by("example").textContent=late?"The two sites first read on trip 170, read again on 173 and switch on 174. The earlier start admits trips 171, 172 and 173. The later start admits none.":"All eight faces switch by trip 11. Starting after the second read leaves at most trips 6 to 10.";
+ return used.size;
+}
+by("data").onchange=()=>show(start);by("one").onclick=()=>show(1);by("two").onclick=()=>show(2);show(1);
+by("actual").textContent=fmt(D.actual);
+for(let [name,v] of D.models){
+ let r=document.createElement("tr"),delta=D.actual-v;
+ for(let z of [name,fmt(v),(delta>=0?"+":"")+fmt(delta),(delta>=0?"+":"")+(100*delta/v).toFixed(5)+"%"]){
+    let t=document.createElement("td");t.textContent=z;r.appendChild(t);
+ }
+ by("pred").appendChild(r);
+}
+by("west").textContent=D.west;by("next").textContent=D.next;
+</script></html>
