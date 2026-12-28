@@ -82,7 +82,15 @@ def check(root, packages):
                 'TurmiteLean.Highways.Memory.Common', 'TurmiteLean.Highways.LRLLLRRLRLL'}
     require(required.union({'Velocity.'+m for m in MODULES}) <= set(modules), 'Missing local module')
     print(f'Matched {len(names)} axiom reports. Replaying {len(modules)} modules.', flush=True)
-    run('lake', 'env', 'leanchecker', *modules)
+    # Lean 4.37 scans the module search path once per argument. Use
+    # project prefixes, then verify the exact reported set against disk.
+    roots = sorted({m.split('.')[0] for m in modules})
+    require(roots == ['Applications', 'TurmiteLean', 'Velocity'], 'Unexpected local roots')
+    replay = run('lake', 'env', 'leanchecker', '--verbose', *roots,
+                 text=True, stdout=subprocess.PIPE).stdout
+    print(replay, end='', flush=True)
+    checked = sorted(re.findall(r'^replaying (\S+)$', replay, re.M))
+    require(checked == modules, 'Kernel replay module list differs from build')
     print(f'Kernel replay passed for {len(modules)} local modules.', flush=True)
 
 
