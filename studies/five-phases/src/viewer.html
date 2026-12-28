@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Five phases at equal exposure · Liam Welsh</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#132f36;background:#f7f6f0;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{width:min(1050px,94%);margin:36px auto}header,section{margin-bottom:24px}small,.micro{letter-spacing:.12em;font-size:12px;font-weight:750;text-transform:uppercase;color:#356960}h1,h2,p{margin:0 0 12px}h1,h2{font-family:Georgia,serif;line-height:1.1;font-weight:500}h1{font-size:clamp(34px,5vw,55px);letter-spacing:-.03em;margin-top:10px}h2{font-size:29px}.lead{max-width:830px;font-size:18px}section{background:white;border:1px solid #d0dbd7;padding:24px;border-radius:15px}.row,.stats{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}.stats{background:#e5f1ea;padding:16px 22px;border-radius:10px;margin:18px 0}.stats div{flex:1;min-width:160px;font-size:14px}.stats b{display:block;font-size:25px;color:#005e54}select,button{font:inherit;color:inherit;padding:6px 12px;border:1px solid #92aea8;border-radius:8px;background:#fff;cursor:pointer}button:hover,button:focus{background:#dff3ea}input{accent-color:#005e54;max-width:100%;cursor:pointer}label{font-weight:550;font-size:14px}svg{display:block;width:100%;height:auto}#plot{cursor:crosshair}#graph{overflow-x:auto}#plot{min-width:570px}.orange{color:#a2411e}.teal{color:#006659}.detail{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:center}table{width:100%;border-collapse:collapse;text-align:right;font-size:14px}td,th{padding:7px 2px;border-bottom:1px solid #d8e0da}td:first-child,th:first-child{text-align:left;font-family:monospace;font-size:15px}th{font-weight:600}.bar{width:100%}.sub{font-size:14px;color:#496169}.compare{background:#132f36;color:#f7f6ed;padding:20px;border-radius:10px;margin-top:12px}.trace{font:15px/1.8 monospace;overflow-wrap:anywhere}.compare strong{color:#8ee5cc}.compare em{font-style:normal;color:#ffbd86}.buttons{display:flex;gap:5px;flex-wrap:wrap}.buttons button{font-size:14px}.cursor{font-weight:650;color:#006659}footer{font-size:13px;color:#496169}.line{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}a{color:#006659}p:last-child{margin-bottom:0}@media(max-width:740px){main{margin:15px auto}section{padding:14px}.detail{grid-template-columns:1fr;gap:12px}.row{gap:7px}.stats{padding:12px;gap:8px}.stats div{min-width:117px;font-size:12px}.stats b{font-size:20px}.lead{font-size:16px}.trace{font-size:13px}.compare{padding:12px}td{font-size:13px}}
+</style>
+<main>
+<header><div class="micro">Turmite research &nbsp; / &nbsp; Liam Welsh &nbsp; / &nbsp; 28 Dec 2026</div>
+<h1>Five phases at equal exposure</h1>
+<p class="lead">All five walks spend almost the same share of time near home. They differ sharply in how often they reach the outer layers. Explore the counts, then inspect the two new LRRLL records.</p></header>
+<section>
+<div class="row"><h2>Where do the counts separate?</h2>
+<div class="buttons"><label>Through <select id="power"></select></label> <label><select id="mode" aria-label="Time interval"><option value="power">From start</option><option value="half">Final half</option></select></label></div></div>
+<div class="sub" id="scope"></div>
+<div class="stats" aria-live="polite"><div>Worst face distance<b id="ft"></b></div><div>Worst layer distance<b id="lt"></b></div><div>Max spread, layers 0–12<b id="inside"></b></div><div>First layer over 1%<b id="first"></b></div></div>
+<p class="sub">Distances use total variation, the fraction of probability mass that would have to move for two distributions to match. Spread compares the largest count with the smallest at each layer.</p>
+<div class="row"><b>Spread by face layer</b><span class="sub"><span class="line" style="background:#147869"></span>Within 1% &nbsp; <span class="line" style="background:#bb5028"></span>Over 1% &nbsp; <span class="line" style="background:#8e96a2"></span>Zero in some phases</span></div>
+<div id="graph"><svg viewBox="0 0 948 220" id="plot" role="img" aria-label="Spread in layer visits, logarithmic scale. Use the layer selector to read each value."></svg></div>
+<div class="detail"><div>
+<div class="row"><label for="layer">Inspect layer <b id="idx" class="cursor"></b></label><div class="buttons"><button onclick="jump(12)">12</button><button onclick="jump(23)">23</button><button onclick="jump(30)">30</button><button onclick="jump(40)">40</button></div></div>
+<input id="layer" class="bar" type="range" step="1" min="0" max="44" value="23">
+<p id="explain" aria-live="polite"></p>
+<p class="sub">The graph uses a logarithmic axis, clipped below 0.001% and above 10,000%. Select any layer to see its exact counts. Grey bars have no finite ratio.</p></div>
+<table><thead><tr><th>Phase</th><th>Visits</th><th>Per billion moves</th></tr></thead><tbody id="counts"></tbody></table></div>
+</section>
+<section><h2>How much does a single burst matter?</h2><p>At 2³⁸ moves, leave out one matching 2³²-move interval in each phase. Repeat for all 64 intervals. The first layer over 1% is 23 in 59 checks and 24 in five. Layer 26 exceeds 1% in every check. At layer 30 the smallest remaining spread is <b>73.10%</b>.</p><p class="sub">These are overlapping sensitivity checks on deterministic paths. They cannot establish a limiting distribution. The full comparison includes every visit.</p></section>
+<section><div class="micro">LRRLL &nbsp; / &nbsp; 750 billion moves</div><h2>Two records on one trip</h2>
+<p>Layer 21 qualified at <b>731,611,633,693</b>. Later, the walk reached radii 46 and 47 only 1,126 moves apart, during a 2,500-move absence from home. Align the two westward landings by shifting the first by (−1, +1).</p>
+<div class="row"><label for="step">Offset <b id="offset" class="cursor"></b> after landing</label><div class="buttons"><button onclick="stepTo(0)">Landing</button><button onclick="stepTo(80)">Write 80</button><button onclick="stepTo(82)">Turn 82</button><button onclick="stepTo(83)">Pose 83</button></div></div>
+<input class="bar" type="range" id="step" min="0" max="94" value="82">
+<div class="compare"><div class="trace" id="trace"></div><div id="difference" aria-live="polite"></div></div>
+<p style="margin-top:15px">The first pass changes (−46, −15) from 0 to 1 at move 748,138,018,196. The second pass reads that 1 and turns right. The first differing translated position follows one move later.</p>
+<p class="sub">Offset zero is the pre-turn state after landing. The displayed coordinates are the physical sites, before translation. Neither a return to the origin nor a highway is implied.</p></section>
+<footer>All values are embedded in this file. <a href="README.md">Methods and credit</a> · <a href="evidence/layer_counts.csv">Layer counts</a> · <a href="evidence/lrrll/double.csv">Excursion trace</a> · <a href="evidence/west.csv">West edge</a></footer></main>
+<script>
+const [words,panels,events]=PAYLOAD, el=x=>document.getElementById(x), fmt=x=>x.toLocaleString('en-GB'),pc=x=>(100*x).toFixed(6)+'%',power=el('power'),mode=el('mode'),layer=el('layer'),step=el('step');
+for(let j=28;j<=38;j++) power.add(new Option('2^'+j+' moves',j));power.value='38';
+let dx;
+function show(){
+ if(mode.value==='half'&&+power.value===28)power.value=29;
+ mode.options[1].disabled=+power.value===28;
+ const p=panels[mode.value+power.value],rs=p.rows;
+ layer.max=rs.length-1;let r=+layer.value;
+ const ratio=v=>Math.min(...v) ? Math.max(...v)/Math.min(...v)-1 : Infinity;
+ el('scope').textContent=fmt(p.n)+' moves per rule · '+(mode.value==='half'?'second half only':'from a blank start')+' · all accessible faces included';
+ el('ft').textContent=pc(p.f);el('lt').textContent=pc(p.l);el('inside').textContent=pc(p.s);
+ let k=rs.findIndex(v=>ratio(v)>.01);el('first').textContent=k<0?'None':k;
+ let plot='';dx=854/rs.length;
+ for(let n=-3;n<=4;n++){let y=180-(3+n)*23;
+ plot+='<line x1="76" x2="930" y1="'+y+'" y2="'+y+'" stroke="'+(n===0?'#415861':'#e5ebe6')+'" stroke-dasharray="'+(n===0?'4 3':'0')+'"/><text x="68" y="'+(y+4)+'" font-size="12" text-anchor="end" fill="#426269">'+fmt(10**n)+'%</text>'}
+ rs.forEach((v,i)=>{const q=ratio(v),h=Number.isFinite(q)?Math.max(2,Math.min(161,23*(3+Math.log10(100*q)))):161,x=76+i*dx,c=!Number.isFinite(q)?'#8e96a2':q>.01?'#bb5028':'#147869';
+ plot+='<rect x="'+(x+1.5)+'" y="'+(180-h)+'" width="'+(dx-3)+'" height="'+h+'" fill="'+c+'" rx="1"><title>Layer '+i+' · '+(isFinite(q)?pc(q):'Zero minimum')+'</title></rect>';
+ if(i===r)plot+='<rect x="'+x+'" y="12" width="'+dx+'" height="173" fill="none" stroke="#132f36" stroke-width="2"/>';
+ if(i%5===0||i===r&&i%5>1&&i%5<4)plot+='<text font-size="14" text-anchor="middle" x="'+(x+dx/2)+'" y="204" fill="#193941">'+i+'</text>';});
+ el('plot').innerHTML=plot;el('idx').textContent=r;
+ const v=rs[r],q=ratio(v);el('explain').textContent=Number.isFinite(q)?'The largest count exceeds the smallest by '+pc(q)+' at this layer.':'Only '+words.filter((w,i)=>v[i]).join(', ')+' recorded visits at this layer.';
+ el('counts').innerHTML=v.map((a,i)=>'<tr><td>'+words[i]+'</td><td>'+fmt(a)+'</td><td>'+(1e9*a/p.n).toLocaleString('en-GB',{maximumFractionDigits:4})+'</td></tr>').join('');
+}
+function jump(n){layer.value=n;show()}el('plot').onclick=e=>{const b=el('plot').getBoundingClientRect();jump(Math.floor(((e.clientX-b.x)*948/b.width-76)/dx))};
+power.onchange=mode.onchange=layer.oninput=show;
+function stepTo(k){step.value=k;el('offset').textContent=k;const a=events[0][k],b=events[1][k],aligned=a[1]-1===b[1]&&a[2]+1===b[2]&&a[3]===b[3],turn=x=>'LRRLL'[x[4]];
+ el('trace').innerHTML=[a,b].map((v,i)=>'<strong>R'+(i+46)+'</strong> · '+fmt(v[0])+' · ('+v[1]+', '+v[2]+') '+'NESW'[v[3]]+' · colour '+v[4]+' → '+turn(v)).join('<br>');
+ el('difference').innerHTML=!aligned?'<em>The translated poses differ.</em>':turn(a)!==turn(b)?'<em>Same translated pose. The colours and turns now differ.</em>':'The translated poses and turns match.'}
+ step.oninput=()=>stepTo(+step.value);show();stepTo(82)
+</script></html>
