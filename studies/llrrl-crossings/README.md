@@ -4,7 +4,7 @@ Liam Welsh (lcww1) · 28 December 2026 · Prepared with OpenAI Codex
 
 **The unconditional logarithmic upper bound remains open.** The new results connect two ways of measuring the same walk. They also let us use good cuts observed at different times. Lean proves that failure of logarithmic growth would require arbitrarily large blocks of cuts to fail throughout entire stretches of the walk.
 
-**The saved trillion-move clocks already suffice through radius 50.** The run reached radius 36. Given those measured face counts, [through_fifty](Forward.lean) guarantees every inner-half cut at the first arrivals at radii 37–50, however long those arrivals take. The theorem takes the measured bounds as explicit inputs. No trajectory beyond the trillionth move is used.
+**If the archived trillion-move counts are correct, all inner-half cuts are good through radius 50 at first landings.** The run reached radius 36. Given those measured face counts, [through_fifty](Forward.lean) guarantees every inner-half cut at the first arrivals at radii 37–50, however long those arrivals take. The kernel checks the implication. It takes the radius bound and the two measured clock bounds as explicit inputs. No trajectory beyond the trillionth move is used.
 
 [Comparison table](comparison.csv) · [Tests](tests.md) · [Replay](#replay) · [Earlier board criterion](../llrrl/) · [M5 data](../layer-visits/llrrl/)
 
@@ -23,7 +23,7 @@ The starting board is blank, the ant faces north and the first turn is left. Rea
 | At least 98B + 7 visits to faces of radius ≥ d+1 | 24–36 |
 | Aₘ ≥ 40B using only the latest earlier M2 prefix available | 30–36 |
 
-The M2 data give exact site counts at 34 first landings. Their totals and positions agree with the M5 records. All 42,393 site-count rows agree modulo five with the M5 boards and all absent sites have colour zero. Independently summing border crossings reproduces 483 archived totals. All 342 inner-half scores on the 36 M5 boards are strictly negative. Therefore every one of those cuts is good. For example, at radius 19 the value Aₘ = 5,769 falls below 20F + 140 = 5,780, even though all ten cuts there are good.
+The M2 data give exact site counts at 34 first landings. Landing coordinates in both archives are physical. Their totals and positions agree with the M5 records. All 42,393 site-count rows agree modulo five with the M5 boards and all absent sites have colour zero. Independently summing border crossings reproduces 483 archived totals. All 342 inner-half scores on the 36 M5 boards are strictly negative. The Python range stops before ⌊(R+1)/2⌋, giving exactly the cuts 2j < R. Therefore every one of those cuts is good. For example, at radius 19 the value Aₘ = 5,769 falls below 20F + 140 = 5,780, even though all ten cuts there are good.
 
 At radii 35 and 36 we have lower bounds. The exact M2 columns in [comparison.csv](comparison.csv) are empty there. At 35 the radius-34 history alone gives 797,834 border crossings around the later landing (−35,8). At 36 it gives 848,360 around (0,−36). The respective targets are 201,640 and 213,160. The later M5 layer sums independently imply at least 9,608,343 and 13,172,332 exterior reads. These are retrospective comparisons on one trajectory. The new record positions were known when choosing the centres.
 
@@ -59,11 +59,11 @@ For necessity, a missing crossing threshold bounds T above by 1400(R+1)²(28/3)^
 
 ### What remains to prove
 
-[Approach.lean](Approach.lean) gives a concrete target. If the upper bound fails, then for every choice of k,w,b there is a window as above in which **every** cut fails at **every** time in that radius interval. Throughout it, H < 99F and
+[Approach.lean](Approach.lean) spells out the contrapositive of the window argument. If the upper bound fails, then for every choice of k,w,b there is a window as above in which **every** cut fails at **every** time in that radius interval. Throughout it, H < 99F and
 
 > 2H + 198(H − I) < 99S, and Aₘ(p,u) + 40(H − I) < 20S
 
-for every earlier prefix u and every square with j′+m < ‖p‖∞, where j′ is the cut being tested. A single violation of the second strict inequality pays for that cut. The sufficient HistoryTest uses the current first landing as centre. It would give Θ(log T), exclusion of a translating highway and arbitrarily wide late first-return excursions. No proof forces such a violation uniformly. Finite shell searches with externally supplied entries do not establish how the continuous walk must supply them.
+for every earlier prefix u and every square with j′+m < ‖p‖∞, where j′ is the cut being tested. A single violation of the second strict inequality pays for that cut. HistoryTest uses the current first landing as centre. We prove only sufficiency for this test. It would give Θ(log T), exclusion of a translating highway and arbitrarily wide late first-return excursions. No proof forces such a violation uniformly. Finite shell searches with externally supplied entries do not establish how the continuous walk must supply them.
 
 ### How far the measured clocks reach
 
@@ -84,7 +84,7 @@ python3 -B verify.py
 python3 -B check.py
 ```
 
-The first command checks the archived comparison and prospective arithmetic. It does not simulate the trillion moves. The second also builds Miller’s pinned development, the earlier local studies and these proofs with Lean 4.37.0. For a clean, already built copy at the specified revision, use `python3 -B check.py --built /path/to/rrrll-finite-starts`. That option uses the checkout’s dependencies and compiled upstream modules. The checker rebuilds local sources in a temporary directory, compares [59 axiom reports](axioms.txt) and replays local modules with leanchecker. The repository’s default build checks a separate library. The Lean theorems import no CSV files or assumptions about a simulation.
+The first command checks the archived comparison and prospective arithmetic. To check the [source and data hashes](SHA256SUMS) separately, run `shasum -a 256 -c SHA256SUMS` from this directory. It does not simulate the trillion moves. The second also builds Miller’s pinned development, the earlier local studies and these proofs with Lean 4.37.0. For a clean, already built copy at the specified revision, use `python3 -B check.py --built /path/to/rrrll-finite-starts`. That option uses the checkout’s dependencies and compiled upstream modules. The checker rebuilds local sources in a temporary directory, compares [59 axiom reports](axioms.txt) and replays local modules with leanchecker. The repository’s default build checks a separate library. The Lean theorems import no CSV files or assumptions about a simulation.
 
 [Data provenance and column definitions](data/README.md) · [Evidence checker](verify.py) · [Proof checker](check.py)
 

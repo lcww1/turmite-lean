@@ -10,7 +10,7 @@ The three CSVs were copied from the M2 packet with LF endings. The hashes below 
 | [landings.csv](landings.csv) | records.txt | 373632f5796b7d8e3b810e6f58037964c62fd17752ce93395c1c183683b65883 |
 | [shells.csv](shells.csv) | evidence/records.csv | 28c1d95f24ffbf496502e91e0b1bfc6c868d178eca4a456f02d91b0d02738fb6 |
 
-In reads.csv the first column r identifies the first time the running radius reaches r. Each row gives x, y and the number n of reads at that site strictly before the landing. An absent site has zero reads. Each row in landings.csv gives R, T, x, y without a header. In shells.csv the columns A1 through A21 are cumulative counts of crossings that change face ring, present only for widths below R. The last four columns are diagnostics from earlier multiplier searches and are unused here. The proof uses no finite enumeration assumptions from that work.
+In reads.csv the first column r identifies the first time the running radius reaches r. Each row gives x, y and the number n of reads at that site strictly before the landing. An absent site has zero reads. Each row in landings.csv gives R, T, x, y without a header, with physical x east and y north. In shells.csv the columns A1 through A21 are cumulative counts of crossings that change face ring, present only for widths below R. The last four columns are diagnostics from earlier multiplier searches and are unused here. The proof uses no finite enumeration assumptions from that work.
 
 ## Reading [comparison.csv](../comparison.csv)
 

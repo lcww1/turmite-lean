@@ -151,7 +151,9 @@ def forward(base):
     # the frozen earlier clocks. Stop at the first uncovered radius.
     for r in range(37, 52):
         missing = []
-        for d in range((r+1)//2):
+        cuts = range((r+1)//2)
+        check(list(cuts) == [d for d in range(r+1) if 2*d < r], r)
+        for d in cuts:
             earlier = 73**2 - 4*d*d
             later = (2*r-1)**2 - 4*d*d
             need = 95*later + 4*earlier
