@@ -12,6 +12,8 @@ A **turmite** here is a single walker with a cyclic word of left and right turns
 
 [LLRRL landing squares and origin cuts](studies/llrrl-crossings/) connects the two counts and characterises logarithmic growth using cuts observed at different times. Given the saved trillion-move face counts at radius 36, Lean guarantees good inner-half cuts at the first arrivals at radii 37–50. The all-time upper bound remains open.
 
+[Five phases at equal exposure](studies/five-phases/) compares face visits through 2³⁸ moves per rule. The LRRLL extension to 750 billion tests the [layer 21 prediction](studies/layer-visits/transfer/next.txt). Lean proves how a westward sweep prepares the next column and characterises logarithmic growth by the fraction of passing cuts. A separate computational check finds no exterior deficit below the running LLRRL radius at any move through one trillion. The all-time claim remains open.
+
 [Layer visits and home excursions](studies/layer-visits/) proves that logarithmic growth is equivalent to finding a sufficiently visited face layer at a fixed fraction of each large record radius, for any of the five uniform starts. Whether the four shifted starts satisfy this condition remains open. The study includes a trillion-move LLRRL run, an LRRLL layer-20 forecast and a [record explorer](studies/layer-visits/VIEW.html).
 
 [One face layer across five phases](studies/llrrl-layers/) gives a sufficient visit threshold for logarithmic growth. The LLRRL extension through 2³⁸ moves also found a 5×5 patch at radius 34 that forces a colour payment beyond two hops under the specified radial constraint. Lean verifies the layer bound and the obstruction. The uniform visit hypothesis remains open for the shifted starts.

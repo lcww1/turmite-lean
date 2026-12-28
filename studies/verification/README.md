@@ -2,6 +2,10 @@
 
 The core uses Lean 4.34.1. The [sweeper](../sweeper/REPLAY.md) uses 4.35.0. The two logarithmic studies, LLLRR, LLRRL and the five-phase study use 4.37.0. The default checkout covers the tiling library and earlier return results. Each other study has a source revision. Use a fresh checkout for a study, since some scripts copy generated sources into it.
 
+## Five phases and the west edge of LRRLL
+
+From the [pinned study](https://github.com/lcww1/turmite-lean/tree/41c63d555c02fd9a36d413032c216eb57f8af5b6/studies/five-phases) run `python3 -B src/verify.py` for the short witnesses and comparison tables. Run `python3 -B src/rebuild.py` for the Lean 4.37.0 rebuild with pinned dependencies and 22 new axiom reports. The [full numerical replay](../five-phases/REPLAY.md) requires Apple Silicon and Metal. The trillion-move observation is computational.
+
 ## LLRRL landing squares and origin cuts
 
 At the [registered revision](https://github.com/lcww1/turmite-lean/tree/002c43bd39369be090f3bc912eab7bbbb9e14d92/studies/llrrl-crossings) run `python3 -B studies/llrrl-crossings/verify.py` from the repository root for the comparison. Run `python3 -B studies/llrrl-crossings/check.py` for the Lean 4.37.0 proof replay with pinned Miller sources and 59 axiom reports. Python 3.10+, Git and elan are required for the full check. The [proof](../llrrl-crossings/) gives a characterisation, a conditional asymptotic conclusion and a finite implication from the measured layer counts. The scripts do not regenerate the trillion moves.
