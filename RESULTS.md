@@ -4,6 +4,8 @@
 
 ## Short blank starts
 
+[LLRRL on the blank board](studies/llrrl/) reflects to phase one of Josh Miller’s RRRLL. Lean proves the logarithmic lower bound and a sufficient board-colour test for the upper bound. All 272 tests at the first 32 distance records passed through 2³⁶ moves. The upper bound remains open. The study builds on Tim McNamara’s work on shifted starts.
+
 [LLLRR from every finite seed](studies/lllrr/) connects Josh Miller’s RRRLL theorem to our walker by reflection. Lean proves logarithmic growth of the maximum distance, excludes a translating tail and gives arbitrarily late first returns of unbounded duration and radius. All positive literal powers inherit the blank path.
 
 [Induction on return radius](studies/radius-induction/) gives a finite entrance test at each radius. For LRL, Lean proves infinitely many first returns of radius at least four on distinct cells. The all-radius step remains open.

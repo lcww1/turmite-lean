@@ -2,6 +2,10 @@
 
 The project uses Lean 4.34.1. The default checkout covers the tiling library and earlier return results. Each other study has a source revision. Use a fresh checkout for a study, since some scripts copy generated sources into it.
 
+## LLRRL with Lean 4.37.0
+
+From [the phase-one study](../llrrl/#reproducing-the-study), run `python3 -B study/verify_lean.py` for the five proof modules and `python3 -B study/verify.py` for the saved boards and numerical tables. The proof driver builds both pinned dependencies separately from the root library. The logarithmic upper bound is conditional.
+
 ## Check the period-18 highway
 
 With Git and elan installed, run the following from the root of a full clone. It extracts tracked files into a temporary directory, keeping the current branch and any local edits intact.
