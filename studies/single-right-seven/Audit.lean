@@ -1,0 +1,29 @@
+import AfterSeven
+open TurmiteLean.Highways.SingleRight.Blank
+#print axioms Checked20.least
+#print axioms Checked24.least
+#print axioms Checked26.least
+#print axioms Checked31.least
+#print axioms Checked43.least
+#print axioms Checked51.least
+#print axioms Checked52.least
+#print axioms christmasCase20
+#print axioms christmasCase24
+#print axioms christmasCase26
+#print axioms christmasCase31
+#print axioms christmasCase43
+#print axioms christmasCase51
+#print axioms christmasCase52
+#print axioms AfterSeven.removed
+#print axioms AfterSeven.full_spec
+#print axioms AfterSeven.size
+#print axioms AfterSeven.low_spec
+#print axioms AfterSeven.low_count
+#print axioms AfterSeven.low_eq
+#print axioms AfterSeven.nodup
+#print axioms AfterSeven.additional
+#print axioms AfterSeven.low_nodup
+#print axioms AfterSeven.verified
+#print axioms AfterSeven.finite_iff
+#print axioms AfterSeven.first_iff
+#print axioms AfterSeven.least_first_iff
