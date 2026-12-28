@@ -2,6 +2,10 @@
 
 The core uses Lean 4.34.1. The [sweeper](../sweeper/REPLAY.md) uses 4.35.0. The two logarithmic studies, LLLRR, LLRRL and the five-phase study use 4.37.0. The default checkout covers the tiling library and earlier return results. Each other study has a source revision. Use a fresh checkout for a study, since some scripts copy generated sources into it.
 
+## Expansion certificates and discovery rates
+
+From the [registered checkout](https://github.com/lcww1/turmite-lean/tree/ca2aff49c8aefb2f5290f54b929ae404bc137fa5/studies/expansion) run `python3 -B studies/expansion/check.py` with Python 3.10+, elan and C++17. Lean 4.34.1 checks the squares and westward strip. Lean 4.35.0 checks the three-phase sweeper. The [study](../expansion/) lists all 50 axiom reports, the upstream pin, the long entrance replay and the trusted local cache used for that entrance in the release check. Use `--only squares` for the three discovery rates. The reflected sweeper exclusion from blank keeps its explicit entrance premise.
+
 ## Velocity and highways
 
 From the root of the [registered checkout](https://github.com/lcww1/turmite-lean/tree/94d12aba0a4ca32bb7e81cb36a8bcba0c94ec1c2/studies/velocity) run `python3 -B studies/velocity/check.py` with Python 3.10+, Git and elan. This [study](../velocity/) uses Lean 4.37.0 and pinned Mathlib. Its separate build checks 58 axiom reports and replays 62 local modules, including the original walker, the record argument and two applications. McNamara’s proof is the mathematical reference. All local Lean inputs are in this checkout.

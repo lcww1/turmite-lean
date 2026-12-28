@@ -2,6 +2,18 @@
 
 [Check a proof](studies/verification/) · [Project overview](README.md)
 
+## Expanding squares and discovery rates
+
+[The joint Lean theorem](studies/expansion/Limits.lean) counts distinct head positions A(t) and the greatest absolute coordinate R(t) through physical time t, including the final landing. All three walks start from blank. The limits hold between circuit boundaries as well as at them.
+
+| Literal word | Limit of A(t)/t | Limit of R(t)²/t |
+|---|---:|---:|
+| `LLLLLRLL` | 1/12 | 1/48 |
+| `LLLLRLLL` | 1/10 | 1/40 |
+| `LRRRLLLR` | 1/2 | 1/8 |
+
+[The expansion verifier](studies/expansion/) also gives x(t)²/t → 1/8 for the westward `LLRRLRLL` strip from blank. The release check reused compiled entrance groups after comparing their regenerated sources. The default command rebuilds them. The three-phase `RLRLLL` result accepts every matching prepared phase-two window. Its reflection `LRLRRR` from blank still requires the external entrance at move 12,676,478,447. No area rate is claimed for either the strip or the sweeper.
+
 ## Velocity and highways
 
 [Every literal ant has a rational limiting velocity](studies/velocity/). On the infinite square lattice, start from any pose on a valid finite seed. The velocity is nonzero exactly when the head eventually repeats up to a nonzero translation. In every other case the greatest Chebyshev displacement through move T is o(T). The [main theorem](studies/velocity/Velocity.lean) and [proof guide](studies/velocity/#proof-guide) formalise the two-dimensional ant case of [Tim McNamara’s §§1–2](https://github.com/timClicks/turmite-autoresearch/blob/5bb9d76c815394e5b94321d708c6b95d2f9eec30/experiments/active/2026-12-record-speed/PROOF.md).
