@@ -1,0 +1,549 @@
+M2: row-two link, diagonal count and mask at (z, 2) in the profile (3, 0), focused kernel verification
+
+Base commit (the sole parent):  48e613795ba051684d0eb696d3d1b2d5e4f57389
+Its parent:                     269c3cd04fca85441e02340ee5eec36843e4611f
+Its tree:                       783f9ce4fed6b4cee66ebdb24dac059f4d39a4e9
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version:                 Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version:                 Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Sources in this commit, mode 100644
+  TurmiteLean/Highways/PlateauBoundary/YRowTwoLink.lean
+    505 lines, 30290 bytes
+    original trial SHA-256:  edb11a057e02115e5bcf5531ad537e1a00fb1426e0a3d21d61a1821c77353ba2
+    committed SHA-256:       3b816be88d9ac9d86ed983b6c972f18476714a14986e8bb504ae137fd55ee1d1
+  TurmiteLean/Highways/PlateauBoundary/YDiagonalCount.lean
+    971 lines, 49868 bytes
+    SHA-256 (as in trial):   a1363a60228c5e14459b5b54f6f4190db71c9be6b716bff041a0c987f96b3b15
+  TurmiteLean/Highways/PlateauBoundary/YRowTwoMask.lean
+    260 lines, 16736 bytes
+    SHA-256 (as in trial):   b6b9d889c534022b359903fa08132e52857445d410dccb0e42e326fa378b2e36
+  The first source is the approved clarified file byte for byte. It differs from the trial file by exactly one substitution in the
+  module header, and all other bytes are identical:
+    old: At C the sides d of J and L are unused
+    new: When H is single at q, the sides d of J and L are unused
+  The other two are the reviewed trial files byte for byte.
+
+Focused build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauBoundary.YRowTwoMask
+  exit code: 0
+  new modules:  YRowTwoLink, YDiagonalCount and YRowTwoMask, built as jobs 279, 280 and 281 of 281
+  completion line: Build completed successfully (281 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 115 info messages in stdout come from 10 inherited modules, none from the new ones.
+
+Fresh check in a separate process, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- check.in (1280 bytes, 19 lines, SHA-256 da302c38d6906dd9ee4efbc6108aa4df8ea7c42a8a1b2dadafdc4e78473ef1f7), verbatim -----
+import TurmiteLean.Highways.PlateauBoundary.YRowTwoMask
+#check @TurmiteLean.Highways.PlateauBoundary.y_row_two_link_confined
+#print axioms TurmiteLean.Highways.PlateauBoundary.y_row_two_link_confined
+#check @TurmiteLean.Highways.PlateauBoundary.y_row_two_missing_link
+#print axioms TurmiteLean.Highways.PlateauBoundary.y_row_two_missing_link
+#check @TurmiteLean.Highways.PlateauBoundary.y_single_diagonal_sides
+#print axioms TurmiteLean.Highways.PlateauBoundary.y_single_diagonal_sides
+#check @TurmiteLean.Highways.PlateauBoundary.y_single_left_bound
+#print axioms TurmiteLean.Highways.PlateauBoundary.y_single_left_bound
+#check @TurmiteLean.Highways.PlateauBoundary.y_a_row_two_reduction
+#print axioms TurmiteLean.Highways.PlateauBoundary.y_a_row_two_reduction
+#check @TurmiteLean.Highways.PlateauBoundary.y_a_diagonal_count
+#print axioms TurmiteLean.Highways.PlateauBoundary.y_a_diagonal_count
+#check @TurmiteLean.Highways.PlateauBoundary.y_a_four_or_five
+#print axioms TurmiteLean.Highways.PlateauBoundary.y_a_four_or_five
+#check @TurmiteLean.Highways.PlateauBoundary.y_a_mask_iff
+#print axioms TurmiteLean.Highways.PlateauBoundary.y_a_mask_iff
+#check @TurmiteLean.Highways.PlateauBoundary.y_a_mask_schedule
+#print axioms TurmiteLean.Highways.PlateauBoundary.y_a_mask_schedule
+----- end check.in -----
+
+----- check.out (30404 bytes, 445 lines, SHA-256 66d187ef3733a9d3d651b7b3006a5b7cfad6df5988137859a666d1aeb986a200), verbatim -----
+TurmiteLean.Highways.PlateauBoundary.y_row_two_link_confined : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          v - u =
+              8 *
+                  (TurmiteLean.Highways.PlateauBoundary.rayRises u v true +
+                    TurmiteLean.Highways.PlateauBoundary.rayRises u v false) +
+                8 →
+            TurmiteLean.Highways.PlateauBoundary.columnLevel u v (-2) +
+                  TurmiteLean.Highways.PlateauBoundary.columnLevel u v 2 =
+                1 →
+              ∀ (b : TurmiteLean.Rotor) (m e q : Nat),
+                TurmiteLean.Highways.PlateauBoundary.OneLevelDoubles u v b m e q →
+                  ∀ (I z : Int),
+                    TurmiteLean.Highways.PlateauBoundary.SelectedOnY u v b I z →
+                      TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                            { cell := (z, 0), side := TurmiteLean.Highways.PlateauBoundary.linkSide I z } =
+                          3 →
+                        TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                              { cell := (z, 0), side := (TurmiteLean.Highways.PlateauBoundary.linkSide I z).opposite } =
+                            0 →
+                          ∀ (t₁ t₂ t₃ t₄ t₅ t₆ : Nat),
+                            TurmiteLean.Highways.PlateauBoundary.YPostQSchedule u v e q I z t₁ t₂ t₃ t₄ t₅ t₆ →
+                              ∀ (k : Nat),
+                                u ≤ k →
+                                  k < v →
+                                    TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter k TurmiteLean.Parity.blank)
+                                        { cell := (z, 2), side := TurmiteLean.Highways.PlateauBoundary.linkSide I z } →
+                                      k = e ∨ k = q ∨ k = t₁ ∨ k = t₄
+'TurmiteLean.Highways.PlateauBoundary.y_row_two_link_confined' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.y_row_two_missing_link : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          v - u =
+              8 *
+                  (TurmiteLean.Highways.PlateauBoundary.rayRises u v true +
+                    TurmiteLean.Highways.PlateauBoundary.rayRises u v false) +
+                8 →
+            TurmiteLean.Highways.PlateauBoundary.columnLevel u v (-2) +
+                  TurmiteLean.Highways.PlateauBoundary.columnLevel u v 2 =
+                1 →
+              ∀ (b : TurmiteLean.Rotor) (m e q : Nat),
+                TurmiteLean.Highways.PlateauBoundary.OneLevelDoubles u v b m e q →
+                  ∀ (I z : Int),
+                    TurmiteLean.Highways.PlateauBoundary.SelectedOnY u v b I z →
+                      TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                            { cell := (z, 0), side := TurmiteLean.Highways.PlateauBoundary.linkSide I z } =
+                          3 →
+                        TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                              { cell := (z, 0), side := (TurmiteLean.Highways.PlateauBoundary.linkSide I z).opposite } =
+                            0 →
+                          ∀ (t₁ t₂ t₃ t₄ t₅ t₆ : Nat),
+                            TurmiteLean.Highways.PlateauBoundary.YPostQSchedule u v e q I z t₁ t₂ t₃ t₄ t₅ t₆ →
+                              ∀ (k : Nat),
+                                u ≤ k →
+                                  k < v →
+                                    k = e ∨ k = q ∨ k = t₁ ∨ k = t₄ →
+                                      ¬TurmiteLean.Parity.OnGamma
+                                            (TurmiteLean.Parity.lapIter k TurmiteLean.Parity.blank)
+                                            { cell := (z, 2),
+                                              side := TurmiteLean.Highways.PlateauBoundary.linkSide I z } →
+                                        ¬TurmiteLean.Parity.OnGamma
+                                              (TurmiteLean.Parity.lapIter k TurmiteLean.Parity.blank)
+                                              { cell := (z, 2), side := TurmiteLean.Side.north } ∧
+                                          ¬TurmiteLean.Parity.OnGamma
+                                                (TurmiteLean.Parity.lapIter k TurmiteLean.Parity.blank)
+                                                { cell := (I, 2), side := TurmiteLean.Side.north } ∧
+                                            ¬TurmiteLean.Parity.OnGamma
+                                                  (TurmiteLean.Parity.lapIter k TurmiteLean.Parity.blank)
+                                                  { cell := (z, 3),
+                                                    side := TurmiteLean.Highways.PlateauBoundary.linkSide I z } ∧
+                                              TurmiteLean.Parity.visitCount
+                                                    (TurmiteLean.Parity.lapIter k TurmiteLean.Parity.blank) (I, 2) =
+                                                  1 ∧
+                                                TurmiteLean.Parity.OnGamma
+                                                    (TurmiteLean.Parity.lapIter k TurmiteLean.Parity.blank)
+                                                    { cell := (I, 2),
+                                                      side := TurmiteLean.Highways.PlateauBoundary.linkSide I z } ∧
+                                                  (TurmiteLean.Parity.OnGamma
+                                                        (TurmiteLean.Parity.lapIter k TurmiteLean.Parity.blank)
+                                                        { cell := (z, 2), side := TurmiteLean.Side.south } →
+                                                      TurmiteLean.Parity.visitCount
+                                                            (TurmiteLean.Parity.lapIter k TurmiteLean.Parity.blank)
+                                                            (z, 2) =
+                                                          1 ∧
+                                                        TurmiteLean.Parity.OnGamma
+                                                          (TurmiteLean.Parity.lapIter k TurmiteLean.Parity.blank)
+                                                          { cell := (z, 2),
+                                                            side :=
+                                                              (TurmiteLean.Highways.PlateauBoundary.linkSide I
+                                                                  z).opposite }) ∧
+                                                    (¬TurmiteLean.Parity.OnGamma
+                                                          (TurmiteLean.Parity.lapIter k TurmiteLean.Parity.blank)
+                                                          { cell := (z, 2), side := TurmiteLean.Side.south } →
+                                                      TurmiteLean.Parity.visitCount
+                                                          (TurmiteLean.Parity.lapIter k TurmiteLean.Parity.blank)
+                                                          (z, 2) =
+                                                        0)
+'TurmiteLean.Highways.PlateauBoundary.y_row_two_missing_link' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.y_single_diagonal_sides : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          v - u =
+              8 *
+                  (TurmiteLean.Highways.PlateauBoundary.rayRises u v true +
+                    TurmiteLean.Highways.PlateauBoundary.rayRises u v false) +
+                8 →
+            TurmiteLean.Highways.PlateauBoundary.columnLevel u v (-2) +
+                  TurmiteLean.Highways.PlateauBoundary.columnLevel u v 2 =
+                1 →
+              ∀ (b : TurmiteLean.Rotor) (m e q : Nat),
+                TurmiteLean.Highways.PlateauBoundary.OneLevelDoubles u v b m e q →
+                  ∀ (I z : Int),
+                    TurmiteLean.Highways.PlateauBoundary.SelectedOnY u v b I z →
+                      TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                            { cell := (z, 0), side := TurmiteLean.Highways.PlateauBoundary.linkSide I z } =
+                          3 →
+                        TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                              { cell := (z, 0), side := (TurmiteLean.Highways.PlateauBoundary.linkSide I z).opposite } =
+                            0 →
+                          TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter q TurmiteLean.Parity.blank) (z, 1) =
+                              1 →
+                            ∀ (k : Nat),
+                              u ≤ k →
+                                k < v →
+                                  (k = e ∨ k = q →
+                                      ¬TurmiteLean.Parity.OnGamma
+                                            (TurmiteLean.Parity.lapIter k TurmiteLean.Parity.blank)
+                                            { cell := (2 * z - I, 2),
+                                              side := TurmiteLean.Highways.PlateauBoundary.linkSide I z } ∧
+                                        ¬TurmiteLean.Parity.OnGamma
+                                            (TurmiteLean.Parity.lapIter k TurmiteLean.Parity.blank)
+                                            { cell := (2 * z - I, 2), side := TurmiteLean.Side.south }) ∧
+                                    (k ≠ e →
+                                      k ≠ q →
+                                        TurmiteLean.Parity.OnGamma
+                                            (TurmiteLean.Parity.lapIter k TurmiteLean.Parity.blank)
+                                            { cell := (2 * z - I, 2), side := TurmiteLean.Side.north } →
+                                          TurmiteLean.Parity.OnGamma
+                                            (TurmiteLean.Parity.lapIter k TurmiteLean.Parity.blank)
+                                            { cell := (2 * z - I, 2),
+                                              side := TurmiteLean.Highways.PlateauBoundary.linkSide I z })
+'TurmiteLean.Highways.PlateauBoundary.y_single_diagonal_sides' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.y_single_left_bound : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          v - u =
+              8 *
+                  (TurmiteLean.Highways.PlateauBoundary.rayRises u v true +
+                    TurmiteLean.Highways.PlateauBoundary.rayRises u v false) +
+                8 →
+            TurmiteLean.Highways.PlateauBoundary.columnLevel u v (-2) +
+                  TurmiteLean.Highways.PlateauBoundary.columnLevel u v 2 =
+                1 →
+              ∀ (b : TurmiteLean.Rotor) (m e q : Nat),
+                TurmiteLean.Highways.PlateauBoundary.OneLevelDoubles u v b m e q →
+                  ∀ (I z : Int),
+                    TurmiteLean.Highways.PlateauBoundary.SelectedOnY u v b I z →
+                      TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                            { cell := (z, 0), side := TurmiteLean.Highways.PlateauBoundary.linkSide I z } =
+                          3 →
+                        TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                              { cell := (z, 0), side := (TurmiteLean.Highways.PlateauBoundary.linkSide I z).opposite } =
+                            0 →
+                          TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter q TurmiteLean.Parity.blank) (z, 1) =
+                              1 →
+                            TurmiteLean.Highways.PlateauRowZero.visitTotal u v (2 * z - I, 1) ≤ 1 ∧
+                              ∀ (k : Nat),
+                                u ≤ k →
+                                  k < v →
+                                    ¬TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter k TurmiteLean.Parity.blank)
+                                          { cell := (2 * z - I, 1),
+                                            side := TurmiteLean.Highways.PlateauBoundary.linkSide I z } ∧
+                                      (0 <
+                                          TurmiteLean.Parity.visitCount
+                                            (TurmiteLean.Parity.lapIter k TurmiteLean.Parity.blank) (2 * z - I, 1) →
+                                        k % 2 = 0 ∧
+                                          TurmiteLean.Parity.visitCount
+                                                (TurmiteLean.Parity.lapIter k TurmiteLean.Parity.blank) (2 * z - I, 1) =
+                                              1 ∧
+                                            TurmiteLean.Parity.OnGamma
+                                              (TurmiteLean.Parity.lapIter k TurmiteLean.Parity.blank)
+                                              { cell := (2 * z - I, 1),
+                                                side := (TurmiteLean.Highways.PlateauBoundary.linkSide I z).opposite })
+'TurmiteLean.Highways.PlateauBoundary.y_single_left_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.y_a_row_two_reduction : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          v - u =
+              8 *
+                  (TurmiteLean.Highways.PlateauBoundary.rayRises u v true +
+                    TurmiteLean.Highways.PlateauBoundary.rayRises u v false) +
+                8 →
+            TurmiteLean.Highways.PlateauBoundary.columnLevel u v (-2) +
+                  TurmiteLean.Highways.PlateauBoundary.columnLevel u v 2 =
+                1 →
+              ∀ (b : TurmiteLean.Rotor) (m e q : Nat),
+                TurmiteLean.Highways.PlateauBoundary.OneLevelDoubles u v b m e q →
+                  ∀ (I z : Int),
+                    TurmiteLean.Highways.PlateauBoundary.SelectedOnY u v b I z →
+                      TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                            { cell := (z, 0), side := TurmiteLean.Highways.PlateauBoundary.linkSide I z } =
+                          3 →
+                        TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                              { cell := (z, 0), side := (TurmiteLean.Highways.PlateauBoundary.linkSide I z).opposite } =
+                            0 →
+                          ∀ (t₁ t₂ t₃ t₄ t₅ t₆ : Nat),
+                            TurmiteLean.Highways.PlateauBoundary.YPostQSchedule u v e q I z t₁ t₂ t₃ t₄ t₅ t₆ →
+                              0 <
+                                  TurmiteLean.Parity.visitCount
+                                    (TurmiteLean.Parity.lapIter (e + 2) TurmiteLean.Parity.blank) (z, 2) →
+                                TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter q TurmiteLean.Parity.blank)
+                                      (z, 1) =
+                                    1 ∧
+                                  (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank)
+                                            (z, 2)).mate
+                                        TurmiteLean.Side.south =
+                                      TurmiteLean.Highways.PlateauBoundary.linkSide I z ∧
+                                    ↑(TurmiteLean.Parity.lapIter u TurmiteLean.Parity.blank (z, 2)) % 2 = 0 ∧
+                                      (∀ (k : Nat),
+                                          u ≤ k →
+                                            k < e + 2 →
+                                              TurmiteLean.Parity.visitCount
+                                                  (TurmiteLean.Parity.lapIter k TurmiteLean.Parity.blank) (z, 2) =
+                                                0) ∧
+                                        ((∀ (k : Nat),
+                                            u ≤ k →
+                                              k < v →
+                                                ¬TurmiteLean.Parity.OnGamma
+                                                    (TurmiteLean.Parity.lapIter k TurmiteLean.Parity.blank)
+                                                    { cell := (z, 2),
+                                                      side := TurmiteLean.Highways.PlateauBoundary.linkSide I z }) ∨
+                                          ∀ (k : Nat),
+                                            u ≤ k →
+                                              k < v →
+                                                (TurmiteLean.Parity.OnGamma
+                                                    (TurmiteLean.Parity.lapIter k TurmiteLean.Parity.blank)
+                                                    { cell := (z, 2),
+                                                      side := TurmiteLean.Highways.PlateauBoundary.linkSide I z } ↔
+                                                  k = t₁ ∨ k = t₄))
+'TurmiteLean.Highways.PlateauBoundary.y_a_row_two_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.y_a_diagonal_count : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          v - u =
+              8 *
+                  (TurmiteLean.Highways.PlateauBoundary.rayRises u v true +
+                    TurmiteLean.Highways.PlateauBoundary.rayRises u v false) +
+                8 →
+            TurmiteLean.Highways.PlateauBoundary.columnLevel u v (-2) +
+                  TurmiteLean.Highways.PlateauBoundary.columnLevel u v 2 =
+                1 →
+              ∀ (b : TurmiteLean.Rotor) (m e q : Nat),
+                TurmiteLean.Highways.PlateauBoundary.OneLevelDoubles u v b m e q →
+                  ∀ (I z : Int),
+                    TurmiteLean.Highways.PlateauBoundary.SelectedOnY u v b I z →
+                      TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                            { cell := (z, 0), side := TurmiteLean.Highways.PlateauBoundary.linkSide I z } =
+                          3 →
+                        TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                              { cell := (z, 0), side := (TurmiteLean.Highways.PlateauBoundary.linkSide I z).opposite } =
+                            0 →
+                          0 <
+                              TurmiteLean.Parity.visitCount
+                                (TurmiteLean.Parity.lapIter (e + 2) TurmiteLean.Parity.blank) (z, 2) →
+                            3 ≤
+                                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                  { cell := (z, 2),
+                                    side := (TurmiteLean.Highways.PlateauBoundary.linkSide I z).opposite } ∧
+                              TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                    { cell := (z, 2),
+                                      side := (TurmiteLean.Highways.PlateauBoundary.linkSide I z).opposite } ≤
+                                  4 ∧
+                                ∃ ℓ,
+                                  e + 2 ≤ ℓ ∧
+                                    ℓ < v ∧
+                                      ℓ % 2 = 0 ∧
+                                        TurmiteLean.Parity.OnGamma
+                                          (TurmiteLean.Parity.lapIter ℓ TurmiteLean.Parity.blank)
+                                          { cell := (2 * z - I, 1), side := TurmiteLean.Side.north }
+'TurmiteLean.Highways.PlateauBoundary.y_a_diagonal_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.y_a_four_or_five : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          v - u =
+              8 *
+                  (TurmiteLean.Highways.PlateauBoundary.rayRises u v true +
+                    TurmiteLean.Highways.PlateauBoundary.rayRises u v false) +
+                8 →
+            TurmiteLean.Highways.PlateauBoundary.columnLevel u v (-2) +
+                  TurmiteLean.Highways.PlateauBoundary.columnLevel u v 2 =
+                1 →
+              ∀ (b : TurmiteLean.Rotor) (m e q : Nat),
+                TurmiteLean.Highways.PlateauBoundary.OneLevelDoubles u v b m e q →
+                  ∀ (I z : Int),
+                    TurmiteLean.Highways.PlateauBoundary.SelectedOnY u v b I z →
+                      TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                            { cell := (z, 0), side := TurmiteLean.Highways.PlateauBoundary.linkSide I z } =
+                          3 →
+                        TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                              { cell := (z, 0), side := (TurmiteLean.Highways.PlateauBoundary.linkSide I z).opposite } =
+                            0 →
+                          0 <
+                              TurmiteLean.Parity.visitCount
+                                (TurmiteLean.Parity.lapIter (e + 2) TurmiteLean.Parity.blank) (z, 2) →
+                            TurmiteLean.Highways.PlateauRowZero.visitTotal u v (z, 2) = 4 ∧
+                                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                      { cell := (z, 2), side := TurmiteLean.Highways.PlateauBoundary.linkSide I z } =
+                                    0 ∧
+                                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                      { cell := (z, 2),
+                                        side := (TurmiteLean.Highways.PlateauBoundary.linkSide I z).opposite } =
+                                    4 ∨
+                              TurmiteLean.Highways.PlateauRowZero.visitTotal u v (z, 2) = 5 ∧
+                                TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                      { cell := (z, 2), side := TurmiteLean.Highways.PlateauBoundary.linkSide I z } =
+                                    2 ∧
+                                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                      { cell := (z, 2),
+                                        side := (TurmiteLean.Highways.PlateauBoundary.linkSide I z).opposite } =
+                                    3
+'TurmiteLean.Highways.PlateauBoundary.y_a_four_or_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.y_a_mask_iff : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          v - u =
+              8 *
+                  (TurmiteLean.Highways.PlateauBoundary.rayRises u v true +
+                    TurmiteLean.Highways.PlateauBoundary.rayRises u v false) +
+                8 →
+            TurmiteLean.Highways.PlateauBoundary.columnLevel u v (-2) +
+                  TurmiteLean.Highways.PlateauBoundary.columnLevel u v 2 =
+                1 →
+              ∀ (b : TurmiteLean.Rotor) (m e q : Nat),
+                TurmiteLean.Highways.PlateauBoundary.OneLevelDoubles u v b m e q →
+                  ∀ (I z : Int),
+                    TurmiteLean.Highways.PlateauBoundary.SelectedOnY u v b I z →
+                      TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                            { cell := (z, 0), side := TurmiteLean.Highways.PlateauBoundary.linkSide I z } =
+                          3 →
+                        TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                              { cell := (z, 0), side := (TurmiteLean.Highways.PlateauBoundary.linkSide I z).opposite } =
+                            0 →
+                          0 <
+                              TurmiteLean.Parity.visitCount
+                                (TurmiteLean.Parity.lapIter (e + 2) TurmiteLean.Parity.blank) (z, 2) →
+                            (TurmiteLean.Highways.PlateauSeparation.returnMask u v (z, 2) ↔
+                                TurmiteLean.Highways.PlateauRowZero.visitTotal u v (z, 2) = 5) ∧
+                              (TurmiteLean.Highways.PlateauSeparation.returnMask u v (z, 2) ↔
+                                  TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                      { cell := (z, 2), side := TurmiteLean.Highways.PlateauBoundary.linkSide I z } =
+                                    2) ∧
+                                (¬TurmiteLean.Highways.PlateauSeparation.returnMask u v (z, 2) ↔
+                                    TurmiteLean.Highways.PlateauRowZero.visitTotal u v (z, 2) = 4) ∧
+                                  (¬TurmiteLean.Highways.PlateauSeparation.returnMask u v (z, 2) ↔
+                                    TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                                        { cell := (z, 2), side := TurmiteLean.Highways.PlateauBoundary.linkSide I z } =
+                                      0)
+'TurmiteLean.Highways.PlateauBoundary.y_a_mask_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.y_a_mask_schedule : ∀ (u v : Nat),
+  u % 2 = 1 →
+    v % 2 = 1 →
+      u < v →
+        TurmiteLean.Parity.BlankReturnDataEq u v →
+          v - u =
+              8 *
+                  (TurmiteLean.Highways.PlateauBoundary.rayRises u v true +
+                    TurmiteLean.Highways.PlateauBoundary.rayRises u v false) +
+                8 →
+            TurmiteLean.Highways.PlateauBoundary.columnLevel u v (-2) +
+                  TurmiteLean.Highways.PlateauBoundary.columnLevel u v 2 =
+                1 →
+              ∀ (b : TurmiteLean.Rotor) (m e q : Nat),
+                TurmiteLean.Highways.PlateauBoundary.OneLevelDoubles u v b m e q →
+                  ∀ (I z : Int),
+                    TurmiteLean.Highways.PlateauBoundary.SelectedOnY u v b I z →
+                      TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                            { cell := (z, 0), side := TurmiteLean.Highways.PlateauBoundary.linkSide I z } =
+                          3 →
+                        TurmiteLean.Highways.PlateauRowZero.edgeWeight u v
+                              { cell := (z, 0), side := (TurmiteLean.Highways.PlateauBoundary.linkSide I z).opposite } =
+                            0 →
+                          ∀ (t₁ t₂ t₃ t₄ t₅ t₆ : Nat),
+                            TurmiteLean.Highways.PlateauBoundary.YPostQSchedule u v e q I z t₁ t₂ t₃ t₄ t₅ t₆ →
+                              0 <
+                                  TurmiteLean.Parity.visitCount
+                                    (TurmiteLean.Parity.lapIter (e + 2) TurmiteLean.Parity.blank) (z, 2) →
+                                ¬TurmiteLean.Highways.PlateauSeparation.returnMask u v (z, 2) ∧
+                                    TurmiteLean.Highways.PlateauRowZero.visitTotal u v (z, 2) = 4 ∧
+                                      (∀ (k : Nat),
+                                          u ≤ k →
+                                            k < v →
+                                              ¬TurmiteLean.Parity.OnGamma
+                                                  (TurmiteLean.Parity.lapIter k TurmiteLean.Parity.blank)
+                                                  { cell := (z, 2),
+                                                    side := TurmiteLean.Highways.PlateauBoundary.linkSide I z }) ∧
+                                        TurmiteLean.Parity.visitCount
+                                              (TurmiteLean.Parity.lapIter t₁ TurmiteLean.Parity.blank) (z, 2) =
+                                            1 ∧
+                                          TurmiteLean.Parity.visitCount
+                                              (TurmiteLean.Parity.lapIter t₄ TurmiteLean.Parity.blank) (z, 2) =
+                                            1 ∨
+                                  TurmiteLean.Highways.PlateauSeparation.returnMask u v (z, 2) ∧
+                                    TurmiteLean.Highways.PlateauRowZero.visitTotal u v (z, 2) = 5 ∧
+                                      (∀ (k : Nat),
+                                          u ≤ k →
+                                            k < v →
+                                              (TurmiteLean.Parity.OnGamma
+                                                  (TurmiteLean.Parity.lapIter k TurmiteLean.Parity.blank)
+                                                  { cell := (z, 2),
+                                                    side := TurmiteLean.Highways.PlateauBoundary.linkSide I z } ↔
+                                                k = t₁ ∨ k = t₄)) ∧
+                                        (TurmiteLean.Parity.visitCount
+                                                (TurmiteLean.Parity.lapIter t₁ TurmiteLean.Parity.blank) (z, 2) =
+                                              1 ∧
+                                            TurmiteLean.Parity.visitCount
+                                                (TurmiteLean.Parity.lapIter t₄ TurmiteLean.Parity.blank) (z, 2) =
+                                              2 ∨
+                                          TurmiteLean.Parity.visitCount
+                                                (TurmiteLean.Parity.lapIter t₁ TurmiteLean.Parity.blank) (z, 2) =
+                                              2 ∧
+                                            TurmiteLean.Parity.visitCount
+                                                (TurmiteLean.Parity.lapIter t₄ TurmiteLean.Parity.blank) (z, 2) =
+                                              1)
+'TurmiteLean.Highways.PlateauBoundary.y_a_mask_schedule' depends on axioms: [propext, Classical.choice, Quot.sound]
+----- end check.out -----
+
+Axioms: all nine reports list exactly propext, Classical.choice and Quot.sound.
+Shortcuts: the sources have no sorry, admit, axiom, native_decide, unsafe, opaque, extern, implemented_by, set_option or #eval.
+Types: the nine printed types were compared with the sources and agree, including all binders, hypotheses and conclusions.
+
+What is proved
+  Laps are those of the blank history. Common hypotheses of the nine theorems: odd u < v with equal return data, v - u = 8V + 8 and
+  s = 1, where V is the sum of the level rises on both rays and s is the sum of the levels at -2 and 2; laps m, e, q as in
+  OneLevelDoubles; an interface (I, z) as in SelectedOnY; and, with d = linkSide I z, weights 3 on side d and 0 on side -d of (z, 0).
+  Put H = (z, 1), H2 = (z, 2), U2 = (I, 2), L = (2z-I, 1) and C = (2z-I, 2). Where t1 and t4 occur, t1, ..., t6 are any laps
+  satisfying YPostQSchedule. All statements about laps concern [u, v).
+
+  No further hypothesis (H may have one or two visits at q):
+  y_row_two_link_confined: H2 uses d at most on the laps e, q, t1, t4.
+  y_row_two_missing_link: if H2 does not use d on one of these four laps, then on that lap H2 and U2 do not use north and (z, 3) does
+  not use d. U2 has a single visit and uses d. H2 has a single visit using -d if it uses south, and no visit otherwise.
+
+  Under the hypothesis that H has a single visit at q:
+  y_single_diagonal_sides: at e and q, C uses neither d nor south. On every other lap, if C uses north, it uses d.
+  y_single_left_bound: L has at most one visit in total and never uses d. A visit is single, on an even lap, and uses -d.
+
+  Under the hypothesis that H2 is visited at e+2:
+  y_a_row_two_reduction: H has a single visit at q. At u, H2 has an even symbol and pairs south with d. H2 is not visited on
+  [u, e+2). It uses d either on no lap or exactly on t1 and t4.
+  y_a_diagonal_count: the side -d of H2 has weight 3 or 4, and L uses north on some even lap l with e+2 <= l < v.
+  y_a_four_or_five: the visit total of H2 and the weights of its sides d and -d are (4, 0, 4) or (5, 2, 3).
+  y_a_mask_iff: H2 is in the return mask exactly if its total is 5, and exactly if its side d has weight 2. It is off the mask
+  exactly if its total is 4, and exactly if this weight is 0.
+  y_a_mask_schedule: off the mask the total is 4, H2 never uses d, and it has single visits at t1 and t4. On the mask the total is 5,
+  H2 uses d exactly at t1 and t4, and one of these two visits is single and the other double, in either order.
+
+Limits
+  The weights 3 and 0 are hypotheses. The results are necessary conditions for that profile. It is neither excluded nor shown to
+  occur, and it is not shown that such a pair u < v exists.
+  The visit to H2 at e+2 is a hypothesis of the last five theorems and is not shown to occur. Nothing is claimed by them without it.
+  The single visit to H at q is a hypothesis of y_single_diagonal_sides and y_single_left_bound. It is derived only from a visit to
+  H2 at e+2. The case of a double visit at q is not treated by these two.
+  Neither of the two cases, total 4 off the mask and total 5 on the mask, is proved to occur, and neither is ruled out.
+  Only the focused build above was run, not the full suite.

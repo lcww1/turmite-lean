@@ -49,3 +49,56 @@ LEAN
 ```
 
 The compact records cover [the quiet interval](m2_y_quiet_evidence/verification.txt), [exterior visits](m2_y_exterior_evidence/verification.txt), [the general endpoint tests](m2_endpoint_tests_evidence/verification.txt) and [the five closure and application checks](m2_h_endpoints_evidence/verification.txt).
+
+## The post-q visits and the row-two link
+
+This update follows `533866d6`. It adds four modules and two verification records from local research revision `7638f2c4e90aa815123e2a534e231c55d5e5b79c`. All six files match their original bytes.
+
+Keep the same hypotheses and the (3, 0) profile. Write U = (I,1) and U₂ = (I,2). The [post-q schedule](../TurmiteLean/Highways/PlateauBoundary/YPostQ.lean) gives six laps t₁ < … < t₆ on which U is visited after q and before v. The visits at t₁ and t₄ are doubles. These are also the only two post-q visits to H.
+
+The [row-two link](../TurmiteLean/Highways/PlateauBoundary/YRowTwoLink.lean) joins H₂ to U₂. It can be used only on e, q, t₁ or t₄. This restriction covers both the single and the double at H on q.
+
+Now assume **H₂ is visited at e+2**. The [diagonal count](../TurmiteLean/Highways/PlateauBoundary/YDiagonalCount.lean) forces H to be single at q. The edge of H₂ away from U₂ has weight three or four. The [mask classification](../TurmiteLean/Highways/PlateauBoundary/YRowTwoMask.lean) gives two alternatives over [u,v). A double contributes two visit units.
+
+| H₂ in the return mask | Units at H₂ | Link uses | Weight away from U₂ | Units at H₂ on t₁ and t₄ |
+|---|---:|---|---:|---|
+| No | 4 | None | 4 | One each |
+| Yes | 5 | Exactly t₁ and t₄ | 3 | One single and one double |
+
+The visit at e+2 is a hypothesis. These results do not establish whether either alternative occurs.
+
+The final module imports the other three. Run the focused checks from the repository root.
+
+```sh
+lake build TurmiteLean.Highways.PlateauBoundary.YRowTwoMask
+lake env lean --stdin <<'LEAN'
+import TurmiteLean.Highways.PlateauBoundary.YRowTwoMask
+#print TurmiteLean.Highways.PlateauBoundary.YPostQSchedule
+#check @TurmiteLean.Highways.PlateauBoundary.y_three_post_q_free
+#print axioms TurmiteLean.Highways.PlateauBoundary.y_three_post_q_free
+#check @TurmiteLean.Highways.PlateauBoundary.y_three_post_q_units
+#print axioms TurmiteLean.Highways.PlateauBoundary.y_three_post_q_units
+#check @TurmiteLean.Highways.PlateauBoundary.y_three_post_q_schedule
+#print axioms TurmiteLean.Highways.PlateauBoundary.y_three_post_q_schedule
+#check @TurmiteLean.Highways.PlateauBoundary.y_row_two_link_confined
+#print axioms TurmiteLean.Highways.PlateauBoundary.y_row_two_link_confined
+#check @TurmiteLean.Highways.PlateauBoundary.y_row_two_missing_link
+#print axioms TurmiteLean.Highways.PlateauBoundary.y_row_two_missing_link
+#check @TurmiteLean.Highways.PlateauBoundary.y_single_diagonal_sides
+#print axioms TurmiteLean.Highways.PlateauBoundary.y_single_diagonal_sides
+#check @TurmiteLean.Highways.PlateauBoundary.y_single_left_bound
+#print axioms TurmiteLean.Highways.PlateauBoundary.y_single_left_bound
+#check @TurmiteLean.Highways.PlateauBoundary.y_a_row_two_reduction
+#print axioms TurmiteLean.Highways.PlateauBoundary.y_a_row_two_reduction
+#check @TurmiteLean.Highways.PlateauBoundary.y_a_diagonal_count
+#print axioms TurmiteLean.Highways.PlateauBoundary.y_a_diagonal_count
+#check @TurmiteLean.Highways.PlateauBoundary.y_a_four_or_five
+#print axioms TurmiteLean.Highways.PlateauBoundary.y_a_four_or_five
+#check @TurmiteLean.Highways.PlateauBoundary.y_a_mask_iff
+#print axioms TurmiteLean.Highways.PlateauBoundary.y_a_mask_iff
+#check @TurmiteLean.Highways.PlateauBoundary.y_a_mask_schedule
+#print axioms TurmiteLean.Highways.PlateauBoundary.y_a_mask_schedule
+LEAN
+```
+
+The two records cover [the post-q schedule](m2_y_post_q_evidence/verification.txt) and [the nine row-two results](m2_y_row_two_evidence/verification.txt).
