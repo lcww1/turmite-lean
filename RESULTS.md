@@ -4,6 +4,8 @@
 
 ## Short blank starts
 
+[LLLRR from every finite seed](studies/lllrr/) connects Josh Miller’s RRRLL theorem to our walker by reflection. Lean proves logarithmic growth of the maximum distance, excludes a translating tail and gives arbitrarily late first returns of unbounded duration and radius. All positive literal powers inherit the blank path.
+
 [Induction on return radius](studies/radius-induction/) gives a finite entrance test at each radius. For LRL, Lean proves infinitely many first returns of radius at least four on distinct cells. The all-radius step remains open.
 
 [Return excursions](studies/return-excursions/) prove that arbitrarily wide returns are equivalent to unbounded memory ages for mixed words on finite seeds. [Four blank walks](studies/return-excursions/#four-blank-walks-with-unbounded-ages) have first returns of unbounded age and radius outside every finite set.

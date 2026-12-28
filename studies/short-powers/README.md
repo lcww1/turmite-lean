@@ -2,7 +2,7 @@
 
 [Power transfer](Power.lean) · [Period test](Suffix.lean) · [Kernel checker](Scan.lean) · [Bounds](Results.lean) · [Counterexamples](Mirrors.lean) · [Axiom report](axioms.txt)
 
-For **every** proposed translating tail of any of the nine words below or any positive literal power, the onset A and positive period P must satisfy **A + P > 65,536**. This is a Lean theorem from the blank start. It leaves eventual translation open.
+For **every** proposed translating tail of any of the nine words below or any positive literal power, the onset A and positive period P must satisfy **A + P > 65,536**. This is a Lean theorem from the blank start. A [later proof](../lllrr/) rules out translation altogether for LLLRR and its positive literal powers from blank. The other eight roots retain the finite bound.
 
 | Primitive word | Double through length eight | A north-facing return with unequal mirrored turns |
 |---|---|---:|

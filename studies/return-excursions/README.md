@@ -1,5 +1,7 @@
 # When do long excursions force old reads?
 
+[LLLRR application](../lllrr/) · By reflection of Josh Miller’s finite-start theorem, all four conditions below hold for every valid finite seed of LLLRR.
+
 Take any finite seed, any heading and a nonempty word containing both L and R. At each departure read the old colour, turn, advance that colour and move. A **return** here requires just the same lattice site. The heading and the rest of the board can change.
 
 The following conditions are equivalent.
