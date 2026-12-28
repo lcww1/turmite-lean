@@ -10,6 +10,10 @@ From the [registered checkout](https://github.com/lcww1/turmite-lean/tree/ca2aff
 
 From the root of the [registered checkout](https://github.com/lcww1/turmite-lean/tree/94d12aba0a4ca32bb7e81cb36a8bcba0c94ec1c2/studies/velocity) run `python3 -B studies/velocity/check.py` with Python 3.10+, Git and elan. This [study](../velocity/) uses Lean 4.37.0 and pinned Mathlib. Its separate build checks 58 axiom reports and replays 62 local modules, including the original walker, the record argument and two applications. McNamara’s proof is the mathematical reference. All local Lean inputs are in this checkout.
 
+## LRRLL at three trillion and LLRRL return costs
+
+Use the [pinned study](https://github.com/lcww1/turmite-lean/tree/396e1322c87e13c38cc2fb4b1e0bc19c77a313e3/studies/return-costs) with a clean separate checkout at `8ee2b19378e7b21439b6668a0e0a8c8f6eeaa109` as `$PUB`. Run `python3 -B src/verify.py "$PUB"` for the compact witnesses and `python3 -B src/rebuild.py "$PUB"` for the Lean 4.37.0 chain. The [instructions](../return-costs/REPRODUCE.md) separate kernel replay, exhaustive searches and numerical reconstruction.
+
 ## Westward records and exterior credit
 
 From the [registered study](https://github.com/lcww1/turmite-lean/tree/8ee2b19378e7b21439b6668a0e0a8c8f6eeaa109/studies/west-returns), use a separate clean checkout of this repository at `231b437491eb9401e117a2c39a59dbdb70f7afe7` as `$PUB`. Run `python3 -B src/verify.py "$PUB"` for the witnesses and `python3 -B src/rebuild.py "$PUB"` for Lean 4.37.0 and the 20 new axiom reports. The [replay instructions](../west-returns/#reproduction) separate finite observations from the conditional proof.
