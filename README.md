@@ -68,7 +68,7 @@ The [open-problem register](https://lcww1.github.io/turmite-highway-atlas/open-p
 
 The [Highway Atlas](https://github.com/lcww1/turmite-highway-atlas) maintains the literal-rule ledger, onsets and replay data. The [Field Atlas](https://github.com/lcww1/turmite-field-atlas) records experiments and observations. This library indexes formal statements and their assumptions.
 
-The default branch contains the tiling library, the `LLRR` return proofs through the seventh-return study and the single-right proofs. These include [period 620 at length 12](TurmiteLean/Highways/SingleRight/Checked12.lean) and a [reduction to 584 remaining lengths](TurmiteLean/Highways/SingleRight/ReuseProgress.lean). [Later work](RESULTS.md#highways-and-recurrent-rules) narrows the list to 566.
+The default branch contains the tiling library, the `LLRR` return proofs through the seventh-return study and the single-right proofs. These include [period 620 at length 12](TurmiteLean/Highways/SingleRight/Checked12.lean) and a [reduction to 584 remaining lengths](TurmiteLean/Highways/SingleRight/ReuseProgress.lean). [The latest reduction](studies/single-right-seven/) leaves 559 lengths, including 19 below 65.
 
 Later return results and other highway certificates live on separate research branches. Links to results on other branches point to the commit containing the proof.
 
