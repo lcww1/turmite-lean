@@ -2,6 +2,10 @@
 
 The core uses Lean 4.34.1. The [sweeper](../sweeper/REPLAY.md) uses 4.35.0. The two logarithmic studies, LLLRR, LLRRL and the five-phase study use 4.37.0. The default checkout covers the tiling library and earlier return results. Each other study has a source revision. Use a fresh checkout for a study, since some scripts copy generated sources into it.
 
+## Four-sided expansion
+
+The [four-sided study](https://github.com/lcww1/turmite-lean/tree/0a5f6f795126b46e32961fe35587aa498e0d1307/studies/four-edges) uses Lean 4.34.1 and no Mathlib. From `studies/four-edges`, run `python3 -B check.py` for the proof of the implication. Use `python3 -B check.py --full` to also run the compiled entrance from blank. The full run needs about 10 GB of available memory plus system overhead. Its Boolean result is external to the kernel. The earlier 10-billion-move observation by itself does not establish expansion.
+
 ## The arbitrary-length family
 
 From the repository root run `python3 -B studies/delayed/check.py` with Python 3.10+, Git and elan. The [study](../delayed/) uses Lean 4.37.0 and pinned Mathlib. The [proof revision](https://github.com/lcww1/turmite-lean/tree/a6182cffaedc56688d76156540d62d51bbbc6fb7/studies/delayed) includes the four required files from Josh Miller’s finite-start repository. The checker builds a new project, checks the original catalogue and its reflections, checks three longer cases in both orientations, compares [33 axiom reports](../delayed/axioms.txt) and runs leanchecker. `TurmiteLean.Highways.Delayed.finite_start` applies to both orientations, arbitrary valid finite paint and any pose. Its exact spelling hypothesis uses an initial parameter, a list of further run parameters and a trailing length. Each run has three turns plus its parameter. A cyclic shift needs its own proof.
