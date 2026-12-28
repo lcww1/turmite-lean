@@ -42,6 +42,8 @@ Against the [28 December Atlas baseline](https://github.com/lcww1/turmite-highwa
 
 ## Short blank starts
 
+[Record-setting intervals](https://github.com/lcww1/turmite-lean/tree/fb6557c6084774b0a7cbd8317e8fe777f7702b2b/studies/record-excursions) for the blank LLRRL walk number at most 4,564 (1 + ⌊log₂ T⌋) + 27,715 through T ≥ 1 moves when cut at every visit to the home face. This includes a possible unfinished interval. An interval can raise the record several times. A uniform bound on the excess gains in the [literal statement](studies/record-excursions/src/LiteralCuts.lean) would give a logarithmic radius bound. That hypothesis remains open.
+
 [LLRRL landing squares and origin cuts](studies/llrrl-crossings/) connects the two counts and characterises logarithmic growth using cuts observed at different times. Given the saved trillion-move face counts at radius 36, Lean guarantees good inner-half cuts at the first arrivals at radii 37–50. The all-time upper bound remains open. The [record table](studies/llrrl-crossings/comparison.csv) gives exact site-based counts through radius 34 and lower bounds at 35–36. The [forward implication](studies/llrrl-crossings/Forward.lean) has explicit clock inputs. No later motion is assumed.
 
 [Completed trips and layer 24](studies/completed-trips/) follows LRRLL through six trillion moves. Layer 24 qualified at 5,502,930,142,979, 0.06968% later than the same-rule forecast. For LLRRL, all 45,211 assignments through 1.5 trillion moves passed. The [conditional proof](studies/completed-trips/PROOF.md) explains why a uniform supply of distinct completed trips would imply logarithmic growth. The [layer 25 forecasts](studies/completed-trips/forecast25.txt) are fixed before continuation.

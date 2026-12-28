@@ -14,6 +14,8 @@ A **turmite** here is a single walker with a cyclic word of left and right turns
 
 [An infinite family with logarithmic growth](studies/delayed/) covers every full match of `(?:L{3,}RR)+L*` and its reflection `(?:R{3,}LL)+R*`. From any valid finite seed and any pose, maximum coordinate displacement is Θ(log T). Some fixed site recurs, no translating highway is possible, and arbitrarily late first returns can be arbitrarily long and wide together. Literal powers allow paint in every phase of the larger alphabet. The [Lean theorem](studies/delayed/Family.lean) generalises the 167 blank cases using Josh Miller’s finite-start and mixed-word results.
 
+[LLRRL record excursions](studies/record-excursions/) bounds the number of home-face intervals that raise the site record by a logarithmic function of time. An unfinished interval can count. Bounding the total gain on these intervals remains open.
+
 [LLRRL landing squares and origin cuts](studies/llrrl-crossings/) connects the two counts and characterises logarithmic growth using cuts observed at different times. Given the saved trillion-move face counts at radius 36, Lean guarantees good inner-half cuts at the first arrivals at radii 37–50. The all-time upper bound remains open.
 
 [Completed trips and layer 24](studies/completed-trips/) follows LRRLL through six trillion moves. Layer 24 qualified at 5,502,930,142,979, 0.06968% later than the same-rule forecast. For LLRRL, all 45,211 assignments through 1.5 trillion moves passed. The [conditional proof](studies/completed-trips/PROOF.md) explains why a uniform supply of distinct completed trips would imply logarithmic growth. The [layer 25 forecasts](studies/completed-trips/forecast25.txt) are fixed before continuation.

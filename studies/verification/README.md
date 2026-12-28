@@ -10,6 +10,10 @@ From the [registered checkout](https://github.com/lcww1/turmite-lean/tree/ca2aff
 
 From the root of the [registered checkout](https://github.com/lcww1/turmite-lean/tree/94d12aba0a4ca32bb7e81cb36a8bcba0c94ec1c2/studies/velocity) run `python3 -B studies/velocity/check.py` with Python 3.10+, Git and elan. This [study](../velocity/) uses Lean 4.37.0 and pinned Mathlib. Its separate build checks 58 axiom reports and replays 62 local modules, including the original walker, the record argument and two applications. McNamara’s proof is the mathematical reference. All local Lean inputs are in this checkout.
 
+## LLRRL record excursions
+
+From the [registered checkout](https://github.com/lcww1/turmite-lean/tree/fb6557c6084774b0a7cbd8317e8fe777f7702b2b/studies/record-excursions), run `python3 -B studies/record-excursions/check.py` with Python 3.10 or later, elan and Lean 4.37.0. The self-contained build checks 70 axiom reports and replays 27 modules. The [literal statement](../record-excursions/src/LiteralCuts.lean) bounds the count unconditionally and gives a conditional bound for the radius.
+
 ## LRRLL at six trillion and LLRRL completed trips
 
 In the [pinned study](https://github.com/lcww1/turmite-lean/tree/79ce03a8a623b609d3919b1468cee03a8a09990c/studies/completed-trips), use a separate clean checkout of this repository at `396e1322c87e13c38cc2fb4b1e0bc19c77a313e3` as `$PUB`. Run `python3 -B src/verify.py "$PUB"` for the finite certificates and `python3 -B src/rebuild.py "$PUB"` for the Lean 4.37.0 theorems and 67 new axiom reports. The [reproduction guide](../completed-trips/REPRODUCE.md) includes the two physical replays and the half-trillion-move prospective check.
