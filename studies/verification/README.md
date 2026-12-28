@@ -4,7 +4,7 @@ The core uses Lean 4.34.1. The [sweeper](../sweeper/REPLAY.md) uses 4.35.0. The 
 
 ## Four-sided expansion
 
-The [four-sided study](https://github.com/lcww1/turmite-lean/tree/0a5f6f795126b46e32961fe35587aa498e0d1307/studies/four-edges) uses Lean 4.34.1 and no Mathlib. From `studies/four-edges`, run `python3 -B check.py` for the proof of the implication. Use `python3 -B check.py --full` to also run the compiled entrance from blank. The full run needs about 10 GB of available memory plus system overhead. Its Boolean result is external to the kernel. The earlier 10-billion-move observation by itself does not establish expansion.
+The [four-sided study](https://github.com/lcww1/turmite-lean/tree/5d1dc1056e7c6d98a103063cb20bda9dca50b14c/studies/four-edges) uses Lean 4.34.1 and no Mathlib. From `studies/four-edges`, run `python3 -B check.py` for the proof of the implication. Use `python3 -B check.py --full` to also run the compiled entrance from blank. The full run needs about 10 GB of available memory plus system overhead. Its Boolean result is external to the kernel. The earlier 10-billion-move observation by itself does not establish expansion.
 
 ## The arbitrary-length family
 
