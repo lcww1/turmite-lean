@@ -4,6 +4,8 @@
 
 ## Short blank starts
 
+[One face layer across five phases](studies/llrrl-layers/) gives a sufficient visit threshold for logarithmic growth. The LLRRL extension through 2³⁸ moves also found a 5×5 patch at radius 34 that forces a colour payment beyond two hops under the specified radial constraint. Lean verifies the layer bound and the obstruction. The uniform visit hypothesis remains open for the shifted starts.
+
 [LLRRL on the blank board](studies/llrrl/) reflects to phase one of Josh Miller’s RRRLL. Lean proves the logarithmic lower bound and a sufficient board-colour test for the upper bound. All 272 tests at the first 32 distance records passed through 2³⁶ moves. The upper bound remains open. The study builds on Tim McNamara’s work on shifted starts.
 
 [LLLRR from every finite seed](studies/lllrr/) connects Josh Miller’s RRRLL theorem to our walker by reflection. Lean proves logarithmic growth of the maximum distance, excludes a translating tail and gives arbitrarily late first returns of unbounded duration and radius. All positive literal powers inherit the blank path.

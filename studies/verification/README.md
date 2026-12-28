@@ -2,6 +2,10 @@
 
 The project uses Lean 4.34.1. The default checkout covers the tiling library and earlier return results. Each other study has a source revision. Use a fresh checkout for a study, since some scripts copy generated sources into it.
 
+## Five uniform phases and the radius-34 patch
+
+From [the layer study](../llrrl-layers/#reproduction), run `python3 -B src/rebuild.py` for the Lean 4.37.0 proofs and `python3 -B src/verify.py .` for the finite evidence. The driver fetches the two pinned TurmiteLean revisions and Josh Miller’s pinned dependency.
+
 ## LLRRL with Lean 4.37.0
 
 From [the phase-one study](../llrrl/#reproducing-the-study), run `python3 -B study/verify_lean.py` for the five proof modules and `python3 -B study/verify.py` for the saved boards and numerical tables. The proof driver builds both pinned dependencies separately from the root library. The logarithmic upper bound is conditional.
