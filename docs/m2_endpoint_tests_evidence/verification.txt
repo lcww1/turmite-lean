@@ -1,0 +1,144 @@
+M2: right and left endpoint tests for two exterior neighbours of a cell, focused kernel verification
+
+Base commit (the sole parent):  65a971e245d7ab155714d4a1daa8d5663e657c9c
+Its parent:                     517552e2c15f030fa50de03f6a5da49d7b498d3f
+Its tree:                       1fe43432104fe5bebc44d3070728b7915710771b
+Pin (lean-toolchain):           leanprover/lean4:v4.34.1
+lean --version:                 Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+lake --version:                 Lake version 5.0.0-src+5045d00 (Lean version 4.34.1)
+
+Source in this commit, mode 100644
+  TurmiteLean/Highways/PlateauBoundary/EndpointTests.lean
+    425 lines, 22639 bytes
+    original trial SHA-256:  98783f414673f44d92463ae62b92b30ca0f2bc7f243f56ce081c7a9f098b9cc6
+    corrected SHA-256:       d9e186404f3d9eeb99bd5f6eca9b38246f00f5e03f3cedb5e0c2b15441aea709
+  The committed source is the approved corrected file byte for byte. It differs from the original only by two corrections of the
+  documentation, and all bytes outside comments are identical:
+    1. The module header (ExteriorVisits) now says that every visit strictly between e and q occurs on a or c and is single on that
+       lap. The original wording, "only at a or c, once", could be read as one visit in total.
+    2. The docstring of the private lemma visit_first now asserts the pairing of the inward side with the side towards C on lap
+       a+1, instead of "from the next lap on".
+
+Focused build, from the worktree root, with a fresh .lake that did not exist before this build:
+  lake build TurmiteLean.Highways.PlateauBoundary.EndpointTests
+  exit code: 0
+  new module: built as job 193 of 193
+  completion line: Build completed successfully (193 jobs).
+  stderr: empty (0 bytes)
+  warnings/errors: none. No line of stdout matches 'warning' or 'error' (case-insensitive).
+  The 108 info messages in stdout come from 9 inherited modules, none from the new one.
+
+Fresh check in a separate process, from the worktree root, its standard input the text shown below:
+  lake env lean --stdin
+  exit code: 0
+  stderr: empty (0 bytes)
+  warnings/errors: none
+
+----- check.in (508 bytes, 8 lines, SHA-256 1c9708447ff919953f0d8d2d811b1ba46bdb2bb2d0695e1b9843a5f1c6201381), verbatim -----
+import TurmiteLean.Highways.PlateauBoundary.EndpointTests
+#print TurmiteLean.Highways.PlateauBoundary.ExteriorVisits
+#print TurmiteLean.Highways.PlateauBoundary.ExteriorWindow
+#print TurmiteLean.Highways.PlateauBoundary.EndpointCondition
+#check @TurmiteLean.Highways.PlateauBoundary.right_endpoint_test
+#print axioms TurmiteLean.Highways.PlateauBoundary.right_endpoint_test
+#check @TurmiteLean.Highways.PlateauBoundary.left_endpoint_test
+#print axioms TurmiteLean.Highways.PlateauBoundary.left_endpoint_test
+----- end check.in -----
+
+----- check.out (4300 bytes, 71 lines, SHA-256 e145583418c340b3f68d301714d37490fbed6343cd65a017d5bba82789f07fd7), verbatim -----
+def TurmiteLean.Highways.PlateauBoundary.ExteriorVisits : Nat →
+  Nat → Nat → Nat → TurmiteLean.Cell → TurmiteLean.Side → TurmiteLean.Side → Prop :=
+fun e a c q X i r =>
+  ∀ (t : Nat),
+    e < t →
+      t < q →
+        0 < TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) X →
+          (t = a ∨ t = c) ∧
+            TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) X = 1 ∧
+              ∀ (s : TurmiteLean.Side),
+                TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank)
+                    { cell := X, side := s } ↔
+                  s = i.opposite ∨ s = r
+def TurmiteLean.Highways.PlateauBoundary.ExteriorWindow : Nat →
+  Nat →
+    Nat →
+      Nat →
+        TurmiteLean.Cell →
+          TurmiteLean.Cell →
+            TurmiteLean.Cell → TurmiteLean.Side → TurmiteLean.Side → TurmiteLean.Side → TurmiteLean.Side → Prop :=
+fun e a c q M T C i j r s =>
+  e < a ∧
+    a < c ∧
+      c < q ∧
+        e % 2 = 0 ∧
+          a % 2 = 0 ∧
+            c % 2 = 1 ∧
+              q % 2 = 1 ∧
+                TurmiteLean.neighbour M r = C ∧
+                  TurmiteLean.neighbour T s = C ∧
+                    i ≠ r ∧
+                      i ≠ r.opposite ∧
+                        j ≠ s ∧
+                          j ≠ s.opposite ∧
+                            r ≠ s ∧
+                              r ≠ s.opposite ∧
+                                TurmiteLean.Highways.PlateauBoundary.ExteriorVisits e a c q M i r ∧
+                                  TurmiteLean.Highways.PlateauBoundary.ExteriorVisits e a c q T j s ∧
+                                    ∀ (t : Nat),
+                                      e < t →
+                                        t < q →
+                                          t ≠ a →
+                                            t ≠ c →
+                                              TurmiteLean.Parity.visitCount
+                                                  (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) C =
+                                                0
+def TurmiteLean.Highways.PlateauBoundary.EndpointCondition : Nat →
+  TurmiteLean.Cell →
+    TurmiteLean.Cell →
+      TurmiteLean.Cell → TurmiteLean.Side → TurmiteLean.Side → TurmiteLean.Side → TurmiteLean.Side → Prop :=
+fun t M T C i j r s =>
+  TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) { cell := M, side := i } ∧
+    TurmiteLean.Parity.OnGamma (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) { cell := T, side := j } ∧
+      (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) M).mate i = r ∧
+        ¬((TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) T).mate j = s ∧
+            (TurmiteLean.Parity.tiling (TurmiteLean.Parity.lapIter t TurmiteLean.Parity.blank) C).mate r.opposite =
+              s.opposite)
+TurmiteLean.Highways.PlateauBoundary.right_endpoint_test : ∀ (e a c q : Nat) (M T C : TurmiteLean.Cell)
+  (i j r s : TurmiteLean.Side),
+  TurmiteLean.Highways.PlateauBoundary.ExteriorWindow e a c q M T C i j r s →
+    TurmiteLean.Highways.PlateauBoundary.EndpointCondition q M T C i j r s →
+      TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter a TurmiteLean.Parity.blank) M = 0 →
+        TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter a TurmiteLean.Parity.blank) T = 0
+'TurmiteLean.Highways.PlateauBoundary.right_endpoint_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+TurmiteLean.Highways.PlateauBoundary.left_endpoint_test : ∀ (e a c q : Nat) (M T C : TurmiteLean.Cell)
+  (i j r s : TurmiteLean.Side),
+  TurmiteLean.Highways.PlateauBoundary.ExteriorWindow e a c q M T C i j r s →
+    TurmiteLean.Highways.PlateauBoundary.EndpointCondition e M T C i j r s →
+      TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter c TurmiteLean.Parity.blank) M = 0 →
+        TurmiteLean.Parity.visitCount (TurmiteLean.Parity.lapIter c TurmiteLean.Parity.blank) T = 0
+'TurmiteLean.Highways.PlateauBoundary.left_endpoint_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+----- end check.out -----
+
+Axioms: both reports list exactly propext, Classical.choice and Quot.sound.
+Shortcuts: the source has no sorry, admit, axiom, native_decide, unsafe, opaque, extern, implemented_by, set_option or #eval.
+Definitions and types: the three printed definition bodies and the two printed types were compared with the source and agree,
+including all binders, conjuncts and hypotheses.
+
+What is proved
+  Laps are those of the blank history. M and T are neighbours of C, across the side r of M and the side s of T. The inward sides
+  are i at M and j at T.
+  Common hypothesis ExteriorWindow e a c q M T C i j r s: e < a < c < q with e, a even and c, q odd; the two adjacencies; i is
+  perpendicular to r, j to s, and r to s; strictly between e and q every visit to M or T occurs on a or c, is single on that lap
+  and uses exactly the side opposite the inward side and the side towards C; and C is not visited there except possibly at a or c.
+  EndpointCondition at a lap t: i is used at M, j is used at T, M pairs i with r, and it is not the case that T pairs j with s
+  while C pairs its sides towards M and T.
+  right_endpoint_test: with the condition at q, if M is not visited at a, then T is not visited at a.
+  left_endpoint_test: with the condition at e, if M is not visited at c, then T is not visited at c.
+
+Limits
+  The exclusion of the simultaneous pairings at T and C in EndpointCondition is a premise. It is not derived here and has to be
+  discharged in each application.
+  Each test assumes EndpointCondition only at the endpoint named in it.
+  It is not shown that such laps and cells exist. No visit to M, T or C strictly between e and q is asserted.
+  No geometric application is made here, and nothing is claimed about any profile.
+  Only the focused build above was run, not the full suite.
