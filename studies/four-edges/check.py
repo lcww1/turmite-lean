@@ -25,6 +25,12 @@ def check(full):
     for name in ["Direct.lean", "Blank.lean"]:
         if sha256((ROOT / name).read_bytes()).hexdigest() + "  " + name not in recorded:
             raise ValueError("Program source changed: " + name)
+    names = {p.relative_to(ROOT) for p in ROOT.rglob("*.lean")
+             if ".lake" not in p.parts and p.relative_to(ROOT) not in {Path("Conclusions.lean"), Path("Audit.lean")}}
+    digests = "".join(sha256((ROOT / f).read_bytes()).hexdigest() + "  " + str(f) + "\n"
+                      for f in sorted(names))
+    if len(names) != 83 or digests != (reports / "sources.sha256").read_text():
+        raise ValueError("Original Lean source set or content changed")
     if (reports / "computed.txt").read_text() != EXPECTED:
         raise ValueError("Unexpected historical output")
     version = run("lean", "--version", capture=True)

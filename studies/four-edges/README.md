@@ -40,7 +40,9 @@ python3 -B check.py --full
 
 The first command checks the original program source digests, builds the project, compares 13 axiom reports and replays the local modules with leanchecker. The second repeats those checks and runs the full calculation from blank. Run the second alone for both stages. To run just the executable after a build use `.lake/build/bin/blank 4886402482`. A second argument selects a prefix diagnostic and does not evaluate the acceptance test.
 
-The 26 December 2026 run on Apple silicon took about 35 minutes and peaked at about 9.8 GB resident memory. Allow additional memory for the system. [Timing](run-verified/time.txt) · [Resource use](run-verified/stats.txt) · [Original executable and source digests](run-verified/program.sha256). The original executable hash identifies that build. It may differ across checkouts and toolchains. Reproduction compares the program sources and output.
+The recorded 26 December 2026 run on an Apple M5 Pro took about 35 minutes and peaked at about 9.8 GB resident memory. Allow additional memory for the system. [Timing](run-verified/time.txt) · [Resource use](run-verified/stats.txt) · [Original executable and source digests](run-verified/program.sha256). The original executable hash identifies that build. It may differ across checkouts and toolchains. The checker compares [all 83 original Lean source files](run-verified/sources.sha256) with their archived digests. The additional audit and conclusion modules do not feed the executable. The full check compares the new executable output with the recorded result.
+
+This evidence relies on one full execution. It trusts the Lean 4.34.1 compiler, its C backend, the C compiler, runtime and hardware for that computation. The historical command was `.lake/build/bin/blank 4886402482`. [Reader.lean](Reader.lean) also defines a file reader. The executable’s acceptance calculation never invokes it.
 
 ## Provenance
 
