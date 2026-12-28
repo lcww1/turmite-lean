@@ -4,7 +4,7 @@ The core uses Lean 4.34.1. The [sweeper](../sweeper/REPLAY.md) uses 4.35.0. The 
 
 ## LLRRL landing squares and origin cuts
 
-At the [registered revision](https://github.com/lcww1/turmite-lean/tree/35ee7d2741331060240090089ec14d24d19c6b0f/studies/llrrl-crossings) run `python3 -B studies/llrrl-crossings/verify.py` from the repository root for the comparison. Run `python3 -B studies/llrrl-crossings/check.py` for the Lean 4.37.0 proof replay with pinned Miller sources and 59 axiom reports. Python 3.10+, Git and elan are required for the full check. The [proof](../llrrl-crossings/) gives a characterisation, a conditional asymptotic conclusion and a finite implication from the measured layer counts. The scripts do not regenerate the trillion moves.
+At the [registered revision](https://github.com/lcww1/turmite-lean/tree/002c43bd39369be090f3bc912eab7bbbb9e14d92/studies/llrrl-crossings) run `python3 -B studies/llrrl-crossings/verify.py` from the repository root for the comparison. Run `python3 -B studies/llrrl-crossings/check.py` for the Lean 4.37.0 proof replay with pinned Miller sources and 59 axiom reports. Python 3.10+, Git and elan are required for the full check. The [proof](../llrrl-crossings/) gives a characterisation, a conditional asymptotic conclusion and a finite implication from the measured layer counts. The scripts do not regenerate the trillion moves.
 
 ## Four-sided expansion
 
