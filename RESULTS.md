@@ -20,6 +20,8 @@ Against the [28 December Atlas baseline](https://github.com/lcww1/turmite-highwa
 
 ## Short blank starts
 
+[Layer visits and home excursions](studies/layer-visits/) proves that logarithmic growth is equivalent to finding a sufficiently visited face layer at a fixed fraction of each large record radius, for any of the five uniform starts. Whether the four shifted starts satisfy this condition remains open. The study includes a trillion-move LLRRL run, an LRRLL layer-20 forecast and a [record explorer](studies/layer-visits/VIEW.html).
+
 [One face layer across five phases](studies/llrrl-layers/) gives a sufficient visit threshold for logarithmic growth. The LLRRL extension through 2³⁸ moves also found a 5×5 patch at radius 34 that forces a colour payment beyond two hops under the specified radial constraint. Lean verifies the layer bound and the obstruction. The uniform visit hypothesis remains open for the shifted starts.
 
 [LLRRL on the blank board](studies/llrrl/) reflects to phase one of Josh Miller’s RRRLL. Lean proves the logarithmic lower bound and a sufficient board-colour test for the upper bound. All 272 tests at the first 32 distance records passed through 2³⁶ moves. The upper bound remains open. The study builds on Tim McNamara’s work on shifted starts.

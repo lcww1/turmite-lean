@@ -29,6 +29,10 @@ The 28 December replay checked 67 modules, both theorem types for each exact spe
 
 For LLLRR the [finite-seed theorem](../lllrr/) is stronger. Run `python3 -B studies/lllrr/check.py` independently. The Atlas retains that evidence and distinguishes the extra blank growth claim. A phase shift such as LLRRL changes the all-zero start.
 
+## Layer visits and home excursions
+
+From the [layer visit study](../layer-visits/#checks-and-reproduction), use `python3 -B src/rebuild.py` with Lean 4.37.0 and `python3 -B src/verify.py .` for the archived numerical evidence. The proof driver checks pinned dependencies and the kernel replay separately from the root Lake build. The 30 new axiom reports cover the layer characterisation, first-record tests, energy bounds and the relaxed LLRRL allocation. The finite measurements do not prove that any shifted start satisfies the condition indefinitely.
+
 ## Five uniform phases and the radius-34 patch
 
 From [the layer study](../llrrl-layers/#reproduction), run `python3 -B src/rebuild.py` for the Lean 4.37.0 proofs and `python3 -B src/verify.py .` for the finite evidence. The driver fetches the two pinned TurmiteLean revisions and Josh Miller’s pinned dependency.
