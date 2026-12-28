@@ -1,0 +1,35 @@
+#!/bin/bash
+set -euo pipefail
+mkdir run
+cp "$BASE/evidence/lrrll/end.bin" run/c0.bin
+python3 -B - <<'PY'
+import os,struct,csv
+from pathlib import Path
+base=Path(os.environ['BASE'])/'evidence/lrrll'
+x,y,d,p,b=struct.unpack('<iiii16384s',Path('run/c0.bin').read_bytes())
+assert (x,y,d,p)==(0,4,0,0) and max(b)<5 and sum(b)%5==0
+stats=[(0,)*5]*64
+for row in csv.DictReader((base/'terminal.csv').open()):
+    assert int(row['T'])==750000000000 and int(row['R'])==47
+    stats[int(row['r'])]=tuple(int(row[k]) for k in ('visits','firstVisit','lastVisit','widestGap','firstHeavy'))
+S=750000000000
+assert stats[22][0]==900180 and not stats[22][-1] and stats[21][-1]==731611633693
+assert sum(x[0] for x in stats)==S
+Path('run/report0.bin').write_bytes(struct.pack('<qii',S,47,2)+Path('run/c0.bin').read_bytes()+b''.join(struct.pack('<5q',*h) for h in stats))
+T=S;B=1<<20;i=0
+with open('run/stages','w') as f:
+    while T<2*S:
+        end=min(T+(8192 if T<1400000000000 else 4096)*B,2*S)
+        i+=1
+        print(i,(T-S)//B,(end-T+B-1)//B,(end-T-1)%B+1,end,file=f)
+        T=end
+PY
+clang++ -O3 -std=c++20 -mcpu=native src/cpu.cpp -o work/forward
+date -u
+while read -r i offset count len end;do
+  work/forward run/c$((i-1)).bin run/starts-$i.bin run/c$i.tmp "$count" "$offset" "$len" 2>run/progress-$i || { tail -2 run/progress-$i;exit 4; }
+  test "$(tail -1 run/progress-$i|cut -d, -f1)" = "$end"
+  mv run/c$i.tmp run/c$i.bin
+  tail -1 run/progress-$i
+done <run/stages
+date -u

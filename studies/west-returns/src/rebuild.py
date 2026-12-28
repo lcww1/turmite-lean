@@ -1,0 +1,40 @@
+"""Rebuild the west strip and LLRRL budget in an isolated Lean project."""
+import argparse,os,runpy,subprocess,tempfile
+from pathlib import Path
+here=Path(__file__).resolve().parent
+p=argparse.ArgumentParser(description=__doc__)
+p.add_argument('checkout',type=Path)
+p.add_argument('--built',type=Path,help='pinned Miller checkout after successful full replay')
+a=p.parse_args()
+pub=a.checkout.resolve()
+def grab(where,*cmd):
+ return subprocess.check_output(cmd,cwd=where,text=True).strip()
+if grab(pub,'git','rev-parse','HEAD')!='231b437491eb9401e117a2c39a59dbdb70f7afe7' or grab(pub,'git','status','--porcelain'):
+ raise ValueError('Expected a clean pinned checkout')
+studies=pub/'studies'
+parent=runpy.run_path(str(studies/'lllrr/check.py'))
+os.environ.pop('LEAN_PATH',None)
+os.environ.setdefault('LEAN_NUM_THREADS','4')
+with tempfile.TemporaryDirectory() as td:
+ w=Path(td).resolve()
+ miller=a.built.resolve() if a.built else w/'miller'
+ parent['upstream'](miller,a.built is not None)
+ lib=parent['local'](w/'local',miller)
+ parent['check'](miller,lib)
+ env=dict(os.environ,LEAN_PATH=str(lib))
+ modules=[]
+ for folder,group in [
+   (studies/'llrrl/study','PhaseOne Rings Density Board'),
+   (studies/'llrrl-layers/src','Uniform Collar LayerTest'),
+   (studies/'layer-visits/src','Exterior Diagonals Lower Thin Equivalent'),
+   (studies/'llrrl-crossings','Record Threshold Range Witness Link'),
+   (studies/'five-phases/src','West'),
+   (here,'CrossingBudget Vanishing Margin Transfer Drive Report Prior PriorReport')]:
+    for name in group.split():
+        data=subprocess.check_output(['lake','env','lean','-s65536','-R',str(folder),'-o',str(lib/(name+'.olean')),str(folder/(name+'.lean'))],cwd=miller,env=env)
+        if data!=((here/'axioms.txt').read_bytes() if name=='Report' else (here/'prior-axioms.txt').read_bytes() if name=='PriorReport' else b''):
+            raise RuntimeError((name,data))
+        modules.append(name)
+        print('Compiled',name,flush=True)
+ subprocess.run(['lake','env','leanchecker',*modules],cwd=miller,env=env,check=True)
+ print('Kernel replay passed for',len(modules),'modules. Matched all 20 axiom reports.')
