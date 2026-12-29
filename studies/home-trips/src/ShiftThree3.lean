@@ -1,0 +1,14 @@
+import ShiftThree2
+set_option autoImplicit false
+set_option maxRecDepth 65536
+set_option maxHeartbeats 100000000
+namespace TurmiteLean.Highways.PhaseOne.Returns.Home.ShiftThree
+open Fast
+
+theorem paid4685 : 83 ≤ (trips 3 2 4685).card := by
+  apply payStart (a:=4685) (u:=83) (d:=2) [263,367,437,488,532,647,727,774,788,842,856,907,931,997,1040,1126,1148,1195,1243,1284,1326,1368,1408,1428,1448,1481,1606,1697,1717,1746,1777,1790,1907,1932,1973,2000,2084,2097,2145,2174,2222,2259,2276,2294,2337,2396,2435,2466,2549,2595,2603,2652,2706,2751,2796,2826,2886,3028,3070,3135,3192,3209,3267,3371,3476,3513,3557,3604,3687,3731,3755,3805,3833,3861,3916,3951,4021,4067,4110,4174,4245,4272,4324,4351,4392,4424,4519,4541,4582,4613,4654,4671]
+  decide +kernel
+theorem covered8216 : 2 * Fast.owners (2+1) 8216 ≤ 83 := by
+  decide +kernel
+
+end TurmiteLean.Highways.PhaseOne.Returns.Home.ShiftThree

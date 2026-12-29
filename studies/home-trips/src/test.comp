@@ -1,0 +1,26 @@
+#version 450
+layout(local_size_x=32) in;
+layout(std430,binding=0) buffer S{uint data[];};
+layout(std430,binding=2) buffer H{uint result[];};
+layout(push_constant) uniform C{uint count;uint width;uint tail;};
+void main(){
+ uint id=gl_GlobalInvocationID.x;
+ if(id>=count)return;
+ uint off=id*(width*width/4u+4u);
+ int x=int(data[off]),y=int(data[off+1]),d=int(data[off+2]);
+ uint hits[48];for(int i=0;i<48;i++)hits[i]=0;
+ uint len=(id+1u==count)?tail:1048576u;
+ for(uint t=0;t<len;t++){
+   int r=max(max(-x,x+1),max(-y,y+1));
+   if(r>=48){data[off+3]=1u;return;}
+   uint j=96u*uint(y+48)+uint(x+48),loc=off+4+(j>>2),shift=(j&3)*8;
+   uint bits=data[loc],c=(bits>>shift)&255;
+   data[loc]=(bits&~(255u<<shift))|(((c+1u)%5u)<<shift);
+   bool turn=c==2||c==3;
+   hits[r]+=uint(turn);hits[0]+=uint(r>=22);
+   d=(d+(turn?1:3))&3;
+   x+=int(d==1)-int(d==3);y+=int(d==0)-int(d==2);
+ }
+ data[off]=uint(x);data[off+1]=uint(y);data[off+2]=uint(d);
+ for(int r=0;r<48;r++)result[48*id+r]+=hits[r];
+}
