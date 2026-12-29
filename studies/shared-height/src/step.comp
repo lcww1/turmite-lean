@@ -1,0 +1,31 @@
+#version 450
+layout(local_size_x=32) in;
+layout(std430,binding=0) buffer S{uint data[];};
+layout(std430,binding=2) buffer H{ivec4 result[];};
+layout(push_constant) uniform C{uint count;uint width;uint tail;};
+void main(){
+ uint id=gl_GlobalInvocationID.x;
+ if(id>=count)return;
+ uint off=id*(width*width/4u+4u);
+ int x=int(data[off]),y=int(data[off+1]),d=int(data[off+2]);
+ ivec4 hits[64];for(int r=0;r<64;r++)hits[r]=ivec4(0);
+ int top=0,rare=0;
+ int len=(id+1u==count)?int(tail):1048576;
+ for(int t=1;t<=len;t++){
+   int f=max(abs(x+int(d==2||d==3)),abs(y+int(d==1||d==2)));
+   if(f>=64||abs(x)>=63||abs(y)>=63){data[off+3]=uint(t);return;}
+   ivec4 a=hits[f];
+   if(a.x==0)a.y=t;else a.w=max(a.w,t-a.z);
+   a.x++;a.z=t;hits[f]=a;
+   rare+=int(x<=-47);
+   uint j=128u*uint(y+64)+uint(x+64),loc=off+4+(j>>2),shift=(j&3)*8;
+   uint bits=data[loc],c=(bits>>shift)&255;
+   data[loc]=(bits&~(255u<<shift))|(((c+1u)%5u)<<shift);
+   d=(d+((c==1||c==2)?1:3))&3;
+   x+=int(d==1)-int(d==3);y+=int(d==0)-int(d==2);
+   top=max(top,max(abs(x),abs(y)));
+ }
+ data[off]=uint(x);data[off+1]=uint(y);data[off+2]=uint(d);
+ for(int r=0;r<64;r++)result[65*id+r]=hits[r];
+ result[65*id+64]=ivec4(top,rare,0,0);
+}
