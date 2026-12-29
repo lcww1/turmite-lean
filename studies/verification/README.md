@@ -99,6 +99,8 @@ Positions translate by (−1, −1) every 18 moves from step 38 for every finite
 
 ## Single-right classification review
 
+The [OP-02 benchmark and campaign instructions](../op02-campaign/) use the verified length-39 case as a reference. Length 54 remains open. The proposed inputs and runner do not change the classified sets.
+
 In the [length-39 checkout](https://github.com/lcww1/turmite-lean/tree/c5168c6bf22141493dc2348265ffd9e221f6725f/studies/single-right-39), run `python3 -B studies/single-right-39/verify.py` with Python 3.10 or later to compare all 186 regenerated sources. The [instructions](../single-right-39/) separate the literal and compressed replays, standalone case build, archived objects and the [new joint theorem](https://github.com/lcww1/turmite-lean/blob/c5168c6bf22141493dc2348265ffd9e221f6725f/studies/single-right-39/After39.lean). Use C++17 and Lean 4.34.1. The earlier proof libraries are needed for the joint theorem only.
 
 From the [registered checkout](https://github.com/lcww1/turmite-lean/tree/df242e39acfbe490ee79e30c073f7218f9e60a95/studies/single-right-seven) run `python3 -B studies/single-right-seven/check.py` with Python 3.10 or newer to compare the generated proof sources. The [replay guide](../single-right-seven/) separates physical checks, one sample, whole cases and the combined theorem with the earlier parent. Use C++17 and Lean 4.34.1. The [reduction](https://github.com/lcww1/turmite-lean/blob/df242e39acfbe490ee79e30c073f7218f9e60a95/studies/single-right-seven/AfterSeven.lean) distinguishes translation at a given lag from the least period.
