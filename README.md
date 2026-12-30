@@ -79,3 +79,7 @@ Ports follow the corrected cell-side half-edge convention. LLRR dynamics, finite
 closure, analytic curve embeddings, interval factorisation, origin-adjusted population identities and
 scaling laws remain unformalised.
 Reference trees remain read-only.
+
+## Highway exclusions by face parity
+
+[Proof, exact words and verification](studies/face-parity/README.md) for 21 blank starts and their reflections. The starting room is occupied for at least 1/15 of every prefix for the thirteen catalogue words and at least 1/16 for eight additional words. This rules out nonzero translating tails even for positions alone.
