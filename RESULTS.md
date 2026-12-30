@@ -18,6 +18,12 @@ With the ant at (0,0) facing north and only (−1,0) painted at index 3, [the re
 
 [The expansion verifier](studies/expansion/) also gives x(t)²/t → 1/8 for the westward `LLRRLRLL` strip from blank. The release check reused compiled entrance groups after comparing their regenerated sources. The default command rebuilds them. The three-phase `RLRLLL` result accepts every matching prepared phase-two window. Its reflection `LRLRRR` from blank still requires the external entrance at move 12,676,478,447. No area rate is claimed for either the strip or the sweeper.
 
+## Opposite corners and returning sites
+
+Two primitive rules from blank drift by (−2, 2) over their least reading periods. `LLLLLRRRLLL` loses its northeast corner twice and `LLRLRRLLLLLLRL` loses its southwest corner. [The note and Lean proofs](https://github.com/lcww1/turmite-lean-interop/blob/ebac1d8b9e88fd0751dbf7eb13a16dab86508aae/studies/atlas-cohort/RESULTS-92274688.md) distinguish these from a switch on one rule under an entrance hypothesis.
+
+[Inspect six interruptions](https://lcww1.github.io/turmite-highway-atlas/opposite.html), [follow a site across copies](https://lcww1.github.io/turmite-highway-atlas/site-runs.html) or [compare 218 primitive paths](https://lcww1.github.io/turmite-highway-atlas/paths218.html). The [interval theorem](https://github.com/lcww1/turmite-lean-interop/blob/ebac1d8b9e88fd0751dbf7eb13a16dab86508aae/studies/atlas-cohort/LastFailure/Intervals.lean) applies after any successful rectangle test on the blank orbit.
+
 ## Three interruptions, one recovery phase
 
 On blank `LLRRRLRLRRLLLR` the rectangles at one, two and three periods each stop working and recover 13 moves before a cycle boundary. [Inspect the blocking cells](https://lcww1.github.io/turmite-highway-atlas/gap726.html) and [read the note](https://github.com/lcww1/turmite-lean-interop/blob/880f3d1af0817f294602957b3ba1250f270c47c2/studies/atlas-cohort/RESULTS-83886080.md). The [transfer theorem](https://github.com/lcww1/turmite-lean-interop/blob/880f3d1af0817f294602957b3ba1250f270c47c2/studies/atlas-cohort/GapTypes/Transfer.lean) also explains how a single mark can obstruct two successive copies on `LLRL`.
