@@ -212,7 +212,7 @@ Another pair illustrates why the observation time matters. The external program 
 | `RRRRRRRRLLLL` | 100,000,000 | 37,074,746 | Scaled observation time |
 | `RRRRLL` | 100,000,000 | 37,074,034 | Same move count as the preceding row |
 
-Only the first pair is guaranteed exact by the return formula. For the four poses together, summing the errors in Corollary 6 gives [an error at most $4(k-1)$ at scaled times](EvenDilation/Occupation.lean). For the next pair the bound is four, and the observed error is zero. At equal horizons the counts differ by 712. This comparison establishes no limiting share.
+Only the first pair is guaranteed exact by the return formula. For the four poses together, summing the errors in Corollary 6 gives [an error bound](EvenDilation/Occupation.lean) of $4(k-1)$ at scaled times. For the next pair the bound is four, and the observed error is zero. At equal horizons the counts differ by 712. This comparison establishes no limiting share.
 
 Whenever a move starts at one of the four specified poses, record the heading and the current indices at $(0,0)$, $(1,0)$, $(1,-1)$ and $(0,-1)$ in that order. Over the first $10^8$ moves in total, this gives 131 distinct records for `RRRRLL` and 296 for `RRRRRRRRLLLL`. Those records include intermediate positions. Corollary 8 alone does not predict their number. We did not rerun the randomised samplers. [Our data](data/home.csv)
 
