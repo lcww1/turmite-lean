@@ -2,6 +2,12 @@
 
 [Check a proof](studies/verification/) · [Project overview](README.md)
 
+## Exact lap repetition for even runs
+
+From blank, each lap of `LLRR` occurs twice in `LLLLRRRR`. The [dilation theorem](studies/even-dilation/THEOREM.md) proves the corresponding k-fold repetition for every word with even cyclic runs. A lap ends at the origin facing north. At k times a base return time, every board index is multiplied by k. For any time t and fixed cell and heading, the number of visits before move kt differs from k times the number before move t in the base walk by at most k−1. The [proof guide](studies/even-dilation/) also covers certified nonblank starts and the exact footprint formula.
+
+Suppose a mixed word has cyclic runs divisible by 2k and the initial stretch before its first change has length r. From blank, crossing counts are constant modulo 2k on every current contour at every return exactly when 2k divides r. [A fixed correction of k times a bit per side](studies/even-dilation/EvenDilation/Phase.lean) works exactly when k divides r. For `RLLLLRRR` [no fixed additive offsets work modulo four](studies/even-dilation/EvenDilation/Obstruction.lean). The [odd-run survey](studies/even-dilation/CHECKS.md#odd-runs) is finite.
+
 ## LRLL with one painted cell
 
 With the ant at (0,0) facing north and only (−1,0) painted at index 3, [the reflected Start05 proof](studies/prepared-lrll/) gives [exact cycle times and boxes](studies/prepared-lrll/Cycles.lean). Cycle k starts at 5515 + 1228k + 64k(k−1) and lasts 1228 + 128k moves. Including its landing adds one column on the west. The [exclusion](studies/prepared-lrll/Exclusion.lean) rules out nonzero translation of the head path for this seed. Henrique Balieiro supplied the RLRR certificate. This gives no blank-start classification.

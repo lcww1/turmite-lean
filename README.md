@@ -6,6 +6,8 @@ A **turmite** here is a single walker with a cyclic word of left and right turns
 
 ## Check the results
 
+[Exact lap repetition for even runs](studies/even-dilation/THEOREM.md) proves that from blank, repeating each letter of an even-run word k times repeats every lap k times, cell for cell and heading for heading. The [Lean proofs](studies/even-dilation/) also give the board throughout each lap and identify exactly when the initial phase permits a crossing invariant.
+
 [LRLL from one painted cell](studies/prepared-lrll/) transfers Henrique Balieiro’s RLRR Start05 proof. With index 3 at (−1,0) and zero elsewhere, the north-facing ant at the origin makes expanding circuits and has no translating highway. The blank start remains open.
 
 [Discovery rates for three expanding squares](studies/expansion/) proves that `LLLLLRLL`, `LLLLRLLL` and `LRRRLLLR` discover distinct sites at limiting rates 1/12, 1/10 and 1/2 per move from blank. The same stage verifier gives a horizontal growth law for the westward strip and checks the three-phase sweeper transition.
