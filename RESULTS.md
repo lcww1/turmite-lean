@@ -14,6 +14,12 @@
 
 [The expansion verifier](studies/expansion/) also gives x(t)²/t → 1/8 for the westward `LLRRLRLL` strip from blank. The release check reused compiled entrance groups after comparing their regenerated sources. The default command rebuilds them. The three-phase `RLRLLL` result accepts every matching prepared phase-two window. Its reflection `LRLRRR` from blank still requires the external entrance at move 12,676,478,447. No area rate is claimed for either the strip or the sweeper.
 
+## Three interruptions, one recovery phase
+
+On blank `LLRRRLRLRRLLLR` the rectangles at one, two and three periods each stop working and recover 13 moves before a cycle boundary. [Inspect the blocking cells](https://lcww1.github.io/turmite-highway-atlas/gap726.html) and [read the note](https://github.com/lcww1/turmite-lean-interop/blob/880f3d1af0817f294602957b3ba1250f270c47c2/studies/atlas-cohort/RESULTS-83886080.md). The [transfer theorem](https://github.com/lcww1/turmite-lean-interop/blob/880f3d1af0817f294602957b3ba1250f270c47c2/studies/atlas-cohort/GapTypes/Transfer.lean) also explains how a single mark can obstruct two successive copies on `LLRL`.
+
+[Compare 200 paths](https://lcww1.github.io/turmite-highway-atlas/paths200.html), including [two primitive rules of equal length](https://github.com/lcww1/turmite-lean-interop/blob/880f3d1af0817f294602957b3ba1250f270c47c2/studies/atlas-cohort/SHORT16.md) that have identical aligned future readings and disagree on the rectangle verdict for 46 consecutive starts. [Seventeen new classifications](https://github.com/lcww1/turmite-lean-interop/blob/880f3d1af0817f294602957b3ba1250f270c47c2/studies/atlas-cohort/PROGRESS.md) bring the total from blank to **3,393 of 4,880** Atlas spellings.
+
 ## Two interruptions, one last mark
 
 For `LLLLLRLLLRLRLLR` the three- and four-period rectangles both recover at **86,874** after gaps of 12 and 334 starts. [Follow the six marked corners](https://lcww1.github.io/turmite-highway-atlas/marked196.html) and [read the proof](https://github.com/lcww1/turmite-lean-interop/blob/231d317156b30648443ada2641c9296345aea935/studies/atlas-cohort/RESULTS-75497472.md). On blank `LLRL` even the whole forward corner ray can be blank at a loss. The [two edge laws](https://github.com/lcww1/turmite-lean-interop/blob/231d317156b30648443ada2641c9296345aea935/studies/atlas-cohort/GapTypes/Slide.lean) explain what both cases have in common.
