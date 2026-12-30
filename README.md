@@ -6,6 +6,8 @@ A **turmite** here is a single walker with a cyclic word of left and right turns
 
 ## Check the results
 
+[LRLL from one painted cell](studies/prepared-lrll/) transfers Henrique Balieiro’s RLRR Start05 proof. With index 3 at (−1,0) and zero elsewhere, the north-facing ant at the origin makes expanding circuits and has no translating highway. The blank start remains open.
+
 [Discovery rates for three expanding squares](studies/expansion/) proves that `LLLLLRLL`, `LLLLRLLL` and `LRRRLLLR` discover distinct sites at limiting rates 1/12, 1/10 and 1/2 per move from blank. The same stage verifier gives a horizontal growth law for the westward strip and checks the three-phase sweeper transition.
 
 [Velocity and highways](studies/velocity/) proves that every nonempty L/R word has a rational limiting velocity from every valid finite seed and every initial pose. The velocity is nonzero exactly on translating highways. Otherwise even the running maximum displacement is sublinear. This formalises the square-lattice ant case of [Tim McNamara’s record argument](https://github.com/timClicks/turmite-autoresearch/blob/5bb9d76c815394e5b94321d708c6b95d2f9eec30/experiments/active/2026-12-record-speed/PROOF.md).

@@ -13,6 +13,8 @@ A suggested credit is “Liam Welsh, [TurmiteLean](https://github.com/lcww1/turm
 
 ## Other sources
 
+The [one-cell LRLL study](studies/prepared-lrll/) includes Henrique Balieiro’s [Start05 certificate and common Lean proof](https://github.com/henriquebalieiro/langton-ant-10-squares/tree/cb53a50c7883b03c2c9322c4ca758ef62019e901/four-colours/lean) under his [MIT notice](studies/prepared-lrll/upstream/LICENSE). The common proof has two tactic edits for Lean 4.34.1. [Frames.lean](studies/prepared-lrll/Frames.lean) adapts his construction of the cycle invariant. [Symmetry.lean](studies/prepared-lrll/Symmetry.lean) reuses the generic physical reflection from the delayed study.
+
 The [arbitrary-length study](studies/delayed/) adapts the window and distance arguments from [Josh Miller’s finite-start project](https://github.com/josh150/rrrll-finite-starts/tree/281f753996d91165139c4d9750fe4defdf0fe660). The [unmodified model, lower-bound sources, MIT licence and notice](studies/delayed/upstream/) are included. The maintainer information in that notice applies only to the original project.
 
 The [logarithmic growth study](studies/logarithmic/) adapts [Josh Miller’s RRRLL proof](https://github.com/josh150/rrrll-logarithmic-growth/tree/a113641a1e73fc54e25b547cce4722e2f3e37c6a). It retains his [MIT licence](studies/logarithmic/LICENSE) and [notice](studies/logarithmic/NOTICE). Welsh’s contributions are covered by the terms above.
