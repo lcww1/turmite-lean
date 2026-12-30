@@ -1,0 +1,42 @@
+name: One-cell LRLL replay
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      # Use the toolchain pinned by the replay inputs. The script builds its own closure.
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: studies/coverage
+          auto-config: "false"
+          use-github-cache: "false"
+          use-mathlib-cache: "false"
+
+      - name: Check the one-cell LRLL proof and replay it in the kernel
+        shell: bash
+        run: |
+          work=$(mktemp -d "$RUNNER_TEMP/lrll.XXXXXXXX")
+          if ! python3 -B -u studies/prepared-lrll/replay.py "$work/build"; then
+            # The replay writes compiler diagnostics to per-module logs.
+            shopt -s nullglob
+            for log in "$work"/build/*.log "$work"/build/Memory/*.log; do
+              echo "Last lines of $log"
+              tail -n 30 "$log"
+            done
+            exit 1
+          fi
+          cat "$work/build/cycles.csv"
