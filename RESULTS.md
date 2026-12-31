@@ -24,6 +24,14 @@ With the ant at (0,0) facing north and only (−1,0) painted at index 3, [the re
 
 [The expansion verifier](studies/expansion/) also gives x(t)²/t → 1/8 for the westward `LLRRLRLL` strip from blank. The release check reused compiled entrance groups after comparing their regenerated sources. The default command rebuilds them. The three-phase `RLRLLL` result accepts every matching prepared phase-two window. Its reflection `LRLRRR` from blank still requires the external entrance at move 12,676,478,447. No area rate is claimed for either the strip or the sweeper.
 
+## Two permanent marks and one that disappears
+
+For `LLRRRRLRRLRLRLRR`, [Lean connects the Atlas entrance to blank](https://github.com/lcww1/turmite-lean-interop/blob/1321e526e06674cd2728a975cf56f44e0aee400a/studies/atlas-cohort/RESULTS-102375435.md) through 102,375,435 moves. Positions translate one move earlier. Tim McNamara’s rectangle test first passes 244 moves later. All three times hold at every positive multiple of the least period, 208.
+
+The last site shared with the walk through move 102,375,643 returns to zero on its sixteenth departure. Even so, the [snapshot theorem](https://github.com/lcww1/turmite-lean-interop/blob/1321e526e06674cd2728a975cf56f44e0aee400a/docs/Corner.md) recovers every extreme site from the nonzero symbols, origin and current head for any word with both turns. On `LLLRLLRRLLLLRRR` the two permanent marks remain conditional on reaching a specified partial state.
+
+[Inspect the snapshots](https://lcww1.github.io/turmite-highway-atlas/corner-history.html) · [Follow two interruptions](https://lcww1.github.io/turmite-highway-atlas/drift-lines.html) · [Compare 237 paths](https://lcww1.github.io/turmite-highway-atlas/paths237.html) · [Verification and credit](https://github.com/lcww1/turmite-lean-interop/blob/1321e526e06674cd2728a975cf56f44e0aee400a/studies/atlas-cohort/REVIEW102375435.md)
+
 ## Opposite corners and returning sites
 
 Two primitive rules from blank drift by (−2, 2) over their least reading periods. `LLLLLRRRLLL` loses its northeast corner twice and `LLRLRRLLLLLLRL` loses its southwest corner. [The note and Lean proofs](https://github.com/lcww1/turmite-lean-interop/blob/ebac1d8b9e88fd0751dbf7eb13a16dab86508aae/studies/atlas-cohort/RESULTS-92274688.md) distinguish these from a switch on one rule under an entrance hypothesis.
