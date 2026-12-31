@@ -1,0 +1,62 @@
+name: Mirror half-plane and doubled ant
+
+on:
+  push:
+    paths:
+      - 'studies/mirror-half-plane/**'
+      - 'studies/doubled-ant/**'
+      - 'studies/mirror-redraw/**/*.lean'
+      - 'studies/corner-counts/**/*.lean'
+      - 'studies/even-dilation/**/*.lean'
+      - 'TurmiteLean/**/*.lean'
+      - 'lean-toolchain'
+      - 'LICENSE'
+      - '.github/workflows/mirror_and_dilation.yml'
+  pull_request:
+    paths:
+      - 'studies/mirror-half-plane/**'
+      - 'studies/doubled-ant/**'
+      - 'studies/mirror-redraw/**/*.lean'
+      - 'studies/corner-counts/**/*.lean'
+      - 'studies/even-dilation/**/*.lean'
+      - 'TurmiteLean/**/*.lean'
+      - 'lean-toolchain'
+      - 'LICENSE'
+      - '.github/workflows/mirror_and_dilation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      LEAN_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: "false"
+          use-github-cache: "false"
+          use-mathlib-cache: "false"
+      - name: Assemble and verify the pinned study inputs
+        run: python3 -B studies/mirror-half-plane/prepare.py "$RUNNER_TEMP/mirror-study"
+      - name: Fetch the required Mathlib modules
+        working-directory: ${{ runner.temp }}/mirror-study
+        run: |
+          lake exe cache get Mathlib.Probability.ProductMeasure Mathlib.Probability.Independence.InfinitePi \
+            Mathlib.MeasureTheory.Measure.MeasuredSets Mathlib.Probability.BorelCantelli \
+            Mathlib.Data.Rat.Lemmas Mathlib.Tactic.Linarith Mathlib.Tactic.LinearCombination \
+            Mathlib.Tactic.NormNum Mathlib.Tactic.Ring
+      - name: Build the proofs, audit axioms, replay the kernel and reproduce the walks
+        working-directory: ${{ runner.temp }}/mirror-study
+        run: python3 -B -u replay.py
+      - name: Check the north-only example
+        working-directory: ${{ runner.temp }}/mirror-study
+        run: |
+          lake env lean verification/North.lean > north.log
+          diff -u verification/north.log north.log

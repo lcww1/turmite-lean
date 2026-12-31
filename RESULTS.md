@@ -2,6 +2,14 @@
 
 [Check a proof](studies/verification/) · [Project overview](README.md)
 
+## Why every mirror lap closes
+
+The [half-plane proof](studies/mirror-half-plane/PAPER.md) uses reversal, stationary transport and finite changes of mirror tiles. Lean proves [recurrence and arbitrarily late returns](studies/mirror-half-plane/MirrorProbability/Recurrence.lean) in the ideal redraw for finite doubled words with both turns and any valid uniform start. For equal turn counts and a free start, the [odd-lap theorem](studies/mirror-half-plane/MirrorProbability/Odd.lean) gives infinite mean duration on every odd-numbered lap. The [verification guide](studies/mirror-half-plane/) includes a separate conditional grid comparison and an independent Nanoda check.
+
+## What the doubled ant remembers
+
+For a known even-run rule, the [reconstruction paper](studies/doubled-ant/PAPER.md) recovers the base lap signatures from the doubled north and south records. It gives a four-count formula for distinct records, also by heading and positive multiplicity. The [proof guide](studies/doubled-ant/) separates the Lean results on decoding, sampling and counting from the geometric arguments on paper and the numerical checks.
+
 ## What the mirror redraw remembers
 
 The [illustrated paper](studies/mirror-redraw/PAPER.md) classifies the laws of position and heading for the randomised mirror redraw from blank. For nonconstant rules with even cyclic runs, the right-turn fraction and initial class determine the law exactly. [Lean](studies/mirror-redraw/Redraw/Law.lean) checks the coupling and the finite history counts in the reduced sampler. A separate percolation argument shows that every lap ends almost surely, though for aligned balanced rules every odd-numbered lap has infinite mean length. The [verification guide](studies/mirror-redraw/) includes the experiments and the scope of the formal proofs.

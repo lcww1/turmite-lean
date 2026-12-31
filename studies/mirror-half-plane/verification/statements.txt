@@ -1,0 +1,98 @@
+theorem TurmiteLean.Redraw.Probability.Ports.Strip.edited_half_plane :
+  forall {v : TurmiteLean.Highways.Word},
+  TurmiteLean.Redraw.Both v → Filter.Eventually
+    (fun (r : TurmiteLean.Redraw.Probability.Tiles) =>
+    TurmiteLean.Redraw.Probability.Ports.Strip.Robust
+      (fun (y : TurmiteLean.Redraw.Probability.Tiles) =>
+      forall (i : Int),
+      Exists
+        (fun (j : Int) =>
+        TurmiteLean.Redraw.Probability.Ports.Arc (TurmiteLean.Redraw.Probability.Ports.directed y) i j)) r)
+    (MeasureTheory.ae (TurmiteLean.Redraw.Probability.plane v)) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.recurrence :
+  forall {v : TurmiteLean.Highways.Word} (V : TurmiteLean.Redraw.Both v) {a : Nat},
+  LT.lt a (TurmiteLean.Redraw.size v) → Filter.Eventually
+    (fun (p : Nat → TurmiteLean.EvenDilation.Position) => TurmiteLean.Redraw.Probability.Recurrent p)
+    (MeasureTheory.ae (TurmiteLean.Redraw.Probability.physicalLaw _ a)) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.unbounded_returns :
+  forall {v : TurmiteLean.Highways.Word} (V : TurmiteLean.Redraw.Both v) (a : Nat),
+  LT.lt a (TurmiteLean.Redraw.size v) → Filter.Eventually
+    (fun (p : Nat → TurmiteLean.EvenDilation.Position) =>
+    forall (m : Nat),
+    Exists (fun (t : Nat) => And (LE.le m t) (Eq (p t) TurmiteLean.EvenDilation.home)))
+    (MeasureTheory.ae (TurmiteLean.Redraw.Probability.physicalLaw _ a)) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Ports.odd_infinite :
+  forall {v : TurmiteLean.Highways.Word} (V : TurmiteLean.Redraw.Both v) {a : Nat},
+  LT.lt a (TurmiteLean.Redraw.size v) → Eq (TurmiteLean.Redraw.tag v a) Option.none →
+  TurmiteLean.Redraw.Probability.Ports.Balanced v → (forall (m : Nat),
+  Eq
+    (MeasureTheory.lintegral (TurmiteLean.Redraw.Probability.physicalLaw _ a)
+      (fun (p : Nat → TurmiteLean.EvenDilation.Position) =>
+      TurmiteLean.Redraw.Probability.Ports.duration (HMul.hMul (OfNat.ofNat 2) m) p)) Top.top) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.physical_classification :
+  forall {v w : TurmiteLean.Highways.Word} (V : TurmiteLean.Redraw.Both v) (W : TurmiteLean.Redraw.Both w) {a b : Nat},
+  LT.lt a (TurmiteLean.Redraw.size v) → LT.lt b (TurmiteLean.Redraw.size w) → Iff
+    (Eq (TurmiteLean.Redraw.Probability.physicalLaw _ a) (TurmiteLean.Redraw.Probability.physicalLaw _ b))
+    (And (Eq (TurmiteLean.Redraw.tag v a) (TurmiteLean.Redraw.tag w b)) (TurmiteLean.Redraw.EqualBias v w)) :=
+  _
+
+theorem TurmiteLean.EvenDilation.Corner.Recovery.support :
+  forall {n : Nat} {w : Nat → TurmiteLean.Rotor} (H : TurmiteLean.EvenDilation.Corner.Recovery.Valid w n → Prop)
+    (z : TurmiteLean.EvenDilation.Corner.Recovery.Sig),
+  Iff
+    (Exists
+      (fun (r : TurmiteLean.EvenDilation.Corner.Row) =>
+      And (TurmiteLean.EvenDilation.Corner.Recovery.observed H r)
+        (Eq (TurmiteLean.EvenDilation.Corner.Recovery.decode w n r) (Option.some z))))
+    (Exists
+      (fun (p : TurmiteLean.EvenDilation.Corner.Recovery.Valid w n) =>
+      And (H p) (Eq (TurmiteLean.EvenDilation.Corner.Recovery.key p) z))) :=
+  _
+
+theorem TurmiteLean.CornerCounts.Family.sampling_period :
+  forall {ι : Type 0} (F : TurmiteLean.CornerCounts.Family ι),
+  Exists
+    (fun (d : Nat) =>
+    And (LE.le (OfNat.ofNat 1) d)
+      (And (LE.le d (OfNat.ofNat 3))
+        (forall (k : Nat),
+        Iff
+          (forall (a : ι),
+          Exists (fun (m : Int) => Eq (HMul.hMul (TurmiteLean.CornerCounts.Family.t F a) (Nat.cast k)) (Int.cast m)))
+          (Dvd.dvd d k)))) :=
+  _
+
+theorem TurmiteLean.CornerCounts.Parallel.counts (second : Bool) :
+  TurmiteLean.CornerCounts.Regular (TurmiteLean.CornerCounts.size (TurmiteLean.CornerCounts.Parallel.half second)) :=
+  _
+
+theorem TurmiteLean.CornerCounts.Regular.predict :
+  forall {f : Nat → Rat},
+  TurmiteLean.CornerCounts.Regular f → (forall {k : Nat},
+  LT.lt (OfNat.ofNat 0) k → (let a : Rat :=
+    HDiv.hDiv (HSub.hSub (f (OfNat.ofNat 5)) (f (OfNat.ofNat 1))) (OfNat.ofNat 4);
+  let b : Rat := HSub.hSub (f (OfNat.ofNat 1)) a;
+  Eq (f k)
+    (TurmiteLean.CornerCounts.formula a b (HSub.hSub (HSub.hSub (f (OfNat.ofNat 2)) (HMul.hMul (OfNat.ofNat 2) a)) b)
+      (HSub.hSub (HSub.hSub (f (OfNat.ofNat 3)) (HMul.hMul (OfNat.ofNat 3) a)) b) k))) :=
+  _
+
+theorem ReviewExample.same_support (r : TurmiteLean.EvenDilation.Corner.Row) :
+  Iff (Membership.mem (HAppend.hAppend ReviewExample.first ReviewExample.more) r)
+    (Membership.mem ReviewExample.first r) :=
+  _
+
+axiom propext {a b : Prop} : Iff a b → Eq a b
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+

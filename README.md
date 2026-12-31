@@ -6,6 +6,10 @@ A **turmite** here is a single walker with a cyclic word of left and right turns
 
 ## Check the results
 
+[Why every mirror lap closes](studies/mirror-half-plane/PAPER.md) gives a direct Lean proof that the mirror redraw almost surely returns home after every lap. With equal turn counts and a free start, every odd-numbered lap has infinite mean length. [Proofs and replay](studies/mirror-half-plane/)
+
+[What the doubled ant remembers](studies/doubled-ant/PAPER.md) reconstructs lap signatures from unordered corner observations of the doubled ant. Counts at multipliers 1, 2, 3 and 5 determine the number of distinct records at every multiplier. [Lean results and experiments](studies/doubled-ant/)
+
 [What the mirror redraw remembers](studies/mirror-redraw/PAPER.md) explains when different rules give the same distribution of paths in the randomised mirror walk from *slow-ants*. In two ten-letter examples, the ants follow identical paths for a million moves per seed while reading different colour indices on nearly 40% of moves. [Proofs and replay](studies/mirror-redraw/)
 
 [Exact local colour counts](studies/corner-counts/PAPER.md) explains why the blank ant `RRRRRRRRLLLL` produces exactly 296 of the 524 records allowed by the mirror model in *slow-ants*. The [Lean proofs](studies/corner-counts/) cover every positive dilation of `RRRRLL` and `RRLL`.
