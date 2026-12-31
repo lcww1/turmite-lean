@@ -26,7 +26,9 @@ The site in (1) may vary from trip to trip. In fact one can require the trip to 
 | LRLL, LRRR, LRLLLRLL, LRRRLRRR | 3 |
 | LLLRR, LLRRL, LLRRR, LRRLL, LRRRL | 3 |
 
-For example, 300 matching turns followed by disagreement for `LRL` force a nonzero read with no departure at that site in the preceding 150 moves. These results give proof criteria and finite implications. They leave open whether any of the thirteen blank starts satisfies the unbounded conditions.
+For example, 300 matching turns followed by disagreement for `LRL` force a nonzero read with no departure at that site in the preceding 150 moves. The table gives finite implications for all thirteen spellings.
+
+The [LLLRR proof](../lllrr/) establishes the four equivalent conditions above for that word from any valid finite seed. [Twelve blank starts](https://lcww1.github.io/turmite-highway-atlas/open-problems.html#OP-08) remain open, representing eight primitive roots. The [one-cell LRLL exclusion](../prepared-lrll/) uses index 3 at (−1,0). The painted and blank paths first differ after move 18. The [LLRRL and LRRLL runs](../before-read/) reach 24 and 48 trillion moves respectively and leave the all-time questions open.
 
 ## Rebuild
 
