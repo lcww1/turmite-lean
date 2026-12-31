@@ -28,6 +28,10 @@ With the ant at (0,0) facing north and only (−1,0) painted at index 3, [the re
 
 [The expansion verifier](studies/expansion/) also gives x(t)²/t → 1/8 for the westward `LLRRLRLL` strip from blank. The release check reused compiled entrance groups after comparing their regenerated sources. The default command rebuilds them. The three-phase `RLRLLL` result accepts every matching prepared phase-two window. Its reflection `LRLRRR` from blank still requires the external entrance at move 12,676,478,447. No area rate is claimed for either the strip or the sweeper.
 
+## Two consecutive pairs of losses
+
+On the blank walk of `LLLRLLRRLLLLRRR`, [32 extreme sites at move 33,554,432](https://github.com/lcww1/turmite-lean-interop/blob/e4ecd745061a27d77a3e2109c73243dba142e5d0/studies/atlas-cohort/RESULTS-SWITCH32.md) lose their places on 31 distinct moves. The last two disappear together. The [general theorem](https://github.com/lcww1/turmite-lean-interop/blob/e4ecd745061a27d77a3e2109c73243dba142e5d0/docs/DoubleLoss.md) shows why two pairs can be lost on consecutive moves and a third is impossible. The later switch between rectangle obstructions remains conditional. A [separate study](https://github.com/lcww1/turmite-lean-interop/blob/e4ecd745061a27d77a3e2109c73243dba142e5d0/studies/atlas-cohort/SHORT700.md) certifies a 979-digit number of colour assignments per section of a period-19,680 path.
+
 ## One step removes two extreme sites
 
 For a blank square ant, a single step can displace at most two pairs of a site and a corner. After the first move only one corner can lose sites at a time. The [Lean study](https://github.com/lcww1/turmite-lean-interop/blob/2feb4176956f057fbb480cb00586023c5d1faefd/studies/atlas-cohort/RESULTS-SWITCH24.md) exhibits two simultaneous losses, one at the departure point and one 684 cells north of the landing. At 25,165,824 moves, `LLLRLLRRLLLLRRR` has 27 extreme sites. All have lost their original places by 29,136,120. The later switch between rectangle interruptions remains conditional.
