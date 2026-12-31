@@ -16,9 +16,9 @@ The mirror lies between rows $0$ and $-1$. Pair $(x,y)$ with $(x,-1-y)$. At the 
 
 At lap boundary $r$, let $X_r$ record the locked mirror pairs and their turns. We use the upper cell to name a pair. Write $F$ for the empty set, so $X_0=F$. Put
 
-$$
+```math
 \tau=\inf\lbrace r\ge1:X_r=F\rbrace,\qquad C_n=\#\lbrace 1\le r\le n:X_r=F\rbrace.
-$$
+```
 
 A missing reset has time infinity. The [half-plane theorem](https://github.com/lcww1/turmite-lean/blob/ca35804baf634cb2c51fd2b65d731629e98ed3ed/studies/mirror-half-plane/PAPER.md) ensures that all laps finish almost surely. The clock in this paper counts laps.
 
@@ -44,7 +44,7 @@ The reduction uses the [class and certificate arguments](https://github.com/lcww
 
 **Why a fresh field works.** Prepare an independent sequence of tickets. Each ticket carries three independent uniform ranks, one for each class, with the range of each rank equal to the size of its class. On the first request for a pair in a lap, take the next ticket and use only the rank for the current class. This includes requests for a locked pair whose turn is forced.
 
-Fix a lap index $r$. On the probability-one event that the first $r$ laps finish, partition histories by the exact finite ticket prefix consumed by their end. This is a countable partition since the wheel is finite. The fact that a prefix ends the $r$th lap is decided by that prefix alone. Conditional on any such prefix of positive probability, the unused tickets retain their product law.
+Fix a lap index $r$. On the probability-one event that the first $r$ laps finish, partition histories by the exact finite ticket prefix consumed by their end. This is a countable partition since the wheel is finite. The fact that a prefix ends lap $r$ is decided by that prefix alone. Conditional on any such prefix of positive probability, the unused tickets retain their product law.
 
 The prefix fixes the classes, recorded by a finite lock set $x$. Consider a proposed finite upper route from home to its first exit. It must respect all locks, use the same turn on repeated reads, and stay in the upper half until its final move. List its distinct initially free tiles in order of discovery, with prescribed turns $t_1,\ldots,t_b$. Its conditional probability is
 
@@ -93,7 +93,7 @@ Let $s_j$ be this four-lock set. All $s_j$ are distinct and have weight $p^4$. T
 
 ## 4. From mass to a waiting time
 
-For intuition suppose that $\tau$ has finite mean. Every reachable state must then hit $F$ almost surely. Otherwise one could follow a positive-probability route from $F$ to it, after the last intermediate visit to $F$, and escape forever. For $x\ne F$, reverse the order of states in each length-$k$ prefix from $F$ to $x$ with no intervening reset. Detailed balance cancels all intermediate weights. The expected number of visits to $x$ before the reset is $\pi(x)$ times the probability of ever hitting $F$ from $x$. The states $s_j$ alone would contribute infinite expected occupation, a contradiction.
+For intuition suppose that $\tau$ has finite mean. Every reachable state must then hit $F$ almost surely. Otherwise one could follow a positive-probability route from $F$ to it, after the last intermediate visit to $F$, and escape forever. For $x\ne F$, reverse the order of states in each prefix of length $k$ from $F$ to $x$ with no intervening reset. Detailed balance cancels all intermediate weights. The expected number of visits to $x$ before the reset is $\pi(x)$ times the probability of ever hitting $F$ from $x$. The states $s_j$ alone would contribute infinite expected occupation, a contradiction.
 
 ### A version that also counts missing resets
 
@@ -161,9 +161,9 @@ Give a compatible pair of bits and turns the product weight of its turns. Condit
 
 In either sector, each closed cycle has two possible bit assignments. Summing over bits gives the following weight for the auxiliary turn field at the beginning of a lap under the sector law, up to normalisation.
 
-$$
+```math
 p^{\#R}(1-p)^{\#L}\thinspace 2^{\#\text{closed cycles}}.
-$$
+```
 
 The finite linked boundary differs from the [*slow-ants* walled redraw](https://github.com/rayhandestian/slow-ants/blob/5464914f1d16bfb7cd578d759d192cbb52e830d1/docs/mirror.md). The source discussion already describes the factor of two per closed loop. Related loop updates occur in [Evertz, Lana and Marcu](https://arxiv.org/abs/cond-mat/9211006). We make no claim here about a limiting Potts boundary condition or the sampling law of the ordinary deterministic ant.
 
