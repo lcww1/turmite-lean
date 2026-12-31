@@ -2,6 +2,10 @@
 
 [Check a proof](studies/verification/) · [Project overview](README.md)
 
+## What the mirror redraw remembers
+
+The [illustrated paper](studies/mirror-redraw/PAPER.md) classifies the laws of position and heading for the randomised mirror redraw from blank. For nonconstant rules with even cyclic runs, the right-turn fraction and initial class determine the law exactly. [Lean](studies/mirror-redraw/Redraw/Law.lean) checks the coupling and the finite history counts in the reduced sampler. A separate percolation argument shows that every lap ends almost surely, though for aligned balanced rules every odd-numbered lap has infinite mean length. The [verification guide](studies/mirror-redraw/) includes the experiments and the scope of the formal proofs.
+
 ## Exact local colour counts
 
 The [companion paper](studies/corner-counts/PAPER.md) counts headings and four colour indices around the starting corner. For `RRRRRRRRLLLL` exactly 296 records appear, all before time 29,680. The [Lean theorems](studies/corner-counts/Corner/Count.lean) also give exact counts of 130 and 201 for the double and triple of `RRLL`. The [proof guide and replay](studies/corner-counts/) distinguish these results from the computational lower bound in the 284 case.

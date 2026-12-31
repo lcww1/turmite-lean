@@ -1,0 +1,49 @@
+name: Mirror redraw replay
+
+on:
+  push:
+    paths:
+      - 'studies/mirror-redraw/**'
+      - 'studies/even-dilation/**/*.lean'
+      - 'TurmiteLean/**'
+      - 'lean-toolchain'
+      - 'LICENSE'
+      - '.github/workflows/mirror_redraw.yml'
+  pull_request:
+    paths:
+      - 'studies/mirror-redraw/**'
+      - 'studies/even-dilation/**/*.lean'
+      - 'TurmiteLean/**'
+      - 'lean-toolchain'
+      - 'LICENSE'
+      - '.github/workflows/mirror_redraw.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: "false"
+          use-github-cache: "false"
+          use-mathlib-cache: "false"
+      - name: Check the approved Lean inputs, replay the kernel and reproduce the experiments
+        shell: bash
+        run: |
+          work=$(mktemp -d "$RUNNER_TEMP/mirror-redraw.XXXXXXXX")
+          if ! python3 -B -u studies/mirror-redraw/replay.py "$work/replay"; then
+            shopt -s nullglob
+            for log in "$work"/replay/build/*.log "$work"/replay/*.txt; do
+              echo "Last lines of $log"
+              tail -n 20 "$log"
+            done
+            exit 1
+          fi

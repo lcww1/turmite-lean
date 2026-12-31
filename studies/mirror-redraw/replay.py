@@ -1,0 +1,68 @@
+"""Reassemble the approved Lean project from the checkout and run both replays."""
+import hashlib
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[1]
+CHECKS = HERE / "checks"
+
+
+def source(name):
+    path = Path(name)
+    if path.is_absolute() or ".." in path.parts:
+        raise ValueError(name)
+    if path.parts[0] != "project":
+        return CHECKS / path
+    sub = path.relative_to("project")
+    part = sub.parts[0]
+    if part in ("TurmiteLean", "lean-toolchain", "LICENSE"):
+        return REPO / sub
+    if part in ("EvenDilation", "EvenDilation.lean"):
+        return HERE.parent / "even-dilation" / sub
+    if part in ("Redraw", "Redraw.lean"):
+        return HERE / sub
+    return CHECKS / sub
+
+
+def replay(out):
+    inputs = out / "inputs"
+    inputs.mkdir()
+    manifest = CHECKS / "INPUTS.sha256"
+    shutil.copyfile(manifest, inputs / manifest.name)
+    for entry in manifest.read_text().splitlines():
+        digest, name = entry.split("  ", 1)
+        src = source(name)
+        if hashlib.sha256(src.read_bytes()).hexdigest() != digest:
+            raise SystemExit(f"Input differs from the approved project: {src}")
+        dest = inputs / name
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, dest)
+    print("Verified the approved project inputs.", flush=True)
+    build = out / "build"
+    subprocess.run([sys.executable, "-B", "-u", str(inputs / "replay.py"), str(build)],
+                   cwd=inputs, check=True)
+    for name in ("entries.txt", "axioms.txt"):
+        if (build / name).read_bytes() != (HERE / "data" / name).read_bytes():
+            raise SystemExit(f"Unexpected {name}")
+    os.environ["TMPDIR"] = str(build / "tmp")
+    subprocess.run([sys.executable, "-B", "-u", str(CHECKS / "verify.py")],
+                   cwd=out, check=True)
+
+
+if __name__ == "__main__":
+    if len(sys.argv) == 1:
+        with tempfile.TemporaryDirectory(prefix="mirror-redraw-") as directory:
+            replay(Path(directory))
+    elif len(sys.argv) == 2:
+        work = Path(sys.argv[1]).resolve()
+        if work == REPO or REPO in work.parents:
+            raise SystemExit("Choose a new directory outside the checkout")
+        work.mkdir()
+        replay(work)
+    else:
+        raise SystemExit("usage: python3 -B replay.py [NEW_DIRECTORY]")

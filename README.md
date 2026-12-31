@@ -6,6 +6,8 @@ A **turmite** here is a single walker with a cyclic word of left and right turns
 
 ## Check the results
 
+[What the mirror redraw remembers](studies/mirror-redraw/PAPER.md) explains when different rules give the same distribution of paths in the randomised mirror walk from *slow-ants*. In two ten-letter examples, the ants follow identical paths for a million moves per seed while reading different colour indices on nearly 40% of moves. [Proofs and replay](studies/mirror-redraw/)
+
 [Exact local colour counts](studies/corner-counts/PAPER.md) explains why the blank ant `RRRRRRRRLLLL` produces exactly 296 of the 524 records allowed by the mirror model in *slow-ants*. The [Lean proofs](studies/corner-counts/) cover every positive dilation of `RRRRLL` and `RRLL`.
 
 [Exact lap repetition for even runs](studies/even-dilation/THEOREM.md) proves that from blank, repeating each letter of an even-run word k times repeats every lap k times, cell for cell and heading for heading. The [Lean proofs](studies/even-dilation/) also give the board throughout each lap and identify exactly when the initial phase permits a crossing invariant.
