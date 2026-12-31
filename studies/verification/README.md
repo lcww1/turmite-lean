@@ -4,7 +4,7 @@ The core uses Lean 4.34.1. The [sweeper](../sweeper/REPLAY.md) uses 4.35.0. The 
 
 ## Expansion certificates and discovery rates
 
-For [LRLL with one painted cell](../prepared-lrll/), use Python 3.9+ and cached Lean 4.34.1. From the repository root run `work=$(mktemp -d) && python3 -B studies/prepared-lrll/replay.py "$work/build"`. The offline script checks 36 axiom reports and runs a fresh kernel replay. The certified seed has index 3 at (−1,0), with all other indices zero.
+For [LRLL with one painted cell](../prepared-lrll/), use Python 3.9+ and cached Lean 4.34.1. From the repository root run `work=$(mktemp -d) && python3 -B studies/prepared-lrll/replay.py "$work/build"`. The offline script checks 37 axiom reports and runs a fresh kernel replay. The certified seed has index 3 at (−1,0), with all other indices zero.
 
 From the [registered checkout](https://github.com/lcww1/turmite-lean/tree/ca2aff49c8aefb2f5290f54b929ae404bc137fa5/studies/expansion) run `python3 -B studies/expansion/check.py` with Python 3.10+, elan and C++17. Lean 4.34.1 checks the squares and westward strip. Lean 4.35.0 checks the three-phase sweeper. The [study](../expansion/) lists all 50 axiom reports, the upstream pin, the long entrance replay and the trusted local cache used for that entrance in the release check. Use `--only squares` for the three discovery rates. The reflected sweeper exclusion from blank keeps its explicit entrance premise.
 

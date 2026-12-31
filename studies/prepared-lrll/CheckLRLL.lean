@@ -1,4 +1,5 @@
 import Exclusion
+import SeedControl
 
 namespace TurmiteLean.Highways.PreparedLRLL
 
@@ -66,7 +67,9 @@ theorem reject_phase :
 #print axioms reject_index
 #print axioms reject_blank
 #print axioms reject_phase
+#print axioms seedControl
 
+#check seedControl
 #check no_highway
 #check no_fixed_lag
 #check regular

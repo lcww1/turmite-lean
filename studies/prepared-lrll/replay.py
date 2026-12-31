@@ -13,7 +13,7 @@ HERE = Path(__file__).resolve().parent
 STUDIES = HERE.parent
 COVERAGE = STUDIES / "coverage"
 MODULES = ("Memory/Common", "FourColourAnt", "Start05", "Symmetry", "Transfer",
-           "Frames", "Cycles", "Exclusion", "CheckLRLL")
+           "Frames", "Cycles", "Exclusion", "SeedControl", "CheckLRLL")
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
 
 
@@ -30,7 +30,7 @@ def check_sources():
         require(STUDIES in file.parents and file not in checked, f"invalid or repeated input {name}")
         require(hashlib.sha256(file.read_bytes()).hexdigest() == digest, name)
         checked.add(file)
-    require(len(checked) == 48, "incomplete input manifest")
+    require(len(checked) == 49, "incomplete input manifest")
     require(hashlib.sha256((HERE / "upstream/Start05.lean").read_bytes()).hexdigest() ==
             "c8952b53b8eb55be4089b3869126c4c64259e021bf2b7f9b0682df3529601794",
             "unexpected Start05 source")
@@ -81,19 +81,19 @@ def stage(out, checked):
             copy(imp.replace(".", "/"))
 
     copy("CheckLRLL")
-    require(len(seen) == 38 and set(MODULES) <= seen, "unexpected module closure")
+    require(len(seen) == 39 and set(MODULES) <= seen, "unexpected module closure")
     for name in ("lakefile.toml", "lake-manifest.json", "lean-toolchain"):
         used.add(COVERAGE / name)
         shutil.copyfile(COVERAGE / name, out / name)
     require(checked == used, "manifest and replay inputs differ")
-    print("Staged 29 coverage modules, Memory.Common and eight study modules.")
+    print("Staged 29 coverage modules, Memory.Common and nine study modules.")
     print("Source scan passed. Only the upstream header at FourColourAnt:14 is exempt.")
 
 
 def inspect_axioms(out):
     text = (out / "CheckLRLL.log").read_text()
     expected = re.findall(r"^#print axioms (\S+)", (out / "CheckLRLL.lean").read_text(), re.M)
-    require(len(expected) == len(set(expected)) == 36, "unexpected audit list")
+    require(len(expected) == len(set(expected)) == 37, "unexpected audit list")
     reports = [line for line in text.splitlines() if line.startswith("'")]
     require(reports == (HERE / "axioms.txt").read_text().splitlines(),
             "axiom reports differ from axioms.txt")
@@ -106,7 +106,7 @@ def inspect_axioms(out):
             continue
         found = re.fullmatch(r"'.+' depends on axioms: \[([^\]]+)\]", lines[0])
         require(found and set(found[1].split(", ")) <= ALLOWED, lines[0])
-    print("36 declarations passed the axiom allowlist.")
+    print("37 declarations passed the axiom allowlist.")
 
 
 def main():
@@ -149,7 +149,7 @@ def main():
     os.environ["LEAN_PATH"] = os.pathsep.join([str(lib), str(out)])
     for name in MODULES:
         flags = [] if name == "FourColourAnt" else ["-DwarningAsError=true"]
-        run(name + ".log", "lean", "-j2", "-M2900", *flags, "-o", name + ".olean", name + ".lean")
+        run(name + ".log", "lean", "-j1", "-M2900", *flags, "-o", name + ".olean", name + ".lean")
     inspect_axioms(out)
     run("fresh.log", "leanchecker", "--fresh", "-v", "CheckLRLL")
     require("replaying CheckLRLL with --fresh" in (out / "fresh.log").read_text(), "missing replay marker")

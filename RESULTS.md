@@ -10,7 +10,7 @@ Suppose a mixed word has cyclic runs divisible by 2k and the initial stretch bef
 
 ## LRLL with one painted cell
 
-With the ant at (0,0) facing north and only (−1,0) painted at index 3, [the reflected Start05 proof](studies/prepared-lrll/) gives [exact cycle times and boxes](studies/prepared-lrll/Cycles.lean). Cycle k starts at 5515 + 1228k + 64k(k−1) and lasts 1228 + 128k moves. Including its landing adds one column on the west. The [exclusion](studies/prepared-lrll/Exclusion.lean) rules out nonzero translation of the head path for this seed. Henrique Balieiro supplied the RLRR certificate. This gives no blank-start classification.
+With the ant at (0,0) facing north and only (−1,0) painted at index 3, [the reflected Start05 proof](studies/prepared-lrll/) gives [exact cycle times and boxes](studies/prepared-lrll/Cycles.lean). For k ≥ 0, cycle k starts at 5515 + 1228k + 64k(k−1) and lasts 1228 + 128k moves. Including its landing adds one column on the west. The [exclusion](studies/prepared-lrll/Exclusion.lean) rules out nonzero translation of the head path for this seed. Henrique Balieiro supplied the RLRR certificate. This gives no blank-start classification.
 
 ## Expanding squares and discovery rates
 
