@@ -24,6 +24,12 @@ With the ant at (0,0) facing north and only (−1,0) painted at index 3, [the re
 
 [The expansion verifier](studies/expansion/) also gives x(t)²/t → 1/8 for the westward `LLRRLRLL` strip from blank. The release check reused compiled entrance groups after comparing their regenerated sources. The default command rebuilds them. The three-phase `RLRLLL` result accepts every matching prepared phase-two window. Its reflection `LRLRRR` from blank still requires the external entrance at move 12,676,478,447. No area rate is claimed for either the strip or the sweeper.
 
+## Twice around a square
+
+On any mixed turn word from blank, the [phase at an extreme site](https://github.com/lcww1/turmite-lean-interop/blob/7f10454cf472902373eca4368fd842b17dacab5b/docs/ExtremeVisits.md) counts every earlier departure exactly. At move 16,777,216 of `LLLRLLRRLLLLRRR` there are 22 such sites. Lean proves all 22 loss times. Only (376, 341) loses its place without another visit. The same rule already gives a [counterexample to generalising the other 21 cases](https://github.com/lcww1/turmite-lean-interop/blob/7f10454cf472902373eca4368fd842b17dacab5b/docs/TurnPrefix.md) by move 26. The later switch between two highway rectangle corners remains conditional.
+
+[Read the research note](https://github.com/lcww1/turmite-lean-interop/blob/7f10454cf472902373eca4368fd842b17dacab5b/studies/atlas-cohort/RESULTS-SWITCH16.md) · [Inspect the two passages](https://lcww1.github.io/turmite-highway-atlas/extreme-visits.html) · [Compare 264 primitive paths from blank](https://lcww1.github.io/turmite-highway-atlas/paths264.html) · [Verification and credit](https://github.com/lcww1/turmite-lean-interop/blob/7f10454cf472902373eca4368fd842b17dacab5b/studies/atlas-cohort/REVIEW-SWITCH16.md)
+
 ## Two permanent marks and one that disappears
 
 For `LLRRRRLRRLRLRLRR`, [Lean connects the Atlas entrance to blank](https://github.com/lcww1/turmite-lean-interop/blob/1321e526e06674cd2728a975cf56f44e0aee400a/studies/atlas-cohort/RESULTS-102375435.md) through 102,375,435 moves. Positions translate one move earlier. Tim McNamara’s rectangle test first passes 244 moves later. All three times hold at every positive multiple of the least period, 208.
