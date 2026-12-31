@@ -6,6 +6,8 @@ A **turmite** here is a single walker with a cyclic word of left and right turns
 
 ## Check the results
 
+[Coming home and starting over](studies/coming-home/PAPER.md) asks when the mirror ant leaves every tile free again. From a free start with both turns possible, the chance of a reset within two laps is at least one half. Yet the expected wait is infinite and resets have zero density almost surely. [Lean proofs and independent verification](studies/coming-home/)
+
 [Paired exits and infinite means in the mirror redraw](studies/paired-exits/PAPER.md) proves that from a free start at balance, all laps finish almost surely and every lap has infinite mean length. Each consecutive pair shares an exit. [Lean proofs and independent verification](studies/paired-exits/)
 
 [Why every mirror lap closes](studies/mirror-half-plane/PAPER.md) gives a direct Lean proof that the mirror redraw almost surely returns home after every lap. With equal turn counts and a free start, every odd-numbered lap has infinite mean length. [Proofs and replay](studies/mirror-half-plane/)

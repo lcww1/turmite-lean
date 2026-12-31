@@ -2,6 +2,10 @@
 
 [Check a proof](studies/verification/) · [Project overview](README.md)
 
+## Coming home and starting over
+
+The [reset paper](studies/coming-home/PAPER.md) studies the mirror redraw from a free start with both turns possible. Resets occur only at [even boundaries](studies/coming-home/Home/Parity.lean) almost surely. The [two-lap probability](studies/coming-home/Home/Short.lean) is at least one half, yet [the expected wait is infinite and the fraction of reset boundaries tends to zero almost surely](studies/coming-home/Home/Frequency.lean). Lean checks the lock-set chain. Section 2 gives the transfer to the physical sampler. [Replay and Nanoda verification](studies/coming-home/)
+
 ## Paired exits and infinite means in the mirror redraw
 
 The [paired-exits paper](studies/paired-exits/PAPER.md) resolves the even-lap question. From a free start with equal turn counts, [all laps end almost surely and every fixed lap has infinite mean](studies/paired-exits/Paired/Returns.lean). [Successive pairs share their exit](studies/paired-exits/Paired/Corollaries.lean), even when the paths differ. A [uniformly locked start](studies/paired-exits/Paired/Locked.lean) gives bounded support for each fixed lap. [Replay and Nanoda verification](studies/paired-exits/)
