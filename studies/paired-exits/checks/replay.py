@@ -65,6 +65,8 @@ def main():
         assert match and match[1]==n and set(match[2].split(', '))<={'Classical.choice','propext','Quot.sound'},line
     print('Axiom check passed for',len(roots),'declarations.',flush=True)
     env['LEAN_NUM_THREADS']='1'
+    # leanchecker invokes lean by name outside the project's toolchain directory.
+    env['PATH']=os.pathsep.join((str(lean.parent),env['PATH']))
     run([lean.with_name('leanchecker'),'-v','Paired'],'kernel.log')
     assert {l[10:] for l in (out/'kernel.log').read_text().splitlines() if l.startswith('replaying ')}=={'Paired.'+m for m in modules}
     print("Kernel replay passed for all eight modules.",flush=True)
