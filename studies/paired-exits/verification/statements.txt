@@ -1,0 +1,172 @@
+theorem TurmiteLean.Redraw.Probability.Paired.every_lap :
+  forall {v : TurmiteLean.Highways.Word} {a : Nat} (V : TurmiteLean.Redraw.Both v),
+  LT.lt a (TurmiteLean.Redraw.size v) → Eq (TurmiteLean.Redraw.tag v a) Option.none →
+  TurmiteLean.Redraw.Probability.Ports.Balanced v → And
+    (Filter.Eventually
+      (fun (p : TurmiteLean.Redraw.Probability.Ports.Trace) =>
+      And
+        (forall (k : Nat),
+        Exists
+          (fun (n : Nat) =>
+          And (LT.lt (OfNat.ofNat 0) n) (Eq (TurmiteLean.Redraw.Probability.Ports.duration k p) (Nat.cast n))))
+        (forall (k : Nat), TurmiteLean.Redraw.Probability.Paired.Pairs p (OfNat.ofNat 0) k))
+      (MeasureTheory.ae (TurmiteLean.Redraw.Probability.physicalLaw _ a)))
+    (forall (k : Nat),
+    Eq
+      (MeasureTheory.lintegral (TurmiteLean.Redraw.Probability.physicalLaw _ a)
+        (fun (p : Nat → TurmiteLean.EvenDilation.Position) => TurmiteLean.Redraw.Probability.Ports.duration k p))
+      Top.top) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Paired.paired_exits :
+  forall {v : TurmiteLean.Highways.Word} {a : Nat} (V : TurmiteLean.Redraw.Both v),
+  LT.lt a (TurmiteLean.Redraw.size v) → Eq (TurmiteLean.Redraw.tag v a) Option.none → Filter.Eventually
+    (fun (p : TurmiteLean.Redraw.Probability.Ports.Trace) =>
+    forall (k : Nat),
+    TurmiteLean.Redraw.Probability.Paired.Pairs p (OfNat.ofNat 0) k)
+    (MeasureTheory.ae (TurmiteLean.Redraw.Probability.physicalLaw _ a)) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Paired.first_two :
+  forall {n m : Nat} {v : TurmiteLean.Highways.Word} {a : Nat} (V : TurmiteLean.Redraw.Both v)
+    (x : TurmiteLean.Redraw.Probability.Tape),
+  LT.lt a (TurmiteLean.Redraw.size v) → Eq (TurmiteLean.Redraw.tag v a) Option.none →
+  TurmiteLean.Redraw.Probability.Paired.Lap (TurmiteLean.Redraw.Probability.poses _ a x) (OfNat.ofNat 0) n →
+  TurmiteLean.Redraw.Probability.Paired.Lap (TurmiteLean.Redraw.Probability.poses _ a x) n m → And
+    (TurmiteLean.Redraw.Probability.Paired.SamePort (TurmiteLean.Redraw.Probability.poses _ a x) (OfNat.ofNat 0) n m)
+    (And (LE.le m n)
+      (forall (i : Nat),
+      LT.lt i m → Exists
+        (fun (j : Nat) =>
+        And (LT.lt j n)
+          (Eq (TurmiteLean.Redraw.Probability.poses _ a x (HAdd.hAdd n i))
+            (TurmiteLean.Redraw.Probability.poses _ a x j))))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Paired.forced_physical :
+  forall {k t : Nat} {v : TurmiteLean.Highways.Word} {a : Nat},
+  TurmiteLean.Redraw.Both v → LT.lt a (TurmiteLean.Redraw.size v) → Eq (TurmiteLean.Redraw.tag v a) Option.none →
+  (forall (u : Nat → TurmiteLean.Redraw.Probability.Ranks v),
+  TurmiteLean.Redraw.Probability.Paired.History (TurmiteLean.Redraw.Probability.actual a u) k t → Eq
+      (HMod.hMod k (OfNat.ofNat 2)) (OfNat.ofNat 1) →
+  Exists
+    (fun (n : Nat) =>
+    And (TurmiteLean.Redraw.Probability.Paired.Lap (TurmiteLean.Redraw.Probability.actual a u) t n) (LE.le n t))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Ports.first_right_span :
+  forall {v : TurmiteLean.Highways.Word},
+  TurmiteLean.Redraw.Both v → TurmiteLean.Redraw.Probability.Ports.Balanced v → Eq
+    (tsum
+      (fun (n : Nat) =>
+      DFunLike.coe (TurmiteLean.Redraw.Probability.plane v)
+        (Set.preimage TurmiteLean.Redraw.Probability.Ports.directed (TurmiteLean.Redraw.Probability.Ports.rightTail n)))
+      (SummationFilter.unconditional Nat)) Top.top :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Paired.second_tail :
+  forall {v : TurmiteLean.Highways.Word} (V : TurmiteLean.Redraw.Both v) {a : Nat},
+  LT.lt a (TurmiteLean.Redraw.size v) → Eq (TurmiteLean.Redraw.tag v a) Option.none →
+  TurmiteLean.Redraw.Probability.Ports.Balanced v → (forall (n : Nat),
+  LE.le
+    (DFunLike.coe (TurmiteLean.Redraw.Probability.plane v)
+      (Set.preimage TurmiteLean.Redraw.Probability.Ports.directed (TurmiteLean.Redraw.Probability.Ports.rightTail n)))
+    (DFunLike.coe (TurmiteLean.Redraw.Probability.physicalLaw _ a)
+      (TurmiteLean.Redraw.Probability.Ports.Gap (OfNat.ofNat 1) n))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Paired.even_infinite :
+  forall {v : TurmiteLean.Highways.Word} (V : TurmiteLean.Redraw.Both v) {a : Nat},
+  LT.lt a (TurmiteLean.Redraw.size v) → Eq (TurmiteLean.Redraw.tag v a) Option.none →
+  TurmiteLean.Redraw.Probability.Ports.Balanced v → (forall (m : Nat),
+  Eq
+    (MeasureTheory.lintegral (TurmiteLean.Redraw.Probability.physicalLaw _ a)
+      (fun (p : Nat → TurmiteLean.EvenDilation.Position) =>
+      TurmiteLean.Redraw.Probability.Ports.duration (HAdd.hAdd (HMul.hMul (OfNat.ofNat 2) m) (OfNat.ofNat 1)) p))
+    Top.top) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Paired.all_infinite :
+  forall {v : TurmiteLean.Highways.Word} (V : TurmiteLean.Redraw.Both v) {a : Nat},
+  LT.lt a (TurmiteLean.Redraw.size v) → Eq (TurmiteLean.Redraw.tag v a) Option.none →
+  TurmiteLean.Redraw.Probability.Ports.Balanced v → (forall (m : Nat),
+  Eq
+    (MeasureTheory.lintegral (TurmiteLean.Redraw.Probability.physicalLaw _ a)
+      (fun (p : Nat → TurmiteLean.EvenDilation.Position) => TurmiteLean.Redraw.Probability.Ports.duration m p))
+    Top.top) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Paired.locked_finite :
+  forall {v : TurmiteLean.Highways.Word} (V : TurmiteLean.Redraw.Both v) {a : Nat},
+  LT.lt a (TurmiteLean.Redraw.size v) → Ne (TurmiteLean.Redraw.tag v a) Option.none → (forall (k : Nat),
+  And
+    (Filter.Eventually
+      (fun (p : TurmiteLean.Redraw.Probability.Ports.Trace) =>
+      LE.le (TurmiteLean.Redraw.Probability.Ports.duration k p)
+        (Nat.cast (TurmiteLean.Redraw.Probability.Paired.horizon (OfNat.ofNat 0) k)))
+      (MeasureTheory.ae (TurmiteLean.Redraw.Probability.physicalLaw _ a)))
+    (LT.lt
+      (MeasureTheory.lintegral (TurmiteLean.Redraw.Probability.physicalLaw _ a)
+        (fun (p : Nat → TurmiteLean.EvenDilation.Position) => TurmiteLean.Redraw.Probability.Ports.duration k p))
+      Top.top)) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Paired.physical_pair :
+  forall {v : TurmiteLean.Highways.Word} {a k t n m : Nat},
+  TurmiteLean.Redraw.Both v → LT.lt a (TurmiteLean.Redraw.size v) → Eq (TurmiteLean.Redraw.tag v a) Option.none →
+  (forall (u : Nat → TurmiteLean.Redraw.Probability.Ranks v),
+  TurmiteLean.Redraw.Probability.Paired.History (TurmiteLean.Redraw.Probability.actual a u)
+      (HMul.hMul (OfNat.ofNat 2) k) t →
+  TurmiteLean.Redraw.Probability.Paired.Lap (TurmiteLean.Redraw.Probability.actual a u) t n →
+  TurmiteLean.Redraw.Probability.Paired.Lap (TurmiteLean.Redraw.Probability.actual a u) (HAdd.hAdd t n) m → And
+    (TurmiteLean.Redraw.Probability.Paired.SamePort (TurmiteLean.Redraw.Probability.actual a u) t n m)
+    (And
+      (Eq
+        (TurmiteLean.Redraw.Probability.Ports.duration (HMul.hMul (OfNat.ofNat 2) k)
+          (TurmiteLean.Redraw.Probability.actual a u)) (Nat.cast n))
+      (Eq
+        (TurmiteLean.Redraw.Probability.Ports.duration (HAdd.hAdd (HMul.hMul (OfNat.ofNat 2) k) (OfNat.ofNat 1))
+          (TurmiteLean.Redraw.Probability.actual a u)) (Nat.cast m)))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Paired.physical_first_two :
+  forall {v : TurmiteLean.Highways.Word} {a n m : Nat},
+  TurmiteLean.Redraw.Both v → LT.lt a (TurmiteLean.Redraw.size v) → Eq (TurmiteLean.Redraw.tag v a) Option.none →
+  (forall (u : Nat → TurmiteLean.Redraw.Probability.Ranks v),
+  TurmiteLean.Redraw.Probability.Paired.Lap (TurmiteLean.Redraw.Probability.actual a u) (OfNat.ofNat 0) n →
+  TurmiteLean.Redraw.Probability.Paired.Lap (TurmiteLean.Redraw.Probability.actual a u) n m → And
+    (TurmiteLean.Redraw.Probability.Paired.SamePort (TurmiteLean.Redraw.Probability.actual a u) (OfNat.ofNat 0) n m)
+    (And (LE.le m n)
+      (forall (i : Nat),
+      LT.lt i m → Exists
+        (fun (j : Nat) =>
+        And (LT.lt j n)
+          (Eq (TurmiteLean.Redraw.Probability.actual a u (HAdd.hAdd n i))
+            (TurmiteLean.Redraw.Probability.actual a u j)))))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Paired.History.duration_eq :
+  forall {k t n : Nat} {p : TurmiteLean.Redraw.Probability.Ports.Trace},
+  TurmiteLean.Redraw.Probability.Paired.History p k t → TurmiteLean.Redraw.Probability.Paired.Lap p t n → Eq
+    (TurmiteLean.Redraw.Probability.Ports.duration k p) (Nat.cast n) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Paired.cap_formula (B : Nat) :
+  Eq (TurmiteLean.Redraw.Probability.Paired.cap B)
+    (HAdd.hAdd (OfNat.ofNat 4)
+      (HMul.hMul (OfNat.ofNat 4)
+        (HPow.hPow (HAdd.hAdd (HMul.hMul (OfNat.ofNat 2) B) (OfNat.ofNat 3)) (OfNat.ofNat 2)))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Paired.reset_probability :
+  forall {v : TurmiteLean.Highways.Word},
+  TurmiteLean.Redraw.Probability.Ports.Balanced v → Eq
+    (DFunLike.coe (TurmiteLean.Redraw.Probability.iid v) TurmiteLean.Redraw.Probability.Ports.front)
+    (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 16)) :=
+  _
+
+axiom propext {a b : Prop} : Iff a b → Eq a b
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α

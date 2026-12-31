@@ -6,6 +6,8 @@ A **turmite** here is a single walker with a cyclic word of left and right turns
 
 ## Check the results
 
+[Paired exits and infinite means in the mirror redraw](studies/paired-exits/PAPER.md) proves that from a free start at balance, all laps finish almost surely and every lap has infinite mean length. Each consecutive pair shares an exit. [Lean proofs and independent verification](studies/paired-exits/)
+
 [Why every mirror lap closes](studies/mirror-half-plane/PAPER.md) gives a direct Lean proof that the mirror redraw almost surely returns home after every lap. With equal turn counts and a free start, every odd-numbered lap has infinite mean length. [Proofs and replay](studies/mirror-half-plane/)
 
 [What the doubled ant remembers](studies/doubled-ant/PAPER.md) reconstructs lap signatures from unordered corner observations of the doubled ant. Counts at multipliers 1, 2, 3 and 5 determine the number of distinct records at every multiplier. [Lean results and experiments](studies/doubled-ant/)

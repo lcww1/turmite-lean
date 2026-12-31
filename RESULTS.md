@@ -2,6 +2,10 @@
 
 [Check a proof](studies/verification/) · [Project overview](README.md)
 
+## Paired exits and infinite means in the mirror redraw
+
+The [paired-exits paper](studies/paired-exits/PAPER.md) resolves the even-lap question. From a free start with equal turn counts, [all laps end almost surely and every fixed lap has infinite mean](studies/paired-exits/Paired/Returns.lean). [Successive pairs share their exit](studies/paired-exits/Paired/Corollaries.lean), even when the paths differ. A [uniformly locked start](studies/paired-exits/Paired/Locked.lean) gives bounded support for each fixed lap. [Replay and Nanoda verification](studies/paired-exits/)
+
 ## Why every mirror lap closes
 
 The [half-plane proof](studies/mirror-half-plane/PAPER.md) uses reversal, stationary transport and finite changes of mirror tiles. Lean proves [recurrence and arbitrarily late returns](studies/mirror-half-plane/MirrorProbability/Recurrence.lean) in the ideal redraw for finite doubled words with both turns and any valid uniform start. For equal turn counts and a free start, the [odd-lap theorem](studies/mirror-half-plane/MirrorProbability/Odd.lean) gives infinite mean duration on every odd-numbered lap. The [verification guide](studies/mirror-half-plane/) includes a separate conditional grid comparison and an independent Nanoda check.

@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'studies/mirror-half-plane/**'
+      - 'studies/paired-exits/**'
       - 'studies/doubled-ant/**'
       - 'studies/mirror-redraw/**/*.lean'
       - 'studies/corner-counts/**/*.lean'
@@ -15,6 +16,7 @@ on:
   pull_request:
     paths:
       - 'studies/mirror-half-plane/**'
+      - 'studies/paired-exits/**'
       - 'studies/doubled-ant/**'
       - 'studies/mirror-redraw/**/*.lean'
       - 'studies/corner-counts/**/*.lean'
@@ -60,3 +62,12 @@ jobs:
         run: |
           lake env lean verification/North.lean > north.log
           diff -u verification/north.log north.log
+      - name: Check the paired-exit proofs, return times and example walks
+        working-directory: studies/paired-exits
+        run: |
+          sha256sum -c SHA256SUMS
+          python3 -B -u checks/replay.py "$RUNNER_TEMP/mirror-study" "$RUNNER_TEMP/paired-check" --lean-only
+          diff -u verification/roots.txt "$RUNNER_TEMP/paired-check/roots.txt"
+          diff -u verification/axioms.txt "$RUNNER_TEMP/paired-check/axioms.txt"
+          python3 -B checks/examples.py > "$RUNNER_TEMP/paired-examples.json"
+          diff -u verification/examples.json "$RUNNER_TEMP/paired-examples.json"
