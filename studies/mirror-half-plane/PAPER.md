@@ -6,7 +6,7 @@ In the ideal mirror redraw, the ant almost surely returns home at arbitrarily la
 
 **The model.** Double each letter of a finite word $v$ to form the colour wheel. At each step the ant turns 90 degrees left or right according to the colour, advances that cell’s colour by one slot and moves one cell. Home means the origin facing north. A lap runs from home to the next strictly later visit in that same pose.
 
-In each lap, on first touching a pair of cells reflected across $y=-1/2$, redraw the pair’s opening colour uniformly within its class. Even slots form the free class. Odd slots are locked and split into two classes by their turn. Numbering starts at zero, so a blank start at zero is free. A free draw turns right with probability $p$, the fraction of right turns in $v$. Lean uses this finite-word law. The half-plane argument below extends on paper to independent turns with any common real bias $0<p<1$. It only needs positive probability for each turn.
+In each lap, on first touching a pair of cells reflected across $y=-1/2$, redraw the pair’s opening colour uniformly within its class. Even slots form the free class. Odd slots are locked and split into two classes by their turn. Numbering starts at zero, so a blank start at zero is free. A free draw turns right with probability $p$, the fraction of right turns in $v$. Lean uses this finite-word law. The half-plane argument below extends on paper to independent turns with any common real bias $0\lt p\lt 1$. It only needs positive probability for each turn.
 
 The [published paper](https://github.com/lcww1/turmite-lean/blob/16218515e6b8b1751f1eeb7dc305f1c4c11ea00d/studies/mirror-redraw/PAPER.md#5-finite-laps-with-infinite-mean-length) obtains closure from Harris’s square-lattice nonpercolation theorem. Here we prove a sufficient exit statement directly. Every path entering through the bottom of a random half-plane leaves it in finite time, almost surely, even after arbitrary finite changes. The argument never needs a theorem about percolation in the full plane.
 
@@ -37,8 +37,8 @@ If at most one source reaches each target, the sum on the right is the mass of t
 Apply the estimate at each time $n$ and sum over $n$. The disjointness just proved gives
 
 $$
- \sum_n \mu\!\left(\bigcup_j H_n(0,j)\right)
- \le \sum_n \mu\!\left(\bigcup_i H_n(i,0)\right)
+ \sum_n \mu\left(\bigcup_j H_n(0,j)\right)
+ \le \sum_n \mu\left(\bigcup_i H_n(i,0)\right)
  \le 2.
 $$
 

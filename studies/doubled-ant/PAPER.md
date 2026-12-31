@@ -47,7 +47,7 @@ In the upper half write `A` for entry into A facing north, `a` for entry facing 
 
 A double visit requires an even opening index in that cell. For `Ab` the two indices have the same parity. A **valid signature** satisfies the table and these restrictions. Within each row the count pairs are distinct. Given $w,i,j$, the counts therefore determine the ordered entries. We may use $(i,j,x,y)$ as the signature without forgetting the order *within* a lap.
 
-For copy $m$ with $0\le m<k$ write $p=ki+mx$ and $q=kj+my$. If `B` occurs, let $u,v$ count the entries into A and B strictly before it. Read the following four-tuples modulo $kn$.
+For copy $m$ with $0\le m\lt k$ write $p=ki+mx$ and $q=kj+my$. If `B` occurs, let $u,v$ count the entries into A and B strictly before it. Read the following four-tuples modulo $kn$.
 
 | Heading | When present | Record indices |
 |---|---|---|
@@ -85,7 +85,7 @@ Since $n$ is even, 4 divides $2n$, so the divisibility tests are independent of 
 
 ![North and south tests for two signatures with the same opening](decoder.svg)
 
-*Figure 1. Two valid signatures for RRLL with opening indices 0 and 2. They share their first north row. The outlined row identifies each signature without any knowledge of the other rows in its lap.*
+*Figure 1.* Two valid signatures for RRLL with opening indices 0 and 2. They share their first north row. The outlined row identifies each signature without any knowledge of the other rows in its lap.
 
 Each occurrence of a valid signature has exactly one selected row, and that row identifies its source. Applying the test to a set gives the exact support. Applying it to a multiset gives the histogram. The lap repetition theorem partitions the physical window into exactly these blocks. The same identifying row works whenever the signature appears, which proves the all-time support statement by taking the union over laps. Finally, apply the four-row table to every decoded signature at the desired multiplier. Add the weights of coincident records. ∎
 
@@ -104,7 +104,7 @@ Let $H$ be any subset of a valid catalogue $G$. The doubled record sets generate
 **Theorem 2.** Fix the base word and any set of valid signatures, independently of $k$. Write $C(k)$ for the number of distinct generated records at multiplier $k$, either for one heading or for all four. There are coefficients $a,b,c,d$ such that for **every** positive integer $k$,
 
 $$
- C(k)=ak+b+c\,\mathbf 1_{2\mid k}+d\,\mathbf 1_{3\mid k}.
+ C(k)=ak+b+c\thinspace \mathbf 1_{2\mid k}+d\thinspace \mathbf 1_{3\mid k}.
 $$
 
 For a fixed finite histogram with positive integer weights the same formula holds for the number of records of any given positive multiplicity. In both statements $2a,2b,2c,d$ are integers. An indicator is one when its subscript holds and zero otherwise.
@@ -122,14 +122,14 @@ The same identity holds for the second coordinate. For fixed $x,y$, applying the
 Within each group divide the two opening coordinates by $k$. A signature now contributes the $k$ distinct points
 
 $$
-  (i,j)+t(x,y),\qquad t\in\{0,1/k,\ldots,(k-1)/k\}.
+  (i,j)+t(x,y),\qquad t\in\lbrace 0,1/k,\ldots,(k-1)/k\rbrace.
 $$
 
 The geometric segment includes its start and excludes its end. The possible directions are $(1,0),(1,1),(1,2),(2,1),(2,2)$. It remains to count intersections of finite nonempty families of these sampled segments.
 
 ### Parallel segments
 
-For equal directions a displacement along the line between two integral starts is an integral multiple of the direction. For $(2,2)$ this uses evenness of both starts. Thus such segments coincide or are disjoint. The only unequal parallel directions are $(1,1)$ and $(2,2)$. A unit segment can overlap just the first or just the second half of the long segment. In the first half the common samples solve $2m=m'$ and in the second $2m=k+m'$, with $0\le m,m'<k$. Their counts are $\lceil k/2\rceil$ and $\lfloor k/2\rfloor$, respectively. These are linear combinations of $k$, one and the even indicator with half-integer coefficients. An intersection demanding both halves is empty.
+For equal directions a displacement along the line between two integral starts is an integral multiple of the direction. For $(2,2)$ this uses evenness of both starts. Thus such segments coincide or are disjoint. The only unequal parallel directions are $(1,1)$ and $(2,2)$. A unit segment can overlap just the first or just the second half of the long segment. In the first half the common samples solve $2m=m'$ and in the second $2m=k+m'$, with $0\le m,m'\lt k$. Their counts are $\lceil k/2\rceil$ and $\lfloor k/2\rfloor$, respectively. These are linear combinations of $k$, one and the even indicator with half-integer coefficients. An intersection demanding both halves is empty.
 
 ### Nonparallel intersections
 
@@ -137,7 +137,7 @@ A family containing two nonparallel directions has at most one common point. Mem
 
 ![Two segments with a common point at thirds and two overlapping diagonals](intersections.svg)
 
-*Figure 2. On the left the two segments meet at $(2/3,10/3)$. On the right the two diagonals are separated vertically for clarity. Their common samples lie at parameters 0, 2/5 and 4/5 on the unit segment when the multiplier is five. Filled dots denote included samples and open circles denote excluded ends.*
+*Figure 2.* On the left the two segments meet at $(2/3,10/3)$. On the right the two diagonals are separated vertically for clarity. Their common samples lie at parameters 0, 2/5 and 4/5 on the unit segment when the multiplier is five. Filled dots denote included samples and open circles denote excluded ends.
 
 The only nonzero absolute determinants are 1, 2 and 3. The value 3 occurs only between $(1,2)$ and $(2,1)$. If any parameter has denominator 3, every direction nonparallel to its own must be the other member of that pair. Each of these directions has only itself as a parallel direction in the list. All denominators then divide 3. Otherwise every denominator divides 2. The least common denominator can therefore be 1, 2 or 3. A separate correction for multiples of six never arises. The intersection contributes zero, a constant one, or a single divisibility indicator.
 
@@ -156,7 +156,7 @@ There is a useful special case. Each south record tells us its own direction $(x
 Take just the two valid signatures in Figure 1. Their north record sets have $k$ members each and share $\lceil k/2\rceil$. Their union has size
 
 $$
- 2k-\lceil k/2\rceil=\tfrac32 k-\tfrac12+\tfrac12\,\mathbf 1_{2\mid k}.
+ 2k-\lceil k/2\rceil=\tfrac32 k-\tfrac12+\tfrac12\thinspace \mathbf 1_{2\mid k}.
 $$
 
 This example concerns a subset of the catalogue. It makes no assertion that these two signatures occur alone in a blank walk.
@@ -172,7 +172,7 @@ $$
 \end{aligned}
 $$
 
-For the 5,000-move example this gives $132k-17-6\,\mathbf 1_{3\mid k}$. At multiplier 12 it gives $1{,}584-17-6=1{,}561$. The all-time count for the same rule follows by applying the published `RRLL` formula at $2k$. It is $152k-22-6\,\mathbf 1_{3\mid k}$. The 330 completed laps cover only 50 signatures, and extending those same laps to more multipliers cannot reveal any additional signature.
+For the 5,000-move example this gives $132k-17-6\thinspace \mathbf 1_{3\mid k}$. At multiplier 12 it gives $1{,}584-17-6=1{,}561$. The all-time count for the same rule follows by applying the published `RRLL` formula at $2k$. It is $152k-22-6\thinspace \mathbf 1_{3\mid k}$. The 330 completed laps cover only 50 signatures, and extending those same laps to more multipliers cannot reveal any additional signature.
 
 ### The doubled walk as a check on the catalogue
 
@@ -186,7 +186,7 @@ We used the earlier reported return times and independently walked both the base
 | `RRRRLLLLLL` | 1,909,260 | 138,425 | 193 | 800 |
 | `RRLLRRLLLL` | 2,930,896 | 213,670 | 193 | 800 |
 
-For example, the `RRLLLL` catalogue gives 116, 284, 444 and 796 at multipliers 1, 2, 3 and 5. Its formula is $170k-54-2\,\mathbf 1_{2\mid k}-12\,\mathbf 1_{3\mid k}$. Coverage in this example remains a computational result. The [earlier proof status](https://github.com/lcww1/turmite-lean/blob/83d472277e4ecb61c9307509a11e86cff4e693a8/studies/corner-counts/PAPER.md#verification-boundary) is unchanged.
+For example, the `RRLLLL` catalogue gives 116, 284, 444 and 796 at multipliers 1, 2, 3 and 5. Its formula is $170k-54-2\thinspace \mathbf 1_{2\mid k}-12\thinspace \mathbf 1_{3\mid k}$. Coverage in this example remains a computational result. The [earlier proof status](https://github.com/lcww1/turmite-lean/blob/83d472277e4ecb61c9307509a11e86cff4e693a8/studies/corner-counts/PAPER.md#verification-boundary) is unchanged.
 
 ## 6. Direct tests
 
