@@ -1,0 +1,50 @@
+name: Corner counts replay
+
+on:
+  push:
+    paths:
+      - 'studies/corner-counts/**'
+      - 'studies/even-dilation/**/*.lean'
+      - 'TurmiteLean/**'
+      - 'lean-toolchain'
+      - 'LICENSE'
+      - '.github/workflows/corner_counts.yml'
+  pull_request:
+    paths:
+      - 'studies/corner-counts/**'
+      - 'studies/even-dilation/**/*.lean'
+      - 'TurmiteLean/**'
+      - 'lean-toolchain'
+      - 'LICENSE'
+      - '.github/workflows/corner_counts.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: "false"
+          use-github-cache: "false"
+          use-mathlib-cache: "false"
+      - name: Check the approved Lean inputs, replay the kernel and compare the records
+        shell: bash
+        run: |
+          work=$(mktemp -d "$RUNNER_TEMP/corner-counts.XXXXXXXX")
+          if ! python3 -B -u studies/corner-counts/replay.py "$work/replay"; then
+            shopt -s nullglob
+            for log in "$work"/replay/build/*.log "$work"/replay/*.txt; do
+              echo "Last lines of $log"
+              tail -n 20 "$log"
+            done
+            exit 1
+          fi
+          cat "$work/replay/article.txt"

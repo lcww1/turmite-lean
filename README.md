@@ -6,6 +6,8 @@ A **turmite** here is a single walker with a cyclic word of left and right turns
 
 ## Check the results
 
+[Exact local colour counts](studies/corner-counts/PAPER.md) explains why the blank ant `RRRRRRRRLLLL` produces exactly 296 of the 524 records allowed by the mirror model in *slow-ants*. The [Lean proofs](studies/corner-counts/) cover every positive dilation of `RRRRLL` and `RRLL`.
+
 [Exact lap repetition for even runs](studies/even-dilation/THEOREM.md) proves that from blank, repeating each letter of an even-run word k times repeats every lap k times, cell for cell and heading for heading. The [Lean proofs](studies/even-dilation/) also give the board throughout each lap and identify exactly when the initial phase permits a crossing invariant.
 
 [LRLL from one painted cell](studies/prepared-lrll/) transfers Henrique Balieiro’s RLRR Start05 proof. With index 3 at (−1,0) and zero elsewhere, the north-facing ant at the origin makes expanding circuits and has no translating highway. The blank start remains open.

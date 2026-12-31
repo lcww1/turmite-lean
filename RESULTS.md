@@ -2,6 +2,10 @@
 
 [Check a proof](studies/verification/) · [Project overview](README.md)
 
+## Exact local colour counts
+
+The [companion paper](studies/corner-counts/PAPER.md) counts headings and four colour indices around the starting corner. For `RRRRRRRRLLLL` exactly 296 records appear, all before time 29,680. The [Lean theorems](studies/corner-counts/Corner/Count.lean) also give exact counts of 130 and 201 for the double and triple of `RRLL`. The [proof guide and replay](studies/corner-counts/) distinguish these results from the computational lower bound in the 284 case.
+
 ## Exact lap repetition for even runs
 
 From blank, each lap of `LLRR` occurs twice in `LLLLRRRR`. The [dilation theorem](studies/even-dilation/THEOREM.md) proves the corresponding k-fold repetition for every word with even cyclic runs. A lap ends at the origin facing north. At k times a base return time, every board index is multiplied by k. For any time t and fixed cell and heading, the number of visits before move kt differs from k times the number before move t in the base walk by at most k−1. The [proof guide](studies/even-dilation/) also covers certified nonblank starts and the exact footprint formula.
