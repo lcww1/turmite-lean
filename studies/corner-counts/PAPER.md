@@ -86,9 +86,9 @@ Cell centres have integer coordinates, and grid vertices have half-integer coord
 
 Orient each grid side in its permitted direction of crossing. The parity of the cell and the heading axis force this direction, so the reverse crossing cannot occur. For a side $e$ write $l(e),r(e)$ for its endpoints to the left and right of an ant crossing it. Subtract the two parallel rays from those endpoints, choosing rays along the side. All terms except the side itself cancel, giving
 
-$$
+```math
  F(l(e))-F(r(e))=\mathbf{1}_{\{e\text{ is used}\}}. \tag{2}
-$$
+```
 
 A right turn preserves the right endpoint of the two consecutive sides. A left turn preserves the left endpoint. Since the difference in (2) is one for both sides, in either case the values at **both** corresponding endpoints agree. Following the entire contour gives a common value $h$ on right endpoints and $h+1$ on left endpoints.
 
@@ -127,7 +127,7 @@ $$
 
 ### Why four tempting records are impossible
 
-For the double of `RRRRLL`, suppose we temporarily restore `Ab` under LR. It would contribute only north records. The parity test requires $i,j$ to have the same parity, with $i$ in $\{4,5\}$ and $j$ in $\{0,1,2,3\}$. Its first-copy north record agrees with that of the list `A` at the same starting indices. In the second copy $x=y=1$, so $p=2i+1$ and $q=2j+1$. The four resulting tuples are
+For the double of `RRRRLL`, suppose we temporarily restore `Ab` under LR. It would contribute only north records. The parity test requires $i,j$ to have the same parity, with $i$ in $`\{4,5\}`$ and $j$ in $`\{0,1,2,3\}`$. Its first-copy north record agrees with that of the list `A` at the same starting indices. In the second copy $x=y=1$, so $p=2i+1$ and $q=2j+1$. The four resulting tuples are
 
 $$
  (9,1,1,9),\quad(9,5,5,9),\quad(11,3,3,11),\quad(11,7,7,11).
@@ -208,7 +208,7 @@ In particular, for a fixed base this count grows linearly in $k$.
 
 All changes of turn in an even-run word have the same index parity. If the pairs straddle index zero, rotate the last letter to the front and start the rotated base at uniform index one. The [phase identification](https://github.com/lcww1/turmite-lean/blob/7fc924cd2b7edd14c0101406b1a720e28bfaca93/studies/even-dilation/THEOREM.md#4-which-starts-are-covered) gives the same poses, with a constant offset $k$ modulo $kn$ on the expanded indices. This is a bijection on records. The uniform starting board has the required certificate and symmetry, so the upper argument still applies.
 
-For the lower bound, the first $k$ copies of the very first lap start with home records. Their origin indices advance by a fixed $x\in\{1,2\}$ between copies. The span $(k-1)x$ is less than $kn$, since $n\ge2$. The $k$ indices are distinct even after reducing modulo $kn$. ∎
+For the lower bound, the first $k$ copies of the very first lap start with home records. Their origin indices advance by a fixed $`x\in\{1,2\}`$ between copies. The span $(k-1)x$ is less than $kn$, since $n\ge2$. The $k$ indices are distinct even after reducing modulo $kn$. ∎
 
 For comparison, applying the mirror count directly to an expanded pair-aligned word gives $k^2$ times its base mirror count, since the three expressions at the start of the appendix are homogeneous of degree two. The shared copy number in (1) constrains the local colours jointly. This explains why the gap can grow even if the mirror count works perfectly for the base. The number of distinct records alone says nothing about their relative frequencies or a limiting distribution.
 
@@ -274,11 +274,11 @@ In an east row the last two indices are $q,p$. Subtract the index at $D$ from th
 * For $(2,0)$, type $(2,1)$ gives $kLn/2$. Type $(2,2)$ for LL gives another $(k-1)L^2/4$. The first coordinate modulo $2k$ fixes $m$, so these types coincide only at $m=0$.
 * For $(2,1)$, only `AbaB` contributes, giving $kLR/4$.
 
-For west restrict to lists containing `B`. In the reversed spelling $w'_t=w_{n-1-t}$ keep the same list and set $i'=-i-x$, $j'=-j-y$ modulo $n$ and $m'=k-1-m$. Both multiplicities are positive. The reversed word at the first transformed index reads the original letter at $i+x-1$, which is the same letter as at $i$ by pair alignment when $x=2$. The same holds at $j$. The double-entry parity restrictions persist, and applying the transformation twice returns the original choice. Indeed $p'\equiv-(p+x)$ and $q'\equiv-(q+y)$ modulo $kn$, with $u,v$ unchanged. Negating the four west indices and reversing their order gives $(p'+u,q'+v,q',p')$, the new east row. The east formula depends only on $R,L$, so $W_k=E_k$.
+For west restrict to lists containing `B`. In the reversed spelling $`w'_t=w_{n-1-t}`$ keep the same list and set $i'=-i-x$, $j'=-j-y$ modulo $n$ and $m'=k-1-m$. Both multiplicities are positive. The reversed word at the first transformed index reads the original letter at $i+x-1$, which is the same letter as at $i$ by pair alignment when $x=2$. The same holds at $j$. The double-entry parity restrictions persist, and applying the transformation twice returns the original choice. Indeed $p'\equiv-(p+x)$ and $q'\equiv-(q+y)$ modulo $kn$, with $u,v$ unchanged. Negating the four west indices and reversing their order gives $(p'+u,q'+v,q',p')$, the new east row. The east formula depends only on $R,L$, so $W_k=E_k$.
 
 ### South
 
-The same mirror-pair differences, $A-D$ and $B-C$ in terms of indices, recover $x,y\in\{1,2\}$ modulo $kn$. These residues are distinct for $kn\ge2$. The last two indices recover the opening pair. For RR there are $R^2$ choices of starting indices. For RL the lists `ABb` and `ABab` contribute $RL/2+RL/4$. For LR the lists `AaB` and `AbaB` give the same total. For LL the lists `Ab` and `AaBb` give $L^2/2+L^2/4$. Each choice gives $k$ distinct outputs. This proves the stated formulas. ∎
+The same mirror-pair differences, $A-D$ and $B-C$ in terms of indices, recover $`x,y\in\{1,2\}`$ modulo $kn$. These residues are distinct for $kn\ge2$. The last two indices recover the opening pair. For RR there are $R^2$ choices of starting indices. For RL the lists `ABb` and `ABab` contribute $RL/2+RL/4$. For LR the lists `AaB` and `AbaB` give the same total. For LL the lists `Ab` and `AaBb` give $L^2/2+L^2/4$. Each choice gives $k$ distinct outputs. This proves the stated formulas. ∎
 
 ## Sources and contributions
 
