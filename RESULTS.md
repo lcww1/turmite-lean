@@ -2,6 +2,10 @@
 
 [Check a proof](studies/verification/) · [Project overview](README.md)
 
+## Any bias keeps the mirror ant near home
+
+In the [ideal mirror redraw](studies/mirror-bias/PAPER.md) with both turns possible, a free start and unequal turn probabilities, the ant visits every cell infinitely often while its range grows logarithmically in completed laps. The [Lean range theorem](studies/mirror-bias/Bias/Subcritical.lean) covers finite words. The [technical supplement](studies/mirror-bias/PERCOLATION.md) proves exponential connection decay below one half. At balance [at least half the laps](studies/mirror-bias/Bias/Half.lean) take four moves in the long run, even [after filtering by a fixed lock threshold](studies/mirror-bias/Bias/Qualify.lean). [Proofs and verification scope](studies/mirror-bias/)
+
 ## How many locks does the mirror ant leave behind?
 
 For the [ideal mirror redraw](studies/lock-counts/PAPER.md) from a free start with both turns possible, the lock count [tends to infinity in probability](studies/lock-counts/Locks/Late.lean). With probability one, the [fraction of homecomings](studies/lock-counts/Locks/Sample.lean) at or below any fixed count tends to zero. Whether the count eventually stays above each threshold remains open. At balance the [lower limiting fraction of four-move laps](studies/lock-counts/Locks/Frequency.lean) is at least three eighths. The [finite-region estimate](studies/lock-counts/Locks/Region.lean) bounds expected visits with every lock inside a prescribed region. [Lean replay and Nanoda verification](studies/lock-counts/)

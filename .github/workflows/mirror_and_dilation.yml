@@ -8,6 +8,7 @@ on:
       - 'studies/coming-home/**'
       - 'studies/never-start-over/**'
       - 'studies/lock-counts/**'
+      - 'studies/mirror-bias/**'
       - 'studies/doubled-ant/**'
       - 'studies/mirror-redraw/**/*.lean'
       - 'studies/corner-counts/**/*.lean'
@@ -23,6 +24,7 @@ on:
       - 'studies/coming-home/**'
       - 'studies/never-start-over/**'
       - 'studies/lock-counts/**'
+      - 'studies/mirror-bias/**'
       - 'studies/doubled-ant/**'
       - 'studies/mirror-redraw/**/*.lean'
       - 'studies/corner-counts/**/*.lean'
@@ -59,7 +61,9 @@ jobs:
           lake exe cache get Mathlib.Probability.ProductMeasure Mathlib.Probability.Independence.InfinitePi \
             Mathlib.MeasureTheory.Measure.MeasuredSets Mathlib.Probability.BorelCantelli \
             Mathlib.Data.Rat.Lemmas Mathlib.Tactic.Linarith Mathlib.Tactic.LinearCombination \
-            Mathlib.Tactic.NormNum Mathlib.Tactic.Ring
+            Mathlib.Tactic.NormNum Mathlib.Tactic.Ring \
+            Mathlib.Probability.StrongLaw Mathlib.Probability.Independence.Integration \
+            Mathlib.Analysis.Calculus.Deriv.MeanValue
       - name: Build the proofs, audit axioms, replay the kernel and reproduce the walks
         working-directory: ${{ runner.temp }}/mirror-study
         run: python3 -B -u replay.py
@@ -124,3 +128,25 @@ jobs:
           diff -u verification/examples.log "$RUNNER_TEMP/locks-examples.log"
           (cd "$RUNNER_TEMP" && python3 -B "$OLDPWD/diagram.py")
           diff -u switch.svg "$RUNNER_TEMP/switch.svg"
+      - name: Build and replay the bias and percolation proofs
+        working-directory: studies/mirror-bias
+        run: |
+          sha256sum -c SHA256SUMS
+          project="$RUNNER_TEMP/mirror-study"
+          cp -R Bias Bias.lean "$project/"
+          printf '\n[[lean_lib]]\nname = "Bias"\n' >> "$project/lakefile.toml"
+          (cd "$project" && lake build Bias)
+          python3 -B -u checks/replay.py "$project" "$RUNNER_TEMP/bias-check" --lean-only
+          diff -u verification/roots.txt "$RUNNER_TEMP/bias-check/roots.txt"
+          diff -u verification/axioms.txt "$RUNNER_TEMP/bias-check/axioms.txt"
+      - name: Reproduce the bias examples and six illustrations
+        working-directory: studies/mirror-bias
+        run: |
+          set -eo pipefail
+          python3 -B check.py | diff -u verification/checks.csv -
+          python3 -B squares.py | diff -u verification/squares.log -
+          python3 -B wheel.py | diff -u wheel.log -
+          python3 -B witness.py | diff -u trace.txt -
+          python3 -B example.py | diff -u example.txt -
+          python3 -B diagram.py
+          sha256sum -c SHA256SUMS

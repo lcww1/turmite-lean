@@ -6,6 +6,8 @@ A **turmite** here is a single walker with a cyclic word of left and right turns
 
 ## Check the results
 
+[Any bias keeps the mirror ant near home](studies/mirror-bias/PAPER.md) shows that even a slight preference for one turn makes the range grow logarithmically with the number of trips home. At balance, at least half of all laps in the long run take just four moves. [Percolation supplement](studies/mirror-bias/PERCOLATION.md) · [Lean proofs and replay](studies/mirror-bias/)
+
 [Six skips on a clockwise LRRRL square](studies/lrrrl-six-skips/) gives a sharp local bound. With 16 visits to each fresh corner, the ant can traverse at most 44 edges of that square, counting repetitions. The hand proof and Lean verification allow arbitrary excursions between visits. The highway question remains open.
 
 [How many locks does the mirror ant leave behind?](studies/lock-counts/PAPER.md) shows that homecomings with at most any fixed number of locks become rare. At balance, at least three eighths of laps in the long run take just four moves. [Lean proofs and independent verification](studies/lock-counts/)
