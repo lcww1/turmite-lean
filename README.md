@@ -6,7 +6,7 @@ A **turmite** here is a single walker with a cyclic word of left and right turns
 
 ## Check the results
 
-[Blank RRRLL through a trillion moves](studies/rrrll-449/) proves that the right-hand room stays within 449 of its starting label in each coordinate and the ant stays within 450 of its starting site. The Lean proof builds on Josh Miller’s *Homing Ants* and checks all 33,628 rows of the new certificate.
+[Blank RRRLL through a trillion moves](studies/rrrll-274/) improves the room bound from [449](studies/rrrll-449/) to **274** and the head bound from 450 to **275** in each coordinate. The Lean proof builds on [Josh Miller’s *Homing Ants*](https://github.com/josh150/homing-ants/tree/676973e9749ace20fe60731800acd8915ff425cd) and checks 138,834 rows.
 
 [Two three-square obstructions for LRRRL](studies/lrrrl-three-square-proofs/) proves two local incompatibilities in Lean. One uses visits through six. The other needs just two first visits and one fifth visit.
 

@@ -4,7 +4,7 @@
 
 ## Blank RRRLL through a trillion moves
 
-The [Lean theorems](studies/rrrll-449/Result.lean) bound the maximum coordinate displacement by 449 for the right-hand room and 450 for the head, for any initial pose on a blank board. The [proof and replay](studies/rrrll-449/) combine Josh Miller’s crossing prices and local table method with a parity count across straight cuts.
+For any initial site and heading with every cell at phase zero, the [Lean theorems](studies/rrrll-274/Final.lean) bound the maximum displacement in either coordinate by **274 for the right-hand room** and **275 for the head**. Reaching room displacement 275 requires at least 1,035,481,611,433 moves. The [proof and replay](studies/rrrll-274/) extend Josh Miller’s right-room model, crossing prices and local table method with a saving on each entry across a straight cut. [Previous 449 proof](studies/rrrll-449/) · [Axiom report](studies/rrrll-274/verification.txt)
 
 ## Any bias keeps the mirror ant near home
 
