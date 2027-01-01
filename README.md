@@ -6,6 +6,8 @@ A **turmite** here is a single walker with a cyclic word of left and right turns
 
 ## Check the results
 
+[The mirror ant may never start over](studies/never-start-over/PAPER.md) answers the reset question. From a free start with both turns possible, the ant has a positive chance of never resetting. With probability one it comes home infinitely often but resets only finitely many times. [Lean proofs and independent verification](studies/never-start-over/)
+
 [Coming home and starting over](studies/coming-home/PAPER.md) asks when the mirror ant leaves every tile free again. From a free start with both turns possible, the chance of a reset within two laps is at least one half. Yet the expected wait is infinite and resets have zero density almost surely. [Lean proofs and independent verification](studies/coming-home/)
 
 [Paired exits and infinite means in the mirror redraw](studies/paired-exits/PAPER.md) proves that from a free start at balance, all laps finish almost surely and every lap has infinite mean length. Each consecutive pair shares an exit. [Lean proofs and independent verification](studies/paired-exits/)

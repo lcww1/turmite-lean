@@ -1,0 +1,238 @@
+theorem TurmiteLean.Redraw.Probability.Escape.bridge :
+  forall {B n : Nat} (v : TurmiteLean.Highways.Word) (w : TurmiteLean.Redraw.Probability.Escape.Code B n) (t : Fin B),
+  Exists
+    (fun (y : TurmiteLean.Redraw.Probability.Home.Mask) =>
+    And
+      (LE.le
+        (HPow.hPow (TurmiteLean.Redraw.Probability.Escape.low v)
+          (HAdd.hAdd (HAdd.hAdd (HMul.hMul (OfNat.ofNat 12) n) (HMul.hMul (OfNat.ofNat 8) B)) (OfNat.ofNat 6)))
+        (HMul.hMul (TurmiteLean.Redraw.Probability.Home.weight v (TurmiteLean.Redraw.Probability.Escape.node w))
+          (TurmiteLean.Redraw.Probability.Home.kernel v (TurmiteLean.Redraw.Probability.Escape.node w) y)))
+      (LE.le
+        (HPow.hPow (TurmiteLean.Redraw.Probability.Escape.low v)
+          (HAdd.hAdd (HAdd.hAdd (HMul.hMul (OfNat.ofNat 12) n) (HMul.hMul (OfNat.ofNat 8) B)) (OfNat.ofNat 6)))
+        (HMul.hMul
+          (TurmiteLean.Redraw.Probability.Home.weight v
+            (TurmiteLean.Redraw.Probability.Escape.node (TurmiteLean.Redraw.Probability.Escape.extend w t)))
+          (TurmiteLean.Redraw.Probability.Home.kernel v
+            (TurmiteLean.Redraw.Probability.Escape.node (TurmiteLean.Redraw.Probability.Escape.extend w t)) y)))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Escape.code_inj :
+  forall {B n : Nat}, Function.Injective TurmiteLean.Redraw.Probability.Escape.node :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Escape.pot_mass :
+  forall {v : TurmiteLean.Highways.Word},
+  TurmiteLean.Redraw.Both v → (forall (N : Nat),
+  LE.le
+    (tsum
+      (fun (x : TurmiteLean.Redraw.Probability.Home.Mask) =>
+      HMul.hMul (TurmiteLean.Redraw.Probability.Home.weight v x) (TurmiteLean.Redraw.Probability.Escape.pot v N x))
+      (SummationFilter.unconditional TurmiteLean.Redraw.Probability.Home.Mask))
+    (HAdd.hAdd (Nat.cast N) (OfNat.ofNat 1))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Escape.energy :
+  forall {v : TurmiteLean.Highways.Word},
+  TurmiteLean.Redraw.Both v → (forall (N : Nat),
+  LE.le
+    (tsum
+      (fun (x : TurmiteLean.Redraw.Probability.Home.Mask) =>
+      TurmiteLean.Redraw.Probability.Escape.cost v (TurmiteLean.Redraw.Probability.Escape.pot v N) x)
+      (SummationFilter.unconditional TurmiteLean.Redraw.Probability.Home.Mask))
+    (HMul.hMul (OfNat.ofNat 2)
+      (TurmiteLean.Redraw.Probability.Home.tail v (HAdd.hAdd N (OfNat.ofNat 1)) EmptyCollection.emptyCollection))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Escape.step_energy :
+  forall {v : TurmiteLean.Highways.Word} {B : Nat},
+  TurmiteLean.Redraw.Both v → (forall (N n : Nat) (t : Fin B),
+  LE.le
+    (HMul.hMul
+      (HPow.hPow (TurmiteLean.Redraw.Probability.Escape.q v)
+        (HAdd.hAdd (HAdd.hAdd (HMul.hMul (OfNat.ofNat 12) n) (HMul.hMul (OfNat.ofNat 8) B)) (OfNat.ofNat 6)))
+      (Finset.sum Finset.univ
+        (fun (w : TurmiteLean.Redraw.Probability.Escape.Code B n) =>
+        HPow.hPow
+          (HSub.hSub (TurmiteLean.Redraw.Probability.Escape.value v N (TurmiteLean.Redraw.Probability.Escape.node w))
+            (TurmiteLean.Redraw.Probability.Escape.value v N
+              (TurmiteLean.Redraw.Probability.Escape.node (TurmiteLean.Redraw.Probability.Escape.extend w t))))
+          (OfNat.ofNat 2))))
+    (HMul.hMul (OfNat.ofNat 8)
+      (ENNReal.toReal
+        (TurmiteLean.Redraw.Probability.Home.tail v (HAdd.hAdd N (OfNat.ofNat 1)) EmptyCollection.emptyCollection)))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Escape.escape_bound :
+  forall {v : TurmiteLean.Highways.Word} {B : Nat},
+  TurmiteLean.Redraw.Both v → LE.le (OfNat.ofNat 4)
+      (HMul.hMul (Nat.cast B) (HPow.hPow (TurmiteLean.Redraw.Probability.Escape.q v) (OfNat.ofNat 12))) →
+  (forall (N : Nat),
+  LE.le
+    (HDiv.hDiv
+      (HPow.hPow (TurmiteLean.Redraw.Probability.Escape.q v) (HAdd.hAdd (HMul.hMul (OfNat.ofNat 8) B) (OfNat.ofNat 6)))
+      (OfNat.ofNat 128))
+    (ENNReal.toReal (TurmiteLean.Redraw.Probability.Home.tail v N EmptyCollection.emptyCollection))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Escape.escape :
+  forall {v : TurmiteLean.Highways.Word} (V : TurmiteLean.Redraw.Both v) {B : Nat},
+  LE.le (OfNat.ofNat 4)
+      (HMul.hMul (Nat.cast B) (HPow.hPow (TurmiteLean.Redraw.Probability.Escape.q v) (OfNat.ofNat 12))) →
+  LE.le
+    (HDiv.hDiv
+      (HPow.hPow (TurmiteLean.Redraw.Probability.Escape.q v) (HAdd.hAdd (HMul.hMul (OfNat.ofNat 8) B) (OfNat.ofNat 6)))
+      (OfNat.ofNat 128))
+    (ENNReal.toReal
+      (DFunLike.coe (TurmiteLean.Redraw.Probability.Home.law _) TurmiteLean.Redraw.Probability.Escape.never)) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Escape.positive_escape :
+  forall {v : TurmiteLean.Highways.Word} (V : TurmiteLean.Redraw.Both v),
+  LT.lt (OfNat.ofNat 0)
+    (DFunLike.coe (TurmiteLean.Redraw.Probability.Home.law _) TurmiteLean.Redraw.Probability.Escape.never) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Escape.return_lt :
+  forall {v : TurmiteLean.Highways.Word} (V : TurmiteLean.Redraw.Both v),
+  LT.lt
+    (DFunLike.coe (TurmiteLean.Redraw.Probability.Home.law _)
+      (TurmiteLean.Redraw.Probability.Escape.reaches EmptyCollection.emptyCollection (OfNat.ofNat 1)))
+    (OfNat.ofNat 1) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Escape.return_lower :
+  forall {v : TurmiteLean.Highways.Word} (V : TurmiteLean.Redraw.Both v),
+  LE.le
+    (HAdd.hAdd
+      (HPow.hPow (DFunLike.coe (TurmiteLean.Redraw.Probability.mass v) (Singleton.singleton TurmiteLean.Rotor.right))
+        (OfNat.ofNat 2))
+      (HPow.hPow (DFunLike.coe (TurmiteLean.Redraw.Probability.mass v) (Singleton.singleton TurmiteLean.Rotor.left))
+        (OfNat.ofNat 2)))
+    (DFunLike.coe (TurmiteLean.Redraw.Probability.Home.law _)
+      (TurmiteLean.Redraw.Probability.Escape.reaches EmptyCollection.emptyCollection (OfNat.ofNat 1))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Escape.reset_count :
+  forall {v : TurmiteLean.Highways.Word} (V : TurmiteLean.Redraw.Both v) (k : Nat),
+  Eq
+    (DFunLike.coe (TurmiteLean.Redraw.Probability.Home.law _)
+      (TurmiteLean.Redraw.Probability.Escape.reaches EmptyCollection.emptyCollection k))
+    (HPow.hPow
+      (DFunLike.coe (TurmiteLean.Redraw.Probability.Home.law _)
+        (TurmiteLean.Redraw.Probability.Escape.reaches EmptyCollection.emptyCollection (OfNat.ofNat 1))) k) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Escape.exact_resets :
+  forall {v : TurmiteLean.Highways.Word} (V : TurmiteLean.Redraw.Both v) (k : Nat),
+  Eq
+    (DFunLike.coe (TurmiteLean.Redraw.Probability.Home.law _)
+      (SDiff.sdiff (TurmiteLean.Redraw.Probability.Escape.reaches EmptyCollection.emptyCollection k)
+        (TurmiteLean.Redraw.Probability.Escape.reaches EmptyCollection.emptyCollection (HAdd.hAdd k (OfNat.ofNat 1)))))
+    (HMul.hMul
+      (HPow.hPow
+        (DFunLike.coe (TurmiteLean.Redraw.Probability.Home.law _)
+          (TurmiteLean.Redraw.Probability.Escape.reaches EmptyCollection.emptyCollection (OfNat.ofNat 1))) k)
+      (DFunLike.coe (TurmiteLean.Redraw.Probability.Home.law _) TurmiteLean.Redraw.Probability.Escape.never)) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Escape.green :
+  forall {v : TurmiteLean.Highways.Word} (V : TurmiteLean.Redraw.Both v),
+  Eq
+    (tsum
+      (fun (k : Nat) =>
+      DFunLike.coe (TurmiteLean.Redraw.Probability.Home.law _)
+        (TurmiteLean.Redraw.Probability.Escape.reaches EmptyCollection.emptyCollection k))
+      (SummationFilter.unconditional Nat))
+    (Inv.inv (DFunLike.coe (TurmiteLean.Redraw.Probability.Home.law _) TurmiteLean.Redraw.Probability.Escape.never)) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Escape.finite_resets :
+  forall {v : TurmiteLean.Highways.Word} (V : TurmiteLean.Redraw.Both v),
+  Filter.Eventually
+    (fun (w : TurmiteLean.Redraw.Probability.Home.Stream) =>
+    Exists
+      (fun (k : Nat) =>
+      forall (n : Nat),
+      LE.le (TurmiteLean.Redraw.Probability.Home.visits n EmptyCollection.emptyCollection w) k))
+    (MeasureTheory.ae (TurmiteLean.Redraw.Probability.Home.law _)) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Escape.far_locks :
+  forall {v : TurmiteLean.Highways.Word} (V : TurmiteLean.Redraw.Both v),
+  Filter.Eventually
+    (fun (w : TurmiteLean.Redraw.Probability.Home.Stream) =>
+    forall (D : TurmiteLean.Redraw.Probability.Home.Mask),
+    Filter.Eventually
+      (fun (n : Nat) =>
+      Exists
+        (fun (d : Prod TurmiteLean.Cell TurmiteLean.Rotor) =>
+        And (Membership.mem (TurmiteLean.Redraw.Probability.Home.atLap w n) d) (Not (Membership.mem D d))))
+      Filter.atTop) (MeasureTheory.ae (TurmiteLean.Redraw.Probability.Home.law _)) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Escape.ever_eq :
+  forall {v : TurmiteLean.Highways.Word} (V : TurmiteLean.Redraw.Both v) (x : TurmiteLean.Redraw.Probability.Home.Mask),
+  Eq (TurmiteLean.Redraw.Probability.Escape.ever v x)
+    (TurmiteLean.Redraw.Probability.Home.kill
+      (fun (y : TurmiteLean.Redraw.Probability.Home.Mask) =>
+      DFunLike.coe (TurmiteLean.Redraw.Probability.Home.law _)
+        (TurmiteLean.Redraw.Probability.Escape.reaches y (OfNat.ofNat 1))) x) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Escape.cut (v : TurmiteLean.Highways.Word) (i j : Nat) :
+  Eq
+    (tsum
+      (fun (x : TurmiteLean.Redraw.Probability.Home.Mask) =>
+      HMul.hMul
+        (HMul.hMul (TurmiteLean.Redraw.Probability.Home.weight v x)
+          (TurmiteLean.Redraw.Probability.Home.hit v (HAdd.hAdd i (OfNat.ofNat 1)) x))
+        (TurmiteLean.Redraw.Probability.Home.hit v (HAdd.hAdd j (OfNat.ofNat 1)) x))
+      (SummationFilter.unconditional TurmiteLean.Redraw.Probability.Home.Mask))
+    (TurmiteLean.Redraw.Probability.Escape.after v (HAdd.hAdd (HAdd.hAdd i j) (OfNat.ofNat 1))
+      EmptyCollection.emptyCollection) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Escape.finite_part :
+  forall {v : TurmiteLean.Highways.Word} (V : TurmiteLean.Redraw.Both v),
+  Eq
+    (tsum
+      (fun (n : Nat) =>
+      HMul.hMul (HAdd.hAdd (Nat.cast n) (OfNat.ofNat 1))
+        (DFunLike.coe (TurmiteLean.Redraw.Probability.Home.law _)
+          (TurmiteLean.Redraw.Probability.Escape.firstAt EmptyCollection.emptyCollection n)))
+      (SummationFilter.unconditional Nat))
+    (HAdd.hAdd
+      (DFunLike.coe (TurmiteLean.Redraw.Probability.Home.law _)
+        (TurmiteLean.Redraw.Probability.Escape.reaches EmptyCollection.emptyCollection (OfNat.ofNat 1)))
+      (tsum
+        (fun (x : TurmiteLean.Redraw.Probability.Home.Mask) =>
+        HMul.hMul (TurmiteLean.Redraw.Probability.Home.weight v x)
+          (HPow.hPow (TurmiteLean.Redraw.Probability.Escape.ever v x) (OfNat.ofNat 2)))
+        (SummationFilter.unconditional TurmiteLean.Redraw.Probability.Home.Mask))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Escape.moment_criterion :
+  forall {v : TurmiteLean.Highways.Word} (V : TurmiteLean.Redraw.Both v),
+  Iff
+    (Ne
+      (tsum
+        (fun (n : Nat) =>
+        HMul.hMul (HAdd.hAdd (Nat.cast n) (OfNat.ofNat 1))
+          (DFunLike.coe (TurmiteLean.Redraw.Probability.Home.law _)
+            (TurmiteLean.Redraw.Probability.Escape.firstAt EmptyCollection.emptyCollection n)))
+        (SummationFilter.unconditional Nat)) Top.top)
+    (Ne
+      (tsum
+        (fun (x : TurmiteLean.Redraw.Probability.Home.Mask) =>
+        HMul.hMul (TurmiteLean.Redraw.Probability.Home.weight v x)
+          (HPow.hPow (TurmiteLean.Redraw.Probability.Escape.ever v x) (OfNat.ofNat 2)))
+        (SummationFilter.unconditional TurmiteLean.Redraw.Probability.Home.Mask)) Top.top) :=
+  _
+
+axiom propext {a b : Prop} : Iff a b → Eq a b
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α

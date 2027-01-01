@@ -6,6 +6,7 @@ on:
       - 'studies/mirror-half-plane/**'
       - 'studies/paired-exits/**'
       - 'studies/coming-home/**'
+      - 'studies/never-start-over/**'
       - 'studies/doubled-ant/**'
       - 'studies/mirror-redraw/**/*.lean'
       - 'studies/corner-counts/**/*.lean'
@@ -19,6 +20,7 @@ on:
       - 'studies/mirror-half-plane/**'
       - 'studies/paired-exits/**'
       - 'studies/coming-home/**'
+      - 'studies/never-start-over/**'
       - 'studies/doubled-ant/**'
       - 'studies/mirror-redraw/**/*.lean'
       - 'studies/corner-counts/**/*.lean'
@@ -90,3 +92,18 @@ jobs:
           for f in routes locked linked; do diff -u "verification/$f.log" "$RUNNER_TEMP/$f.log"; done
           (cd "$RUNNER_TEMP" && python3 -B "$OLDPWD/checks/diagram.py")
           diff -u square.svg "$RUNNER_TEMP/square.svg"
+      - name: Build and replay the escape proofs and check the two-lap routes
+        working-directory: studies/never-start-over
+        run: |
+          sha256sum -c SHA256SUMS
+          project="$RUNNER_TEMP/mirror-study"
+          cp -R Escape Escape.lean "$project/"
+          printf '\n[[lean_lib]]\nname = "Escape"\n' >> "$project/lakefile.toml"
+          (cd "$project" && lake build Escape)
+          python3 -B -u checks/replay.py "$project" "$RUNNER_TEMP/escape-check" --lean-only
+          diff -u verification/roots.txt "$RUNNER_TEMP/escape-check/roots.txt"
+          diff -u verification/axioms.txt "$RUNNER_TEMP/escape-check/axioms.txt"
+          python3 -B peak.py > "$RUNNER_TEMP/peak.log"
+          diff -u verification/peak.log "$RUNNER_TEMP/peak.log"
+          (cd "$RUNNER_TEMP" && python3 -B "$OLDPWD/diagram.py")
+          diff -u peak.svg "$RUNNER_TEMP/peak.svg"

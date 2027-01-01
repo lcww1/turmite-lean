@@ -2,6 +2,10 @@
 
 [Check a proof](studies/verification/) · [Project overview](README.md)
 
+## The mirror ant may never start over
+
+The [escape paper](studies/never-start-over/PAPER.md) proves a [positive probability of never resetting](studies/never-start-over/Escape/Transience.lean) for the ideal mirror redraw from a free start with both turns possible. The [number of resets is geometric](studies/never-start-over/Escape/Renewal.lean). With probability one, the [farthest lock eventually lies outside every fixed box](studies/never-start-over/Escape/Radius.lean). The [conditional waiting-time criterion](studies/never-start-over/Escape/Moment.lean) leaves convergence open. Lean checks the lock-set chain. The physical interpretation uses the preceding paper’s finite-history argument. [Replay and Nanoda verification](studies/never-start-over/)
+
 ## Coming home and starting over
 
 The [reset paper](studies/coming-home/PAPER.md) studies the mirror redraw from a free start with both turns possible. Resets occur only at [even boundaries](studies/coming-home/Home/Parity.lean) almost surely. The [two-lap probability](studies/coming-home/Home/Short.lean) is at least one half, yet [the expected wait is infinite and the fraction of reset boundaries tends to zero almost surely](studies/coming-home/Home/Frequency.lean). Lean checks the lock-set chain. Section 2 gives the transfer to the physical sampler. [Replay and Nanoda verification](studies/coming-home/)
