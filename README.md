@@ -6,7 +6,7 @@ A **turmite** here is a single walker with a cyclic word of left and right turns
 
 ## Check the results
 
-[Blank RRRLL through a trillion moves](studies/rrrll-274/) improves the room bound from [449](studies/rrrll-449/) to **274** and the head bound from 450 to **275** in each coordinate. The Lean proof builds on [Josh Miller’s *Homing Ants*](https://github.com/josh150/homing-ants/tree/676973e9749ace20fe60731800acd8915ff425cd) and checks 138,834 rows.
+[Blank RRRLL through a trillion moves](studies/rrrll-225/) improves the [previous bounds](studies/rrrll-274/) from 274 to **225** for the right-hand room and from 275 to **226** for the head in each coordinate. The proof builds on [Josh Miller’s *Homing Ants*](https://github.com/josh150/homing-ants/tree/676973e9749ace20fe60731800acd8915ff425cd). Lean checks 505,801 rows of local configurations.
 
 [Two score obstructions for clockwise LRRRL squares](studies/lrrrl-score-obstructions/) proves the five-square deficit of 1,086 against 1,087 and a three-square deficit of eight against nine. Lean also checks that dropping any one of the nine individual comparisons restores local compatibility.
 

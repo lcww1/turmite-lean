@@ -4,7 +4,7 @@
 
 ## Blank RRRLL through a trillion moves
 
-For any initial site and heading with every cell at phase zero, the [Lean theorems](studies/rrrll-274/Final.lean) bound the maximum displacement in either coordinate by **274 for the right-hand room** and **275 for the head**. Reaching room displacement 275 requires at least 1,035,481,611,433 moves. The [proof and replay](studies/rrrll-274/) extend Josh Miller’s right-room model, crossing prices and local table method with a saving on each entry across a straight cut. [Previous 449 proof](studies/rrrll-449/) · [Axiom report](studies/rrrll-274/verification.txt)
+For any initial site and heading with every cell at phase zero, the [Lean theorems](studies/rrrll-225/Result225.lean) bound the maximum displacement in either coordinate by **225 for the right-hand room** and **226 for the head**. Reaching room displacement 226 requires at least 1,003,843,074,447 moves. The [proof and replay](studies/rrrll-225/) extend Josh Miller’s right-room model, crossing prices and local table method. Checking both sides of a straight cut raises the saving per entry from 25 to 32 units. [Previous 274 proof](studies/rrrll-274/) · [Axiom report](studies/rrrll-225/verification.txt)
 
 ## Any bias keeps the mirror ant near home
 
