@@ -82,6 +82,8 @@ Reference trees remain read-only.
 
 ## Highway exclusions by face parity
 
+[When the prefix price equals one](studies/face-parity/equality) extends Josh Miller’s homing argument to the equality case. A square-root distance bound excludes highways for 80 literal words in Lean, including 70 previously open blank starts.
+
 [360 literal exclusions](studies/face-parity/atlas) transfer Josh Miller’s logarithmic room bound to the Atlas head path in Lean. These include 134 previously open blank starts through length 16.
 
 [How long does it take a homing ant to reach a new room?](studies/face-parity/DECAY.md) combines Josh Miller’s room cuts with the face reserve. The short proof bounds home time and distance without additive error for 80 mirror pairs through length 16. A second Lean proof uses Miller’s main tables to remove the additive distance term across his full blank-board class, including RRRLL.

@@ -4,6 +4,8 @@
 
 **Follow-up.** [Distance bounds and first arrivals](DECAY.md) develops the argument below using Josh Miller’s Homing Ants. It includes all 21 pairs, an arbitrary-length prefix test and a separate result using Miller’s main tables.
 
+[When the prefix price equals one](equality) extends Josh Miller’s homing argument to the equality case. A square-root distance bound excludes highways for 80 literal words in Lean, including 70 previously open blank starts.
+
 [From homing ants to 360 highway exclusions](atlas) checks the positional conclusion directly on the TurmiteLean walker.
 
 ## Result
