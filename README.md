@@ -8,6 +8,8 @@ A **turmite** here is a single walker with a cyclic word of left and right turns
 
 [Blank RRRLL through a trillion moves](studies/rrrll-449/) proves that the right-hand room stays within 449 of its starting label in each coordinate and the ant stays within 450 of its starting site. The Lean proof builds on Josh Miller’s *Homing Ants* and checks all 33,628 rows of the new certificate.
 
+[Three clockwise squares cannot share these LRRRL histories](studies/lrrrl-three-squares/) gives a local obstruction involving 16 weighted visit positions. Lean proves that the three squares can supply at most 23 of the 24 units required.
+
 [Shared corners and the cost of a fifth arrival](studies/lrrrl-capacity/) proves a weighted capacity inequality for LRRRL squares. Lean checks sharp bounds for opposite corners and rules out the twenty supplied equality cycles for a proposed (2,2) translation.
 
 [Thirteen reads from every finite planar LRRRL start](studies/lrrrl-thirteen-reads/) extends Josh Miller’s five-read argument by counting the four rooms around each cell. Infinitely many distinct sites reach thirteen reads, with no speed restriction. Lean checks the counting argument under explicit hypotheses. C++ checks the integer certificate. The existence of an LRRRL highway remains open.
