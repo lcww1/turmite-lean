@@ -8,6 +8,8 @@ A **turmite** here is a single walker with a cyclic word of left and right turns
 
 [Shared corners and the cost of a fifth arrival](studies/lrrrl-capacity/) proves a weighted capacity inequality for LRRRL squares. Lean checks sharp bounds for opposite corners and rules out the twenty supplied equality cycles for a proposed (2,2) translation.
 
+[Thirteen reads from every finite planar LRRRL start](studies/lrrrl-thirteen-reads/) extends Josh Miller’s five-read argument by counting the four rooms around each cell. Infinitely many distinct sites reach thirteen reads, with no speed restriction. Lean checks the counting argument under explicit hypotheses. C++ checks the integer certificate. The existence of an LRRRL highway remains open.
+
 [Twelve reads from every finite planar LRRRL start](studies/lrrrl-twelve-reads/) combines Josh Miller’s five-read argument with a bound on overlapping rooms. Infinitely many distinct sites reach twelve reads. Lean checks the projected theorem and its finite score inequalities. The geometric projection and C++ domain enumeration are separate.
 
 [Five-mark scattering](studies/five-mark-scattering/) independently checks Uriel’s 104-out, 104-back law across 68 starts and 22 fresh phases of the ordinary ant. From lap 21 counted at pose onset, 444 cases return 208 moves later per extra lap and 1,052 stay east.
