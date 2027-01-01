@@ -1,0 +1,32 @@
+import TableF
+namespace Nine
+set_option maxRecDepth 12000
+set_option maxHeartbeats 30000000
+theorem okF0 : Part Role.F tabF 1203 0 48 := part (by decide +kernel)
+theorem okF48 : Part Role.F tabF 1203 48 96 := part (by decide +kernel)
+theorem okF96 : Part Role.F tabF 1203 96 144 := part (by decide +kernel)
+theorem okF144 : Part Role.F tabF 1203 144 192 := part (by decide +kernel)
+theorem okF192 : Part Role.F tabF 1203 192 240 := part (by decide +kernel)
+theorem okF240 : Part Role.F tabF 1203 240 288 := part (by decide +kernel)
+theorem okF288 : Part Role.F tabF 1203 288 336 := part (by decide +kernel)
+theorem okF336 : Part Role.F tabF 1203 336 384 := part (by decide +kernel)
+theorem okF384 : Part Role.F tabF 1203 384 432 := part (by decide +kernel)
+theorem okF432 : Part Role.F tabF 1203 432 480 := part (by decide +kernel)
+theorem okF480 : Part Role.F tabF 1203 480 528 := part (by decide +kernel)
+theorem okF528 : Part Role.F tabF 1203 528 576 := part (by decide +kernel)
+theorem okF576 : Part Role.F tabF 1203 576 624 := part (by decide +kernel)
+theorem okF624 : Part Role.F tabF 1203 624 672 := part (by decide +kernel)
+theorem okF672 : Part Role.F tabF 1203 672 720 := part (by decide +kernel)
+theorem okF720 : Part Role.F tabF 1203 720 768 := part (by decide +kernel)
+theorem okF768 : Part Role.F tabF 1203 768 816 := part (by decide +kernel)
+theorem okF816 : Part Role.F tabF 1203 816 864 := part (by decide +kernel)
+theorem okF864 : Part Role.F tabF 1203 864 912 := part (by decide +kernel)
+theorem okF912 : Part Role.F tabF 1203 912 960 := part (by decide +kernel)
+theorem okF960 : Part Role.F tabF 1203 960 1008 := part (by decide +kernel)
+theorem okF1008 : Part Role.F tabF 1203 1008 1056 := part (by decide +kernel)
+theorem okF1056 : Part Role.F tabF 1203 1056 1104 := part (by decide +kernel)
+theorem okF1104 : Part Role.F tabF 1203 1104 1152 := part (by decide +kernel)
+theorem okF1152 : Part Role.F tabF 1203 1152 1200 := part (by decide +kernel)
+theorem okF1200 : Part Role.F tabF 1203 1200 1203 := part (by decide +kernel)
+theorem chunkF0 : Part Role.F tabF 1203 0 1203 := (combine (combine (combine (combine okF0 (combine okF48 okF96)) (combine okF144 (combine okF192 okF240))) (combine (combine okF288 (combine okF336 okF384)) (combine (combine okF432 okF480) (combine okF528 okF576)))) (combine (combine (combine okF624 (combine okF672 okF720)) (combine okF768 (combine okF816 okF864))) (combine (combine okF912 (combine okF960 okF1008)) (combine (combine okF1056 okF1104) (combine okF1152 okF1200)))))
+end Nine

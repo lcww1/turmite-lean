@@ -1,0 +1,30 @@
+import TableH
+namespace Nine
+set_option maxRecDepth 12000
+set_option maxHeartbeats 30000000
+theorem okH92000 : Part Role.H tabH 93107 92000 92048 := part (by decide +kernel)
+theorem okH92048 : Part Role.H tabH 93107 92048 92096 := part (by decide +kernel)
+theorem okH92096 : Part Role.H tabH 93107 92096 92144 := part (by decide +kernel)
+theorem okH92144 : Part Role.H tabH 93107 92144 92192 := part (by decide +kernel)
+theorem okH92192 : Part Role.H tabH 93107 92192 92240 := part (by decide +kernel)
+theorem okH92240 : Part Role.H tabH 93107 92240 92288 := part (by decide +kernel)
+theorem okH92288 : Part Role.H tabH 93107 92288 92336 := part (by decide +kernel)
+theorem okH92336 : Part Role.H tabH 93107 92336 92384 := part (by decide +kernel)
+theorem okH92384 : Part Role.H tabH 93107 92384 92432 := part (by decide +kernel)
+theorem okH92432 : Part Role.H tabH 93107 92432 92480 := part (by decide +kernel)
+theorem okH92480 : Part Role.H tabH 93107 92480 92528 := part (by decide +kernel)
+theorem okH92528 : Part Role.H tabH 93107 92528 92576 := part (by decide +kernel)
+theorem okH92576 : Part Role.H tabH 93107 92576 92624 := part (by decide +kernel)
+theorem okH92624 : Part Role.H tabH 93107 92624 92672 := part (by decide +kernel)
+theorem okH92672 : Part Role.H tabH 93107 92672 92720 := part (by decide +kernel)
+theorem okH92720 : Part Role.H tabH 93107 92720 92768 := part (by decide +kernel)
+theorem okH92768 : Part Role.H tabH 93107 92768 92816 := part (by decide +kernel)
+theorem okH92816 : Part Role.H tabH 93107 92816 92864 := part (by decide +kernel)
+theorem okH92864 : Part Role.H tabH 93107 92864 92912 := part (by decide +kernel)
+theorem okH92912 : Part Role.H tabH 93107 92912 92960 := part (by decide +kernel)
+theorem okH92960 : Part Role.H tabH 93107 92960 93008 := part (by decide +kernel)
+theorem okH93008 : Part Role.H tabH 93107 93008 93056 := part (by decide +kernel)
+theorem okH93056 : Part Role.H tabH 93107 93056 93104 := part (by decide +kernel)
+theorem okH93104 : Part Role.H tabH 93107 93104 93107 := part (by decide +kernel)
+theorem chunkH92000 : Part Role.H tabH 93107 92000 93107 := (combine (combine (combine (combine okH92000 (combine okH92048 okH92096)) (combine okH92144 (combine okH92192 okH92240))) (combine (combine okH92288 (combine okH92336 okH92384)) (combine okH92432 (combine okH92480 okH92528)))) (combine (combine (combine okH92576 (combine okH92624 okH92672)) (combine okH92720 (combine okH92768 okH92816))) (combine (combine okH92864 (combine okH92912 okH92960)) (combine okH93008 (combine okH93056 okH93104)))))
+end Nine
