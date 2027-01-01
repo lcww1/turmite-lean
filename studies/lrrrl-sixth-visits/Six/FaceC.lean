@@ -1,0 +1,16 @@
+import CheckC0
+import CheckC8192
+import CheckC16384
+import CheckC24576
+import CheckC32768
+namespace Six
+set_option maxRecDepth 12000
+theorem okc : Part fc tablec 34345 0 34345 := (combine (combine chunkC0 chunkC8192) (combine chunkC16384 (combine chunkC24576 chunkC32768)))
+def bitsc : Nat := 0xff
+theorem attainc {h} (leg : History fc fc.root h) : bitsc.testBit (score fc h) = true := by
+  have u := covered okc leg 34344 (by decide) (by decide +kernel)
+  have e : mask (tablec 34344) = bitsc := by decide +kernel
+  rw [e] at u
+  exact u
+#print axioms attainc
+end Six
