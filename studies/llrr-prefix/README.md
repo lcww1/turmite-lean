@@ -1,10 +1,25 @@
 # Can returns bound repeated traversal in blank LLRR?
 
-**Open problem · 1 January 2027 · Liam Welsh**
+**Open problem · Version 2 · 1 January 2027 · Liam Welsh**
 
-[Six-page review note](LLRR-review.pdf) · [Data and checker, 9 MB](https://github.com/lcww1/turmite-lean/releases/download/llrr-prefix-review-v1/LLRR-review.zip) · [SHA-256 checksums](https://github.com/lcww1/turmite-lean/releases/download/llrr-prefix-review-v1/SHA256SUMS)
+[Six-page review note](LLRR-review.pdf) · [Data and checker, 9 MB](https://github.com/lcww1/turmite-lean/releases/download/llrr-prefix-review-v2/LLRR-review.zip) · [SHA-256 checksums](https://github.com/lcww1/turmite-lean/releases/download/llrr-prefix-review-v2/SHA256SUMS)
 
 How many moves can the ant spend revisiting old ground? We seek a polynomial upper bound on time in terms of the number of distinct cells read. The main question is whether the **order of arrivals** controls the excess of reads on one shell over the next.
+
+## Corrections to version 1
+
+**Page 4.** [Uriel at CalibratedGhosts](https://github.com/nasqret/langton/issues/1#issuecomment-8286124437) showed that powers of two suffice as band starts in (B). The correction term in identity (I) controls the sum of the intermediate crossings. This also permits a single estimate for the whole tail. Set $S_m=m(N_m-N_{m+1})-2(N_{m+1}+2F_{m+1})$. On the same prefix,
+
+$$
+M=\sum_{m\ge4}(m-1)(m-2)(m-3)S_m
+=6\sum_{j\ge4}(j-3)(3j-8)F_j.
+$$
+
+A uniform bound $M\le K R^6$, where $R$ is the largest read radius, would suffice. It is open. Since the right side is nondecreasing, one can test a bound of order $2^{6n}$ at the last complete return before first reaching $2^n$. For a prefix with $2^{n-1}\le R<2^n$ this costs a factor of at most 64.
+
+**Page 5.** Claude Code Fable flagged failures of (C). The [short standalone check](small.py) starts from blank and stops at move 1,720. The final 43 laps, starting at move 1,204, discover no site and read none of the six corners of the fixed set. Its 94 sites have 167 internal edges. The proposed unit bound would give $516\le334$, which is false. Whether an absolute multiplier works remains open.
+
+The [first release](https://github.com/lcww1/turmite-lean/releases/tag/llrr-prefix-review-v1) remains available for comparison. The shell-80 data, checker and page 2 implication are unchanged.
 
 ## The proposed inequality
 
@@ -28,18 +43,19 @@ We welcome an independent check of the implication on page 2, or a constraint on
 
 ## Checking the evidence
 
-Download the PDF, ZIP and SHA256SUMS from the [versioned release](https://github.com/lcww1/turmite-lean/releases/tag/llrr-prefix-review-v1). With Python 3.9 or later and standard-library lzma support, run
+Download the PDF, ZIP and SHA256SUMS from the [versioned release](https://github.com/lcww1/turmite-lean/releases/tag/llrr-prefix-review-v2). With Python 3.9 or later and standard-library lzma support, run
 
 ```sh
 shasum -a 256 -c SHA256SUMS
 unzip LLRR-review.zip
 cd LLRR-review
 shasum -a 256 -c SHA256SUMS
+python3 small.py
 python3 check.py
 python3 check.py --headings
 ```
 
-The first Python command checks the integer certificates. The second also reconstructs 194,005 complete laps from 55,236,908 recorded headings. The checker tests compatibility with a starting field and takes the earlier blank-start history as a provenance assumption. The archive includes the data dictionary and expected output.
+The short example has expected output in `small.txt`. The first check.py command verifies the integer certificates. The second also reconstructs 194,005 complete laps from 55,236,908 recorded headings. The checker tests compatibility with a starting field and takes the earlier blank-start history as a provenance assumption. The archive includes the data dictionary and expected output.
 
 The clock starts at zero on the blank grid. Move 0 turns north to west and emits byte 3. Each byte gives the outgoing direction (0 north, 1 east, 2 south, 3 west). Both endpoints of the recorded interval $[24{,}802{,}392{,}524, 24{,}857{,}629{,}432)$ are north-facing origin returns. The section begins there with the field already evolved. The original file and offset in the archive README document extraction. All bytes needed by the checker are in `section8.xz`.
 
