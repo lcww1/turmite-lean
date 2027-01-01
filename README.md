@@ -8,7 +8,7 @@ A **turmite** here is a single walker with a cyclic word of left and right turns
 
 [The phase transition at balance](studies/phase-transition/PAPER.md) shows why the mirror ant’s mean return time grows much faster than its mean exit distance as the odds approach equality. At balance half of first laps take just four moves, yet their mean length is infinite. [Lean proofs and verification](studies/phase-transition/)
 
-[Blank RRRLL through a trillion moves](studies/rrrll-225/) improves the [previous bounds](studies/rrrll-274/) from 274 to **225** for the right-hand room and from 275 to **226** for the head in each coordinate. The proof builds on [Josh Miller’s *Homing Ants*](https://github.com/josh150/homing-ants/tree/676973e9749ace20fe60731800acd8915ff425cd). Lean checks 505,801 rows of local configurations.
+[Blank RRRLL through a trillion moves](studies/rrrll-204/) improves the [previous bounds](studies/rrrll-225/) from 225 to **204** for the right-hand room and from 226 to **205** for the head in each coordinate. The proof builds on [Josh Miller’s *Homing Ants*](https://github.com/josh150/homing-ants/tree/676973e9749ace20fe60731800acd8915ff425cd). Lean checks 775,448 rows of local configurations.
 
 [Four consecutive LRRRL blocks](studies/lrrrl-four-blocks/) require 856 points but can supply only 845. Lean proves that the relative deficit of **11/1,916** is optimal and checks a separate [two-square obstruction](studies/lrrrl-two-square-conflict/) where every independent linear score fails.
 
