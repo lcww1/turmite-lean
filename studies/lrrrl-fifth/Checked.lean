@@ -1,0 +1,31 @@
+import Model
+namespace Fifth
+set_option maxRecDepth 8192
+set_option maxHeartbeats 8000000
+theorem part0 : Segment 0 25 := segment (by decide +kernel)
+theorem part1 : Segment 25 25 := segment (by decide +kernel)
+theorem part2 : Segment 50 25 := segment (by decide +kernel)
+theorem part3 : Segment 75 25 := segment (by decide +kernel)
+theorem part4 : Segment 100 25 := segment (by decide +kernel)
+theorem part5 : Segment 125 25 := segment (by decide +kernel)
+theorem part6 : Segment 150 25 := segment (by decide +kernel)
+theorem part7 : Segment 175 25 := segment (by decide +kernel)
+theorem part8 : Segment 200 25 := segment (by decide +kernel)
+theorem part9 : Segment 225 25 := segment (by decide +kernel)
+theorem part10 : Segment 250 25 := segment (by decide +kernel)
+theorem part11 : Segment 275 25 := segment (by decide +kernel)
+theorem part12 : Segment 300 25 := segment (by decide +kernel)
+theorem part13 : Segment 325 25 := segment (by decide +kernel)
+theorem part14 : Segment 350 25 := segment (by decide +kernel)
+theorem part15 : Segment 375 25 := segment (by decide +kernel)
+theorem part16 : Segment 400 25 := segment (by decide +kernel)
+theorem part17 : Segment 425 25 := segment (by decide +kernel)
+theorem part18 : Segment 450 25 := segment (by decide +kernel)
+theorem part19 : Segment 475 25 := segment (by decide +kernel)
+theorem part20 : Segment 500 25 := segment (by decide +kernel)
+theorem part21 : Segment 525 25 := segment (by decide +kernel)
+theorem part22 : Segment 550 25 := segment (by decide +kernel)
+theorem part23 : Segment 575 25 := segment (by decide +kernel)
+theorem part24 : Segment 600 25 := segment (by decide +kernel)
+theorem checked : Segment 0 625 := (merge (merge (merge (merge (merge (merge (merge (merge (merge (merge (merge (merge (merge (merge (merge (merge (merge (merge (merge (merge (merge (merge (merge (merge part0 part1) part2) part3) part4) part5) part6) part7) part8) part9) part10) part11) part12) part13) part14) part15) part16) part17) part18) part19) part20) part21) part22) part23) part24)
+end Fifth
