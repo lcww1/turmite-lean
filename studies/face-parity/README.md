@@ -4,6 +4,8 @@
 
 **Follow-up.** [Distance bounds and first arrivals](DECAY.md) develops the argument below using Josh Miller’s Homing Ants. It includes all 21 pairs, an arbitrary-length prefix test and a separate result using Miller’s main tables.
 
+[From homing ants to 360 highway exclusions](atlas) checks the positional conclusion directly on the TurmiteLean walker.
+
 ## Result
 
 **All thirteen specified blank starts return to their starting room arbitrarily late and admit no nonzero translating tail of positions.** The same proof covers **eight additional length-16 representatives** listed as finite-only in the [28 December Highway Atlas ledger](https://github.com/lcww1/turmite-highway-atlas/blob/d029be34456990b15c45a31f67cc2b89142d9d4d/data/coverage/rules.csv). Each representative and its letterwise mirror is checked, giving 21 pairs. Do not count the two orientations as different Atlas additions.

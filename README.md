@@ -1,7 +1,7 @@
 # TurmiteLean
 
 Lean 4 formalisation of the Truchet re-gluing skeleton.
-Milestones A, B1, B2, C1 and C2 are complete. Lean 4.34.1 and its standard library are the only dependencies.
+Milestones A, B1, B2, C1 and C2 are complete. The root build uses only Lean 4.34.1 and its standard library. Studies with separate toolchains document their own dependencies.
 
 The initial programme is closed within its finite affected-component scope. The closure
 audit records the verified baseline, manuscript correspondence and remaining interpretation gaps:
@@ -81,6 +81,8 @@ scaling laws remain unformalised.
 Reference trees remain read-only.
 
 ## Highway exclusions by face parity
+
+[360 literal exclusions](studies/face-parity/atlas) transfer Josh Miller’s logarithmic room bound to the Atlas head path in Lean. These include 134 previously open blank starts through length 16.
 
 [How long does it take a homing ant to reach a new room?](studies/face-parity/DECAY.md) combines Josh Miller’s room cuts with the face reserve. The short proof bounds home time and distance without additive error for 80 mirror pairs through length 16. A second Lean proof uses Miller’s main tables to remove the additive distance term across his full blank-board class, including RRRLL.
 
