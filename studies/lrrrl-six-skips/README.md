@@ -1,6 +1,6 @@
 # Six skips on a clockwise LRRRL square
 
-Liam Welsh · 1 January 2027
+Liam Welsh · 1 January 2027 · [Hand proof](#proof) · [Lean verification](#verification-and-scope)
 
 **At least six skips are necessary, and the bound is sharp.** Take a clockwise unit square of the LRRRL ant. Suppose each corner starts fresh and receives a number of visits congruent to 1 modulo 5. Once the four corners have at least 19 visits in total, at least six visits must use neither of the two square edges incident to the visited corner.
 
@@ -10,7 +10,7 @@ The argument is local. It needs neither a highway assumption nor a specified dis
 
 ## Setting
 
-All visits counted are complete, including arrival and departure. Start before the first visit and finish after the last exit. An ant turning a quarter turn at every step alternates departure axes. On a square lattice, the fixed parity of all visits to a site therefore fixes its departure axis. The four square edges are directed cyclically. Label the corners 0, 1, 2, 3 in traversal order.
+Use [Josh Miller’s right-hand face convention](https://github.com/josh150/rrrll-finite-starts/blob/281f753996d91165139c4d9750fe4defdf0fe660/PROOF.md#faces). All visits counted are complete, including arrival and departure. Start before the first visit and finish after the last exit. An ant turning a quarter turn at every step alternates departure axes. On a square lattice, the fixed parity of all visits to a site therefore fixes its departure axis. The four square edges are directed cyclically. Label the corners 0, 1, 2, 3 in traversal order.
 
 On a clockwise square, a left turn uses exactly one internal edge. Call it a **switch** (S). It either starts an internal run or stops one. A right turn **preserves** whether the ant is on an internal edge (P). It is a pass if both edges are internal or a **skip** if neither is. On a counterclockwise square interchange left and right. A run is a maximal sequence of consecutive internal steps, including its start and stop visits.
 
@@ -73,19 +73,32 @@ This uses exactly six skips. Every four additional circuits add five visits to e
 
 At *K* = 2 the schedule **23 1230 2 2 3 3 23 23** has only four skips. The threshold matters.
 
-## Verification and scope
+For example, with **16 visits per corner**, use these runs and skips.
 
-At 16 visits per corner the construction gives edge totals (10, 11, 12, 11), counted from corner 0 in traversal order. This local result complements the earlier [six-site proof](../lrrrl-six-sites/README.md). It leaves open the existence of a highway and the logarithmic upper bound for LRRRL.
-
-Run the following in this directory with Python 3 and Lean 4.37.0.
-
-```sh
-python3 check.py
-lean Six.lean
+```
+01 3012 0 0 1 2
+01230 12301 23012 30123
+01230 12301 23012 30123
+1 3 1230 1230 23 23
 ```
 
-[Six.lean](Six.lean) proves the six-skip lower bound for the LRRRL visit model. Its state records each visit count modulo five, the corner due next if an internal step is pending, and the number of skips. Among states reached with fewer than six skips, the union of layers 19 through 23 contains 570 states. It is closed under further moves that stay below six skips and contains no finished state. Lean proves the induction for arbitrary lengths. Two finite checks use `native_decide`, which relies on the compiler. The file prints the theorem’s axioms.
+There are 14 runs, 30 passes and six skips. The four edge counts in clockwise order from corner 0 are (10, 11, 12, 11).
 
-[check.py](check.py) checks this invariant independently and replays the constructions for K from 2 through 100. The geometric reduction, the more general paired-switch argument and the proof of sharpness above are by hand.
+## Verification and scope
+
+The model permits re-entry at any corner after an external departure. Every complete history on a fresh clockwise square gives a schedule in this model. Thus the upper bound applies to a physical walk. The example establishes sharpness for the local model. It makes no claim that the blank ant follows this schedule.
+
+* [Model.lean](Model.lean) defines a visit. The state records four phases, the next corner if an arrival is forced, and the skip count. For the threshold test the visit count stops increasing at 19. The actual length in the theorem is unrestricted.
+* [Six.lean](Six.lean) proves `SixSkips.six_skips` for every finished schedule with at least 19 visits. The [certificate](Certificate.lean) has 2,686 entries. Lean checks that the initial entry is present, that every successor below six skips remains in the tree, and that none of the entries at the threshold is finished. The kernel evaluates these checks. A successful lookup compares the full entry, so the [generator](generate.py) and its sorting need no trust.
+* [Edges.lean](Edges.lean) proves `edge_bound` for $K \ge 3$, `sixteen` for the 64-visit case and `sharp` by replaying the displayed schedule. Each departure along the square adds one edge. At the finish the accounting identity is $E + \text{skips} = 4K + 2$. The 64-visit upper bound even permits unequal visit counts congruent to one modulo five.
+* [check.py](check.py) independently verifies closure using the 570 states in the union of layers 19 through 23. It also replays the constructions from K = 2 through 100, including the visit totals at each corner. The geometric reduction, the broader paired-switch theorem and the general sharpness construction are hand arguments.
+
+To regenerate the certificate for comparison, check the example schedules, build all four modules in a fresh directory, print the theorem axioms and replay the modules with Lean’s kernel, use Python 3 and the repository’s Lean 4.34.1 toolchain. From the repository root run
+
+```sh
+sh studies/lrrrl-six-skips/verify.sh
+```
+
+This study complements the [four-corner test](../lrrrl-four-corners/README.md) and the [six-site proof](../lrrrl-six-sites/README.md). It uses no Truchet reconstruction hypotheses. The existence of a highway and a logarithmic upper bound for LRRRL both remain open.
 
 Codex, Claude Code and Antigravity (agy) assisted with the investigation and review.

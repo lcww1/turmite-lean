@@ -6,6 +6,8 @@ A **turmite** here is a single walker with a cyclic word of left and right turns
 
 ## Check the results
 
+[Six skips on a clockwise LRRRL square](studies/lrrrl-six-skips/) gives a sharp local bound. With 16 visits to each fresh corner, the ant can traverse at most 44 edges of that square, counting repetitions. The hand proof and Lean verification allow arbitrary excursions between visits. The highway question remains open.
+
 [How many locks does the mirror ant leave behind?](studies/lock-counts/PAPER.md) shows that homecomings with at most any fixed number of locks become rare. At balance, at least three eighths of laps in the long run take just four moves. [Lean proofs and independent verification](studies/lock-counts/)
 
 [The mirror ant may never start over](studies/never-start-over/PAPER.md) answers the reset question. From a free start with both turns possible, the ant has a positive chance of never resetting. With probability one it comes home infinitely often but resets only finitely many times. [Lean proofs and independent verification](studies/never-start-over/)
