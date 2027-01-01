@@ -1,0 +1,31 @@
+import LocalModel
+namespace Corners
+set_option maxRecDepth 8192
+set_option maxHeartbeats 16000000
+theorem part0 : Segment 0 25 := segment (by decide +kernel)
+theorem part25 : Segment 25 25 := segment (by decide +kernel)
+theorem part50 : Segment 50 25 := segment (by decide +kernel)
+theorem part75 : Segment 75 25 := segment (by decide +kernel)
+theorem part100 : Segment 100 25 := segment (by decide +kernel)
+theorem part125 : Segment 125 25 := segment (by decide +kernel)
+theorem part150 : Segment 150 25 := segment (by decide +kernel)
+theorem part175 : Segment 175 25 := segment (by decide +kernel)
+theorem part200 : Segment 200 25 := segment (by decide +kernel)
+theorem part225 : Segment 225 25 := segment (by decide +kernel)
+theorem part250 : Segment 250 25 := segment (by decide +kernel)
+theorem part275 : Segment 275 25 := segment (by decide +kernel)
+theorem part300 : Segment 300 25 := segment (by decide +kernel)
+theorem part325 : Segment 325 25 := segment (by decide +kernel)
+theorem part350 : Segment 350 25 := segment (by decide +kernel)
+theorem part375 : Segment 375 25 := segment (by decide +kernel)
+theorem part400 : Segment 400 25 := segment (by decide +kernel)
+theorem part425 : Segment 425 25 := segment (by decide +kernel)
+theorem part450 : Segment 450 25 := segment (by decide +kernel)
+theorem part475 : Segment 475 25 := segment (by decide +kernel)
+theorem part500 : Segment 500 25 := segment (by decide +kernel)
+theorem part525 : Segment 525 25 := segment (by decide +kernel)
+theorem part550 : Segment 550 25 := segment (by decide +kernel)
+theorem part575 : Segment 575 25 := segment (by decide +kernel)
+theorem part600 : Segment 600 25 := segment (by decide +kernel)
+theorem checked : Segment 0 625 := (merge part0 (merge part25 (merge part50 (merge part75 (merge part100 (merge part125 (merge part150 (merge part175 (merge part200 (merge part225 (merge part250 (merge part275 (merge part300 (merge part325 (merge part350 (merge part375 (merge part400 (merge part425 (merge part450 (merge part475 (merge part500 (merge part525 (merge part550 (merge part575 part600))))))))))))))))))))))))
+end Corners

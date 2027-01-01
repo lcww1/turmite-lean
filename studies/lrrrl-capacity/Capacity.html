@@ -1,0 +1,271 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Shared-corner capacities</title><style>:root{color-scheme:light;--deep:#142f40;--sea:#07655b;--mint:#e9f5ee;--ink:#203542;--clay:#993815}*{box-sizing:border-box}body{margin:0;background:#faf9f4;color:var(--ink);font:18px/1.6 Georgia,serif}main{max-width:845px;padding:40px 27px 90px;margin:auto}header,nav,h1,h2,h3,th,figure,button,select{font-family:system-ui,sans-serif}header{border-top:5px solid var(--sea);padding-top:19px;font-size:14px;letter-spacing:.14em;font-weight:730;color:var(--sea)}nav{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:14px;margin:14px 0 24px}a{color:var(--sea);text-underline-offset:4px}h1,h2,h3{line-height:1.15;letter-spacing:-.035em;break-after:avoid;color:var(--deep)}h1{font-size:clamp(30px,5vw,44px)}h2{font-size:26px;margin:1.6em 0 .8em}h3{font-size:21px}section+section{border-top:2px solid var(--sea);margin-top:44px}strong{color:var(--sea)}li{margin:10px 0}pre{font-size:15px;white-space:pre-wrap;background:#f0eee7;padding:12px;border-radius:6px}.scroll{overflow:auto}table{border-collapse:collapse;font-size:16px;line-height:1.38;width:100%;font-variant-numeric:tabular-nums}td,th{padding:9px 12px;border-bottom:1px solid #cadad2}th{font-size:14px;text-align:left;color:var(--sea);background:#e5f1e9}figure{margin:24px 0;padding:22px;border-radius:14px;background:var(--mint);break-inside:avoid;font-size:15px}figcaption{font-weight:740;font-size:20px;margin-bottom:12px}figure label{display:flex;flex-wrap:wrap;align-items:center;gap:12px}button,select{background:#fffdfa;color:var(--deep);border:1px solid #90afa7;border-radius:6px;font-size:15px;padding:7px 10px;cursor:pointer}button:disabled{opacity:.48;cursor:auto}button:focus-visible,select:focus-visible{outline:2px solid var(--sea)}.viewer{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;align-items:center}svg{width:100%;max-width:420px;display:block;margin:auto}.action{font-size:21px;font-weight:700}.ctrl{display:flex;align-items:center;gap:10px}input{accent-color:#096458;min-width:30px;flex:1}#track{display:flex;gap:4px;flex-wrap:wrap;margin-top:15px}#track span{font:13px ui-monospace,monospace;padding:5px;background:white;border-radius:4px}#track .skip{background:#ffe3cf;color:var(--clay)}#track .on{background:var(--sea);color:white}#track .skip.on{background:var(--clay)}#nums{font-size:17px;color:var(--sea);font-weight:650}@media(max-width:580px){main{padding:18px 14px 50px}body{font-size:17px}.viewer{grid-template-columns:1fr;gap:0}.action{font-size:18px}figure{padding:14px}figure p{margin:6px 0}button{padding:7px}th,td{padding:8px}}@media print{body{font-size:11pt;background:white}main{padding:0}.ctrl,nav,figure label{display:none}.scroll{overflow:visible}tr{break-inside:avoid}table{font-size:10pt}}
+
+h2{padding-top:20px;border-top:1px solid #b4c9c6}
+.demo{margin:26px 0;background:#e4f3ea;font:15px/1.5 system-ui,sans-serif;padding:19px;border-radius:12px}
+.demo h3{margin:0 0 14px}.demo p{margin:.65em 0}
+.demo input{position:absolute;opacity:0;width:1px;height:1px}
+.demo label{display:inline-block;margin:0 4px 6px 0;padding:4px 9px;cursor:pointer;background:white;border:1px solid #aac6ba;border-radius:5px}
+.demo input:checked+label{color:white;background:#106354}
+.demo input:focus-visible+label{outline:3px solid #c3772e}
+.demo article{display:none;background:#fffefa;padding:14px 16px;margin-top:8px;border-radius:7px}
+.cost{font-weight:600;font-size:19px}.cost strong{margin-left:12px}
+.sequence,.arr code{font:16px/1.55 ui-monospace,monospace;letter-spacing:.06em;overflow-wrap:anywhere}
+.sequence mark{background:#fbe0c6;color:#7b2d0e}.arr del{color:#ae4937;text-decoration-thickness:2px}
+@media print{.demo{display:none}}#all:checked ~ #n0:checked ~ .all.n0{display:block}#early:checked ~ #n0:checked ~ .early.n0{display:block}#all:checked ~ #n1:checked ~ .all.n1{display:block}#early:checked ~ #n1:checked ~ .early.n1{display:block}#all:checked ~ #n2:checked ~ .all.n2{display:block}#early:checked ~ #n2:checked ~ .early.n2{display:block}#all:checked ~ #n3:checked ~ .all.n3{display:block}#early:checked ~ #n3:checked ~ .early.n3{display:block}#all:checked ~ #n4:checked ~ .all.n4{display:block}#early:checked ~ #n4:checked ~ .early.n4{display:block}#all:checked ~ #n5:checked ~ .all.n5{display:block}#early:checked ~ #n5:checked ~ .early.n5{display:block}#all:checked ~ #n6:checked ~ .all.n6{display:block}#early:checked ~ #n6:checked ~ .early.n6{display:block}#all:checked ~ #n7:checked ~ .all.n7{display:block}#early:checked ~ #n7:checked ~ .early.n7{display:block}#all:checked ~ #n8:checked ~ .all.n8{display:block}#early:checked ~ #n8:checked ~ .early.n8{display:block}#all:checked ~ #n9:checked ~ .all.n9{display:block}#early:checked ~ #n9:checked ~ .early.n9{display:block}#all:checked ~ #n10:checked ~ .all.n10{display:block}#early:checked ~ #n10:checked ~ .early.n10{display:block}#all:checked ~ #n11:checked ~ .all.n11{display:block}#early:checked ~ #n11:checked ~ .early.n11{display:block}#all:checked ~ #n12:checked ~ .all.n12{display:block}#early:checked ~ #n12:checked ~ .early.n12{display:block}</style><main><header>SHIFTED ANTS &nbsp; / &nbsp; A LOCAL CAPACITY THEOREM</header><h1 id="shared-corners-and-the-cost-of-a-fifth-arrival">Shared corners and the cost of a fifth arrival</h1>
+<p><strong>Liam Welsh · LRRRL · Shared-corner theorem · 1 January 2027 · Lean 4.34.1</strong></p>
+<p>A square must use <strong>one visit history for all its marked corners</strong>. This yields a weighted inequality for any finite pattern of shared sites. For the LRRRL rule a second theorem gives the exact cost of supplying any number of internal arrivals at two opposite corners. Together the local bounds exclude the fourteen seven-block and six fourteen-block equality cycles left in the previous calculation.</p>
+<h2 id="1-the-shared-corner-inequality">1 · The shared-corner inequality</h2>
+<p>Choose a finite set of squares. A mark specifies a shared site, a visit index and a nonnegative integer weight. The two incident squares have complementary indicators for an internal arrival at that visit. For each square F let C(F) be an upper bound on the total weight it can receive internally in any one legal history, counting every incidence.</p>
+<p><strong>Theorem.</strong> If the histories are compatible, then</p>
+<pre><code>Σ over marks m of w(m)  ≤  Σ over squares F of C(F).
+</code></pre>
+<p>Each mark contributes its weight exactly once. Regroup these contributions by square, then bound each square's contribution using its chosen history. This also works with unequal visit counts, repeated marks and zero weights. Rational weights can be handled by clearing a common denominator. If both incidences refer to the same square class, evaluate both on the same history. When using the list implementation, list each square class once for the sharpest bound.</p>
+<p><strong>Lean.</strong> Shared.capacity covers general nonnegative credits that meet each demand. Shared.weighted derives the weighted two-incidence inequality from the actual complement equations. Corners.patch specialises it to square profiles with a local upper certificate. A family with no legal history needs no maximum. The formulation using upper bounds handles it directly.</p>
+<h2 id="2-a-sharp-law-for-two-opposite-corners">2 · A sharp law for two opposite corners</h2>
+<p>Start a fresh clockwise square and permit arbitrary exterior returns. Number the corners clockwise 0, 1, 2, 3. At each corner read LRRRL repeatedly. Right preserves internal or external status and left toggles it. An internal departure forces an immediate arrival at the next corner. After an external departure the next entry may occur at any corner. Assume all four visit counts end at 1 modulo 5.</p>
+<p>A run starts with an external arrival and ends at the next external departure. Let G count runs using a clockwise edge. Each such run uses a given edge at most once. If eᵢ counts traversals of edge i → i+1, then Mᵢ = G − eᵢ counts the runs that miss it. Put <strong>M = M₀ + M₂</strong>. If Wᵢ counts completed groups of five visits at corner i, then G = 2 + Σ Wᵢ. Each nonempty traversal has two left turns.</p>
+<p>Mark visits 5, 10, 15, … at corners 0 and 2. Count only arrivals along the corresponding incoming clockwise edge. H counts all such hits. B counts those followed by another multiple of five <strong>at that same corner</strong>, regardless of the arrival direction on that later visit. Equivalently, remove the last multiple at each corner before counting. A corner with no multiples contributes zero.</p>
+<p><strong>Exact minima of M</strong>, over all allowed local histories with the specified count, are as follows.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Prescribed count</th>
+<th style="text-align: right;">0</th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">n ≥ 2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H = n, all hits</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">2n + 4</td>
+</tr>
+<tr>
+<td>B = n, earlier hits</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">2n + 6</td>
+</tr>
+</tbody>
+</table></div>
+<p>If B is positive and M = 6, the only possible ordered splits (M₀,M₂) are <strong>(1,5) and (5,1)</strong>. Both occur. Thus (3,3) cannot supply even one earlier hit. The minima are global within the free-return model. A prescribed vector of visits and edge counts can raise them.</p>
+<p><strong>Lean.</strong> Corners.opposite proves the lower bounds for positive counts and the restriction on the split. Corners.sharp proves both exact minima for every natural number, including zero. Corners.exceptionalSharp gives the two directions of the exceptional case. Corners.earlyWord identifies the count stored in the proof with deleting the final multiple at each corner.</p>
+<div class="demo"><h3>Inspect a history attaining the minimum</h3><input type="radio" name="mode" id="all" ><label for="all">All hits H</label><input type="radio" name="mode" id="early" checked><label for="early">Earlier hits B</label><p>Required number of hits</p><input type="radio" name="number" id="n0" ><label for="n0">0</label><input type="radio" name="number" id="n1" ><label for="n1">1</label><input type="radio" name="number" id="n2" ><label for="n2">2</label><input type="radio" name="number" id="n3" ><label for="n3">3</label><input type="radio" name="number" id="n4" checked><label for="n4">4</label><input type="radio" name="number" id="n5" ><label for="n5">5</label><input type="radio" name="number" id="n6" ><label for="n6">6</label><input type="radio" name="number" id="n7" ><label for="n7">7</label><input type="radio" name="number" id="n8" ><label for="n8">8</label><input type="radio" name="number" id="n9" ><label for="n9">9</label><input type="radio" name="number" id="n10" ><label for="n10">10</label><input type="radio" name="number" id="n11" ><label for="n11">11</label><input type="radio" name="number" id="n12" ><label for="n12">12</label><article class="all n0">
+    <div class="cost">Minimum M <strong>1 + 1 = 2</strong></div>
+    <p>Visits (1, 1, 1, 1)<br>Edge uses (1, 0, 1, 0)<br>Runs using an edge &nbsp; 2</p>
+    <div class="arr">Corner 0 &nbsp;<code>∅</code><br>Corner 2 &nbsp;<code>∅</code></div>
+    <p>External entries in order</p><div class="sequence">02<mark></mark></div></article><article class="early n0">
+    <div class="cost">Minimum M <strong>1 + 1 = 2</strong></div>
+    <p>Visits (1, 1, 1, 1)<br>Edge uses (1, 0, 1, 0)<br>Runs using an edge &nbsp; 2</p>
+    <div class="arr">Corner 0 &nbsp;<code>∅</code><br>Corner 2 &nbsp;<code>∅</code></div>
+    <p>External entries in order</p><div class="sequence">02<mark></mark></div></article><article class="all n1">
+    <div class="cost">Minimum M <strong>1 + 5 = 6</strong></div>
+    <p>Visits (11, 6, 1, 1)<br>Edge uses (4, 1, 0, 1)<br>Runs using an edge &nbsp; 5</p>
+    <div class="arr">Corner 0 &nbsp;<code>10</code><br>Corner 2 &nbsp;<code>∅</code></div>
+    <p>External entries in order</p><div class="sequence">0000113000000<mark></mark></div></article><article class="early n1">
+    <div class="cost">Minimum M <strong>1 + 5 = 6</strong></div>
+    <p>Visits (11, 6, 1, 1)<br>Edge uses (4, 1, 0, 1)<br>Runs using an edge &nbsp; 5</p>
+    <div class="arr">Corner 0 &nbsp;<code>1<del>0</del></code><br>Corner 2 &nbsp;<code>∅</code></div>
+    <p>External entries in order</p><div class="sequence">0000113000000<mark></mark></div></article><article class="all n2">
+    <div class="cost">Minimum M <strong>6 + 2 = 8</strong></div>
+    <p>Visits (11, 1, 6, 6)<br>Edge uses (0, 1, 4, 5)<br>Runs using an edge &nbsp; 6</p>
+    <div class="arr">Corner 0 &nbsp;<code>11</code><br>Corner 2 &nbsp;<code>0</code></div>
+    <p>External entries in order</p><div class="sequence">300021000222<mark></mark>23</div></article><article class="early n2">
+    <div class="cost">Minimum M <strong>4 + 6 = 10</strong></div>
+    <p>Visits (11, 11, 11, 6)<br>Edge uses (5, 6, 3, 6)<br>Runs using an edge &nbsp; 9</p>
+    <div class="arr">Corner 0 &nbsp;<code>1<del>0</del></code><br>Corner 2 &nbsp;<code>1<del>0</del></code></div>
+    <p>External entries in order</p><div class="sequence">112220003110122<mark></mark>1303</div></article><article class="all n3">
+    <div class="cost">Minimum M <strong>7 + 3 = 10</strong></div>
+    <p>Visits (16, 6, 11, 11)<br>Edge uses (3, 4, 7, 8)<br>Runs using an edge &nbsp; 10</p>
+    <div class="arr">Corner 0 &nbsp;<code>111</code><br>Corner 2 &nbsp;<code>00</code></div>
+    <p>External entries in order</p><div class="sequence">300021000222<mark>00123123</mark>23</div></article><article class="early n3">
+    <div class="cost">Minimum M <strong>6 + 6 = 12</strong></div>
+    <p>Visits (16, 16, 16, 11)<br>Edge uses (7, 10, 7, 10)<br>Runs using an edge &nbsp; 13</p>
+    <div class="arr">Corner 0 &nbsp;<code>11<del>0</del></code><br>Corner 2 &nbsp;<code>10<del>0</del></code></div>
+    <p>External entries in order</p><div class="sequence">112220003110122<mark>311012</mark>1303</div></article><article class="all n4">
+    <div class="cost">Minimum M <strong>8 + 4 = 12</strong></div>
+    <p>Visits (21, 11, 16, 16)<br>Edge uses (6, 7, 10, 11)<br>Runs using an edge &nbsp; 14</p>
+    <div class="arr">Corner 0 &nbsp;<code>1111</code><br>Corner 2 &nbsp;<code>000</code></div>
+    <p>External entries in order</p><div class="sequence">300021000222<mark>0012312300123123</mark>23</div></article><article class="early n4">
+    <div class="cost">Minimum M <strong>8 + 6 = 14</strong></div>
+    <p>Visits (21, 21, 21, 16)<br>Edge uses (9, 14, 11, 14)<br>Runs using an edge &nbsp; 17</p>
+    <div class="arr">Corner 0 &nbsp;<code>111<del>0</del></code><br>Corner 2 &nbsp;<code>100<del>0</del></code></div>
+    <p>External entries in order</p><div class="sequence">112220003110122<mark>311012311012</mark>1303</div></article><article class="all n5">
+    <div class="cost">Minimum M <strong>9 + 5 = 14</strong></div>
+    <p>Visits (26, 16, 21, 21)<br>Edge uses (9, 10, 13, 14)<br>Runs using an edge &nbsp; 18</p>
+    <div class="arr">Corner 0 &nbsp;<code>11111</code><br>Corner 2 &nbsp;<code>0000</code></div>
+    <p>External entries in order</p><div class="sequence">300021000222<mark>001231230012312300123123</mark>23</div></article><article class="early n5">
+    <div class="cost">Minimum M <strong>10 + 6 = 16</strong></div>
+    <p>Visits (26, 26, 26, 21)<br>Edge uses (11, 18, 15, 18)<br>Runs using an edge &nbsp; 21</p>
+    <div class="arr">Corner 0 &nbsp;<code>1111<del>0</del></code><br>Corner 2 &nbsp;<code>1000<del>0</del></code></div>
+    <p>External entries in order</p><div class="sequence">112220003110122<mark>311012311012311012</mark>1303</div></article><article class="all n6">
+    <div class="cost">Minimum M <strong>10 + 6 = 16</strong></div>
+    <p>Visits (31, 21, 26, 26)<br>Edge uses (12, 13, 16, 17)<br>Runs using an edge &nbsp; 22</p>
+    <div class="arr">Corner 0 &nbsp;<code>111111</code><br>Corner 2 &nbsp;<code>00000</code></div>
+    <p>External entries in order</p><div class="sequence">300021000222<mark>00123123001231230012312300123123</mark>23</div></article><article class="early n6">
+    <div class="cost">Minimum M <strong>12 + 6 = 18</strong></div>
+    <p>Visits (31, 31, 31, 26)<br>Edge uses (13, 22, 19, 22)<br>Runs using an edge &nbsp; 25</p>
+    <div class="arr">Corner 0 &nbsp;<code>11111<del>0</del></code><br>Corner 2 &nbsp;<code>10000<del>0</del></code></div>
+    <p>External entries in order</p><div class="sequence">112220003110122<mark>311012311012311012311012</mark>1303</div></article><article class="all n7">
+    <div class="cost">Minimum M <strong>11 + 7 = 18</strong></div>
+    <p>Visits (36, 26, 31, 31)<br>Edge uses (15, 16, 19, 20)<br>Runs using an edge &nbsp; 26</p>
+    <div class="arr">Corner 0 &nbsp;<code>1111111</code><br>Corner 2 &nbsp;<code>000000</code></div>
+    <p>External entries in order</p><div class="sequence">300021000222<mark>0012312300123123001231230012312300123123</mark>23</div></article><article class="early n7">
+    <div class="cost">Minimum M <strong>14 + 6 = 20</strong></div>
+    <p>Visits (36, 36, 36, 31)<br>Edge uses (15, 26, 23, 26)<br>Runs using an edge &nbsp; 29</p>
+    <div class="arr">Corner 0 &nbsp;<code>111111<del>0</del></code><br>Corner 2 &nbsp;<code>100000<del>0</del></code></div>
+    <p>External entries in order</p><div class="sequence">112220003110122<mark>311012311012311012311012311012</mark>1303</div></article><article class="all n8">
+    <div class="cost">Minimum M <strong>12 + 8 = 20</strong></div>
+    <p>Visits (41, 31, 36, 36)<br>Edge uses (18, 19, 22, 23)<br>Runs using an edge &nbsp; 30</p>
+    <div class="arr">Corner 0 &nbsp;<code>11111111</code><br>Corner 2 &nbsp;<code>0000000</code></div>
+    <p>External entries in order</p><div class="sequence">300021000222<mark>001231230012312300123123001231230012312300123123</mark>23</div></article><article class="early n8">
+    <div class="cost">Minimum M <strong>16 + 6 = 22</strong></div>
+    <p>Visits (41, 41, 41, 36)<br>Edge uses (17, 30, 27, 30)<br>Runs using an edge &nbsp; 33</p>
+    <div class="arr">Corner 0 &nbsp;<code>1111111<del>0</del></code><br>Corner 2 &nbsp;<code>1000000<del>0</del></code></div>
+    <p>External entries in order</p><div class="sequence">112220003110122<mark>311012311012311012311012311012311012</mark>1303</div></article><article class="all n9">
+    <div class="cost">Minimum M <strong>13 + 9 = 22</strong></div>
+    <p>Visits (46, 36, 41, 41)<br>Edge uses (21, 22, 25, 26)<br>Runs using an edge &nbsp; 34</p>
+    <div class="arr">Corner 0 &nbsp;<code>111111111</code><br>Corner 2 &nbsp;<code>00000000</code></div>
+    <p>External entries in order</p><div class="sequence">300021000222<mark>00123123001231230012312300123123001231230012312300123123</mark>23</div></article><article class="early n9">
+    <div class="cost">Minimum M <strong>18 + 6 = 24</strong></div>
+    <p>Visits (46, 46, 46, 41)<br>Edge uses (19, 34, 31, 34)<br>Runs using an edge &nbsp; 37</p>
+    <div class="arr">Corner 0 &nbsp;<code>11111111<del>0</del></code><br>Corner 2 &nbsp;<code>10000000<del>0</del></code></div>
+    <p>External entries in order</p><div class="sequence">112220003110122<mark>311012311012311012311012311012311012311012</mark>1303</div></article><article class="all n10">
+    <div class="cost">Minimum M <strong>14 + 10 = 24</strong></div>
+    <p>Visits (51, 41, 46, 46)<br>Edge uses (24, 25, 28, 29)<br>Runs using an edge &nbsp; 38</p>
+    <div class="arr">Corner 0 &nbsp;<code>1111111111</code><br>Corner 2 &nbsp;<code>000000000</code></div>
+    <p>External entries in order</p><div class="sequence">300021000222<mark>0012312300123123001231230012312300123123001231230012312300123123</mark>23</div></article><article class="early n10">
+    <div class="cost">Minimum M <strong>20 + 6 = 26</strong></div>
+    <p>Visits (51, 51, 51, 46)<br>Edge uses (21, 38, 35, 38)<br>Runs using an edge &nbsp; 41</p>
+    <div class="arr">Corner 0 &nbsp;<code>111111111<del>0</del></code><br>Corner 2 &nbsp;<code>100000000<del>0</del></code></div>
+    <p>External entries in order</p><div class="sequence">112220003110122<mark>311012311012311012311012311012311012311012311012</mark>1303</div></article><article class="all n11">
+    <div class="cost">Minimum M <strong>15 + 11 = 26</strong></div>
+    <p>Visits (56, 46, 51, 51)<br>Edge uses (27, 28, 31, 32)<br>Runs using an edge &nbsp; 42</p>
+    <div class="arr">Corner 0 &nbsp;<code>11111111111</code><br>Corner 2 &nbsp;<code>0000000000</code></div>
+    <p>External entries in order</p><div class="sequence">300021000222<mark>001231230012312300123123001231230012312300123123001231230012312300123123</mark>23</div></article><article class="early n11">
+    <div class="cost">Minimum M <strong>22 + 6 = 28</strong></div>
+    <p>Visits (56, 56, 56, 51)<br>Edge uses (23, 42, 39, 42)<br>Runs using an edge &nbsp; 45</p>
+    <div class="arr">Corner 0 &nbsp;<code>1111111111<del>0</del></code><br>Corner 2 &nbsp;<code>1000000000<del>0</del></code></div>
+    <p>External entries in order</p><div class="sequence">112220003110122<mark>311012311012311012311012311012311012311012311012311012</mark>1303</div></article><article class="all n12">
+    <div class="cost">Minimum M <strong>16 + 12 = 28</strong></div>
+    <p>Visits (61, 51, 56, 56)<br>Edge uses (30, 31, 34, 35)<br>Runs using an edge &nbsp; 46</p>
+    <div class="arr">Corner 0 &nbsp;<code>111111111111</code><br>Corner 2 &nbsp;<code>00000000000</code></div>
+    <p>External entries in order</p><div class="sequence">300021000222<mark>00123123001231230012312300123123001231230012312300123123001231230012312300123123</mark>23</div></article><article class="early n12">
+    <div class="cost">Minimum M <strong>24 + 6 = 30</strong></div>
+    <p>Visits (61, 61, 61, 56)<br>Edge uses (25, 46, 43, 46)<br>Runs using an edge &nbsp; 49</p>
+    <div class="arr">Corner 0 &nbsp;<code>11111111111<del>0</del></code><br>Corner 2 &nbsp;<code>10000000000<del>0</del></code></div>
+    <p>External entries in order</p><div class="sequence">112220003110122<mark>311012311012311012311012311012311012311012311012311012311012</mark>1303</div></article><p>Read the bits from left to right, starting at visit 5. A 1 means internal arrival. A struck digit is omitted from B. The shaded digits form the repeated part of the entry list.</p></div>
+
+<h3 id="what-makes-the-bounds-sharp">What makes the bounds sharp</h3>
+<p>The digits below specify successive external entry corners. Each choice is followed through its forced internal steps. For n ≥ 2 insert the middle word exactly n − 2 times.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Count</th>
+<th>Start</th>
+<th>Repeated word</th>
+<th>End</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H = n</td>
+<td>300021000222</td>
+<td>00123123</td>
+<td>23</td>
+</tr>
+<tr>
+<td>B = n</td>
+<td>112220003110122</td>
+<td>311012</td>
+<td>1303</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each repeated word restores the four phases and the information about the most recent multiples, adds one hit and increases M by two. Lean proves the effect of arbitrary repetition by induction. The entry list 02 gives the zero case. The list 0000113000000 attains one earlier hit with the split (1,5). Adding two modulo four to its digits gives the other split.</p>
+<h2 id="3-the-extra-one-corner-test">3 · The extra one-corner test</h2>
+<p>If corner 0 alone receives at least two internal hits on its multiples of five, then</p>
+<pre><code>2M₀ + 2M₁ + M₂ + M₃ + W₁ ≥ 21 + W₀.
+</code></pre>
+<p>The constant 21 is attained. Corners.single and Corners.singleSharp check both claims. For example, the profile with visits (16,11,11,11) and edges (7,8,7,8) has misses (4,3,4,3). The left side is 23 and the required right side is 24. It can supply at most one hit at corner 0. The two-corner bound alone allows two.</p>
+<h2 id="4-the-twenty-exclusions">4 · The twenty exclusions</h2>
+<p>For a (2,2)-translating tail, use complete histories far enough forward to avoid any prefix marks. In the coordinates of the previous strip model the two residue classes of a block have their side corners paired in opposite order. One of the identifications uses a translate by (2,2). The translation shifts physical times by one period and preserves visit indices. Across successive blocks the deep corner of one square meets the shallow corner of the opposite residue. At each meeting, the fixed arrival axis provides precisely the two complementary directions.</p>
+<p>Rotate each charged endpoint to corner 0. A middle square must handle both corners 0 and 2. The original fourteen distinct capacity questions reduce to eleven up to rotation. For every one, Lean checks an upper bound <strong>and</strong> replays an attaining entry list. No common attaining history is assumed between squares.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Cycle IDs</th>
+<th>Example row sequence</th>
+<th style="text-align: right;">Multiples per site</th>
+<th style="text-align: right;">Available</th>
+<th style="text-align: right;">Required</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1, 6</td>
+<td>448 or 451</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0 + 4</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr>
+<td>3, 5</td>
+<td>449 or 450</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1 + 3</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr>
+<td>7, 10</td>
+<td>173 → 378 → 216</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1 + 3 + 1</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr>
+<td>8, 9</td>
+<td>176 → 381 → 217</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0 + 3 + 0</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td>2, 4</td>
+<td>253 → 257 → 379 → 217</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1 + 1 + 3 + 0</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr>
+<td>11–20</td>
+<td>347 or 355</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1 + 2</td>
+<td style="text-align: right;">4</td>
+</tr>
+</tbody>
+</table></div>
+<p>For the previous witness, each of three shared sites requires one internal arrival on visit 5 and one on visit 10. The four capacities add to five. This fails already on the open sequence of four rows, independently of what happens across the closing join. Corners.previousWitness is the corresponding theorem.</p>
+<p><strong>Lean.</strong> Corners.allTwenty checks the supplied examples, their lengths, row overlaps including the closing join, absence of repeated row IDs within a cycle, the score identity for 816/7, and the edge reconstructions. It proves that no assignment of legal histories has complementary arrival prefixes on the indicated subpattern in any of them. Corners.sizes checks the split by cycle length. The prefix equations in Patterns.lean require the two arrival bits to add to one at each of the first k marked visits. They impose no matching on the suffix.</p>
+<h2 id="5-how-the-certificates-work">5 · How the certificates work</h2>
+<p>The finite state for the opposite-corner proof consists of four phases, a record of zero hits, one hit at 0, one at 2 or at least two hits, and two bits for the most recent multiples. There are 3,177 reachable states among the 10,000 possible codes. The three stored lower potentials concern</p>
+<pre><code>M₀ + M₂ − 2H,    3M₀ + 4M₂,    4M₀ + 3M₂.
+</code></pre>
+<p>The first potential is stored with an offset of eight. At the end its unshifted value is at least four after any hit. It is at least six when there have been two or more hits and neither most recent multiple was internal. If a most recent multiple was internal, H ≥ B + 1 gives the extra two directly. For a single earlier hit at total cost six the last two potentials force the asymmetric split. The one-corner proof uses 1,059 reachable phase and capped-hit states and a separate potential for the expression in section 3 after subtracting W₀.</p>
+<p>Python proposes the tables. Lean checks the initial entries, the inequalities on every represented transition, closure of represented states under all four external choices and the final inequalities. Induction proves them for paths of arbitrary length. The five-visit fuel limit per run is checked on reachable choices in Corners.terminates. No result depends on a Python optimiser finding an optimal table.</p>
+<h2 id="6-reproduction-and-scope">6 · Reproduction and scope</h2>
+<p>Use Lean 4.34.1 and Python 3.10 or newer. No external Lean library is required. Run from the extracted Capacity directory with Python assertions enabled.</p>
+<pre><code class="language-sh">shasum -a 256 -c SHA256SUMS
+sh verify.sh
+</code></pre>
+<p>The script regenerates the tables, profiles, witnesses and row extracts in a temporary directory, compares the generated files and checks all 15 Lean modules. The alternative command <code>lake build</code> checks the supplied Lean sources directly. The printed axiom lists contain at most propext, Classical.choice and Quot.sound. Kernel reduction checks the finite certificates.</p>
+<ul>
+<li><strong>Incidence.lean</strong> contains the general weighted theorem and uses only Std.</li>
+<li><strong>LocalModel.lean, Opposite.lean, Sharp.lean, Single.lean, Words.lean</strong> develop the local model, sharp bounds and the link to ordered words. <strong>Attained.lean</strong> verifies the exceptional examples. <strong>generate.py</strong> builds the potential tables and their check.</li>
+<li><strong>Profile.lean, Profiles.lean, Patterns.lean, Rows.lean, Twenty.lean</strong> give the local maxima, concrete patterns and their application. <strong>cases.py</strong> reads the previous row and cycle files in inputs. <strong>coverage.json</strong> lists cycle number, row sequence, initial residue or null for a side pair, k, capacities and rotated profile IDs.</li>
+<li><strong>mac.log</strong> and <strong>ryzen.log</strong> record the clean checks. The browser example is an independent illustration of the entry lists.</li>
+</ul>
+<p>The projection from a physical ant to the square model and the geometry of the strip remain mathematical assumptions of the application. The completeness of the supplied cycle list and the earlier potential calculation for the whole graph remain separate computational results. This package proves local obstructions. It does not establish the next exact graph optimum, settle highway existence or prove logarithmic confinement. Claude Code and Antigravity assisted with the review of incidence counting and translation assumptions.</p></main></html>
