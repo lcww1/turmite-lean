@@ -97,17 +97,15 @@ Indeed a primary step contributes the difference of these endpoint indicators fo
 
 Compare $F$ to the following [reference function](Bias/Flux.lean).
 
-```math
-G(z)=\begin{cases}
-H_{y_2}(z)-H_{x_2}(z)&z_1\le -m,\\
-H_{y_2}(z)-H_0(z)&-m<z_1<m,\\
-0&z_1\ge m .
-\end{cases}
-```
+| Position of the corner | $G(z)$ |
+|---|---|
+| $z_1\le -m$ | $H_{y_2}(z)-H_{x_2}(z)$ |
+| $-m<z_1<m$ | $H_{y_2}(z)-H_0(z)$ |
+| $z_1\ge m$ | $0$ |
 
-It agrees with $F$ outside $V_n$. We check the [difference rule for $G$](Bias/Flux.lean) on any upward dual step outside $E_m$. Within one strip, substitute $H_j(w)-H_j(u)=-\mathbf{1}_{\{w_2=j\}}$. In the left strip the strict comparison in $I(w,x)$ needs care at $w_1=-m$. There $w_2\ne x_2$ by opposite parity. In the middle strip the step is above or below the box, so $H_0$ cannot change. In the right strip both indicators vanish.
+It agrees with $F$ outside $V_n$. We check the [difference rule](Bias/Flux.lean) for $G$ on any upward dual step outside $E_m$. Within one strip, substitute $H_j(w)-H_j(u)=-\mathbf{1}_{w_2=j}$. In the left strip the strict comparison in $I(w,x)$ needs care at $w_1=-m$. There $w_2\ne x_2$ by opposite parity. In the middle strip the step is above or below the box, so $H_0$ cannot change. In the right strip both indicators vanish.
 
-Now consider an upward step that changes strips. Its tile is above or below the square. At the endpoint on $z_1=\pm m$ the middle formula agrees with the side formula. Indeed this endpoint is strictly above or below the square, since the four corner vertices are even and a dual endpoint is odd. Use the middle formula at both endpoints. Its change is $-\mathbf{1}_{\{w_2=y_2\}}$, since this step cannot cross height zero. Here $I(w,x)=0$. If $w_2=y_2$, then $w_1<m$ since the alternative $w=y$ violates parity. So the change is exactly $I(w,x)-I(w,y)$. Thus $F=G$ at the bottom and top starting vertices of the dual arms, by following those arms back from the exterior. They use no primary path tile.
+Now consider an upward step that changes strips. Its tile is above or below the square. At the endpoint on $z_1=\pm m$ the middle formula agrees with the side formula. Indeed this endpoint is strictly above or below the square, since the four corner vertices are even and a dual endpoint is odd. Use the middle formula at both endpoints. Its change is $-\mathbf{1}_{w_2=y_2}$, since this step cannot cross height zero. Here $I(w,x)=0$. If $w_2=y_2$, then $w_1<m$ since the alternative $w=y$ violates parity. So the change is exactly $I(w,x)-I(w,y)$. Thus $F=G$ at the bottom and top starting vertices of the dual arms, by following those arms back from the exterior. They use no primary path tile.
 
 The same corner parity puts both dual starts strictly between the vertical sides. Since $m\ge2$, we can link them by an auxiliary [dual zigzag](Bias/Zigzag.lean) within $|z_1|\le m-1$, $|z_2|\le m$. Such a path exists by moving two units along a row with a pair of diagonal steps and moving between adjacent rows by a diagonal step. These tiles are inside $E_m$, hence unused by the primary path. Along this zigzag the difference rule makes $F-H_{y_2}$ constant. At the two ends it equals $-H_0$, which is $-1$ below and zero above. This contradiction is the [separation lemma](Bias/Separate.lean).
 

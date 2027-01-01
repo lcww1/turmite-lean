@@ -138,7 +138,7 @@ Reveal the past and the next interior field. We know whether the lap enters the 
 
 This argument allows repeated departures. It also explains why we keep the actual corners in the history. The clusters are only an upper bound on what one lap can add.
 
-Put $W_t=\sum_{u\in \mathcal{A}_t} L^{|u|_1}$. On a departing lap, the triangle inequality and a sum over old corners give conditional expectation of $W_{t+1}$ at most $MW_t$. Overlaps are harmless. Divide by $M^{J_{t+1}}$ and average over the interior too. Iteration gives
+Put $`W_t=\sum_{u\in \mathcal{A}_t} L^{|u|_1}`$. On a departing lap, the triangle inequality and a sum over old corners give conditional expectation of $`W_{t+1}`$ at most $`MW_t`$. Overlaps are harmless. Divide by $`M^{J_{t+1}}`$ and average over the interior too. Iteration gives
 
 ```math
 \mathbb E[W_K/M^{J_K}]\le W_0\le C_1^n
@@ -235,14 +235,14 @@ Write $H(n)$ for the number of complete laps by physical move $n$. Count the exi
  \ \ge\ \frac{d}{4[1-2b^2/(1+a^2)]}.
 ```
 
-For the ideal redraw at $p=2/3$, the R proportion in RRRRLL, $D(n)/n$ tends to $1/12$. The bound for all homecomings is $13/132$, about $9.85\%$. An exact limiting frequency for $H(n)$ would require more information.
+For the ideal redraw at $p=2/3$, the R proportion in RRRRLL, $D(n)/n$ tends to $1/12$. The bound for all homecomings is $13/132$, about 9.85%. An exact limiting frequency for $H(n)$ would require more information.
 
 **First count with signs.** Let $\varepsilon_i$ be the fresh signs in chronological order. They are independent with mean $d$. Each upper read uses one copy of a sign, and only locks have a second use pending. The net turn of an upper arc is twice its exit sign. Thus, writing $m_K$ for the number of fresh signs drawn,
 
 ```math
 m_K=T_K/4+N_K/2,\qquad
  2D(T_K)=2\sum_{i=1}^{m_K}\varepsilon_i-
-           \sum_{x\text{ locked at } K}\operatorname{sign}(x).
+           \sum_{x\text{ locked at } K}\text{sign}(x).
 ```
 
 Put $K=H(n)$. The number of outstanding signs and the length of lap $K+1$ are both $O(\log^2(n+2))$ with probability one by Theorem 1 applied through lap $K+1$, since each upper tile contributes at most four physical moves to a lap and $K\le n/4$. The error constant can depend on the run and is finite with probability one. For the signed partial sum $Z_m=\sum_{i=1}^m\varepsilon_i$ we have $|Z_m-Z_{\lfloor n/4\rfloor}|\le |m-n/4|+1$. The one-unit allowance accounts for the integer prefix. Consequently $|D(n)-Z_{\lfloor n/4\rfloor}|\le N_K+(n-T_K)/4+1$, so
