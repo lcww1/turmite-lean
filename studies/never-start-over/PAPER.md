@@ -30,9 +30,9 @@ The previous paper proved that resets can occur only after an even number of lap
 
 If the first two turns agree, a four-move lap is followed by its forced repeat. Both pairs are then free. Consequently
 
-$
+```math
 1-e\ge\Pr_F(\tau=2)\ge p^2+(1-p)^2=1-2p(1-p)\ge\tfrac12.
-$
+```
 
 Rearranging gives the upper bound on $e$. At balance we can take $B=16384$. The lower bound is then $2^{-131085}$. Its purpose is to establish positivity. It gives little information about the size of $e$.
 
