@@ -48,6 +48,12 @@ With the ant at (0,0) facing north and only (−1,0) painted at index 3, [the re
 
 [The expansion verifier](studies/expansion/) also gives x(t)²/t → 1/8 for the westward `LLRRLRLL` strip from blank. The release check reused compiled entrance groups after comparing their regenerated sources. The default command rebuilds them. The three-phase `RLRLLL` result accepts every matching prepared phase-two window. Its reflection `LRLRRR` from blank still requires the external entrance at move 12,676,478,447. No area rate is claimed for either the strip or the sweeper.
 
+## Ten changes between losses
+
+On the blank walk of `LLLRLLRRLLLLRRR`, the 17th and 18th losses of sites present at move 50,331,648 are nearly two million moves apart. Eight other sites lose their places during that wait. Two new extremes enter without a loss. One lasts a single move. The other lasts 669,636 moves and falls on a landing 42 cells away. The [proof through 52,337,059](https://github.com/lcww1/turmite-lean-interop/blob/6d97ee1a2ff46b8a24d24a8afa71a147406fdd1e/studies/atlas-cohort/RESULTS-SWITCH48.md) leaves the later rectangle switch conditional.
+
+[Reusable interval theorem](https://github.com/lcww1/turmite-lean-interop/blob/6d97ee1a2ff46b8a24d24a8afa71a147406fdd1e/docs/CornerInterval.md) · [Inspect the ten changes](https://lcww1.github.io/turmite-highway-atlas/switch48.html) · [Compare 348 primitive paths](https://lcww1.github.io/turmite-highway-atlas/paths348.html)
+
 ## What a local observer misses
 
 On the blank walk of `LLLRLLRRLLLLRRR`, two northwest landings agree on the heading, all 81 local phases and the first 54 history queries along a ray. A visit 55 cells away changes whether one site or two lose their place. The [ray theorem](https://github.com/lcww1/turmite-lean-interop/blob/8ea4150cbf9dc968a7274ee5b9a1c18be2137283/docs/CornerRay.md) gives the precise test. A [31-site study](https://github.com/lcww1/turmite-lean-interop/blob/8ea4150cbf9dc968a7274ee5b9a1c18be2137283/studies/atlas-cohort/RESULTS-SWITCH40.md) proves the walk through 44,072,756 moves. The later change of obstructing corner remains conditional. The [331-path study](https://github.com/lcww1/turmite-lean-interop/blob/8ea4150cbf9dc968a7274ee5b9a1c18be2137283/studies/atlas-cohort/SHORT-MILLION.md) also constructs an infinite colouring that preserves every position but prevents any observational period.
