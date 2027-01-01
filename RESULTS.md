@@ -2,6 +2,10 @@
 
 [Check a proof](studies/verification/) · [Project overview](README.md)
 
+## How many locks does the mirror ant leave behind?
+
+For the [ideal mirror redraw](studies/lock-counts/PAPER.md) from a free start with both turns possible, the lock count [tends to infinity in probability](studies/lock-counts/Locks/Late.lean). With probability one, the [fraction of homecomings](studies/lock-counts/Locks/Sample.lean) at or below any fixed count tends to zero. Whether the count eventually stays above each threshold remains open. At balance the [lower limiting fraction of four-move laps](studies/lock-counts/Locks/Frequency.lean) is at least three eighths. The [finite-region estimate](studies/lock-counts/Locks/Region.lean) bounds expected visits with every lock inside a prescribed region. [Lean replay and Nanoda verification](studies/lock-counts/)
+
 ## The mirror ant may never start over
 
 The [escape paper](studies/never-start-over/PAPER.md) proves a [positive probability of never resetting](studies/never-start-over/Escape/Transience.lean) for the ideal mirror redraw from a free start with both turns possible. The [number of resets is geometric](studies/never-start-over/Escape/Renewal.lean). With probability one, the [farthest lock eventually lies outside every fixed box](studies/never-start-over/Escape/Radius.lean). The [conditional waiting-time criterion](studies/never-start-over/Escape/Moment.lean) leaves convergence open. Lean checks the lock-set chain. The physical interpretation uses the preceding paper’s finite-history argument. [Replay and Nanoda verification](studies/never-start-over/)

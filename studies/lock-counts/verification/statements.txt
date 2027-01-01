@@ -1,0 +1,236 @@
+theorem TurmiteLean.Redraw.Probability.Locks.identify :
+  forall {x y : TurmiteLean.Redraw.Probability.Home.Mask} {f : TurmiteLean.Redraw.Probability.Tiles},
+  Membership.mem (TurmiteLean.Redraw.Probability.Home.event x y) f → Iff
+    (Eq (TurmiteLean.Redraw.Probability.Locks.short x y) (OfNat.ofNat 1))
+    (Exists
+      (fun (z : TurmiteLean.Rotor) =>
+      And (Eq (f (Prod.mk (OfNat.ofNat 0) (OfNat.ofNat 0))) z)
+        (Eq (f (Prod.mk (TurmiteLean.Redraw.Probability.Home.neighborX z) (OfNat.ofNat 0))) z))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Locks.update :
+  forall {x y : TurmiteLean.Redraw.Probability.Home.Mask} {l : TurmiteLean.Redraw.Probability.Paired.Book}
+    {r : TurmiteLean.Redraw.Probability.Tiles},
+  TurmiteLean.Redraw.Probability.Locks.Key x l → Membership.mem (TurmiteLean.Redraw.Probability.Home.event x y) r →
+  TurmiteLean.Redraw.Probability.Paired.Circuit (TurmiteLean.EvenDilation.follow r TurmiteLean.EvenDilation.home)
+      (OfNat.ofNat 0) (TurmiteLean.EvenDilation.period r) r →
+  TurmiteLean.Redraw.Probability.Locks.Key y (TurmiteLean.Redraw.Probability.Paired.mark l r) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Locks.solid :
+  forall {x : TurmiteLean.Redraw.Probability.Home.Mask} {l : TurmiteLean.Redraw.Probability.Paired.Book},
+  TurmiteLean.Redraw.Probability.Locks.Key x l → (forall {r g : TurmiteLean.Redraw.Probability.Tiles}
+    {z : TurmiteLean.Redraw.Probability.Home.Mask},
+  Membership.mem (TurmiteLean.Redraw.Probability.Home.fits x) r → TurmiteLean.Redraw.Probability.Home.Walk r
+      TurmiteLean.EvenDilation.home z →
+  TurmiteLean.Redraw.Probability.Paired.Circuit (TurmiteLean.EvenDilation.follow r TurmiteLean.EvenDilation.home)
+      (OfNat.ofNat 0) (TurmiteLean.EvenDilation.period r) r →
+  (forall (c : TurmiteLean.Cell),
+    LE.le (OfNat.ofNat 0) (Prod.snd c) → Ne (r c) (g c) → And (Membership.mem x (Prod.mk c (r c)))
+      (Not (Membership.mem z (Prod.mk c (r c))))) →
+  TurmiteLean.Redraw.Probability.Home.Walk g TurmiteLean.EvenDilation.home z) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Locks.switch :
+  forall {v : TurmiteLean.Highways.Word},
+  TurmiteLean.Redraw.Both v → (forall {S : TurmiteLean.Redraw.Probability.Home.Mask → Prop},
+  (forall (x y : TurmiteLean.Redraw.Probability.Home.Mask),
+    S x → Ne (TurmiteLean.Redraw.Probability.Home.kernel v x y) (OfNat.ofNat 0) → S y) →
+  (forall (n : Nat) (x : TurmiteLean.Redraw.Probability.Home.Mask),
+  S x → Exists
+      (fun (l : TurmiteLean.Redraw.Probability.Paired.Book) => TurmiteLean.Redraw.Probability.Locks.Key x l) →
+  TurmiteLean.Redraw.Probability.Locks.compatible x n → S
+    (symmDiff x (TurmiteLean.Redraw.Probability.Home.square n)))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Locks.extinct :
+  forall {v : TurmiteLean.Highways.Word},
+  TurmiteLean.Redraw.Both v → (forall {a : TurmiteLean.Redraw.Probability.Home.Mask → ENNReal},
+  TurmiteLean.Redraw.Probability.Locks.Stable v a → (forall {x : TurmiteLean.Redraw.Probability.Home.Mask},
+  Exists (fun (l : TurmiteLean.Redraw.Probability.Paired.Book) => TurmiteLean.Redraw.Probability.Locks.Key x l) →
+  Set.Nonempty (TurmiteLean.Redraw.Probability.Home.fits x) → Eq (a x) (OfNat.ofNat 0))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Locks.remains :
+  forall {v : TurmiteLean.Highways.Word},
+  TurmiteLean.Redraw.Both v → (forall {x : TurmiteLean.Redraw.Probability.Home.Mask},
+  TurmiteLean.Redraw.Probability.Locks.Good v x → (forall {z : TurmiteLean.Rotor},
+  TurmiteLean.Redraw.Probability.Locks.can x z → LE.le
+    (HPow.hPow (TurmiteLean.Redraw.Probability.Escape.low v) (OfNat.ofNat 2))
+    (HMul.hMul (TurmiteLean.Redraw.Probability.Home.kernel v x (TurmiteLean.Redraw.Probability.Locks.dest x z))
+      (TurmiteLean.Redraw.Probability.Home.kernel v (TurmiteLean.Redraw.Probability.Locks.dest x z) x)))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Locks.price :
+  forall {v : TurmiteLean.Highways.Word} (V : TurmiteLean.Redraw.Both v) {x : TurmiteLean.Redraw.Probability.Home.Mask},
+  TurmiteLean.Redraw.Probability.Locks.Good v x → LE.le (TurmiteLean.Redraw.Probability.Locks.q v)
+    (TurmiteLean.Redraw.Probability.Locks.P _ (TurmiteLean.Redraw.Probability.Locks.short x) x) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Locks.hold :
+  forall {v : TurmiteLean.Highways.Word} (V : TurmiteLean.Redraw.Both v) {x : TurmiteLean.Redraw.Probability.Home.Mask},
+  TurmiteLean.Redraw.Probability.Locks.Good v x → (forall {f : TurmiteLean.Redraw.Probability.Home.Mask → Real},
+  TurmiteLean.Redraw.Probability.Locks.UnitF f → LE.le
+    (HMul.hMul (HPow.hPow (TurmiteLean.Redraw.Probability.Locks.q v) (OfNat.ofNat 2)) (f x))
+    (TurmiteLean.Redraw.Probability.Locks.P _ (TurmiteLean.Redraw.Probability.Locks.P _ f) x)) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Locks.small_noise :
+  forall {v : TurmiteLean.Highways.Word} (V : TurmiteLean.Redraw.Both v)
+    {d : TurmiteLean.Redraw.Probability.Home.Mask → TurmiteLean.Redraw.Probability.Home.Mask → Real},
+  (forall (x y : TurmiteLean.Redraw.Probability.Home.Mask), LE.le (abs (d x y)) (OfNat.ofNat 1)) → (forall (x :
+        TurmiteLean.Redraw.Probability.Home.Mask),
+    Eq (TurmiteLean.Redraw.Probability.Locks.P _ (d x) x) (OfNat.ofNat 0)) →
+  (forall (x : TurmiteLean.Redraw.Probability.Home.Mask),
+  Filter.Eventually
+    (fun (w : TurmiteLean.Redraw.Probability.Home.Stream) =>
+    forall (ε : Real),
+    LT.lt (OfNat.ofNat 0) ε → Filter.Eventually
+      (fun (n : Nat) => LT.lt (TurmiteLean.Redraw.Probability.Locks.noise d n x w) (HMul.hMul ε (Nat.cast n)))
+      Filter.atTop) (MeasureTheory.ae (TurmiteLean.Redraw.Probability.Home.law _))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Locks.energy :
+  forall {v : TurmiteLean.Highways.Word} (V : TurmiteLean.Redraw.Both v)
+    {f : TurmiteLean.Redraw.Probability.Home.Mask → Real},
+  TurmiteLean.Redraw.Probability.Locks.UnitF f → (forall (n : Nat),
+  LE.le
+    (HMul.hMul (HMul.hMul (Nat.cast n) (HPow.hPow (TurmiteLean.Redraw.Probability.Locks.q v) (OfNat.ofNat 2)))
+      (HPow.hPow
+        (HSub.hSub
+          (TurmiteLean.Redraw.Probability.Locks.E _ (HMul.hMul (OfNat.ofNat 2) n) f EmptyCollection.emptyCollection)
+          (TurmiteLean.Redraw.Probability.Locks.E _ (HAdd.hAdd (HMul.hMul (OfNat.ofNat 2) n) (OfNat.ofNat 2)) f
+            EmptyCollection.emptyCollection)) (OfNat.ofNat 2)))
+    (TurmiteLean.Redraw.Probability.Locks.E _ (HAdd.hAdd (HMul.hMul (OfNat.ofNat 2) n) (OfNat.ofNat 2))
+      (TurmiteLean.Redraw.Probability.Locks.sq f) EmptyCollection.emptyCollection)) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Locks.smooth :
+  forall {v : TurmiteLean.Highways.Word} (V : TurmiteLean.Redraw.Both v)
+    {f : TurmiteLean.Redraw.Probability.Home.Mask → Real},
+  TurmiteLean.Redraw.Probability.Locks.UnitF f → (forall {δ : Real},
+  LT.lt (OfNat.ofNat 0) δ → Filter.Eventually
+    (fun (n : Nat) =>
+    LE.le
+      (TurmiteLean.Redraw.Probability.Locks.E _ (HAdd.hAdd (HMul.hMul (OfNat.ofNat 2) n) (OfNat.ofNat 2)) f
+        EmptyCollection.emptyCollection)
+      (HAdd.hAdd
+        (TurmiteLean.Redraw.Probability.Locks.E _ (HMul.hMul (OfNat.ofNat 2) n) f EmptyCollection.emptyCollection) δ))
+    Filter.atTop) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Locks.supported :
+  forall {v : TurmiteLean.Highways.Word} {T : TurmiteLean.Redraw.Probability.Locks.Stat},
+  TurmiteLean.Redraw.Probability.Locks.Fair v T → (forall {x : TurmiteLean.Redraw.Probability.Home.Mask},
+  LT.lt (OfNat.ofNat 0) (TurmiteLean.Redraw.Probability.Locks.point T x) → And
+    (TurmiteLean.Redraw.Probability.Locks.AnyKey v x) (Set.Nonempty (TurmiteLean.Redraw.Probability.Home.fits x))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Locks.local_prob :
+  forall {v : TurmiteLean.Highways.Word},
+  TurmiteLean.Redraw.Both v → (forall {x : TurmiteLean.Redraw.Probability.Home.Mask},
+  Set.Nonempty (TurmiteLean.Redraw.Probability.Home.fits x) → (forall (y : TurmiteLean.Redraw.Probability.Home.Mask)
+    (t : ENNReal),
+  LT.lt t (TurmiteLean.Redraw.Probability.Home.kernel v x y) → Exists
+    (fun (D : TurmiteLean.Redraw.Probability.Home.Mask) =>
+    forall (u : TurmiteLean.Redraw.Probability.Home.Mask),
+    Membership.mem (TurmiteLean.Redraw.Probability.Locks.near x D) u → TurmiteLean.Redraw.Probability.Locks.AnyKey v
+        u →
+    LE.le t (TurmiteLean.Redraw.Probability.Home.kernel v u (symmDiff u (symmDiff x y)))))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Locks.invariantAtoms :
+  forall {v : TurmiteLean.Highways.Word} (V : TurmiteLean.Redraw.Both v)
+    {T : TurmiteLean.Redraw.Probability.Locks.Stat},
+  TurmiteLean.Redraw.Probability.Locks.Fair v T → TurmiteLean.Redraw.Probability.Locks.flat _ T →
+  TurmiteLean.Redraw.Probability.Locks.Stable v
+    (fun (x : TurmiteLean.Redraw.Probability.Home.Mask) =>
+    ENNReal.ofReal (TurmiteLean.Redraw.Probability.Locks.point T x)) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Locks.vanish :
+  forall {v : TurmiteLean.Highways.Word} (V : TurmiteLean.Redraw.Both v)
+    {T : TurmiteLean.Redraw.Probability.Locks.Stat},
+  TurmiteLean.Redraw.Probability.Locks.Fair v T → TurmiteLean.Redraw.Probability.Locks.flat _ T → (forall (x :
+      TurmiteLean.Redraw.Probability.Home.Mask),
+  Eq (TurmiteLean.Redraw.Probability.Locks.point T x) (OfNat.ofNat 0)) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Locks.thin :
+  forall {v : TurmiteLean.Highways.Word} (V : TurmiteLean.Redraw.Both v)
+    {T : TurmiteLean.Redraw.Probability.Locks.Stat},
+  TurmiteLean.Redraw.Probability.Locks.Fair v T → TurmiteLean.Redraw.Probability.Locks.flat _ T → (forall (x :
+      TurmiteLean.Redraw.Probability.Home.Mask) (k : Nat),
+  Eq (T (TurmiteLean.Redraw.Probability.Locks.few x k)) (OfNat.ofNat 0)) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Locks.in_probability :
+  forall {v : TurmiteLean.Highways.Word} (V : TurmiteLean.Redraw.Both v) (k : Nat),
+  Filter.Tendsto
+    (fun (n : Nat) =>
+    MeasureTheory.Measure.real (TurmiteLean.Redraw.Probability.Home.law _)
+      (Set.ofPred
+        (fun (w : TurmiteLean.Redraw.Probability.Home.Stream) =>
+        LE.le (Finset.card (TurmiteLean.Redraw.Probability.Home.atLap w n)) k))) Filter.atTop (nhds (OfNat.ofNat 0)) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Locks.in_density :
+  forall {v : TurmiteLean.Highways.Word} (V : TurmiteLean.Redraw.Both v),
+  Filter.Eventually
+    (fun (w : TurmiteLean.Redraw.Probability.Home.Stream) =>
+    forall (k : Nat),
+    Filter.Tendsto
+      (fun (n : Nat) =>
+      HDiv.hDiv
+        (Finset.sum (Finset.range n)
+          (fun (i : Nat) =>
+          ite (LE.le (Finset.card (TurmiteLean.Redraw.Probability.Home.atLap w (HAdd.hAdd i (OfNat.ofNat 1)))) k)
+            (OfNat.ofNat 1) (OfNat.ofNat 0))) (Nat.cast n)) Filter.atTop (nhds (OfNat.ofNat 0)))
+    (MeasureTheory.ae (TurmiteLean.Redraw.Probability.Home.law _)) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Locks.four_moves :
+  forall {v : TurmiteLean.Highways.Word} (V : TurmiteLean.Redraw.Both v),
+  Filter.Eventually
+    (fun (w : TurmiteLean.Redraw.Probability.Home.Stream) =>
+    forall (a : Real),
+    LT.lt a
+        (HDiv.hDiv
+          (HAdd.hAdd (TurmiteLean.Redraw.Probability.Locks.q v)
+            (HPow.hPow (TurmiteLean.Redraw.Probability.Locks.q v) (OfNat.ofNat 2))) (OfNat.ofNat 2)) →
+    Filter.Eventually
+      (fun (n : Nat) =>
+      LT.lt a
+        (HDiv.hDiv (TurmiteLean.Redraw.Probability.Locks.pay w n TurmiteLean.Redraw.Probability.Locks.short)
+          (Nat.cast n))) Filter.atTop) (MeasureTheory.ae (TurmiteLean.Redraw.Probability.Home.law _)) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Locks.three_eighths :
+  forall {v : TurmiteLean.Highways.Word} (V : TurmiteLean.Redraw.Both v),
+  TurmiteLean.Redraw.Probability.Ports.Balanced v → Filter.Eventually
+    (fun (w : TurmiteLean.Redraw.Probability.Home.Stream) =>
+    forall (a : Real),
+    LT.lt a (HDiv.hDiv (OfNat.ofNat 3) (OfNat.ofNat 8)) → Filter.Eventually
+      (fun (n : Nat) =>
+      LT.lt a
+        (HDiv.hDiv (TurmiteLean.Redraw.Probability.Locks.pay w n TurmiteLean.Redraw.Probability.Locks.short)
+          (Nat.cast n))) Filter.atTop) (MeasureTheory.ae (TurmiteLean.Redraw.Probability.Home.law _)) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Locks.region :
+  forall {v : TurmiteLean.Highways.Word} (V : TurmiteLean.Redraw.Both v) (D : Finset TurmiteLean.Cell)
+    (s : Finset TurmiteLean.Redraw.Probability.Home.Mask),
+  (forall (x : TurmiteLean.Redraw.Probability.Home.Mask), Membership.mem s x → LE.le (Finset.image Prod.fst x) D) →
+  LE.le
+    (Finset.sum s
+      (fun (x : TurmiteLean.Redraw.Probability.Home.Mask) => TurmiteLean.Redraw.Probability.Escape.spent _ x))
+    (HMul.hMul (HPow.hPow (OfNat.ofNat 2) (Finset.card D))
+      (Inv.inv
+        (DFunLike.coe (TurmiteLean.Redraw.Probability.Home.law _) TurmiteLean.Redraw.Probability.Escape.never))) :=
+  _
+
+axiom propext {a b : Prop} : Iff a b → Eq a b
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
