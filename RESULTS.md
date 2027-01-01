@@ -2,6 +2,10 @@
 
 [Check a proof](studies/verification/) · [Project overview](README.md)
 
+## Blank RRRLL through a trillion moves
+
+The [Lean theorems](studies/rrrll-449/Result.lean) bound the maximum coordinate displacement by 449 for the right-hand room and 450 for the head, for any initial pose on a blank board. The [proof and replay](studies/rrrll-449/) combine Josh Miller’s crossing prices and local table method with a parity count across straight cuts.
+
 ## Any bias keeps the mirror ant near home
 
 In the [ideal mirror redraw](studies/mirror-bias/PAPER.md) with both turns possible, a free start and unequal turn probabilities, the ant visits every cell infinitely often while its range grows logarithmically in completed laps. The [Lean range theorem](studies/mirror-bias/Bias/Subcritical.lean) covers finite words. The [technical supplement](studies/mirror-bias/PERCOLATION.md) proves exponential connection decay below one half. At balance [at least half the laps](studies/mirror-bias/Bias/Half.lean) take four moves in the long run, even [after filtering by a fixed lock threshold](studies/mirror-bias/Bias/Qualify.lean). [Proofs and verification scope](studies/mirror-bias/)

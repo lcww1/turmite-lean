@@ -13,6 +13,8 @@ A suggested credit is “Liam Welsh, [TurmiteLean](https://github.com/lcww1/turm
 
 ## Other sources
 
+The [blank RRRLL bound](studies/rrrll-449/) uses [Josh Miller’s Homing Ants](https://github.com/josh150/homing-ants/tree/676973e9749ace20fe60731800acd8915ff425cd) and adapts his Lean code for prices and local tables. His [MIT licence](studies/rrrll-449/LICENSE) and [notice](studies/rrrll-449/NOTICE) apply to the upstream material. The maintainer information in the notice pertains to that project.
+
 The [one-cell LRLL study](studies/prepared-lrll/) includes Henrique Balieiro’s [Start05 certificate and common Lean proof](https://github.com/henriquebalieiro/langton-ant-10-squares/tree/cb53a50c7883b03c2c9322c4ca758ef62019e901/four-colours/lean) under his [MIT notice](studies/prepared-lrll/upstream/LICENSE). The common proof has two tactic edits for Lean 4.34.1. [Frames.lean](studies/prepared-lrll/Frames.lean) adapts his construction of the cycle invariant. [Symmetry.lean](studies/prepared-lrll/Symmetry.lean) reuses the generic physical reflection from the delayed study.
 
 The [arbitrary-length study](studies/delayed/) adapts the window and distance arguments from [Josh Miller’s finite-start project](https://github.com/josh150/rrrll-finite-starts/tree/281f753996d91165139c4d9750fe4defdf0fe660). The [unmodified model, lower-bound sources, MIT licence and notice](studies/delayed/upstream/) are included. The maintainer information in that notice applies only to the original project.
