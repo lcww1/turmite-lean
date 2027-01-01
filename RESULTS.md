@@ -56,9 +56,13 @@ With the ant at (0,0) facing north and only (−1,0) painted at index 3, [the re
 
 [The expansion verifier](studies/expansion/) also gives x(t)²/t → 1/8 for the westward `LLRRLRLL` strip from blank. The release check reused compiled entrance groups after comparing their regenerated sources. The default command rebuilds them. The three-phase `RLRLLL` result accepts every matching prepared phase-two window. Its reflection `LRLRRR` from blank still requires the external entrance at move 12,676,478,447. No area rate is claimed for either the strip or the sweeper.
 
+## One highway switches corners
+
+For `LLLRLLRRLLLLRRR`, the [blank proof and complete schedule](https://github.com/lcww1/turmite-lean-interop/blob/38860eaff39e8edf5991ffdcbae504a81da94628/studies/atlas-cohort/RESULTS-SWITCH56.md) now close the earlier entrance hypothesis. Positions translate from move 62,357,191. Readings follow one move later. After an earlier success, lag 124 fails at the northeast corner. Lags 496 and 620 have overlapping interruptions at the southwest corner. [Explore the 84 simultaneous interruptions](https://lcww1.github.io/turmite-highway-atlas/switch56.html) or [compare 368 paths](https://lcww1.github.io/turmite-highway-atlas/paths368.html).
+
 ## Ten changes between losses
 
-On the blank walk of `LLLRLLRRLLLLRRR`, the 17th and 18th losses of sites present at move 50,331,648 are nearly two million moves apart. Eight other sites lose their places during that wait. Two new extremes enter without a loss. One lasts a single move. The other lasts 669,636 moves and falls on a landing 42 cells away. The [proof through 52,337,059](https://github.com/lcww1/turmite-lean-interop/blob/6d97ee1a2ff46b8a24d24a8afa71a147406fdd1e/studies/atlas-cohort/RESULTS-SWITCH48.md) leaves the later rectangle switch conditional.
+On the blank walk of `LLLRLLRRLLLLRRR`, the 17th and 18th losses of sites present at move 50,331,648 are nearly two million moves apart. Eight other sites lose their places during that wait. Two new extremes enter without a loss. One lasts a single move. The other lasts 669,636 moves and falls on a landing 42 cells away. The [proof through 52,337,059](https://github.com/lcww1/turmite-lean-interop/blob/6d97ee1a2ff46b8a24d24a8afa71a147406fdd1e/studies/atlas-cohort/RESULTS-SWITCH48.md) left the later rectangle switch conditional at that stage.
 
 [Reusable interval theorem](https://github.com/lcww1/turmite-lean-interop/blob/6d97ee1a2ff46b8a24d24a8afa71a147406fdd1e/docs/CornerInterval.md) · [Inspect the ten changes](https://lcww1.github.io/turmite-highway-atlas/switch48.html) · [Compare 348 primitive paths](https://lcww1.github.io/turmite-highway-atlas/paths348.html)
 
