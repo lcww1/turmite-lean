@@ -8,6 +8,8 @@ A **turmite** here is a single walker with a cyclic word of left and right turns
 
 [Blank RRRLL through a trillion moves](studies/rrrll-274/) improves the room bound from [449](studies/rrrll-449/) to **274** and the head bound from 450 to **275** in each coordinate. The Lean proof builds on [Josh Miller’s *Homing Ants*](https://github.com/josh150/homing-ants/tree/676973e9749ace20fe60731800acd8915ff425cd) and checks 138,834 rows.
 
+[The sharp joint cost of fifth and sixth visits](studies/lrrrl-paired-visits/) gives the minimum number of exterior R visits for every pair of marked counts on a clockwise LRRRL square. Lean verifies the bound, explicit histories attaining it and a consequence for neighbouring squares.
+
 [Four local obstructions for clockwise LRRRL squares](studies/lrrrl-sixth-visits/) includes a two-contact proof using only sixth arrivals, its extension to unbounded visit counts, and two score proofs. Lean checks a witness for each way of dropping one comparison from the ten-test obstruction.
 
 [A first- and fifth-visit obstruction for LRRRL](studies/lrrrl-first-fifth/) extends the three-contact proof to arbitrarily many visits under explicit phase, crossing and exterior-turn conditions. Lean checks the obstruction. Ten concrete histories show why the pooled budget of eight is sharp.
