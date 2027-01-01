@@ -6,6 +6,10 @@
 
 For any initial site and heading with every cell at phase zero, the [Lean theorems](studies/rrrll-225/Result225.lean) bound the maximum displacement in either coordinate by **225 for the right-hand room** and **226 for the head**. Reaching room displacement 226 requires at least 1,003,843,074,447 moves. The [proof and replay](studies/rrrll-225/) extend Josh Miller’s right-room model, crossing prices and local table method. Checking both sides of a straight cut raises the saving per entry from 25 to 32 units. [Previous 274 proof](studies/rrrll-274/) · [Axiom report](studies/rrrll-225/verification.txt)
 
+## The phase transition at balance
+
+For the [ideal mirror redraw from a free start](studies/phase-transition/PAPER.md), every fixed lap has infinite mean at balance and a finite exponential moment at unequal odds. The [Lean proofs](studies/phase-transition/Phase/) establish this for words containing both turns. As the bias vanishes, the mean first-exit distance grows logarithmically in the reciprocal bias, while the mean duration grows at least as fast as a positive power. The [hypotheses and examples](studies/phase-transition/Hypotheses.md) explain the geometric inputs to the quantitative bounds.
+
 ## Any bias keeps the mirror ant near home
 
 In the [ideal mirror redraw](studies/mirror-bias/PAPER.md) with both turns possible, a free start and unequal turn probabilities, the ant visits every cell infinitely often while its range grows logarithmically in completed laps. The [Lean range theorem](studies/mirror-bias/Bias/Subcritical.lean) covers finite words. The [technical supplement](studies/mirror-bias/PERCOLATION.md) proves exponential connection decay below one half. At balance [at least half the laps](studies/mirror-bias/Bias/Half.lean) take four moves in the long run, even [after filtering by a fixed lock threshold](studies/mirror-bias/Bias/Qualify.lean). [Proofs and verification scope](studies/mirror-bias/)
