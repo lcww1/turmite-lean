@@ -10,6 +10,8 @@ A **turmite** here is a single walker with a cyclic word of left and right turns
 
 [Blank RRRLL through a trillion moves](studies/rrrll-225/) improves the [previous bounds](studies/rrrll-274/) from 274 to **225** for the right-hand room and from 275 to **226** for the head in each coordinate. The proof builds on [Josh Miller’s *Homing Ants*](https://github.com/josh150/homing-ants/tree/676973e9749ace20fe60731800acd8915ff425cd). Lean checks 505,801 rows of local configurations.
 
+[Four consecutive LRRRL blocks](studies/lrrrl-four-blocks/) require 856 points but can supply only 845. Lean proves that the relative deficit of **11/1,916** is optimal and checks a separate [two-square obstruction](studies/lrrrl-two-square-conflict/) where every independent linear score fails.
+
 [The optimal sixth-visit weight](studies/lrrrl-optimal-sixth/) extends the three-square obstruction to unbounded local visit counts under skip and missed-edge caps. Doubling only the central sixth visit gives nine against ten. Lean proves the bound and the unique optimal ratio among weights on the nine comparisons.
 
 [Two score obstructions for clockwise LRRRL squares](studies/lrrrl-score-obstructions/) proves the five-square deficit of 1,086 against 1,087 and a three-square deficit of eight against nine. Lean also checks that dropping any one of the nine individual comparisons restores local compatibility.
