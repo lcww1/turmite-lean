@@ -6,6 +6,10 @@ A **turmite** here is a single walker with a cyclic word of left and right turns
 
 ## Check the results
 
+[Twelve reads from every finite planar LRRRL start](studies/lrrrl-twelve-reads/) combines Josh Miller’s five-read argument with a bound on overlapping rooms. Infinitely many distinct sites reach twelve reads. Lean checks the projected theorem and its finite score inequalities. The geometric projection and C++ domain enumeration are separate.
+
+[Five-mark scattering](studies/five-mark-scattering/) independently checks Uriel’s 104-out, 104-back law across 68 starts and 22 fresh phases of the ordinary ant. From lap 21 counted at pose onset, 444 cases return 208 moves later per extra lap and 1,052 stay east.
+
 [Any bias keeps the mirror ant near home](studies/mirror-bias/PAPER.md) shows that even a slight preference for one turn makes the range grow logarithmically with the number of trips home. At balance, at least half of all laps in the long run take just four moves. [Percolation supplement](studies/mirror-bias/PERCOLATION.md) · [Lean proofs and replay](studies/mirror-bias/)
 
 [Six skips on a clockwise LRRRL square](studies/lrrrl-six-skips/) gives a sharp local bound. With 16 visits to each fresh corner, the ant can traverse at most 44 edges of that square, counting repetitions. The hand proof and Lean verification allow arbitrary excursions between visits. The highway question remains open.
