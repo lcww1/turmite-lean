@@ -32,3 +32,4 @@ import TurmiteLean.JoinSplitExamples
 import TurmiteLean.Highways.Atlas
 import TurmiteLean.Highways.LLLLRRRRRR
 import TurmiteLean.Highways.FaceParity.Witnesses
+import TurmiteLean.Highways.FaceParity.Examples

@@ -82,4 +82,6 @@ Reference trees remain read-only.
 
 ## Highway exclusions by face parity
 
+[How long does it take a homing ant to reach a new room?](studies/face-parity/DECAY.md) combines Josh Miller’s room cuts with the face reserve. The short proof bounds home time and distance without additive error for 80 mirror pairs through length 16. A second Lean proof uses Miller’s main tables to remove the additive distance term across his full blank-board class, including RRRLL.
+
 [Proof, exact words and verification](studies/face-parity/README.md) for 21 blank starts and their reflections. The starting room is occupied for at least 1/15 of every prefix for the thirteen catalogue words and at least 1/16 for eight additional words. This rules out nonzero translating tails even for positions alone.

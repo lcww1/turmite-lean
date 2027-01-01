@@ -2,6 +2,8 @@
 
 [Theorems](theorems.csv) · [Axiom audit](axioms.txt) · [Verification](check.py)
 
+**Follow-up.** [Distance bounds and first arrivals](DECAY.md) develops the argument below using Josh Miller’s Homing Ants. It includes all 21 pairs, an arbitrary-length prefix test and a separate result using Miller’s main tables.
+
 ## Result
 
 **All thirteen specified blank starts return to their starting room arbitrarily late and admit no nonzero translating tail of positions.** The same proof covers **eight additional length-16 representatives** listed as finite-only in the [28 December Highway Atlas ledger](https://github.com/lcww1/turmite-highway-atlas/blob/d029be34456990b15c45a31f67cc2b89142d9d4d/data/coverage/rules.csv). Each representative and its letterwise mirror is checked, giving 21 pairs. Do not count the two orientations as different Atlas additions.
@@ -89,4 +91,4 @@ A last home visit would leave H bounded, contradicting this inequality. In an ev
 
 From the repository root run `python3 -B studies/face-parity/check.py` with the pinned Lean toolchain. The script checks the CSV against the literal words and rates in Lean, compares the axiom report and replays the combined module with Lean's own kernel. The default `lake build` includes these modules. The argument uses [positional recurrence](../../TurmiteLean/Highways/Recurrence.lean) directly and is independent of the Truchet reconstruction hypotheses.
 
-The blank start fixes both the face parity and each initial balance. A cyclic rotation or a painted seed can change them. For example, rotating L¹⁰RRLRR left by ten letters and reflecting gives LLRLLR¹⁰, a period-18 highway. No logarithmic growth or confinement bound follows here.
+The blank start fixes both the face parity and each initial balance. A cyclic rotation or a painted seed can change them. For example, rotating L¹⁰RRLRR left by ten letters and reflecting gives LLRLLR¹⁰, a period-18 highway. The original frequency theorem alone gives no logarithmic estimate. The [follow-up](DECAY.md) keeps the reserve at each distance cut.
