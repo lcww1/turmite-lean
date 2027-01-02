@@ -4,7 +4,7 @@
 
 ## Blank RRRLL through a trillion moves
 
-For every initial site and heading with all cells at phase zero, the [Lean theorems](studies/rrrll-194/Result194.lean) bound displacement in each coordinate by **194 for the right-hand room** and **195 for the head** throughout the first trillion moves. Reaching room displacement 195 requires at least 1,028,095,487,193 moves. The [proof and replay](studies/rrrll-194/) extend Josh Miller’s right-room model, odd-corner invariant, crossing prices and local certificate method. Pairing reads on each interior line improves the time estimate. Parity at the end of each excursion raises the saving per entry from 35 to 36 units. [General time bound](studies/rrrll-194/Horizon.lean) · [Previous 204 proof](studies/rrrll-204/) · [Axiom report](studies/rrrll-194/verification194.txt)
+For every initial site and heading with all cells at phase zero, the [Lean theorems](studies/rrrll-193/Result193.lean) bound displacement in each coordinate by **193 for the right-hand room** and **194 for the head** throughout the first trillion moves. Reaching room displacement 194 requires at least 1,057,890,300,679 moves. The [proof and replay](studies/rrrll-193/) extend Josh Miller’s right-hand room model, odd-corner invariant, crossing prices and local certificate method. Tracking the phases of adjacent sites on the last two lines raises the lower bound on their weighted read count from 206 to 336. [General time bound](studies/rrrll-193/RidgeBound.lean) · [Previous 194 proof](studies/rrrll-194/) · [Axiom report](studies/rrrll-193/verification193.txt)
 
 ## The phase transition at balance
 
