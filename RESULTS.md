@@ -2,6 +2,10 @@
 
 [Check a proof](studies/verification/) · [Project overview](README.md)
 
+## Occupation times for blank RRRLL
+
+At most **2 (26/29)^(k−1) T + 740/3** of the first T moves start at right-hand room distance at least k ≥ 1. The additive term vanishes if the room at time T is home. At a trillion moves at most 40,363,824 start at distance 100 or more. The [argument and replay](studies/rrrll-occupation/) build on Josh Miller’s room model, crossing prices and certificate method. [Lean theorems](studies/rrrll-occupation/Occupation.lean) · [Axiom report](studies/rrrll-occupation/verification.txt)
+
 ## Blank RRRLL through a trillion moves
 
 For every initial site and heading with all cells at phase zero, the [Lean theorems](studies/rrrll-193/Result193.lean) bound displacement in each coordinate by **193 for the right-hand room** and **194 for the head** throughout the first trillion moves. Reaching room displacement 194 requires at least 1,057,890,300,679 moves. The [proof and replay](studies/rrrll-193/) extend Josh Miller’s right-hand room model, odd-corner invariant, crossing prices and local certificate method. Tracking the phases of adjacent sites on the last two lines raises the lower bound on their weighted read count from 206 to 336. [General time bound](studies/rrrll-193/RidgeBound.lean) · [Previous 194 proof](studies/rrrll-194/) · [Axiom report](studies/rrrll-193/verification193.txt)
