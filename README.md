@@ -6,6 +6,8 @@ A **turmite** here is a single walker with a cyclic word of left and right turns
 
 ## Check the results
 
+[How often does the mirror ant come home?](studies/homecomings/PAPER.md) At balance at least half the completed trips take just four moves in the long run, yet the fraction of time spent on them tends to zero. The [technical supplement](studies/homecomings/Supplement.md) extends the return bound to every reachable starting history. [Lean results and remaining hypotheses](studies/homecomings/) · [Uriel’s original argument](studies/homecomings/sources/Uriel.md)
+
 [The phase transition at balance](studies/phase-transition/PAPER.md) shows why the mirror ant’s mean return time grows much faster than its mean exit distance as the odds approach equality. At balance half of first laps take just four moves, yet their mean length is infinite. [Lean proofs and verification](studies/phase-transition/)
 
 [Blank RRRLL through a trillion moves](studies/rrrll-204/) improves the [previous bounds](studies/rrrll-225/) from 225 to **204** for the right-hand room and from 226 to **205** for the head in each coordinate. The proof builds on [Josh Miller’s *Homing Ants*](https://github.com/josh150/homing-ants/tree/676973e9749ace20fe60731800acd8915ff425cd). Lean checks 775,448 rows of local configurations.

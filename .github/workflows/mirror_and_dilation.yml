@@ -10,6 +10,7 @@ on:
       - 'studies/lock-counts/**'
       - 'studies/mirror-bias/**'
       - 'studies/phase-transition/**'
+      - 'studies/homecomings/**'
       - 'studies/doubled-ant/**'
       - 'studies/mirror-redraw/**/*.lean'
       - 'studies/corner-counts/**/*.lean'
@@ -27,6 +28,7 @@ on:
       - 'studies/lock-counts/**'
       - 'studies/mirror-bias/**'
       - 'studies/phase-transition/**'
+      - 'studies/homecomings/**'
       - 'studies/doubled-ant/**'
       - 'studies/mirror-redraw/**/*.lean'
       - 'studies/corner-counts/**/*.lean'
@@ -67,7 +69,8 @@ jobs:
             Mathlib.Probability.StrongLaw Mathlib.Probability.Independence.Integration \
             Mathlib.Analysis.Calculus.Deriv.MeanValue \
             Mathlib.Analysis.Complex.LocallyUniformLimit Mathlib.Analysis.SpecialFunctions.ExpDeriv \
-            Mathlib.Data.Nat.Log
+            Mathlib.Data.Nat.Log Mathlib.MeasureTheory.Integral.RieszMarkovKakutani.Real \
+            Mathlib.Analysis.Asymptotics.SpecificAsymptotics Mathlib.Topology.Sequences
       - name: Build the proofs, audit axioms, replay the kernel and reproduce the walks
         working-directory: ${{ runner.temp }}/mirror-study
         run: python3 -B -u replay.py
@@ -172,4 +175,18 @@ jobs:
           for name in examples pocket shortcut shells; do
             python3 -B "$name.py" | diff -u "$name.txt" -
           done
+          sha256sum -c SHA256SUMS
+      - name: Replay the homecoming proofs and reproduce both figures
+        working-directory: studies/homecomings
+        run: |
+          set -eo pipefail
+          sha256sum -c SHA256SUMS
+          project="$RUNNER_TEMP/mirror-study"
+          cp -R Rate Rate.lean "$project/"
+          printf '\n[[lean_lib]]\nname = "Rate"\n' >> "$project/lakefile.toml"
+          (cd "$project" && lake build Rate)
+          python3 -B -u checks/replay.py "$project" "$RUNNER_TEMP/homecomings-check" --lean-only
+          diff -u verification/roots.txt "$RUNNER_TEMP/homecomings-check/roots.txt"
+          diff -u verification/axioms.txt "$RUNNER_TEMP/homecomings-check/axioms.txt"
+          python3 -B figures.py | diff -u figures.txt -
           sha256sum -c SHA256SUMS

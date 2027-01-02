@@ -1,0 +1,895 @@
+theorem TurmiteLean.Redraw.Probability.Rate.capI (v : TurmiteLean.Highways.Word) (n : Nat)
+  (x : TurmiteLean.Redraw.Probability.Home.Mask) :
+  MeasureTheory.Integrable (TurmiteLean.Redraw.Probability.Rate.capped n x)
+    (TurmiteLean.Redraw.Probability.Bias.weather v) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.chord :
+  forall {a b : Real},
+  LE.le (OfNat.ofNat 0) b → LE.le b (OfNat.ofNat 1) → LE.le b a → LE.le (Real.exp (Neg.neg a))
+    (HSub.hSub (OfNat.ofNat 1) (HDiv.hDiv b (OfNat.ofNat 2))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.oneBlock :
+  forall {v : TurmiteLean.Highways.Word} {x : TurmiteLean.Redraw.Probability.Home.Mask} {A : Real} {n : Nat},
+  LT.lt (OfNat.ofNat 0) n → TurmiteLean.Redraw.Probability.Rate.block v A n →
+  TurmiteLean.Redraw.Probability.Rate.accessible v x → LE.le
+    (TurmiteLean.Redraw.Probability.Rate.transform v (Inv.inv (HPow.hPow (Nat.cast n) (OfNat.ofNat 2))) n x)
+    (Real.exp
+      (Neg.neg
+        (HMul.hMul (HMul.hMul (HMul.hMul (OfNat.ofNat 2) (Inv.inv (HPow.hPow (Nat.cast n) (OfNat.ofNat 2)))) A)
+          (Nat.cast n)))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.appendBlock :
+  forall {v : TurmiteLean.Highways.Word} {x : TurmiteLean.Redraw.Probability.Home.Mask} {s : Real} {n : Nat},
+  TurmiteLean.Redraw.Both v → LE.le (OfNat.ofNat 0) s → (forall {c : Real},
+  (forall (y : TurmiteLean.Redraw.Probability.Home.Mask),
+    TurmiteLean.Redraw.Probability.Rate.accessible v y → LE.le (TurmiteLean.Redraw.Probability.Rate.transform v s n y)
+      c) →
+  (forall (k : Nat),
+  TurmiteLean.Redraw.Probability.Rate.accessible v x → LE.le
+    (TurmiteLean.Redraw.Probability.Rate.transform v s (HAdd.hAdd n k) x)
+    (HMul.hMul c (TurmiteLean.Redraw.Probability.Rate.transform v s k x)))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.repeatBound :
+  forall {v : TurmiteLean.Highways.Word} {x : TurmiteLean.Redraw.Probability.Home.Mask} {s : Real} {n : Nat},
+  TurmiteLean.Redraw.Both v → LE.le (OfNat.ofNat 0) s → LT.lt (OfNat.ofNat 0) n → (forall {d : Real},
+  LT.lt (OfNat.ofNat 0) d → (forall (y : TurmiteLean.Redraw.Probability.Home.Mask),
+    TurmiteLean.Redraw.Probability.Rate.accessible v y → LE.le (TurmiteLean.Redraw.Probability.Rate.transform v s n y)
+      (Real.exp (Neg.neg (HMul.hMul d (Nat.cast n))))) →
+  TurmiteLean.Redraw.Probability.Rate.accessible v x → (forall (k : Nat),
+  LE.le (TurmiteLean.Redraw.Probability.Rate.transform v s k x)
+    (Real.exp (HSub.hSub (HMul.hMul d (Nat.cast n)) (HMul.hMul d (Nat.cast k)))))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.ticks (x : TurmiteLean.Redraw.Probability.Home.Mask)
+  (w : TurmiteLean.Redraw.Probability.Bias.Weather) :
+  Monotone (fun (k : Nat) => TurmiteLean.Redraw.Probability.Phase.elapsed k x w) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.clockEvent :
+  forall {x : TurmiteLean.Redraw.Probability.Home.Mask} {r : Real} {t : Nat}
+    {w : TurmiteLean.Redraw.Probability.Bias.Weather},
+  Membership.mem (TurmiteLean.Redraw.Probability.Rate.frequent (TurmiteLean.Redraw.Probability.Rate.homeCount x) r t)
+      w →
+  LE.le (TurmiteLean.Redraw.Probability.Phase.elapsed (Nat.ceil (HMul.hMul r (Nat.cast t))) x w) t :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.clockTail :
+  forall {v : TurmiteLean.Highways.Word} {x : TurmiteLean.Redraw.Probability.Home.Mask} {n : Nat},
+  TurmiteLean.Redraw.Both v → LT.lt (OfNat.ofNat 0) n → (forall {r : Real},
+  LT.lt (OfNat.ofNat 0) r → TurmiteLean.Redraw.Probability.Rate.block v (Inv.inv r) n →
+  TurmiteLean.Redraw.Probability.Rate.accessible v x → (forall (t : Nat),
+  LE.le
+    (MeasureTheory.Measure.real (TurmiteLean.Redraw.Probability.Bias.weather v)
+      (TurmiteLean.Redraw.Probability.Rate.frequent (TurmiteLean.Redraw.Probability.Rate.homeCount x) r t))
+    (HMul.hMul
+      (Real.exp
+        (HMul.hMul
+          (HMul.hMul (HMul.hMul (OfNat.ofNat 2) (Inv.inv (HPow.hPow (Nat.cast n) (OfNat.ofNat 2)))) (Inv.inv r))
+          (Nat.cast n)))
+      (Real.exp (HMul.hMul (Neg.neg (Inv.inv (HPow.hPow (Nat.cast n) (OfNat.ofNat 2)))) (Nat.cast t)))))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.detect :
+  forall {δ l r : Real} {h : Nat} {odd : Bool},
+  TurmiteLean.Redraw.Probability.Rate.pairedData δ h odd l r → LE.le
+    (HMul.hMul (OfNat.ofNat 2)
+      (HMul.hMul δ
+        (HPow.hPow (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 3))
+          (HAdd.hAdd (HMul.hMul (OfNat.ofNat 4) h) (OfNat.ofNat 4))))) (HSub.hSub r l) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.uniqueness :
+  forall {δ : Real},
+  LE.le (OfNat.ofNat 0) δ → TurmiteLean.Redraw.Probability.Rate.boundaryData δ → Eq δ (OfNat.ofNat 0) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.collapse :
+  forall {μ : MeasureTheory.Measure TurmiteLean.Redraw.Probability.Tiles},
+  TurmiteLean.Redraw.Probability.Rate.sandwich μ → TurmiteLean.Redraw.Probability.Rate.spatial μ :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.exclude :
+  forall {μ : MeasureTheory.Measure TurmiteLean.Redraw.Probability.Tiles} {P Q : Nat → Real},
+  TurmiteLean.Redraw.Probability.Rate.limitData μ P Q → False :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.uniformBound.{u_1} :
+  forall {Z : Type u_1} [inst._@.Rate.Bridge.252550950._hygCtx._hyg.3 : TopologicalSpace Z]
+    [inst._@.Rate.Bridge.252550950._hygCtx._hyg.6 : SeqCompactSpace Z] (test : Nat → Z → Real),
+  (forall (j : Nat), Continuous (test j)) → (forall (z : Z),
+    (forall (j : Nat), LE.le (test j z) (OfNat.ofNat 0)) → Exists
+      (fun (μ : MeasureTheory.Measure TurmiteLean.Redraw.Probability.Tiles) =>
+      Exists
+        (fun (P : Nat → Real) =>
+        Exists (fun (Q : Nat → Real) => TurmiteLean.Redraw.Probability.Rate.limitData μ P Q)))) →
+  Exists
+    (fun (J : Nat) =>
+    Exists
+      (fun (a : Real) =>
+      And (LT.lt (OfNat.ofNat 0) a)
+        (forall (k : Nat) (b m : Real),
+        LE.le b a → LE.le (HDiv.hDiv (OfNat.ofNat 1) (Nat.cast k)) a → TurmiteLean.Redraw.Probability.Rate.sample
+            test J k b m →
+        LE.le m
+          (HMul.hMul (Nat.cast J) (Real.exp (HMul.hMul (Neg.neg (Nat.cast k)) (HPow.hPow a (OfNat.ofNat 2)))))))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.firstB (m : Nat) (x : TurmiteLean.Redraw.Probability.Home.Mask)
+  (g : TurmiteLean.Redraw.Probability.Tiles) :
+  LE.le (Norm.norm (TurmiteLean.Redraw.Probability.Rate.firstClip m x g)) (Nat.cast m) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.priceB (m : Nat) :
+  TurmiteLean.Redraw.Probability.Rate.limited (TurmiteLean.Redraw.Probability.Rate.price m) (Nat.cast m) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.clippedTotal (m k : Nat) (v : TurmiteLean.Highways.Word)
+  (x : TurmiteLean.Redraw.Probability.Home.Mask) :
+  LE.le (TurmiteLean.Redraw.Probability.Rate.total (TurmiteLean.Redraw.Probability.Rate.price m) k v x)
+    (MeasureTheory.integral (TurmiteLean.Redraw.Probability.Bias.weather v)
+      (fun (w : Nat → TurmiteLean.Cell → TurmiteLean.Rotor) =>
+      TurmiteLean.Redraw.Probability.Rate.truncateAt m k x w)) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.cheapPrice :
+  forall {A : Real} {n : Nat},
+  LT.lt (OfNat.ofNat 0) n → (forall (v : TurmiteLean.Highways.Word) (x : TurmiteLean.Redraw.Probability.Home.Mask),
+  LT.lt
+      (MeasureTheory.integral (TurmiteLean.Redraw.Probability.Bias.weather v)
+        (fun (w : Nat → TurmiteLean.Cell → TurmiteLean.Rotor) => TurmiteLean.Redraw.Probability.Rate.capped n x w))
+      (HMul.hMul (HMul.hMul (OfNat.ofNat 4) A) (Nat.cast n)) →
+  (forall {m : Nat},
+  LE.le m n → LE.le (TurmiteLean.Redraw.Probability.Rate.avgCost (TurmiteLean.Redraw.Probability.Rate.price m) n v x)
+    (HMul.hMul (OfNat.ofNat 4) A))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.exponential.{u_1} :
+  forall {Z : Type u_1} [inst._@.Rate.Clock.3962097583._hygCtx._hyg.3 : TopologicalSpace Z]
+    [inst._@.Rate.Clock.3962097583._hygCtx._hyg.6 : SeqCompactSpace Z] (test : Nat → Z → Real),
+  (forall (j : Nat), Continuous (test j)) → (forall (z : Z),
+    (forall (j : Nat), LE.le (test j z) (OfNat.ofNat 0)) → Exists
+      (fun (μ : MeasureTheory.Measure TurmiteLean.Redraw.Probability.Tiles) =>
+      Exists
+        (fun (P : Nat → Real) =>
+        Exists (fun (Q : Nat → Real) => TurmiteLean.Redraw.Probability.Rate.limitData μ P Q)))) →
+  (forall (mass : Real → Nat → Real),
+  (forall (b : Real) (t : Nat), LE.le (mass b t) (OfNat.ofNat 1)) → (forall {ε : Real},
+  LT.lt (OfNat.ofNat 0) ε → (forall (J t : Nat) (b : Real),
+    LE.le (OfNat.ofNat 0) b → LT.lt b (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 2)) → LT.lt (OfNat.ofNat 0) t →
+    TurmiteLean.Redraw.Probability.Rate.sample test J (Nat.ceil (HMul.hMul ε (Nat.cast t))) b (mass b t)) →
+  Exists
+    (fun (δ : Real) =>
+    Exists
+      (fun (c : Real) =>
+      Exists
+        (fun (C : Real) =>
+        And (LT.lt (OfNat.ofNat 0) δ)
+          (And (LT.lt (OfNat.ofNat 0) c)
+            (And (LT.lt (OfNat.ofNat 0) C)
+              (forall (b : Real) (t : Nat),
+              LE.le (OfNat.ofNat 0) b → LE.le b δ → LT.lt (OfNat.ofNat 0) t → LE.le (mass b t)
+                (HMul.hMul C (Real.exp (HMul.hMul (Neg.neg c) (Nat.cast t)))))))))))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.summableEvents.{u_1} :
+  forall {«Ω» : Type u_1} [inst._@.Rate.Clock.3659836405._hygCtx._hyg.3 : MeasurableSpace «Ω»]
+    (μ : MeasureTheory.Measure «Ω»)
+    [inst._@.Rate.Clock.3659836405._hygCtx._hyg.8 : MeasureTheory.IsProbabilityMeasure μ] (A : Nat → Set «Ω»)
+    {c C : Real},
+  LT.lt (OfNat.ofNat 0) c → (forall (n : Nat),
+    LT.lt (OfNat.ofNat 0) n → LE.le (MeasureTheory.Measure.real μ (A n))
+      (HMul.hMul C (Real.exp (HMul.hMul (Neg.neg c) (Nat.cast n))))) →
+  Ne (tsum (fun (n : Nat) => DFunLike.coe μ (A n)) (SummationFilter.unconditional Nat)) Top.top :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.zeroRate.{u_1} :
+  forall {«Ω» : Type u_1} [inst._@.Rate.Clock.3628799450._hygCtx._hyg.3 : MeasurableSpace «Ω»]
+    (μ : MeasureTheory.Measure «Ω»)
+    [inst._@.Rate.Clock.3628799450._hygCtx._hyg.8 : MeasureTheory.IsProbabilityMeasure μ] (H : Nat → «Ω» → Nat),
+  (forall (r : Real),
+    LT.lt (OfNat.ofNat 0) r → Exists
+      (fun (c : Real) =>
+      Exists
+        (fun (C : Real) =>
+        And (LT.lt (OfNat.ofNat 0) c)
+          (forall (n : Nat),
+          LT.lt (OfNat.ofNat 0) n → LE.le
+            (MeasureTheory.Measure.real μ (TurmiteLean.Redraw.Probability.Rate.frequent H r n))
+            (HMul.hMul C (Real.exp (HMul.hMul (Neg.neg c) (Nat.cast n)))))))) →
+  Filter.Eventually
+    (fun («ω» : «Ω») =>
+    Filter.Tendsto (fun (n : Nat) => HDiv.hDiv (Nat.cast (H n «ω»)) (Nat.cast n)) Filter.atTop
+      (nhds (OfNat.ofNat 0))) (MeasureTheory.ae μ) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.finiteTests.{u_1} :
+  forall {Z : Type u_1} [inst._@.Rate.Compact.810218019._hygCtx._hyg.3 : TopologicalSpace Z]
+    [inst._@.Rate.Compact.810218019._hygCtx._hyg.6 : SeqCompactSpace Z] (test : Nat → Z → Real),
+  (forall (j : Nat), Continuous (test j)) → (forall (z : Z),
+    (forall (j : Nat), LE.le (test j z) (OfNat.ofNat 0)) → False) →
+  Exists
+    (fun (J : Nat) =>
+    Exists
+      (fun (a : Real) =>
+      And (LT.lt (OfNat.ofNat 0) a)
+        (And (LE.le a (OfNat.ofNat 1))
+          (forall (z : Z),
+          Exists (fun (j : Nat) => And (LT.lt j J) (LE.le (HMul.hMul (OfNat.ofNat 2) a) (test j z))))))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.rare.{u_1} :
+  forall {Z : Type u_1} [inst._@.Rate.Compact.2038169070._hygCtx._hyg.3 : TopologicalSpace Z]
+    [inst._@.Rate.Compact.2038169070._hygCtx._hyg.6 : SeqCompactSpace Z] (test : Nat → Z → Real),
+  (forall (j : Nat), Continuous (test j)) → (forall (z : Z),
+    (forall (j : Nat), LE.le (test j z) (OfNat.ofNat 0)) → False) →
+  Exists
+    (fun (J : Nat) =>
+    Exists
+      (fun (a : Real) =>
+      And (LT.lt (OfNat.ofNat 0) a)
+        (forall (k : Nat) (b m : Real),
+        LE.le b a → LE.le (HDiv.hDiv (OfNat.ofNat 1) (Nat.cast k)) a → TurmiteLean.Redraw.Probability.Rate.sample
+            test J k b m →
+        LE.le m
+          (HMul.hMul (Nat.cast J) (Real.exp (HMul.hMul (Neg.neg (Nat.cast k)) (HPow.hPow a (OfNat.ofNat 2)))))))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.reverseClip (m k : Nat) (v : TurmiteLean.Highways.Word)
+  (x : TurmiteLean.Redraw.Probability.Home.Mask) :
+  LE.le
+    (MeasureTheory.integral (TurmiteLean.Redraw.Probability.Bias.weather v)
+      (fun (w : Nat → TurmiteLean.Cell → TurmiteLean.Rotor) => TurmiteLean.Redraw.Probability.Rate.stopAt m k x w))
+    (TurmiteLean.Redraw.Probability.Rate.total (TurmiteLean.Redraw.Probability.Rate.price m) k v x) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.invariantTotal :
+  forall {A : Real} {M : TurmiteLean.Redraw.Probability.Rate.TestFn → Real},
+  TurmiteLean.Redraw.Probability.Rate.obstruction A M → (forall {f : TurmiteLean.Redraw.Probability.Rate.TestFn}
+    {B : Real},
+  TurmiteLean.Redraw.Probability.Rate.limited f B → (forall (k : Nat),
+  Eq (M (TurmiteLean.Redraw.Probability.Rate.total f k)) (HMul.hMul (Nat.cast k) (M f)))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.incompatible :
+  forall {A : Real} {M : TurmiteLean.Redraw.Probability.Rate.TestFn → Real},
+  TurmiteLean.Redraw.Probability.Rate.obstruction A M → (forall {B : Real},
+  LT.lt A B → TurmiteLean.Redraw.Probability.Rate.neighbourhoodBlock B → False) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.blockCriterion :
+  Iff (forall (A : Real), LT.lt (OfNat.ofNat 0) A → TurmiteLean.Redraw.Probability.Rate.neighbourhoodBlock A)
+    (forall (A : Real),
+    LT.lt (OfNat.ofNat 0) A → (forall (M : TurmiteLean.Redraw.Probability.Rate.TestFn → Real),
+    Not (TurmiteLean.Redraw.Probability.Rate.obstruction A M))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.richTail (b :
+    (forall (A : Real), LT.lt (OfNat.ofNat 0) A → TurmiteLean.Redraw.Probability.Rate.neighbourhoodBlock A)) :
+  TurmiteLean.Redraw.Probability.Rate.fastTail :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.toHalf (h : TurmiteLean.Redraw.Probability.Rate.fastTail) :
+  TurmiteLean.Redraw.Probability.Rate.halfTest :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.fromHalf (h : TurmiteLean.Redraw.Probability.Rate.halfTest) (A : Real)
+  (a._@._internal._hyg.0 : LT.lt (OfNat.ofNat 0) A) :
+  TurmiteLean.Redraw.Probability.Rate.neighbourhoodBlock A :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.thresholdCriterion :
+  Iff TurmiteLean.Redraw.Probability.Rate.halfTest TurmiteLean.Redraw.Probability.Rate.fastTail :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.stationaryCriterion :
+  Iff TurmiteLean.Redraw.Probability.Rate.fastTail
+    (forall (A : Real),
+    LT.lt (OfNat.ofNat 0) A → (forall (M : TurmiteLean.Redraw.Probability.Rate.TestFn → Real),
+    Not (TurmiteLean.Redraw.Probability.Rate.obstruction A M))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.fairClock :
+  forall {v : TurmiteLean.Highways.Word} {x : TurmiteLean.Redraw.Probability.Home.Mask},
+  TurmiteLean.Redraw.Probability.Rate.fastTail → TurmiteLean.Redraw.Both v → Eq
+      (TurmiteLean.Redraw.Probability.Bias.chance v TurmiteLean.Rotor.right)
+      (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 2)) →
+  TurmiteLean.Redraw.Probability.Rate.accessible v x → Filter.Eventually
+    (fun (w : TurmiteLean.Redraw.Probability.Bias.Weather) =>
+    And
+      (Filter.Tendsto
+        (fun (t : Nat) => HDiv.hDiv (Nat.cast (TurmiteLean.Redraw.Probability.Rate.homeCount x t w)) (Nat.cast t))
+        Filter.atTop (nhds (OfNat.ofNat 0)))
+      (And
+        (Filter.Tendsto
+          (fun (k : Nat) => HDiv.hDiv (Nat.cast (TurmiteLean.Redraw.Probability.Phase.elapsed k x w)) (Nat.cast k))
+          Filter.atTop Filter.atTop)
+        (forall (B : Nat),
+        Filter.Tendsto
+          (fun (t : Nat) => HDiv.hDiv (Nat.cast (TurmiteLean.Redraw.Probability.Rate.shortMoves B x w t)) (Nat.cast t))
+          Filter.atTop (nhds (OfNat.ofNat 0))))) (MeasureTheory.ae (TurmiteLean.Redraw.Probability.Bias.weather v)) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.mgf :
+  forall {a x : Real},
+  LE.le (abs x) (OfNat.ofNat 1) → LE.le (abs a) (OfNat.ofNat 1) → LE.le (Real.exp (HMul.hMul a x))
+    (HAdd.hAdd (Real.exp (HPow.hPow a (OfNat.ofNat 2))) (HMul.hMul a x)) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.capital.{u_1} :
+  forall {ι : Type u_1} [inst._@.Rate.Deviations.617981539._hygCtx._hyg.3 : Fintype ι] (m : ι → Real),
+  (forall (i : ι), LE.le (OfNat.ofNat 0) (m i)) → Eq (Finset.sum Finset.univ (fun (h : ι) => m h))
+      (OfNat.ofNat 1) →
+  (forall (S : Nat → ι → Real) {k : Nat},
+  TurmiteLean.Redraw.Probability.Rate.centred m S k → (forall {a : Real},
+  LE.le (abs a) (OfNat.ofNat 1) → LE.le
+    (Finset.sum Finset.univ (fun (i : ι) => HMul.hMul (m i) (Real.exp (HMul.hMul a (S k i)))))
+    (Real.exp (HMul.hMul (Nat.cast k) (HPow.hPow a (OfNat.ofNat 2)))))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.concentration.{u_1} :
+  forall {ι : Type u_1} [inst._@.Rate.Deviations.2051886701._hygCtx._hyg.3 : Fintype ι] (m : ι → Real),
+  (forall (i : ι), LE.le (OfNat.ofNat 0) (m i)) → Eq (Finset.sum Finset.univ (fun (h : ι) => m h))
+      (OfNat.ofNat 1) →
+  (forall (A : Finset ι) {k J : Nat} (S : Nat → Nat → ι → Real),
+  (forall (j : Nat), LT.lt j J → TurmiteLean.Redraw.Probability.Rate.centred m (S j) k) → (forall {a : Real},
+  LT.lt (OfNat.ofNat 0) a → LE.le a (OfNat.ofNat 1) → (forall (i : ι),
+    Membership.mem A i → Exists
+      (fun (j : Nat) => And (LT.lt j J) (LE.le (HMul.hMul (HMul.hMul (OfNat.ofNat 2) a) (Nat.cast k)) (S j k i)))) →
+  LE.le (Finset.sum A (fun (a : ι) => m a))
+    (HMul.hMul (Nat.cast J) (Real.exp (HMul.hMul (Neg.neg (Nat.cast k)) (HPow.hPow a (OfNat.ofNat 2))))))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.tilt :
+  forall {p q d t : Real},
+  LE.le (OfNat.ofNat 0) p → Eq p (HMul.hMul q (Real.exp d)) → LE.le
+    (HAdd.hAdd (HSub.hSub (HMul.hMul t p) (HMul.hMul (HSub.hSub (Real.exp t) (OfNat.ofNat 1)) q)) (HSub.hSub p q))
+    (HMul.hMul p d) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.codeCost :
+  forall {p x y d b k : Real},
+  LT.lt (OfNat.ofNat 0) p → LE.le p x → LT.lt (OfNat.ofNat 0) y → LE.le
+      (HSub.hSub (HSub.hSub (Real.log x) (Real.log y)) b) d →
+  LE.le (Neg.neg (HAdd.hAdd (HMul.hMul p (HAdd.hAdd b k)) (HMul.hMul y (Real.exp (Neg.neg k))))) (HMul.hMul p d) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.entropyBound.{u_1} :
+  forall {ι : Type u_1} {p q d bill a z : ι → Real} {P Q E : Real},
+  HasSum (fun (i : ι) => HMul.hMul (p i) (d i)) (OfNat.ofNat 0) (SummationFilter.unconditional ι) → HasSum
+      (fun (i : ι) => HSub.hSub (p i) (q i)) (OfNat.ofNat 0) (SummationFilter.unconditional ι) →
+  HasSum bill E (SummationFilter.unconditional ι) → HasSum a P (SummationFilter.unconditional ι) → HasSum z Q
+      (SummationFilter.unconditional ι) →
+  (forall (i : ι),
+    And (LE.le (OfNat.ofNat 0) (bill i))
+      (Or
+        (And (LE.le (OfNat.ofNat 0) (p i))
+          (And (Eq (p i) (HMul.hMul (q i) (Real.exp (d i))))
+            (Or (And (Eq (a i) (p i)) (Eq (z i) (q i))) (And (Eq (a i) (OfNat.ofNat 0)) (Eq (z i) (OfNat.ofNat 0))))))
+        (And (Eq (q i) (p i))
+          (And (Eq (a i) (OfNat.ofNat 0))
+            (And (Eq (z i) (OfNat.ofNat 0)) (LE.le (Neg.neg (bill i)) (HMul.hMul (p i) (d i)))))))) →
+  (forall (t : Real),
+  LE.le (HSub.hSub (HMul.hMul t P) (HMul.hMul (HSub.hSub (Real.exp t) (OfNat.ofNat 1)) Q)) E) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.identify :
+  forall {P Q : Real},
+  LE.le (OfNat.ofNat 0) Q → (forall (t ε : Real),
+    LT.lt (OfNat.ofNat 0) ε → LE.le
+      (HSub.hSub (HMul.hMul t P) (HMul.hMul (HSub.hSub (Real.exp t) (OfNat.ofNat 1)) Q)) ε) →
+  LE.le P Q :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.initial (v : TurmiteLean.Highways.Word) :
+  TurmiteLean.Redraw.Probability.Rate.accessible v EmptyCollection.emptyCollection :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.move :
+  forall {v : TurmiteLean.Highways.Word} {x : TurmiteLean.Redraw.Probability.Home.Mask},
+  TurmiteLean.Redraw.Both v → TurmiteLean.Redraw.Probability.Rate.accessible v x → Filter.Eventually
+    (fun (g : TurmiteLean.Redraw.Probability.Tiles) =>
+    And
+      (Membership.mem (TurmiteLean.Redraw.Probability.Home.event x (TurmiteLean.Redraw.Probability.Bias.advance x g))
+        (TurmiteLean.Redraw.Probability.Bias.board x g))
+      (TurmiteLean.Redraw.Probability.Rate.accessible v (TurmiteLean.Redraw.Probability.Bias.advance x g)))
+    (MeasureTheory.ae (TurmiteLean.Redraw.Probability.plane v)) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.discM (s : Real) (k : Nat) (x : TurmiteLean.Redraw.Probability.Home.Mask) :
+  Measurable (TurmiteLean.Redraw.Probability.Rate.discount s k x) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.discB :
+  forall {s : Real},
+  LE.le (OfNat.ofNat 0) s → (forall (k : Nat) (x : TurmiteLean.Redraw.Probability.Home.Mask)
+    (w : TurmiteLean.Redraw.Probability.Bias.Weather),
+  LE.le (TurmiteLean.Redraw.Probability.Rate.discount s k x w) (OfNat.ofNat 1)) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.discI :
+  forall {s : Real} (v : TurmiteLean.Highways.Word),
+  LE.le (OfNat.ofNat 0) s → (forall (k : Nat) (x : TurmiteLean.Redraw.Probability.Home.Mask),
+  MeasureTheory.Integrable (TurmiteLean.Redraw.Probability.Rate.discount s k x)
+    (TurmiteLean.Redraw.Probability.Bias.weather v)) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.transformB :
+  forall {s : Real} (v : TurmiteLean.Highways.Word),
+  LE.le (OfNat.ofNat 0) s → (forall (k : Nat) (x : TurmiteLean.Redraw.Probability.Home.Mask),
+  LE.le (TurmiteLean.Redraw.Probability.Rate.transform v s k x) (OfNat.ofNat 1)) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.splitTransform :
+  forall {s : Real} (v : TurmiteLean.Highways.Word),
+  LE.le (OfNat.ofNat 0) s → (forall (k : Nat) (x : TurmiteLean.Redraw.Probability.Home.Mask),
+  And
+    (MeasureTheory.Integrable (TurmiteLean.Redraw.Probability.Rate.stepPay v s k x)
+      (TurmiteLean.Redraw.Probability.plane v))
+    (Eq (TurmiteLean.Redraw.Probability.Rate.transform v s (HAdd.hAdd k (OfNat.ofNat 1)) x)
+      (MeasureTheory.integral (TurmiteLean.Redraw.Probability.plane v)
+        (fun (g : TurmiteLean.Cell → TurmiteLean.Rotor) =>
+        TurmiteLean.Redraw.Probability.Rate.stepPay v s k x g)))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.middlePairs (h : Nat) :
+  Or
+    (And (Eq (TurmiteLean.Redraw.Probability.Rate.middle h) (OfNat.ofNat 0))
+      (Eq (TurmiteLean.Redraw.Probability.Rate.middle (HAdd.hAdd h (OfNat.ofNat 1))) (Neg.neg (OfNat.ofNat 1))))
+    (And (Eq (TurmiteLean.Redraw.Probability.Rate.middle h) (Neg.neg (OfNat.ofNat 1)))
+      (Eq (TurmiteLean.Redraw.Probability.Rate.middle (HAdd.hAdd h (OfNat.ofNat 1))) (OfNat.ofNat 0))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.ascent (w : TurmiteLean.Redraw.Probability.Rate.Field) (h n : Nat)
+  (a : TurmiteLean.Redraw.Probability.Rate.strip w h) :
+  Eq
+    (TurmiteLean.Redraw.Probability.Rate.walk w (HAdd.hAdd (HMul.hMul (OfNat.ofNat 2) h) n) (OfNat.ofNat 0)
+      (OfNat.ofNat 0) (OfNat.ofNat 0) (OfNat.ofNat 1))
+    (TurmiteLean.Redraw.Probability.Rate.walk w n (TurmiteLean.Redraw.Probability.Rate.middle h) (Nat.cast h)
+      (OfNat.ofNat 0) (OfNat.ofNat 1)) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.descent (w : TurmiteLean.Redraw.Probability.Rate.Field) (h n : Nat)
+  (a : TurmiteLean.Redraw.Probability.Rate.strip w h) (b : Bool) :
+  Eq
+    (TurmiteLean.Redraw.Probability.Rate.walk w (HAdd.hAdd (HAdd.hAdd (HMul.hMul (OfNat.ofNat 2) h) n) (OfNat.ofNat 1))
+      (HAdd.hAdd (TurmiteLean.Redraw.Probability.Rate.middle h) (TurmiteLean.Redraw.Probability.Rate.dir b))
+      (HSub.hSub (Nat.cast h) (OfNat.ofNat 1)) (OfNat.ofNat 0) (Neg.neg (OfNat.ofNat 1)))
+    (Option.some (TurmiteLean.Redraw.Probability.Rate.dir b)) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.pivotal (w : TurmiteLean.Redraw.Probability.Rate.Field) (h : Nat)
+  (odd : Bool) (a : TurmiteLean.Redraw.Probability.Rate.strip w h)
+  (c : TurmiteLean.Redraw.Probability.Rate.cap w h odd) :
+  Eq
+    (TurmiteLean.Redraw.Probability.Rate.walk w (HAdd.hAdd (HMul.hMul (OfNat.ofNat 4) h) (OfNat.ofNat 7))
+      (OfNat.ofNat 0) (OfNat.ofNat 0) (OfNat.ofNat 0) (OfNat.ofNat 1))
+    (Option.some (TurmiteLean.Redraw.Probability.Rate.dir (TurmiteLean.Redraw.Probability.Rate.markedTurn w h odd))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.observedBound :
+  forall {K : Type 0} [inst._@.Rate.Law.1993878519._hygCtx._hyg.17 : TopologicalSpace K]
+    [inst._@.Rate.Law.1993878519._hygCtx._hyg.20 : CompactSpace K]
+    [inst._@.Rate.Law.1993878519._hygCtx._hyg.26 : MeasurableSpace K]
+    [inst._@.Rate.Law.1993878519._hygCtx._hyg.29 : BorelSpace K]
+    {J :
+      TurmiteLean.Highways.Word → TurmiteLean.Redraw.Probability.Home.Mask →
+      TurmiteLean.Redraw.Probability.Tiles → K} {f : K → Real},
+  Continuous f → (forall (v : TurmiteLean.Highways.Word) (y : TurmiteLean.Redraw.Probability.Home.Mask),
+    Measurable (J v y)) →
+  Exists
+    (fun (B : Real) =>
+    And (TurmiteLean.Redraw.Probability.Rate.limited (TurmiteLean.Redraw.Probability.Rate.observe J f) B)
+      (forall (v : TurmiteLean.Highways.Word) (y : TurmiteLean.Redraw.Probability.Home.Mask),
+      MeasureTheory.Integrable (fun (g : TurmiteLean.Redraw.Probability.Tiles) => f (J v y g))
+        (TurmiteLean.Redraw.Probability.plane v))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.compactLaw :
+  forall {A : Real} {K : Type 0} [inst._@.Rate.Law.2212915895._hygCtx._hyg.17 : TopologicalSpace K]
+    [inst._@.Rate.Law.2212915895._hygCtx._hyg.20 : CompactSpace K]
+    [inst._@.Rate.Law.2212915895._hygCtx._hyg.23 : T2Space K]
+    [inst._@.Rate.Law.2212915895._hygCtx._hyg.26 : MeasurableSpace K]
+    [inst._@.Rate.Law.2212915895._hygCtx._hyg.29 : BorelSpace K]
+    {J :
+      TurmiteLean.Highways.Word → TurmiteLean.Redraw.Probability.Home.Mask →
+      TurmiteLean.Redraw.Probability.Tiles → K} {M : TurmiteLean.Redraw.Probability.Rate.TestFn → Real},
+  TurmiteLean.Redraw.Probability.Rate.obstruction A M → (forall (v : TurmiteLean.Highways.Word)
+      (y : TurmiteLean.Redraw.Probability.Home.Mask),
+    Measurable (J v y)) →
+  Exists
+    (fun (μ : MeasureTheory.Measure K) =>
+    And (MeasureTheory.IsProbabilityMeasure μ)
+      (forall (f : K → Real),
+      Continuous f → Eq (MeasureTheory.integral μ (fun (a : K) => f a))
+        (M (TurmiteLean.Redraw.Probability.Rate.observe J f)))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.cancellation (r l : Bool) (w : Real) :
+  Eq
+    (HAdd.hAdd
+      (HMul.hMul (HMul.hMul w (TurmiteLean.Redraw.Probability.Rate.visits l))
+        (TurmiteLean.Redraw.Probability.Rate.visits r))
+      (HMul.hMul (HMul.hMul w (TurmiteLean.Redraw.Probability.Rate.visits r))
+        (Neg.neg (TurmiteLean.Redraw.Probability.Rate.visits l)))) (OfNat.ofNat 0) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.fourLegs :
+  forall (i : Fin (OfNat.ofNat 4)),
+  LE.le (TurmiteLean.Redraw.Probability.Rate.prevSign i) (TurmiteLean.Redraw.Probability.Rate.nextSign i) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.fairOdds :
+  forall {p q : Real} (d c e f : Bool),
+  Eq (HMul.hMul p (TurmiteLean.Redraw.Probability.Rate.freeChance d c))
+      (HMul.hMul q (TurmiteLean.Redraw.Probability.Rate.freeChance e f)) →
+  Eq p
+    (HDiv.hDiv (HMul.hMul q (ite (Eq (Bool.and d c) Bool.true) (OfNat.ofNat 2) (OfNat.ofNat 1)))
+      (ite (Eq (Bool.and e f) Bool.true) (OfNat.ofNat 2) (OfNat.ofNat 1))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.forceGap (h : Nat) (odd : Bool)
+  (lo hi : TurmiteLean.Redraw.Probability.Rate.Field) (l r : Real) (a : TurmiteLean.Redraw.Probability.Rate.strip lo h)
+  (b : TurmiteLean.Redraw.Probability.Rate.strip hi h) (c : TurmiteLean.Redraw.Probability.Rate.cap lo h odd)
+  (d : TurmiteLean.Redraw.Probability.Rate.cap hi h odd)
+  (e : Eq (TurmiteLean.Redraw.Probability.Rate.markedTurn lo h odd) Bool.false)
+  (f : Eq (TurmiteLean.Redraw.Probability.Rate.markedTurn hi h odd) Bool.true)
+  (g : TurmiteLean.Redraw.Probability.Rate.readsExit lo l) (k : TurmiteLean.Redraw.Probability.Rate.readsExit hi r) :
+  Eq (HSub.hSub r l) (OfNat.ofNat 2) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.transmit :
+  forall {δ : Real} (loss : Nat → Real),
+  LE.le δ (loss (OfNat.ofNat 0)) → (forall (i : Nat),
+    LE.le (HDiv.hDiv (loss i) (OfNat.ofNat 3)) (loss (HAdd.hAdd i (OfNat.ofNat 1)))) →
+  (forall (n : Nat),
+  LE.le (HMul.hMul δ (HPow.hPow (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 3)) n)) (loss n)) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.coupling.{u_1} :
+  forall {ι : Type u_1} [inst._@.Rate.Local.3207497597._hygCtx._hyg.3 : Fintype ι] (m l r : ι → Real)
+    (hit : ι → Bool),
+  (forall (i : ι), LE.le (OfNat.ofNat 0) (m i)) → (forall (i : ι), LE.le (l i) (r i)) → (forall (i : ι),
+    Eq (hit i) Bool.true → Eq (HSub.hSub (r i) (l i)) (OfNat.ofNat 2)) →
+  (forall (loss : Nat → Real) {δ : Real},
+  LE.le δ (loss (OfNat.ofNat 0)) → (forall (i : Nat),
+    LE.le (HDiv.hDiv (loss i) (OfNat.ofNat 3)) (loss (HAdd.hAdd i (OfNat.ofNat 1)))) →
+  (forall (n : Nat),
+  LE.le (loss n) (Finset.sum Finset.univ (fun (i : ι) => ite (Eq (hit i) Bool.true) (m i) (OfNat.ofNat 0))) → LE.le
+    (HMul.hMul (OfNat.ofNat 2) (HMul.hMul δ (HPow.hPow (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 3)) n)))
+    (HSub.hSub (Finset.sum Finset.univ (fun (i : ι) => HMul.hMul (m i) (r i)))
+      (Finset.sum Finset.univ (fun (i : ι) => HMul.hMul (m i) (l i)))))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.predI :
+  forall {f : TurmiteLean.Redraw.Probability.Rate.TestFn} {B : Real},
+  TurmiteLean.Redraw.Probability.Rate.limited f B → (forall (v : TurmiteLean.Highways.Word)
+    (x : TurmiteLean.Redraw.Probability.Home.Mask),
+  MeasureTheory.Integrable
+    (fun (z : TurmiteLean.Redraw.Probability.Tiles) => f v (TurmiteLean.Redraw.Probability.Bias.advance x z))
+    (TurmiteLean.Redraw.Probability.plane v)) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.predB :
+  forall {f : TurmiteLean.Redraw.Probability.Rate.TestFn} {B : Real},
+  TurmiteLean.Redraw.Probability.Rate.limited f B → TurmiteLean.Redraw.Probability.Rate.limited
+    (TurmiteLean.Redraw.Probability.Rate.predict f) B :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.totalB :
+  forall {f : TurmiteLean.Redraw.Probability.Rate.TestFn} {B : Real},
+  TurmiteLean.Redraw.Probability.Rate.limited f B → (forall (k : Nat),
+  TurmiteLean.Redraw.Probability.Rate.limited (TurmiteLean.Redraw.Probability.Rate.total f k)
+    (HMul.hMul (Nat.cast k) B)) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.avgB :
+  forall {n : Nat} {f : TurmiteLean.Redraw.Probability.Rate.TestFn} {B : Real},
+  TurmiteLean.Redraw.Probability.Rate.limited f B → LT.lt (OfNat.ofNat 0) n → (forall (v :
+      TurmiteLean.Highways.Word) (x : TurmiteLean.Redraw.Probability.Home.Mask),
+  LE.le (abs (TurmiteLean.Redraw.Probability.Rate.avgCost f n v x)) B) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.avgConst :
+  forall {n : Nat},
+  LT.lt (OfNat.ofNat 0) n → (forall (a : Real) (v : TurmiteLean.Highways.Word)
+    (x : TurmiteLean.Redraw.Probability.Home.Mask),
+  Eq
+    (TurmiteLean.Redraw.Probability.Rate.avgCost
+      (fun (x._@.Rate.Occupation.4082203937._hygCtx._hyg.42 : TurmiteLean.Highways.Word)
+        (x._@.Rate.Occupation.4082203937._hygCtx._hyg.44 : TurmiteLean.Redraw.Probability.Home.Mask) =>
+      a) n v x) a) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.avgAdd :
+  forall {f g : TurmiteLean.Redraw.Probability.Rate.TestFn} {B D : Real},
+  TurmiteLean.Redraw.Probability.Rate.limited f B → TurmiteLean.Redraw.Probability.Rate.limited g D → (forall (n :
+      Nat) (v : TurmiteLean.Highways.Word) (x : TurmiteLean.Redraw.Probability.Home.Mask),
+  Eq
+    (TurmiteLean.Redraw.Probability.Rate.avgCost
+      (fun (a : TurmiteLean.Highways.Word) (y : TurmiteLean.Redraw.Probability.Home.Mask) => HAdd.hAdd (f a y) (g a y))
+      n v x)
+    (HAdd.hAdd (TurmiteLean.Redraw.Probability.Rate.avgCost f n v x)
+      (TurmiteLean.Redraw.Probability.Rate.avgCost g n v x))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.avgMul (a : Real) (f : TurmiteLean.Redraw.Probability.Rate.TestFn) (n : Nat)
+  (v : TurmiteLean.Highways.Word) (x : TurmiteLean.Redraw.Probability.Home.Mask) :
+  Eq
+    (TurmiteLean.Redraw.Probability.Rate.avgCost
+      (fun (u : TurmiteLean.Highways.Word) (y : TurmiteLean.Redraw.Probability.Home.Mask) => HMul.hMul a (f u y)) n v x)
+    (HMul.hMul a (TurmiteLean.Redraw.Probability.Rate.avgCost f n v x)) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.avgPos :
+  forall {v : TurmiteLean.Highways.Word} {x : TurmiteLean.Redraw.Probability.Home.Mask}
+    {f : TurmiteLean.Redraw.Probability.Rate.TestFn},
+  TurmiteLean.Redraw.Both v → TurmiteLean.Redraw.Probability.Rate.accessible v x → (forall (y :
+        TurmiteLean.Redraw.Probability.Home.Mask),
+    TurmiteLean.Redraw.Probability.Rate.accessible v y → LE.le (OfNat.ofNat 0) (f v y)) →
+  (forall (n : Nat),
+  LE.le (OfNat.ofNat 0) (TurmiteLean.Redraw.Probability.Rate.avgCost f n v x)) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.driftBound :
+  forall {n : Nat} {f : TurmiteLean.Redraw.Probability.Rate.TestFn} {B : Real},
+  TurmiteLean.Redraw.Probability.Rate.limited f B → LT.lt (OfNat.ofNat 0) n → (forall (v :
+      TurmiteLean.Highways.Word) (x : TurmiteLean.Redraw.Probability.Home.Mask),
+  LE.le
+    (abs
+      (HSub.hSub (TurmiteLean.Redraw.Probability.Rate.avgCost (TurmiteLean.Redraw.Probability.Rate.predict f) n v x)
+        (TurmiteLean.Redraw.Probability.Rate.avgCost f n v x)))
+    (HDiv.hDiv (HMul.hMul (OfNat.ofNat 2) B) (Nat.cast n))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.insideZero (back : Bool → Bool) (weight : Real) :
+  Eq
+    (HAdd.hAdd (TurmiteLean.Redraw.Probability.Rate.insidePair back weight Bool.true)
+      (TurmiteLean.Redraw.Probability.Rate.insidePair back weight Bool.false)) (OfNat.ofNat 0) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.perimeter :
+  forall {n : Nat} {s arm : Nat → Real} {C : Real},
+  TurmiteLean.Redraw.Probability.Rate.tally n s arm C → LE.le
+    (abs (Finset.sum (Finset.range n) (fun (x : Nat) => s x)))
+    (HMul.hMul (HMul.hMul (OfNat.ofNat 4) C)
+      (HAdd.hAdd
+        (Finset.sum (Finset.range n)
+          (fun (n._@.Init.Prelude.2408276647._hygCtx._hyg.91 : Nat) =>
+          arm n._@.Init.Prelude.2408276647._hygCtx._hyg.91)) (HMul.hMul (Nat.cast n) (arm n)))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.bothSides :
+  forall {n : Nat} {l r arm : Nat → Real} {C : Real},
+  TurmiteLean.Redraw.Probability.Rate.tally n l arm C → TurmiteLean.Redraw.Probability.Rate.tally n r arm C → LE.le
+    (HSub.hSub (Finset.sum (Finset.range n) (fun (v : Nat) => r v))
+      (Finset.sum (Finset.range n)
+        (fun (k._@.Init.Grind.Ring.CommSolver.331617650._hygCtx._hyg.42 : Nat) =>
+        l k._@.Init.Grind.Ring.CommSolver.331617650._hygCtx._hyg.42)))
+    (HMul.hMul (HMul.hMul (OfNat.ofNat 8) C)
+      (HAdd.hAdd (Finset.sum (Finset.range n) (fun (x : Nat) => arm x)) (HMul.hMul (Nat.cast n) (arm n)))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.wired :
+  forall {joined bothLine W : Bool},
+  (Eq joined Bool.true → Eq W Bool.true) → (Eq bothLine Bool.true → Eq W Bool.true) → LE.le
+    (TurmiteLean.Redraw.Probability.Rate.odds joined bothLine)
+    (ite (Eq W Bool.true) (OfNat.ofNat 2) (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 2))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.advances :
+  forall {v : TurmiteLean.Highways.Word} {x : TurmiteLean.Redraw.Probability.Home.Mask},
+  TurmiteLean.Redraw.Both v → (forall (k : Nat),
+  TurmiteLean.Redraw.Probability.Locks.AnyKey v x → Filter.Eventually
+    (fun (w : TurmiteLean.Redraw.Probability.Bias.Weather) =>
+    LT.lt (TurmiteLean.Redraw.Probability.Phase.elapsed k x w)
+      (TurmiteLean.Redraw.Probability.Phase.elapsed (HAdd.hAdd k (OfNat.ofNat 1)) x w))
+    (MeasureTheory.ae (TurmiteLean.Redraw.Probability.Bias.weather v))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.inverseClock :
+  forall {x : TurmiteLean.Redraw.Probability.Home.Mask} {w : TurmiteLean.Redraw.Probability.Bias.Weather},
+  StrictMono (fun (k : Nat) => TurmiteLean.Redraw.Probability.Phase.elapsed k x w) → (forall (k : Nat),
+  Eq (TurmiteLean.Redraw.Probability.Rate.homeCount x (TurmiteLean.Redraw.Probability.Phase.elapsed k x w) w) k) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.shortBudget (B : Nat) (x : TurmiteLean.Redraw.Probability.Home.Mask)
+  (w : TurmiteLean.Redraw.Probability.Bias.Weather) (t : Nat) :
+  LE.le (TurmiteLean.Redraw.Probability.Rate.shortMoves B x w t)
+    (HMul.hMul B (HAdd.hAdd (TurmiteLean.Redraw.Probability.Rate.homeCount x t w) (OfNat.ofNat 1))) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.actualClock :
+  forall {v : TurmiteLean.Highways.Word} {x : TurmiteLean.Redraw.Probability.Home.Mask},
+  TurmiteLean.Redraw.Both v → TurmiteLean.Redraw.Probability.Rate.accessible v x → (forall (A : Real),
+    LT.lt (OfNat.ofNat 0) A → Exists
+      (fun (n : Nat) => And (LT.lt (OfNat.ofNat 0) n) (TurmiteLean.Redraw.Probability.Rate.block v A n))) →
+  Filter.Eventually
+    (fun (w : TurmiteLean.Redraw.Probability.Bias.Weather) =>
+    And
+      (Filter.Tendsto
+        (fun (t : Nat) => HDiv.hDiv (Nat.cast (TurmiteLean.Redraw.Probability.Rate.homeCount x t w)) (Nat.cast t))
+        Filter.atTop (nhds (OfNat.ofNat 0)))
+      (And
+        (Filter.Tendsto
+          (fun (k : Nat) => HDiv.hDiv (Nat.cast (TurmiteLean.Redraw.Probability.Phase.elapsed k x w)) (Nat.cast k))
+          Filter.atTop Filter.atTop)
+        (forall (B : Nat),
+        Filter.Tendsto
+          (fun (t : Nat) => HDiv.hDiv (Nat.cast (TurmiteLean.Redraw.Probability.Rate.shortMoves B x w t)) (Nat.cast t))
+          Filter.atTop (nhds (OfNat.ofNat 0))))) (MeasureTheory.ae (TurmiteLean.Redraw.Probability.Bias.weather v)) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.recordM (code :
+    TurmiteLean.Redraw.Probability.Home.Mask → TurmiteLean.Redraw.Probability.Rate.Bits)
+  (v : TurmiteLean.Highways.Word) (x : TurmiteLean.Redraw.Probability.Home.Mask) :
+  Measurable (TurmiteLean.Redraw.Probability.Rate.recordLap code v x) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.timeCont (m : Nat) :
+  Continuous (TurmiteLean.Redraw.Probability.Rate.timeTest m) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.timeEq (code :
+    TurmiteLean.Redraw.Probability.Home.Mask → TurmiteLean.Redraw.Probability.Rate.Bits)
+  (v : TurmiteLean.Highways.Word) (x : TurmiteLean.Redraw.Probability.Home.Mask)
+  (g : TurmiteLean.Redraw.Probability.Tiles) (m : Nat) :
+  Eq (TurmiteLean.Redraw.Probability.Rate.timeTest m (TurmiteLean.Redraw.Probability.Rate.recordLap code v x g))
+    (TurmiteLean.Redraw.Probability.Rate.firstClip m x g) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.finiteTime :
+  forall {A : Real} {μ : MeasureTheory.Measure TurmiteLean.Redraw.Probability.Rate.Frame}
+    [inst._@.Rate.Record.3619830406._hygCtx._hyg.18 : MeasureTheory.IsProbabilityMeasure μ],
+  (forall (m : Nat),
+    LE.le
+      (MeasureTheory.integral μ
+        (fun (z : TurmiteLean.Redraw.Probability.Rate.Frame) => TurmiteLean.Redraw.Probability.Rate.timeTest m z))
+      (HMul.hMul (OfNat.ofNat 4) A)) →
+  LE.le
+    (tsum (fun (j : Nat) => DFunLike.coe μ (TurmiteLean.Redraw.Probability.Rate.stillGoing j))
+      (SummationFilter.unconditional Nat)) (ENNReal.ofReal (HMul.hMul (OfNat.ofNat 4) A)) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.balancedClock.{u_1 u_2} :
+  forall {«Ω» : Type u_1} {Z : Real → Type u_2}
+    [inst._@.Rate.Returns.2593820299._hygCtx._hyg.8 : MeasurableSpace «Ω»]
+    [inst._@.Rate.Returns.2593820299._hygCtx._hyg.11 : (forall (r : Real), TopologicalSpace (Z r))]
+    [inst._@.Rate.Returns.2593820299._hygCtx._hyg.20 : (forall (r : Real), SeqCompactSpace (Z r))]
+    (μ : MeasureTheory.Measure «Ω»)
+    [inst._@.Rate.Returns.2593820299._hygCtx._hyg.31 : MeasureTheory.IsProbabilityMeasure μ]
+    (H : Nat → «Ω» → Nat) (test : (forall (r : Real), Nat → Z r → Real)),
+  (forall (r : Real), LT.lt (OfNat.ofNat 0) r → (forall (j : Nat), Continuous (test r j))) → (forall (r : Real),
+    LT.lt (OfNat.ofNat 0) r → (forall (z : Z r),
+    (forall (j : Nat), LE.le (test r j z) (OfNat.ofNat 0)) → Exists
+      (fun (μ : MeasureTheory.Measure TurmiteLean.Redraw.Probability.Tiles) =>
+      Exists
+        (fun (P : Nat → Real) =>
+        Exists (fun (Q : Nat → Real) => TurmiteLean.Redraw.Probability.Rate.limitData μ P Q))))) →
+  (forall (r : Real),
+    LT.lt (OfNat.ofNat 0) r → (forall (J t : Nat),
+    LT.lt (OfNat.ofNat 0) t → TurmiteLean.Redraw.Probability.Rate.sample (test r) J
+      (Nat.ceil (HMul.hMul r (Nat.cast t))) (OfNat.ofNat 0)
+      (MeasureTheory.Measure.real μ (TurmiteLean.Redraw.Probability.Rate.frequent H r t)))) →
+  Filter.Eventually
+    (fun («ω» : «Ω») =>
+    Filter.Tendsto (fun (n : Nat) => HDiv.hDiv (Nat.cast (H n «ω»)) (Nat.cast n)) Filter.atTop
+      (nhds (OfNat.ofNat 0))) (MeasureTheory.ae μ) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.lapMean (H T : Nat → Nat) (inv : (forall (k : Nat), Eq (H (T k)) k))
+  (time : (forall (k : Nat), LE.le k (T k)))
+  (rate :
+    Filter.Tendsto (fun (n : Nat) => HDiv.hDiv (Nat.cast (H n)) (Nat.cast n)) Filter.atTop (nhds (OfNat.ofNat 0))) :
+  Filter.Tendsto (fun (n : Nat) => HDiv.hDiv (Nat.cast (T n)) (Nat.cast n)) Filter.atTop Filter.atTop :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.shortShare (H used : Nat → Nat) (B : Nat)
+  (budget : (forall (n : Nat), LE.le (used n) (HMul.hMul B (HAdd.hAdd (H n) (OfNat.ofNat 1)))))
+  (rate :
+    Filter.Tendsto (fun (n : Nat) => HDiv.hDiv (Nat.cast (H n)) (Nat.cast n)) Filter.atTop (nhds (OfNat.ofNat 0))) :
+  Filter.Tendsto (fun (n : Nat) => HDiv.hDiv (Nat.cast (used n)) (Nat.cast n)) Filter.atTop (nhds (OfNat.ofNat 0)) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.codeLayer (m : Nat) (f : Fin (HPow.hPow (OfNat.ofNat 2) m) → Real)
+  (h : (forall (i : Fin (HPow.hPow (OfNat.ofNat 2) m)), LE.le (f i) (OfNat.ofNat 1))) :
+  LE.le
+    (Finset.sum Finset.univ
+      (fun (i : Fin (HPow.hPow (OfNat.ofNat 2) m)) =>
+      HMul.hMul (f i) (Real.exp (Neg.neg (HMul.hMul (Nat.cast m) (Real.log (OfNat.ofNat 4)))))))
+    (HPow.hPow (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 2)) m) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.cheap (len : Nat → Real)
+  (hl : Summable len (SummationFilter.unconditional Nat)) :
+  forall {ε : Real},
+  LT.lt (OfNat.ofNat 0) ε → Exists
+    (fun (n : Nat) =>
+    forall (U V : Real),
+    TurmiteLean.Redraw.Probability.Rate.bills len n U V → LE.le (HAdd.hAdd U V) ε) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.fluxLe :
+  forall {P Q : Real}, LE.le (OfNat.ofNat 0) Q → TurmiteLean.Redraw.Probability.Rate.tables P Q → LE.le P Q :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.reversal :
+  forall {P Q : Real},
+  LE.le (OfNat.ofNat 0) P → LE.le (OfNat.ofNat 0) Q → TurmiteLean.Redraw.Probability.Rate.tables P Q →
+  TurmiteLean.Redraw.Probability.Rate.tables Q P → Eq P Q :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.divergent (μ :
+    MeasureTheory.Measure TurmiteLean.Redraw.Probability.Tiles) :
+  forall [inst._@.Rate.Span.3535524710._hygCtx._hyg.4 : MeasureTheory.IsProbabilityMeasure μ],
+  TurmiteLean.Redraw.Probability.Rate.spatial μ → Filter.Eventually
+      (fun (x : TurmiteLean.Redraw.Probability.Tiles) =>
+      Exists (fun (j : Int) => TurmiteLean.Redraw.Probability.Ports.Arc x (OfNat.ofNat 1) j)) (MeasureTheory.ae μ) →
+  Eq
+    (tsum (fun (n : Nat) => DFunLike.coe μ (TurmiteLean.Redraw.Probability.Ports.rightTail n))
+      (SummationFilter.unconditional Nat)) Top.top :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.compactAverage (u : Nat → Real) (B : Real)
+  (h : (forall (i : Nat), LE.le (abs (u i)) B)) (U : Ultrafilter Nat) :
+  Filter.Tendsto u (Ultrafilter.toFilter U) (nhds (Filter.limUnder (Ultrafilter.toFilter U) u)) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.extractMean :
+  forall {A : Real},
+  Not (TurmiteLean.Redraw.Probability.Rate.neighbourhoodBlock A) → Exists
+    (fun (M : TurmiteLean.Redraw.Probability.Rate.TestFn → Real) =>
+    TurmiteLean.Redraw.Probability.Rate.obstruction A M) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.localLower :
+  forall {A : Real} {M : TurmiteLean.Redraw.Probability.Rate.TestFn → Real},
+  TurmiteLean.Redraw.Probability.Rate.obstruction A M → (forall {f : TurmiteLean.Redraw.Probability.Rate.TestFn}
+    {B δ a : Real},
+  TurmiteLean.Redraw.Probability.Rate.limited f B → LT.lt (OfNat.ofNat 0) δ → (forall (v :
+        TurmiteLean.Highways.Word),
+    TurmiteLean.Redraw.Both v → LE.le
+        (abs
+          (HSub.hSub (TurmiteLean.Redraw.Probability.Bias.chance v TurmiteLean.Rotor.right)
+            (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 2)))) δ →
+    (forall (x : TurmiteLean.Redraw.Probability.Home.Mask),
+    TurmiteLean.Redraw.Probability.Rate.accessible v x → LE.le a (f v x))) →
+  LE.le a (M f)) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.transferZero :
+  forall {A : Real} {M : TurmiteLean.Redraw.Probability.Rate.TestFn → Real},
+  TurmiteLean.Redraw.Probability.Rate.obstruction A M → (forall {f : TurmiteLean.Redraw.Probability.Rate.TestFn}
+    {B : Real},
+  TurmiteLean.Redraw.Probability.Rate.limited f B → TurmiteLean.Redraw.Probability.Rate.vanishes f → Eq (M f)
+    (OfNat.ofNat 0)) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.stationaryLaw :
+  forall {A : Real} {M : TurmiteLean.Redraw.Probability.Rate.TestFn → Real},
+  TurmiteLean.Redraw.Probability.Rate.obstruction A M → (forall (code :
+      TurmiteLean.Redraw.Probability.Home.Mask → TurmiteLean.Redraw.Probability.Rate.Bits),
+  Exists
+    (fun (μ : MeasureTheory.Measure TurmiteLean.Redraw.Probability.Rate.Frame) =>
+    TurmiteLean.Redraw.Probability.Rate.framed code A μ)) :=
+  _
+
+theorem TurmiteLean.Redraw.Probability.Rate.failureLaw (bad : Not TurmiteLean.Redraw.Probability.Rate.fastTail) :
+  Exists
+    (fun (A : Real) =>
+    And (LT.lt (OfNat.ofNat 0) A)
+      (forall (code : TurmiteLean.Redraw.Probability.Home.Mask → TurmiteLean.Redraw.Probability.Rate.Bits),
+      Exists
+        (fun (μ : MeasureTheory.Measure TurmiteLean.Redraw.Probability.Rate.Frame) =>
+        TurmiteLean.Redraw.Probability.Rate.framed code A μ))) :=
+  _
+
+axiom propext {a b : Prop} : Iff a b → Eq a b
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
