@@ -1,0 +1,71 @@
+name: Biased mirror ant homecomings
+
+on:
+  push:
+    paths:
+      - 'studies/biased-homecomings/**'
+      - '.github/workflows/biased_homecomings.yml'
+  pull_request:
+    paths:
+      - 'studies/biased-homecomings/**'
+      - '.github/workflows/biased_homecomings.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+    working-directory: studies/biased-homecomings
+
+jobs:
+  proofs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      LEAN_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Verify publication files
+        run: sha256sum -c SHA256SUMS
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: "false"
+          use-github-cache: "false"
+          use-mathlib-cache: "false"
+      - name: Fetch the pinned Mathlib modules
+        run: |
+          mapfile -t modules < <(awk '$1 == "import" && $2 ~ /^Mathlib\./ {print $2}' Rate/*.lean ReturnLaw/*.lean | sort -u)
+          lake exe cache get "${modules[@]}"
+      - name: Build ReturnLaw and compare the axiom report
+        run: |
+          lake build ReturnLaw
+          lake env lean verification/Audit.lean > "$RUNNER_TEMP/axioms.txt"
+          diff -u verification/axioms.txt "$RUNNER_TEMP/axioms.txt"
+          sha256sum -c SHA256SUMS
+  calculations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Reproduce exhaustive counts and compare the sweep
+        run: |
+          cd calculation
+          g++ -O3 -std=c++17 Box.cpp -o "$RUNNER_TEMP/box"
+          "$RUNNER_TEMP/box" | cmp Box.csv -
+          python3 -B Check.py
+      - name: Reproduce the rational bounds and three sampled walks
+        run: |
+          cd calculation
+          cp Intervals.csv "$RUNNER_TEMP/expected.csv"
+          python3 -B Run.py
+          cmp Intervals.csv "$RUNNER_TEMP/expected.csv"
+          g++ -O3 -std=c++17 Walk.cpp -o "$RUNNER_TEMP/walk"
+          "$RUNNER_TEMP/walk" | cmp Walk.csv -
+          cd ..
+          sha256sum -c SHA256SUMS

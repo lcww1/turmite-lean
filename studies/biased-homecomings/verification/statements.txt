@@ -1,0 +1,461 @@
+theorem Biased.biasedWiring :
+  forall {j l w : Bool},
+  (Eq j Bool.true → Eq w Bool.true) → (Eq l Bool.true → Eq w Bool.true) → (forall {a b : Real},
+  LT.lt (OfNat.ofNat 0) a → LE.le (OfNat.ofNat 0) b → LE.le
+    (HMul.hMul (HDiv.hDiv b a) (TurmiteLean.Redraw.Probability.Rate.odds j l))
+    (HMul.hMul (HDiv.hDiv b a) (ite (Eq w Bool.true) (OfNat.ofNat 2) (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 2))))) :=
+  _
+
+theorem Biased.manyPorts :
+  forall {n : Nat} {a b C m S V outside : Real} {α : Nat → Real},
+  LT.lt (OfNat.ofNat 0) (Nat.cast n) → Eq (HAdd.hAdd a b) (OfNat.ofNat 1) → LT.lt b a → LE.le
+      (HMul.hMul (HSub.hSub a b) (Nat.cast n)) (OfNat.ofNat 2) →
+  (forall {ι : Type 0} [inst._@.ReturnLaw.Balance.1960049029._hygCtx._hyg.66 : Fintype ι] (turn visits : ι → Real),
+  (forall (i : ι), Biased.pair a b (turn i) (visits i)) → LE.le (HMul.hMul (Nat.cast n) m) S → Eq
+      (HMul.hMul (OfNat.ofNat 2) S) (HAdd.hAdd (Finset.sum Finset.univ (fun (a : ι) => turn a)) outside) →
+  Eq (Finset.sum Finset.univ (fun (h : ι) => visits h)) V → LE.le V
+      (HMul.hMul (HMul.hMul C (Nat.cast n))
+        (Finset.sum (Finset.range n)
+          (fun (k._@.Init.Grind.Ring.CommSolver.1333221684._hygCtx._hyg.188 : Nat) =>
+          α k._@.Init.Grind.Ring.CommSolver.1333221684._hygCtx._hyg.188))) →
+  LE.le (OfNat.ofNat 0)
+      (HMul.hMul C
+        (Finset.sum (Finset.range n)
+          (fun (k._@.Init.Grind.Ring.CommSolver.331617650._hygCtx._hyg.42 : Nat) =>
+          α k._@.Init.Grind.Ring.CommSolver.331617650._hygCtx._hyg.42))) →
+  LE.le outside
+      (HMul.hMul (HMul.hMul (OfNat.ofNat 8) C)
+        (HAdd.hAdd
+          (Finset.sum (Finset.range n)
+            (fun (k._@.Init.Grind.Ring.CommSolver.1333221684._hygCtx._hyg.188 : Nat) =>
+            α k._@.Init.Grind.Ring.CommSolver.1333221684._hygCtx._hyg.188)) (HMul.hMul (Nat.cast n) (α n)))) →
+  LE.le m
+    (HAdd.hAdd
+      (HMul.hMul (HMul.hMul (OfNat.ofNat 5) C)
+        (HMul.hMul (Inv.inv (Nat.cast n)) (Finset.sum (Finset.range n) (fun (i : Nat) => α i))))
+      (HMul.hMul (HMul.hMul (OfNat.ofNat 4) C) (α n)))) :=
+  _
+
+theorem Biased.vanishing :
+  forall {α m : Nat → Real} {C : Real},
+  Filter.Tendsto α Filter.atTop (nhds (OfNat.ofNat 0)) → Filter.Eventually
+      (fun (n : Nat) => LT.lt (OfNat.ofNat 0) (m n)) Filter.atTop →
+  Filter.Eventually
+      (fun (n : Nat) =>
+      LE.le (m n)
+        (HAdd.hAdd
+          (HMul.hMul (HMul.hMul (OfNat.ofNat 5) C)
+            (HMul.hMul (Inv.inv (Nat.cast n))
+              (Finset.sum (Finset.range n)
+                (fun (k._@.Init.Grind.Ring.CommSolver.331617650._hygCtx._hyg.42 : Nat) =>
+                α k._@.Init.Grind.Ring.CommSolver.331617650._hygCtx._hyg.42))))
+          (HMul.hMul (HMul.hMul (OfNat.ofNat 4) C) (α n)))) Filter.atTop →
+  Filter.Tendsto m Filter.atTop (nhds (OfNat.ofNat 0)) :=
+  _
+
+theorem Biased.gain :
+  forall {d m : Nat → Real},
+  Filter.Eventually (fun (i : Nat) => LT.lt (OfNat.ofNat 0) (d i)) Filter.atTop → Filter.Eventually
+      (fun (i : Nat) => LT.lt (OfNat.ofNat 0) (m i)) Filter.atTop →
+  Filter.Tendsto m Filter.atTop (nhds (OfNat.ofNat 0)) → Filter.Tendsto
+    (fun (i : Nat) => HDiv.hDiv (HDiv.hDiv (d i) (HMul.hMul (OfNat.ofNat 4) (m i))) (d i)) Filter.atTop Filter.atTop :=
+  _
+
+theorem Biased.powerTransfer :
+  forall {d m A L : Real},
+  LT.lt (OfNat.ofNat 0) m → LE.le m A → LE.le (OfNat.ofNat 0) L → LE.le
+      (HMul.hMul L (HMul.hMul (OfNat.ofNat 4) A)) d →
+  LE.le L (HDiv.hDiv d (HMul.hMul (OfNat.ofNat 4) m)) :=
+  _
+
+theorem Biased.squeezeRate.{u_1} :
+  forall {X : Type u_1} [inst._@.ReturnLaw.Balance.3216326417._hygCtx._hyg.3 : TopologicalSpace X] {x : X}
+    {r : X → Real},
+  (forall (ε : Real),
+    LT.lt (OfNat.ofNat 0) ε → Exists
+      (fun (lo : X → Real) =>
+      Exists
+        (fun (hi : X → Real) =>
+        And (ContinuousAt lo x)
+          (And (ContinuousAt hi x)
+            (And (Filter.Eventually (fun (y : X) => And (LE.le (lo y) (r y)) (LE.le (r y) (hi y))) (nhds x))
+              (LT.lt (HSub.hSub (hi x) (lo x)) ε)))))) →
+  ContinuousAt r x :=
+  _
+
+theorem Biased.closeLow (c : Real) (hc : LE.le (OfNat.ofNat 0) c) (w : Nat → Real) (mass : Real)
+  (high : LE.le (HDiv.hDiv mass (OfNat.ofNat 2)) (w (OfNat.ofNat 0))) (K : Nat)
+  (step : (forall (j : Nat), LT.lt j K → LE.le (HMul.hMul c (w j)) (w (HAdd.hAdd j (OfNat.ofNat 1))))) :
+  LE.le (HMul.hMul (HDiv.hDiv (HPow.hPow c K) (OfNat.ofNat 2)) mass) (w K) :=
+  _
+
+theorem Biased.block :
+  forall {«Ω» : Type 0} (P : Set «Ω» → Real),
+  Biased.content P → (forall (cut : Nat → Set «Ω») {η : Real},
+  LE.le η (OfNat.ofNat 1) → (forall (n : Nat),
+  Biased.protectedCuts P cut η n → LE.le (P (Biased.failed cut n)) (HPow.hPow (HSub.hSub (OfNat.ofNat 1) η) n))) :=
+  _
+
+theorem Biased.barrier :
+  forall {«Ω» : Type 0} (P : Set «Ω» → Real),
+  Biased.content P → (forall (left right : Nat → Set «Ω») (high hit : Set «Ω») {η : Real},
+  LE.le η (OfNat.ofNat 1) → (forall (n : Nat),
+  Biased.protectedCuts P left η n → Biased.protectedCuts P right η n → LE.le hit
+      (Union.union high (Union.union (Biased.failed left n) (Biased.failed right n))) →
+  LE.le (P hit) (HAdd.hAdd (P high) (HMul.hMul (OfNat.ofNat 2) (HPow.hPow (HSub.hSub (OfNat.ofNat 1) η) n))))) :=
+  _
+
+theorem Biased.decay (C q η : Real) (q0 : LE.le (OfNat.ofNat 0) q) (q1 : LT.lt q (OfNat.ofNat 1))
+  (ep : LT.lt (OfNat.ofNat 0) η) (e1 : LE.le η (OfNat.ofNat 1)) :
+  Filter.Tendsto
+    (fun (n : Nat) =>
+    HAdd.hAdd (HMul.hMul C (HMul.hMul (HPow.hPow (Nat.cast n) (OfNat.ofNat 2)) (HPow.hPow q n)))
+      (HMul.hMul (OfNat.ofNat 2) (HPow.hPow (HSub.hSub (OfNat.ofNat 1) η) n))) Filter.atTop (nhds (OfNat.ofNat 0)) :=
+  _
+
+theorem Biased.uniqueCylinder :
+  forall {A B C q η : Real},
+  LE.le (OfNat.ofNat 0) q → LT.lt q (OfNat.ofNat 1) → LT.lt (OfNat.ofNat 0) η → LE.le η (OfNat.ofNat 1) →
+  Filter.Eventually
+      (fun (n : Nat) =>
+      Exists
+        (fun («Ω» : Type 0) =>
+        Exists
+          (fun (P : Set «Ω» → Real) =>
+          Exists
+            (fun (l : Nat → Set «Ω») =>
+            Exists
+              (fun (r : Nat → Set «Ω») =>
+              Exists
+                (fun (high : Set «Ω») =>
+                Exists
+                  (fun (hit : Set «Ω») =>
+                  And (Biased.content P)
+                    (And (Biased.protectedCuts P l η n)
+                      (And (Biased.protectedCuts P r η n)
+                        (And (LE.le hit (Union.union high (Union.union (Biased.failed l n) (Biased.failed r n))))
+                          (And
+                            (LE.le (P high)
+                              (HMul.hMul C (HMul.hMul (HPow.hPow (Nat.cast n) (OfNat.ofNat 2)) (HPow.hPow q n))))
+                            (LE.le (abs (HSub.hSub A B)) (P hit))))))))))))) Filter.atTop →
+  Eq A B :=
+  _
+
+theorem Biased.observable.{u_1} :
+  forall {Z : Type u_1} [inst._@.ReturnLaw.Clock.2451015025._hygCtx._hyg.3 : TopologicalSpace Z]
+    [inst._@.ReturnLaw.Clock.2451015025._hygCtx._hyg.6 : SeqCompactSpace Z] (test : Nat → Z → Real),
+  (forall (j : Nat), Continuous (test j)) → (forall (f : Z → Real),
+  Continuous f → (forall (m : Real),
+  (forall (z : Z), (forall (j : Nat), LE.le (test j z) (OfNat.ofNat 0)) → Eq (f z) m) → (forall (record :
+      Nat → Z),
+  (forall (j : Nat), Filter.Tendsto (fun (k : Nat) => test j (record k)) Filter.atTop (nhds (OfNat.ofNat 0))) →
+  Filter.Tendsto (fun (k : Nat) => f (record k)) Filter.atTop (nhds m)))) :=
+  _
+
+theorem Biased.signFloor :
+  forall {D T : Nat → Real} {d m : Real},
+  Filter.Tendsto (fun (k : Nat) => HDiv.hDiv (D k) (T k)) Filter.atTop (nhds (HDiv.hDiv d (OfNat.ofNat 4))) →
+  Filter.Tendsto (fun (k : Nat) => HDiv.hDiv (D k) (Nat.cast k)) Filter.atTop (nhds m) → Filter.Eventually
+      (fun (k : Nat) => LE.le (HMul.hMul (OfNat.ofNat 4) (Nat.cast k)) (T k)) Filter.atTop →
+  LT.lt (OfNat.ofNat 0) d → LE.le d m :=
+  _
+
+theorem Biased.lapClock :
+  forall {D T : Nat → Real} {d m : Real},
+  Filter.Tendsto (fun (k : Nat) => HDiv.hDiv (D k) (T k)) Filter.atTop (nhds (HDiv.hDiv d (OfNat.ofNat 4))) →
+  Filter.Tendsto (fun (k : Nat) => HDiv.hDiv (D k) (Nat.cast k)) Filter.atTop (nhds m) → Filter.Eventually
+      (fun (k : Nat) => LE.le (HMul.hMul (OfNat.ofNat 4) (Nat.cast k)) (T k)) Filter.atTop →
+  LT.lt (OfNat.ofNat 0) d → Filter.Tendsto (fun (k : Nat) => HDiv.hDiv (T k) (Nat.cast k)) Filter.atTop
+    (nhds (HDiv.hDiv (HMul.hMul (OfNat.ofNat 4) m) d)) :=
+  _
+
+theorem Biased.physicalClock :
+  forall {H : Nat → Nat} {D : Nat → Real} {d m : Real},
+  Filter.Tendsto H Filter.atTop Filter.atTop → Filter.Tendsto (fun (t : Nat) => HDiv.hDiv (D (H t)) (Nat.cast t))
+      Filter.atTop (nhds (HDiv.hDiv d (OfNat.ofNat 4))) →
+  Filter.Tendsto (fun (k : Nat) => HDiv.hDiv (D k) (Nat.cast k)) Filter.atTop (nhds m) → LT.lt (OfNat.ofNat 0) m →
+  Filter.Tendsto (fun (t : Nat) => HDiv.hDiv (Nat.cast (H t)) (Nat.cast t)) Filter.atTop
+    (nhds (HDiv.hDiv d (HMul.hMul (OfNat.ofNat 4) m))) :=
+  _
+
+theorem Biased.interval :
+  forall {d m lo hi : Real},
+  LT.lt (OfNat.ofNat 0) d → LE.le d m → LE.le lo m → LE.le m hi → And
+    (LE.le (HDiv.hDiv d (HMul.hMul (OfNat.ofNat 4) hi)) (HDiv.hDiv d (HMul.hMul (OfNat.ofNat 4) m)))
+    (LE.le (HDiv.hDiv d (HMul.hMul (OfNat.ofNat 4) m)) (HDiv.hDiv d (HMul.hMul (OfNat.ofNat 4) (Max.max d lo)))) :=
+  _
+
+theorem Biased.driftFromDraws :
+  forall {d : Real} (K : Nat → Nat) (D T M N Z P : Nat → Real),
+  (forall (t : Nat), Eq (HMul.hMul (OfNat.ofNat 4) (M t)) (HAdd.hAdd (T t) (HMul.hMul (OfNat.ofNat 2) (N t)))) →
+  (forall (t : Nat), Eq (HMul.hMul (OfNat.ofNat 2) (D (K t))) (HSub.hSub (HMul.hMul (OfNat.ofNat 2) (Z t)) (P t))) →
+  (forall (t : Nat), LE.le (abs (P t)) (N t)) → Filter.Tendsto (fun (t : Nat) => HDiv.hDiv (N t) (Nat.cast t))
+      Filter.atTop (nhds (OfNat.ofNat 0)) →
+  Filter.Tendsto (fun (t : Nat) => HDiv.hDiv (HSub.hSub (Nat.cast t) (T t)) (Nat.cast t)) Filter.atTop
+      (nhds (OfNat.ofNat 0)) →
+  Filter.Tendsto (fun (t : Nat) => HDiv.hDiv (Z t) (M t)) Filter.atTop (nhds d) → Filter.Tendsto
+    (fun (t : Nat) => HDiv.hDiv (D (K t)) (Nat.cast t)) Filter.atTop (nhds (HDiv.hDiv d (OfNat.ofNat 4))) :=
+  _
+
+theorem Biased.fourShare :
+  forall {K : Nat → Nat} {F B : Nat → Real} {f r : Real},
+  Filter.Tendsto (fun (k : Nat) => HDiv.hDiv (F k) (Nat.cast k)) Filter.atTop (nhds f) → Filter.Tendsto K Filter.atTop
+      Filter.atTop →
+  Filter.Tendsto (fun (t : Nat) => HDiv.hDiv (Nat.cast (K t)) (Nat.cast t)) Filter.atTop (nhds r) → (forall (t : Nat),
+    And (LE.le (HMul.hMul (OfNat.ofNat 4) (F (K t))) (B t))
+      (LE.le (B t) (HAdd.hAdd (HMul.hMul (OfNat.ofNat 4) (F (K t))) (OfNat.ofNat 4)))) →
+  Filter.Tendsto (fun (k : Nat) => HDiv.hDiv (B k) (Nat.cast k)) Filter.atTop
+    (nhds (HMul.hMul (HMul.hMul (OfNat.ofNat 4) r) f)) :=
+  _
+
+theorem Biased.oneArmPower :
+  forall {d m C ε : Real},
+  LT.lt (OfNat.ofNat 0) d → LT.lt (OfNat.ofNat 0) m → LT.lt (OfNat.ofNat 0) C → LE.le m
+      (HMul.hMul C (HPow.hPow d (HSub.hSub (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 8)) ε))) →
+  LE.le
+    (HMul.hMul (HDiv.hDiv (OfNat.ofNat 1) (HMul.hMul (OfNat.ofNat 4) C))
+      (HPow.hPow d (HAdd.hAdd (HDiv.hDiv (OfNat.ofNat 7) (OfNat.ofNat 8)) ε)))
+    (HDiv.hDiv d (HMul.hMul (OfNat.ofNat 4) m)) :=
+  _
+
+theorem Biased.signID.{u_1} :
+  forall {Z : Type u_1} {test : Nat → Z → Real} {f : Z → Real} {m : Real},
+  Biased.signBoxes test f m → (forall (z : Z),
+  (forall (j : Nat), LE.le (test j z) (OfNat.ofNat 0)) → Eq (f z) m) :=
+  _
+
+theorem Biased.twoClocks.{u_1} :
+  forall {Z : Type u_1} [inst._@.ReturnLaw.Law.509633908._hygCtx._hyg.3 : TopologicalSpace Z]
+    [inst._@.ReturnLaw.Law.509633908._hygCtx._hyg.6 : SeqCompactSpace Z] {d m : Real},
+  LT.lt (OfNat.ofNat 0) d → (forall (D T : Nat → Real) (H : Nat → Nat),
+  Filter.Tendsto H Filter.atTop Filter.atTop → (forall (k : Nat),
+    LE.le (HMul.hMul (OfNat.ofNat 4) (Nat.cast k)) (T k)) →
+  (forall (k : Nat), Exists (fun (n : Nat) => And (Eq (T k) (Nat.cast n)) (Eq (H n) k))) → Filter.Tendsto
+      (fun (t : Nat) => HDiv.hDiv (D (H t)) (Nat.cast t)) Filter.atTop (nhds (HDiv.hDiv d (OfNat.ofNat 4))) →
+  (forall (test : Nat → Z → Real),
+  (forall (j : Nat), Continuous (test j)) → (forall (f : Z → Real),
+  Continuous f → Biased.signBoxes test f m → (forall (record : Nat → Z),
+  Filter.Eventually (fun (k : Nat) => Eq (f (record k)) (HDiv.hDiv (D k) (Nat.cast k))) Filter.atTop → (forall (j :
+        Nat),
+    Filter.Tendsto (fun (k : Nat) => test j (record k)) Filter.atTop (nhds (OfNat.ofNat 0))) →
+  And (LE.le d m)
+    (And
+      (Filter.Tendsto (fun (t : Nat) => HDiv.hDiv (Nat.cast (H t)) (Nat.cast t)) Filter.atTop
+        (nhds (HDiv.hDiv d (HMul.hMul (OfNat.ofNat 4) m))))
+      (Filter.Tendsto (fun (k : Nat) => HDiv.hDiv (T k) (Nat.cast k)) Filter.atTop
+        (nhds (HDiv.hDiv (HMul.hMul (OfNat.ofNat 4) m) d)))))))) :=
+  _
+
+theorem Biased.fast.{u_1 u_2} :
+  forall {Z : Type u_1} {S : Type u_2} [inst._@.ReturnLaw.Law.3612172419._hygCtx._hyg.4 : TopologicalSpace Z]
+    [inst._@.ReturnLaw.Law.3612172419._hygCtx._hyg.7 : SeqCompactSpace Z] {a b m u : Real},
+  Eq (HAdd.hAdd a b) (OfNat.ofNat 1) → LT.lt b a → LT.lt (OfNat.ofNat 0) m → LT.lt
+      (HDiv.hDiv (HSub.hSub a b) (HMul.hMul (OfNat.ofNat 4) m)) u →
+  (forall (test : Nat → Z → Real),
+  (forall (j : Nat), Continuous (test j)) → (forall (f : Z → Real),
+  Biased.signBoxes test f m → (forall (z : Z),
+    (forall (j : Nat), LE.le (test j z) (OfNat.ofNat 0)) → Exists
+      (fun (L : Real) => And (LE.le L (HDiv.hDiv (OfNat.ofNat 1) u)) (Biased.account a b (f z) L))) →
+  (forall (mass : S → Nat → Real),
+  (forall (s : S) (t : Nat), LE.le (mass s t) (OfNat.ofNat 1)) → (forall (J : Nat) (s : S) (t : Nat),
+    LT.lt (OfNat.ofNat 0) t → TurmiteLean.Redraw.Probability.Rate.sample test J (Nat.ceil (HMul.hMul u (Nat.cast t)))
+      (OfNat.ofNat 0) (mass s t)) →
+  Exists
+    (fun (c : Real) =>
+    Exists
+      (fun (C : Real) =>
+      And (LT.lt (OfNat.ofNat 0) c)
+        (And (LT.lt (OfNat.ofNat 0) C)
+          (forall (s : S) (t : Nat),
+          LT.lt (OfNat.ofNat 0) t → LE.le (mass s t)
+            (HMul.hMul C (Real.exp (HMul.hMul (Neg.neg c) (Nat.cast t))))))))))) :=
+  _
+
+theorem Biased.moment.{u_1} :
+  forall {«Ω» : Type u_1} [inst._@.ReturnLaw.Probability.1864211056._hygCtx._hyg.3 : MeasurableSpace «Ω»]
+    {μ : MeasureTheory.Measure «Ω»}
+    [inst._@.ReturnLaw.Probability.1864211056._hygCtx._hyg.8 : MeasureTheory.IsProbabilityMeasure μ]
+    {S : Nat → «Ω» → Real},
+  Biased.increments μ S → (forall {a : Real},
+  LE.le (abs a) (OfNat.ofNat 1) → (forall (n : Nat),
+  LE.le (MeasureTheory.integral μ (fun («ω» : «Ω») => Real.exp (HMul.hMul a (S n «ω»))))
+    (Real.exp (HMul.hMul (Nat.cast n) (HPow.hPow a (OfNat.ofNat 2)))))) :=
+  _
+
+theorem Biased.testTail.{u_1} :
+  forall {«Ω» : Type u_1} [inst._@.ReturnLaw.Probability.2686207841._hygCtx._hyg.3 : MeasurableSpace «Ω»]
+    {μ : MeasureTheory.Measure «Ω»}
+    [inst._@.ReturnLaw.Probability.2686207841._hygCtx._hyg.8 : MeasureTheory.IsProbabilityMeasure μ]
+    {S : Nat → «Ω» → Real},
+  Biased.increments μ S → (forall {a : Real},
+  LT.lt (OfNat.ofNat 0) a → LE.le a (OfNat.ofNat 1) → (forall (n : Nat),
+  LE.le
+    (MeasureTheory.Measure.real μ
+      (Set.ofPred (fun («ω» : «Ω») => LE.le (HMul.hMul (HMul.hMul (OfNat.ofNat 2) a) (Nat.cast n)) (S n «ω»))))
+    (Real.exp (HMul.hMul (Neg.neg (HPow.hPow a (OfNat.ofNat 2))) (Nat.cast n))))) :=
+  _
+
+theorem Biased.upperTests.{u_1} :
+  forall {«Ω» : Type u_1} [inst._@.ReturnLaw.Probability.936605265._hygCtx._hyg.3 : MeasurableSpace «Ω»]
+    {μ : MeasureTheory.Measure «Ω»}
+    [inst._@.ReturnLaw.Probability.936605265._hygCtx._hyg.8 : MeasureTheory.IsProbabilityMeasure μ]
+    {S : Nat → «Ω» → Real},
+  Biased.increments μ S → (forall {a : Real},
+  LT.lt (OfNat.ofNat 0) a → LE.le a (OfNat.ofNat 1) → Filter.Eventually
+    (fun («ω» : «Ω») =>
+    Filter.Eventually (fun (n : Nat) => LT.lt (S n «ω») (HMul.hMul (HMul.hMul (OfNat.ofNat 2) a) (Nat.cast n)))
+      Filter.atTop) (MeasureTheory.ae μ)) :=
+  _
+
+theorem Biased.averageTests.{u_1} :
+  forall {«Ω» : Type u_1} [inst._@.ReturnLaw.Probability.3822545591._hygCtx._hyg.3 : MeasurableSpace «Ω»]
+    {μ : MeasureTheory.Measure «Ω»}
+    [inst._@.ReturnLaw.Probability.3822545591._hygCtx._hyg.8 : MeasureTheory.IsProbabilityMeasure μ]
+    {S : Nat → «Ω» → Real},
+  Biased.increments μ S → Biased.increments μ (fun (n : Nat) («ω» : «Ω») => Neg.neg (S n «ω»)) →
+  Filter.Eventually
+    (fun («ω» : «Ω») =>
+    Filter.Tendsto (fun (n : Nat) => HDiv.hDiv (S n «ω») (Nat.cast n)) Filter.atTop (nhds (OfNat.ofNat 0)))
+    (MeasureTheory.ae μ) :=
+  _
+
+theorem Biased.almostSure.{u_1 u_2} :
+  forall {«Ω» : Type u_1} [inst._@.ReturnLaw.Probability.640857151._hygCtx._hyg.3 : MeasurableSpace «Ω»]
+    {μ : MeasureTheory.Measure «Ω»}
+    [inst._@.ReturnLaw.Probability.640857151._hygCtx._hyg.8 : MeasureTheory.IsProbabilityMeasure μ] {Z : Type u_2}
+    [inst._@.ReturnLaw.Probability.640857151._hygCtx._hyg.12 : TopologicalSpace Z]
+    [inst._@.ReturnLaw.Probability.640857151._hygCtx._hyg.15 : SeqCompactSpace Z] {d m : Real},
+  LT.lt (OfNat.ofNat 0) d → (forall (D T : «Ω» → Nat → Real) (H : «Ω» → Nat → Nat)
+    (test : Nat → Z → Real),
+  (forall (j : Nat), Continuous (test j)) → (forall (f : Z → Real),
+  Continuous f → Biased.witnessed test f m → (forall (S : Nat → Nat → «Ω» → Real),
+  (forall (j : Nat),
+    And (Biased.increments μ (S j))
+      (Biased.increments μ (fun (k : Nat) («ω» : «Ω») => Neg.neg (S j k «ω»)))) →
+  Filter.Eventually
+      (fun («ω» : «Ω») =>
+      And (Filter.Tendsto (H «ω») Filter.atTop Filter.atTop)
+        (And (forall (k : Nat), LE.le (HMul.hMul (OfNat.ofNat 4) (Nat.cast k)) (T «ω» k))
+          (And (forall (k : Nat), Exists (fun (n : Nat) => And (Eq (T «ω» k) (Nat.cast n)) (Eq (H «ω» n) k)))
+            (And
+              (Filter.Tendsto (fun (t : Nat) => HDiv.hDiv (D «ω» (H «ω» t)) (Nat.cast t)) Filter.atTop
+                (nhds (HDiv.hDiv d (OfNat.ofNat 4))))
+              (Exists
+                (fun (r : Nat → Z) =>
+                And
+                  (Filter.Eventually (fun (k : Nat) => Eq (f (r k)) (HDiv.hDiv (D «ω» k) (Nat.cast k))) Filter.atTop)
+                  (forall (j : Nat),
+                  Or
+                    (Filter.Eventually (fun (k : Nat) => Eq (test j (r k)) (HDiv.hDiv (S j k «ω») (Nat.cast k)))
+                      Filter.atTop)
+                    (Filter.Eventually
+                      (fun (k : Nat) =>
+                      Eq (test j (r k)) (HDiv.hDiv (OfNat.ofNat 1) (HAdd.hAdd (Nat.cast k) (OfNat.ofNat 1))))
+                      Filter.atTop)))))))) (MeasureTheory.ae μ) →
+  Filter.Eventually
+    (fun («ω» : «Ω») =>
+    And (LE.le d m)
+      (And
+        (Filter.Tendsto (fun (t : Nat) => HDiv.hDiv (Nat.cast (H «ω» t)) (Nat.cast t)) Filter.atTop
+          (nhds (HDiv.hDiv d (HMul.hMul (OfNat.ofNat 4) m))))
+        (Filter.Tendsto (fun (k : Nat) => HDiv.hDiv (T «ω» k) (Nat.cast k)) Filter.atTop
+          (nhds (HDiv.hDiv (HMul.hMul (OfNat.ofNat 4) m) d))))) (MeasureTheory.ae μ)))) :=
+  _
+
+theorem Biased.conditionalCuts :
+  forall {«Ω» : Type 0} {P : Set «Ω» → Real} {cut : Nat → Set «Ω»} {n K : Nat} {c : Real},
+  LE.le (OfNat.ofNat 0) c → (forall (j : Nat), LT.lt j n → Biased.fibers P cut j K c) → Biased.protectedCuts P cut
+    (HDiv.hDiv (HPow.hPow c K) (OfNat.ofNat 2)) n :=
+  _
+
+theorem Biased.sameWindow :
+  forall {A B C q c : Real} {K : Nat},
+  LE.le (OfNat.ofNat 0) q → LT.lt q (OfNat.ofNat 1) → LT.lt (OfNat.ofNat 0) c → LE.le c (OfNat.ofNat 1) →
+  Filter.Eventually (fun (n : Nat) => Biased.window A B C q c K n) Filter.atTop → Eq A B :=
+  _
+
+theorem Biased.arcEquality : forall {x y : Real}, Biased.arcComparison x y → Eq x y := _
+
+theorem Biased.squeezeFromWindows.{u_1} :
+  forall {Z : Type u_1} {test : Nat → Z → Real} {f : Z → Real} {m : Real},
+  Biased.witnessed test f m → Biased.signBoxes test f m :=
+  _
+
+theorem Biased.fromWindows.{u_1} :
+  forall {Z : Type u_1} [inst._@.ReturnLaw.Screening.2789594680._hygCtx._hyg.4 : TopologicalSpace Z]
+    [inst._@.ReturnLaw.Screening.2789594680._hygCtx._hyg.7 : SeqCompactSpace Z] {d m : Real},
+  LT.lt (OfNat.ofNat 0) d → (forall (D T : Nat → Real) (H : Nat → Nat),
+  Filter.Tendsto H Filter.atTop Filter.atTop → (forall (k : Nat),
+    LE.le (HMul.hMul (OfNat.ofNat 4) (Nat.cast k)) (T k)) →
+  (forall (k : Nat), Exists (fun (n : Nat) => And (Eq (T k) (Nat.cast n)) (Eq (H n) k))) → Filter.Tendsto
+      (fun (t : Nat) => HDiv.hDiv (D (H t)) (Nat.cast t)) Filter.atTop (nhds (HDiv.hDiv d (OfNat.ofNat 4))) →
+  (forall (test : Nat → Z → Real),
+  (forall (j : Nat), Continuous (test j)) → (forall (f : Z → Real),
+  Continuous f → Biased.witnessed test f m → (forall (record : Nat → Z),
+  Filter.Eventually (fun (k : Nat) => Eq (f (record k)) (HDiv.hDiv (D k) (Nat.cast k))) Filter.atTop → (forall (j :
+        Nat),
+    Filter.Tendsto (fun (k : Nat) => test j (record k)) Filter.atTop (nhds (OfNat.ofNat 0))) →
+  And (LE.le d m)
+    (And
+      (Filter.Tendsto (fun (t : Nat) => HDiv.hDiv (Nat.cast (H t)) (Nat.cast t)) Filter.atTop
+        (nhds (HDiv.hDiv d (HMul.hMul (OfNat.ofNat 4) m))))
+      (Filter.Tendsto (fun (k : Nat) => HDiv.hDiv (T k) (Nat.cast k)) Filter.atTop
+        (nhds (HDiv.hDiv (HMul.hMul (OfNat.ofNat 4) m) d)))))))) :=
+  _
+
+theorem Biased.localTurn :
+  forall {a b t v : Real},
+  Eq (HAdd.hAdd a b) (OfNat.ofNat 1) → Biased.pair a b t v → Eq t (HMul.hMul (HSub.hSub a b) v) :=
+  _
+
+theorem Biased.turnTotal :
+  forall {a b m L : Real},
+  Eq (HAdd.hAdd a b) (OfNat.ofNat 1) → Biased.account a b m L → Eq (HMul.hMul (HSub.hSub a b) L)
+    (HMul.hMul (OfNat.ofNat 4) m) :=
+  _
+
+theorem Biased.exactMean :
+  forall {a b m L : Real},
+  Eq (HAdd.hAdd a b) (OfNat.ofNat 1) → LT.lt b a → Biased.account a b m L → Eq L
+    (HDiv.hDiv (HMul.hMul (OfNat.ofNat 4) m) (HSub.hSub a b)) :=
+  _
+
+theorem Biased.switchOdds (a b u v : Real) (d c e f : Bool)
+  (flux :
+    Eq (HMul.hMul (HMul.hMul u b) (TurmiteLean.Redraw.Probability.Rate.freeChance d c))
+      (HMul.hMul (HMul.hMul v a) (TurmiteLean.Redraw.Probability.Rate.freeChance e f))) :
+  Eq (HMul.hMul u b)
+    (HDiv.hDiv (HMul.hMul (HMul.hMul v a) (ite (Eq (Bool.and d c) Bool.true) (OfNat.ofNat 2) (OfNat.ofNat 1)))
+      (ite (Eq (Bool.and e f) Bool.true) (OfNat.ofNat 2) (OfNat.ofNat 1))) :=
+  _
+
+theorem Biased.restore :
+  forall {a b : Real},
+  LT.lt (OfNat.ofNat 0) a → LT.lt (OfNat.ofNat 0) b → (forall (n : Nat),
+  Eq (HMul.hMul (HPow.hPow (HDiv.hDiv a b) n) (HPow.hPow (HDiv.hDiv b a) n)) (OfNat.ofNat 1)) :=
+  _
+
+theorem Biased.singleTrade (old w letter : Real) :
+  Eq (HMul.hMul old (HMul.hMul letter w)) (HMul.hMul (HMul.hMul old letter) w) :=
+  _
+
+theorem Biased.bondParameter :
+  forall {a b : Real},
+  LT.lt (OfNat.ofNat 0) a → LT.lt (OfNat.ofNat 0) b → LT.lt b a → LT.lt
+    (HDiv.hDiv (HDiv.hDiv (HMul.hMul (OfNat.ofNat 2) b) a)
+      (HAdd.hAdd (OfNat.ofNat 1) (HDiv.hDiv (HMul.hMul (OfNat.ofNat 2) b) a)))
+    (HDiv.hDiv (OfNat.ofNat 2) (OfNat.ofNat 3)) :=
+  _
+
+theorem Biased.recordReversal :
+  forall {P Q : Real},
+  LE.le (OfNat.ofNat 0) P → LE.le (OfNat.ofNat 0) Q → TurmiteLean.Redraw.Probability.Rate.tables P Q →
+  TurmiteLean.Redraw.Probability.Rate.tables Q P → Eq P Q :=
+  _
+
+axiom propext {a b : Prop} : Iff a b → Eq a b
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+

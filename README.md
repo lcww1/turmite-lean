@@ -6,6 +6,8 @@ A **turmite** here is a single walker with a cyclic word of left and right turns
 
 ## Check the results
 
+[How often does a biased mirror ant come home?](studies/biased-homecomings/PAPER.md) For every fixed unequal bias, homecomings per move converge with probability one in the ideal redraw. At two-thirds right, the limiting average lies between **101,946 and 101,971 homecomings per million moves**. [Lean results and remaining hypotheses](studies/biased-homecomings/Verification.md) · [Finite calculations](studies/biased-homecomings/calculation/)
+
 [How often does the mirror ant come home?](studies/homecomings/PAPER.md) At balance at least half the completed trips take just four moves in the long run, yet the fraction of time spent on them tends to zero. The [technical supplement](studies/homecomings/Supplement.md) extends the return bound to every reachable starting history. [Lean results and remaining hypotheses](studies/homecomings/) · [Uriel’s original argument](studies/homecomings/sources/Uriel.md)
 
 [The phase transition at balance](studies/phase-transition/PAPER.md) shows why the mirror ant’s mean return time grows much faster than its mean exit distance as the odds approach equality. At balance half of first laps take just four moves, yet their mean length is infinite. [Lean proofs and verification](studies/phase-transition/)

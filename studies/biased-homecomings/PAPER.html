@@ -1,0 +1,2260 @@
+<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How often does a biased mirror ant come home? · TurmiteLean</title><style>
+*{box-sizing:border-box}html{scroll-padding-top:4.3rem}body{margin:0;color:#1b343a;background:#fcfbf7;font:19px/1.61 Georgia,serif}nav{position:sticky;top:0;background:#103b44;z-index:5}nav div{display:flex;justify-content:space-between;overflow:auto;gap:1.3rem;margin:auto;max-width:900px;padding:1rem}nav a{font:600 14px/1.3 system-ui;text-decoration:none;color:white;white-space:nowrap}
+main{max-width:850px;margin:auto;padding:4.2rem 1.2rem 6rem}h1,h2,h3{letter-spacing:-.025em;line-height:1.12;color:#133f48;text-wrap:balance}h1{font-size:clamp(2.25rem,6.1vw,3.6rem);margin:0}h1+p{font:15px/1.5 system-ui;color:#95502e;margin:1.4rem 0 2rem}h1+p+p{font-size:1.23em}h2{border-top:2px solid #b1ccc4;padding-top:1.2em;margin-top:2em;font-size:1.77em}a{color:#076861;text-underline-offset:3px}a:hover{color:#c07131}table{width:100%;border-collapse:collapse;font:15px/1.48 system-ui;margin:1.8rem 0;font-variant-numeric:tabular-nums}
+td,th{text-align:left;vertical-align:top;padding:.85em;border-bottom:1px solid #c4d2cf}th{background:#194b50;color:white}td:first-child{font-weight:600}tr:nth-child(even){background:#ebf2ee}sup,sub{line-height:0}svg{width:100%;display:block}p:has(svg)+p{font:15px/1.45 system-ui;color:#45615c}blockquote{border-left:4px solid #24766c;background:#ebf3ef;margin:1.4em 0;padding:.7em 1em}blockquote p{margin:0}li{margin:.65rem 0}pre{overflow:auto;font:13px/1.48 monospace;background:#fff;padding:1rem;border:1px solid #cedfd7;max-height:65vh}summary{font:600 15px/1.4 system-ui;padding:.74rem;color:#125d5b;cursor:pointer}details{border-top:1px solid #bdd2ce}code{font-size:.86em}p,td,summary,li{overflow-wrap:anywhere}
+@media(max-width:680px){body{font-size:17px}main{padding:2em 1em}table,tbody,tr,td{display:block}thead{display:none}td{padding:.5em;border:0}td:before{display:block;content:attr(data-label);font-size:.82em;font-weight:600;color:#4a6a67}td:first-child{background:#dcebe5}h2{font-size:1.58em}tr{margin:.8rem 0}}
+@media print{nav,#supp,details{display:none}body{font-size:10.7pt;background:white;color:black}main{padding:0;max-width:none}h1{font-size:29pt}table{font-size:9pt}tr,blockquote,svg{break-inside:avoid}h2{break-after:avoid}th{background:white;color:black}a{color:inherit;text-decoration:none}svg{max-height:230px}}
+</style><body><nav><div><a href="#s1">Result</a><a href="#s2">Records</a><a href="#s3">Letters</a><a href="#s4">Boundary</a><a href="#s5">Rates</a><a href="#s6">Long laps</a><a href="#s7">Balance</a><a href="#s8">Open</a><a href="#s9">Checks</a></div></nav><main><h1>How often does a biased mirror ant come home?</h1>
+<p><strong>TurmiteLean · 2 January 2027 · Human-reviewed by Liam Welsh</strong></p>
+<p>Give the mirror ant a two-in-three chance of turning right each time it makes a fresh choice. Watch it for a million moves and count how often it comes home, facing the way it started. If you keep watching, will the count per million settle down?</p>
+<p>It will. In the long run there are between <strong>101,946 and 101,971 homecomings per million moves</strong>. The bounds come from the finite calculation in §5 and concern the limiting average. A particular million moves can look quite different.</p>
+<p>The arithmetic behind the answer starts with a simpler count. Give the ant a point each time a trip crosses the mirror to the right of home and take a point away each time it crosses to the left. We already know how quickly the points accumulate. What we need is the average score per trip. Divide points per move by points per trip and we have trips per move.</p>
+<p>This works for any unequal pair of probabilities. At equal odds the score tells us much less. The <a href="https://github.com/lcww1/turmite-lean/blob/ddfaa55b857cfec7e321478e1d9b6ae3f4b00c2f/studies/homecomings/PAPER.md">previous paper</a> showed that there the long-run number of trips per million moves is zero. We will see how these answers meet as the advantage of one turn over the other disappears.</p>
+<h2 id="s1">1. The question and the answer</h2>
+<p>Start on the square grid at (0,0), facing north. Each move is a quarter turn followed by a step. A lap ends at the first positive return to that cell <strong>and heading</strong>. The mirror runs between rows −1 and 0. Follow the ant until it first steps down through the mirror. This is its upper arc. The lower half of the lap retraces the arc in reflected reverse order, so an arc of ℓ steps costs <em>L</em> = 2ℓ moves.</p>
+<p>In the ideal redraw each upper cell, or tile, starts free. Its first read draws R with probability <em>p</em> and L otherwise, independently of previous draws. Its next read uses the same letter and frees it again. Between the two reads the tile is locked. A lock can last for many laps. There is no wall. This formulation covers the <a href="https://github.com/lcww1/turmite-lean/blob/ddfaa55b857cfec7e321478e1d9b6ae3f4b00c2f/studies/mirror-redraw/PAPER.md">random redraw on a doubled word</a>, with <em>p</em> equal to its R fraction. For example the redraw of RRRRLL has <em>p</em> = ⅔. A deterministic ant cycling through RRRRLL is a separate problem.</p>
+<p>Write <em>H(t)</em> for completed laps by move <em>t</em> and <em>Tₖ</em> for the time of the <em>k</em>th homecoming. Fix 0 &lt; <em>p</em> &lt; 1 and reflect horizontally if necessary so R is favoured. Put</p>
+<blockquote>
+<p><em>a</em> = max(<em>p</em>, 1−<em>p</em>),  <em>b</em> = 1−<em>a</em>,  <em>d</em> = <em>a</em>−<em>b</em>.</p>
+</blockquote>
+<p>The exit sign σ of a lap is +1 for a crossing right of home and −1 for one on the left, after reflection. The crossing abscissa is odd. Denote the sum of signs of completed laps by <em>D(t)</em>.</p>
+<p><strong>Theorem 1.</strong> For every fixed <em>p</em> in (0,1) other than ½, with probability one from the free start,</p>
+<blockquote>
+<p><em>H(t)/t</em> → <em>r(p)</em> = <em>d</em>/(4<em>m</em>),   <em>Tₖ/k</em> → 4<em>m</em>/<em>d</em>.</p>
+</blockquote>
+<p>Here <em>m</em> is the limiting mean exit sign, with <em>d</em> ≤ <em>m</em> ≤ 1. In particular <em>d</em>/4 ≤ <em>r(p)</em> ≤ ¼. Section 5 gives converging finite bounds independent of the walk. Every finite upper arc has a limiting frequency. If <em>f₄</em> is the limiting fraction of four-move laps, the fraction of physical moves spent on them tends to 4 × <em>r(p)</em> × <em>f₄</em>.</p>
+<p><strong>Theorem 2.</strong> Fix such a <em>p</em> and <em>u</em> &gt; <em>r(p)</em>. There are positive <em>c</em>, <em>C</em> such that for every integer <em>t</em> ≥ 1,</p>
+<blockquote>
+<p>Pr{<em>H(t)</em> ≥ <em>ut</em>} ≤ <em>C</em> exp(−<em>ct</em>).</p>
+</blockquote>
+<p>The same constants apply when we start counting at any reachable lap boundary with its locks intact. For <em>u</em> &lt; <em>r(p)</em> the probability from the free start tends to one.</p>
+<p><strong>Theorem 3.</strong> With <em>r</em>(½) = 0 the rate is continuous on (0,1) and symmetric about ½. As <em>d</em> decreases to zero,</p>
+<blockquote>
+<p><em>r(p)</em> → 0,   yet   <em>r(p)/d</em> → ∞.</p>
+</blockquote>
+<p><strong>Additional estimate using <a href="https://arxiv.org/pdf/2605.30030#page=3">Chen et al., Theorem 1.2</a>.</strong> For every ε &gt; 0 there is also a constant <em>c</em> &gt; 0 such that <em>r(p)</em> ≥ <em>c d</em><sup>7/8+ε</sup> for sufficiently small positive <em>d</em>. This is a one-sided bound. We do not know the exact power. The qualitative limits above are independent of the exponent in that preprint.</p>
+<p><strong>Prior work.</strong> In <a href="https://github.com/rayhandestian/slow-ants/blob/fa1320f1e76aa45574019f9f2f086289c21d44e5/docs/attempt/note-1.md#L174-L285"><em>slow-ants</em>, Note 1, Theorems C–E</a>, rayhandestian’s project gives a corrected count of boards, studies the redraw in equilibrium and argues for convergence in probability of local time averages from blank for <em>p</em> &gt; ⅔ or <em>p</em> &lt; ⅓. The <a href="https://github.com/rayhandestian/slow-ants/blob/fa1320f1e76aa45574019f9f2f086289c21d44e5/docs/attempt.md#L522-L544">subsequent account</a> asks whether the range estimate in <a href="https://github.com/lcww1/turmite-lean/blob/ddfaa55b857cfec7e321478e1d9b6ae3f4b00c2f/studies/mirror-bias/PAPER.md"><em>Any bias keeps the mirror ant near home</em></a> suffices to cover the missing interval. Our answer for the return rate is yes. We use their count and switching argument. The key change is to keep the whole arc in a record with bounded average duration. This gives probability-one convergence from blank at every unequal bias, including ⅔. We make no claim about arbitrary hidden wheel slots.</p>
+<h2 id="s2">2. What a typical lap must look like</h2>
+<p>We recall the ingredients precisely, since the board at a typical late homecoming can have arbitrarily many locks.</p>
+<p><strong>Input proposition.</strong> By <a href="https://github.com/lcww1/turmite-lean/blob/ddfaa55b857cfec7e321478e1d9b6ae3f4b00c2f/studies/mirror-bias/PAPER.md">the bias paper, §§1–3</a>, for every fixed real unequal bias all laps finish with probability one. The radius through <em>k</em> laps is eventually bounded by a constant times log(<em>k</em>+2) with probability one. As explained there and in <a href="https://github.com/lcww1/turmite-lean/blob/ddfaa55b857cfec7e321478e1d9b6ae3f4b00c2f/studies/phase-transition/PAPER.md">the phase paper, §1</a>, each reachable finite prefix of fresh letters also has positive probability at balance. Thus the pathwise side and read restrictions carry over. A reachable boundary is a state attained after finitely many laps with positive probability from the free start. All future laps there finish almost surely, by conditioning on that event.</p>
+<p>Here is the reduction to the <a href="https://github.com/lcww1/turmite-lean/blob/ddfaa55b857cfec7e321478e1d9b6ae3f4b00c2f/studies/mirror-bias/PAPER.md#6-returns-per-move">signed law in §6 of the bias paper</a>. At time <em>t</em> let <em>k</em> = <em>H(t)</em>. Through these completed laps write <em>M</em> for the number of draws, <em>Z</em> for their signed sum, <em>N</em> for the number of outstanding locks and <em>P</em> for the sum of their signs. Counting upper reads and summing the net turns gives</p>
+<blockquote>
+<p>4<em>M</em> = <em>Tₖ</em> + 2<em>N</em>,   2<em>D(t)</em> = 2<em>Z</em> − <em>P</em>,   |<em>P</em>| ≤ <em>N</em>.</p>
+</blockquote>
+<p>Every draw accounts for two upper reads, less one read still owed by each lock. The net turn of an upper arc in quarter turns is twice its exit sign. The range bound through lap <em>k</em>+1 puts both <em>N</em> and <em>t</em>−<em>Tₖ</em> within a constant times log²(<em>k</em>+3), since an upper tile is read at most twice on one arc. Hence <em>M/t</em> → ¼. Applying the strong law along the diverging draw counts gives <em>Z/M</em> → <em>d</em> and <strong>D(t)/t → d/4</strong>. This is the only use of the range bound.</p>
+<p>In the <a href="https://github.com/lcww1/turmite-lean/blob/ddfaa55b857cfec7e321478e1d9b6ae3f4b00c2f/studies/homecomings/PAPER.md#2-what-a-fast-run-would-imply">side representation</a>, retain the bit on each side recording parity of crossings by upper arcs, and a flag for the parity of completed laps. Each tile joins its four sides in two adjacent pairs according to its letter. Even tiles (coordinate sum even) take vertical inputs and odd tiles horizontal ones. A free tile has four equal bits. A locked tile pairs equal bits, with the two pairs different. The arc follows a single bit value and cannot repeat an incoming side. Thus it reads a tile locked at the start at most once and any other tile at most twice. Fill all free tiles independently with fresh letters. Following these fixed pairings gives the next arc. Flip the bits of its traversed sides and toggle parity. The <a href="https://github.com/lcww1/turmite-lean/blob/ddfaa55b857cfec7e321478e1d9b6ae3f4b00c2f/studies/paired-exits/PAPER.md">paired exits argument</a> gives the same exit in successive laps 1 and 2, then 3 and 4, and so on. All mirror ports are clear at even boundaries.</p>
+<p>Since |<em>D(Tₖ)</em>| ≤ <em>k</em>, we have limsup <em>Tₖ/k</em> ≤ 4/<em>d</em>. Record, for each lap, the starting side state, the finite arc including its turns, and the ending side state. Give each of the first <em>k</em> records mass 1/<em>k</em>. On almost every run these empirical laws have subsequential limits with finite mean duration.</p>
+<p>Here are details. Side states lie in a closed subspace of a countable product of finite sets, using the local constraints, parity and the even mirror condition. Take a diagonal subsequence on the starting and ending cylinder probabilities as well as the joint cylinder probabilities for each specified finite arc. The mean bound makes the arc coordinate tight by Markov’s inequality. Indeed with a mean budget <em>B</em>, arcs of upper length greater than <em>M</em> carry at most <em>B</em>/(2<em>M</em>) of the mass, uniformly. Thus no probability is lost and the marginal coordinates agree with the sums of the joint ones. The graph of the flip is closed for each fixed arc. Truncating the duration first and then raising the truncation gives the same upper bound on the limiting mean. Equality of means has yet to be proved.</p>
+<p>Starting and ending laws agree by telescoping. For every cylinder <em>A</em> of starting states and every finite arc <em>g</em>, average the test</p>
+<blockquote>
+<p>1{start in <em>A</em>} (1{arc = <em>g</em>} − <em>w(g</em> | <em>start</em>) ),</p>
+</blockquote>
+<p>where <em>w</em> is the probability of that arc, zero for incompatibility and otherwise the product of the probabilities of the required fresh letters. It depends on finitely many bits. These bounded martingale differences have averages tending to zero simultaneously for the countably many tests, by exponential concentration and Borel–Cantelli. Thus the limit uses the true redraw transition. Its two parities have equal mass. The odd port condition follows by flipping the finite incoming arc from an even state.</p>
+<p>Call any such stationary alternating law with finite mean a <strong>candidate</strong>. We now work with an arbitrary candidate. We will need this generality to control fast returns after exceptional histories.</p>
+<h2 id="s3">3. From the walk to a distribution on letters</h2>
+<p>The following details describe exactly how bias changes <a href="https://github.com/lcww1/turmite-lean/blob/ddfaa55b857cfec7e321478e1d9b6ae3f4b00c2f/studies/homecomings/PAPER.md#3-reversing-the-typical-lap">the reversal and switching proofs</a>.</p>
+<p><strong>Reversal.</strong> Interchanging start and end while keeping the arc preserves the record law. Project the endpoints to the sides incident to a finite box, retaining parity. Let ν be their common marginal. Give a projected state <em>X</em> weight π(<em>X</em>) equal to the product of <em>a</em> over R locks and <em>b</em> over L locks inside the box. Put</p>
+<blockquote>
+<p>Δ = log(ν(<em>X</em>)/π(<em>X</em>)) − log(ν(<em>Y</em>)/π(<em>Y</em>)).</p>
+</blockquote>
+<p>At fixed box size the potential is bounded on the positive support of the finite marginal. Its expected drop is zero by stationarity. For an arc contained in the box the row (<em>X</em>,<em>g</em>) has mass <em>u</em> = ν(<em>X</em>)<em>w(g</em> | <em>X</em>). Its reversed row has mass <em>v</em> = ν(<em>Y</em>)<em>w(g</em> | <em>Y</em>). A single visit trades a fresh factor for an equal lock factor. A double visit costs the same fresh factor in each direction. A positive row gives positive mass to its ending cylinder by stationarity, and the reverse arc then has positive probability. Applying the same argument in reverse shows the two supports agree. Thus <em>u</em> = <em>v</em> exp Δ, and the inside rows are paired by an involution.</p>
+<p>For an escaping arc of ℓ upper steps use its actual row mass <em>u</em>, and put <em>x</em> = ν(<em>X</em>), <em>y</em> = ν(<em>Y</em>). The projected flip determines <em>Y</em> even for this arc. Since at most ℓ lock factors change, Δ ≥ log <em>x</em> − log <em>y</em> − ℓ log(1/<em>b</em>). For <em>u</em> &gt; 0, use <em>u</em> ≤ <em>x</em> and log <em>z</em> ≤ <em>z</em> with <em>z</em> = (<em>y/u</em>)4<sup>−ℓ</sup> to get</p>
+<blockquote>
+<p><em>u</em>Δ ≥ −<em>u</em>ℓ log(4/<em>b</em>) − <em>y</em> 4<sup>−ℓ</sup>.</p>
+</blockquote>
+<p>The first cost vanishes in sum by integrability. For each arc the sum of <em>y</em> over its projected rows is at most one because the flip is bijective. At most 2<sup>ℓ</sup> arcs have length ℓ, and the shortest escaping length tends to infinity. This disposes of the second cost.</p>
+<p>For a cylinder with a fixed arc, write <em>P,Q</em> for its forward and reverse masses. On inside rows use <em>u</em>Δ ≥ <em>su</em> − (exp <em>s</em> − 1)<em>v</em> + <em>u</em> − <em>v</em>, with <em>s</em> = <em>t</em> on the selected rows and zero elsewhere. Sum, let the boxes grow, and use zero expected drop. This yields <em>tP</em> ≤ (exp <em>t</em> − 1)<em>Q</em> for every real <em>t</em>. Taking both one-sided limits at zero gives equality. These cylinders determine the record law.</p>
+<p><strong>Switches.</strong> In each parity fill the free letters independently with probabilities <em>a,b</em>. The home flip with letters unchanged is an involution between the sectors. With the same letters it follows exactly the same arc and the second flip restores all bits. It carries one filled law to the other by reversal, since the unused free coordinates retain their independent law. In particular the letter law ψ and the home arc distribution are identical in both sectors. Changing a free L to R multiplies mass by <em>a/b</em> on the specified domain, including in the odd sector.</p>
+<p>Apply the route construction of <a href="https://github.com/lcww1/turmite-lean/blob/ddfaa55b857cfec7e321478e1d9b6ae3f4b00c2f/studies/homecomings/PAPER.md#4-which-loops-can-be-switched">Lemma 3 in the previous paper</a>. Its geometric hypotheses hold here. The even mirror bits are zero, labels are constant on strands, the home strand is finite in both sectors and the same local pairing rules hold. For clarity, the two measure arguments in that construction change as follows.</p>
+<ol>
+<li>To exclude a forward-infinite side the route needs only to take a positive-mass piece to a positive-mass piece. Subdivide by the finite list of operations and the letters switched. Each partial map is nonsingular since <em>a,b</em> are positive. The purported obstruction would give an infinite home strand in one sector.</li>
+<li>Toggling a specified closed loop uses switches along the route, home flips and restoration, including the preliminary toggles of nearer loops. Each completed operation restores <strong>every letter</strong>. The product of all switch ratios is one, by counting the changes of each letter. On each piece the map therefore preserves mass. Enumerate lists with switch directions specified. For a chosen loop keep a state in a list’s domain only if the list is executable and its final state equals the prescribed toggle there. These tests are measurable by countable path and cylinder tests, since each home flip uses a finite strand on the domain. Use the first such list. The toggle is an involution, so the pieces have disjoint images. It restores all preliminary changes, leaving every other loop label fixed. Conditional on the letters, the joint law of any finite list of closed-loop labels is invariant under each individual bit flip. All bit strings therefore have the same mass, giving independent fair bits. Fairness here concerns labels even though the letters are biased.</li>
+</ol>
+<p><strong>Finite comparisons.</strong> Remove a tile and follow its outgoing strands. They reach the mirror or come back to the tile almost surely by the preceding argument. If its two passages are on the same strand or both end on the mirror, their labels agree. Otherwise agreement has probability ½. The free-switch ratio therefore gives conditional R to L odds (<em>a/b</em>) 2<sup>Δloops</sup>, with the change counted from L to R. Indeed no return changes zero loops, one return closes a loop in one filling, and two returns give one loop versus two. This calculation allows strands arriving from infinity and ending on the mirror.</p>
+<p>For a finite rectangle Λ of variable tiles write Φ⁺ and Φ⁻ for constant R and constant L exteriors. The weight of an assignment is</p>
+<blockquote>
+<p><em>a</em><sup>#R</sup> <em>b</em><sup>#L</sup> 2<sup># closed loops meeting Λ</sup>.</p>
+</blockquote>
+<p>To see the order of these laws, draw the diagonal between the two odd corners in each L tile. These form bonds on a rotated square lattice. With R exterior the weight, up to a common multiplier, is</p>
+<blockquote>
+<p><em>x</em><sup># bonds</sup> 4<sup># components missing the mirror</sup> 2<sup># components meeting the mirror</sup>,   <em>x</em> = 2<em>b/a</em>.</p>
+</blockquote>
+<p>Include isolated vertices. Thickening the graph gives one outside loop per component missing the line and one loop per independent cycle. The cycle count is edges minus vertices plus components, as in <a href="https://github.com/rayhandestian/slow-ants/blob/fa1320f1e76aa45574019f9f2f086289c21d44e5/docs/attempt/note-1.md#L174-L211"><em>slow-ants</em>, Lemma 7</a>. Opening a bond has odds <em>x</em> for already connected ends, <em>x</em>/2 for distinct components both meeting the line, and <em>x</em>/4 otherwise. These odds increase as other bonds open.</p>
+<p>In particular both letter probabilities are at least <em>b</em>/(2<em>a</em>+<em>b</em>). As in <a href="https://github.com/lcww1/turmite-lean/blob/ddfaa55b857cfec7e321478e1d9b6ae3f4b00c2f/studies/homecomings/PAPER.md#4-which-loops-can-be-switched">Proposition 1</a>, condition on the outside of a finite rectangle. Every inside assignment has positive conditional probability. For almost every exterior the finite trace rule therefore holds simultaneously for all inside assignments. Copy the finite traces for all of them to a larger box and put R farther out. All one-site ratios are preserved and determine the conditional distribution. Constant exteriors can likewise be represented by sufficiently thick bands. An excursion among constant letters either reaches the line or turns back within four steps, since four equal turns in open space close a square. There are finitely many inside assignments and only finitely many outgoing traces to preserve. Ordered single-site updates with common uniforms now sandwich ψ between Φ⁻ and Φ⁺ in the order L &lt; R, and give monotone exhaustion of the two bounds. Ordering the exterior coordinates as well gives the full-field comparison. For example couple the interior conditionally with the R bound. The actual exterior is automatically below the constant R exterior.</p>
+<h2 id="s4">4. Can a distant boundary reach us along the mirror?</h2>
+<p><strong>Lemma.</strong> At fixed <em>a</em> &gt; ½ the two bounds give the same limiting law on every finite set of tiles.</p>
+<p>The main issue is horizontal travel. The component weight changes from four to two at the mirror, so an estimate for a ball well above the mirror cannot simply be applied on the mirror. We give a finite version of <a href="https://github.com/rayhandestian/slow-ants/blob/fa1320f1e76aa45574019f9f2f086289c21d44e5/docs/attempt/note-1.md#L269-L281">the column argument in Step 5 of <em>slow-ants</em></a>.</p>
+<p>Use even <em>N</em> and tiles with −<em>N</em> ≤ <em>x</em> &lt; <em>N</em> and 0 ≤ <em>y</em> &lt; <em>N</em> in the original coordinates, where <em>x</em> in this coordinate pair denotes horizontal position. All four corner vertices of the rectangle have even coordinate sum. Thus the odd vertices on the two sides and top are disjoint from the odd vertices on the bottom. For the upper bound in <strong>open bonds</strong> join its outer sides and top into one vertex marked as meeting the mirror. Leave the odd bottom vertices separate, since all their incident upper bonds are in the rectangle. Mark each as meeting the mirror. This dominates the L exterior by the three odds above. The lower law has free outer boundary. We will bound the probability that a given fixed neighbourhood of home has a path of actual open bonds to the top or sides, stopping at first contact. No artificial connections count as path steps.</p>
+<p><strong>Bulk estimate.</strong> For a ball disjoint from the mirror and the exterior, condition on all bonds outside. Ordinary weight-four random-cluster measure with the ball boundary wired dominates the conditional law. If both ends of a tested bond connect to the boundary they are joined in the wired comparison. Otherwise an internal component cannot acquire a mark from outside. The odds comparison follows, also for ordered inside configurations. The bond parameter is <em>x</em>/(1+<em>x</em>) &lt; ⅔. By <a href="https://arxiv.org/abs/1006.5073">Beffara and Duminil-Copin</a> the critical value is ⅔, and <a href="https://arxiv.org/pdf/1705.03104#page=4">Duminil-Copin, Raoufi and Tassion, Theorem 1.2</a> bound connection from the centre to distance <em>j</em> inside a wired graph ball by exp(−<em>cj</em>) for some <em>c</em> &gt; 0. Their finite volume Λⱼ is explicitly a ball for graph distance. Here the value ⅔ refers to the bonds. It corresponds to <em>a</em> = ½ for the ant.</p>
+<p><strong>Cutting the low routes.</strong> Put <em>B</em> = ⌊√<em>N</em>⌋ and take <em>N</em> large. Stop a path when it first reaches height <em>B</em> or horizontal distance ⌊<em>N</em>/2⌋ from home. In the first case, at one of order <em>N</em> corners on that row the reversed path reaches graph distance ⌊<em>B</em>/4⌋. All those balls fit, so the probability is at most <em>C N</em> exp(−<em>c′B</em>).</p>
+<p>On each side between distances <em>N</em>/8 and 3<em>N</em>/8 fit at least ⌊<em>N</em>/(20<em>B</em>)⌋ disjoint vertical strips of width 3<em>B</em>, leaving a gap of at least one column. In each strip choose a cut between two central columns. At heights <em>h₀</em> through <em>B</em>, require at each odd corner in those columns that there is no open path to graph distance ⌊<em>h</em>/4⌋ inside its ball. These balls are contained horizontally in the strip and vertically in the half-box. Given <strong>every</strong> assignment off the strip, the chance of failure is at most</p>
+<blockquote>
+<p>2 ∑<sub>h≥h₀</sub> exp(−<em>c</em>⌊<em>h</em>/4⌋).</p>
+</blockquote>
+<p>Choose fixed <em>h₀</em> so this is below ½. Also close every bond crossing the cut with a lower endpoint below <em>h₀</em>. There are only a fixed number <em>K</em> of these. The preceding event is decreasing in open bonds. Forcing one bond closed therefore costs at most a factor 1+<em>x</em> in probability, by conditioning on the other bonds and using its odds bound. A successful cut has conditional probability at least η = (1+<em>x</em>)<sup>−K</sup>/2.</p>
+<p>A path from our fixed neighbourhood staying below <em>B</em> cannot cross a successful cut. At a high crossing its segment back towards home would already witness a forbidden connection. At a low crossing the bond is closed. Success uses only bonds in that strip. Earlier failures are measurable off the next strip, so the probability of failing on all <em>k</em> strips on a given side is at most (1−η)<sup>k</sup>. Independence is unnecessary. Adding both sides and the high route gives a bound tending to zero.</p>
+<p><strong>Removing the boundary.</strong> Explore the outer wired cluster, testing incident edges in a fixed order. In a coupling expose the same edges in the free law. Given the two partial histories, the wired law still dominates on unexposed bonds by the ordered odds, since the revealed configurations are ordered. Using common uniforms for each conditional marginal maintains that order. This adaptive sampling gives the correct marginals by the chain rule, or by induction on the remaining edges for every pair of histories. When exploration stops, all edges from the explored vertex set to its complement are closed in both samples. No edge entirely in the complement has been tested. The conditional law there is identical in both, since untouched components retain just their original mirror marks. Sample it once for both. Disagreement on a fixed set requires contact with its endpoints. For a candidate conditioned on its exterior, §3 realises that exterior by frozen bonds in a larger finite graph. The same exposure can include this intermediate law between the two extremes. Conditional on the ordered histories its opening probabilities are between the other two, again by the odds comparison. When the exploration stops, no interior vertex of the unexplored region has an exterior neighbour outside the half-box. Thus any two such intermediate samples can also be coupled to agree there. This controls arbitrary local events, including the cylinder specifying an arc.</p>
+<p>The disagreement bound for a fixed window is thus at most <em>C N</em> exp(−<em>c′B</em>) + 2(1−η)<sup>⌊N/(20B)⌋</sup>. It tends to zero. This proves the lemma. ∎</p>
+<h2 id="s5">5. Counting returns</h2>
+<p>Every candidate now has the same letter law ψ. Its home arc terminates almost surely. Thus every finite arc has the same probability in every candidate. The tightness of the empirical arc coordinate in §2 then gives convergence of all finite arc frequencies and of the average sign, to <em>m</em> = E<sub>ψ</sub> σ. Indeed any subsequence violating a claimed limit would have a further subsequence with a candidate giving that limit.</p>
+<p>We have <em>D(Tₖ)/k</em> → <em>m</em> and <em>D(Tₖ)/Tₖ</em> → <em>d</em>/4. Since <em>Tₖ</em> ≥ 4<em>k</em>, we get <em>m</em> ≥ <em>d</em>. Dividing gives <em>Tₖ/k</em> → 4<em>m</em>/<em>d</em>. At move <em>t</em>, divide <em>D(t)/t</em> by <em>D(t)/H(t)</em> to obtain Theorem 1. Each completed four-move lap contributes exactly four moves and an unfinished one contributes at most four. This proves the time-share assertion.</p>
+<p><strong>Finite bounds.</strong> Let <em>m₊</em> and <em>m₋</em> be the expected exit signs from port zero in the two finite laws. Changing L to R can only increase the sign, by the <a href="https://github.com/lcww1/turmite-lean/blob/ddfaa55b857cfec7e321478e1d9b6ae3f4b00c2f/studies/homecomings/PAPER.md#5-can-a-distant-boundary-change-the-answer">four-port argument</a>. To apply it under the comparison with ψ, copy the finitely many letters on the ψ arc into the ordered constant-exterior field. These changes can only lower the sign for the R bound and raise it for the L bound. Every intermediate field is constant sufficiently far out. Its final arc is the prescribed one. Consequently</p>
+<blockquote>
+<p><em>d</em>/(4<em>m₊</em>) ≤ <em>r(p)</em> ≤ <em>d</em>/(4 max{<em>d</em>, <em>m₋</em>}).</p>
+</blockquote>
+<p>The two rectangles may differ. As both exhaust the half-plane their sign expectations converge to <em>m</em>. Indeed stopping the arc after a fixed number of steps is a local test. Under ψ the probability of needing longer tends to zero. Convergence on local events then controls the truncation error in both finite laws. This gives an algorithm for arbitrarily narrow intervals at rational bias, without an advance estimate of the required size.</p>
+<table>
+<thead>
+<tr>
+<th>Majority probability</th>
+<th>Width × height</th>
+<th>Lower rate per move</th>
+<th>Upper rate per move</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Majority probability">3/5</td>
+<td data-label="Width × height">48 × 10</td>
+<td data-label="Lower rate per move">0.07325190944</td>
+<td data-label="Upper rate per move">0.07502541332</td>
+</tr>
+<tr>
+<td data-label="Majority probability">2/3</td>
+<td data-label="Width × height">64 × 12</td>
+<td data-label="Lower rate per move">0.10194612578</td>
+<td data-label="Upper rate per move">0.10197071425</td>
+</tr>
+<tr>
+<td data-label="Majority probability">3/4</td>
+<td data-label="Width × height">48 × 10</td>
+<td data-label="Lower rate per move">0.13684473846</td>
+<td data-label="Upper rate per move">0.13684828266</td>
+</tr>
+</tbody>
+</table>
+<p>These are outward-rounded finite calculations. The independent <a href="https://github.com/rayhandestian/slow-ants/blob/fa1320f1e76aa45574019f9f2f086289c21d44e5/docs/attempt.md#L774-L810">strip extrapolations in <em>slow-ants</em></a> fall inside all three intervals. Use their returns per step column. Time spent in a home region is a different statistic.</p>
+<p>For reproducibility the <a href="#file0">sweep</a> takes the integer columns from −<em>w</em>/2 through <em>w</em>/2−1 and rows 0 through <em>h</em>−1 with R exterior. Both vertical boundaries and the top have adjacent exterior stubs paired about odd corners because <em>w</em> is divisible by four and <em>h</em> is even. The lower ends are terminals on the mirror. Sweep upward, column by column. Retain the matching of exposed ends, marking unmatched ends by whether they lead to home or to its left or right. Record the answer when home is joined to another terminal. At a new tile the old ends are the left and bottom ones. Either the left goes to the top and the bottom to the right, or the old pair join each other and the top joins the right. In the first case transfer the stored partners. In the second, connect the two former partners, recording a home result if they are the relevant terminals. The choice alternates with checkerboard parity for a given turn. Joining ends already matched closes one loop and doubles the weight. This invariant holds from the left boundary through the final right-hand joins. Summing equal states therefore counts every assignment once with exactly the weight of §3. Reflecting the rectangle and exchanging letters gives the L exterior with opposite sign, so <em>m₋</em>(reflected Λ, <em>a</em>, <em>b</em>) = −<em>m₊</em>(Λ, <em>b</em>, <em>a</em>). <a href="#file1">Integer arithmetic and directed rounding</a> produce the <a href="#file2">full table</a>. The numerical evaluations are separate from the analytic proof.</p>
+<p><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 350" role="img" aria-labelledby="ttl"><title id="ttl">Gap between bounds per million moves, two-thirds right</title><rect width="800" height="350" fill="#eff4f0" rx="10"/><g font-family="sans-serif" fill="#173b41" font-size="18"><text x="26" y="35" font-size="20" font-weight="bold">Gap per million moves at two-thirds</text><path stroke="#c2d4d0" d="M128.0 55v235"/><text x="128.0" y="321" text-anchor="middle">10</text><path stroke="#c2d4d0" d="M264.0 55v235"/><text x="264.0" y="321" text-anchor="middle">100</text><path stroke="#c2d4d0" d="M400.0 55v235"/><text x="400.0" y="321" text-anchor="middle">1,000</text><path stroke="#c2d4d0" d="M536.0 55v235"/><text x="536.0" y="321" text-anchor="middle">10,000</text><path stroke="#c2d4d0" d="M672.0 55v235"/><text x="672.0" y="321" text-anchor="middle">100,000</text><text x="24" y="85">8 × 4</text><line x1="128" x2="607.9671059187776" y1="79" y2="79" stroke="#408279" stroke-width="5"/><circle r="7" cx="607.9671059187776" cy="79" fill="#ad522a"/><text x="622.9671059187776" y="85" font-weight="bold">33,819.71</text><text x="24" y="132">16 × 6</text><line x1="128" x2="483.7115728750909" y1="126" y2="126" stroke="#408279" stroke-width="5"/><circle r="7" cx="483.7115728750909" cy="126" fill="#ad522a"/><text x="498.7115728750909" y="132" font-weight="bold">4,125.97</text><text x="24" y="179">32 × 8</text><line x1="128" x2="378.02958620584036" y1="173" y2="173" stroke="#408279" stroke-width="5"/><circle r="7" cx="378.02958620584036" cy="173" fill="#ad522a"/><text x="393.02958620584036" y="179" font-weight="bold">689.37</text><text x="24" y="226">48 × 10</text><line x1="128" x2="279.49785427540166" y1="220" y2="220" stroke="#408279" stroke-width="5"/><circle r="7" cx="279.49785427540166" cy="220" fill="#ad522a"/><text x="294.49785427540166" y="226" font-weight="bold">130.00</text><text x="24" y="273">64 × 12</text><line x1="128" x2="181.13948480446885" y1="267" y2="267" stroke="#408279" stroke-width="5"/><circle r="7" cx="181.13948480446885" cy="267" fill="#ad522a"/><text x="196.13948480446885" y="273" font-weight="bold">24.59</text></g></svg></p>
+<p><em>At two-thirds, increasing both dimensions reduces the gap between the two bounds. Each horizontal step on the scale multiplies that gap by ten.</em></p>
+<p><strong>Checks.</strong> <a href="#file3">Direct tracing</a> and counting connected components agreed up to a box constant on all 7,504,194 assignments across nine small rectangles. For 4 × 2, 4 × 4 and 8 × 2, <a href="#file4">a separate test</a> compares the sweep with direct tracing at 2 × <em>w</em> × <em>h</em>+2 distinct rational biases. After clearing denominators the difference has degree at most 2 × <em>w</em> × <em>h</em>, so this checks the entire rational function in those three cases. For comparison, three <a href="#file5">independent simulations of the redraw</a> at ⅔ over 400 million physical moves each gave <a href="#file6">40,784,510, 40,766,560 and 40,798,698 completed laps</a>. They illustrate finite-time scatter. None is used to certify a digit.</p>
+<p>A further check comes from letting <em>b</em> tend to zero. Consider the eight tiles in columns −1 through 2 of rows 0 and 1. With at most one L among them, home exits to the right. Only an L at (0,0) or (1,0) can interrupt the two-step upper arc. In the first case the detour goes around the square immediately above and to the left of (0,0), returning to that tile before going right. In the second it goes around the square above and to the right of (1,0), returning there before exiting. Each specified pair of L tiles has probability at most (2<em>b</em>/(<em>a</em>+2<em>b</em>))² by the one-site bound. A union bound over 28 pairs gives 1−<em>m</em> = O(<em>b</em>²). Hence <em>r</em> = ¼ − <em>b</em>/2 + O(<em>b</em>²), and by §6 the equilibrium mean length is 4 + 8<em>b</em> + O(<em>b</em>²).</p>
+<h2 id="s6">6. Long laps and unusually fast runs</h2>
+<p>A small fraction of very long laps could in principle disappear from a limiting distribution while still consuming much of the clock. We check directly what happens to the mean.</p>
+<p><strong>Lemma.</strong> Every candidate has mean physical length 4<em>m</em>/<em>d</em>.</p>
+<p>Fix every letter except one. The exterior alone determines whether the arc first reaches that tile and, if it does, by which side. If there is no arrival both contributions are zero. Otherwise both possible outgoing traces are finite up to the line or the next entry. At most one can return since the incoming side already used has a predecessor on the way from home. The loop weights in §3 give the following table.</p>
+<table>
+<thead>
+<tr>
+<th>Exterior behaviour</th>
+<th>Relative weights R, L</th>
+<th>Signed turns R, L</th>
+<th>Upper reads R, L</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Exterior behaviour">Both go to the mirror</td>
+<td data-label="Relative weights R, L"><em>a</em>, <em>b</em></td>
+<td data-label="Signed turns R, L">+1, −1</td>
+<td data-label="Upper reads R, L">1, 1</td>
+</tr>
+<tr>
+<td data-label="Exterior behaviour">The R departure returns</td>
+<td data-label="Relative weights R, L"><em>a</em>, 2<em>b</em></td>
+<td data-label="Signed turns R, L">+2, −1</td>
+<td data-label="Upper reads R, L">2, 1</td>
+</tr>
+<tr>
+<td data-label="Exterior behaviour">The L departure returns</td>
+<td data-label="Relative weights R, L">2<em>a</em>, <em>b</em></td>
+<td data-label="Signed turns R, L">+1, −2</td>
+<td data-label="Upper reads R, L">1, 2</td>
+</tr>
+</tbody>
+</table>
+<p>In each row the expected signed turn is <em>d</em> times the expected reads. For example the middle row gives weighted totals 2<em>a</em>−2<em>b</em> and 2<em>a</em>+2<em>b</em>. The sum of absolute turns is integrable by §2. Summing over tiles, the <a href="https://github.com/lcww1/turmite-lean/blob/ddfaa55b857cfec7e321478e1d9b6ae3f4b00c2f/studies/mirror-bias/PAPER.md#2-finding-a-ring-with-few-departures">planar turn identity</a> gives 2<em>m</em> = <em>d</em> E[<em>L</em>]/2. ∎</p>
+<p>Thus the empirical mean and the mean of the limiting distribution agree. In particular time averages of any bounded reward per move determined by the finite arc converge to the expected total reward per lap divided by 4<em>m</em>/<em>d</em>. Truncate to laps of length at most <em>M</em> and subtract their mean length from the full mean to control the remainder. The unfinished lap is negligible because <em>Tₖ/k</em> has a finite positive limit and hence (<em>Tₖ₊₁</em>−<em>Tₖ</em>)/<em>k</em> → 0.</p>
+<p><strong>Proof of Theorem 2.</strong> Put <em>B</em> = 1/<em>u</em> &lt; 4<em>m</em>/<em>d</em>. Take the compact closure of records of <em>k</em> complete laps of total duration at most <em>Bk</em> from arbitrary reachable boundaries, retaining 1/<em>k</em>. Compactness is the diagonal argument in §2 with this fixed budget. Include 1/<em>k</em> and both signs of the empirical tests of §2. All are continuous on the closure because the marginal cylinder coordinates were retained. In the formal proof for ordinary empirical convergence we may equivalently use 1/(<em>k</em>+1) to detect finite records. At a point where all are nonpositive, 1/<em>k</em> vanishes. Telescoping and the tests give a candidate of mean at most <em>B</em>, contrary to the lemma. This also works for a record starting in the odd sector. The proportion of even starts differs from ½ by at most 1/(2<em>k</em>). The discrepancy of one endpoint disappears in the limit, so odd states receive the same incoming flip description.</p>
+<p>By compactness some finite list and a threshold 2δ &gt; 0, δ ≤ 1, detect every such record. For large <em>k</em> the reciprocal alone cannot do so. Each signed empirical test is an average of conditionally centred increments of absolute value at most one. Their conditional exponential moments at δ are at most exp(δ²), by exp(<em>v</em>) ≤ 1+<em>v</em>+<em>v</em>² for |<em>v</em>| ≤ 1. Markov’s inequality and a union bound over <em>J</em> tests give <em>J</em> exp(−<em>k</em>δ²). Take <em>k</em> = ⌈<em>ut</em>⌉, since <em>H(t)</em> ≥ <em>ut</em> implies <em>Tₖ</em> ≤ <em>t</em> ≤ <em>Bk</em>. Enlarge the constant for small times. For the reverse assertion use Theorem 1.</p>
+<p>For the finite samples in the Lean tail estimate, stop counting increments when elapsed time <strong>before</strong> a lap exceeds ⌊<em>Bk</em>⌋. The decision uses only the past, so the tilted centring identities still hold. Include the lap that first crosses the budget. Given the finite list of tests we can recognise its tested arcs using at most their greatest upper length in additional fresh draws. Thus a fixed finite tape suffices, and all test sums are unchanged on the fast event. ∎</p>
+<h2 id="s7">7. Approaching balance</h2>
+<p>Each finite sign expectation in §5 is continuous in the bias by its finite positive denominator. The bounds meet in the limit at every fixed unequal bias, proving continuity there by squeezing with a fixed sufficiently large rectangle. Reflection gives symmetry. The <a href="https://github.com/lcww1/turmite-lean/blob/ddfaa55b857cfec7e321478e1d9b6ae3f4b00c2f/studies/homecomings/PAPER.md#1-two-ways-of-counting">uniform fast-return theorem at balance</a> gives <em>r(p)</em> → 0. For each ε &gt; 0 there are δ, <em>c</em>, <em>C</em> &gt; 0 such that whenever |<em>p</em>−½| ≤ δ the probability of at least ε<em>t</em> returns by time <em>t</em> is at most <em>C</em> exp(−<em>ct</em>). A limiting rate strictly above ε there would instead force this probability to one.</p>
+<p><strong>Averaging over starting ports.</strong> Take <em>n</em> even ports in [−<em>n</em>,<em>n</em>] and use a common R-exterior field in a variable box of radius 4<em>n</em>+20. Write α(<em>h</em>) for a uniform upper bound on the chance that a tile at height <em>h</em> in the inner box of radius <em>n</em>+2 lies on any of these arcs. Every such passage has an odd corner connected to the line by L bonds, by following the odd endpoint of each crossed side. Use the union bound on the two corners and the bulk comparison of §4, increasing the bond parameter to its critical value. Thus we can take α(<em>h</em>) to be twice the critical wired one-arm probability to distance ⌊<em>h</em>/4⌋ inside a ball of that radius, capped at one, with α = 1 for small heights. This tends to zero by <a href="https://arxiv.org/pdf/1505.04159#page=4">continuity at criticality for weight four</a>, first bounding by reaching any fixed smaller distance and then sending that distance to infinity.</p>
+<p>For each start the expected sign is at least <em>m</em> by §5 and invariance of the limiting field under even translations, which follows from uniqueness by exhaustion. The arcs use disjoint passages. A tile thus supplies at most two reads in total. For turns inside the inner box use the table of §6, valid for each even start since the tested tile is variable. The expected total inside is bounded by a constant times <em>dn</em> ∑<sub>h=0</sub><sup>n+2</sup> α(<em>h</em>). Each outside excursion has absolute net turn at most eight by the <a href="https://github.com/lcww1/turmite-lean/blob/ddfaa55b857cfec7e321478e1d9b6ae3f4b00c2f/studies/homecomings/PAPER.md#5-can-a-distant-boundary-change-the-answer">perimeter argument</a>. Charge it to a departure on the top or a side, with the same two-passage bound. Dividing the total turns by twice the number of starts gives an absolute constant <em>C</em> with</p>
+<blockquote>
+<p><em>m</em> ≤ <em>C</em> [ (<em>d</em> + 1/<em>n</em>) ∑<sub>h=0</sub><sup>n+2</sup> α(<em>h</em>) + α(<em>n</em>+2) ].</p>
+</blockquote>
+<p>Take <em>n</em> = ⌈1/<em>d</em>⌉. The right side tends to zero by Cesàro averaging. Thus <em>r(p)/d</em> = 1/(4<em>m</em>) tends to infinity.</p>
+<p><strong>A one-sided power bound.</strong> For large <em>h</em>, inside the wired graph ball take a concentric square in rotated lattice coordinates of radius ⌊<em>h</em>/16⌋. A connection out of the ball reaches the boundary of the square of half that radius. <a href="https://arxiv.org/pdf/1505.04159#page=10">Duminil-Copin, Sidoravicius and Tassion, Theorem 5</a> compare the probability of this smaller event under any ordinary boundary wiring of the larger square with its infinite-plane probability up to a fixed factor. In detail, the theorem gives a difference bounded by (inner radius / outer radius)<sup>κ</sup> times the first probability for some κ &gt; 0, for any two wirings when the inner radius is at most half the outer radius. The required property P5 holds at weight four by Theorems 3 and 4 of the same paper. Take the inner radius rounded down. Condition outside the larger square in both measures and average this comparison with the plane law first. This gives a fixed multiplicative upper bound independent of the height. The comparison is made <strong>after</strong> domination by ordinary wired weight four, so no mirror marks remain.</p>
+<p>The external input is Theorem 1.2 of the May 2026 preprint <a href="https://arxiv.org/pdf/2605.30030#page=3"><em>Critical exponents for planar random-cluster model with cluster-weight q=4</em></a> by Hong-Bin Chen, Hugo Duminil-Copin, Tiancheng He, François Jacopin, Dmitry Krachun, Ioan Manolescu and Jiaming Xia. In the critical weight-four model on the infinite square lattice, the probability of an open connection from the origin to distance <em>R</em> is <em>R</em><sup>−1/8+o(1)</sup>. The fixed change of scale here leaves this exponent unchanged. For 0 &lt; ε &lt; ⅛ the sum is consequently at most a constant times <em>n</em><sup>7/8+ε</sup>. With the same choice of <em>n</em>, we get <em>m</em> ≤ <em>C</em><sub>ε</sub> <em>d</em><sup>1/8−ε</sup>. Substitution proves the claimed lower bound on <em>r</em> and larger ε follow at once. ∎</p>
+<h2 id="s8">8. What is left</h2>
+<p>The exact power, if there is one, remains open. A long closed strand far from the mirror can have the same local appearance as a passage of a home arc. To use sharper two-arm estimates one would have to control which passages actually reach the line. The growth scale of <em>H(t)</em> at balance and the comparison with a deterministic wheel also remain open.</p>
+<h2 id="s9">9. Verification and credit</h2>
+<p>The argument combines written proofs and Lean reductions. The Lean development contains 40 theorems and 11 definitions. Nanoda checked their dependency closure of 27,291 declarations. The only axioms were propositional extensionality, classical choice and quotient soundness. A run forbidding choice and seven deliberately corrupted proof bodies were all rejected.</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Checked in Lean</th>
+<th>Supplied by the written argument</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Part">Signed drift and test averages</td>
+<td data-label="Checked in Lean">The signed-count reduction, exponential moment estimate, concentration, Borel–Cantelli and a countable family of tests</td>
+<td data-label="Supplied by the written argument">The ant’s pathwise identities, range bound, fresh-draw law and centring against the past</td>
+</tr>
+<tr>
+<td data-label="Part">Reversal and boundary</td>
+<td data-label="Checked in Lean">Entropy implication for supplied tables, biased odds, cancellation of restoring switch factors, repeated cuts, decay and equality of cylinder probabilities given finite exploration data</td>
+<td data-label="Supplied by the written argument">Construction of the tables, strand surgery, conditional letter law, geometry of the cuts, couplings and external random-cluster results</td>
+</tr>
+<tr>
+<td data-label="Part">Rates and fast runs</td>
+<td data-label="Checked in Lean">The almost-sure transfer to both clocks, four-move share, interval arithmetic, the conditional turn identity and the exponential tail reduction</td>
+<td data-label="Supplied by the written argument">Construction of the compact record space, weights of terminating arc cylinders, representation of the tests and mean ledger, and the samples for the tail bound</td>
+</tr>
+<tr>
+<td data-label="Part">Approach to balance</td>
+<td data-label="Checked in Lean">Finite turn summation, Cesàro estimate, gain over linear order, continuity by squeezing and the power conversion</td>
+<td data-label="Supplied by the written argument">The lattice estimates, selection of scale, critical inputs and power summation</td>
+</tr>
+</tbody>
+</table>
+<p>In particular <a href="#file7">the formal statements</a> retain their hypotheses. The main Lean theorem <code>Biased.almostSure</code> takes finite comparison data for arc events and a compact representation of the empirical records. Constructing those objects for this walk remains a written proof. The <a href="#file8">verification guide</a> explains the distinction and the <a href="#file9">audit</a> records the checks. The finite computations are reproducible separately.</p>
+<p>Codex prepared the paper and formal development for Liam Welsh’s TurmiteLean programme. Claude Code and Google Gemini independently reviewed the mathematical manuscript. Liam Welsh read and approved the revised paper.</p>
+<p>Thanks to rayhandestian and the contributors to <a href="https://github.com/rayhandestian/slow-ants/blob/fa1320f1e76aa45574019f9f2f086289c21d44e5/docs/attempt.md"><em>slow-ants</em></a> for the repaired count, the strand argument and the explicit question about our bias estimate. <a href="https://github.com/lcww1/turmite-lean/blob/ddfaa55b857cfec7e321478e1d9b6ae3f4b00c2f/studies/homecomings/sources/Uriel.md">Uriel’s four-move observation</a> helped draw attention to the distinction between sampling trips and sampling moves.</p>
+<h2 id="supp">Supporting material</h2><details id="file0"><summary>calculation/Strip.py</summary><pre>&quot;&quot;&quot;Exact box sweep for an R exterior. Uses integer weights, no strip extrapolation.
+Run python3 Strip.py. Replace widths and heights below by larger even integers
+for slower tests. Each box is [-w/2,w/2) x [0,h), w divisible by four.
+Reflecting gives the OTHER box (-w/2,w/2] with an L exterior.
+&quot;&quot;&quot;
+from collections import defaultdict
+from fractions import Fraction as F
+import sys
+def join(t,i,j):
+    # Nonnegative stubs point to mates. Negative ones lead to a terminal
+    # (-1 left of home, -2 right, -3 home). Last entry saves the outcome.
+    a,b=t[i],t[j]
+    if a==j:
+        assert b==i
+        return 2
+    if a&gt;=0: t[a]=b
+    if b&gt;=0: t[b]=a
+    if min(a,b)==-3 and max(a,b)&lt;0:
+        assert t[-1]==0
+        t[-1]=-max(a,b)
+    return 1
+def swap(t,i,j):
+    a,b=t[i],t[j]
+    if a==j: return
+    if a&gt;=0:t[a]=j
+    if b&gt;=0:t[b]=i
+    t[i],t[j]=b,a
+def plus(w,h,p):
+    assert not w%4 and not h%2
+    R,L=p.numerator,p.denominator-p.numerator
+    # R outside pairs adjacent stubs about odd corners on each of three sides.
+    states={tuple([i^1 for i in range(h)]+[-4,-4,0]):1}
+    for x in range(-w//2,w//2):
+        states={s[:h]+(-1 if x&lt;0 else -2 if x&gt;0 else -3,)+s[h+1:]:v for s,v in states.items()}
+        for y in range(h):
+            weights=defaultdict(int)
+            cross,cup=(L,R) if (x+y)%2 else (R,L)
+            for s,v in states.items():
+                t=list(s)
+                swap(t,y,h)
+                weights[tuple(t)]+=cross*v
+                t=list(s)
+                mult=join(t,y,h)
+                t[y],t[h]=h,y
+                weights[tuple(t)]+=cup*v*mult
+            states=weights
+        weights=defaultdict(int)
+        for s,v in states.items():
+            t=list(s)
+            if x%2:
+                v*=join(t,h,h+1)
+                t[h]=t[h+1]=-4
+            else:
+                swap(t,h,h+1)
+            weights[tuple(t)]+=v
+        states=weights
+    total=[0]*3
+    for s,v in states.items():
+        t=list(s)
+        for y in range(0,h,2):
+            v*=join(t,y,y+1)
+        total[t[-1]]+=v
+    assert not total[0]
+    return F(total[2]-total[1],sum(total))
+def bound(w,h,p):
+    d=2*p-1
+    lo,hi=-plus(w,h,1-p),plus(w,h,p)
+    assert hi&gt;=max(d,lo)
+    return d/(4*hi),d/(4*max(d,lo))
+if __name__==&#x27;__main__&#x27;:
+    for a in sys.argv[1:] or [&#x27;2/3&#x27;,&#x27;3/5&#x27;,&#x27;3/4&#x27;]:
+        p=F(a)
+        prev=(0,1)
+        for w,h in [(8,4),(16,6),(32,8),(48,10)]:
+            lower,upper=bound(w,h,p)
+            assert prev[0]&lt;=lower&lt;=upper&lt;=prev[1]
+            prev=lower,upper
+            print(a,w,h,float(lower),float(upper),flush=True)
+</pre></details><details id="file1"><summary>calculation/Run.py</summary><pre>&quot;&quot;&quot;Make a CSV of conservative intervals. The dynamic interpretation is conditional.&quot;&quot;&quot;
+from Strip import F,bound
+import csv
+def down(x):return x.numerator*10**11//x.denominator
+def fmt(n):return &#x27;0.&#x27;+str(n).zfill(11)
+with open(&#x27;Intervals.csv&#x27;,&#x27;w&#x27;) as file:
+    out=csv.writer(file)
+    out.writerow([&#x27;p&#x27;,&#x27;width&#x27;,&#x27;height&#x27;,&#x27;lower_down&#x27;,&#x27;upper_up&#x27;])
+    for p in map(F,[&#x27;2/3&#x27;,&#x27;3/5&#x27;,&#x27;3/4&#x27;]):
+        prev=0,1
+        for w,h in [(8,4),(16,6),(32,8),(48,10)]+([(64,12)] if p==F(2,3) else []):
+            lo,hi=bound(w,h,p)
+            assert prev[0]&lt;=lo&lt;=hi&lt;=prev[1]
+            prev=lo,hi
+            out.writerow([str(p),w,h,fmt(down(lo)),fmt(-down(-hi))])
+            file.flush()
+</pre></details><details id="file2"><summary>calculation/Intervals.csv</summary><pre>p,width,height,lower_down,upper_up
+2/3,8,4,0.10179519771,0.13561490905
+2/3,16,6,0.10194328652,0.10606925847
+2/3,32,8,0.10194609772,0.10263546845
+2/3,48,10,0.10194612486,0.10207612829
+2/3,64,12,0.10194612578,0.10197071425
+3/5,8,4,0.07239448927,0.19373373964
+3/5,16,6,0.07318852592,0.09374753869
+3/5,32,8,0.07324841288,0.07870910496
+3/5,48,10,0.07325190944,0.07502541332
+3/4,8,4,0.13682885792,0.14515390642
+3/4,16,6,0.13684468258,0.13732684392
+3/4,32,8,0.13684473843,0.13688493743
+3/4,48,10,0.13684473846,0.13684828266
+</pre></details><details id="file3"><summary>calculation/Box.cpp</summary><pre>// Finite mirror-ant boxes. c++ -O3 -std=c++17 Box.cpp -o box &amp;&amp; ./box &gt; Box.csv
+// Output weight sums for R-exterior by number of R tiles and sign at port 0.
+// The L-exterior follows by reflection x -&gt; -x and swapping the letters.
+#include &lt;iostream&gt;
+#include &lt;cassert&gt;
+#include &lt;algorithm&gt;
+#include &lt;numeric&gt;
+using namespace std;
+constexpr int M=26;
+struct Union {
+ int p[2*M];
+ int root(int v){while(v!=p[v])v=p[v];return v;}
+};
+void box(int w,int h){
+ int n=w*h; assert(n&lt;=M);
+ int next[2][2*M], ends[M][2], count=0, label[2*M]={}, mirror=0;
+ for(int u=0;u&lt;=w;++u) if((u-w/2+2*w)%2){label[u]=++count;++mirror;}
+ int dx[]={0,1,0,-1},dy[]={1,0,-1,0};
+ for(int i=0;i&lt;n;++i){
+   int X=i%w-w/2,Y=i/w, parity=(X+Y+2*w)%2;
+   for(int j=0;j&lt;2;++j){
+     int u=i%w+(j^1^parity),v=Y+j, id=u+(w+1)*v;
+     if(!label[id]){label[id]=++count;assert(v);}
+     ends[i][j]=label[id]-1;
+     for(int R=0;R&lt;2;++R){
+       int d=(parity+2*j+(R?1:3))%4,x=X,y=Y,k=0;
+       while(true){
+         x+=dx[d];y+=dy[d];assert(++k&lt;=4);
+         if(y&lt;0){assert(x!=0 || d==2);next[R][2*i+j]=(x&gt;0?-1:-2);break;}
+         if(x&gt;=-w/2 &amp;&amp; x&lt;w-w/2 &amp;&amp; y&lt;h){next[R][2*i+j]=2*(y*w+x+w/2)+d/2;break;}
+         d=(d+1)%4;
+       }
+     }
+   }
+ }
+ long long sums[M+1][2]={}; int offset=0;
+ for(unsigned mask=0;mask&lt;(1u&lt;&lt;n);++mask){
+   int succ[2*M]; Union uf; iota(uf.p,uf.p+count,0);int power=2*count-mirror;
+   for(int i=0;i&lt;n;++i){
+     int R=(mask&gt;&gt;i)&amp;1;
+     for(int j=0;j&lt;2;++j)succ[2*i+j]=next[R][2*i+j];
+     if(!R){
+       ++power;
+       int u=uf.root(ends[i][0]),v=uf.root(ends[i][1]);
+       if(u!=v){if(u&gt;v)swap(u,v);uf.p[v]=u;power-=v&lt;mirror?1:2;}
+     }
+   }
+   int sign=0,loops=0,seen[2*M]={};
+   for(int j=0;j&lt;2*n;++j){
+     int v=(j+2*(w/2))%(2*n);
+     while(v&gt;=0&amp;&amp;!seen[v]){seen[v]=j+1;v=succ[v];}
+     if(!j){assert(v&lt;0);sign=(v==-1);}
+     if(v&gt;=0&amp;&amp;seen[v]==j+1)++loops;
+   }
+   if(!mask)offset=power-loops;
+   assert(power-loops==offset);
+   sums[__builtin_popcount(mask)][sign]+=1LL&lt;&lt;loops;
+ }
+ for(int k=0;k&lt;=n;k++)cout&lt;&lt;w&lt;&lt;&#x27;,&#x27;&lt;&lt;h&lt;&lt;&#x27;,&#x27;&lt;&lt;k&lt;&lt;&#x27;,&#x27;&lt;&lt;sums[k][0]&lt;&lt;&#x27;,&#x27;&lt;&lt;sums[k][1]&lt;&lt;&#x27;\n&#x27;;
+ cout.flush();
+}
+int main(){
+ cout&lt;&lt;&quot;width,height,R,left,right\n&quot;;
+ for(auto [w,h]:{pair{1,1},{3,2},{5,3},{5,4},{7,3},{11,2},{4,2},{4,4},{8,2}})box(w,h);
+}
+</pre></details><details id="file4"><summary>calculation/Check.py</summary><pre>from Bounds import boxes,plus,F
+import Strip
+for w,h in boxes:
+    if w%2:continue
+    for k in range(1,2*w*h+3):
+        p=F(k,k+1)
+        assert plus((w,h),p)==Strip.plus(w,h,p)
+    print(&#x27;Exact rational identity checked by interpolation&#x27;,w,h)
+print(sum(2**(w*h) for w,h in boxes),&#x27;assignments&#x27;)
+</pre></details><details id="file5"><summary>calculation/Walk.cpp</summary><pre>// Independent literal upper walk. One upper step costs two physical moves.
+// g++ -std=c++17 -O3 Walk.cpp -o walk &amp;&amp; ./walk
+#include &lt;cassert&gt;
+#include &lt;cstdint&gt;
+#include &lt;iostream&gt;
+#include &lt;random&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+static int8_t lockAt[2048][2048];
+int main(){
+  cout&lt;&lt;&quot;seed,moves,completed,signed,four,remaining_locks,radius\n&quot;;
+  int dx[]={0,1,0,-1}, dy[]={1,0,-1,0};
+  for(unsigned seed: {107u,203u,307u}){
+    for(auto&amp; row:lockAt) fill(begin(row),end(row),0);
+    mt19937_64 g(seed);
+    long long H=0,D=0,F=0,Z=0,N=0,M=0,L=0;
+    int radius=0,x=0,y=0,dir=0;
+    for(long long step=1;step&lt;=200000000LL;++step){
+      radius=max(radius,max(abs(x),y));
+      assert(radius&lt;1024 &amp;&amp; y&gt;=0);
+      auto &amp;v=lockAt[y][x+1024];
+      int turn=v;
+      if(!v){
+        uint64_t u;
+        do {u=g();} while(u==UINT64_MAX);
+        turn=u%3==0?-1:1;
+        v=turn;Z+=turn;++M;++N;
+      }else{v=0;--N;}
+      dir=(dir+turn+4)%4;x+=dx[dir];y+=dy[dir];
+      if(y&lt;0){
+        assert(dir==2 &amp;&amp; x%2!=0);
+        ++H; D+=x&gt;0?1:-1; F+=step-L==2;
+        L=step;x=y=dir=0;
+        assert(2*M==step+N &amp;&amp; 2*abs(Z-D)&lt;=N);
+      }
+      if(step%50000000==0)
+        cout&lt;&lt;seed&lt;&lt;&#x27;,&#x27;&lt;&lt;2*step&lt;&lt;&#x27;,&#x27;&lt;&lt;H&lt;&lt;&#x27;,&#x27;&lt;&lt;D&lt;&lt;&#x27;,&#x27;&lt;&lt;F&lt;&lt;&#x27;,&#x27;&lt;&lt;N&lt;&lt;&#x27;,&#x27;&lt;&lt;radius&lt;&lt;endl;
+    }
+  }
+}
+</pre></details><details id="file6"><summary>calculation/Walk.csv</summary><pre>seed,moves,completed,signed,four,remaining_locks,radius
+107,100000000,10204960,8339608,6758727,222,21
+107,200000000,20397486,16667234,13508301,228,21
+107,300000000,30593129,24999849,20259796,250,21
+107,400000000,40784510,33331642,27006342,252,21
+203,100000000,10187084,8327844,6742994,296,33
+203,200000000,20381928,16664744,13494974,312,33
+203,300000000,30576362,24996610,20241994,334,33
+203,400000000,40766560,33323744,26986270,382,33
+307,100000000,10201715,8340351,6753230,324,27
+307,200000000,20405210,16680518,13510435,320,27
+307,300000000,30603548,25016104,20263831,372,27
+307,400000000,40798698,33349386,27013010,352,27
+</pre></details><details id="file7"><summary>verification/statements.txt</summary><pre>theorem Biased.biasedWiring :
+  forall {j l w : Bool},
+  (Eq j Bool.true → Eq w Bool.true) → (Eq l Bool.true → Eq w Bool.true) → (forall {a b : Real},
+  LT.lt (OfNat.ofNat 0) a → LE.le (OfNat.ofNat 0) b → LE.le
+    (HMul.hMul (HDiv.hDiv b a) (TurmiteLean.Redraw.Probability.Rate.odds j l))
+    (HMul.hMul (HDiv.hDiv b a) (ite (Eq w Bool.true) (OfNat.ofNat 2) (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 2))))) :=
+  _
+
+theorem Biased.manyPorts :
+  forall {n : Nat} {a b C m S V outside : Real} {α : Nat → Real},
+  LT.lt (OfNat.ofNat 0) (Nat.cast n) → Eq (HAdd.hAdd a b) (OfNat.ofNat 1) → LT.lt b a → LE.le
+      (HMul.hMul (HSub.hSub a b) (Nat.cast n)) (OfNat.ofNat 2) →
+  (forall {ι : Type 0} [inst._@.ReturnLaw.Balance.1960049029._hygCtx._hyg.66 : Fintype ι] (turn visits : ι → Real),
+  (forall (i : ι), Biased.pair a b (turn i) (visits i)) → LE.le (HMul.hMul (Nat.cast n) m) S → Eq
+      (HMul.hMul (OfNat.ofNat 2) S) (HAdd.hAdd (Finset.sum Finset.univ (fun (a : ι) =&gt; turn a)) outside) →
+  Eq (Finset.sum Finset.univ (fun (h : ι) =&gt; visits h)) V → LE.le V
+      (HMul.hMul (HMul.hMul C (Nat.cast n))
+        (Finset.sum (Finset.range n)
+          (fun (k._@.Init.Grind.Ring.CommSolver.1333221684._hygCtx._hyg.188 : Nat) =&gt;
+          α k._@.Init.Grind.Ring.CommSolver.1333221684._hygCtx._hyg.188))) →
+  LE.le (OfNat.ofNat 0)
+      (HMul.hMul C
+        (Finset.sum (Finset.range n)
+          (fun (k._@.Init.Grind.Ring.CommSolver.331617650._hygCtx._hyg.42 : Nat) =&gt;
+          α k._@.Init.Grind.Ring.CommSolver.331617650._hygCtx._hyg.42))) →
+  LE.le outside
+      (HMul.hMul (HMul.hMul (OfNat.ofNat 8) C)
+        (HAdd.hAdd
+          (Finset.sum (Finset.range n)
+            (fun (k._@.Init.Grind.Ring.CommSolver.1333221684._hygCtx._hyg.188 : Nat) =&gt;
+            α k._@.Init.Grind.Ring.CommSolver.1333221684._hygCtx._hyg.188)) (HMul.hMul (Nat.cast n) (α n)))) →
+  LE.le m
+    (HAdd.hAdd
+      (HMul.hMul (HMul.hMul (OfNat.ofNat 5) C)
+        (HMul.hMul (Inv.inv (Nat.cast n)) (Finset.sum (Finset.range n) (fun (i : Nat) =&gt; α i))))
+      (HMul.hMul (HMul.hMul (OfNat.ofNat 4) C) (α n)))) :=
+  _
+
+theorem Biased.vanishing :
+  forall {α m : Nat → Real} {C : Real},
+  Filter.Tendsto α Filter.atTop (nhds (OfNat.ofNat 0)) → Filter.Eventually
+      (fun (n : Nat) =&gt; LT.lt (OfNat.ofNat 0) (m n)) Filter.atTop →
+  Filter.Eventually
+      (fun (n : Nat) =&gt;
+      LE.le (m n)
+        (HAdd.hAdd
+          (HMul.hMul (HMul.hMul (OfNat.ofNat 5) C)
+            (HMul.hMul (Inv.inv (Nat.cast n))
+              (Finset.sum (Finset.range n)
+                (fun (k._@.Init.Grind.Ring.CommSolver.331617650._hygCtx._hyg.42 : Nat) =&gt;
+                α k._@.Init.Grind.Ring.CommSolver.331617650._hygCtx._hyg.42))))
+          (HMul.hMul (HMul.hMul (OfNat.ofNat 4) C) (α n)))) Filter.atTop →
+  Filter.Tendsto m Filter.atTop (nhds (OfNat.ofNat 0)) :=
+  _
+
+theorem Biased.gain :
+  forall {d m : Nat → Real},
+  Filter.Eventually (fun (i : Nat) =&gt; LT.lt (OfNat.ofNat 0) (d i)) Filter.atTop → Filter.Eventually
+      (fun (i : Nat) =&gt; LT.lt (OfNat.ofNat 0) (m i)) Filter.atTop →
+  Filter.Tendsto m Filter.atTop (nhds (OfNat.ofNat 0)) → Filter.Tendsto
+    (fun (i : Nat) =&gt; HDiv.hDiv (HDiv.hDiv (d i) (HMul.hMul (OfNat.ofNat 4) (m i))) (d i)) Filter.atTop Filter.atTop :=
+  _
+
+theorem Biased.powerTransfer :
+  forall {d m A L : Real},
+  LT.lt (OfNat.ofNat 0) m → LE.le m A → LE.le (OfNat.ofNat 0) L → LE.le
+      (HMul.hMul L (HMul.hMul (OfNat.ofNat 4) A)) d →
+  LE.le L (HDiv.hDiv d (HMul.hMul (OfNat.ofNat 4) m)) :=
+  _
+
+theorem Biased.squeezeRate.{u_1} :
+  forall {X : Type u_1} [inst._@.ReturnLaw.Balance.3216326417._hygCtx._hyg.3 : TopologicalSpace X] {x : X}
+    {r : X → Real},
+  (forall (ε : Real),
+    LT.lt (OfNat.ofNat 0) ε → Exists
+      (fun (lo : X → Real) =&gt;
+      Exists
+        (fun (hi : X → Real) =&gt;
+        And (ContinuousAt lo x)
+          (And (ContinuousAt hi x)
+            (And (Filter.Eventually (fun (y : X) =&gt; And (LE.le (lo y) (r y)) (LE.le (r y) (hi y))) (nhds x))
+              (LT.lt (HSub.hSub (hi x) (lo x)) ε)))))) →
+  ContinuousAt r x :=
+  _
+
+theorem Biased.closeLow (c : Real) (hc : LE.le (OfNat.ofNat 0) c) (w : Nat → Real) (mass : Real)
+  (high : LE.le (HDiv.hDiv mass (OfNat.ofNat 2)) (w (OfNat.ofNat 0))) (K : Nat)
+  (step : (forall (j : Nat), LT.lt j K → LE.le (HMul.hMul c (w j)) (w (HAdd.hAdd j (OfNat.ofNat 1))))) :
+  LE.le (HMul.hMul (HDiv.hDiv (HPow.hPow c K) (OfNat.ofNat 2)) mass) (w K) :=
+  _
+
+theorem Biased.block :
+  forall {«Ω» : Type 0} (P : Set «Ω» → Real),
+  Biased.content P → (forall (cut : Nat → Set «Ω») {η : Real},
+  LE.le η (OfNat.ofNat 1) → (forall (n : Nat),
+  Biased.protectedCuts P cut η n → LE.le (P (Biased.failed cut n)) (HPow.hPow (HSub.hSub (OfNat.ofNat 1) η) n))) :=
+  _
+
+theorem Biased.barrier :
+  forall {«Ω» : Type 0} (P : Set «Ω» → Real),
+  Biased.content P → (forall (left right : Nat → Set «Ω») (high hit : Set «Ω») {η : Real},
+  LE.le η (OfNat.ofNat 1) → (forall (n : Nat),
+  Biased.protectedCuts P left η n → Biased.protectedCuts P right η n → LE.le hit
+      (Union.union high (Union.union (Biased.failed left n) (Biased.failed right n))) →
+  LE.le (P hit) (HAdd.hAdd (P high) (HMul.hMul (OfNat.ofNat 2) (HPow.hPow (HSub.hSub (OfNat.ofNat 1) η) n))))) :=
+  _
+
+theorem Biased.decay (C q η : Real) (q0 : LE.le (OfNat.ofNat 0) q) (q1 : LT.lt q (OfNat.ofNat 1))
+  (ep : LT.lt (OfNat.ofNat 0) η) (e1 : LE.le η (OfNat.ofNat 1)) :
+  Filter.Tendsto
+    (fun (n : Nat) =&gt;
+    HAdd.hAdd (HMul.hMul C (HMul.hMul (HPow.hPow (Nat.cast n) (OfNat.ofNat 2)) (HPow.hPow q n)))
+      (HMul.hMul (OfNat.ofNat 2) (HPow.hPow (HSub.hSub (OfNat.ofNat 1) η) n))) Filter.atTop (nhds (OfNat.ofNat 0)) :=
+  _
+
+theorem Biased.uniqueCylinder :
+  forall {A B C q η : Real},
+  LE.le (OfNat.ofNat 0) q → LT.lt q (OfNat.ofNat 1) → LT.lt (OfNat.ofNat 0) η → LE.le η (OfNat.ofNat 1) →
+  Filter.Eventually
+      (fun (n : Nat) =&gt;
+      Exists
+        (fun («Ω» : Type 0) =&gt;
+        Exists
+          (fun (P : Set «Ω» → Real) =&gt;
+          Exists
+            (fun (l : Nat → Set «Ω») =&gt;
+            Exists
+              (fun (r : Nat → Set «Ω») =&gt;
+              Exists
+                (fun (high : Set «Ω») =&gt;
+                Exists
+                  (fun (hit : Set «Ω») =&gt;
+                  And (Biased.content P)
+                    (And (Biased.protectedCuts P l η n)
+                      (And (Biased.protectedCuts P r η n)
+                        (And (LE.le hit (Union.union high (Union.union (Biased.failed l n) (Biased.failed r n))))
+                          (And
+                            (LE.le (P high)
+                              (HMul.hMul C (HMul.hMul (HPow.hPow (Nat.cast n) (OfNat.ofNat 2)) (HPow.hPow q n))))
+                            (LE.le (abs (HSub.hSub A B)) (P hit))))))))))))) Filter.atTop →
+  Eq A B :=
+  _
+
+theorem Biased.observable.{u_1} :
+  forall {Z : Type u_1} [inst._@.ReturnLaw.Clock.2451015025._hygCtx._hyg.3 : TopologicalSpace Z]
+    [inst._@.ReturnLaw.Clock.2451015025._hygCtx._hyg.6 : SeqCompactSpace Z] (test : Nat → Z → Real),
+  (forall (j : Nat), Continuous (test j)) → (forall (f : Z → Real),
+  Continuous f → (forall (m : Real),
+  (forall (z : Z), (forall (j : Nat), LE.le (test j z) (OfNat.ofNat 0)) → Eq (f z) m) → (forall (record :
+      Nat → Z),
+  (forall (j : Nat), Filter.Tendsto (fun (k : Nat) =&gt; test j (record k)) Filter.atTop (nhds (OfNat.ofNat 0))) →
+  Filter.Tendsto (fun (k : Nat) =&gt; f (record k)) Filter.atTop (nhds m)))) :=
+  _
+
+theorem Biased.signFloor :
+  forall {D T : Nat → Real} {d m : Real},
+  Filter.Tendsto (fun (k : Nat) =&gt; HDiv.hDiv (D k) (T k)) Filter.atTop (nhds (HDiv.hDiv d (OfNat.ofNat 4))) →
+  Filter.Tendsto (fun (k : Nat) =&gt; HDiv.hDiv (D k) (Nat.cast k)) Filter.atTop (nhds m) → Filter.Eventually
+      (fun (k : Nat) =&gt; LE.le (HMul.hMul (OfNat.ofNat 4) (Nat.cast k)) (T k)) Filter.atTop →
+  LT.lt (OfNat.ofNat 0) d → LE.le d m :=
+  _
+
+theorem Biased.lapClock :
+  forall {D T : Nat → Real} {d m : Real},
+  Filter.Tendsto (fun (k : Nat) =&gt; HDiv.hDiv (D k) (T k)) Filter.atTop (nhds (HDiv.hDiv d (OfNat.ofNat 4))) →
+  Filter.Tendsto (fun (k : Nat) =&gt; HDiv.hDiv (D k) (Nat.cast k)) Filter.atTop (nhds m) → Filter.Eventually
+      (fun (k : Nat) =&gt; LE.le (HMul.hMul (OfNat.ofNat 4) (Nat.cast k)) (T k)) Filter.atTop →
+  LT.lt (OfNat.ofNat 0) d → Filter.Tendsto (fun (k : Nat) =&gt; HDiv.hDiv (T k) (Nat.cast k)) Filter.atTop
+    (nhds (HDiv.hDiv (HMul.hMul (OfNat.ofNat 4) m) d)) :=
+  _
+
+theorem Biased.physicalClock :
+  forall {H : Nat → Nat} {D : Nat → Real} {d m : Real},
+  Filter.Tendsto H Filter.atTop Filter.atTop → Filter.Tendsto (fun (t : Nat) =&gt; HDiv.hDiv (D (H t)) (Nat.cast t))
+      Filter.atTop (nhds (HDiv.hDiv d (OfNat.ofNat 4))) →
+  Filter.Tendsto (fun (k : Nat) =&gt; HDiv.hDiv (D k) (Nat.cast k)) Filter.atTop (nhds m) → LT.lt (OfNat.ofNat 0) m →
+  Filter.Tendsto (fun (t : Nat) =&gt; HDiv.hDiv (Nat.cast (H t)) (Nat.cast t)) Filter.atTop
+    (nhds (HDiv.hDiv d (HMul.hMul (OfNat.ofNat 4) m))) :=
+  _
+
+theorem Biased.interval :
+  forall {d m lo hi : Real},
+  LT.lt (OfNat.ofNat 0) d → LE.le d m → LE.le lo m → LE.le m hi → And
+    (LE.le (HDiv.hDiv d (HMul.hMul (OfNat.ofNat 4) hi)) (HDiv.hDiv d (HMul.hMul (OfNat.ofNat 4) m)))
+    (LE.le (HDiv.hDiv d (HMul.hMul (OfNat.ofNat 4) m)) (HDiv.hDiv d (HMul.hMul (OfNat.ofNat 4) (Max.max d lo)))) :=
+  _
+
+theorem Biased.driftFromDraws :
+  forall {d : Real} (K : Nat → Nat) (D T M N Z P : Nat → Real),
+  (forall (t : Nat), Eq (HMul.hMul (OfNat.ofNat 4) (M t)) (HAdd.hAdd (T t) (HMul.hMul (OfNat.ofNat 2) (N t)))) →
+  (forall (t : Nat), Eq (HMul.hMul (OfNat.ofNat 2) (D (K t))) (HSub.hSub (HMul.hMul (OfNat.ofNat 2) (Z t)) (P t))) →
+  (forall (t : Nat), LE.le (abs (P t)) (N t)) → Filter.Tendsto (fun (t : Nat) =&gt; HDiv.hDiv (N t) (Nat.cast t))
+      Filter.atTop (nhds (OfNat.ofNat 0)) →
+  Filter.Tendsto (fun (t : Nat) =&gt; HDiv.hDiv (HSub.hSub (Nat.cast t) (T t)) (Nat.cast t)) Filter.atTop
+      (nhds (OfNat.ofNat 0)) →
+  Filter.Tendsto (fun (t : Nat) =&gt; HDiv.hDiv (Z t) (M t)) Filter.atTop (nhds d) → Filter.Tendsto
+    (fun (t : Nat) =&gt; HDiv.hDiv (D (K t)) (Nat.cast t)) Filter.atTop (nhds (HDiv.hDiv d (OfNat.ofNat 4))) :=
+  _
+
+theorem Biased.fourShare :
+  forall {K : Nat → Nat} {F B : Nat → Real} {f r : Real},
+  Filter.Tendsto (fun (k : Nat) =&gt; HDiv.hDiv (F k) (Nat.cast k)) Filter.atTop (nhds f) → Filter.Tendsto K Filter.atTop
+      Filter.atTop →
+  Filter.Tendsto (fun (t : Nat) =&gt; HDiv.hDiv (Nat.cast (K t)) (Nat.cast t)) Filter.atTop (nhds r) → (forall (t : Nat),
+    And (LE.le (HMul.hMul (OfNat.ofNat 4) (F (K t))) (B t))
+      (LE.le (B t) (HAdd.hAdd (HMul.hMul (OfNat.ofNat 4) (F (K t))) (OfNat.ofNat 4)))) →
+  Filter.Tendsto (fun (k : Nat) =&gt; HDiv.hDiv (B k) (Nat.cast k)) Filter.atTop
+    (nhds (HMul.hMul (HMul.hMul (OfNat.ofNat 4) r) f)) :=
+  _
+
+theorem Biased.oneArmPower :
+  forall {d m C ε : Real},
+  LT.lt (OfNat.ofNat 0) d → LT.lt (OfNat.ofNat 0) m → LT.lt (OfNat.ofNat 0) C → LE.le m
+      (HMul.hMul C (HPow.hPow d (HSub.hSub (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 8)) ε))) →
+  LE.le
+    (HMul.hMul (HDiv.hDiv (OfNat.ofNat 1) (HMul.hMul (OfNat.ofNat 4) C))
+      (HPow.hPow d (HAdd.hAdd (HDiv.hDiv (OfNat.ofNat 7) (OfNat.ofNat 8)) ε)))
+    (HDiv.hDiv d (HMul.hMul (OfNat.ofNat 4) m)) :=
+  _
+
+theorem Biased.signID.{u_1} :
+  forall {Z : Type u_1} {test : Nat → Z → Real} {f : Z → Real} {m : Real},
+  Biased.signBoxes test f m → (forall (z : Z),
+  (forall (j : Nat), LE.le (test j z) (OfNat.ofNat 0)) → Eq (f z) m) :=
+  _
+
+theorem Biased.twoClocks.{u_1} :
+  forall {Z : Type u_1} [inst._@.ReturnLaw.Law.509633908._hygCtx._hyg.3 : TopologicalSpace Z]
+    [inst._@.ReturnLaw.Law.509633908._hygCtx._hyg.6 : SeqCompactSpace Z] {d m : Real},
+  LT.lt (OfNat.ofNat 0) d → (forall (D T : Nat → Real) (H : Nat → Nat),
+  Filter.Tendsto H Filter.atTop Filter.atTop → (forall (k : Nat),
+    LE.le (HMul.hMul (OfNat.ofNat 4) (Nat.cast k)) (T k)) →
+  (forall (k : Nat), Exists (fun (n : Nat) =&gt; And (Eq (T k) (Nat.cast n)) (Eq (H n) k))) → Filter.Tendsto
+      (fun (t : Nat) =&gt; HDiv.hDiv (D (H t)) (Nat.cast t)) Filter.atTop (nhds (HDiv.hDiv d (OfNat.ofNat 4))) →
+  (forall (test : Nat → Z → Real),
+  (forall (j : Nat), Continuous (test j)) → (forall (f : Z → Real),
+  Continuous f → Biased.signBoxes test f m → (forall (record : Nat → Z),
+  Filter.Eventually (fun (k : Nat) =&gt; Eq (f (record k)) (HDiv.hDiv (D k) (Nat.cast k))) Filter.atTop → (forall (j :
+        Nat),
+    Filter.Tendsto (fun (k : Nat) =&gt; test j (record k)) Filter.atTop (nhds (OfNat.ofNat 0))) →
+  And (LE.le d m)
+    (And
+      (Filter.Tendsto (fun (t : Nat) =&gt; HDiv.hDiv (Nat.cast (H t)) (Nat.cast t)) Filter.atTop
+        (nhds (HDiv.hDiv d (HMul.hMul (OfNat.ofNat 4) m))))
+      (Filter.Tendsto (fun (k : Nat) =&gt; HDiv.hDiv (T k) (Nat.cast k)) Filter.atTop
+        (nhds (HDiv.hDiv (HMul.hMul (OfNat.ofNat 4) m) d)))))))) :=
+  _
+
+theorem Biased.fast.{u_1 u_2} :
+  forall {Z : Type u_1} {S : Type u_2} [inst._@.ReturnLaw.Law.3612172419._hygCtx._hyg.4 : TopologicalSpace Z]
+    [inst._@.ReturnLaw.Law.3612172419._hygCtx._hyg.7 : SeqCompactSpace Z] {a b m u : Real},
+  Eq (HAdd.hAdd a b) (OfNat.ofNat 1) → LT.lt b a → LT.lt (OfNat.ofNat 0) m → LT.lt
+      (HDiv.hDiv (HSub.hSub a b) (HMul.hMul (OfNat.ofNat 4) m)) u →
+  (forall (test : Nat → Z → Real),
+  (forall (j : Nat), Continuous (test j)) → (forall (f : Z → Real),
+  Biased.signBoxes test f m → (forall (z : Z),
+    (forall (j : Nat), LE.le (test j z) (OfNat.ofNat 0)) → Exists
+      (fun (L : Real) =&gt; And (LE.le L (HDiv.hDiv (OfNat.ofNat 1) u)) (Biased.account a b (f z) L))) →
+  (forall (mass : S → Nat → Real),
+  (forall (s : S) (t : Nat), LE.le (mass s t) (OfNat.ofNat 1)) → (forall (J : Nat) (s : S) (t : Nat),
+    LT.lt (OfNat.ofNat 0) t → TurmiteLean.Redraw.Probability.Rate.sample test J (Nat.ceil (HMul.hMul u (Nat.cast t)))
+      (OfNat.ofNat 0) (mass s t)) →
+  Exists
+    (fun (c : Real) =&gt;
+    Exists
+      (fun (C : Real) =&gt;
+      And (LT.lt (OfNat.ofNat 0) c)
+        (And (LT.lt (OfNat.ofNat 0) C)
+          (forall (s : S) (t : Nat),
+          LT.lt (OfNat.ofNat 0) t → LE.le (mass s t)
+            (HMul.hMul C (Real.exp (HMul.hMul (Neg.neg c) (Nat.cast t))))))))))) :=
+  _
+
+theorem Biased.moment.{u_1} :
+  forall {«Ω» : Type u_1} [inst._@.ReturnLaw.Probability.1864211056._hygCtx._hyg.3 : MeasurableSpace «Ω»]
+    {μ : MeasureTheory.Measure «Ω»}
+    [inst._@.ReturnLaw.Probability.1864211056._hygCtx._hyg.8 : MeasureTheory.IsProbabilityMeasure μ]
+    {S : Nat → «Ω» → Real},
+  Biased.increments μ S → (forall {a : Real},
+  LE.le (abs a) (OfNat.ofNat 1) → (forall (n : Nat),
+  LE.le (MeasureTheory.integral μ (fun («ω» : «Ω») =&gt; Real.exp (HMul.hMul a (S n «ω»))))
+    (Real.exp (HMul.hMul (Nat.cast n) (HPow.hPow a (OfNat.ofNat 2)))))) :=
+  _
+
+theorem Biased.testTail.{u_1} :
+  forall {«Ω» : Type u_1} [inst._@.ReturnLaw.Probability.2686207841._hygCtx._hyg.3 : MeasurableSpace «Ω»]
+    {μ : MeasureTheory.Measure «Ω»}
+    [inst._@.ReturnLaw.Probability.2686207841._hygCtx._hyg.8 : MeasureTheory.IsProbabilityMeasure μ]
+    {S : Nat → «Ω» → Real},
+  Biased.increments μ S → (forall {a : Real},
+  LT.lt (OfNat.ofNat 0) a → LE.le a (OfNat.ofNat 1) → (forall (n : Nat),
+  LE.le
+    (MeasureTheory.Measure.real μ
+      (Set.ofPred (fun («ω» : «Ω») =&gt; LE.le (HMul.hMul (HMul.hMul (OfNat.ofNat 2) a) (Nat.cast n)) (S n «ω»))))
+    (Real.exp (HMul.hMul (Neg.neg (HPow.hPow a (OfNat.ofNat 2))) (Nat.cast n))))) :=
+  _
+
+theorem Biased.upperTests.{u_1} :
+  forall {«Ω» : Type u_1} [inst._@.ReturnLaw.Probability.936605265._hygCtx._hyg.3 : MeasurableSpace «Ω»]
+    {μ : MeasureTheory.Measure «Ω»}
+    [inst._@.ReturnLaw.Probability.936605265._hygCtx._hyg.8 : MeasureTheory.IsProbabilityMeasure μ]
+    {S : Nat → «Ω» → Real},
+  Biased.increments μ S → (forall {a : Real},
+  LT.lt (OfNat.ofNat 0) a → LE.le a (OfNat.ofNat 1) → Filter.Eventually
+    (fun («ω» : «Ω») =&gt;
+    Filter.Eventually (fun (n : Nat) =&gt; LT.lt (S n «ω») (HMul.hMul (HMul.hMul (OfNat.ofNat 2) a) (Nat.cast n)))
+      Filter.atTop) (MeasureTheory.ae μ)) :=
+  _
+
+theorem Biased.averageTests.{u_1} :
+  forall {«Ω» : Type u_1} [inst._@.ReturnLaw.Probability.3822545591._hygCtx._hyg.3 : MeasurableSpace «Ω»]
+    {μ : MeasureTheory.Measure «Ω»}
+    [inst._@.ReturnLaw.Probability.3822545591._hygCtx._hyg.8 : MeasureTheory.IsProbabilityMeasure μ]
+    {S : Nat → «Ω» → Real},
+  Biased.increments μ S → Biased.increments μ (fun (n : Nat) («ω» : «Ω») =&gt; Neg.neg (S n «ω»)) →
+  Filter.Eventually
+    (fun («ω» : «Ω») =&gt;
+    Filter.Tendsto (fun (n : Nat) =&gt; HDiv.hDiv (S n «ω») (Nat.cast n)) Filter.atTop (nhds (OfNat.ofNat 0)))
+    (MeasureTheory.ae μ) :=
+  _
+
+theorem Biased.almostSure.{u_1 u_2} :
+  forall {«Ω» : Type u_1} [inst._@.ReturnLaw.Probability.640857151._hygCtx._hyg.3 : MeasurableSpace «Ω»]
+    {μ : MeasureTheory.Measure «Ω»}
+    [inst._@.ReturnLaw.Probability.640857151._hygCtx._hyg.8 : MeasureTheory.IsProbabilityMeasure μ] {Z : Type u_2}
+    [inst._@.ReturnLaw.Probability.640857151._hygCtx._hyg.12 : TopologicalSpace Z]
+    [inst._@.ReturnLaw.Probability.640857151._hygCtx._hyg.15 : SeqCompactSpace Z] {d m : Real},
+  LT.lt (OfNat.ofNat 0) d → (forall (D T : «Ω» → Nat → Real) (H : «Ω» → Nat → Nat)
+    (test : Nat → Z → Real),
+  (forall (j : Nat), Continuous (test j)) → (forall (f : Z → Real),
+  Continuous f → Biased.witnessed test f m → (forall (S : Nat → Nat → «Ω» → Real),
+  (forall (j : Nat),
+    And (Biased.increments μ (S j))
+      (Biased.increments μ (fun (k : Nat) («ω» : «Ω») =&gt; Neg.neg (S j k «ω»)))) →
+  Filter.Eventually
+      (fun («ω» : «Ω») =&gt;
+      And (Filter.Tendsto (H «ω») Filter.atTop Filter.atTop)
+        (And (forall (k : Nat), LE.le (HMul.hMul (OfNat.ofNat 4) (Nat.cast k)) (T «ω» k))
+          (And (forall (k : Nat), Exists (fun (n : Nat) =&gt; And (Eq (T «ω» k) (Nat.cast n)) (Eq (H «ω» n) k)))
+            (And
+              (Filter.Tendsto (fun (t : Nat) =&gt; HDiv.hDiv (D «ω» (H «ω» t)) (Nat.cast t)) Filter.atTop
+                (nhds (HDiv.hDiv d (OfNat.ofNat 4))))
+              (Exists
+                (fun (r : Nat → Z) =&gt;
+                And
+                  (Filter.Eventually (fun (k : Nat) =&gt; Eq (f (r k)) (HDiv.hDiv (D «ω» k) (Nat.cast k))) Filter.atTop)
+                  (forall (j : Nat),
+                  Or
+                    (Filter.Eventually (fun (k : Nat) =&gt; Eq (test j (r k)) (HDiv.hDiv (S j k «ω») (Nat.cast k)))
+                      Filter.atTop)
+                    (Filter.Eventually
+                      (fun (k : Nat) =&gt;
+                      Eq (test j (r k)) (HDiv.hDiv (OfNat.ofNat 1) (HAdd.hAdd (Nat.cast k) (OfNat.ofNat 1))))
+                      Filter.atTop)))))))) (MeasureTheory.ae μ) →
+  Filter.Eventually
+    (fun («ω» : «Ω») =&gt;
+    And (LE.le d m)
+      (And
+        (Filter.Tendsto (fun (t : Nat) =&gt; HDiv.hDiv (Nat.cast (H «ω» t)) (Nat.cast t)) Filter.atTop
+          (nhds (HDiv.hDiv d (HMul.hMul (OfNat.ofNat 4) m))))
+        (Filter.Tendsto (fun (k : Nat) =&gt; HDiv.hDiv (T «ω» k) (Nat.cast k)) Filter.atTop
+          (nhds (HDiv.hDiv (HMul.hMul (OfNat.ofNat 4) m) d))))) (MeasureTheory.ae μ)))) :=
+  _
+
+theorem Biased.conditionalCuts :
+  forall {«Ω» : Type 0} {P : Set «Ω» → Real} {cut : Nat → Set «Ω»} {n K : Nat} {c : Real},
+  LE.le (OfNat.ofNat 0) c → (forall (j : Nat), LT.lt j n → Biased.fibers P cut j K c) → Biased.protectedCuts P cut
+    (HDiv.hDiv (HPow.hPow c K) (OfNat.ofNat 2)) n :=
+  _
+
+theorem Biased.sameWindow :
+  forall {A B C q c : Real} {K : Nat},
+  LE.le (OfNat.ofNat 0) q → LT.lt q (OfNat.ofNat 1) → LT.lt (OfNat.ofNat 0) c → LE.le c (OfNat.ofNat 1) →
+  Filter.Eventually (fun (n : Nat) =&gt; Biased.window A B C q c K n) Filter.atTop → Eq A B :=
+  _
+
+theorem Biased.arcEquality : forall {x y : Real}, Biased.arcComparison x y → Eq x y := _
+
+theorem Biased.squeezeFromWindows.{u_1} :
+  forall {Z : Type u_1} {test : Nat → Z → Real} {f : Z → Real} {m : Real},
+  Biased.witnessed test f m → Biased.signBoxes test f m :=
+  _
+
+theorem Biased.fromWindows.{u_1} :
+  forall {Z : Type u_1} [inst._@.ReturnLaw.Screening.2789594680._hygCtx._hyg.4 : TopologicalSpace Z]
+    [inst._@.ReturnLaw.Screening.2789594680._hygCtx._hyg.7 : SeqCompactSpace Z] {d m : Real},
+  LT.lt (OfNat.ofNat 0) d → (forall (D T : Nat → Real) (H : Nat → Nat),
+  Filter.Tendsto H Filter.atTop Filter.atTop → (forall (k : Nat),
+    LE.le (HMul.hMul (OfNat.ofNat 4) (Nat.cast k)) (T k)) →
+  (forall (k : Nat), Exists (fun (n : Nat) =&gt; And (Eq (T k) (Nat.cast n)) (Eq (H n) k))) → Filter.Tendsto
+      (fun (t : Nat) =&gt; HDiv.hDiv (D (H t)) (Nat.cast t)) Filter.atTop (nhds (HDiv.hDiv d (OfNat.ofNat 4))) →
+  (forall (test : Nat → Z → Real),
+  (forall (j : Nat), Continuous (test j)) → (forall (f : Z → Real),
+  Continuous f → Biased.witnessed test f m → (forall (record : Nat → Z),
+  Filter.Eventually (fun (k : Nat) =&gt; Eq (f (record k)) (HDiv.hDiv (D k) (Nat.cast k))) Filter.atTop → (forall (j :
+        Nat),
+    Filter.Tendsto (fun (k : Nat) =&gt; test j (record k)) Filter.atTop (nhds (OfNat.ofNat 0))) →
+  And (LE.le d m)
+    (And
+      (Filter.Tendsto (fun (t : Nat) =&gt; HDiv.hDiv (Nat.cast (H t)) (Nat.cast t)) Filter.atTop
+        (nhds (HDiv.hDiv d (HMul.hMul (OfNat.ofNat 4) m))))
+      (Filter.Tendsto (fun (k : Nat) =&gt; HDiv.hDiv (T k) (Nat.cast k)) Filter.atTop
+        (nhds (HDiv.hDiv (HMul.hMul (OfNat.ofNat 4) m) d)))))))) :=
+  _
+
+theorem Biased.localTurn :
+  forall {a b t v : Real},
+  Eq (HAdd.hAdd a b) (OfNat.ofNat 1) → Biased.pair a b t v → Eq t (HMul.hMul (HSub.hSub a b) v) :=
+  _
+
+theorem Biased.turnTotal :
+  forall {a b m L : Real},
+  Eq (HAdd.hAdd a b) (OfNat.ofNat 1) → Biased.account a b m L → Eq (HMul.hMul (HSub.hSub a b) L)
+    (HMul.hMul (OfNat.ofNat 4) m) :=
+  _
+
+theorem Biased.exactMean :
+  forall {a b m L : Real},
+  Eq (HAdd.hAdd a b) (OfNat.ofNat 1) → LT.lt b a → Biased.account a b m L → Eq L
+    (HDiv.hDiv (HMul.hMul (OfNat.ofNat 4) m) (HSub.hSub a b)) :=
+  _
+
+theorem Biased.switchOdds (a b u v : Real) (d c e f : Bool)
+  (flux :
+    Eq (HMul.hMul (HMul.hMul u b) (TurmiteLean.Redraw.Probability.Rate.freeChance d c))
+      (HMul.hMul (HMul.hMul v a) (TurmiteLean.Redraw.Probability.Rate.freeChance e f))) :
+  Eq (HMul.hMul u b)
+    (HDiv.hDiv (HMul.hMul (HMul.hMul v a) (ite (Eq (Bool.and d c) Bool.true) (OfNat.ofNat 2) (OfNat.ofNat 1)))
+      (ite (Eq (Bool.and e f) Bool.true) (OfNat.ofNat 2) (OfNat.ofNat 1))) :=
+  _
+
+theorem Biased.restore :
+  forall {a b : Real},
+  LT.lt (OfNat.ofNat 0) a → LT.lt (OfNat.ofNat 0) b → (forall (n : Nat),
+  Eq (HMul.hMul (HPow.hPow (HDiv.hDiv a b) n) (HPow.hPow (HDiv.hDiv b a) n)) (OfNat.ofNat 1)) :=
+  _
+
+theorem Biased.singleTrade (old w letter : Real) :
+  Eq (HMul.hMul old (HMul.hMul letter w)) (HMul.hMul (HMul.hMul old letter) w) :=
+  _
+
+theorem Biased.bondParameter :
+  forall {a b : Real},
+  LT.lt (OfNat.ofNat 0) a → LT.lt (OfNat.ofNat 0) b → LT.lt b a → LT.lt
+    (HDiv.hDiv (HDiv.hDiv (HMul.hMul (OfNat.ofNat 2) b) a)
+      (HAdd.hAdd (OfNat.ofNat 1) (HDiv.hDiv (HMul.hMul (OfNat.ofNat 2) b) a)))
+    (HDiv.hDiv (OfNat.ofNat 2) (OfNat.ofNat 3)) :=
+  _
+
+theorem Biased.recordReversal :
+  forall {P Q : Real},
+  LE.le (OfNat.ofNat 0) P → LE.le (OfNat.ofNat 0) Q → TurmiteLean.Redraw.Probability.Rate.tables P Q →
+  TurmiteLean.Redraw.Probability.Rate.tables Q P → Eq P Q :=
+  _
+
+axiom propext {a b : Prop} : Iff a b → Eq a b
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+</pre></details><details id="file8"><summary>Verification.md</summary><h1>Verification guide</h1>
+<p><strong>Scope.</strong> This is a conditional formalisation of the new arguments. No Lean theorem here by itself takes the blank mirror ant and concludes the claimed return law. Every parameter in the <a href="#file7">printed theorem statements</a> is significant. In particular, the convergence and exponential estimates address different hypotheses.</p>
+<h2>Reading the Lean results</h2>
+<ul>
+<li><a href="#file10">Turns</a> checks the row identity, summation, biased switch arithmetic and threshold conversion. Reversal uses the entropy tables from the preceding paper. The construction of these tables for actual projected cylinders, geometric switching and conditional independence of loop labels are on paper.</li>
+<li><a href="#file11">Boundary</a> and <a href="#file12">Screening</a> implement the cut and comparison estimates. In a finite coupling, condition on all the bonds outside a strip. The assignments compatible with earlier failures are the rows of <code>fibers</code>. Their total weights, high-connection union budget and successive costs of closing the low bonds give a conditional probability of success. The estimates iterate without independence and imply equal local probabilities. The integer scale index can use radii 400n², with 20n available height and at least n cuts on either side for large n. The actual graph, bulk bound, subset of crossing paths and construction of the coupling are mathematical inputs. In particular <code>window</code> requires the comparison of an event discrepancy to the contact probability. It does not infer planarity from an arbitrary array of numbers.</li>
+<li><a href="#file13">Clock</a> and <a href="#file14">Law</a> use compact empirical records and tests. <code>signBoxes</code> is an abstract squeeze condition on candidate values. The route via <code>witnessed</code> and <code>squeezeFromWindows</code> derives it from comparison data for a countable code of finite arcs. It can use a degenerate interval after equality has been proved. The numerical enclosures in §5 use the separate ordered-sign argument. In <code>fast</code>, the sample input is the finite support representation of the stopped test sums described in §6. The ledger requires the conditional read and turn totals. Neither the finite program nor the construction of this representation is certified here.</li>
+<li><a href="#file15">Drift</a> derives signed drift from the count and turn identities, the fresh-sign limit, and negligible unfinished time and locks. This also proves the four-move transfer and turns a bound on the mean sign into a power bound on the rate.</li>
+<li><a href="#file16">Probability</a> proves the tilted moment recursion, concentration and almost sure convergence of countably many bounded centred tests. The hypotheses express integrability and centring against exponential tilts of past sums. The main theorem <code>Biased.almostSure</code> combines these with <code>fromWindows</code>. Supply a compact record space at a fixed budget above 4/d, a reference candidate and the arc score decomposition for every candidate, including finite comparison evidence. For all sufficiently large k the actual record lies in that compact space. At earlier times one can fill the sequence arbitrarily there. The deterministic reciprocal coordinate is 1/(k+1). The other tests are signed normalised sums. The geometry, candidate construction and measure-theoretic identification are on paper. <code>D</code> here takes a lap index. The paper's physical signed count at time t is the Lean expression D(H(t)).</li>
+<li><a href="#file17">Balance</a> handles scaled odds, summation of the interior and boundary data, a Cesàro limit, the reciprocal divergence and continuity by squeezing. In <code>manyPorts</code> bounded row offsets are absorbed by increasing the envelope for the first few rows and shifting it by a fixed amount. For example include the first four rows in the first term and use the remaining n−1 terms for rows 4 through n+2. Apply the resulting Cesàro bound at n = ⌈1/d⌉, which diverges as d tends to zero. The critical probability estimates, choice of scales, accounting from strands, sum of the one-arm powers and the previous paper's uniform near-balance bound are not proved here in Lean.</li>
+</ul>
+<h2>Independent kernel check</h2>
+<p><a href="#file9">Audit</a> · <a href="#file18">All roots</a> · <a href="#file19">Axioms</a> · <a href="#file20">Negative controls</a></p>
+<p>The verifier uses a strict allowlist and checks the exact transitive closure of all local definitions and theorems. It checks selected dependencies of the principal results. A control removes classical choice. Seven others set an exported theorem body to its type and require the type checker to reject it. The large raw export can be regenerated. A clean check establishes type correctness under the printed hypotheses. It cannot adjudicate the interpretation of those hypotheses or the accuracy of the finite code.</p>
+</details><details id="file9"><summary>verification/audit.json</summary><pre>{
+  &quot;axioms&quot;: [
+    &quot;Classical.choice&quot;,
+    &quot;Quot.sound&quot;,
+    &quot;propext&quot;
+  ],
+  &quot;bodies&quot;: 51,
+  &quot;bytes&quot;: 132159288,
+  &quot;closure&quot;: 27291,
+  &quot;excluded&quot;: [
+    &quot;TurmiteLean.Redraw.Probability.Harris&quot;,
+    &quot;TurmiteLean.Redraw.Probability.Square.Nonpercolation&quot;,
+    &quot;TurmiteLean.Redraw.Probability.Square.recurrence_on_grid&quot;,
+    &quot;TurmiteLean.Redraw.Probability.Square.reduce_to_grid&quot;,
+    &quot;TurmiteLean.Redraw.Probability.via_clusters&quot;,
+    &quot;sorryAx&quot;
+  ],
+  &quot;kinds&quot;: {
+    &quot;axiom&quot;: 3,
+    &quot;ctor&quot;: 766,
+    &quot;def&quot;: 6026,
+    &quot;inductive&quot;: 683,
+    &quot;opaque&quot;: 23,
+    &quot;quot&quot;: 4,
+    &quot;rec&quot;: 685,
+    &quot;thm&quot;: 19101
+  },
+  &quot;lines&quot;: 2450566,
+  &quot;meta&quot;: {
+    &quot;exporter&quot;: {
+      &quot;name&quot;: &quot;lean4export&quot;,
+      &quot;version&quot;: &quot;3.1.0&quot;
+    },
+    &quot;format&quot;: {
+      &quot;version&quot;: &quot;3.1.0&quot;
+    },
+    &quot;lean&quot;: {
+      &quot;githash&quot;: &quot;5045d0056413266e57c625dcd7c365b10e377c52&quot;,
+      &quot;version&quot;: &quot;4.34.1&quot;
+    }
+  },
+  &quot;principal&quot;: {
+    &quot;Biased.almostSure&quot;: {
+      &quot;axioms&quot;: [
+        &quot;Classical.choice&quot;,
+        &quot;Quot.sound&quot;,
+        &quot;propext&quot;
+      ],
+      &quot;declarations&quot;: 27126
+    },
+    &quot;Biased.arcEquality&quot;: {
+      &quot;axioms&quot;: [
+        &quot;Classical.choice&quot;,
+        &quot;Quot.sound&quot;,
+        &quot;propext&quot;
+      ],
+      &quot;declarations&quot;: 13621
+    },
+    &quot;Biased.averageTests&quot;: {
+      &quot;axioms&quot;: [
+        &quot;Classical.choice&quot;,
+        &quot;Quot.sound&quot;,
+        &quot;propext&quot;
+      ],
+      &quot;declarations&quot;: 26975
+    },
+    &quot;Biased.barrier&quot;: {
+      &quot;axioms&quot;: [
+        &quot;Classical.choice&quot;,
+        &quot;Quot.sound&quot;,
+        &quot;propext&quot;
+      ],
+      &quot;declarations&quot;: 6958
+    },
+    &quot;Biased.biasedWiring&quot;: {
+      &quot;axioms&quot;: [
+        &quot;Classical.choice&quot;,
+        &quot;Quot.sound&quot;,
+        &quot;propext&quot;
+      ],
+      &quot;declarations&quot;: 7316
+    },
+    &quot;Biased.block&quot;: {
+      &quot;axioms&quot;: [
+        &quot;Classical.choice&quot;,
+        &quot;Quot.sound&quot;,
+        &quot;propext&quot;
+      ],
+      &quot;declarations&quot;: 6953
+    },
+    &quot;Biased.bondParameter&quot;: {
+      &quot;axioms&quot;: [
+        &quot;Classical.choice&quot;,
+        &quot;Quot.sound&quot;,
+        &quot;propext&quot;
+      ],
+      &quot;declarations&quot;: 6986
+    },
+    &quot;Biased.closeLow&quot;: {
+      &quot;axioms&quot;: [
+        &quot;Classical.choice&quot;,
+        &quot;Quot.sound&quot;,
+        &quot;propext&quot;
+      ],
+      &quot;declarations&quot;: 7406
+    },
+    &quot;Biased.conditionalCuts&quot;: {
+      &quot;axioms&quot;: [
+        &quot;Classical.choice&quot;,
+        &quot;Quot.sound&quot;,
+        &quot;propext&quot;
+      ],
+      &quot;declarations&quot;: 7804
+    },
+    &quot;Biased.decay&quot;: {
+      &quot;axioms&quot;: [
+        &quot;Classical.choice&quot;,
+        &quot;Quot.sound&quot;,
+        &quot;propext&quot;
+      ],
+      &quot;declarations&quot;: 12968
+    },
+    &quot;Biased.driftFromDraws&quot;: {
+      &quot;axioms&quot;: [
+        &quot;Classical.choice&quot;,
+        &quot;Quot.sound&quot;,
+        &quot;propext&quot;
+      ],
+      &quot;declarations&quot;: 10149
+    },
+    &quot;Biased.exactMean&quot;: {
+      &quot;axioms&quot;: [
+        &quot;Classical.choice&quot;,
+        &quot;Quot.sound&quot;,
+        &quot;propext&quot;
+      ],
+      &quot;declarations&quot;: 12415
+    },
+    &quot;Biased.fast&quot;: {
+      &quot;axioms&quot;: [
+        &quot;Classical.choice&quot;,
+        &quot;Quot.sound&quot;,
+        &quot;propext&quot;
+      ],
+      &quot;declarations&quot;: 16135
+    },
+    &quot;Biased.fourShare&quot;: {
+      &quot;axioms&quot;: [
+        &quot;Classical.choice&quot;,
+        &quot;Quot.sound&quot;,
+        &quot;propext&quot;
+      ],
+      &quot;declarations&quot;: 10153
+    },
+    &quot;Biased.fromWindows&quot;: {
+      &quot;axioms&quot;: [
+        &quot;Classical.choice&quot;,
+        &quot;Quot.sound&quot;,
+        &quot;propext&quot;
+      ],
+      &quot;declarations&quot;: 14944
+    },
+    &quot;Biased.gain&quot;: {
+      &quot;axioms&quot;: [
+        &quot;Classical.choice&quot;,
+        &quot;Quot.sound&quot;,
+        &quot;propext&quot;
+      ],
+      &quot;declarations&quot;: 9857
+    },
+    &quot;Biased.interval&quot;: {
+      &quot;axioms&quot;: [
+        &quot;Classical.choice&quot;,
+        &quot;Quot.sound&quot;,
+        &quot;propext&quot;
+      ],
+      &quot;declarations&quot;: 7333
+    },
+    &quot;Biased.lapClock&quot;: {
+      &quot;axioms&quot;: [
+        &quot;Classical.choice&quot;,
+        &quot;Quot.sound&quot;,
+        &quot;propext&quot;
+      ],
+      &quot;declarations&quot;: 10027
+    },
+    &quot;Biased.localTurn&quot;: {
+      &quot;axioms&quot;: [
+        &quot;Classical.choice&quot;,
+        &quot;Quot.sound&quot;,
+        &quot;propext&quot;
+      ],
+      &quot;declarations&quot;: 6864
+    },
+    &quot;Biased.manyPorts&quot;: {
+      &quot;axioms&quot;: [
+        &quot;Classical.choice&quot;,
+        &quot;Quot.sound&quot;,
+        &quot;propext&quot;
+      ],
+      &quot;declarations&quot;: 7731
+    },
+    &quot;Biased.moment&quot;: {
+      &quot;axioms&quot;: [
+        &quot;Classical.choice&quot;,
+        &quot;Quot.sound&quot;,
+        &quot;propext&quot;
+      ],
+      &quot;declarations&quot;: 26472
+    },
+    &quot;Biased.observable&quot;: {
+      &quot;axioms&quot;: [
+        &quot;Classical.choice&quot;,
+        &quot;Quot.sound&quot;,
+        &quot;propext&quot;
+      ],
+      &quot;declarations&quot;: 14160
+    },
+    &quot;Biased.oneArmPower&quot;: {
+      &quot;axioms&quot;: [
+        &quot;Classical.choice&quot;,
+        &quot;Quot.sound&quot;,
+        &quot;propext&quot;
+      ],
+      &quot;declarations&quot;: 16906
+    },
+    &quot;Biased.physicalClock&quot;: {
+      &quot;axioms&quot;: [
+        &quot;Classical.choice&quot;,
+        &quot;Quot.sound&quot;,
+        &quot;propext&quot;
+      ],
+      &quot;declarations&quot;: 9964
+    },
+    &quot;Biased.powerTransfer&quot;: {
+      &quot;axioms&quot;: [
+        &quot;Classical.choice&quot;,
+        &quot;Quot.sound&quot;,
+        &quot;propext&quot;
+      ],
+      &quot;declarations&quot;: 7322
+    },
+    &quot;Biased.recordReversal&quot;: {
+      &quot;axioms&quot;: [
+        &quot;Classical.choice&quot;,
+        &quot;Quot.sound&quot;,
+        &quot;propext&quot;
+      ],
+      &quot;declarations&quot;: 16961
+    },
+    &quot;Biased.restore&quot;: {
+      &quot;axioms&quot;: [
+        &quot;Classical.choice&quot;,
+        &quot;Quot.sound&quot;,
+        &quot;propext&quot;
+      ],
+      &quot;declarations&quot;: 6423
+    },
+    &quot;Biased.sameWindow&quot;: {
+      &quot;axioms&quot;: [
+        &quot;Classical.choice&quot;,
+        &quot;Quot.sound&quot;,
+        &quot;propext&quot;
+      ],
+      &quot;declarations&quot;: 13619
+    },
+    &quot;Biased.signFloor&quot;: {
+      &quot;axioms&quot;: [
+        &quot;Classical.choice&quot;,
+        &quot;Quot.sound&quot;,
+        &quot;propext&quot;
+      ],
+      &quot;declarations&quot;: 12686
+    },
+    &quot;Biased.signID&quot;: {
+      &quot;axioms&quot;: [
+        &quot;Classical.choice&quot;,
+        &quot;Quot.sound&quot;,
+        &quot;propext&quot;
+      ],
+      &quot;declarations&quot;: 6856
+    },
+    &quot;Biased.singleTrade&quot;: {
+      &quot;axioms&quot;: [
+        &quot;Classical.choice&quot;,
+        &quot;Quot.sound&quot;,
+        &quot;propext&quot;
+      ],
+      &quot;declarations&quot;: 5211
+    },
+    &quot;Biased.squeezeFromWindows&quot;: {
+      &quot;axioms&quot;: [
+        &quot;Classical.choice&quot;,
+        &quot;Quot.sound&quot;,
+        &quot;propext&quot;
+      ],
+      &quot;declarations&quot;: 13687
+    },
+    &quot;Biased.squeezeRate&quot;: {
+      &quot;axioms&quot;: [
+        &quot;Classical.choice&quot;,
+        &quot;Quot.sound&quot;,
+        &quot;propext&quot;
+      ],
+      &quot;declarations&quot;: 9245
+    },
+    &quot;Biased.switchOdds&quot;: {
+      &quot;axioms&quot;: [
+        &quot;Classical.choice&quot;,
+        &quot;Quot.sound&quot;,
+        &quot;propext&quot;
+      ],
+      &quot;declarations&quot;: 7363
+    },
+    &quot;Biased.testTail&quot;: {
+      &quot;axioms&quot;: [
+        &quot;Classical.choice&quot;,
+        &quot;Quot.sound&quot;,
+        &quot;propext&quot;
+      ],
+      &quot;declarations&quot;: 26528
+    },
+    &quot;Biased.turnTotal&quot;: {
+      &quot;axioms&quot;: [
+        &quot;Classical.choice&quot;,
+        &quot;Quot.sound&quot;,
+        &quot;propext&quot;
+      ],
+      &quot;declarations&quot;: 12413
+    },
+    &quot;Biased.twoClocks&quot;: {
+      &quot;axioms&quot;: [
+        &quot;Classical.choice&quot;,
+        &quot;Quot.sound&quot;,
+        &quot;propext&quot;
+      ],
+      &quot;declarations&quot;: 14325
+    },
+    &quot;Biased.uniqueCylinder&quot;: {
+      &quot;axioms&quot;: [
+        &quot;Classical.choice&quot;,
+        &quot;Quot.sound&quot;,
+        &quot;propext&quot;
+      ],
+      &quot;declarations&quot;: 13445
+    },
+    &quot;Biased.upperTests&quot;: {
+      &quot;axioms&quot;: [
+        &quot;Classical.choice&quot;,
+        &quot;Quot.sound&quot;,
+        &quot;propext&quot;
+      ],
+      &quot;declarations&quot;: 26819
+    },
+    &quot;Biased.vanishing&quot;: {
+      &quot;axioms&quot;: [
+        &quot;Classical.choice&quot;,
+        &quot;Quot.sound&quot;,
+        &quot;propext&quot;
+      ],
+      &quot;declarations&quot;: 13712
+    }
+  },
+  &quot;requested&quot;: 51,
+  &quot;sha256&quot;: &quot;0cd45a3eae2b5012fa496fbb01e8de0c1e25ba2a0bd7b090fc3d1f260208206d&quot;
+}
+</pre></details><details id="file10"><summary>ReturnLaw/Turns.lean</summary><pre>import Rate.Reverse
+import Rate.Local
+open Real Filter
+open scoped Topology
+namespace Biased
+noncomputable section
+
+open TurmiteLean.Redraw.Probability.Rate
+
+/-- One site, with the exterior fixed. The common scale includes the
+probability of reaching the site. The two booleans record return routes. -/
+def pair (a b t v : ℝ) : Prop :=
+  ∃ (r l : Bool) (w : ℝ),
+    t = (w*a*visits l)*visits r - (w*b*visits r)*visits l ∧
+    v = (w*a*visits l)*visits r + (w*b*visits r)*visits l
+
+theorem localTurn {a b t v : ℝ} (norm : a+b=1) (row : pair a b t v) :
+    t = (a-b)*v := by
+  obtain ⟨r,l,w,rfl,rfl⟩ := row
+  linear_combination -w * visits l * visits r * (a-b) * norm
+
+/-- The sum over three possible exterior types, plus misses.
+Only the conditional total weights of those types are needed. -/
+def account (a b m L : ℝ) : Prop :=
+  ∃ (t v : ℕ → Fin 4 → ℝ),
+    (∀ i j, pair a b (t i j) (v i j)) ∧
+    HasSum (fun i =&gt; ∑ j, t i j) (2*m) ∧
+    HasSum (fun i =&gt; ∑ j, v i j) (L/2)
+
+theorem turnTotal {a b m L : ℝ} (norm : a+b=1) (ledger : account a b m L) :
+    (a-b)*L = 4*m := by
+  obtain ⟨t,v,rows,turns,reads⟩ := ledger
+  have h : HasSum (fun i =&gt; ∑ j, t i j) ((a-b)*(L/2)) := by
+    convert reads.mul_left (a-b) using 1
+    funext i
+    simp only [Finset.mul_sum, fun j =&gt; localTurn norm (rows i j)]
+  linarith [turns.unique h]
+
+theorem exactMean {a b m L : ℝ} (norm : a+b=1) (hb : b&lt;a)
+    (ledger : account a b m L) : L = 4*m/(a-b) := by
+  apply (eq_div_iff (sub_pos.mpr hb).ne&#x27;).2
+  rw [mul_comm, turnTotal norm ledger]
+
+/-- A biased free-letter switch. A distinct pair involving a closed loop
+agrees in half the labelings. -/
+theorem switchOdds (a b u v : ℝ) (d c e f : Bool)
+    (flux : u*b * freeChance d c = v*a * freeChance e f) :
+    u*b = v*a * (if d &amp;&amp; c then 2 else 1) / (if e &amp;&amp; f then 2 else 1) :=
+  fairOdds d c e f flux
+
+/-- Cancelling every restoring switch in a loop toggle. -/
+theorem restore {a b : ℝ} (ha : 0&lt;a) (hb : 0&lt;b) (n : ℕ) :
+    (a/b)^n*(b/a)^n = 1 := by
+  rw [← mul_pow, show a/b*(b/a)=1 by field_simp,one_pow]
+
+theorem singleTrade (old w letter : ℝ) :
+    old * (letter*w) = (old*letter)*w := mul_assoc _ _ _ |&gt;.symm
+
+theorem bondParameter {a b : ℝ} (ha : 0&lt;a) (hb : 0&lt;b) (bias : b&lt;a) :
+    (2*b/a)/(1+2*b/a) &lt; 2/3 := by
+  rw [div_lt_iff₀ (by positivity)]
+  field_simp
+  linarith
+
+/-- The return probabilities for the two arcs of a pair agree if the
+finite projected tables can be produced in both directions. -/
+theorem recordReversal {P Q : ℝ} (hp : 0≤P) (hq : 0≤Q)
+    (pq : tables P Q) (qp : tables Q P) : P = Q :=
+  reversal hp hq pq qp
+end
+end Biased
+</pre></details><details id="file11"><summary>ReturnLaw/Boundary.lean</summary><pre>import Mathlib.Analysis.SpecificLimits.Normed
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+open Real Filter
+open scoped Topology
+namespace Biased
+noncomputable section
+
+variable {Ω : Type}
+
+/-- First n cuts have all failed. -/
+def failed (cut : ℕ → Set Ω) (n : ℕ) : Set Ω :=
+  {ω | ∀ j &lt; n, ω ∉ cut j}
+
+/-- The low-edge cost is paid at each of K steps. -/
+theorem closeLow (c : ℝ) (hc : 0 ≤ c) (w : ℕ → ℝ) (mass : ℝ)
+    (high : mass/2 ≤ w 0) (K : ℕ)
+    (step : ∀ j &lt; K, c * w j ≤ w (j+1)) :
+    (c^K/2)*mass ≤ w K := by
+  induction K with
+  | zero =&gt; simpa using (show 1/2*mass ≤ w 0 by linarith)
+  | succ n ih =&gt;
+    rw [pow_succ]
+    calc
+      _ = c * ((c^n/2)*mass) := by ring
+      _ ≤ c*w n := mul_le_mul_of_nonneg_left (ih (fun i hi =&gt; step i (by omega))) hc
+      _ ≤ _ := step n (by omega)
+
+/-- Finite probability content. Only finite additivity is used. -/
+def content (P : Set Ω → ℝ) : Prop :=
+  P Set.univ = 1 ∧ (∀ A B, A ⊆ B → P A ≤ P B) ∧
+  (∀ A B, P (A ∪ B) ≤ P A + P B) ∧
+  ∀ A B, P (A ∩ B) + P (A \ B) = P A
+
+/-- Conditional lower bounds, expressed without division by the mass
+of earlier failures. No independence of the strips is required. -/
+def protectedCuts (P : Set Ω → ℝ) (cut : ℕ → Set Ω) (η : ℝ) (n : ℕ) : Prop :=
+  ∀ j &lt; n, η * P (failed cut j) ≤ P (failed cut j ∩ cut j)
+
+theorem block (P : Set Ω → ℝ) (hp : content P) (cut : ℕ → Set Ω)
+    {η : ℝ} (he : η ≤ 1) (n : ℕ) (ok : protectedCuts P cut η n) :
+    P (failed cut n) ≤ (1-η)^n := by
+  induction n with
+  | zero =&gt; simp [failed, hp.1]
+  | succ n ih =&gt;
+    have eq : failed cut (n+1) = failed cut n \ cut n := by
+      ext ω
+      change (∀ j &lt; n+1, ω ∉ cut j) ↔ (∀ j &lt; n, ω ∉ cut j) ∧ ω ∉ cut n
+      exact Nat.forall_lt_succ_right
+    rw [eq, pow_succ]
+    have h := mul_le_mul_of_nonneg_right
+      (ih (fun i hi =&gt; ok i (by omega))) (sub_nonneg.mpr he)
+    linarith [hp.2.2.2 (failed cut n) (cut n), ok n (by omega)]
+
+/-- The hitting probability at the radii with n available strips per side. -/
+theorem barrier (P : Set Ω → ℝ) (hp : content P)
+    (left right : ℕ → Set Ω) (high hit : Set Ω) {η : ℝ}
+    (he : η ≤ 1) (n : ℕ)
+    (l : protectedCuts P left η n) (r : protectedCuts P right η n)
+    (path : hit ⊆ high ∪ (failed left n ∪ failed right n)) :
+    P hit ≤ P high + 2*(1-η)^n := by
+  apply (hp.2.1 _ _ path).trans
+  apply (hp.2.2.1 _ _).trans
+  linarith [hp.2.2.1 (failed left n) (failed right n),
+    block P hp left he n l, block P hp right he n r]
+
+theorem decay (C q η : ℝ) (q0 : 0≤q) (q1 : q&lt;1) (ep : 0&lt;η) (e1 : η≤1) :
+    Tendsto (fun n : ℕ =&gt; C*((n:ℝ)^2*q^n) + 2*(1-η)^n) atTop (𝓝 0) := by
+  have t := (tendsto_pow_const_mul_const_pow_of_lt_one 2 q0 q1).const_mul C
+  have s := (tendsto_pow_atTop_nhds_zero_of_lt_one (sub_nonneg.mpr e1)
+    (show 1-η&lt;1 by linarith)).const_mul (2:ℝ)
+  simpa only [mul_zero, add_zero] using t.add s
+
+/-- The two limiting cylinder probabilities coincide if they are
+sandwiched by the ordered exploration coupling in every large box. -/
+theorem uniqueCylinder {A B C q η : ℝ} (q0 : 0≤q) (q1 : q&lt;1)
+    (ep : 0&lt;η) (e1 : η≤1)
+    (boxes : ∀ᶠ n : ℕ in atTop, ∃ (Ω : Type) (P : Set Ω → ℝ)
+      (l r : ℕ → Set Ω) (high hit : Set Ω), content P ∧
+      protectedCuts P l η n ∧ protectedCuts P r η n ∧
+      hit ⊆ high ∪ (failed l n ∪ failed r n) ∧
+      P high ≤ C*((n:ℝ)^2*q^n) ∧ |A-B| ≤ P hit) : A = B := by
+  have h : |A-B| ≤ 0 := by
+    apply ge_of_tendsto (decay C q η q0 q1 ep e1)
+    filter_upwards [boxes] with n hn
+    obtain ⟨U,P,l,r,H,E,hp,hl,hr,path,hHigh,hh⟩ := hn
+    exact hh.trans ((barrier P hp l r H E e1 n hl hr path).trans
+      (add_le_add_left hHigh _))
+  exact sub_eq_zero.mp (abs_nonpos_iff.mp h)
+end
+end Biased
+</pre></details><details id="file12"><summary>ReturnLaw/Screening.lean</summary><pre>import ReturnLaw.Law
+open Real Filter
+open scoped Topology
+namespace Biased
+noncomputable section
+
+open Finset
+variable {Ω : Type}
+
+/-- For a strip after j failures, rows i are off-strip assignments
+compatible with the failures. Masses need not be normalised.
+bad i h bounds a high crossing at the h-th test location. -/
+def fibers (P : Set Ω → ℝ) (cut : ℕ → Set Ω) (j K : ℕ) (c : ℝ) : Prop :=
+  ∃ (N H : ℕ) (weight : Fin N → ℝ) (bad : Fin N → Fin H → ℝ)
+      (good : Fin N → ℕ → ℝ),
+    P (failed cut j) = ∑ i, weight i ∧
+    P (failed cut j ∩ cut j) = ∑ i, good i K ∧
+    ∀ i, (∑ h, bad i h) ≤ weight i/2 ∧
+       weight i ≤ good i 0 + ∑ h, bad i h ∧
+       ∀ k &lt; K, c * good i k ≤ good i (k+1)
+
+/-- Only one-site comparisons for the low gates and a union bound
+in the off-strip fibers enter the repeated-cut estimate. -/
+theorem conditionalCuts {P : Set Ω → ℝ} {cut : ℕ → Set Ω} {n K : ℕ}
+    {c : ℝ} (hc : 0≤c) (data : ∀ j &lt; n, fibers P cut j K c) :
+    protectedCuts P cut (c^K/2) n := by
+  intro j hj
+  obtain ⟨N,H,w,b,g,allMass,success,rows⟩ := data j hj
+  rw [allMass,success,mul_sum]
+  apply sum_le_sum
+  intro i _
+  obtain ⟨small,total,step⟩ := rows i
+  exact closeLow c hc (g i) (w i) (by linarith) K step
+
+/-- The high path event, cut failures and exploration disagreement are
+local finite-box hypotheses. Both laws only need a common coupling. -/
+def window (A B C q c : ℝ) (K n : ℕ) : Prop :=
+  ∃ (Ω : Type) (P : Set Ω → ℝ) (l r : ℕ → Set Ω)
+    (high hit : Set Ω), content P ∧
+    (∀ j &lt; n, fibers P l j K c) ∧ (∀ j &lt; n, fibers P r j K c) ∧
+    hit ⊆ high ∪ (failed l n ∪ failed r n) ∧
+    P high ≤ C*((n:ℝ)^2*q^n) ∧ |A-B| ≤ P hit
+
+theorem sameWindow {A B C q c : ℝ} {K : ℕ}
+    (q0 : 0≤q) (q1 : q&lt;1) (cp : 0&lt;c) (c1 : c≤1)
+    (data : ∀ᶠ n in atTop, window A B C q c K n) :
+    A = B := by
+  have h := pow_le_one₀ cp.le c1 (n:=K)
+  apply uniqueCylinder (C:=C) (η:=c^K/2) q0 q1 (by positivity) (by linarith)
+  filter_upwards [data] with n d
+  obtain ⟨U,P,l,r,H,E,p,L,R,path,high,gap⟩ := d
+  exact ⟨U,P,l,r,H,E,p,conditionalCuts cp.le L,conditionalCuts cp.le R,path,high,gap⟩
+
+/-- A countable code for terminating arcs. A particular code is a
+cylinder event. Constants and starting scales can depend on that code. -/
+def arcComparison (x y : ℝ) : Prop :=
+  ∃ (C q c : ℝ) (K : ℕ), 0≤q ∧ q&lt;1 ∧ 0&lt;c ∧ c≤1 ∧
+    ∀ᶠ n in atTop, window x y C q c K n
+
+theorem arcEquality {x y : ℝ} (e : arcComparison x y) : x=y := by
+  obtain ⟨C,q,c,K,p,s,t,u,h⟩ := e
+  exact sameWindow p s t u h
+
+/-- The possible limits of an observable have countable arc
+decompositions. The reference weights are for one fixed candidate. -/
+def witnessed {Z : Type*} (test : ℕ → Z → ℝ) (f : Z → ℝ) (m : ℝ) : Prop :=
+  ∃ base score : ℕ → ℝ, HasSum (fun i =&gt; base i * score i) m ∧
+    ∀ z, (∀ j, test j z ≤ 0) → ∃ w : ℕ → ℝ,
+      HasSum (fun i =&gt; w i * score i) (f z) ∧ ∀ i, arcComparison (w i) (base i)
+
+theorem squeezeFromWindows {Z : Type*} {test : ℕ → Z → ℝ} {f : Z → ℝ} {m : ℝ}
+    (h : witnessed test f m) : signBoxes test f m := by
+  obtain ⟨base,score,total,allRows⟩ := h
+  intro ε he
+  refine ⟨m,m,le_rfl,le_rfl,by linarith,?_⟩
+  intro z pass
+  obtain ⟨w,s,eq⟩ := allRows z pass
+  have e : w = base := funext fun i =&gt; arcEquality (eq i)
+  rw [e] at s
+  simp [s.unique total]
+
+/-- Conditional strong law from finite probabilities of exploration,
+record limits, and the signed drift of the earlier paper. -/
+theorem fromWindows {Z : Type*} [TopologicalSpace Z] [SeqCompactSpace Z]
+    {d m : ℝ} (hd : 0&lt;d) (D T : ℕ → ℝ) (H : ℕ → ℕ)
+    (grow : Tendsto H atTop atTop)
+    (long : ∀ k : ℕ, 4*(k:ℝ) ≤ T k)
+    (finish : ∀ k, ∃ n : ℕ, T k=n ∧ H n=k)
+    (drift : Tendsto (fun t =&gt; D (H t)/t) atTop (𝓝 (d/4)))
+    (test : ℕ → Z → ℝ) (ct : ∀ j, Continuous (test j))
+    (f : Z → ℝ) (cf : Continuous f)
+    (data : witnessed test f m)
+    (record : ℕ → Z)
+    (sign : ∀ᶠ k in atTop, f (record k) = D k/k)
+    (pass : ∀ j, Tendsto (fun k =&gt; test j (record k)) atTop (𝓝 0)) :
+    d ≤ m ∧ Tendsto (fun t =&gt; (H t:ℝ)/t) atTop (𝓝 (d/(4*m))) ∧
+    Tendsto (fun k =&gt; T k/k) atTop (𝓝 (4*m/d)) :=
+  twoClocks hd D T H grow long finish drift test ct f cf
+    (squeezeFromWindows data) record sign pass
+end
+end Biased
+</pre></details><details id="file13"><summary>ReturnLaw/Clock.lean</summary><pre>import Rate.Compact
+import ReturnLaw.Turns
+open Real Filter
+open scoped Topology
+namespace Biased
+noncomputable section
+
+open TurmiteLean.Redraw.Probability.Rate
+
+/-- In a compact record space, passing each test in the limit suffices.
+There is no assumption that the full sequence of records converges. -/
+theorem observable {Z : Type*} [TopologicalSpace Z] [SeqCompactSpace Z]
+    (test : ℕ → Z → ℝ) (ct : ∀ j, Continuous (test j))
+    (f : Z → ℝ) (cf : Continuous f) (m : ℝ)
+    (identify : ∀ z, (∀ j, test j z ≤ 0) → f z = m)
+    (record : ℕ → Z) (pass : ∀ j, Tendsto (fun k =&gt; test j (record k)) atTop (𝓝 0)) :
+    Tendsto (fun k =&gt; f (record k)) atTop (𝓝 m) := by
+  rw [Metric.tendsto_nhds]
+  intro ε he
+  let extra : ℕ → Z → ℝ := fun j z =&gt; if j=0 then ε - dist (f z) m else test (j-1) z
+  have hc : ∀ j, Continuous (extra j) := by
+    intro j
+    by_cases h : j=0
+    · simp only [extra,h,ite_true]; exact continuous_const.sub (cf.dist continuous_const)
+    · simpa [extra,h] using ct (j-1)
+  have impossible : ∀ z, (∀ j, extra j z ≤ 0) → False := by
+    intro z hz
+    have eq := identify z (fun j =&gt; by simpa [extra] using hz (j+1))
+    simpa [extra,eq,he.not_ge] using hz 0
+  obtain ⟨J,a,ha,_,detect⟩ := finiteTests extra hc impossible
+  have ev : ∀ᶠ k : ℕ in atTop, ∀ j ∈ Finset.range J, test (j-1) (record k) &lt; a :=
+    (eventually_all_finset (Finset.range J)).mpr fun j _ =&gt;
+      (pass (j-1)).eventually (gt_mem_nhds ha)
+  filter_upwards [ev] with k hk
+  obtain ⟨j,hj,v⟩ := detect (record k)
+  have h := hk j (Finset.mem_range.mpr hj)
+  by_cases e : j=0 &lt;;&gt; simp only [extra,e,ite_true,ite_false] at v &lt;;&gt; linarith
+
+/-- If the records include empirical signs and a physical clock, the
+limiting average sign cannot be smaller than the bias. -/
+theorem signFloor {D T : ℕ → ℝ} {d m : ℝ}
+    (drift : Tendsto (fun k =&gt; D k/T k) atTop (𝓝 (d/4)))
+    (signs : Tendsto (fun k =&gt; D k/k) atTop (𝓝 m))
+    (long : ∀ᶠ k : ℕ in atTop, 4*(k:ℝ) ≤ T k) (hd : 0&lt;d) : d ≤ m := by
+  have q := drift.const_mul 4
+  rw [show 4*(d/4)=d by ring] at q
+  apply le_of_tendsto_of_tendsto q signs
+  filter_upwards [long, eventually_gt_atTop 0, drift.eventually
+    (lt_mem_nhds (show 0&lt;d/4 by positivity))] with k h hk hp
+  have kp : (0:ℝ)&lt;k := by exact_mod_cast hk
+  have tp : 0&lt;T k := by linarith
+  have dp := (lt_div_iff₀ tp).mp hp
+  change 4*(D k/T k) ≤ D k/k
+  rw [← mul_div_assoc, div_le_div_iff₀ tp kp]
+  nlinarith
+
+theorem lapClock {D T : ℕ → ℝ} {d m : ℝ}
+    (drift : Tendsto (fun k =&gt; D k/T k) atTop (𝓝 (d/4)))
+    (signs : Tendsto (fun k =&gt; D k/k) atTop (𝓝 m))
+    (long : ∀ᶠ k : ℕ in atTop, 4*(k:ℝ) ≤ T k) (hd : 0&lt;d) :
+    Tendsto (fun k =&gt; T k/k) atTop (𝓝 (4*m/d)) := by
+  have pos : 0&lt;d/4 := by positivity
+  have h := signs.div drift pos.ne&#x27;
+  rw [show m/(d/4)=4*m/d by ring] at h
+  refine h.congr&#x27; ?_
+  filter_upwards [long, eventually_gt_atTop 0,drift.eventually (lt_mem_nhds pos)]
+    with k h hk hp
+  have kp : (0:ℝ)&lt;k := by exact_mod_cast hk
+  have tp : 0&lt;T k := by linarith
+  have dp : 0 &lt; D k := by simpa using (lt_div_iff₀ tp).mp hp
+  change D k/k/(D k/T k)=T k/k
+  field_simp
+
+/-- H counts completed laps. At an arbitrary move, exactly those laps
+contribute to D. This is the transfer to the physical clock. -/
+theorem physicalClock {H : ℕ → ℕ} {D : ℕ → ℝ} {d m : ℝ}
+    (unbounded : Tendsto H atTop atTop)
+    (drift : Tendsto (fun t =&gt; D (H t)/t) atTop (𝓝 (d/4)))
+    (signs : Tendsto (fun k =&gt; D k/k) atTop (𝓝 m)) (hm : 0&lt;m) :
+    Tendsto (fun t =&gt; (H t:ℝ)/t) atTop (𝓝 (d/(4*m))) := by
+  have h := drift.div (signs.comp unbounded) hm.ne&#x27;
+  rw [show d/4/m=d/(4*m) by ring] at h
+  refine h.congr&#x27; ?_
+  filter_upwards [unbounded.eventually (eventually_gt_atTop 0), eventually_gt_atTop 0,
+    (signs.comp unbounded).eventually (lt_mem_nhds hm)] with t hk ht hp
+  have tp : (0:ℝ)&lt;t := by exact_mod_cast ht
+  have kp : (0:ℝ)&lt;H t := by exact_mod_cast hk
+  change 0 &lt; D (H t)/H t at hp
+  have dp : 0 &lt; D (H t) := by simpa using (lt_div_iff₀ kp).mp hp
+  change D (H t)/t/(D (H t)/H t)=(H t:ℝ)/t
+  field_simp
+
+theorem interval {d m lo hi : ℝ} (hd : 0&lt;d) (h : d≤m) (l : lo≤m) (u : m≤hi) :
+    d/(4*hi) ≤ d/(4*m) ∧ d/(4*m) ≤ d/(4*max d lo) := by
+  constructor
+  · exact div_le_div_of_nonneg_left hd.le (by linarith) (by linarith)
+  · have v := max_le h l
+    exact div_le_div_of_nonneg_left hd.le (by positivity) (by linarith)
+end
+end Biased
+</pre></details><details id="file14"><summary>ReturnLaw/Law.lean</summary><pre>import ReturnLaw.Clock
+import ReturnLaw.Boundary
+open Real Filter
+open scoped Topology
+namespace Biased
+noncomputable section
+
+open TurmiteLean.Redraw.Probability.Rate
+
+/-- The two finite expected signs bound every candidate. The interval
+can be chosen separately for each tolerance. -/
+def signBoxes {Z : Type*} (test : ℕ → Z → ℝ) (f : Z → ℝ) (m : ℝ) : Prop :=
+  ∀ ε : ℝ, 0&lt;ε → ∃ l u : ℝ, l ≤ m ∧ m ≤ u ∧ u-l &lt; ε ∧
+    ∀ z, (∀ j, test j z ≤ 0) → l ≤ f z ∧ f z ≤ u
+
+theorem signID {Z : Type*} {test : ℕ → Z → ℝ} {f : Z → ℝ} {m : ℝ}
+    (boxes : signBoxes test f m) (z : Z) (pass : ∀ j, test j z ≤ 0) :
+    f z = m := by
+  by_contra bad
+  obtain ⟨l,u,hl,hu,small,h⟩ := boxes _ (abs_pos.mpr (sub_ne_zero.mpr bad))
+  obtain ⟨a,b⟩ := h z pass
+  rcases le_total m (f z) with h|h
+  · rw [abs_of_nonneg (sub_nonneg.mpr h)] at small; linarith
+  · rw [abs_of_nonpos (sub_nonpos.mpr h)] at small; linarith
+
+/-- Main pathwise reduction. D k is the signed sum through k laps.
+Clock identities, compact records, tests and finite sign enclosures
+are explicit hypotheses. Neither rate limit is assumed. -/
+theorem twoClocks {Z : Type*} [TopologicalSpace Z] [SeqCompactSpace Z]
+    {d m : ℝ} (hd : 0&lt;d) (D T : ℕ → ℝ) (H : ℕ → ℕ)
+    (grow : Tendsto H atTop atTop)
+    (long : ∀ k : ℕ, 4*(k:ℝ) ≤ T k)
+    (finish : ∀ k, ∃ n : ℕ, T k=n ∧ H n=k)
+    (drift : Tendsto (fun t =&gt; D (H t)/t) atTop (𝓝 (d/4)))
+    (test : ℕ → Z → ℝ) (ct : ∀ j, Continuous (test j))
+    (f : Z → ℝ) (cf : Continuous f)
+    (boxes : signBoxes test f m)
+    (record : ℕ → Z)
+    (sign : ∀ᶠ k in atTop, f (record k) = D k/k)
+    (pass : ∀ j, Tendsto (fun k =&gt; test j (record k)) atTop (𝓝 0)) :
+    d ≤ m ∧ Tendsto (fun t =&gt; (H t:ℝ)/t) atTop (𝓝 (d/(4*m))) ∧
+    Tendsto (fun k =&gt; T k/k) atTop (𝓝 (4*m/d)) := by
+  have signs := (observable test ct f cf m (signID boxes) record pass).congr&#x27; sign
+  choose n clk count using finish
+  have large : Tendsto n atTop atTop := by
+    apply tendsto_atTop_mono (f := id) _ tendsto_id
+    intro k
+    have h := long k
+    rw [clk] at h
+    have q : (k:ℝ) ≤ n k := by linarith [Nat.cast_nonneg (α:=ℝ) k]
+    exact_mod_cast q
+  have endDrift : Tendsto (fun k =&gt; D k/T k) atTop (𝓝 (d/4)) := by
+    refine (drift.comp large).congr&#x27; (Eventually.of_forall fun k =&gt; ?_)
+    simp [clk,count]
+  have h := signFloor endDrift signs (Eventually.of_forall long) hd
+  exact ⟨h, physicalClock grow drift signs (hd.trans_le h),
+    lapClock endDrift signs (Eventually.of_forall long) hd⟩
+
+/-- Conditional on the duration ledger, the finite test argument works
+at the exact threshold, with constants common to all histories S. -/
+theorem fast {Z S : Type*} [TopologicalSpace Z] [SeqCompactSpace Z]
+    {a b m u : ℝ} (norm : a+b=1) (bias : b&lt;a) (hm : 0&lt;m)
+    (above : (a-b)/(4*m)&lt;u)
+    (test : ℕ → Z → ℝ) (ct : ∀ j, Continuous (test j))
+    (f : Z → ℝ) (boxes : signBoxes test f m)
+    (ledger : ∀ z, (∀ j, test j z ≤ 0) → ∃ L, L≤1/u ∧ account a b (f z) L)
+    (mass : S → ℕ → ℝ) (unit : ∀ s t, mass s t ≤ 1)
+    (records : ∀ J s t, 0&lt;t → sample test J ⌈u*(t:ℕ)⌉₊ 0 (mass s t)) :
+    ∃ c C : ℝ, 0&lt;c ∧ 0&lt;C ∧ ∀ s t, 0&lt;t → mass s t ≤ C*exp (-c*t) := by
+  have d := sub_pos.mpr bias
+  have up : 0&lt;u := lt_trans (by positivity) above
+  have impossible : ∀ z, (∀ j, test j z ≤ 0) → False := by
+    intro z pass
+    obtain ⟨L,le,data⟩ := ledger z pass
+    rw [signID boxes z pass] at data
+    rw [exactMean norm bias data] at le
+    have h := (div_le_div_iff₀ d up).mp le
+    linarith [(div_lt_iff₀ (by positivity : 0&lt;4*m)).mp above]
+  obtain ⟨J,r,hr,est⟩ := rare test ct impossible
+  refine ⟨u*r^2, (J:ℝ)+exp r, by positivity, by positivity, ?_⟩
+  intro s t ht
+  let k := ⌈u*(t:ℝ)⌉₊
+  have kt : u*t ≤ (k:ℝ) := Nat.le_ceil _
+  have kp : 0 &lt; (k:ℝ) := lt_of_lt_of_le (by positivity) kt
+  by_cases big : 1/(k:ℝ) ≤ r
+  · apply (est k 0 _ hr.le big (records J s t ht)).trans
+    apply mul_le_mul (by linarith [exp_pos r]) _ (exp_pos _).le (by positivity)
+    apply exp_le_exp.mpr
+    nlinarith [mul_le_mul_of_nonneg_right kt (sq_nonneg r)]
+  · have small := (lt_div_iff₀ kp).mp (not_le.mp big)
+    have aux := mul_le_mul_of_nonneg_left kt hr.le
+    have lim : 0 ≤ r + -(u*r^2)*(t:ℝ) := by
+      nlinarith [mul_le_mul_of_nonneg_left (aux.trans small.le) hr.le]
+    apply (unit s t).trans
+    apply le_trans _ (mul_le_mul_of_nonneg_right (le_add_of_nonneg_left
+      (Nat.cast_nonneg (α := ℝ) J)) (exp_pos _).le)
+    rw [← exp_add]
+    exact one_le_exp_iff.mpr lim
+end
+end Biased
+</pre></details><details id="file15"><summary>ReturnLaw/Drift.lean</summary><pre>import ReturnLaw.Screening
+import ReturnLaw.Balance
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+open Real Filter
+open scoped Topology
+namespace Biased
+noncomputable section
+
+
+/-- At time t, K is the number of finished laps, T their total
+duration, M the fresh draws used in those laps and N the pending count.
+Z is the sum of the M fresh signs. P is the signed pending sum. -/
+theorem driftFromDraws {d : ℝ} (K : ℕ → ℕ) (D T M N Z P : ℕ → ℝ)
+    (count : ∀ t, 4*M t = T t+2*N t)
+    (turns : ∀ t, 2*D (K t) = 2*Z t - P t) (locks : ∀ t, |P t| ≤ N t)
+    (small : Tendsto (fun t =&gt; N t/t) atTop (𝓝 0))
+    (rest : Tendsto (fun t : ℕ =&gt; ((t:ℝ)-T t)/t) atTop (𝓝 0))
+    (fresh : Tendsto (fun t =&gt; Z t/M t) atTop (𝓝 d)) :
+    Tendsto (fun t : ℕ =&gt; D (K t)/t) atTop (𝓝 (d/4)) := by
+  have draws : Tendsto (fun t =&gt; M t/t) atTop (𝓝 (1/4)) := by
+    have h := ((tendsto_const_nhds (x:=(1:ℝ))).sub rest).add (small.const_mul 2)
+    have v := h.div_const 4
+    simp only [mul_zero, sub_zero, add_zero] at v
+    refine v.congr&#x27; ?_
+    filter_upwards [eventually_gt_atTop 0] with t ht
+    have tp : (0:ℝ)&lt;t := by exact_mod_cast ht
+    change (1-((t:ℝ)-T t)/t+2*(N t/t))/4 = M t/t
+    field_simp
+    linarith [count t]
+  have pend : Tendsto (fun t =&gt; P t/t) atTop (𝓝 0) := by
+    have neg := small.neg
+    rw [neg_zero] at neg
+    apply tendsto_of_tendsto_of_tendsto_of_le_of_le&#x27; neg small
+    · exact Eventually.of_forall fun t =&gt; by
+        simp only [← neg_div]
+        exact div_le_div_of_nonneg_right (abs_le.mp (locks t)).1 (by positivity)
+    · exact Eventually.of_forall fun t =&gt;
+        div_le_div_of_nonneg_right (abs_le.mp (locks t)).2 (by positivity)
+  have h := (fresh.mul draws).sub (pend.div_const 2)
+  rw [show d*(1/4)-0/2=d/4 by ring] at h
+  refine h.congr&#x27; ?_
+  filter_upwards [eventually_gt_atTop 0,draws.eventually
+    (lt_mem_nhds (show (0:ℝ)&lt;1/4 by norm_num))] with t ht pos
+  have tp : (0:ℝ)&lt;t := by exact_mod_cast ht
+  have mp : 0&lt;M t := by simpa using (lt_div_iff₀ tp).mp pos
+  change Z t/M t*(M t/t)-P t/t/2 = D (K t)/t
+  field_simp
+  linarith [turns t]
+
+/-- Fraction of physical moves spent in four-move laps, including
+at most four moves in an unfinished lap. -/
+theorem fourShare {K : ℕ → ℕ} {F B : ℕ → ℝ} {f r : ℝ}
+    (freq : Tendsto (fun k =&gt; F k/k) atTop (𝓝 f))
+    (grow : Tendsto K atTop atTop)
+    (rate : Tendsto (fun t : ℕ =&gt; (K t:ℝ)/t) atTop (𝓝 r))
+    (partialLap : ∀ t, 4*F (K t) ≤ B t ∧ B t ≤ 4*F (K t)+4) :
+    Tendsto (fun t =&gt; B t/t) atTop (𝓝 (4*r*f)) := by
+  have lo : Tendsto (fun t : ℕ =&gt; 4*F (K t)/t) atTop (𝓝 (4*r*f)) := by
+    refine ((rate.const_mul 4).mul (freq.comp grow)).congr&#x27; ?_
+    filter_upwards [grow.eventually (eventually_gt_atTop 0)] with t h
+    have kp : (0:ℝ)&lt;K t := by exact_mod_cast h
+    change 4*((K t:ℝ)/t)*(F (K t)/K t) = 4*F (K t)/t
+    field_simp
+  have up := lo.add (tendsto_const_nhds (x:=(4:ℝ)) |&gt;.div_atTop tendsto_natCast_atTop_atTop)
+  rw [add_zero] at up
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le&#x27; lo up
+  · exact Eventually.of_forall fun t =&gt;
+      div_le_div_of_nonneg_right (partialLap t).1 (by positivity)
+  · exact Eventually.of_forall fun t =&gt; by
+      rw [← add_div]
+      exact div_le_div_of_nonneg_right (partialLap t).2 (by positivity)
+
+theorem oneArmPower {d m C ε : ℝ} (hd : 0&lt;d) (hm : 0&lt;m) (hc : 0&lt;C)
+    (input : m ≤ C*d^((1:ℝ)/8-ε)) :
+    (1/(4*C))*d^((7:ℝ)/8+ε) ≤ d/(4*m) := by
+  apply powerTransfer hm input (by positivity)
+  rw [show (1/(4*C))*d^((7:ℝ)/8+ε)*(4*(C*d^((1:ℝ)/8-ε))) =
+    d^((7:ℝ)/8+ε)*d^((1:ℝ)/8-ε) by field_simp,
+    ← Real.rpow_add hd, show (7:ℝ)/8+ε+(1/8-ε) = 1 by ring, Real.rpow_one]
+end
+end Biased
+</pre></details><details id="file16"><summary>ReturnLaw/Probability.lean</summary><pre>import ReturnLaw.Drift
+import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
+import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+open Real Filter
+open scoped Topology
+namespace Biased
+noncomputable section
+
+open MeasureTheory Set TurmiteLean.Redraw.Probability.Rate
+open scoped ENNReal
+
+variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+
+/-- Integrable bounded differences with zero mean against tilts
+of the past. This formulation also covers countable path spaces. -/
+def increments (μ : Measure Ω) (S : ℕ → Ω → ℝ) : Prop :=
+  (∀ ω, S 0 ω = 0) ∧ (∀ n ω, |S (n+1) ω - S n ω| ≤ 1) ∧
+  ∀ n a, Integrable (fun ω =&gt; exp (a*S n ω)) μ ∧
+    Integrable (fun ω =&gt; exp (a*S n ω) * (S (n+1) ω - S n ω)) μ ∧
+    (∫ ω, exp (a*S n ω) * (S (n+1) ω - S n ω) ∂μ) = 0
+
+theorem moment {S : ℕ → Ω → ℝ} (h : increments μ S) {a : ℝ}
+    (ha : |a|≤1) (n : ℕ) :
+    (∫ ω, exp (a*S n ω) ∂μ) ≤ exp (n*a^2) := by
+  induction n with
+  | zero =&gt; simp [h.1]
+  | succ n ih =&gt;
+    obtain ⟨i,j,z⟩ := h.2.2 n a
+    calc
+      _ ≤ ∫ ω, (exp (a*S n ω)*exp (a^2) +
+          exp (a*S n ω)*(S (n+1) ω-S n ω)*a) ∂μ := by
+        apply integral_mono (h.2.2 (n+1) a).1 ((i.mul_const _).add (j.mul_const _))
+        intro ω
+        have v := mul_le_mul_of_nonneg_left (mgf (h.2.1 n ω) ha) (exp_pos (a*S n ω)).le
+        rw [← exp_add, show a*S n ω + a*(S (n+1) ω-S n ω) = a*S (n+1) ω by ring] at v
+        dsimp
+        linarith
+      _ ≤ _ := by
+        rw [integral_add (i.mul_const _) (j.mul_const _),integral_mul_const,
+          integral_mul_const,z,zero_mul,add_zero,Nat.cast_succ,add_mul,one_mul,exp_add]
+        exact mul_le_mul_of_nonneg_right ih (exp_pos _).le
+
+theorem testTail {S : ℕ → Ω → ℝ} (h : increments μ S) {a : ℝ}
+    (hp : 0&lt;a) (ha : a≤1) (n : ℕ) :
+    μ.real {ω | 2*a*n ≤ S n ω} ≤ exp (-(a^2)*n) := by
+  have u := (mul_meas_ge_le_integral_of_nonneg
+    (Eventually.of_forall fun ω =&gt; (exp_pos (a*S n ω)).le)
+    (h.2.2 n a).1 (exp (a*(2*a*n)))).trans
+    (moment h (by rwa [abs_of_pos hp]) n)
+  have e : {ω | exp (a*(2*a*n)) ≤ exp (a*S n ω)} = {ω | 2*a*n ≤ S n ω} := by
+    ext ω
+    exact exp_le_exp.trans (mul_le_mul_iff_right₀ hp)
+  rw [e] at u
+  apply (mul_le_mul_iff_right₀ (exp_pos (a*(2*a*n)))).mp
+  rw [← exp_add, show a*(2*a*n)+ -(a^2)*n=n*a^2 by ring]
+  exact u
+
+theorem upperTests {S : ℕ → Ω → ℝ} (h : increments μ S) {a : ℝ}
+    (hp : 0&lt;a) (ha : a≤1) :
+    ∀ᵐ ω ∂μ, ∀ᶠ n : ℕ in atTop, S n ω &lt; 2*a*n := by
+  let A := fun n : ℕ =&gt; {ω | 2*a*n ≤ S n ω}
+  have s := summable_geometric_of_lt_one (exp_pos (-(a^2))).le
+    (exp_lt_one_iff.mpr (by nlinarith))
+  have g : Summable (fun n =&gt; μ.real (A n)) := by
+    apply Summable.of_norm_bounded s
+    intro n
+    rw [Real.norm_eq_abs, abs_of_nonneg measureReal_nonneg, ← exp_nat_mul, mul_comm (n:ℝ)]
+    exact testTail h hp ha n
+  have v : (∑&#x27; n, μ (A n)) ≠ ∞ := by
+    simpa only [measureReal_def, ENNReal.ofReal_toReal (measure_ne_top μ _)] using
+      g.tsum_ofReal_ne_top
+  simpa [A,not_le] using ae_eventually_notMem v
+
+theorem averageTests {S : ℕ → Ω → ℝ} (h : increments μ S)
+    (q : increments μ (fun n ω =&gt; -S n ω)) :
+    ∀ᵐ ω ∂μ, Tendsto (fun n : ℕ =&gt; S n ω/n) atTop (𝓝 0) := by
+  have ev : ∀ᵐ ω ∂μ, ∀ j : ℕ, ∀ᶠ n : ℕ in atTop,
+      |S n ω| &lt; 2*(1/((j:ℝ)+1))*n := by
+    refine ae_all_iff.mpr fun j =&gt; ?_
+    have hp : (0:ℝ)&lt;1/((j:ℝ)+1) := by positivity
+    have ha : (1:ℝ)/((j:ℝ)+1)≤1 := div_le_one_of_le₀ (by simp) (by positivity)
+    filter_upwards [upperTests h hp ha,upperTests q hp ha] with ω p r
+    filter_upwards [p,r] with n l u
+    exact abs_lt.mpr ⟨by linarith,l⟩
+  filter_upwards [ev] with ω ok
+  refine Metric.tendsto_nhds.mpr fun ε he =&gt; ?_
+  have z := tendsto_one_div_add_atTop_nhds_zero_nat.const_mul (2:ℝ)
+  rw [mul_zero] at z
+  obtain ⟨j,hj⟩ := (z.eventually (gt_mem_nhds he)).exists
+  filter_upwards [ok j,eventually_gt_atTop 0] with n hn pos
+  rw [Real.dist_eq,sub_zero,abs_div,abs_of_nonneg (show (0:ℝ)≤(n:ℝ) by positivity)]
+  exact lt_trans ((div_lt_iff₀ (by positivity : (0:ℝ)&lt;n)).mpr hn) hj
+
+/-- Countably many tests, including either sign of each difference.
+The choice of a compact budget can be eventual along the sample path. -/
+theorem almostSure {Z : Type*} [TopologicalSpace Z] [SeqCompactSpace Z]
+    {d m : ℝ} (hd : 0&lt;d)
+    (D T : Ω → ℕ → ℝ) (H : Ω → ℕ → ℕ)
+    (test : ℕ → Z → ℝ) (ct : ∀ j, Continuous (test j))
+    (f : Z → ℝ) (cf : Continuous f)
+    (data : witnessed test f m)
+    (S : ℕ → ℕ → Ω → ℝ)
+    (center : ∀ j, increments μ (S j) ∧ increments μ (fun k ω =&gt; -S j k ω))
+    (paths : ∀ᵐ ω ∂μ, Tendsto (H ω) atTop atTop ∧
+      (∀ k : ℕ, 4*(k:ℝ) ≤ T ω k) ∧ (∀ k, ∃ n : ℕ, T ω k=n ∧ H ω n=k) ∧
+      Tendsto (fun t =&gt; D ω (H ω t)/t) atTop (𝓝 (d/4)) ∧
+      ∃ r : ℕ → Z, (∀ᶠ k in atTop, f (r k) = D ω k/k) ∧
+        ∀ j, (∀ᶠ k in atTop, test j (r k) = S j k ω/k) ∨
+          (∀ᶠ k in atTop, test j (r k) = 1/((k:ℝ)+1))) :
+    ∀ᵐ ω ∂μ, d ≤ m ∧
+      Tendsto (fun t : ℕ =&gt; (H ω t:ℝ)/t) atTop (𝓝 (d/(4*m))) ∧
+      Tendsto (fun k =&gt; T ω k/k) atTop (𝓝 (4*m/d)) := by
+  have allTests : ∀ᵐ ω ∂μ, ∀ j,
+      Tendsto (fun k =&gt; S j k ω/k) atTop (𝓝 0) :=
+    ae_all_iff.mpr fun j =&gt; averageTests (center j).1 (center j).2
+  filter_upwards [paths,allTests] with ω p h
+  obtain ⟨grow,long,finish,drift,r,sign,rep⟩ := p
+  refine fromWindows hd (D ω) (T ω) (H ω) grow long finish drift test ct f cf data r sign ?_
+  intro j
+  rcases rep j with a|b
+  · exact (h j).congr&#x27; (a.mono fun _ he =&gt; he.symm)
+  · exact tendsto_one_div_add_atTop_nhds_zero_nat.congr&#x27; (b.mono fun _ he =&gt; he.symm)
+
+end
+end Biased
+</pre></details><details id="file17"><summary>ReturnLaw/Balance.lean</summary><pre>import ReturnLaw.Law
+import Rate.Perimeter
+open Real Filter
+open scoped Topology
+namespace Biased
+noncomputable section
+
+open Finset
+open TurmiteLean.Redraw.Probability.Rate
+
+/-- A ball where a component cannot be marked unless it reaches the
+ball boundary. Multiply the fair odds by the minority/majority ratio. -/
+theorem biasedWiring {j l w : Bool} (p : j = true → w = true)
+    (t : l = true → w = true) {a b : ℝ} (ha : 0&lt;a) (hb : 0≤b) :
+    b/a * odds j l ≤ b/a * (if w then 2 else 1/2) :=
+  mul_le_mul_of_nonneg_left (wired p t) (by positivity)
+
+/-- S = total expected signs, V = total expected interior reads.
+Lengths n are comparable to 1/d. Constants absorb bounded row offsets. -/
+theorem manyPorts {n : ℕ} {a b C m S V outside : ℝ} {α : ℕ → ℝ}
+    (hn : 0 &lt; (n:ℝ)) (norm : a+b=1) (bias : b&lt;a)
+    (scale : (a-b)*n ≤ 2)
+    {ι : Type} [Fintype ι] (turn visits : ι → ℝ)
+    (rows : ∀ i, pair a b (turn i) (visits i))
+    (ports : n*m ≤ S) (total : 2*S = (∑ i, turn i) + outside)
+    (readSum : ∑ i, visits i = V)
+    (reads : V ≤ C*n*(∑ i ∈ range n, α i))
+    (nonneg : 0 ≤ C*(∑ i ∈ range n, α i))
+    (exc : outside ≤ 8*C*((∑ i ∈ range n, α i) + n*α n)) :
+    m ≤ 5*C*((n:ℝ)⁻¹*∑ i ∈ range n, α i) + 4*C*α n := by
+  have h : ∑ i, turn i = (a-b)*V := by
+    rw [← readSum, Finset.mul_sum]
+    exact sum_congr rfl fun i _ =&gt; localTurn norm (rows i)
+  have v := mul_le_mul_of_nonneg_left reads (sub_pos.mpr bias).le
+  have p := mul_le_mul_of_nonneg_right scale nonneg
+  apply le_of_mul_le_mul_left _ hn
+  rw [h] at total
+  rw [show (n:ℝ) * (5*C*((n:ℝ)⁻¹*∑ i ∈ range n, α i) + 4*C*α n) =
+        5*C*(∑ i ∈ range n, α i) + n*(4*C*α n) by field_simp]
+  linarith
+
+theorem vanishing {α m : ℕ → ℝ} {C : ℝ}
+    (decay : Tendsto α atTop (𝓝 0)) (pos : ∀ᶠ n in atTop, 0&lt;m n)
+    (bound : ∀ᶠ n : ℕ in atTop,
+      m n ≤ 5*C*((n:ℝ)⁻¹*∑ i ∈ range n, α i) + 4*C*α n) :
+    Tendsto m atTop (𝓝 0) := by
+  have upper := (decay.cesaro.const_mul (5*C)).add (decay.const_mul (4*C))
+  simp only [mul_zero,add_zero] at upper
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le&#x27;
+    tendsto_const_nhds upper (pos.mono fun i hi =&gt; hi.le) bound
+
+theorem gain {d m : ℕ → ℝ} (hd : ∀ᶠ i in atTop, 0&lt;d i)
+    (hm : ∀ᶠ i in atTop, 0&lt;m i) (lim : Tendsto m atTop (𝓝 0)) :
+    Tendsto (fun i =&gt; d i/(4*m i)/d i) atTop atTop := by
+  rw [tendsto_atTop]
+  intro B
+  have l := lim.const_mul (4*B)
+  rw [mul_zero] at l
+  filter_upwards [hd,hm,l.eventually (gt_mem_nhds zero_lt_one)] with i hp hq small
+  rw [le_div_iff₀ hp, le_div_iff₀ (by positivity : 0&lt;4*m i)]
+  change 4*B*m i &lt; 1 at small
+  nlinarith [mul_lt_mul_of_pos_left small hp]
+
+/-- Any positive envelope A for m gives r ≥ d/(4A). -/
+theorem powerTransfer {d m A L : ℝ} (hm : 0&lt;m) (bound : m≤A)
+    (hl : 0≤L) (target : L*(4*A) ≤ d) : L ≤ d/(4*m) := by
+  rw [le_div_iff₀ (by positivity : 0&lt;4*m)]
+  exact (mul_le_mul_of_nonneg_left (by linarith : 4*m ≤ 4*A) hl).trans target
+
+theorem squeezeRate {X : Type*} [TopologicalSpace X] {x : X}
+    {r : X → ℝ} (boxes : ∀ ε : ℝ, 0&lt;ε → ∃ lo hi : X → ℝ,
+      ContinuousAt lo x ∧ ContinuousAt hi x ∧
+      (∀ᶠ y in 𝓝 x, lo y ≤ r y ∧ r y ≤ hi y) ∧ hi x-lo x &lt; ε) :
+    ContinuousAt r x := by
+  rw [ContinuousAt,Metric.tendsto_nhds]
+  intro ε h
+  obtain ⟨l,u,cl,cu,b,s⟩ := boxes ε h
+  have base := b.self_of_nhds
+  have lp := cl.eventually (lt_mem_nhds (show r x - ε &lt; l x by linarith [base.2]))
+  have up := cu.eventually (gt_mem_nhds (show u x &lt; r x + ε by linarith [base.1]))
+  filter_upwards [lp,up,b] with y low high bb
+  rw [Real.dist_eq, abs_lt]
+  constructor &lt;;&gt; linarith [bb.1,bb.2]
+end
+end Biased
+</pre></details><details id="file18"><summary>verification/roots.tsv</summary><pre>name	kind	line	body	type
+Biased.biasedWiring	thm	520077	472495	472437
+Biased.manyPorts	thm	576852	524174	520189
+Biased.vanishing	thm	1029312	938917	938741
+Biased.gain	thm	1030529	940090	939158
+Biased.powerTransfer	thm	1030896	940454	940105
+Biased.squeezeRate	thm	1033435	942938	940713
+Biased.failed	def	1033462	942960	942944
+Biased.closeLow	thm	1037778	947059	945760
+Biased.content	def	1037842	947121	947063
+Biased.protectedCuts	def	1037871	947147	947125
+Biased.block	thm	1039838	949019	947765
+Biased.barrier	thm	1040681	949859	949062
+Biased.decay	thm	1096217	1001855	1001633
+Biased.uniqueCylinder	thm	1112905	1017136	1015971
+Biased.observable	thm	1188238	1087154	1085756
+Biased.signFloor	thm	1190097	1088990	1087490
+Biased.lapClock	thm	1194066	1092757	1091696
+Biased.physicalClock	thm	1195051	1093739	1092787
+Biased.interval	thm	1195962	1094633	1093913
+Biased.driftFromDraws	thm	1201622	1099994	1096296
+Biased.fourShare	thm	1202842	1101177	1100481
+Biased.oneArmPower	thm	1423850	1309278	1308051
+Biased.signBoxes	def	1423885	1309311	1309282
+Biased.signID	thm	1424822	1310227	1309342
+Biased.twoClocks	thm	1425737	1311115	1310353
+Biased.fast	thm	1442247	1326955	1324731
+Biased.increments	def	2245114	2077141	2077083
+Biased.moment	thm	2373341	2197753	2195841
+Biased.testTail	thm	2385780	2209729	2209144
+Biased.upperTests	thm	2418449	2240304	2239811
+Biased.averageTests	thm	2419919	2241767	2240327
+Biased.almostSure	thm	2425626	2247354	2246061
+Biased.fibers	def	2419990	2241833	2241772
+Biased.conditionalCuts	thm	2421527	2243339	2241966
+Biased.window	def	2420044	2241885	2241838
+Biased.sameWindow	thm	2423379	2245170	2243361
+Biased.arcComparison	def	2420073	2241912	340192
+Biased.arcEquality	thm	2423664	2245440	2245175
+Biased.witnessed	def	2420108	2241944	1309282
+Biased.squeezeFromWindows	thm	2424077	2245844	2245454
+Biased.fromWindows	thm	2424156	2245915	2245866
+Biased.pair	def	543925	494412	494380
+Biased.localTurn	thm	562203	510540	508561
+Biased.account	def	1425890	1311246	494380
+Biased.turnTotal	thm	1428638	1313787	1312574
+Biased.exactMean	thm	1428732	1313879	1313797
+Biased.switchOdds	thm	2427588	2249292	2249275
+Biased.restore	thm	2427852	2249554	2249306
+Biased.singleTrade	thm	2427878	2249577	2249562
+Biased.bondParameter	thm	2428674	2250359	2249622
+Biased.recordReversal	thm	2450566	2271766	2271734
+</pre></details><details id="file19"><summary>verification/axioms.txt</summary><pre>&#x27;Biased.biasedWiring&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.manyPorts&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.vanishing&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.gain&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.powerTransfer&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.squeezeRate&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.failed&#x27; does not depend on any axioms
+&#x27;Biased.closeLow&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.content&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.protectedCuts&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.block&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.barrier&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.decay&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.uniqueCylinder&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.observable&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.signFloor&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.lapClock&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.physicalClock&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.interval&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.driftFromDraws&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.fourShare&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.oneArmPower&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.signBoxes&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.signID&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.twoClocks&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.fast&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.increments&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.moment&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.testTail&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.upperTests&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.averageTests&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.almostSure&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.fibers&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.conditionalCuts&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.window&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.sameWindow&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.arcComparison&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.arcEquality&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.witnessed&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.squeezeFromWindows&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.fromWindows&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.pair&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.localTurn&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.account&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.turnTotal&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.exactMean&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.switchOdds&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.restore&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.singleTrade&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.bondParameter&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+&#x27;Biased.recordReversal&#x27; depends on axioms: [propext, Classical.choice, Quot.sound]
+</pre></details><details id="file20"><summary>verification/controls.log</summary><pre>Remove Classical.choice from the permitted axioms.
+Rejected (status 1).
+Error: export file declares unpermitted axiom &quot;Classical.choice&quot;
+
+run with `-h` or `--help` for help
+
+Biased.uniqueCylinder at line 1112905. Replace body 1017136 with its statement 1015971.
+Rejected (status 101).
+thread &#x27;thread_0&#x27; (858929) panicked at src/tc.rs:988:71:
+assertion failed: self.def_eq(u, v)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+Biased.recordReversal at line 2450566. Replace body 2271766 with its statement 2271734.
+Rejected (status 101).
+thread &#x27;thread_1&#x27; (858937) panicked at src/tc.rs:988:71:
+assertion failed: self.def_eq(u, v)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+Biased.almostSure at line 2425626. Replace body 2247354 with its statement 2246061.
+Rejected (status 101).
+thread &#x27;thread_0&#x27; (858952) panicked at src/tc.rs:988:71:
+assertion failed: self.def_eq(u, v)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+Biased.fast at line 1442247. Replace body 1326955 with its statement 1324731.
+Rejected (status 101).
+thread &#x27;thread_0&#x27; (858955) panicked at src/tc.rs:988:71:
+assertion failed: self.def_eq(u, v)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+Biased.manyPorts at line 576852. Replace body 524174 with its statement 520189.
+Rejected (status 101).
+thread &#x27;thread_1&#x27; (859045) panicked at src/tc.rs:988:71:
+assertion failed: self.def_eq(u, v)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+Biased.gain at line 1030529. Replace body 940090 with its statement 939158.
+Rejected (status 101).
+thread &#x27;thread_0&#x27; (859225) panicked at src/tc.rs:988:71:
+assertion failed: self.def_eq(u, v)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+Biased.interval at line 1195962. Replace body 1094633 with its statement 1093913.
+Rejected (status 101).
+thread &#x27;thread_0&#x27; (859243) panicked at src/tc.rs:988:71:
+assertion failed: self.def_eq(u, v)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+</pre></details><details id="file21"><summary>calculation/Bounds.py</summary><pre>&quot;&quot;&quot;Run python3 Bounds.py next to Box.csv. All comparisons are rational.
+Intervals for dynamic rates are conditional on the proposed argument.
+&quot;&quot;&quot;
+from fractions import Fraction as F
+from collections import defaultdict
+import csv
+boxes = defaultdict(list)
+with open(&#x27;Box.csv&#x27;) as src:
+    for row in list(csv.reader(src))[1:]:
+        w,h,k,left,right = map(int,row)
+        boxes[w,h].append((k,left,right))
+def plus(box,a):
+    p,q = a.numerator,a.denominator-a.numerator
+    z = m = 0
+    for k,left,right in boxes[box]:
+        f = p**k*q**(box[0]*box[1]-k)
+        z += (right+left)*f
+        m += (right-left)*f
+    return F(m,z)
+def interval(a):
+    d,b = 2*a-1,1-a
+    prior = d/(4*(1-2*b*b/(1+a*a)))
+    hi = min(plus(box,a) for box in boxes)
+    lo = max(-plus(box,b) for box in boxes)
+    assert hi&gt;=max(lo,d)
+    return prior,max(prior,d/(4*hi)),d/(4*max(d,lo))
+if __name__==&#x27;__main__&#x27;:
+    for p in [&#x27;51/100&#x27;,&#x27;11/20&#x27;,&#x27;3/5&#x27;,&#x27;2/3&#x27;,&#x27;7/10&#x27;,&#x27;3/4&#x27;,&#x27;4/5&#x27;,&#x27;9/10&#x27;,&#x27;19/20&#x27;,&#x27;99/100&#x27;]:
+        print(p,*[&#x27;%.9f&#x27;%float(x) for x in interval(F(p))])
+</pre></details><details id="file22"><summary>calculation/README.md</summary><pre># Finite computations for section 5
+
+Use a fresh copy of this directory, Python 3.10 or later, and a C++17 compiler. Keep assertions enabled. No external Python packages are needed.
+
+```sh
+set -e
+cp Box.csv original-box.csv
+cp Intervals.csv original-intervals.csv
+c++ -O3 -std=c++17 Box.cpp -o box
+./box &gt; Box.csv
+cmp Box.csv original-box.csv
+python3 Check.py
+python3 Run.py
+cmp Intervals.csv original-intervals.csv
+c++ -O3 -std=c++17 Walk.cpp -o walk
+./walk | diff -u Walk.csv -
+```
+
+The two exhaustive counts in Box.cpp use directed paths and a disjoint-set representation of components. Their exponents must differ by a constant for each shape. Bounds.py evaluates these integer polynomials. Check.py uses interpolation to compare the smaller even boxes with Strip.py. Run.py evaluates the larger boxes separately with strict rational comparisons and rounds outwards at eleven decimal places. Walk.cpp uses independent redraw samples from three fixed pseudorandom seeds with rejection of the one surplus integer. The upper simulation stops if it exceeds the allocated array. Every upper move represents two physical moves for the purpose of locating completed laps. The final two columns describe the upper simulation, including any unfinished arc. Simulations have no role in deriving the bounds.
+</pre></details><details id="file23"><summary>verification/nanoda.log</summary><pre>Checked 27291 declarations with no errors
+</pre></details></main><script>function reveal(){const el=document.getElementById(location.hash.slice(1));if(el?.tagName==='DETAILS'){el.open=true;el.scrollIntoView()}}addEventListener('hashchange',reveal);reveal()</script></body></html>
